@@ -789,20 +789,13 @@ export async function initDatabase(): Promise<void> {
       id TEXT PRIMARY KEY,
       token_symbol TEXT NOT NULL,
       token_name TEXT NOT NULL,
-      face_value DOUBLE PRECISION NOT NULL DEFAULT 10.00,
-      lot_size INTEGER NOT NULL DEFAULT 50,
-      issue_price DOUBLE PRECISION NOT NULL DEFAULT 1.50,
       lot_price DOUBLE PRECISION NOT NULL,
       network_fee DOUBLE PRECISION NOT NULL DEFAULT 0.50,
       tokens_per_lot DOUBLE PRECISION NOT NULL,
       projected_win_payout DOUBLE PRECISION NOT NULL,
       total_lots INTEGER NOT NULL,
-      total_issue_size DOUBLE PRECISION NOT NULL DEFAULT 0,
       sold_lots INTEGER NOT NULL DEFAULT 0,
       draw_date TEXT NOT NULL,
-      listing_date TEXT,
-      min_lots INTEGER NOT NULL DEFAULT 1,
-      max_lots INTEGER NOT NULL DEFAULT 500,
       status TEXT NOT NULL DEFAULT 'OPEN',
       created_at TEXT NOT NULL
     );
@@ -1009,6 +1002,21 @@ export async function initDatabase(): Promise<void> {
     );
 
     CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit_logs(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS contact_inquiries (
+      id TEXT PRIMARY KEY,
+      first_name TEXT NOT NULL,
+      last_name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      message TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'OPEN',
+      admin_note TEXT NOT NULL DEFAULT '',
+      ip_address TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_contact_inquiries_status ON contact_inquiries(status, created_at);
 
     DROP TABLE IF EXISTS user_biometrics;
   `);
@@ -1220,135 +1228,6 @@ export async function initDatabase(): Promise<void> {
   await ensureColumn('p2p_orders', 'seller_payment_snapshot', 'TEXT');
   await ensureColumn('p2p_orders', 'expires_at', 'TEXT');
   await ensureColumn('p2p_orders', 'paid_at', 'TEXT');
-
-  await ensureColumn('presale_rounds', 'face_value', 'DOUBLE PRECISION NOT NULL DEFAULT 10.00');
-  await ensureColumn('presale_rounds', 'lot_size', 'INTEGER NOT NULL DEFAULT 50');
-  await ensureColumn('presale_rounds', 'issue_price', 'DOUBLE PRECISION NOT NULL DEFAULT 1.50');
-  await ensureColumn('presale_rounds', 'total_issue_size', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
-  await ensureColumn('presale_rounds', 'listing_date', 'TEXT');
-  await ensureColumn('presale_rounds', 'min_lots', 'INTEGER NOT NULL DEFAULT 1');
-  await ensureColumn('presale_rounds', 'max_lots', 'INTEGER NOT NULL DEFAULT 500');
-  await ensureColumn('presale_rounds', 'winning_number', 'TEXT');
-  await ensureColumn('presale_tickets', 'ticket_numbers', 'TEXT');
-
-  const findUnusedLotNumber = (used: Set<string>): string | null => {
-    for (let n = 100000; n < 1000000; n++) {
-      const candidate = String(n);
-      if (!used.has(candidate)) return candidate;
-    }
-    return null;
-  };
-
-  // Backfill unique 6-digit lottery numbers for legacy presale_tickets without ticket_numbers
-  const legacyTickets = (await db
-    .prepare("SELECT id, round_id, lots_count FROM presale_tickets WHERE ticket_numbers IS NULL OR ticket_numbers = ''")
-    .all()) as { id: string; round_id: string; lots_count: number }[];
-  if (legacyTickets.length > 0) {
-    const usedByRound = new Map<string, Set<string>>();
-    const allTicketRows = (await db
-      .prepare('SELECT round_id, ticket_numbers FROM presale_tickets WHERE ticket_numbers IS NOT NULL')
-      .all()) as { round_id: string; ticket_numbers: string }[];
-    for (const row of allTicketRows) {
-      if (!usedByRound.has(row.round_id)) usedByRound.set(row.round_id, new Set());
-      try {
-        const parsed = JSON.parse(row.ticket_numbers);
-        if (Array.isArray(parsed)) parsed.forEach((n) => usedByRound.get(row.round_id)!.add(String(n)));
-      } catch {
-        // ignore malformed
-      }
-    }
-    for (const t of legacyTickets) {
-      if (!usedByRound.has(t.round_id)) usedByRound.set(t.round_id, new Set());
-      const usedSet = usedByRound.get(t.round_id)!;
-      const count = Math.max(1, Number(t.lots_count || 1));
-      const nums: string[] = [];
-      for (let i = 0; i < count; i++) {
-        let candidate = '';
-        for (let attempt = 0; attempt < 80; attempt++) {
-          const rand = String(Math.floor(100000 + Math.random() * 900000));
-          if (!usedSet.has(rand)) {
-            candidate = rand;
-            break;
-          }
-        }
-        if (!candidate) {
-          const free = findUnusedLotNumber(usedSet);
-          if (!free) throw new Error(`No unique 6-digit lot numbers remain for round ${t.round_id}`);
-          candidate = free;
-        }
-        usedSet.add(candidate);
-        nums.push(candidate);
-      }
-      await db.prepare('UPDATE presale_tickets SET ticket_numbers = ? WHERE id = ?').run(JSON.stringify(nums), t.id);
-    }
-  }
-
-  // Split any legacy PENDING multi-lot presale_tickets into 1 ticket row per lot (each with its own 6-digit number)
-  const multiLotPending = (await db
-    .prepare("SELECT * FROM presale_tickets WHERE result = 'PENDING' AND lots_count > 1")
-    .all()) as any[];
-  if (multiLotPending.length > 0) {
-    for (const t of multiLotPending) {
-      const count = Math.max(1, Number(t.lots_count || 1));
-      let nums: string[] = [];
-      try {
-        const parsed = JSON.parse(t.ticket_numbers || '[]');
-        if (Array.isArray(parsed)) nums = parsed.map(String);
-      } catch {
-        nums = [];
-      }
-      const roundUsed = new Set<string>();
-      const roundRows = (await db
-        .prepare('SELECT ticket_numbers FROM presale_tickets WHERE round_id = ? AND id <> ?')
-        .all(t.round_id, t.id)) as { ticket_numbers: string | null }[];
-      for (const row of roundRows) {
-        try {
-          const parsed = JSON.parse(row.ticket_numbers || '[]');
-          if (Array.isArray(parsed)) parsed.forEach((n) => roundUsed.add(String(n)));
-        } catch {
-          // ignore malformed legacy values
-        }
-      }
-      for (const n of nums) roundUsed.add(n);
-      while (nums.length < count) {
-        const free = findUnusedLotNumber(roundUsed);
-        if (!free) throw new Error(`No unique 6-digit lot numbers remain for round ${t.round_id}`);
-        roundUsed.add(free);
-        nums.push(free);
-      }
-      const perPrincipal = Number((Number(t.principal_paid || 0) / count).toFixed(2));
-      const perFee = Number((Number(t.fee_paid || 0) / count).toFixed(2));
-
-      // Keep original ticket ID for the first lot
-      await db
-        .prepare('UPDATE presale_tickets SET lots_count = 1, ticket_numbers = ?, principal_paid = ?, fee_paid = ? WHERE id = ?')
-        .run(JSON.stringify([nums[0]]), perPrincipal, perFee, t.id);
-
-      // Create separate TKT- rows for remaining lots
-      for (let i = 1; i < count; i++) {
-        const newId = 'TKT-' + Math.random().toString(36).substring(2, 10).toUpperCase() + Date.now().toString(36).slice(-4).toUpperCase();
-        await db
-          .prepare(`
-            INSERT INTO presale_tickets (id, round_id, user_id, lots_count, ticket_numbers, principal_paid, fee_paid, result, payout_amount, created_at)
-            VALUES (?, ?, ?, 1, ?, ?, ?, 'PENDING', 0, ?)
-          `)
-          .run(newId, t.round_id, t.user_id, JSON.stringify([nums[i]]), perPrincipal, perFee, t.created_at);
-      }
-    }
-  }
-
-  // Normalize legacy presale rounds to the current model: lot_price and issue_price are
-  // per-share prices, one lot = tokens_per_lot shares, total issue = lots * shares * price.
-  await db.exec(`
-    UPDATE presale_rounds
-    SET
-      lot_size = CASE WHEN tokens_per_lot >= 1 THEN CAST(ROUND(tokens_per_lot) AS INTEGER) ELSE 1 END,
-      issue_price = lot_price,
-      total_issue_size = CASE WHEN total_issue_size <= 0 THEN (total_lots * tokens_per_lot * lot_price) ELSE total_issue_size END
-    WHERE ABS(issue_price - lot_price) > 0.0001
-       OR (tokens_per_lot >= 1 AND lot_size <> CAST(ROUND(tokens_per_lot) AS INTEGER))
-       OR total_issue_size <= 0
-  `);
 
   // Ensure all Top 30 live market pairs exist
   const existingPairRows = (await db.prepare('SELECT symbol FROM market_pairs').all()) as { symbol: string }[];

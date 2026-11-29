@@ -27,8 +27,8 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-medium text-white shadow-lg">
-      <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
+    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg bg-[#161A1E] border border-[#F7A600]/50 px-3.5 py-2 text-xs font-medium text-[#F7A600] shadow-2xl">
+      <span className="h-2 w-2 rounded-full bg-[#F7A600]" aria-hidden="true" />
       <span>Offline Mode — Live market &amp; wallet sync paused</span>
     </div>
   );

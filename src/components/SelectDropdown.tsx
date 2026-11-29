@@ -100,7 +100,7 @@ export function SelectDropdown<T extends string | number>({
           <span className="truncate">{selected?.label ?? String(value)}</span>
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`w-3.5 h-3.5 text-[#848E9C] shrink-0 transition-transform ${open ? 'rotate-180 text-[#F7A600]' : ''}`}
         />
       </button>
 
@@ -108,24 +108,24 @@ export function SelectDropdown<T extends string | number>({
         <div
           className={`absolute ${
             align === 'right' ? 'right-0' : 'left-0'
-          } top-full mt-1.5 min-w-full bg-white border border-slate-200 rounded-lg shadow-lg z-50 overflow-hidden`}
+          } top-full mt-1.5 min-w-full bg-[#161A1E] border border-[#2B3139] rounded-lg shadow-2xl z-50 overflow-hidden`}
         >
           {searchable && (
-            <div className="p-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/70">
-              <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <div className="p-2 border-b border-[#2B3139] flex items-center gap-2 bg-[#1E2329]">
+              <Search className="w-3.5 h-3.5 text-[#848E9C] shrink-0" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full text-xs bg-transparent text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                className="w-full text-xs bg-transparent text-[#EAECEF] placeholder:text-[#707A8A] focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
-                  className="text-slate-400 hover:text-slate-600"
+                  className="text-[#848E9C] hover:text-[#EAECEF]"
                   aria-label="Clear search"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -136,7 +136,7 @@ export function SelectDropdown<T extends string | number>({
 
           <div className={`py-1 ${menuClassName}`}>
             {filteredOptions.length === 0 ? (
-              <div className="px-3 py-4 text-center text-xs text-slate-400">No matches found.</div>
+              <div className="px-3 py-4 text-center text-xs text-[#848E9C]">No matches found.</div>
             ) : (
               filteredOptions.map((opt) => {
                 const active = opt.value === value;
@@ -148,15 +148,15 @@ export function SelectDropdown<T extends string | number>({
                       onChange(opt.value);
                       setOpen(false);
                     }}
-                    className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-slate-50 transition-colors whitespace-nowrap ${
-                      active ? 'bg-blue-50/70 text-blue-600 font-semibold' : 'text-slate-700'
+                    className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[#1E2329] transition-colors whitespace-nowrap ${
+                      active ? 'bg-[#F7A600]/12 text-[#F7A600] font-semibold' : 'text-[#EAECEF]'
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       {opt.icon}
                       <span className="truncate">{opt.label}</span>
                     </span>
-                    {active && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                    {active && <Check className="w-3.5 h-3.5 text-[#F7A600] shrink-0" />}
                   </button>
                 );
               })

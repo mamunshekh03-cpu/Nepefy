@@ -167,54 +167,100 @@ export const SignupPage: React.FC<SignupPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 text-slate-900 flex flex-col justify-between">
-      <header className="border-b border-slate-200 bg-white px-6 lg:px-10 h-16 flex items-center justify-between gap-6">
-        <button
-          type="button"
-          onClick={onBackHome}
-          className="text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 rounded cursor-pointer"
-          aria-label="Back to Nepefy Home"
-        >
-          <NepefyLogo size="sm" showTagline={false} />
-        </button>
+    <div className="min-h-screen bg-[#0B0E11] text-[#EAECEF] flex flex-col lg:grid lg:grid-cols-12">
+      {/* Left Institutional Onboarding Panel (Desktop) */}
+      <aside className="hidden lg:flex lg:col-span-5 bg-[#12161C] border-r border-[#2B3139] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#F7A600]/10 blur-[110px]"
+        />
+        <div className="relative z-10">
+          <button
+            type="button"
+            onClick={onBackHome}
+            className="text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F7A600] rounded cursor-pointer"
+            aria-label="Back to Nepefy Home"
+          >
+            <NepefyLogo size="md" />
+          </button>
+        </div>
 
-        <button
-          type="button"
-          onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Home</span>
-        </button>
-      </header>
+        <div className="relative z-10 space-y-6 my-auto py-8">
+          <div className="space-y-3">
+            <h2 className="text-3xl font-bold tracking-tight text-[#EAECEF] leading-tight">
+              Open Your Multi-Currency Exchange Account
+            </h2>
+            <p className="text-sm text-[#848E9C] leading-relaxed">
+              Verify your email once to unlock instant Spot markets, escrow P2P liquidity, fixed-APR
+              staking vaults, and principal-safe presale allocations.
+            </p>
+          </div>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-10">
-        <div className="w-full max-w-[420px]">
-          <div className="bg-white border border-slate-200 rounded-2xl p-7 sm:p-8 shadow-xs">
-            <div className="text-center mb-6">
-              <div className="flex justify-center mb-4">
-                <NepefyMark size={38} />
-              </div>
+          <div className="space-y-3 rounded-xl border border-[#2B3139] bg-[#161A1E] p-5 text-xs text-[#B7BDC6]">
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-[#0ECB81] shrink-0 mt-0.5" />
+              <span>Email OTP verification &amp; encrypted session security</span>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-[#0ECB81] shrink-0 mt-0.5" />
+              <span>Instant Claimable Yield sweep into Main Balance</span>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-[#0ECB81] shrink-0 mt-0.5" />
+              <span>Milestone USDT referral rewards &amp; 24/7 Support Chat</span>
+            </div>
+          </div>
+        </div>
 
-              <div className="flex items-center justify-center gap-2 mb-3">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-600">
-                  Step {step} of 2
-                </span>
-                <span className="text-slate-300 text-xs">•</span>
-                <span className="text-[11px] font-medium text-slate-500">
-                  {step === 1 ? 'Account details' : 'Verify email'}
-                </span>
-              </div>
+        <div className="relative z-10 text-xs text-[#848E9C]">
+          © {new Date().getFullYear()} Nepefy Exchange · Built for Global Traders
+        </div>
+      </aside>
 
-              <div className="grid grid-cols-2 gap-1.5 max-w-[140px] mx-auto mb-4">
-                <div className="h-1 rounded-full bg-blue-600 transition-colors" />
-                <div className={`h-1 rounded-full transition-colors ${step === 2 ? 'bg-blue-600' : 'bg-slate-200'}`} />
-              </div>
+      {/* Right Focused Registration Workspace */}
+      <div className="lg:col-span-7 flex-1 flex flex-col justify-between">
+        <header className="border-b border-[#2B3139] bg-[#161A1E] lg:bg-transparent lg:border-b-0 px-6 lg:px-10 h-16 flex items-center justify-between lg:justify-end gap-6">
+          <button
+            type="button"
+            onClick={onBackHome}
+            className="lg:hidden text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F7A600] rounded cursor-pointer"
+            aria-label="Back to Nepefy Home"
+          >
+            <NepefyLogo size="sm" showTagline={false} />
+          </button>
 
-              <h1 className="text-xl font-bold tracking-tight text-slate-900">
-                {step === 1 ? 'Create your account' : 'Verify your email'}
-              </h1>
-              <p className="text-xs text-slate-500 mt-1.5">
+          <button
+            type="button"
+            onClick={onBackHome}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#848E9C] hover:text-[#EAECEF] bg-[#1E2329] border border-[#2B3139] hover:bg-[#252A32] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Home</span>
+          </button>
+        </header>
+
+        <main className="flex-1 flex items-center justify-center px-4 py-8 lg:py-10">
+          <div className="w-full max-w-[440px]">
+            <div className="bg-[#161A1E] border border-[#2B3139] rounded-2xl p-7 sm:p-8 shadow-2xl">
+              <div className="mb-6">
+                <div className="lg:hidden flex justify-center mb-4">
+                  <NepefyMark size={38} />
+                </div>
+
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F7A600]">
+                    Step {step} of 2 · {step === 1 ? 'Account details' : 'Verify email'}
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5 w-20">
+                    <div className="h-1 rounded-full bg-[#F7A600] transition-colors" />
+                    <div className={`h-1 rounded-full transition-colors ${step === 2 ? 'bg-[#F7A600]' : 'bg-[#2B3139]'}`} />
+                  </div>
+                </div>
+
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#EAECEF]">
+                  {step === 1 ? 'Create your account' : 'Verify your email'}
+                </h1>
+              <p className="text-xs text-[#848E9C] mt-1.5">
                 {step === 1
                   ? 'Enter your details to continue.'
                   : `Enter the 6-digit code sent to ${email.trim().toLowerCase()}`}
@@ -222,36 +268,42 @@ export const SignupPage: React.FC<SignupPageProps> = ({
             </div>
 
             {publicSettings?.maintenanceMode && (
-              <div className="mb-5 border border-amber-200 bg-amber-50 text-amber-900 text-xs px-3.5 py-2.5 rounded-lg flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
+              <div className="mb-5 border border-[#F7A600]/30 bg-[#F7A600]/10 text-[#EAECEF] text-xs px-3.5 py-2.5 rounded-lg flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-[#F7A600] mt-0.5" />
                 <div>
-                  <div className="font-semibold">Maintenance Notice</div>
-                  <p className="mt-0.5">{publicSettings.maintenanceMessage}</p>
+                  <div className="font-semibold text-[#F7A600]">Maintenance Notice</div>
+                  <p className="mt-0.5 text-[#B7BDC6]">{publicSettings.maintenanceMessage}</p>
                 </div>
               </div>
             )}
 
             {error && (
-              <div className="mb-5 border border-red-200 bg-red-50 text-red-700 text-xs px-3.5 py-2.5 rounded-lg">
+              <div className="mb-5 border border-[#F6465D]/40 bg-[#F6465D]/12 text-[#F6465D] text-xs px-3.5 py-2.5 rounded-lg">
                 {error}
               </div>
             )}
 
             {step === 2 && infoNotice && !otpBlocked && (
-              <div className="mb-5 border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs px-3.5 py-2.5 rounded-lg space-y-1.5">
+              <div className="mb-5 border border-[#0ECB81]/40 bg-[#0ECB81]/12 text-[#0ECB81] text-xs px-3.5 py-2.5 rounded-lg space-y-1.5">
                 <div className="flex items-start gap-2 font-medium">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#0ECB81] mt-0.5" />
                   <span>{infoNotice}</span>
                 </div>
+                {signupOtpPreview && (
+                  <div className="font-mono-tabular text-xs bg-[#0B0E11] border border-[#0ECB81]/30 rounded px-2.5 py-1 inline-block text-[#EAECEF]">
+                    Verification OTP:{' '}
+                    <strong className="tracking-widest text-[#F7A600]">{signupOtpPreview}</strong>
+                  </div>
+                )}
               </div>
             )}
 
             {step === 1 ? (
               <form onSubmit={handleStepOneSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Full Name</label>
+                  <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Full Name</label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <User className="w-4 h-4 text-[#707A8A] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       required
@@ -261,15 +313,15 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Enter your full name"
-                      className="w-full h-10 pl-9 pr-3 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                      className="w-full h-10 pl-9 pr-3 text-sm bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Email Address</label>
+                  <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Email Address</label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-[#707A8A] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="email"
                       required
@@ -277,17 +329,17 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@domain.com"
-                      className="w-full h-10 pl-9 pr-3 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                      className="w-full h-10 pl-9 pr-3 text-sm bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                    Password <span className="text-slate-400 font-normal">(Min 6 characters)</span>
+                  <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+                    Password <span className="text-[#707A8A] font-normal">(Min 6 characters)</span>
                   </label>
                   <div className="relative">
-                    <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <KeyRound className="w-4 h-4 text-[#707A8A] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       minLength={6}
@@ -297,13 +349,13 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Create a password"
-                      className="w-full h-10 pl-9 pr-10 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                      className="w-full h-10 pl-9 pr-10 text-sm bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#848E9C] hover:text-[#EAECEF] cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -311,17 +363,17 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                    Referral Code <span className="text-slate-400 font-normal">(Optional)</span>
+                  <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+                    Referral Code <span className="text-[#707A8A] font-normal">(Optional)</span>
                   </label>
                   <div className="relative">
-                    <Gift className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Gift className="w-4 h-4 text-[#707A8A] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={referralCode}
                       onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
                       placeholder="Optional referral code"
-                      className="w-full h-10 pl-9 pr-3 text-sm font-mono-tabular bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                      className="w-full h-10 pl-9 pr-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
                     />
                   </div>
                 </div>
@@ -329,7 +381,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 <button
                   type="submit"
                   disabled={sendingOtp}
-                  className="w-full h-10.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="w-full h-10.5 bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-60 text-[#0B0E11] text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <span>{sendingOtp ? 'Sending Verification Code...' : 'Continue'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -338,7 +390,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
             ) : (
               <form onSubmit={handleStepTwoSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                  <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
                     6-Digit Verification Code
                   </label>
                   <input
@@ -351,7 +403,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                     value={signupOtp}
                     onChange={(e) => setSignupOtp(e.target.value.replace(/\D/g, ''))}
                     placeholder="000000"
-                    className="w-full h-11 px-3 text-base font-mono-tabular tracking-[0.28em] text-center bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="w-full h-11 px-3 text-base font-mono-tabular tracking-[0.28em] text-center bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
                   />
                   <div className="mt-2.5 flex items-center justify-between text-xs">
                     <button
@@ -360,7 +412,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                         setError(null);
                         setStep(1);
                       }}
-                      className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-900 font-medium cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[#848E9C] hover:text-[#EAECEF] font-medium cursor-pointer"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
                       <span>Edit details</span>
@@ -370,7 +422,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                       type="button"
                       disabled={sendingOtp || (!otpBlocked && otpCooldown > 0)}
                       onClick={handleResendOtp}
-                      className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 disabled:text-slate-400 font-semibold cursor-pointer disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-1 text-[#F7A600] hover:text-[#FFB82E] disabled:text-[#707A8A] font-semibold cursor-pointer disabled:cursor-not-allowed"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${sendingOtp ? 'animate-spin' : ''}`} />
                       <span>
@@ -387,7 +439,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 <button
                   type="submit"
                   disabled={loading || signupOtp.trim().length !== 6}
-                  className="w-full h-10.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="w-full h-10.5 bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-60 text-[#0B0E11] text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <span>{loading ? 'Creating Account...' : 'Verify & Create Account'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -395,26 +447,26 @@ export const SignupPage: React.FC<SignupPageProps> = ({
               </form>
             )}
 
-            <div className="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-600">
+            <div className="mt-6 pt-5 border-t border-[#2B3139] text-center text-xs text-[#848E9C]">
               Already have an account?{' '}
               <button
                 type="button"
                 onClick={onGoLogin}
-                className="font-semibold text-blue-600 hover:underline cursor-pointer"
+                className="font-semibold text-[#F7A600] hover:underline cursor-pointer"
               >
                 Sign in
               </button>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-[#848E9C]">
             <button
               type="button"
               onClick={() => {
                 setLegalTab('TERMS');
                 setLegalOpen(true);
               }}
-              className="hover:text-blue-600 hover:underline cursor-pointer"
+              className="hover:text-[#F7A600] hover:underline cursor-pointer"
             >
               Terms
             </button>
@@ -424,7 +476,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 setLegalTab('PRIVACY');
                 setLegalOpen(true);
               }}
-              className="hover:text-blue-600 hover:underline cursor-pointer"
+              className="hover:text-[#F7A600] hover:underline cursor-pointer"
             >
               Privacy
             </button>
@@ -434,7 +486,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 setLegalTab('RISK');
                 setLegalOpen(true);
               }}
-              className="hover:text-blue-600 hover:underline cursor-pointer"
+              className="hover:text-[#F7A600] hover:underline cursor-pointer"
             >
               Risk Disclosure
             </button>
@@ -444,15 +496,16 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 setLegalTab('AML');
                 setLegalOpen(true);
               }}
-              className="hover:text-blue-600 hover:underline cursor-pointer"
+              className="hover:text-[#F7A600] hover:underline cursor-pointer"
             >
               AML &amp; KYC
             </button>
           </div>
         </div>
-      </main>
+        </main>
 
-      <LegalDocsModal open={legalOpen} initialTab={legalTab} onClose={() => setLegalOpen(false)} />
+        <LegalDocsModal open={legalOpen} initialTab={legalTab} onClose={() => setLegalOpen(false)} />
+      </div>
     </div>
   );
 };

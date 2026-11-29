@@ -1,6 +1,7 @@
-import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight, CheckCircle2, RefreshCw, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, RefreshCw } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { SupportChatCenter } from './SupportChatCenter';
 import type {
   MarketPair,
   P2PMessage,
@@ -10,7 +11,6 @@ import type {
   UserProfile,
 } from '../types';
 import type {
-  AdminDashboardData,
   AdminMetrics,
   AdminNavBadgeMap,
   AdminOverviewData,
@@ -20,23 +20,14 @@ import type {
   UserFilter,
 } from './admin/adminTypes';
 import { AdminDashboardTab } from './admin/AdminDashboardTab';
+import { AdminUsersTab } from './admin/AdminUsersTab';
+import { AdminDepositsTab, AdminSendTab, AdminWithdrawalsTab } from './admin/AdminTreasuryTabs';
+import { AdminP2PTab, AdminSpotTab } from './admin/AdminTradingTabs';
+import { AdminPresaleTab, AdminStakingTab } from './admin/AdminVaultPresaleTabs';
+import { AdminRewardsTab, AdminTransactionsTab } from './admin/AdminRewardsLedgerTabs';
+import { AdminAuditLogsTab } from './admin/AdminAuditLogsTab';
+import { AdminSettingsTab } from './admin/AdminSettingsTab';
 import { AdminModals } from './admin/AdminModals';
-
-// Only the Executive Dashboard is needed for the first admin paint. Every other module is
-// downloaded on demand so a large ledger does not delay the whole admin panel.
-const SupportChatCenter = lazy(() => import('./SupportChatCenter').then((m) => ({ default: m.SupportChatCenter })));
-const AdminUsersTab = lazy(() => import('./admin/AdminUsersTab').then((m) => ({ default: m.AdminUsersTab })));
-const AdminDepositsTab = lazy(() => import('./admin/AdminTreasuryTabs').then((m) => ({ default: m.AdminDepositsTab })));
-const AdminWithdrawalsTab = lazy(() => import('./admin/AdminTreasuryTabs').then((m) => ({ default: m.AdminWithdrawalsTab })));
-const AdminSendTab = lazy(() => import('./admin/AdminTreasuryTabs').then((m) => ({ default: m.AdminSendTab })));
-const AdminP2PTab = lazy(() => import('./admin/AdminTradingTabs').then((m) => ({ default: m.AdminP2PTab })));
-const AdminSpotTab = lazy(() => import('./admin/AdminTradingTabs').then((m) => ({ default: m.AdminSpotTab })));
-const AdminStakingTab = lazy(() => import('./admin/AdminVaultPresaleTabs').then((m) => ({ default: m.AdminStakingTab })));
-const AdminPresaleTab = lazy(() => import('./admin/AdminVaultPresaleTabs').then((m) => ({ default: m.AdminPresaleTab })));
-const AdminRewardsTab = lazy(() => import('./admin/AdminRewardsLedgerTabs').then((m) => ({ default: m.AdminRewardsTab })));
-const AdminTransactionsTab = lazy(() => import('./admin/AdminRewardsLedgerTabs').then((m) => ({ default: m.AdminTransactionsTab })));
-const AdminAuditLogsTab = lazy(() => import('./admin/AdminAuditLogsTab').then((m) => ({ default: m.AdminAuditLogsTab })));
-const AdminSettingsTab = lazy(() => import('./admin/AdminSettingsTab').then((m) => ({ default: m.AdminSettingsTab })));
 
 interface AdminConsoleViewProps {
   user: UserProfile;
@@ -83,7 +74,6 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
     onTabChange?.(next);
   };
   const [data, setData] = useState<AdminOverviewData | null>(null);
-  const [dashboard, setDashboard] = useState<AdminDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -153,10 +143,10 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   // Coin Presale form & filters
   const [newTokenSym, setNewTokenSym] = useState('');
   const [newTokenName, setNewTokenName] = useState('');
-  const [newLotPrice, setNewLotPrice] = useState('500.00');
-  const [newTokensPerLot, setNewTokensPerLot] = useState('500');
-  const [newWinPayout, setNewWinPayout] = useState('300.00');
-  const [newTotalLots, setNewTotalLots] = useState('100000');
+  const [newLotPrice, setNewLotPrice] = useState('75');
+  const [newTokensPerLot, setNewTokensPerLot] = useState('150');
+  const [newWinPayout, setNewWinPayout] = useState('180');
+  const [newTotalLots, setNewTotalLots] = useState('400');
   const [ticketFilter, setTicketFilter] = useState<'ALL' | 'PENDING' | 'WIN' | 'LOSS'>('ALL');
 
   // Rewards, Referral & Jackpot state
@@ -174,20 +164,6 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   const [txSearch, setTxSearch] = useState('');
   const [txWalletFilter, setTxWalletFilter] = useState<'ALL' | 'MAIN' | 'CLAIMABLE'>('ALL');
   const [txTypeFilter, setTxTypeFilter] = useState('ALL');
-
-  const loadDashboard = async (silent = false) => {
-    if (!silent) setRefreshing(true);
-    try {
-      const res = await apiFetch<AdminDashboardData>('/api/admin/dashboard');
-      setDashboard(res);
-      if (typeof res.supportUnreadCount === 'number') {
-        setLiveSupportUnread(res.supportUnreadCount);
-      }
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
 
   const loadOverview = async (silent = false) => {
     if (!silent) setRefreshing(true);
@@ -224,29 +200,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   };
 
   useEffect(() => {
-    let cancelled = false;
-    let idleHandle: number | null = null;
-    let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
-    const loadFullLedger = () => {
-      if (!cancelled) loadOverview(true).catch(() => {});
-    };
-    loadDashboard()
-      .catch(() => {})
-      .finally(() => {
-        if (cancelled) return;
-        const requestIdle = (window as any).requestIdleCallback as
-          | ((cb: () => void, opts?: { timeout: number }) => number)
-          | undefined;
-        if (requestIdle) idleHandle = requestIdle(loadFullLedger, { timeout: 1500 });
-        else timeoutHandle = setTimeout(loadFullLedger, 300);
-      });
-    return () => {
-      cancelled = true;
-      if (idleHandle !== null && (window as any).cancelIdleCallback) {
-        (window as any).cancelIdleCallback(idleHandle);
-      }
-      if (timeoutHandle) clearTimeout(timeoutHandle);
-    };
+    loadOverview().catch(() => {});
   }, []);
 
   const runAction = async (fn: () => Promise<string>) => {
@@ -254,7 +208,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
     try {
       const msg = await fn();
       setNotice({ type: 'ok', text: msg });
-      await Promise.all([loadDashboard(true), loadOverview(true), onRefreshUser()]);
+      await Promise.all([loadOverview(true), onRefreshUser()]);
     } catch (err: any) {
       setNotice({ type: 'err', text: err.message || 'Admin operation failed' });
     }
@@ -263,7 +217,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   const displayMarkets = liveMarkets.length > 0 ? liveMarkets : data?.markets || [];
 
   const metrics: AdminMetrics | null = useMemo(() => {
-    if (!data) return dashboard?.metrics ?? null;
+    if (!data) return null;
     const users = data.users;
     const totalMain = users.reduce((s, u) => s + Number(u.main_balance || 0), 0);
     const totalClaimable = users.reduce((s, u) => s + Number(u.claimable_balance || 0), 0);
@@ -321,7 +275,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
       pendingReferrals,
       totalPendingQueue,
     };
-  }, [data, dashboard]);
+  }, [data]);
 
   const filteredUsers = useMemo(() => {
     if (!data) return [];
@@ -634,29 +588,12 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const supportUnread = liveSupportUnread ?? data?.supportUnreadCount ?? dashboard?.supportUnreadCount ?? 0;
-
-  // Prefer the freshly loaded full ledger once available; until then the lightweight
-  // dashboard payload drives the Executive Dashboard without waiting for every admin row.
-  const dashboardSnapshot = useMemo<AdminDashboardData | null>(() => {
-    if (data && metrics && data.projectSummary) {
-      return {
-        metrics,
-        registeredAccounts: data.users.length,
-        activeP2pOffersCount: data.p2pOffers.filter((o) => o.status === 'ACTIVE').length,
-        projectSummary: data.projectSummary,
-        platformSettings: data.platformSettings,
-        supportUnreadCount: supportUnread,
-        recentTransactions: data.transactions.slice(0, 8),
-      };
-    }
-    return dashboard;
-  }, [data, metrics, dashboard, supportUnread]);
+  const supportUnread = liveSupportUnread ?? data?.supportUnreadCount ?? 0;
 
   useEffect(() => {
     if (!onBadgesChange) return;
     onBadgesChange({
-      USERS: { count: data?.users.length ?? dashboard?.registeredAccounts },
+      USERS: { count: data?.users.length },
       DEPOSITS: {
         count: metrics?.pendingDepositsCount || undefined,
         urgent: (metrics?.pendingDepositsCount || 0) > 0,
@@ -686,7 +623,6 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   }, [
     onBadgesChange,
     data?.users.length,
-    dashboard?.registeredAccounts,
     metrics?.pendingDepositsCount,
     metrics?.pendingWithdrawalsCount,
     metrics?.disputedP2p,
@@ -703,37 +639,31 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
     setTab('USERS');
   };
 
-  if (loading && !dashboard && !data) {
+  if (loading && !data) {
     return (
       <div className="space-y-5">
-        <div className="h-9 w-72 bg-slate-100 rounded-lg animate-pulse" />
-        <div className="h-28 border border-slate-200 rounded-xl bg-slate-50/60 animate-pulse" />
-        <div className="h-80 border border-slate-200 rounded-xl bg-slate-50/40 animate-pulse" />
+        <div className="h-9 w-72 bg-[#1E2329] rounded-lg animate-pulse" />
+        <div className="h-28 border border-[#2B3139] rounded-xl bg-[#161A1E] animate-pulse" />
+        <div className="h-80 border border-[#2B3139] rounded-xl bg-[#161A1E] animate-pulse" />
       </div>
     );
   }
 
   return (
     <div className="space-y-5">
-      {/* Executive Top Bar */}
-      <div className="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <span>Administration</span>
-            <span>/</span>
-            <span className="text-slate-900">{ADMIN_TAB_LABELS[tab]}</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 mt-0.5">Master Admin Console</h1>
+      {/* Compact Admin Context Bar */}
+      <div className="pb-3 border-b border-[#2B3139] flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <h1 className="text-lg font-bold tracking-tight text-[#EAECEF]">Master Admin Console</h1>
+          <span className="text-[#474D57]">/</span>
+          <span className="text-xs font-semibold text-[#F7A600] truncate">{ADMIN_TAB_LABELS[tab]}</span>
         </div>
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => {
-              loadDashboard(true).catch(() => {});
-              loadOverview();
-            }}
+            onClick={() => loadOverview()}
             disabled={refreshing}
-            className="inline-flex items-center gap-2 h-9 px-3.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#B7BDC6] bg-[#161A1E] border border-[#2B3139] hover:bg-[#1E2329] hover:text-[#EAECEF] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh Ledger</span>
@@ -741,7 +671,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
           <button
             type="button"
             onClick={() => setTab('SEND')}
-            className="inline-flex items-center gap-2 h-9 px-3.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-bold text-[#0B0E11] bg-[#F7A600] hover:bg-[#FFB82E] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <span>Send Funds</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -752,75 +682,24 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
       {/* Active Full-Width Module Viewport */}
       <div className="min-w-0 space-y-5">
           {notice && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-              <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-                <div
-                  className={`px-5 py-4 flex items-center justify-between border-b ${
-                    notice.type === 'ok' ? 'bg-emerald-50/80 border-emerald-100' : 'bg-red-50/80 border-red-100'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    {notice.type === 'ok' ? (
-                      <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                        <CheckCircle2 className="w-5 h-5" />
-                      </div>
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center">
-                        <AlertCircle className="w-5 h-5" />
-                      </div>
-                    )}
-                    <h3 className={`text-sm font-bold ${notice.type === 'ok' ? 'text-emerald-900' : 'text-red-900'}`}>
-                      {notice.type === 'ok' ? 'Published Successfully' : 'Action Failed'}
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setNotice(null)}
-                    className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white/70 transition-colors"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-                <div className="p-5 space-y-4">
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{notice.text}</p>
-                  <button
-                    type="button"
-                    onClick={() => setNotice(null)}
-                    className={`w-full h-10 rounded-xl text-xs font-bold text-white transition-colors ${
-                      notice.type === 'ok' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-slate-800 hover:bg-slate-900'
-                    }`}
-                  >
-                    OK
-                  </button>
-                </div>
-              </div>
+            <div
+              className={`border text-xs px-4 py-3 rounded-xl flex items-center justify-between gap-4 ${
+                notice.type === 'ok'
+                  ? 'border-[#0ECB81]/30 bg-[#0ECB81]/10 text-[#0ECB81]'
+                  : 'border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D]'
+              }`}
+            >
+              <span>{notice.text}</span>
+              <button type="button" onClick={() => setNotice(null)} className="font-medium hover:underline shrink-0">
+                Dismiss
+              </button>
             </div>
           )}
 
-          <Suspense
-            fallback={
-              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 animate-pulse">
-                <div className="h-4 w-48 bg-slate-200 rounded" />
-                <div className="mt-4 h-64 bg-white/70 rounded-lg" />
-              </div>
-            }
-          >
-          {tab !== 'DASHBOARD' && !data && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 animate-pulse">
-              <div className="h-4 w-52 bg-slate-200 rounded" />
-              <div className="mt-4 h-64 bg-white/70 rounded-lg" />
-              <p className="mt-3 text-xs text-slate-500">Loading full admin ledger…</p>
-            </div>
-          )}
-
-          {tab === 'DASHBOARD' && dashboardSnapshot && (
+          {tab === 'DASHBOARD' && data && metrics && (
             <AdminDashboardTab
-              projectSummary={dashboardSnapshot.projectSummary}
-              platformSettings={dashboardSnapshot.platformSettings}
-              registeredAccounts={dashboardSnapshot.registeredAccounts}
-              activeP2pOffersCount={dashboardSnapshot.activeP2pOffersCount}
-              recentTransactions={dashboardSnapshot.recentTransactions}
-              metrics={dashboardSnapshot.metrics}
+              data={data}
+              metrics={metrics}
               spotStats={spotStats}
               displayMarkets={displayMarkets}
               supportUnread={supportUnread}
@@ -1042,7 +921,6 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
               }}
             />
           )}
-          </Suspense>
       </div>
 
       <AdminModals

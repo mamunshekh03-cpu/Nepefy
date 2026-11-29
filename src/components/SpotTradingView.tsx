@@ -928,8 +928,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
         <div
           className={`border text-xs px-4 py-2.5 rounded-lg flex items-center justify-between ${
             notice.type === 'ok'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-red-200 bg-red-50 text-red-700'
+              ? 'border-[#0ECB81]/30 bg-[#0ECB81]/12 text-[#0ECB81]'
+              : 'border-[#F6465D]/30 bg-[#F6465D]/12 text-[#F6465D]'
           }`}
         >
           <span>{notice.text}</span>
@@ -942,7 +942,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       {/* MOBILE SPOT HEADER & 3-PANEL SWITCHER (< 1024px ONLY) */}
       {pair && (
         <div className="lg:hidden space-y-2.5">
-          <div className="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-3 shadow-xs">
+          <div className="bg-[#161A1E] border border-[#2B3139] rounded-2xl p-3 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setMobilePairSheetOpen(true)}
@@ -950,25 +950,25 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             >
               <CryptoIcon symbol={pair.base_asset} size="md" />
               <div className="min-w-0">
-                <div className="flex items-center gap-1 text-base font-bold text-slate-900">
+                <div className="flex items-center gap-1 text-base font-bold text-[#EAECEF]">
                   <span className="truncate">{pair.symbol}</span>
-                  <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                  <ChevronDown className="w-4 h-4 text-[#848E9C] shrink-0" />
                 </div>
-                <div className="text-[11px] text-slate-500 truncate">{pair.name} · Tap to switch</div>
+                <div className="text-[11px] text-[#848E9C] truncate">{pair.name} · Tap to switch</div>
               </div>
             </button>
 
             <div className="text-right shrink-0">
               <div
                 className={`text-lg font-bold font-mono-tabular ${
-                  pair.change_24h_pct >= 0 ? 'text-emerald-600' : 'text-red-600'
+                  pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                 }`}
               >
                 ${formatUsd(pair.current_price, priceDecimals)}
               </div>
               <div
                 className={`text-xs font-mono-tabular font-semibold ${
-                  pair.change_24h_pct >= 0 ? 'text-emerald-600' : 'text-red-600'
+                  pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                 }`}
               >
                 {pair.change_24h_pct >= 0 ? '+' : ''}
@@ -977,7 +977,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+          <div className="grid grid-cols-3 gap-1 p-1 bg-[#12161C] border border-[#2B3139] rounded-xl">
             {(
               [
                 ['CHART', 'Chart & Book'],
@@ -991,8 +991,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 onClick={() => setMobilePanel(key)}
                 className={`min-h-[42px] px-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                   mobilePanel === key
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#F7A600] text-[#0B0E11] font-bold'
+                    : 'text-[#848E9C] hover:text-[#EAECEF]'
                 }`}
               >
                 {label}
@@ -1002,154 +1002,151 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
         </div>
       )}
 
-      {/* MAIN TERMINAL SHELL: LEFT 9 COLS (TICKER + CHART + ORDER BOOK) | RIGHT 3 COLS FULL-HEIGHT TRADE SIDEBAR */}
+      {/* MAIN TERMINAL SHELL: FULL-WIDTH PAIR TICKER + 3 / 6 / 3 (ORDER TICKET LEFT | CHART CENTER | BOOK RIGHT) */}
       {pair && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
-          {/* LEFT 9-COLUMN BLOCK */}
-          <div className={`${mobilePanel === 'CHART' ? 'flex' : 'hidden lg:flex'} xl:col-span-9 flex-col gap-3`}>
-            {/* TOP PAIR TICKER BAR (Desktop & Tablet) */}
-            <div className="hidden lg:flex border border-slate-200 rounded-xl bg-white px-4 py-2.5 flex-wrap items-center justify-between gap-4 relative">
-              <div className="flex items-center gap-5">
-                {/* Pair Selector Dropdown */}
-                <div ref={pairMenuRef} className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setPairMenuOpen((prev) => !prev)}
-                    aria-expanded={pairMenuOpen}
-                    className="flex items-center gap-2.5 text-left hover:bg-slate-50 px-2 py-1 -ml-2 rounded-lg transition-colors"
-                  >
-                    <CryptoIcon symbol={pair.base_asset} size="md" />
-                    <div>
-                      <div className="flex items-center gap-1 text-base font-bold text-slate-900">
-                        <span>{pair.symbol}</span>
-                        <ChevronDown
-                          className={`w-4 h-4 text-slate-400 transition-transform ${pairMenuOpen ? 'rotate-180' : ''}`}
-                        />
-                      </div>
-                      <div className="text-[11px] text-slate-500">Spot</div>
+        <div className="space-y-3">
+          {/* TOP PAIR TICKER BAR (Desktop & Tablet) */}
+          <div className="hidden lg:flex border border-[#2B3139] rounded-xl bg-[#161A1E] px-4 py-2.5 flex-wrap items-center justify-between gap-4 relative">
+            <div className="flex items-center gap-5">
+              {/* Pair Selector Dropdown */}
+              <div ref={pairMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setPairMenuOpen((prev) => !prev)}
+                  aria-expanded={pairMenuOpen}
+                  className="flex items-center gap-2.5 text-left hover:bg-[#1E2329] px-2 py-1 -ml-2 rounded-lg transition-colors"
+                >
+                  <CryptoIcon symbol={pair.base_asset} size="md" />
+                  <div>
+                    <div className="flex items-center gap-1 text-base font-bold text-[#EAECEF]">
+                      <span>{pair.symbol}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#848E9C] transition-transform ${pairMenuOpen ? 'rotate-180' : ''}`}
+                      />
                     </div>
-                  </button>
+                    <div className="text-[11px] text-[#848E9C]">Spot</div>
+                  </div>
+                </button>
 
-                  {pairMenuOpen && (
-                    <div className="absolute left-0 top-full mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-lg z-40 p-3 space-y-2">
-                      <div className="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
-                        <span className="font-semibold text-slate-700">Spot Markets</span>
-                        <span className="font-mono-tabular">{filteredMarkets.length} / {markets.length} Coins</span>
-                      </div>
-                      <div className="relative">
-                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="text"
-                          value={pairSearch}
-                          onChange={(e) => setPairSearch(e.target.value)}
-                          placeholder="Search top 30 coins (e.g. BTC, SOL, PEPE)..."
-                          className="w-full h-8 pl-8 pr-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
-                        />
-                      </div>
-                      <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
-                        {filteredMarkets.map((m) => {
-                          const mDec = getPriceDecimals(m.current_price);
-                          return (
-                            <button
-                              key={m.symbol}
-                              type="button"
-                              onClick={() => {
-                                setSelectedSymbol(m.symbol);
-                                setPairMenuOpen(false);
-                              }}
-                              className={`w-full py-2 px-2 flex items-center justify-between text-xs hover:bg-slate-50 rounded ${
-                                m.symbol === pair.symbol ? 'bg-blue-50/70' : ''
+                {pairMenuOpen && (
+                  <div className="absolute left-0 top-full mt-2 w-80 bg-[#1E2329] border border-[#2B3139] rounded-xl shadow-2xl z-40 p-3 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-[#848E9C] px-0.5">
+                      <span className="font-semibold text-[#EAECEF]">Spot Markets</span>
+                      <span className="font-mono-tabular">{filteredMarkets.length} / {markets.length} Coins</span>
+                    </div>
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-[#848E9C] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={pairSearch}
+                        onChange={(e) => setPairSearch(e.target.value)}
+                        placeholder="Search top 30 coins (e.g. BTC, SOL, PEPE)..."
+                        className="w-full h-8 pl-8 pr-2 text-xs bg-[#12161C] border border-[#2B3139] text-[#EAECEF] placeholder-[#707A8A] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                      />
+                    </div>
+                    <div className="divide-y divide-[#2B3139] max-h-72 overflow-y-auto">
+                      {filteredMarkets.map((m) => {
+                        const mDec = getPriceDecimals(m.current_price);
+                        return (
+                          <button
+                            key={m.symbol}
+                            type="button"
+                            onClick={() => {
+                              setSelectedSymbol(m.symbol);
+                              setPairMenuOpen(false);
+                            }}
+                            className={`w-full py-2 px-2 flex items-center justify-between text-xs hover:bg-[#252A32] rounded ${
+                              m.symbol === pair.symbol ? 'bg-[#F7A600]/12' : ''
+                            }`}
+                          >
+                            <span className="inline-flex items-center gap-2 min-w-0">
+                              <CryptoIcon symbol={m.base_asset} size="xs" />
+                              <span className="text-left truncate">
+                                <span className="font-semibold text-[#EAECEF]">{m.base_asset}</span>
+                                <span className="text-[#848E9C]">/USDT</span>
+                              </span>
+                            </span>
+                            <span className="font-mono-tabular text-[#EAECEF]">
+                              ${formatUsd(m.current_price, mDec)}
+                            </span>
+                            <span
+                              className={`font-mono-tabular font-medium w-14 text-right ${
+                                m.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                               }`}
                             >
-                              <span className="inline-flex items-center gap-2 min-w-0">
-                                <CryptoIcon symbol={m.base_asset} size="xs" />
-                                <span className="text-left truncate">
-                                  <span className="font-semibold text-slate-900">{m.base_asset}</span>
-                                  <span className="text-slate-400">/USDT</span>
-                                </span>
-                              </span>
-                              <span className="font-mono-tabular text-slate-800">
-                                ${formatUsd(m.current_price, mDec)}
-                              </span>
-                              <span
-                                className={`font-mono-tabular font-medium w-14 text-right ${
-                                  m.change_24h_pct >= 0 ? 'text-emerald-600' : 'text-red-600'
-                                }`}
-                              >
-                                {m.change_24h_pct >= 0 ? '+' : ''}
-                                {m.change_24h_pct.toFixed(2)}%
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                              {m.change_24h_pct >= 0 ? '+' : ''}
+                              {m.change_24h_pct.toFixed(2)}%
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
-                </div>
-
-                <div className="h-7 w-px bg-slate-200" />
-
-                {/* Live Price */}
-                <div>
-                  <div
-                    className={`text-lg font-bold font-mono-tabular ${
-                      pair.change_24h_pct >= 0 ? 'text-emerald-600' : 'text-red-600'
-                    }`}
-                  >
-                    {formatUsd(pair.current_price, priceDecimals)}
                   </div>
-                  <div className="text-[11px] font-mono-tabular text-slate-500">
-                    ≈${formatUsd(pair.current_price, priceDecimals)} USD
-                  </div>
-                </div>
+                )}
               </div>
 
-              {/* 24H Stats */}
-              <div className="flex flex-wrap items-center gap-6 text-xs">
-                <div>
-                  <div className="text-[11px] text-slate-500">24H Change</div>
-                  <div
-                    className={`font-mono-tabular font-semibold ${
-                      pair.change_24h_pct >= 0 ? 'text-emerald-600' : 'text-red-600'
-                    }`}
-                  >
-                    {pair.change_24h_pct >= 0 ? '+' : ''}
-                    {pair.change_24h_pct.toFixed(2)}%
-                  </div>
+              <div className="h-7 w-px bg-[#2B3139]" />
+
+              {/* Live Price */}
+              <div>
+                <div
+                  className={`text-lg font-bold font-mono-tabular ${
+                    pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                  }`}
+                >
+                  {formatUsd(pair.current_price, priceDecimals)}
                 </div>
-                <div>
-                  <div className="text-[11px] text-slate-500">24H High</div>
-                  <div className="font-mono-tabular font-medium text-slate-900">
-                    {formatUsd(high24h, priceDecimals)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-500">24H Low</div>
-                  <div className="font-mono-tabular font-medium text-slate-900">
-                    {formatUsd(low24h, priceDecimals)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-500">24H Turnover(USDT)</div>
-                  <div className="font-mono-tabular font-medium text-slate-900">
-                    {formatUsd(turnover24h, 0)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-500">Spread</div>
-                  <div className="font-mono-tabular font-medium text-blue-600">
-                    {(pair.spread_bps / 100).toFixed(2)}% ({pair.spread_bps} bps)
-                  </div>
+                <div className="text-[11px] font-mono-tabular text-[#848E9C]">
+                  ≈${formatUsd(pair.current_price, priceDecimals)} USD
                 </div>
               </div>
             </div>
 
-            {/* MIDDLE SPLIT: FULL-WIDTH CHART + COMPACT NARROW ORDER BOOK */}
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_248px] gap-3 flex-1 items-stretch">
-              {/* CHART PANEL */}
-              <div className="min-w-0 border border-slate-200 rounded-xl bg-white flex flex-col overflow-hidden">
+            {/* 24H Stats */}
+            <div className="flex flex-wrap items-center gap-6 text-xs">
+              <div>
+                <div className="text-[11px] text-[#848E9C]">24H Change</div>
+                <div
+                  className={`font-mono-tabular font-semibold ${
+                    pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                  }`}
+                >
+                  {pair.change_24h_pct >= 0 ? '+' : ''}
+                  {pair.change_24h_pct.toFixed(2)}%
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-[#848E9C]">24H High</div>
+                <div className="font-mono-tabular font-medium text-[#EAECEF]">
+                  {formatUsd(high24h, priceDecimals)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-[#848E9C]">24H Low</div>
+                <div className="font-mono-tabular font-medium text-[#EAECEF]">
+                  {formatUsd(low24h, priceDecimals)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-[#848E9C]">24H Turnover(USDT)</div>
+                <div className="font-mono-tabular font-medium text-[#EAECEF]">
+                  {formatUsd(turnover24h, 0)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-[#848E9C]">Spread</div>
+                <div className="font-mono-tabular font-medium text-[#F7A600]">
+                  {(pair.spread_bps / 100).toFixed(2)}% ({pair.spread_bps} bps)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_215px] xl:grid-cols-[300px_minmax(0,1fr)_230px] gap-3 items-stretch">
+            {/* CENTER FLEX CHART PANEL */}
+            <div className={`${mobilePanel === 'CHART' ? 'flex' : 'hidden lg:flex'} lg:order-2 min-w-0 border border-[#2B3139] rounded-xl bg-[#161A1E] flex-col overflow-hidden`}>
                 {/* Chart Top Sub-nav */}
-                <div className="px-4 min-h-[42px] py-1.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs">
+                <div className="px-4 min-h-[42px] py-1.5 border-b border-[#2B3139] flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs">
                   <div className="flex items-center gap-5">
                     {(['CHART', 'OVERVIEW', 'DEPTH'] as ChartViewTab[]).map((t) => (
                       <button
@@ -1158,8 +1155,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         onClick={() => setChartViewTab(t)}
                         className={`py-1.5 border-b-2 font-semibold transition-colors whitespace-nowrap ${
                           chartViewTab === t
-                            ? 'border-blue-600 text-slate-900'
-                            : 'border-transparent text-slate-500 hover:text-slate-900'
+                            ? 'border-[#F7A600] text-[#EAECEF]'
+                            : 'border-transparent text-[#848E9C] hover:text-[#EAECEF]'
                         }`}
                       >
                         {t === 'CHART' ? 'Price Chart' : t === 'OVERVIEW' ? 'Market Info' : 'Order Depth'}
@@ -1168,7 +1165,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   </div>
 
                   {/* Chart Render Mode */}
-                  <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 rounded-lg">
+                  <div className="flex items-center gap-0.5 p-0.5 bg-[#12161C] border border-[#2B3139] rounded-lg">
                     {(
                       [
                         ['CANDLES', 'Candles'],
@@ -1185,8 +1182,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         }}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap ${
                           chartStyle === modeKey
-                            ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                            : 'text-slate-500 hover:text-slate-900'
+                            ? 'bg-[#252A32] text-[#F7A600] font-semibold'
+                            : 'text-[#848E9C] hover:text-[#EAECEF]'
                         }`}
                       >
                         {label}
@@ -1196,7 +1193,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 </div>
 
                 {/* Timeframe & Indicator Toggle Bar */}
-                <div className="px-4 py-1.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-white">
+                <div className="px-4 py-1.5 border-b border-[#2B3139] flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#161A1E]">
                   <div className="flex items-center gap-1 flex-wrap">
                     {(['1m', '5m', '15m', '30m', '1h', '4h', '1d'] as const).map((tf) => (
                       <button
@@ -1208,8 +1205,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         }}
                         className={`px-2 py-0.5 rounded font-medium transition-colors ${
                           timeframe === tf
-                            ? 'bg-slate-900 text-white font-semibold'
-                            : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                            ? 'bg-[#F7A600] text-[#0B0E11] font-bold'
+                            : 'text-[#848E9C] hover:bg-[#1E2329] hover:text-[#EAECEF]'
                         }`}
                       >
                         {tf}
@@ -1223,7 +1220,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       type="button"
                       onClick={() => setShowMa((v) => !v)}
                       className={`px-2 py-0.5 rounded font-medium transition-colors ${
-                        showMa ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-500 hover:text-slate-900'
+                        showMa ? 'bg-[#F7A600]/15 text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
                       }`}
                     >
                       MA
@@ -1232,7 +1229,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       type="button"
                       onClick={() => setShowEma((v) => !v)}
                       className={`px-2 py-0.5 rounded font-medium transition-colors ${
-                        showEma ? 'bg-violet-50 text-violet-700 font-semibold' : 'text-slate-500 hover:text-slate-900'
+                        showEma ? 'bg-violet-500/15 text-violet-400 font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
                       }`}
                     >
                       EMA
@@ -1241,7 +1238,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       type="button"
                       onClick={() => setShowBoll((v) => !v)}
                       className={`px-2 py-0.5 rounded font-medium transition-colors ${
-                        showBoll ? 'bg-sky-50 text-sky-700 font-semibold' : 'text-slate-500 hover:text-slate-900'
+                        showBoll ? 'bg-sky-500/15 text-sky-400 font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
                       }`}
                     >
                       BOLL
@@ -1250,7 +1247,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       type="button"
                       onClick={() => setShowRsi((v) => !v)}
                       className={`px-2 py-0.5 rounded font-medium transition-colors ${
-                        showRsi ? 'bg-amber-50 text-amber-700 font-semibold' : 'text-slate-500 hover:text-slate-900'
+                        showRsi ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
                       }`}
                     >
                       RSI
@@ -1259,22 +1256,22 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 </div>
 
                 {/* Live OHLCV & Active Indicator Readout Strip */}
-                <div className="px-4 py-1.5 border-b border-slate-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs bg-slate-50/40">
+                <div className="px-4 py-1.5 border-b border-[#2B3139] flex flex-wrap items-center gap-x-3 gap-y-1 text-xs bg-[#12161C]">
 
                   {activeCandle && (
-                    <div className="flex flex-wrap items-center gap-2.5 font-mono-tabular text-slate-500">
-                      <span className="font-semibold text-slate-700">{formatCandleTime(activeCandle.time)}</span>
+                    <div className="flex flex-wrap items-center gap-2.5 font-mono-tabular text-[#848E9C]">
+                      <span className="font-semibold text-[#B7BDC6]">{formatCandleTime(activeCandle.time)}</span>
                       <span>
-                        O <strong className="text-slate-900">{formatUsd(activeCandle.open, priceDecimals)}</strong>
+                        O <strong className="text-[#EAECEF]">{formatUsd(activeCandle.open, priceDecimals)}</strong>
                       </span>
                       <span>
-                        H <strong className="text-emerald-600">{formatUsd(activeCandle.high, priceDecimals)}</strong>
+                        H <strong className="text-[#0ECB81]">{formatUsd(activeCandle.high, priceDecimals)}</strong>
                       </span>
                       <span>
-                        L <strong className="text-red-600">{formatUsd(activeCandle.low, priceDecimals)}</strong>
+                        L <strong className="text-[#F6465D]">{formatUsd(activeCandle.low, priceDecimals)}</strong>
                       </span>
                       <span>
-                        C <strong className="text-slate-900">{formatUsd(activeCandle.close, priceDecimals)}</strong>
+                        C <strong className="text-[#EAECEF]">{formatUsd(activeCandle.close, priceDecimals)}</strong>
                       </span>
                       {(() => {
                         const cPct =
@@ -1282,7 +1279,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             ? ((activeCandle.close - activeCandle.open) / activeCandle.open) * 100
                             : 0;
                         return (
-                          <span className={`font-semibold ${cPct >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                          <span className={`font-semibold ${cPct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
                             {cPct >= 0 ? '+' : ''}
                             {cPct.toFixed(2)}%
                           </span>
@@ -1290,26 +1287,26 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       })()}
                       {showMa && chartStyle !== 'GRAPH' && (
                         <>
-                          <span className="text-blue-600">
+                          <span className="text-[#F7A600]">
                             MA7 <strong>{formatUsd(activeMa7 || activeCandle.close, priceDecimals)}</strong>
                           </span>
-                          <span className="text-amber-600">
+                          <span className="text-[#38BDF8]">
                             MA25 <strong>{formatUsd(activeMa25 || activeCandle.close, priceDecimals)}</strong>
                           </span>
                         </>
                       )}
                       {showEma && (
                         <>
-                          <span className="text-violet-600">
+                          <span className="text-violet-400">
                             EMA12 <strong>{formatUsd(activeEma12 || activeCandle.close, priceDecimals)}</strong>
                           </span>
-                          <span className="text-cyan-600">
+                          <span className="text-cyan-400">
                             EMA26 <strong>{formatUsd(activeEma26 || activeCandle.close, priceDecimals)}</strong>
                           </span>
                         </>
                       )}
                       {showRsi && (
-                        <span className="text-amber-700">
+                        <span className="text-amber-400">
                           RSI14 <strong>{(activeRsi ?? 50).toFixed(1)}</strong>
                         </span>
                       )}
@@ -1321,7 +1318,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 {chartViewTab === 'CHART' && (
                   <div className="flex-1 flex min-h-[395px]">
                     {/* Left Drawing Toolbar */}
-                    <div className="hidden sm:flex w-10 border-r border-slate-200 bg-white py-2.5 flex-col items-center gap-1.5 shrink-0">
+                    <div className="hidden sm:flex w-10 border-r border-[#2B3139] bg-[#12161C] py-2.5 flex-col items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         title="Crosshair"
@@ -1330,7 +1327,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           setDraftPoint(null);
                         }}
                         className={`p-1.5 rounded-md transition-colors ${
-                          activeTool === 'CROSSHAIR' ? 'bg-blue-50 text-blue-600' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-50'
+                          activeTool === 'CROSSHAIR' ? 'bg-[#F7A600]/15 text-[#F7A600]' : 'text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#1E2329]'
                         }`}
                       >
                         <Crosshair className="w-4 h-4" />
@@ -1343,7 +1340,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           setDraftPoint(null);
                         }}
                         className={`p-1.5 rounded-md transition-colors ${
-                          activeTool === 'TREND' ? 'bg-blue-50 text-blue-600' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-50'
+                          activeTool === 'TREND' ? 'bg-[#F7A600]/15 text-[#F7A600]' : 'text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#1E2329]'
                         }`}
                       >
                         <TrendingUp className="w-4 h-4" />
@@ -1356,7 +1353,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           setDraftPoint(null);
                         }}
                         className={`p-1.5 rounded-md transition-colors ${
-                          activeTool === 'HLINE' ? 'bg-blue-50 text-blue-600' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-50'
+                          activeTool === 'HLINE' ? 'bg-[#F7A600]/15 text-[#F7A600]' : 'text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#1E2329]'
                         }`}
                       >
                         <Minus className="w-4 h-4" />
@@ -1369,17 +1366,17 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           setDraftPoint(null);
                         }}
                         className={`p-1.5 rounded-md transition-colors ${
-                          activeTool === 'MEASURE' ? 'bg-blue-50 text-blue-600' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-50'
+                          activeTool === 'MEASURE' ? 'bg-[#F7A600]/15 text-[#F7A600]' : 'text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#1E2329]'
                         }`}
                       >
                         <Ruler className="w-4 h-4" />
                       </button>
-                      <div className="w-5 h-px bg-slate-200 my-1" />
+                      <div className="w-5 h-px bg-[#2B3139] my-1" />
                       <button
                         type="button"
                         title="Zoom In"
                         onClick={() => setZoomBars((z) => Math.max(14, z - 6))}
-                        className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-50"
+                        className="p-1.5 rounded-md text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#1E2329]"
                       >
                         <ZoomIn className="w-4 h-4" />
                       </button>
@@ -1387,7 +1384,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         type="button"
                         title="Zoom Out"
                         onClick={() => setZoomBars((z) => Math.min(100, z + 6))}
-                        className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-50"
+                        className="p-1.5 rounded-md text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#1E2329]"
                       >
                         <ZoomOut className="w-4 h-4" />
                       </button>
@@ -1402,14 +1399,14 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           setDraftPoint(null);
                           setMeasureRange(null);
                         }}
-                        className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-50"
+                        className="p-1.5 rounded-md text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#1E2329]"
                       >
                         <RotateCcw className="w-4 h-4" />
                       </button>
                     </div>
 
                     {/* Interactive Candlestick + Indicator SVG Canvas */}
-                    <div className="flex-1 px-2.5 pt-2 pb-2 flex flex-col gap-1.5 relative min-w-0">
+                    <div className="flex-1 px-2.5 pt-2 pb-2 flex flex-col gap-1.5 relative min-w-0 bg-[#161A1E]">
                       <div ref={chartCanvasWrapRef} className="flex-1 min-h-[270px] sm:min-h-[430px] relative">
                         <svg
                           ref={chartSvgRef}
@@ -1425,12 +1422,12 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         >
                         <defs>
                           <linearGradient id="nepefy-area-grad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#2563EB" stopOpacity="0.22" />
-                            <stop offset="100%" stopColor="#2563EB" stopOpacity="0.01" />
+                            <stop offset="0%" stopColor="#F7A600" stopOpacity="0.24" />
+                            <stop offset="100%" stopColor="#F7A600" stopOpacity="0.01" />
                           </linearGradient>
                           <linearGradient id="nepefy-boll-grad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#0284c7" stopOpacity="0.08" />
-                            <stop offset="100%" stopColor="#0284c7" stopOpacity="0.03" />
+                            <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.10" />
+                            <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.02" />
                           </linearGradient>
                         </defs>
 
@@ -1440,14 +1437,14 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           const val = yMax - ratio * (yMax - yMin);
                           return (
                             <g key={ratio}>
-                              <line x1="0" y1={y} x2={plotW} y2={y} stroke="#f1f5f9" strokeDasharray="3 3" />
+                              <line x1="0" y1={y} x2={plotW} y2={y} stroke="#1E2329" strokeDasharray="3 3" />
                               <text
                                 x={svgW - 6}
                                 y={y + 4.5}
                                 textAnchor="end"
                                 fontSize={isCompactChart ? '10.5' : '13'}
                                 fontWeight="600"
-                                fill="#475569"
+                                fill="#848E9C"
                                 fontFamily="JetBrains Mono, monospace"
                               >
                                 {formatUsd(val, priceDecimals)}
@@ -1466,7 +1463,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           const sampleTime = candles[sampleIdx]?.time;
                           return (
                             <g key={`v-${ratio}`}>
-                              <line x1={gx} y1="0" x2={gx} y2={showRsi ? rsiTop + rsiH : volTop + volH} stroke="#f8fafc" />
+                              <line x1={gx} y1="0" x2={gx} y2={showRsi ? rsiTop + rsiH : volTop + volH} stroke="#1B2028" />
                               {sampleTime && (
                                 <text
                                   x={gx}
@@ -1474,7 +1471,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   textAnchor="middle"
                                   fontSize="11.5"
                                   fontWeight="500"
-                                  fill="#64748b"
+                                  fill="#848E9C"
                                   fontFamily="JetBrains Mono, monospace"
                                 >
                                   {formatCandleTime(sampleTime)}
@@ -1485,8 +1482,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         })}
 
                         {/* Plot & Volume Divider */}
-                        <line x1="0" y1={volTop - 4} x2={plotW} y2={volTop - 4} stroke="#e2e8f0" strokeOpacity="0.7" />
-                        <line x1={plotW} y1="0" x2={plotW} y2={showRsi ? rsiTop + rsiH : volTop + volH} stroke="#f1f5f9" />
+                        <line x1="0" y1={volTop - 4} x2={plotW} y2={volTop - 4} stroke="#2B3139" strokeOpacity="0.85" />
+                        <line x1={plotW} y1="0" x2={plotW} y2={showRsi ? rsiTop + rsiH : volTop + volH} stroke="#2B3139" />
 
                         {/* Bollinger Bands Shaded Channel */}
                         {showBoll && candles.length > 2 && (
@@ -1503,14 +1500,14 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             />
                             <polyline
                               fill="none"
-                              stroke="#0284c7"
+                              stroke="#38BDF8"
                               strokeWidth="1"
-                              strokeOpacity="0.55"
+                              strokeOpacity="0.6"
                               points={indicators.bollUpper.map((v, i) => `${idxToX(i).toFixed(1)},${priceToY(v).toFixed(1)}`).join(' ')}
                             />
                             <polyline
                               fill="none"
-                              stroke="#0284c7"
+                              stroke="#38BDF8"
                               strokeWidth="1"
                               strokeDasharray="3 3"
                               strokeOpacity="0.45"
@@ -1518,9 +1515,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             />
                             <polyline
                               fill="none"
-                              stroke="#0284c7"
+                              stroke="#38BDF8"
                               strokeWidth="1"
-                              strokeOpacity="0.55"
+                              strokeOpacity="0.6"
                               points={indicators.bollLower.map((v, i) => `${idxToX(i).toFixed(1)},${priceToY(v).toFixed(1)}`).join(' ')}
                             />
                           </g>
@@ -1539,7 +1536,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             />
                             <polyline
                               fill="none"
-                              stroke="#2563eb"
+                              stroke="#F7A600"
                               strokeWidth="2.2"
                               strokeLinejoin="round"
                               strokeLinecap="round"
@@ -1553,15 +1550,15 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   cx={idxToX(candles.length - 1)}
                                   cy={priceToY(candles[candles.length - 1].close)}
                                   r="6"
-                                  fill="#2563eb"
-                                  fillOpacity="0.2"
+                                  fill="#F7A600"
+                                  fillOpacity="0.24"
                                 />
                                 <circle
                                   cx={idxToX(candles.length - 1)}
                                   cy={priceToY(candles[candles.length - 1].close)}
                                   r="3.2"
-                                  fill="#2563eb"
-                                  stroke="#ffffff"
+                                  fill="#F7A600"
+                                  stroke="#0B0E11"
                                   strokeWidth="1.5"
                                 />
                               </>
@@ -1584,7 +1581,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             const bodyTop = Math.min(yOpen, yClose);
                             const bodyH = Math.max(2, Math.abs(yClose - yOpen));
 
-                            const hollowFill = chartStyle === 'HOLLOW' && isUp ? '#ffffff' : color;
+                            const hollowFill = chartStyle === 'HOLLOW' && isUp ? '#161A1E' : color;
 
                             return (
                               <g key={`${c.time}-${idx}`}>
@@ -1617,7 +1614,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               y={volTop + (volH - vBarH)}
                               width={barW}
                               height={vBarH}
-                              fill={isUp ? '#a7f3d0' : '#fecdd3'}
+                              fill={isUp ? '#0ECB81' : '#F6465D'}
+                              fillOpacity="0.32"
                               rx="1"
                             />
                           );
@@ -1626,22 +1624,22 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         {/* RSI(14) Sub-Panel */}
                         {showRsi && (
                           <g>
-                            <line x1="0" y1={rsiTop - 5} x2={plotW} y2={rsiTop - 5} stroke="#e2e8f0" strokeOpacity="0.7" />
-                            <line x1="0" y1={rsiToY(70)} x2={plotW} y2={rsiToY(70)} stroke="#f1f5f9" strokeDasharray="3 3" />
-                            <line x1="0" y1={rsiToY(30)} x2={plotW} y2={rsiToY(30)} stroke="#f1f5f9" strokeDasharray="3 3" />
+                            <line x1="0" y1={rsiTop - 5} x2={plotW} y2={rsiTop - 5} stroke="#2B3139" strokeOpacity="0.85" />
+                            <line x1="0" y1={rsiToY(70)} x2={plotW} y2={rsiToY(70)} stroke="#1E2329" strokeDasharray="3 3" />
+                            <line x1="0" y1={rsiToY(30)} x2={plotW} y2={rsiToY(30)} stroke="#1E2329" strokeDasharray="3 3" />
                             <polyline
                               fill="none"
-                              stroke="#d97706"
+                              stroke="#F7A600"
                               strokeWidth="1.4"
                               strokeLinejoin="round"
                               points={indicators.rsi
                                 .map((val, idx) => `${idxToX(idx).toFixed(1)},${rsiToY(val).toFixed(1)}`)
                                 .join(' ')}
                             />
-                            <text x={svgW - 6} y={rsiToY(70) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill="#64748b" fontFamily="JetBrains Mono, monospace">
+                            <text x={svgW - 6} y={rsiToY(70) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill="#848E9C" fontFamily="JetBrains Mono, monospace">
                               70
                             </text>
-                            <text x={svgW - 6} y={rsiToY(30) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill="#64748b" fontFamily="JetBrains Mono, monospace">
+                            <text x={svgW - 6} y={rsiToY(30) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill="#848E9C" fontFamily="JetBrains Mono, monospace">
                               30
                             </text>
                           </g>
@@ -1652,7 +1650,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           <g pointerEvents="none">
                             <polyline
                               fill="none"
-                              stroke="#2563eb"
+                              stroke="#F7A600"
                               strokeWidth="1.4"
                               strokeLinejoin="round"
                               strokeLinecap="round"
@@ -1662,7 +1660,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             />
                             <polyline
                               fill="none"
-                              stroke="#f59e0b"
+                              stroke="#38BDF8"
                               strokeWidth="1.35"
                               strokeLinejoin="round"
                               strokeLinecap="round"
@@ -1678,7 +1676,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           <g pointerEvents="none">
                             <polyline
                               fill="none"
-                              stroke="#7c3aed"
+                              stroke="#A78BFA"
                               strokeWidth="1.35"
                               strokeLinejoin="round"
                               points={indicators.ema12
@@ -1687,7 +1685,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             />
                             <polyline
                               fill="none"
-                              stroke="#0891b2"
+                              stroke="#22D3EE"
                               strokeWidth="1.35"
                               strokeLinejoin="round"
                               points={indicators.ema26
@@ -1706,7 +1704,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               textAnchor="middle"
                               fontSize="12.5"
                               fontWeight="700"
-                              fill="#059669"
+                              fill="#0ECB81"
                               fontFamily="JetBrains Mono, monospace"
                             >
                               {formatUsd(candles[peakHighIdx].high, priceDecimals)}
@@ -1721,7 +1719,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               textAnchor="middle"
                               fontSize="12.5"
                               fontWeight="700"
-                              fill="#e11d48"
+                              fill="#F6465D"
                               fontFamily="JetBrains Mono, monospace"
                             >
                               {formatUsd(candles[troughLowIdx].low, priceDecimals)}
@@ -1735,7 +1733,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           if (!targetP || targetP < yMin || targetP > yMax) return null;
                           const oy = priceToY(targetP);
                           const isBuyOrd = ord.side === 'BUY' || ord.side === 'LONG';
-                          const col = isBuyOrd ? '#059669' : '#e11d48';
+                          const col = isBuyOrd ? '#0ECB81' : '#F6465D';
                           return (
                             <g key={`ord-line-${ord.id}`} pointerEvents="none">
                               <line x1="0" y1={oy} x2={plotW} y2={oy} stroke={col} strokeWidth="1" strokeDasharray="4 2" />
@@ -1746,7 +1744,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 textAnchor="middle"
                                 fontSize="10.5"
                                 fontWeight="700"
-                                fill="#ffffff"
+                                fill="#0B0E11"
                                 fontFamily="JetBrains Mono, monospace"
                               >
                                 {ord.order_mode === 'LIMIT' ? `Limit ${ord.side}` : `Entry ${ord.side}`}
@@ -1761,15 +1759,15 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           const hy = priceToY(hp);
                           return (
                             <g key={`hl-${i}`} pointerEvents="none">
-                              <line x1="0" y1={hy} x2={plotW} y2={hy} stroke="#2563eb" strokeWidth="1.25" strokeDasharray="5 3" />
-                              <rect x={plotW - 76} y={hy - 10} width="72" height="20" rx="4" fill="#eff6ff" stroke="#93c5fd" />
+                              <line x1="0" y1={hy} x2={plotW} y2={hy} stroke="#F7A600" strokeWidth="1.25" strokeDasharray="5 3" />
+                              <rect x={plotW - 76} y={hy - 10} width="72" height="20" rx="4" fill="#1E2329" stroke="#F7A600" />
                               <text
                                 x={plotW - 40}
                                 y={hy + 3.5}
                                 textAnchor="middle"
                                 fontSize="10.5"
                                 fontWeight="700"
-                                fill="#1d4ed8"
+                                fill="#F7A600"
                                 fontFamily="JetBrains Mono, monospace"
                               >
                                 {formatUsd(hp, priceDecimals)}
@@ -1786,7 +1784,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             y1={priceToY(tl.p1)}
                             x2={idxToX(tl.x2Idx)}
                             y2={priceToY(tl.p2)}
-                            stroke="#2563eb"
+                            stroke="#F7A600"
                             strokeWidth="1.75"
                           />
                         ))}
@@ -1796,7 +1794,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             y1={priceToY(draftPoint.price)}
                             x2={idxToX(hoverIdx)}
                             y2={priceToY(hoverYPrice ?? candles[hoverIdx]?.close ?? draftPoint.price)}
-                            stroke="#2563eb"
+                            stroke="#F7A600"
                             strokeDasharray="4 3"
                             strokeWidth="1.5"
                           />
@@ -1829,7 +1827,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 width={rw}
                                 height={rh}
                                 fill={isPos ? '#0ECB81' : '#F6465D'}
-                                fillOpacity="0.12"
+                                fillOpacity="0.14"
                                 stroke={isPos ? '#0ECB81' : '#F6465D'}
                                 strokeDasharray="3 2"
                               />
@@ -1839,7 +1837,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 width="156"
                                 height="22"
                                 rx="4"
-                                fill={isPos ? '#059669' : '#e11d48'}
+                                fill={isPos ? '#20B26C' : '#EF454A'}
                               />
                               <text
                                 x={Math.max(82, Math.min(plotW - 82, rx + rw / 2))}
@@ -1861,10 +1859,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         {(() => {
                           const liveColor =
                             chartStyle === 'GRAPH'
-                              ? '#2563eb'
+                              ? '#F7A600'
                               : pair.change_24h_pct >= 0
-                              ? '#059669'
-                              : '#e11d48';
+                              ? '#0ECB81'
+                              : '#F6465D';
+                          const liveTextColor = chartStyle === 'GRAPH' || pair.change_24h_pct >= 0 ? '#0B0E11' : '#ffffff';
                           const liveY = Math.max(15, Math.min(pricePlotH - 15, priceToY(pair.current_price)));
                           return (
                             <g pointerEvents="none">
@@ -1884,7 +1883,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 textAnchor="middle"
                                 fontSize={isCompactChart ? '11.5' : '14'}
                                 fontWeight="700"
-                                fill="#ffffff"
+                                fill={liveTextColor}
                                 fontFamily="JetBrains Mono, monospace"
                               >
                                 {formatUsd(pair.current_price, priceDecimals)}
@@ -1901,7 +1900,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               y1="0"
                               x2={idxToX(hoverIdx)}
                               y2={showRsi ? rsiTop + rsiH : volTop + volH}
-                              stroke="#94a3b8"
+                              stroke="#474D57"
                               strokeDasharray="3 3"
                               strokeWidth="1"
                             />
@@ -1912,7 +1911,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   y1={priceToY(hoverYPrice)}
                                   x2={plotW}
                                   y2={priceToY(hoverYPrice)}
-                                  stroke="#94a3b8"
+                                  stroke="#474D57"
                                   strokeDasharray="3 3"
                                   strokeWidth="1"
                                 />
@@ -1922,7 +1921,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   width={axisReserve - 4}
                                   height="26"
                                   rx="4"
-                                  fill="#0f172a"
+                                  fill="#252A32"
+                                  stroke="#474D57"
                                 />
                                 <text
                                   x={svgW - (axisReserve - 4) / 2}
@@ -1930,7 +1930,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   textAnchor="middle"
                                   fontSize={isCompactChart ? '11' : '13.5'}
                                   fontWeight="700"
-                                  fill="#ffffff"
+                                  fill="#EAECEF"
                                   fontFamily="JetBrains Mono, monospace"
                                 >
                                   {formatUsd(hoverYPrice, priceDecimals)}
@@ -1943,7 +1943,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               width="62"
                               height="20"
                               rx="4"
-                              fill="#0f172a"
+                              fill="#252A32"
+                              stroke="#474D57"
                             />
                             <text
                               x={Math.max(33, Math.min(plotW - 33, idxToX(hoverIdx)))}
@@ -1951,7 +1952,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               textAnchor="middle"
                               fontSize="11"
                               fontWeight="700"
-                              fill="#ffffff"
+                              fill="#EAECEF"
                               fontFamily="JetBrains Mono, monospace"
                             >
                               {formatCandleTime(candles[hoverIdx].time)}
@@ -1962,7 +1963,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       </div>
 
                       {/* Bottom Chart Controls Bar */}
-                      <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                      <div className="pt-2 border-t border-[#2B3139] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#848E9C]">
                         <div className="flex items-center gap-2.5">
                           {(
                             [
@@ -1981,20 +1982,20 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 setPanOffset(0);
                               }}
                               className={`font-medium transition-colors ${
-                                zoomBars === bars ? 'text-blue-600 font-semibold' : 'hover:text-slate-900'
+                                zoomBars === bars ? 'text-[#F7A600] font-semibold' : 'hover:text-[#EAECEF]'
                               }`}
                             >
                               {label}
                             </button>
                           ))}
 
-                          <div className="flex items-center gap-0.5 pl-2 border-l border-slate-200">
+                          <div className="flex items-center gap-0.5 pl-2 border-l border-[#2B3139]">
                             <button
                               type="button"
                               title="Pan Back"
                               disabled={clampedPan >= maxPanOffset}
                               onClick={() => setPanOffset((p) => Math.min(maxPanOffset, p + 8))}
-                              className="p-0.5 rounded hover:bg-slate-100 disabled:opacity-30"
+                              className="p-0.5 rounded hover:bg-[#252A32] hover:text-[#EAECEF] disabled:opacity-30"
                             >
                               <ChevronLeft className="w-3.5 h-3.5" />
                             </button>
@@ -2003,7 +2004,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               title="Pan Forward"
                               disabled={clampedPan <= 0}
                               onClick={() => setPanOffset((p) => Math.max(0, p - 8))}
-                              className="p-0.5 rounded hover:bg-slate-100 disabled:opacity-30"
+                              className="p-0.5 rounded hover:bg-[#252A32] hover:text-[#EAECEF] disabled:opacity-30"
                             >
                               <ChevronRight className="w-3.5 h-3.5" />
                             </button>
@@ -2011,7 +2012,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setPanOffset(0)}
-                                className="px-1.5 py-0.5 text-[10px] font-semibold text-blue-600 hover:bg-blue-50 rounded"
+                                className="px-1.5 py-0.5 text-[10px] font-semibold text-[#F7A600] hover:bg-[#F7A600]/10 rounded"
                               >
                                 Live
                               </button>
@@ -2019,7 +2020,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           </div>
 
                           {activeTool !== 'CROSSHAIR' && (
-                            <span className="text-blue-600 font-medium pl-2 border-l border-slate-200">
+                            <span className="text-[#F7A600] font-medium pl-2 border-l border-[#2B3139]">
                               {activeTool === 'HLINE'
                                 ? 'Click chart to place S/R level'
                                 : activeTool === 'TREND'
@@ -2032,7 +2033,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             </span>
                           )}
                         </div>
-                        <div className="font-mono-tabular text-slate-600">
+                        <div className="font-mono-tabular text-[#848E9C]">
                           <UtcLiveClock />
                         </div>
                       </div>
@@ -2042,35 +2043,35 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
                 {chartViewTab === 'OVERVIEW' && (
                   <div className="p-6 space-y-4 text-xs">
-                    <h3 className="text-sm font-semibold text-slate-900">
+                    <h3 className="text-sm font-semibold text-[#EAECEF]">
                       {pair.name} ({pair.base_asset}) Market Summary
                     </h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 border-t border-slate-200 pt-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 border-t border-[#2B3139] pt-4">
                       <div>
-                        <div className="text-slate-500">Spot Pair</div>
-                        <div className="mt-1 font-semibold text-slate-900">{pair.symbol}</div>
+                        <div className="text-[#848E9C]">Spot Pair</div>
+                        <div className="mt-1 font-semibold text-[#EAECEF]">{pair.symbol}</div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Live Mark Price</div>
-                        <div className="mt-1 font-mono-tabular font-semibold text-slate-900">
+                        <div className="text-[#848E9C]">Live Mark Price</div>
+                        <div className="mt-1 font-mono-tabular font-semibold text-[#EAECEF]">
                           ${formatUsd(pair.current_price, priceDecimals)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Spread (bps)</div>
-                        <div className="mt-1 font-mono-tabular text-blue-600">{pair.spread_bps} bps</div>
+                        <div className="text-[#848E9C]">Spread (bps)</div>
+                        <div className="mt-1 font-mono-tabular text-[#F7A600]">{pair.spread_bps} bps</div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Best Bid</div>
-                        <div className="mt-1 font-mono-tabular text-emerald-600">${formatUsd(pair.bid, priceDecimals)}</div>
+                        <div className="text-[#848E9C]">Best Bid</div>
+                        <div className="mt-1 font-mono-tabular text-[#0ECB81]">${formatUsd(pair.bid, priceDecimals)}</div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Best Ask</div>
-                        <div className="mt-1 font-mono-tabular text-red-600">${formatUsd(pair.ask, priceDecimals)}</div>
+                        <div className="text-[#848E9C]">Best Ask</div>
+                        <div className="mt-1 font-mono-tabular text-[#F6465D]">${formatUsd(pair.ask, priceDecimals)}</div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Settlement Currency</div>
-                        <div className="mt-1 font-semibold text-slate-900">USDT (Live Feed)</div>
+                        <div className="text-[#848E9C]">Settlement Currency</div>
+                        <div className="mt-1 font-semibold text-[#EAECEF]">USDT (Live Feed)</div>
                       </div>
                     </div>
                   </div>
@@ -2079,10 +2080,10 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 {chartViewTab === 'DEPTH' && (
                   <div className="p-5 space-y-4">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-900">Interactive Order Depth</span>
-                      <span className="font-mono-tabular text-slate-500">
-                        Bids <strong className="text-emerald-600">{orderBook.bidRatio}%</strong> · Asks{' '}
-                        <strong className="text-red-600">{orderBook.askRatio}%</strong>
+                      <span className="font-semibold text-[#EAECEF]">Interactive Order Depth</span>
+                      <span className="font-mono-tabular text-[#848E9C]">
+                        Bids <strong className="text-[#0ECB81]">{orderBook.bidRatio}%</strong> · Asks{' '}
+                        <strong className="text-[#F6465D]">{orderBook.askRatio}%</strong>
                       </span>
                     </div>
 
@@ -2127,7 +2128,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       const askPts = askPointsData.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`);
 
                       return (
-                        <div className="border border-slate-200 rounded-xl bg-slate-50/40 p-2.5">
+                        <div className="border border-[#2B3139] rounded-xl bg-[#12161C] p-2.5">
                           <svg
                             ref={depthSvgRef}
                             viewBox={`0 0 ${dw} ${dh}`}
@@ -2140,7 +2141,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             }}
                             onMouseLeave={() => setDepthHoverX(null)}
                           >
-                            <line x1={dw / 2} y1="6" x2={dw / 2} y2={dh - 18} stroke="#cbd5e1" strokeDasharray="3 3" />
+                            <line x1={dw / 2} y1="6" x2={dw / 2} y2={dh - 18} stroke="#2B3139" strokeDasharray="3 3" />
                             {bidPts.length > 0 && (
                               <>
                                 <polygon
@@ -2168,15 +2169,15 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   y1="6"
                                   x2={hoveredDepth.x}
                                   y2={dh - 18}
-                                  stroke="#64748b"
+                                  stroke="#474D57"
                                   strokeDasharray="3 3"
                                 />
                                 <circle
                                   cx={hoveredDepth.x}
                                   cy={hoveredDepth.y}
                                   r="4"
-                                  fill={hoveredDepth.side === 'BID' ? '#059669' : '#e11d48'}
-                                  stroke="#ffffff"
+                                  fill={hoveredDepth.side === 'BID' ? '#0ECB81' : '#F6465D'}
+                                  stroke="#0B0E11"
                                   strokeWidth="1.5"
                                 />
                                 <rect
@@ -2185,7 +2186,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   width="150"
                                   height="20"
                                   rx="4"
-                                  fill="#0f172a"
+                                  fill="#252A32"
+                                  stroke="#474D57"
                                 />
                                 <text
                                   x={Math.max(79, Math.min(dw - 79, hoveredDepth.x))}
@@ -2193,7 +2195,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   textAnchor="middle"
                                   fontSize="9"
                                   fontWeight="600"
-                                  fill="#ffffff"
+                                  fill="#EAECEF"
                                   fontFamily="JetBrains Mono, monospace"
                                 >
                                   ${formatUsd(hoveredDepth.price, priceDecimals)} · {hoveredDepth.total.toFixed(qtyDecimals)}
@@ -2205,7 +2207,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               y={dh - 4}
                               textAnchor="middle"
                               fontSize="9.5"
-                              fill="#475569"
+                              fill="#848E9C"
                               fontFamily="JetBrains Mono, monospace"
                             >
                               Mid ${formatUsd(pair.current_price, priceDecimals)}
@@ -2217,20 +2219,20 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
                     <div className="grid grid-cols-2 gap-4 text-xs font-mono-tabular">
                       <div className="space-y-1">
-                        <div className="text-emerald-600 font-semibold mb-2">Buy Liquidity (Bids)</div>
+                        <div className="text-[#0ECB81] font-semibold mb-2">Buy Liquidity (Bids)</div>
                         {orderBook.bids.slice(0, 6).map((b, i) => (
-                          <div key={i} className="flex items-center justify-between py-1 px-2 bg-emerald-50/70 rounded">
-                            <span className="text-emerald-700">${formatUsd(b.price, priceDecimals)}</span>
-                            <span className="text-slate-700">{b.total.toFixed(qtyDecimals)}</span>
+                          <div key={i} className="flex items-center justify-between py-1 px-2 bg-[#0ECB81]/10 rounded">
+                            <span className="text-[#0ECB81]">${formatUsd(b.price, priceDecimals)}</span>
+                            <span className="text-[#B7BDC6]">{b.total.toFixed(qtyDecimals)}</span>
                           </div>
                         ))}
                       </div>
                       <div className="space-y-1">
-                        <div className="text-red-600 font-semibold mb-2">Sell Liquidity (Asks)</div>
+                        <div className="text-[#F6465D] font-semibold mb-2">Sell Liquidity (Asks)</div>
                         {orderBook.asks.slice(-6).reverse().map((a, i) => (
-                          <div key={i} className="flex items-center justify-between py-1 px-2 bg-red-50/70 rounded">
-                            <span className="text-red-700">${formatUsd(a.price, priceDecimals)}</span>
-                            <span className="text-slate-700">{a.total.toFixed(qtyDecimals)}</span>
+                          <div key={i} className="flex items-center justify-between py-1 px-2 bg-[#F6465D]/10 rounded">
+                            <span className="text-[#F6465D]">${formatUsd(a.price, priceDecimals)}</span>
+                            <span className="text-[#B7BDC6]">{a.total.toFixed(qtyDecimals)}</span>
                           </div>
                         ))}
                       </div>
@@ -2239,17 +2241,17 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 )}
               </div>
 
-              {/* MIDDLE COLUMN: COMPACT ORDER BOOK & RECENT TRADES */}
-              <div className="min-w-0 border border-slate-200 rounded-xl bg-white flex flex-col overflow-hidden">
+              {/* RIGHT COMPACT COLUMN ON DESKTOP: ORDER BOOK & RECENT TRADES */}
+              <div className={`${mobilePanel === 'CHART' ? 'flex' : 'hidden lg:flex'} lg:order-3 min-w-0 border border-[#2B3139] rounded-xl bg-[#161A1E] flex-col overflow-hidden`}>
                 {/* Tabs: Order Book | Recent Trades */}
-                <div className="px-2.5 h-10 border-b border-slate-200 flex items-center gap-3.5 text-xs">
+                <div className="px-2 h-10 border-b border-[#2B3139] flex items-center gap-2.5 text-[11px] xl:text-xs">
                   <button
                     type="button"
                     onClick={() => setCenterBookTab('ORDER_BOOK')}
                     className={`h-10 border-b-2 font-semibold transition-colors whitespace-nowrap ${
                       centerBookTab === 'ORDER_BOOK'
-                        ? 'border-blue-600 text-slate-900'
-                        : 'border-transparent text-slate-500 hover:text-slate-900'
+                        ? 'border-[#F7A600] text-[#EAECEF]'
+                        : 'border-transparent text-[#848E9C] hover:text-[#EAECEF]'
                     }`}
                   >
                     Order Book
@@ -2259,8 +2261,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     onClick={() => setCenterBookTab('RECENT_TRADES')}
                     className={`h-10 border-b-2 font-semibold transition-colors whitespace-nowrap ${
                       centerBookTab === 'RECENT_TRADES'
-                        ? 'border-blue-600 text-slate-900'
-                        : 'border-transparent text-slate-500 hover:text-slate-900'
+                        ? 'border-[#F7A600] text-[#EAECEF]'
+                        : 'border-transparent text-[#848E9C] hover:text-[#EAECEF]'
                     }`}
                   >
                     Recent Trades
@@ -2270,7 +2272,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 {centerBookTab === 'ORDER_BOOK' ? (
                   <div className="flex-1 flex flex-col justify-between">
                     {/* Controls: All/Bids/Asks & Step Precision */}
-                    <div className="px-2.5 py-2 border-b border-slate-100 flex items-center justify-between gap-1">
+                    <div className="px-2 py-2 border-b border-[#2B3139] flex items-center justify-between gap-1">
                       <div className="flex items-center gap-0.5">
                         {(['BOTH', 'BIDS', 'ASKS'] as BookFilter[]).map((f) => (
                           <button
@@ -2278,7 +2280,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             type="button"
                             onClick={() => setBookFilter(f)}
                             className={`px-1.5 py-0.5 text-[11px] font-medium rounded ${
-                              bookFilter === f ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100'
+                              bookFilter === f ? 'bg-[#F7A600] text-[#0B0E11] font-bold' : 'text-[#848E9C] hover:bg-[#1E2329] hover:text-[#EAECEF]'
                             }`}
                           >
                             {f === 'BOTH' ? 'All' : f === 'BIDS' ? 'Buy' : 'Sell'}
@@ -2295,12 +2297,12 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           { value: 5 as const, label: '0.5' },
                           { value: 10 as const, label: '1.0' },
                         ]}
-                        buttonClassName="h-6 px-2 text-[11px] font-mono-tabular bg-slate-50 border border-slate-200 rounded text-slate-700 hover:bg-slate-100"
+                        buttonClassName="h-6 px-2 text-[11px] font-mono-tabular bg-[#1E2329] border border-[#2B3139] rounded text-[#B7BDC6] hover:bg-[#252A32]"
                         menuClassName="w-20 font-mono-tabular"
                       />
                     </div>
 
-                    <div className="px-2.5 py-1.5 grid grid-cols-3 text-[10px] font-medium text-slate-400">
+                    <div className="px-2.5 py-1.5 grid grid-cols-3 text-[10px] font-medium text-[#707A8A]">
                       <span className="truncate">Price(USDT)</span>
                       <span className="text-right truncate">Qty({pair.base_asset})</span>
                       <span className="text-right truncate">Total({pair.base_asset})</span>
@@ -2314,32 +2316,32 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             key={`ask-${idx}`}
                             type="button"
                             onClick={() => handleSelectBookPrice(row.price)}
-                            className="w-full relative px-2.5 py-1 grid grid-cols-3 items-center text-left hover:bg-slate-50"
+                            className="w-full relative px-2.5 py-1 grid grid-cols-3 items-center text-left hover:bg-[#1E2329]"
                           >
                             <span
-                              className="absolute right-0 top-0 bottom-0 bg-red-50 pointer-events-none"
+                              className="absolute right-0 top-0 bottom-0 bg-[#F6465D]/15 pointer-events-none"
                               style={{ width: `${row.depthPct}%` }}
                             />
-                            <span className="relative text-red-600 font-medium truncate">
+                            <span className="relative text-[#F6465D] font-medium truncate">
                               {formatUsd(row.price, priceDecimals)}
                             </span>
-                            <span className="relative text-right text-slate-700 truncate">{row.qty.toFixed(bookQtyDecimals)}</span>
-                            <span className="relative text-right text-slate-500 truncate">{row.total.toFixed(bookQtyDecimals)}</span>
+                            <span className="relative text-right text-[#EAECEF] truncate">{row.qty.toFixed(bookQtyDecimals)}</span>
+                            <span className="relative text-right text-[#848E9C] truncate">{row.total.toFixed(bookQtyDecimals)}</span>
                           </button>
                         ))}
                       </div>
                     )}
 
                     {/* MIDDLE LIVE PRICE LINE */}
-                    <div className="px-2.5 py-1.5 my-0.5 border-y border-slate-100 bg-slate-50/70 flex items-center justify-between gap-1">
+                    <div className="px-2.5 py-1.5 my-0.5 border-y border-[#2B3139] bg-[#1E2329] flex items-center justify-between gap-1">
                       <span
                         className={`text-xs font-bold font-mono-tabular whitespace-nowrap ${
-                          pair.change_24h_pct >= 0 ? 'text-emerald-600' : 'text-red-600'
+                          pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                         }`}
                       >
                         {formatUsd(pair.current_price, priceDecimals)}
                       </span>
-                      <span className="text-[10px] font-mono-tabular text-slate-500 whitespace-nowrap truncate">
+                      <span className="text-[10px] font-mono-tabular text-[#848E9C] whitespace-nowrap truncate">
                         ≈${formatUsd(pair.current_price, priceDecimals)}
                       </span>
                     </div>
@@ -2352,37 +2354,37 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             key={`bid-${idx}`}
                             type="button"
                             onClick={() => handleSelectBookPrice(row.price)}
-                            className="w-full relative px-2.5 py-1 grid grid-cols-3 items-center text-left hover:bg-slate-50"
+                            className="w-full relative px-2.5 py-1 grid grid-cols-3 items-center text-left hover:bg-[#1E2329]"
                           >
                             <span
-                              className="absolute right-0 top-0 bottom-0 bg-emerald-50 pointer-events-none"
+                              className="absolute right-0 top-0 bottom-0 bg-[#0ECB81]/15 pointer-events-none"
                               style={{ width: `${row.depthPct}%` }}
                             />
-                            <span className="relative text-emerald-600 font-medium truncate">
+                            <span className="relative text-[#0ECB81] font-medium truncate">
                               {formatUsd(row.price, priceDecimals)}
                             </span>
-                            <span className="relative text-right text-slate-700 truncate">{row.qty.toFixed(bookQtyDecimals)}</span>
-                            <span className="relative text-right text-slate-500 truncate">{row.total.toFixed(bookQtyDecimals)}</span>
+                            <span className="relative text-right text-[#EAECEF] truncate">{row.qty.toFixed(bookQtyDecimals)}</span>
+                            <span className="relative text-right text-[#848E9C] truncate">{row.total.toFixed(bookQtyDecimals)}</span>
                           </button>
                         ))}
                       </div>
                     )}
 
-                    {/* BOTTOM B / S SENTIMENT RATIO BAR (Matching screenshot bottom of Order Book) */}
-                    <div className="px-2.5 py-2 border-t border-slate-100">
+                    {/* BOTTOM B / S SENTIMENT RATIO BAR */}
+                    <div className="px-2.5 py-2 border-t border-[#2B3139]">
                       <div className="flex items-center justify-between text-[10.5px] font-mono-tabular mb-1">
-                        <span className="text-emerald-600 font-semibold">B {orderBook.bidRatio}%</span>
-                        <span className="text-red-600 font-semibold">{orderBook.askRatio}% S</span>
+                        <span className="text-[#0ECB81] font-semibold">B {orderBook.bidRatio}%</span>
+                        <span className="text-[#F6465D] font-semibold">{orderBook.askRatio}% S</span>
                       </div>
-                      <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-slate-100">
-                        <div className="bg-emerald-500 h-full" style={{ width: `${orderBook.bidRatio}%` }} />
-                        <div className="bg-red-500 h-full" style={{ width: `${orderBook.askRatio}%` }} />
+                      <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-[#1E2329]">
+                        <div className="bg-[#0ECB81] h-full" style={{ width: `${orderBook.bidRatio}%` }} />
+                        <div className="bg-[#F6465D] h-full" style={{ width: `${orderBook.askRatio}%` }} />
                       </div>
                     </div>
                   </div>
                 ) : (
                   <div className="flex-1 flex flex-col">
-                    <div className="px-2.5 py-2 grid grid-cols-3 text-[10px] font-medium text-slate-400 border-b border-slate-100">
+                    <div className="px-2.5 py-2 grid grid-cols-3 text-[10px] font-medium text-[#707A8A] border-b border-[#2B3139]">
                       <span className="truncate">Price(USDT)</span>
                       <span className="text-right truncate">Qty({pair.base_asset})</span>
                       <span className="text-right truncate">Time</span>
@@ -2390,93 +2392,23 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     <div className="divide-y divide-transparent py-1 text-[10.5px] font-mono-tabular overflow-y-auto">
                       {recentTrades.map((tr) => (
                         <div key={tr.id} className="px-2.5 py-1.5 grid grid-cols-3 items-center">
-                          <span className={tr.isBuy ? 'text-emerald-600 font-medium' : 'text-red-600 font-medium'}>
+                          <span className={tr.isBuy ? 'text-[#0ECB81] font-medium' : 'text-[#F6465D] font-medium'}>
                             {formatUsd(tr.price, priceDecimals)}
                           </span>
-                          <span className="text-right text-slate-700">{tr.qty.toFixed(bookQtyDecimals)}</span>
-                          <span className="text-right text-slate-400">{tr.timeStr}</span>
+                          <span className="text-right text-[#EAECEF]">{tr.qty.toFixed(bookQtyDecimals)}</span>
+                          <span className="text-right text-[#707A8A]">{tr.timeStr}</span>
                         </div>
                       ))}
                     </div>
                   </div>
                 )}
               </div>
-            </div>
 
-            {/* MOBILE CHART QUICK HOLDING & BUY/SELL CTA BAR (Matches mobile reference Screen 3) */}
-            <div className="lg:hidden space-y-2.5">
-              <div className="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <CryptoIcon symbol={pair.base_asset} size="md" />
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-medium text-slate-500">
-                      {availableCoin > 0 ? `Your ${pair.base_asset} Balance` : 'Available USDT Balance'}
-                    </div>
-                    <div className="text-sm font-bold font-mono-tabular text-slate-900 truncate">
-                      {availableCoin > 0
-                        ? `${availableCoin.toFixed(qtyDecimals)} ${pair.base_asset}`
-                        : `$${formatUsd(effectiveMainBalance)} USDT`}
-                    </div>
-                  </div>
-                </div>
-                {availableCoin > 0 && currentHolding ? (
-                  (() => {
-                    const costBasis = Number((availableCoin * Number(currentHolding.avg_entry_price || 0)).toFixed(2));
-                    const curVal = Number((availableCoin * pair.current_price).toFixed(2));
-                    const pnl = Number((curVal - costBasis).toFixed(2));
-                    return (
-                      <div className="text-right shrink-0">
-                        <div className="text-sm font-bold font-mono-tabular text-slate-900">
-                          ${formatUsd(curVal)}
-                        </div>
-                        <div className={`text-[11px] font-mono-tabular font-semibold ${pnl >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                          {pnl >= 0 ? `+$${formatUsd(pnl)}` : `-$${formatUsd(Math.abs(pnl))}`}
-                        </div>
-                      </div>
-                    );
-                  })()
-                ) : (
-                  <div className="text-right shrink-0">
-                    <div className="text-[11px] text-slate-400">24H Range</div>
-                    <div className="text-[11px] font-mono-tabular font-medium text-slate-700">
-                      ${formatUsd(low24h, priceDecimals)} – ${formatUsd(high24h, priceDecimals)}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSide('BUY');
-                    setPriceInput(pair.ask.toFixed(priceDecimals));
-                    setMobilePanel('TRADE');
-                  }}
-                  className="min-h-[46px] rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-sm font-bold transition-colors"
-                >
-                  Buy {pair.base_asset}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSide('SELL');
-                    setPriceInput(pair.bid.toFixed(priceDecimals));
-                    setMobilePanel('TRADE');
-                  }}
-                  className="min-h-[46px] rounded-xl bg-[#F6465D] hover:bg-[#E03B52] text-white text-sm font-bold transition-colors"
-                >
-                  Sell {pair.base_asset}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT 3-COLUMN BINANCE-STANDARD TRADE ORDER TICKET */}
-          <form
-            onSubmit={handleSubmitOrder}
-            className={`${mobilePanel === 'TRADE' ? 'flex' : 'hidden lg:flex'} xl:col-span-3 border border-slate-200 rounded-xl bg-white p-3.5 flex-col gap-3`}
-          >
+            {/* LEFT COLUMN ON DESKTOP: BYBIT-STANDARD TRADE ORDER TICKET */}
+            <form
+              onSubmit={handleSubmitOrder}
+              className={`${mobilePanel === 'TRADE' ? 'flex' : 'hidden lg:flex'} lg:order-1 min-w-0 border border-[#2B3139] rounded-xl bg-[#161A1E] p-3.5 flex-col gap-3`}
+            >
             {(() => {
               const isBuy = side === 'BUY';
               const numericVal = Math.max(0, Number(orderValueInput || 0));
@@ -2489,25 +2421,25 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   ? Math.max(0, numericVal - estFeeUsd) / activeQuotePrice
                   : Math.max(0, numericQty * (1 - feeRate));
               const focusRing = isBuy
-                ? 'focus-within:border-[#047857] focus-within:bg-white'
-                : 'focus-within:border-[#F6465D] focus-within:bg-white';
+                ? 'focus-within:border-[#0ECB81] focus-within:bg-[#12161C]'
+                : 'focus-within:border-[#F6465D] focus-within:bg-[#12161C]';
               const noSpinInput =
                 'bg-transparent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none';
-              const accentText = isBuy ? 'text-[#047857]' : 'text-[#F6465D]';
-              const accentBg = isBuy ? 'bg-[#047857]' : 'bg-[#F6465D]';
+              const accentText = isBuy ? 'text-[#0ECB81]' : 'text-[#F6465D]';
+              const accentBg = isBuy ? 'bg-[#0ECB81]' : 'bg-[#F6465D]';
 
               return (
                 <>
                   {/* Mode Header Tabs: Spot | 5x Margin */}
-                  <div className="flex items-center justify-between border-b border-slate-200">
+                  <div className="flex items-center justify-between border-b border-[#2B3139]">
                     <div className="flex items-center gap-4 text-xs">
                       <button
                         type="button"
                         onClick={() => setTradeMode('SPOT')}
                         className={`pb-2 border-b-2 font-semibold transition-colors whitespace-nowrap ${
                           tradeMode === 'SPOT'
-                            ? 'border-[#F0B90B] text-slate-900'
-                            : 'border-transparent text-slate-500 hover:text-slate-900'
+                            ? 'border-[#F7A600] text-[#EAECEF]'
+                            : 'border-transparent text-[#848E9C] hover:text-[#EAECEF]'
                         }`}
                       >
                         Spot
@@ -2517,20 +2449,20 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         onClick={() => setTradeMode('POSITION')}
                         className={`pb-2 border-b-2 font-semibold transition-colors whitespace-nowrap ${
                           tradeMode === 'POSITION'
-                            ? 'border-[#F0B90B] text-slate-900'
-                            : 'border-transparent text-slate-500 hover:text-slate-900'
+                            ? 'border-[#F7A600] text-[#EAECEF]'
+                            : 'border-transparent text-[#848E9C] hover:text-[#EAECEF]'
                         }`}
                       >
                         5x Margin
                       </button>
                     </div>
-                    <span className="pb-2 text-[10px] font-mono-tabular font-semibold text-slate-400">
+                    <span className="pb-2 text-[10px] font-mono-tabular font-semibold text-[#707A8A]">
                       {isMakerPreview ? `Maker ${makerPct.toFixed(2)}%` : `Taker ${takerPct.toFixed(2)}%`}
                     </span>
                   </div>
 
-                  {/* Binance Buy / Sell Sharp Segmented Toggle */}
-                  <div className="grid grid-cols-2 gap-1 p-0.5 bg-[#F1F5F9] rounded-md">
+                  {/* Buy / Sell Sharp Segmented Toggle */}
+                  <div className="grid grid-cols-2 gap-1 p-0.5 bg-[#1E2329] rounded-md">
                     <button
                       type="button"
                       onClick={() => {
@@ -2539,8 +2471,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       }}
                       className={`h-8 text-xs font-bold rounded transition-colors whitespace-nowrap ${
                         isBuy
-                          ? 'bg-[#047857] text-white shadow-xs'
-                          : 'text-slate-500 hover:text-slate-900'
+                          ? 'bg-[#20B26C] text-white'
+                          : 'text-[#848E9C] hover:text-[#EAECEF]'
                       }`}
                     >
                       {tradeMode === 'SPOT' ? `Buy ${pair.base_asset}` : 'Long 5x'}
@@ -2553,8 +2485,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       }}
                       className={`h-8 text-xs font-bold rounded transition-colors whitespace-nowrap ${
                         !isBuy
-                          ? 'bg-[#F6465D] text-white shadow-xs'
-                          : 'text-slate-500 hover:text-slate-900'
+                          ? 'bg-[#EF454A] text-white'
+                          : 'text-[#848E9C] hover:text-[#EAECEF]'
                       }`}
                     >
                       {tradeMode === 'SPOT' ? `Sell ${pair.base_asset}` : 'Short 5x'}
@@ -2563,7 +2495,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
                   {/* Order Type Underline Sub-Tabs */}
                   {tradeMode === 'SPOT' && (
-                    <div className="flex items-center gap-4 text-xs border-b border-slate-100">
+                    <div className="flex items-center gap-4 text-xs border-b border-[#2B3139]">
                       {(
                         [
                           ['LIMIT', 'Limit'],
@@ -2580,8 +2512,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           }}
                           className={`pb-1.5 border-b-2 text-xs font-medium transition-colors whitespace-nowrap ${
                             orderType === t
-                              ? `border-[#F0B90B] text-slate-900 font-semibold`
-                              : 'border-transparent text-slate-500 hover:text-slate-900'
+                              ? `border-[#F7A600] text-[#EAECEF] font-semibold`
+                              : 'border-transparent text-[#848E9C] hover:text-[#EAECEF]'
                           }`}
                         >
                           {label}
@@ -2590,13 +2522,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     </div>
                   )}
 
-                  {/* Avbl Row (Binance Style) */}
+                  {/* Avbl Row */}
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-slate-500 font-medium">Avbl</span>
+                    <span className="text-[#848E9C] font-medium">Avbl</span>
                     <button
                       type="button"
                       onClick={() => applySliderPercentage(100)}
-                      className="inline-flex items-center gap-1 font-mono-tabular font-semibold text-slate-900 hover:text-blue-600 transition-colors"
+                      className="inline-flex items-center gap-1 font-mono-tabular font-semibold text-[#EAECEF] hover:text-[#F7A600] transition-colors"
                       title="Click to use 100% available balance"
                     >
                       <span>
@@ -2604,7 +2536,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           ? `${availableCoin.toFixed(qtyDecimals)} ${pair.base_asset}`
                           : `${formatUsd(effectiveMainBalance)} USDT`}
                       </span>
-                      <Plus className="w-3 h-3 text-[#F0B90B]" />
+                      <Plus className="w-3 h-3 text-[#F7A600]" />
                     </button>
                   </div>
 
@@ -2612,14 +2544,14 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   <div className="space-y-2">
                     {/* 1. Price Row */}
                     <div
-                      className={`h-9 rounded-md border border-slate-200 bg-[#F8FAFC] px-2.5 flex items-center justify-between gap-2 transition-colors ${
-                        orderType === 'MARKET' || tradeMode === 'POSITION' ? 'bg-slate-100/80' : focusRing
+                      className={`h-9 rounded-md border border-[#2B3139] bg-[#1E2329] px-2.5 flex items-center justify-between gap-2 transition-colors ${
+                        orderType === 'MARKET' || tradeMode === 'POSITION' ? 'bg-[#12161C]' : focusRing
                       }`}
                     >
-                      <span className="text-[11px] font-medium text-slate-500 shrink-0">Price</span>
+                      <span className="text-[11px] font-medium text-[#848E9C] shrink-0">Price</span>
                       {orderType === 'MARKET' || tradeMode === 'POSITION' ? (
                         <div className="flex items-center justify-end gap-1.5 flex-1 min-w-0">
-                          <span className="text-xs font-mono-tabular font-semibold text-slate-500 truncate">
+                          <span className="text-xs font-mono-tabular font-semibold text-[#848E9C] truncate">
                             Market Price (≈ {formatUsd(isBuy ? pair.ask : pair.bid, priceDecimals)})
                           </span>
                         </div>
@@ -2630,12 +2562,12 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             step="any"
                             value={priceInput}
                             onChange={(e) => handlePriceInputChange(e.target.value)}
-                            className={`w-full text-right text-xs font-mono-tabular font-semibold text-slate-900 ${noSpinInput}`}
+                            className={`w-full text-right text-xs font-mono-tabular font-semibold text-[#EAECEF] bg-transparent ${noSpinInput}`}
                           />
                           <button
                             type="button"
                             onClick={() => handlePriceInputChange(pair.current_price.toFixed(priceDecimals))}
-                            className="text-[10px] font-semibold text-blue-600 hover:underline shrink-0"
+                            className="text-[10px] font-semibold text-[#F7A600] hover:underline shrink-0"
                             title="Fill Last Price"
                           >
                             Last
@@ -2645,12 +2577,12 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             onClick={() =>
                               handlePriceInputChange((isBuy ? pair.ask : pair.bid).toFixed(priceDecimals))
                             }
-                            className="text-[10px] font-semibold text-slate-500 hover:text-slate-900 hover:underline shrink-0"
+                            className="text-[10px] font-semibold text-[#848E9C] hover:text-[#EAECEF] hover:underline shrink-0"
                             title="Fill Best Bid/Ask"
                           >
                             BBO
                           </button>
-                          <span className="text-[11px] font-semibold text-slate-600 shrink-0">USDT</span>
+                          <span className="text-[11px] font-semibold text-[#B7BDC6] shrink-0">USDT</span>
                         </div>
                       )}
                     </div>
@@ -2658,9 +2590,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     {/* 2. Amount Row (Spot Mode) */}
                     {tradeMode === 'SPOT' && (
                       <div
-                        className={`h-9 rounded-md border border-slate-200 bg-[#F8FAFC] px-2.5 flex items-center justify-between gap-2 transition-colors ${focusRing}`}
+                        className={`h-9 rounded-md border border-[#2B3139] bg-[#1E2329] px-2.5 flex items-center justify-between gap-2 transition-colors ${focusRing}`}
                       >
-                        <span className="text-[11px] font-medium text-slate-500 shrink-0">Amount</span>
+                        <span className="text-[11px] font-medium text-[#848E9C] shrink-0">Amount</span>
                         <input
                           type="number"
                           step="any"
@@ -2670,16 +2602,16 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             setSliderPct(0);
                             handleQtyChange(e.target.value);
                           }}
-                          className={`w-full text-right text-xs font-mono-tabular font-semibold text-slate-900 ${noSpinInput}`}
+                          className={`w-full text-right text-xs font-mono-tabular font-semibold text-[#EAECEF] placeholder-[#707A8A] bg-transparent ${noSpinInput}`}
                         />
-                        <span className="text-[11px] font-semibold text-slate-600 shrink-0">{pair.base_asset}</span>
+                        <span className="text-[11px] font-semibold text-[#B7BDC6] shrink-0">{pair.base_asset}</span>
                       </div>
                     )}
 
-                    {/* 3. Binance Diamond-Node Percentage Slider */}
+                    {/* 3. Bybit Diamond-Node Percentage Slider */}
                     <div className="pt-1 pb-0.5 px-0.5 space-y-1.5">
                       <div className="relative h-3.5 flex items-center">
-                        <div className="w-full h-[2px] bg-slate-200 relative">
+                        <div className="w-full h-[2px] bg-[#2B3139] relative">
                           <div
                             className={`h-full transition-all duration-150 ${accentBg}`}
                             style={{ width: `${Math.min(100, Math.max(0, sliderPct))}%` }}
@@ -2692,9 +2624,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 className={`w-2 h-2 rotate-45 rounded-[1px] border absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none transition-colors ${
                                   reached
                                     ? isBuy
-                                      ? 'bg-[#047857] border-[#047857]'
-                                      : 'bg-[#F6465D] border-[#F6465D]'
-                                    : 'bg-white border-slate-300'
+                                      ? 'bg-[#20B26C] border-[#20B26C]'
+                                      : 'bg-[#EF454A] border-[#EF454A]'
+                                    : 'bg-[#161A1E] border-[#474D57]'
                                 }`}
                                 style={{ left: `${mark}%` }}
                               />
@@ -2719,7 +2651,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             type="button"
                             onClick={() => applySliderPercentage(pct)}
                             className={`font-medium transition-colors ${
-                              sliderPct === pct ? `${accentText} font-semibold` : 'text-slate-400 hover:text-slate-700'
+                              sliderPct === pct ? `${accentText} font-semibold` : 'text-[#707A8A] hover:text-[#EAECEF]'
                             }`}
                           >
                             {pct}%
@@ -2728,11 +2660,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       </div>
                     </div>
 
-                    {/* 4. Total / Margin Row (Uniform Single-Row Binance Input) */}
+                    {/* 4. Total / Margin Row (Uniform Single-Row Input) */}
                     <div
-                      className={`h-9 rounded-md border border-slate-200 bg-[#F8FAFC] px-2.5 flex items-center justify-between gap-2 transition-colors ${focusRing}`}
+                      className={`h-9 rounded-md border border-[#2B3139] bg-[#1E2329] px-2.5 flex items-center justify-between gap-2 transition-colors ${focusRing}`}
                     >
-                      <span className="text-[11px] font-medium text-slate-500 shrink-0">
+                      <span className="text-[11px] font-medium text-[#848E9C] shrink-0">
                         {tradeMode === 'SPOT' ? 'Total' : 'Margin'}
                       </span>
                       <input
@@ -2744,31 +2676,31 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           setSliderPct(0);
                           handleOrderValueChange(e.target.value);
                         }}
-                        className={`w-full text-right text-xs font-mono-tabular font-semibold text-slate-900 ${noSpinInput}`}
+                        className={`w-full text-right text-xs font-mono-tabular font-semibold text-[#EAECEF] placeholder-[#707A8A] bg-transparent ${noSpinInput}`}
                       />
-                      <span className="text-[11px] font-semibold text-slate-600 shrink-0">USDT</span>
+                      <span className="text-[11px] font-semibold text-[#B7BDC6] shrink-0">USDT</span>
                     </div>
                   </div>
 
                   {/* TP/SL & Post-Only Options */}
                   <div className="space-y-2 text-[11px]">
                     <div className="flex items-center justify-between gap-3">
-                      <label className="flex items-center gap-1.5 text-slate-600 cursor-pointer select-none">
+                      <label className="flex items-center gap-1.5 text-[#B7BDC6] cursor-pointer select-none">
                         <input
                           type="checkbox"
                           checked={enableTpSl}
                           onChange={(e) => setEnableTpSl(e.target.checked)}
-                          className="rounded border-slate-300 accent-slate-800"
+                          className="rounded border-[#474D57] bg-[#1E2329] accent-[#F7A600]"
                         />
                         <span>TP/SL</span>
                       </label>
                       {tradeMode === 'SPOT' && (
-                        <label className="flex items-center gap-1.5 text-slate-600 cursor-pointer select-none">
+                        <label className="flex items-center gap-1.5 text-[#B7BDC6] cursor-pointer select-none">
                           <input
                             type="checkbox"
                             checked={postOnly}
                             onChange={(e) => setPostOnly(e.target.checked)}
-                            className="rounded border-slate-300 accent-slate-800"
+                            className="rounded border-[#474D57] bg-[#1E2329] accent-[#F7A600]"
                           />
                           <span>Post-Only</span>
                         </label>
@@ -2782,7 +2714,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           placeholder="TP Price ($)"
                           value={tpPrice}
                           onChange={(e) => setTpPrice(e.target.value)}
-                          className={`h-8 px-2 text-xs font-mono-tabular border border-slate-200 bg-[#F8FAFC] rounded-md focus:border-[#047857] ${noSpinInput}`}
+                          className={`h-8 px-2 text-xs font-mono-tabular border border-[#2B3139] bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] rounded-md focus:border-[#0ECB81] ${noSpinInput}`}
                         />
                         <input
                           type="number"
@@ -2790,27 +2722,27 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           placeholder="SL Price ($)"
                           value={slPrice}
                           onChange={(e) => setSlPrice(e.target.value)}
-                          className={`h-8 px-2 text-xs font-mono-tabular border border-slate-200 bg-[#F8FAFC] rounded-md focus:border-[#F6465D] ${noSpinInput}`}
+                          className={`h-8 px-2 text-xs font-mono-tabular border border-[#2B3139] bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] rounded-md focus:border-[#F6465D] ${noSpinInput}`}
                         />
                       </div>
                     )}
                   </div>
 
-                  {/* Clean Binance Summary Breakdown Anchored Above CTA */}
-                  <div className="border-t border-slate-100 pt-2.5 space-y-1.5 text-[11px]">
+                  {/* Clean Bybit Summary Breakdown Anchored Above CTA */}
+                  <div className="border-t border-[#2B3139] pt-2.5 space-y-1.5 text-[11px]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-slate-500">{isBuy ? 'Max Buy' : 'Max Sell'}</span>
-                      <span className="font-mono-tabular font-semibold text-slate-800">
+                      <span className="text-[#848E9C]">{isBuy ? 'Max Buy' : 'Max Sell'}</span>
+                      <span className="font-mono-tabular font-semibold text-[#EAECEF]">
                         {isBuy
                           ? `${maxBuyCoin.toFixed(qtyDecimals)} ${pair.base_asset}`
                           : `${formatUsd(availableCoin * pair.bid)} USDT`}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-slate-500">
+                      <span className="text-[#848E9C]">
                         {tradeMode === 'POSITION' ? '5x Notional' : isBuy ? 'Est. Receive' : 'Est. Proceeds'}
                       </span>
-                      <span className="font-mono-tabular font-semibold text-slate-800">
+                      <span className="font-mono-tabular font-semibold text-[#EAECEF]">
                         {tradeMode === 'POSITION'
                           ? `${formatUsd(numericVal * 5)} USDT`
                           : isBuy
@@ -2819,19 +2751,19 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-slate-500">
+                      <span className="text-[#848E9C]">
                         Est. Fee ({isMakerPreview ? `${makerPct.toFixed(2)}%` : `${takerPct.toFixed(2)}%`})
                       </span>
-                      <span className="font-mono-tabular text-slate-700">${formatUsd(estFeeUsd)}</span>
+                      <span className="font-mono-tabular text-[#B7BDC6]">${formatUsd(estFeeUsd)}</span>
                     </div>
                   </div>
 
-                  {/* Binance Primary Execution CTA Button */}
+                  {/* Bybit Primary Execution CTA Button */}
                   <button
                     type="submit"
                     disabled={busy}
                     className={`w-full h-10 text-white text-sm font-bold rounded-md transition-colors disabled:opacity-60 flex items-center justify-center gap-1.5 ${
-                      isBuy ? 'bg-[#047857] hover:bg-[#065F46]' : 'bg-[#F6465D] hover:bg-[#E03B52]'
+                      isBuy ? 'bg-[#20B26C] hover:bg-[#1A9E5F]' : 'bg-[#EF454A] hover:bg-[#D9363B]'
                     }`}
                   >
                     <span>
@@ -2848,29 +2780,29 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     )}
                   </button>
 
-                  {/* Binance-Style Assets Footer */}
-                  <div className="mt-auto pt-3 border-t border-slate-100 space-y-1.5 text-[11px]">
+                  {/* Bybit-Style Assets Footer */}
+                  <div className="mt-auto pt-3 border-t border-[#2B3139] space-y-1.5 text-[11px]">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-slate-800">Assets</span>
-                      <span className="text-[10px] font-mono-tabular text-slate-400">
+                      <span className="font-semibold text-[#EAECEF]">Assets</span>
+                      <span className="text-[10px] font-mono-tabular text-[#707A8A]">
                         {pair.base_asset}/USDT
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">USDT Available</span>
-                      <span className="font-mono-tabular font-semibold text-slate-900">
+                      <span className="text-[#848E9C]">USDT Available</span>
+                      <span className="font-mono-tabular font-semibold text-[#EAECEF]">
                         {formatUsd(effectiveMainBalance)} USDT
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">{pair.base_asset} Available</span>
-                      <span className="font-mono-tabular font-semibold text-slate-900">
+                      <span className="text-[#848E9C]">{pair.base_asset} Available</span>
+                      <span className="font-mono-tabular font-semibold text-[#EAECEF]">
                         {availableCoin.toFixed(qtyDecimals)} {pair.base_asset}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">In Orders / Escrow</span>
-                      <span className="font-mono-tabular text-slate-700">
+                      <span className="text-[#848E9C]">In Orders / Escrow</span>
+                      <span className="font-mono-tabular text-[#B7BDC6]">
                         ${formatUsd(user.locked_balance)}
                       </span>
                     </div>
@@ -2879,20 +2811,89 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setMobilePanel('ORDERS')}
-                    className="lg:hidden mt-1 w-full py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    className="lg:hidden mt-1 w-full py-2.5 rounded-xl bg-[#1E2329] border border-[#2B3139] text-xs font-semibold text-[#EAECEF] hover:bg-[#252A32]"
                   >
                     View Open Orders &amp; Holdings ({openOrders.length + activeHoldings.length})
                   </button>
                 </>
               );
             })()}
-          </form>
+            </form>
+          </div>
+
+          {/* MOBILE CHART QUICK HOLDING & BUY/SELL CTA BAR */}
+          <div className={`${mobilePanel === 'CHART' ? 'block' : 'hidden'} lg:hidden space-y-2.5`}>
+            <div className="bg-[#161A1E] border border-[#2B3139] rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <CryptoIcon symbol={pair.base_asset} size="md" />
+                <div className="min-w-0">
+                  <div className="text-[11px] font-medium text-[#848E9C]">
+                    {availableCoin > 0 ? `Your ${pair.base_asset} Balance` : 'Available USDT Balance'}
+                  </div>
+                  <div className="text-sm font-bold font-mono-tabular text-[#EAECEF] truncate">
+                    {availableCoin > 0
+                      ? `${availableCoin.toFixed(qtyDecimals)} ${pair.base_asset}`
+                      : `$${formatUsd(effectiveMainBalance)} USDT`}
+                  </div>
+                </div>
+              </div>
+              {availableCoin > 0 && currentHolding ? (
+                (() => {
+                  const costBasis = Number((availableCoin * Number(currentHolding.avg_entry_price || 0)).toFixed(2));
+                  const curVal = Number((availableCoin * pair.current_price).toFixed(2));
+                  const pnl = Number((curVal - costBasis).toFixed(2));
+                  return (
+                    <div className="text-right shrink-0">
+                      <div className="text-sm font-bold font-mono-tabular text-[#EAECEF]">
+                        ${formatUsd(curVal)}
+                      </div>
+                      <div className={`text-[11px] font-mono-tabular font-semibold ${pnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
+                        {pnl >= 0 ? `+$${formatUsd(pnl)}` : `-$${formatUsd(Math.abs(pnl))}`}
+                      </div>
+                    </div>
+                  );
+                })()
+              ) : (
+                <div className="text-right shrink-0">
+                  <div className="text-[11px] text-[#707A8A]">24H Range</div>
+                  <div className="text-[11px] font-mono-tabular font-medium text-[#B7BDC6]">
+                    ${formatUsd(low24h, priceDecimals)} – ${formatUsd(high24h, priceDecimals)}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSide('BUY');
+                  setPriceInput(pair.ask.toFixed(priceDecimals));
+                  setMobilePanel('TRADE');
+                }}
+                className="min-h-[46px] rounded-xl bg-[#20B26C] hover:bg-[#1A9E5F] text-white text-sm font-bold transition-colors"
+              >
+                Buy {pair.base_asset}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSide('SELL');
+                  setPriceInput(pair.bid.toFixed(priceDecimals));
+                  setMobilePanel('TRADE');
+                }}
+                className="min-h-[46px] rounded-xl bg-[#EF454A] hover:bg-[#D9363B] text-white text-sm font-bold transition-colors"
+              >
+                Sell {pair.base_asset}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
       {/* BOTTOM FULL-WIDTH ORDERS & FUNDS DOCK */}
-      <div className={`${mobilePanel === 'ORDERS' ? 'block' : 'hidden lg:block'} border border-slate-200 rounded-xl bg-white overflow-hidden`}>
-        <div className="px-4 border-b border-slate-200 flex items-center justify-between overflow-x-auto">
+      <div className={`${mobilePanel === 'ORDERS' ? 'block' : 'hidden lg:block'} border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden`}>
+        <div className="px-4 border-b border-[#2B3139] bg-[#12161C] flex items-center justify-between overflow-x-auto">
           <div className="flex items-center gap-6">
             {(
               [
@@ -2907,8 +2908,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 onClick={() => setBottomTab(key)}
                 className={`py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
                   bottomTab === key
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-slate-500 hover:text-slate-900'
+                    ? 'border-[#F7A600] text-[#F7A600]'
+                    : 'border-transparent text-[#848E9C] hover:text-[#EAECEF]'
                 }`}
               >
                 {label}
@@ -2920,9 +2921,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
         <div className="overflow-x-auto">
           {bottomTab === 'OPEN_ORDERS' && (
             <>
-              <div className="md:hidden divide-y divide-slate-100">
+              <div className="md:hidden divide-y divide-[#2B3139]">
                 {openOrders.length === 0 && activeHoldings.length === 0 ? (
-                  <div className="py-10 px-4 text-center text-xs text-slate-500">
+                  <div className="py-10 px-4 text-center text-xs text-[#848E9C]">
                     No active positions, spot holdings, or open limit orders.
                   </div>
                 ) : (
@@ -2953,41 +2954,41 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             >
                               <CryptoIcon symbol={baseAsset} size="sm" />
                               <div>
-                                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                                <div className="flex items-center gap-1.5 text-xs font-bold text-[#EAECEF]">
                                   <span>{t.symbol}</span>
-                                  <span className={t.side === 'BUY' || t.side === 'LONG' ? 'text-emerald-600' : 'text-red-600'}>
+                                  <span className={t.side === 'BUY' || t.side === 'LONG' ? 'text-[#0ECB81]' : 'text-[#F6465D]'}>
                                     {t.side === 'BUY' || t.side === 'LONG' ? 'BUY' : 'SELL'}
                                   </span>
                                 </div>
-                                <div className="text-[11px] font-mono-tabular text-slate-400">
+                                <div className="text-[11px] font-mono-tabular text-[#707A8A]">
                                   {formatDateTime(t.created_at)}
                                 </div>
                               </div>
                             </button>
                             <div className="text-right font-mono-tabular">
-                              <div className="text-xs font-bold text-slate-900">${formatUsd(currentValue)}</div>
+                              <div className="text-xs font-bold text-[#EAECEF]">${formatUsd(currentValue)}</div>
                               {isPos ? (
-                                <div className={`text-[11px] font-semibold ${pnl >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                                <div className={`text-[11px] font-semibold ${pnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
                                   {pnl >= 0 ? `+$${formatUsd(pnl)}` : `-$${formatUsd(Math.abs(pnl))}`} ({pnlPct >= 0 ? '+' : ''}{pnlPct.toFixed(2)}%)
                                 </div>
                               ) : (
-                                <div className="text-[11px] text-amber-600 font-medium">Pending Limit</div>
+                                <div className="text-[11px] text-[#F7A600] font-medium">Pending Limit</div>
                               )}
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-3 gap-2 text-[11px] bg-slate-50 rounded-xl p-2 font-mono-tabular">
+                          <div className="grid grid-cols-3 gap-2 text-[11px] bg-[#1E2329] rounded-xl p-2 font-mono-tabular border border-[#2B3139]">
                             <div>
-                              <div className="text-slate-400 text-[10px]">Entry</div>
-                              <div className="font-semibold text-slate-800">${formatUsd(entryP, pDec)}</div>
+                              <div className="text-[#707A8A] text-[10px]">Entry</div>
+                              <div className="font-semibold text-[#EAECEF]">${formatUsd(entryP, pDec)}</div>
                             </div>
                             <div>
-                              <div className="text-slate-400 text-[10px]">Live</div>
-                              <div className="font-semibold text-slate-800">${formatUsd(liveP, pDec)}</div>
+                              <div className="text-[#707A8A] text-[10px]">Live</div>
+                              <div className="font-semibold text-[#EAECEF]">${formatUsd(liveP, pDec)}</div>
                             </div>
                             <div className="text-right">
-                              <div className="text-slate-400 text-[10px]">Qty</div>
-                              <div className="font-semibold text-slate-800">{t.quantity.toFixed(qDec)}</div>
+                              <div className="text-[#707A8A] text-[10px]">Qty</div>
+                              <div className="font-semibold text-[#EAECEF]">{t.quantity.toFixed(qDec)}</div>
                             </div>
                           </div>
 
@@ -2997,7 +2998,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               disabled={isBusyRow}
                               onClick={() => handleClosePosition(t.id)}
                               className={`w-full min-h-[38px] text-white text-xs font-semibold rounded-xl disabled:opacity-60 ${
-                                pnl >= 0 ? 'bg-emerald-600' : 'bg-rose-600'
+                                pnl >= 0 ? 'bg-[#20B26C] hover:bg-[#1A9E5F]' : 'bg-[#EF454A] hover:bg-[#D9363B]'
                               }`}
                             >
                               {isBusyRow ? 'Closing...' : `Close (${pnl >= 0 ? '+' : '-'}$${formatUsd(Math.abs(pnl))})`}
@@ -3007,7 +3008,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               type="button"
                               disabled={isBusyRow}
                               onClick={() => handleCancelLimit(t.id)}
-                              className="w-full min-h-[38px] border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl disabled:opacity-60"
+                              className="w-full min-h-[38px] border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#EAECEF] text-xs font-semibold rounded-xl disabled:opacity-60"
                             >
                               {isBusyRow ? 'Cancelling...' : 'Cancel Limit Order'}
                             </button>
@@ -3042,31 +3043,31 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             >
                               <CryptoIcon symbol={h.asset} size="sm" />
                               <div>
-                                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                                <div className="flex items-center gap-1.5 text-xs font-bold text-[#EAECEF]">
                                   <span>{sym}</span>
-                                  <span className="text-emerald-600">SPOT</span>
+                                  <span className="text-[#0ECB81]">SPOT</span>
                                 </div>
-                                <div className="text-[11px] font-mono-tabular text-slate-400">
+                                <div className="text-[11px] font-mono-tabular text-[#707A8A]">
                                   {Number(h.quantity).toFixed(qDec)} {h.asset} · Cost ${formatUsd(costBasis)}
                                 </div>
                               </div>
                             </button>
                             <div className="text-right font-mono-tabular">
-                              <div className="text-xs font-bold text-slate-900">${formatUsd(currentValue)}</div>
-                              <div className={`text-[11px] font-semibold ${livePnl >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                              <div className="text-xs font-bold text-[#EAECEF]">${formatUsd(currentValue)}</div>
+                              <div className={`text-[11px] font-semibold ${livePnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
                                 {livePnl >= 0 ? `+$${formatUsd(livePnl)}` : `-$${formatUsd(Math.abs(livePnl))}`} ({pnlPct >= 0 ? '+' : ''}{pnlPct.toFixed(2)}%)
                               </div>
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 rounded-xl p-2 font-mono-tabular">
+                          <div className="grid grid-cols-2 gap-2 text-[11px] bg-[#1E2329] rounded-xl p-2 font-mono-tabular border border-[#2B3139]">
                             <div>
-                              <div className="text-slate-400 text-[10px]">Avg Entry</div>
-                              <div className="font-semibold text-slate-800">${formatUsd(entryP, pDec)}</div>
+                              <div className="text-[#707A8A] text-[10px]">Avg Entry</div>
+                              <div className="font-semibold text-[#EAECEF]">${formatUsd(entryP, pDec)}</div>
                             </div>
                             <div className="text-right">
-                              <div className="text-slate-400 text-[10px]">Live Mark</div>
-                              <div className={`font-semibold ${livePrice >= entryP ? 'text-emerald-600' : 'text-red-600'}`}>
+                              <div className="text-[#707A8A] text-[10px]">Live Mark</div>
+                              <div className={`font-semibold ${livePrice >= entryP ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
                                 ${formatUsd(livePrice, pDec)}
                               </div>
                             </div>
@@ -3077,7 +3078,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             disabled={isBusyRow}
                             onClick={() => handleCloseSpotHolding(h.asset)}
                             className={`w-full min-h-[38px] text-white text-xs font-semibold rounded-xl disabled:opacity-60 ${
-                              livePnl >= 0 ? 'bg-emerald-600' : 'bg-rose-600'
+                              livePnl >= 0 ? 'bg-[#20B26C] hover:bg-[#1A9E5F]' : 'bg-[#EF454A] hover:bg-[#D9363B]'
                             }`}
                           >
                             {isBusyRow
@@ -3093,7 +3094,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
               <table className="hidden md:table w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-xs font-medium text-slate-500 bg-slate-50/70">
+                <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
                   <th className="py-2.5 px-3.5">Date</th>
                   <th className="py-2.5 px-3.5">Pair</th>
                   <th className="py-2.5 px-3.5">Side</th>
@@ -3105,10 +3106,10 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   <th className="py-2.5 px-3.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-xs">
+              <tbody className="divide-y divide-[#2B3139] text-xs">
                 {openOrders.length === 0 && activeHoldings.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="py-8 px-4 text-center text-slate-500">
+                    <td colSpan={9} className="py-8 px-4 text-center text-[#848E9C]">
                       No active positions, spot holdings, or open limit orders.
                     </td>
                   </tr>
@@ -3132,15 +3133,15 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       const isBusyRow = closingId === t.id;
 
                       return (
-                        <tr key={t.id} className="hover:bg-slate-50/60">
-                          <td className="py-2.5 px-3.5 font-mono-tabular text-slate-500 whitespace-nowrap">
+                        <tr key={t.id} className="hover:bg-[#1E2329]/70 transition-colors">
+                          <td className="py-2.5 px-3.5 font-mono-tabular text-[#848E9C] whitespace-nowrap">
                             {formatDateTime(t.created_at)}
                           </td>
-                          <td className="py-2.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-3.5 font-semibold text-[#EAECEF] whitespace-nowrap">
                             <button
                               type="button"
                               onClick={() => setSelectedSymbol(t.symbol)}
-                              className="hover:text-blue-600 transition-colors"
+                              className="hover:text-[#F7A600] transition-colors"
                             >
                               {t.symbol}
                             </button>
@@ -3148,43 +3149,43 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           <td className="py-2.5 px-3.5 whitespace-nowrap">
                             <span
                               className={`font-bold ${
-                                t.side === 'BUY' || t.side === 'LONG' ? 'text-emerald-600' : 'text-red-600'
+                                t.side === 'BUY' || t.side === 'LONG' ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                               }`}
                             >
                               {t.side === 'BUY' || t.side === 'LONG' ? 'BUY' : 'SELL'}
                             </span>
                           </td>
-                          <td className="py-2.5 px-3.5 text-right font-mono-tabular text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#EAECEF] whitespace-nowrap">
                             <div>${formatUsd(entryP, pDec)}</div>
                             {isPos && (t.tp_price || t.sl_price) && (
-                              <div className="text-[10.5px] text-slate-500">
-                                {t.tp_price ? <span className="text-emerald-600">TP ${formatUsd(t.tp_price, getPriceDecimals(t.tp_price))}</span> : null}
+                              <div className="text-[10.5px] text-[#848E9C]">
+                                {t.tp_price ? <span className="text-[#0ECB81]">TP ${formatUsd(t.tp_price, getPriceDecimals(t.tp_price))}</span> : null}
                                 {t.tp_price && t.sl_price ? ' · ' : null}
-                                {t.sl_price ? <span className="text-red-600">SL ${formatUsd(t.sl_price, getPriceDecimals(t.sl_price))}</span> : null}
+                                {t.sl_price ? <span className="text-[#F6465D]">SL ${formatUsd(t.sl_price, getPriceDecimals(t.sl_price))}</span> : null}
                               </div>
                             )}
                           </td>
                           <td
                             className={`py-2.5 px-3.5 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                              isFavorable ? 'text-emerald-600' : 'text-red-600'
+                              isFavorable ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                             }`}
                           >
                             ${formatUsd(liveP, pDec)}
                           </td>
-                          <td className="py-2.5 px-3.5 text-right font-mono-tabular text-slate-800 whitespace-nowrap">
+                          <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#B7BDC6] whitespace-nowrap">
                             <div>
                               {t.quantity.toFixed(qDec)} {baseAsset}
                             </div>
-                            <div className="text-[10.5px] text-slate-400">
+                            <div className="text-[10.5px] text-[#707A8A]">
                               {isPos ? `Margin $${formatUsd(t.amount_usd)}` : 'Order Amt'}
                             </div>
                           </td>
-                          <td className="py-2.5 px-3.5 text-right font-mono-tabular font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-3.5 text-right font-mono-tabular font-semibold text-[#EAECEF] whitespace-nowrap">
                             ${formatUsd(currentValue)}
                           </td>
                           <td className="py-2.5 px-3.5 text-right font-mono-tabular whitespace-nowrap">
                             {isPos ? (
-                              <div className={pnl >= 0 ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold'}>
+                              <div className={pnl >= 0 ? 'text-[#0ECB81] font-semibold' : 'text-[#F6465D] font-semibold'}>
                                 <div>
                                   {pnl >= 0 ? `+$${formatUsd(pnl)}` : `-$${formatUsd(Math.abs(pnl))}`}
                                 </div>
@@ -3194,7 +3195,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 </div>
                               </div>
                             ) : (
-                              <div className="text-slate-500">
+                              <div className="text-[#848E9C]">
                                 <div>Pending Fill</div>
                                 <div className="text-[10.5px]">
                                   ({limitDiffPct >= 0 ? '+' : ''}
@@ -3211,8 +3212,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 onClick={() => handleClosePosition(t.id)}
                                 className={`px-3 py-1.5 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 ${
                                   pnl >= 0
-                                    ? 'bg-emerald-600 hover:bg-emerald-700'
-                                    : 'bg-rose-600 hover:bg-rose-700'
+                                    ? 'bg-[#20B26C] hover:bg-[#1A9E5F]'
+                                    : 'bg-[#EF454A] hover:bg-[#D9363B]'
                                 }`}
                                 title="Close immediately at live price & realize live P&L"
                               >
@@ -3225,7 +3226,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 type="button"
                                 disabled={isBusyRow}
                                 onClick={() => handleCancelLimit(t.id)}
-                                className="px-3 py-1.5 border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-medium rounded-lg disabled:opacity-60"
+                                className="px-3 py-1.5 border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#EAECEF] text-xs font-medium rounded-lg disabled:opacity-60"
                               >
                                 {isBusyRow ? 'Cancelling...' : 'Cancel'}
                               </button>
@@ -3250,43 +3251,43 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       const isBusyRow = closingId === `HOLDING:${h.asset}`;
 
                       return (
-                        <tr key={`holding-${h.asset}`} className="hover:bg-slate-50/60">
-                          <td className="py-2.5 px-3.5 font-mono-tabular text-slate-500 whitespace-nowrap">
+                        <tr key={`holding-${h.asset}`} className="hover:bg-[#1E2329]/70 transition-colors">
+                          <td className="py-2.5 px-3.5 font-mono-tabular text-[#848E9C] whitespace-nowrap">
                             Active Spot
                           </td>
-                          <td className="py-2.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-3.5 font-semibold text-[#EAECEF] whitespace-nowrap">
                             <button
                               type="button"
                               onClick={() => setSelectedSymbol(sym)}
-                              className="hover:text-blue-600 transition-colors"
+                              className="hover:text-[#F7A600] transition-colors"
                             >
                               {sym}
                             </button>
                           </td>
                           <td className="py-2.5 px-3.5 whitespace-nowrap">
-                            <span className="font-bold text-emerald-600">BUY</span>
+                            <span className="font-bold text-[#0ECB81]">BUY</span>
                           </td>
-                          <td className="py-2.5 px-3.5 text-right font-mono-tabular text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#EAECEF] whitespace-nowrap">
                             ${formatUsd(entryP, pDec)}
                           </td>
                           <td
                             className={`py-2.5 px-3.5 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                              livePrice >= entryP ? 'text-emerald-600' : 'text-red-600'
+                              livePrice >= entryP ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                             }`}
                           >
                             ${formatUsd(livePrice, pDec)}
                           </td>
-                          <td className="py-2.5 px-3.5 text-right font-mono-tabular text-slate-800 whitespace-nowrap">
+                          <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#B7BDC6] whitespace-nowrap">
                             <div>
                               {Number(h.quantity).toFixed(qDec)} {h.asset}
                             </div>
-                            <div className="text-[10.5px] text-slate-400">Cost ${formatUsd(costBasis)}</div>
+                            <div className="text-[10.5px] text-[#707A8A]">Cost ${formatUsd(costBasis)}</div>
                           </td>
-                          <td className="py-2.5 px-3.5 text-right font-mono-tabular font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-3.5 text-right font-mono-tabular font-semibold text-[#EAECEF] whitespace-nowrap">
                             ${formatUsd(currentValue)}
                           </td>
                           <td className="py-2.5 px-3.5 text-right font-mono-tabular whitespace-nowrap">
-                            <div className={livePnl >= 0 ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold'}>
+                            <div className={livePnl >= 0 ? 'text-[#0ECB81] font-semibold' : 'text-[#F6465D] font-semibold'}>
                               <div>
                                 {livePnl >= 0 ? `+$${formatUsd(livePnl)}` : `-$${formatUsd(Math.abs(livePnl))}`}
                               </div>
@@ -3303,8 +3304,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               onClick={() => handleCloseSpotHolding(h.asset)}
                               className={`px-3 py-1.5 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 ${
                                 livePnl >= 0
-                                  ? 'bg-emerald-600 hover:bg-emerald-700'
-                                  : 'bg-rose-600 hover:bg-rose-700'
+                                  ? 'bg-[#20B26C] hover:bg-[#1A9E5F]'
+                                  : 'bg-[#EF454A] hover:bg-[#D9363B]'
                               }`}
                               title="Sell Spot holding at live price & realize live P&L"
                             >
@@ -3325,9 +3326,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
           {bottomTab === 'ORDER_HISTORY' && (
             <>
-              <div className="md:hidden divide-y divide-slate-100">
+              <div className="md:hidden divide-y divide-[#2B3139]">
                 {historyOrders.length === 0 ? (
-                  <div className="py-10 px-4 text-center text-xs text-slate-500">
+                  <div className="py-10 px-4 text-center text-xs text-[#848E9C]">
                     No settled or cancelled orders yet.
                   </div>
                 ) : (
@@ -3353,10 +3354,10 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       <div key={`m-hist-${t.id}`} className="p-3.5 space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-xs font-bold text-slate-900">{t.symbol}</span>
+                            <span className="text-xs font-bold text-[#EAECEF]">{t.symbol}</span>
                             <span
                               className={`text-[11px] font-bold ${
-                                t.side === 'BUY' || t.side === 'LONG' ? 'text-emerald-600' : 'text-red-600'
+                                t.side === 'BUY' || t.side === 'LONG' ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                               }`}
                             >
                               {t.side === 'BUY' || t.side === 'LONG' ? 'BUY' : 'SELL'}
@@ -3364,26 +3365,26 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             <span
                               className={`text-[11px] font-semibold ${
                                 t.is_liquidated === 1
-                                  ? 'text-red-600'
+                                  ? 'text-[#F6465D]'
                                   : t.status === 'SETTLED'
-                                  ? 'text-emerald-600'
-                                  : 'text-slate-400'
+                                  ? 'text-[#0ECB81]'
+                                  : 'text-[#707A8A]'
                               }`}
                             >
                               {t.is_liquidated === 1 ? 'LIQUIDATED' : t.status}
                             </span>
                           </div>
-                          <div className="text-xs font-mono-tabular font-bold text-slate-900">
+                          <div className="text-xs font-mono-tabular font-bold text-[#EAECEF]">
                             ${formatUsd(closeValue)}
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-slate-500">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-[#848E9C]">
                           <span>
                             {t.quantity.toFixed(qDec)} {baseAsset} · {t.status === 'CANCELLED' ? `$${formatUsd(entryP, pDec)}` : `$${formatUsd(closeP, pDec)}`}
                           </span>
                           {hasPnl ? (
-                            <span className={realizedPnlDisplay >= 0 ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold'}>
+                            <span className={realizedPnlDisplay >= 0 ? 'text-[#0ECB81] font-semibold' : 'text-[#F6465D] font-semibold'}>
                               {realizedPnlDisplay >= 0 ? `+$${formatUsd(realizedPnlDisplay)}` : `-$${formatUsd(Math.abs(realizedPnlDisplay))}`}
                             </span>
                           ) : (
@@ -3398,7 +3399,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
               <table className="hidden md:table w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-xs font-medium text-slate-500 bg-slate-50/70">
+                <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
                   <th className="py-2.5 px-3.5">Time</th>
                   <th className="py-2.5 px-3.5">Pair</th>
                   <th className="py-2.5 px-3.5">Side</th>
@@ -3410,10 +3411,10 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   <th className="py-2.5 px-3.5 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-xs">
+              <tbody className="divide-y divide-[#2B3139] text-xs">
                 {historyOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="py-8 px-4 text-center text-slate-500">
+                    <td colSpan={9} className="py-8 px-4 text-center text-[#848E9C]">
                       No settled or cancelled orders yet.
                     </td>
                   </tr>
@@ -3443,35 +3444,35 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     const pnlPct = costRef > 0 ? (realizedPnlDisplay / costRef) * 100 : 0;
 
                     return (
-                      <tr key={t.id} className="hover:bg-slate-50/60">
-                        <td className="py-2.5 px-3.5 font-mono-tabular text-slate-500 whitespace-nowrap">
+                      <tr key={t.id} className="hover:bg-[#1E2329]/70 transition-colors">
+                        <td className="py-2.5 px-3.5 font-mono-tabular text-[#848E9C] whitespace-nowrap">
                           {formatDateTime(t.settled_at || t.created_at)}
                         </td>
-                        <td className="py-2.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">{t.symbol}</td>
+                        <td className="py-2.5 px-3.5 font-semibold text-[#EAECEF] whitespace-nowrap">{t.symbol}</td>
                         <td className="py-2.5 px-3.5 whitespace-nowrap">
                           <span
                             className={`font-semibold ${
-                              t.side === 'BUY' || t.side === 'LONG' ? 'text-emerald-600' : 'text-red-600'
+                              t.side === 'BUY' || t.side === 'LONG' ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                             }`}
                           >
                             {t.side === 'BUY' || t.side === 'LONG' ? 'BUY' : 'SELL'}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3.5 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
+                        <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#B7BDC6] whitespace-nowrap">
                           ${formatUsd(entryP, pDec)}
                         </td>
-                        <td className="py-2.5 px-3.5 text-right font-mono-tabular font-medium text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3.5 text-right font-mono-tabular font-medium text-[#EAECEF] whitespace-nowrap">
                           {t.status === 'CANCELLED' ? '—' : `$${formatUsd(closeP, pDec)}`}
                         </td>
-                        <td className="py-2.5 px-3.5 text-right font-mono-tabular text-slate-800 whitespace-nowrap">
+                        <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#B7BDC6] whitespace-nowrap">
                           {t.quantity.toFixed(qDec)} {baseAsset}
                         </td>
-                        <td className="py-2.5 px-3.5 text-right font-mono-tabular text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#EAECEF] whitespace-nowrap">
                           <div>${formatUsd(closeValue)}</div>
                           {isPos ? (
-                            <div className="text-[10.5px] text-slate-400">Margin ${formatUsd(t.amount_usd)}</div>
+                            <div className="text-[10.5px] text-[#707A8A]">Margin ${formatUsd(t.amount_usd)}</div>
                           ) : Number(t.fee_usd || 0) > 0 ? (
-                            <div className="text-[10.5px] text-slate-400">Fee ${formatUsd(Number(t.fee_usd || 0))}</div>
+                            <div className="text-[10.5px] text-[#707A8A]">Fee ${formatUsd(Number(t.fee_usd || 0))}</div>
                           ) : null}
                         </td>
                         <td className="py-2.5 px-3.5 text-right font-mono-tabular whitespace-nowrap">
@@ -3479,8 +3480,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             <div
                               className={
                                 realizedPnlDisplay >= 0
-                                  ? 'text-emerald-600 font-semibold'
-                                  : 'text-red-600 font-semibold'
+                                  ? 'text-[#0ECB81] font-semibold'
+                                  : 'text-[#F6465D] font-semibold'
                               }
                             >
                               <div>
@@ -3494,14 +3495,14 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               </div>
                             </div>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-[#707A8A]">—</span>
                           )}
                         </td>
                         <td className="py-2.5 px-3.5 text-right font-medium whitespace-nowrap">
                           {t.is_liquidated === 1 ? (
-                            <span className="text-red-600 font-semibold">LIQUIDATED</span>
+                            <span className="text-[#F6465D] font-semibold">LIQUIDATED</span>
                           ) : (
-                            <span className={t.status === 'SETTLED' ? 'text-emerald-600' : 'text-slate-400'}>
+                            <span className={t.status === 'SETTLED' ? 'text-[#0ECB81]' : 'text-[#707A8A]'}>
                               {t.status}
                             </span>
                           )}
@@ -3517,18 +3518,18 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
           {bottomTab === 'FUNDS' && (
             <>
-              <div className="md:hidden divide-y divide-slate-100">
+              <div className="md:hidden divide-y divide-[#2B3139]">
                 <div className="p-3.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <CryptoIcon symbol="USDT" size="md" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900">USDT (Main Balance)</div>
-                      <div className="text-[11px] font-mono-tabular text-slate-500">$1.00</div>
+                      <div className="text-xs font-bold text-[#EAECEF]">USDT (Main Balance)</div>
+                      <div className="text-[11px] font-mono-tabular text-[#848E9C]">$1.00</div>
                     </div>
                   </div>
                   <div className="text-right font-mono-tabular">
-                    <div className="text-xs font-bold text-emerald-600">{formatUsd(effectiveMainBalance)}</div>
-                    <div className="text-[11px] text-slate-500">${formatUsd(effectiveMainBalance)}</div>
+                    <div className="text-xs font-bold text-[#0ECB81]">{formatUsd(effectiveMainBalance)}</div>
+                    <div className="text-[11px] text-[#848E9C]">${formatUsd(effectiveMainBalance)}</div>
                   </div>
                 </div>
                 {holdings.map((h) => {
@@ -3545,15 +3546,15 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         <div className="flex items-center gap-2.5">
                           <CryptoIcon symbol={h.asset} size="md" />
                           <div>
-                            <div className="text-xs font-bold text-slate-900">{h.asset}</div>
-                            <div className="text-[11px] font-mono-tabular text-slate-500">
+                            <div className="text-xs font-bold text-[#EAECEF]">{h.asset}</div>
+                            <div className="text-[11px] font-mono-tabular text-[#848E9C]">
                               {h.quantity.toFixed(qDec)} {h.asset}
                             </div>
                           </div>
                         </div>
                         <div className="text-right font-mono-tabular">
-                          <div className="text-xs font-bold text-slate-900">${formatUsd(currentVal)}</div>
-                          <div className={`text-[11px] font-semibold ${livePnl >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                          <div className="text-xs font-bold text-[#EAECEF]">${formatUsd(currentVal)}</div>
+                          <div className={`text-[11px] font-semibold ${livePnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
                             {livePnl >= 0 ? `+$${formatUsd(livePnl)}` : `-$${formatUsd(Math.abs(livePnl))}`}
                           </div>
                         </div>
@@ -3563,7 +3564,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         disabled={isBusyRow}
                         onClick={() => handleCloseSpotHolding(h.asset)}
                         className={`w-full min-h-[38px] text-white text-xs font-semibold rounded-xl disabled:opacity-60 ${
-                          livePnl >= 0 ? 'bg-emerald-600' : 'bg-rose-600'
+                          livePnl >= 0 ? 'bg-[#20B26C] hover:bg-[#1A9E5F]' : 'bg-[#EF454A] hover:bg-[#D9363B]'
                         }`}
                       >
                         {isBusyRow ? 'Closing...' : `Close ($${formatUsd(currentVal)})`}
@@ -3575,7 +3576,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
               <table className="hidden md:table w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-xs font-medium text-slate-500 bg-slate-50/70">
+                <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
                   <th className="py-2.5 px-3.5">Asset</th>
                   <th className="py-2.5 px-3.5 text-right">Available Balance</th>
                   <th className="py-2.5 px-3.5 text-right">Entry Price</th>
@@ -3585,24 +3586,24 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   <th className="py-2.5 px-3.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-xs">
-                <tr className="hover:bg-slate-50/60">
-                  <td className="py-2.5 px-3.5 font-semibold text-slate-900">
+              <tbody className="divide-y divide-[#2B3139] text-xs">
+                <tr className="hover:bg-[#1E2329]/70 transition-colors">
+                  <td className="py-2.5 px-3.5 font-semibold text-[#EAECEF]">
                     <div className="flex items-center gap-2">
                       <CryptoIcon symbol="USDT" size="sm" />
                       <span>USDT (Main Balance)</span>
                     </div>
                   </td>
-                  <td className="py-2.5 px-3.5 text-right font-mono-tabular font-semibold text-emerald-600">
+                  <td className="py-2.5 px-3.5 text-right font-mono-tabular font-semibold text-[#0ECB81]">
                     {formatUsd(effectiveMainBalance)}
                   </td>
-                  <td className="py-2.5 px-3.5 text-right font-mono-tabular text-slate-500">$1.00</td>
-                  <td className="py-2.5 px-3.5 text-right font-mono-tabular text-slate-500">$1.00</td>
-                  <td className="py-2.5 px-3.5 text-right font-mono-tabular font-semibold text-slate-900">
+                  <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#848E9C]">$1.00</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#848E9C]">$1.00</td>
+                  <td className="py-2.5 px-3.5 text-right font-mono-tabular font-semibold text-[#EAECEF]">
                     ${formatUsd(effectiveMainBalance)}
                   </td>
-                  <td className="py-2.5 px-3.5 text-right text-slate-400">—</td>
-                  <td className="py-2.5 px-3.5 text-right text-slate-400">—</td>
+                  <td className="py-2.5 px-3.5 text-right text-[#707A8A]">—</td>
+                  <td className="py-2.5 px-3.5 text-right text-[#707A8A]">—</td>
                 </tr>
                 {holdings.map((h) => {
                   const m = markets.find((x) => x.base_asset === h.asset);
@@ -3616,31 +3617,31 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   const isBusyRow = closingId === `HOLDING:${h.asset}`;
 
                   return (
-                    <tr key={h.asset} className="hover:bg-slate-50/60">
-                      <td className="py-2.5 px-3.5 font-semibold text-slate-900">
+                    <tr key={h.asset} className="hover:bg-[#1E2329]/70 transition-colors">
+                      <td className="py-2.5 px-3.5 font-semibold text-[#EAECEF]">
                         <div className="flex items-center gap-2">
                           <CryptoIcon symbol={h.asset} size="sm" />
                           <span>{h.asset}</span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3.5 text-right font-mono-tabular text-slate-800">
+                      <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#B7BDC6]">
                         {h.quantity.toFixed(qDec)}
                       </td>
-                      <td className="py-2.5 px-3.5 text-right font-mono-tabular text-slate-600">
+                      <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#848E9C]">
                         ${formatUsd(h.avg_entry_price, pDec)}
                       </td>
                       <td
                         className={`py-2.5 px-3.5 text-right font-mono-tabular font-semibold ${
-                          liveP >= h.avg_entry_price ? 'text-emerald-600' : 'text-red-600'
+                          liveP >= h.avg_entry_price ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                         }`}
                       >
                         ${formatUsd(liveP, pDec)}
                       </td>
-                      <td className="py-2.5 px-3.5 text-right font-mono-tabular font-semibold text-slate-900">
+                      <td className="py-2.5 px-3.5 text-right font-mono-tabular font-semibold text-[#EAECEF]">
                         ${formatUsd(currentVal)}
                       </td>
                       <td className="py-2.5 px-3.5 text-right font-mono-tabular">
-                        <span className={livePnl >= 0 ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold'}>
+                        <span className={livePnl >= 0 ? 'text-[#0ECB81] font-semibold' : 'text-[#F6465D] font-semibold'}>
                           {livePnl >= 0 ? `+$${formatUsd(livePnl)}` : `-$${formatUsd(Math.abs(livePnl))}`} (
                           {pnlPct >= 0 ? '+' : ''}
                           {pnlPct.toFixed(2)}%)
@@ -3653,8 +3654,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           onClick={() => handleCloseSpotHolding(h.asset)}
                           className={`px-3 py-1 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 ${
                             livePnl >= 0
-                              ? 'bg-emerald-600 hover:bg-emerald-700'
-                              : 'bg-rose-600 hover:bg-rose-700'
+                              ? 'bg-[#20B26C] hover:bg-[#1A9E5F]'
+                              : 'bg-[#EF454A] hover:bg-[#D9363B]'
                           }`}
                         >
                           {isBusyRow ? 'Closing...' : `Close ($${formatUsd(currentVal)})`}
@@ -3673,31 +3674,31 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       {/* MOBILE PAIR SELECTOR BOTTOM SHEET (< 1024px) */}
       {mobilePairSheetOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end"
+          className="lg:hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end"
           onClick={() => setMobilePairSheetOpen(false)}
         >
           <div
-            className="w-full max-h-[82vh] bg-white rounded-t-3xl border-t border-slate-200 p-4 flex flex-col gap-3 shadow-2xl"
+            className="w-full max-h-[82vh] bg-[#161A1E] rounded-t-3xl border-t border-[#2B3139] p-4 flex flex-col gap-3 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto shrink-0" />
+            <div className="w-10 h-1 rounded-full bg-[#474D57] mx-auto shrink-0" />
             <div className="flex items-center justify-between gap-2">
-              <div className="text-sm font-bold text-slate-900">Select Spot Market</div>
-              <span className="text-[11px] font-mono-tabular text-slate-500">
+              <div className="text-sm font-bold text-[#EAECEF]">Select Spot Market</div>
+              <span className="text-[11px] font-mono-tabular text-[#848E9C]">
                 {filteredMarkets.length} / {markets.length} Coins
               </span>
             </div>
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#707A8A] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={pairSearch}
                 onChange={(e) => setPairSearch(e.target.value)}
                 placeholder="Search coin (BTC, ETH, SOL...)"
-                className="w-full h-10 pl-9 pr-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600"
+                className="w-full h-10 pl-9 pr-3 text-xs bg-[#1E2329] border border-[#2B3139] text-[#EAECEF] placeholder-[#707A8A] rounded-xl focus:outline-none focus:border-[#F7A600]"
               />
             </div>
-            <div className="divide-y divide-slate-100 overflow-y-auto -mx-1 px-1">
+            <div className="divide-y divide-[#2B3139] overflow-y-auto -mx-1 px-1">
               {filteredMarkets.map((m) => {
                 const mDec = getPriceDecimals(m.current_price);
                 return (
@@ -3709,21 +3710,21 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       setMobilePairSheetOpen(false);
                     }}
                     className={`w-full min-h-[52px] py-2.5 px-2.5 flex items-center justify-between text-xs rounded-xl ${
-                      m.symbol === pair?.symbol ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                      m.symbol === pair?.symbol ? 'bg-[#F7A600]/12 border border-[#F7A600]/30' : 'hover:bg-[#1E2329]'
                     }`}
                   >
                     <span className="inline-flex items-center gap-2.5 min-w-0">
                       <CryptoIcon symbol={m.base_asset} size="sm" />
                       <span className="text-left truncate">
-                        <span className="font-bold text-slate-900 block">{m.base_asset}/USDT</span>
-                        <span className="text-[11px] text-slate-400">{m.name}</span>
+                        <span className="font-bold text-[#EAECEF] block">{m.base_asset}/USDT</span>
+                        <span className="text-[11px] text-[#707A8A]">{m.name}</span>
                       </span>
                     </span>
                     <span className="text-right font-mono-tabular">
-                      <span className="block font-semibold text-slate-900">${formatUsd(m.current_price, mDec)}</span>
+                      <span className="block font-semibold text-[#EAECEF]">${formatUsd(m.current_price, mDec)}</span>
                       <span
                         className={`block text-[11px] font-semibold ${
-                          m.change_24h_pct >= 0 ? 'text-emerald-600' : 'text-red-600'
+                          m.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                         }`}
                       >
                         {m.change_24h_pct >= 0 ? '+' : ''}

@@ -182,21 +182,21 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
 
   return (
     <div className="relative py-4 sm:px-5 select-none">
-      {/* Rotating Cosmic Orbital Rings Behind Terminal */}
+      {/* Rotating Orbital Rings Behind Terminal */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
       >
         <motion.svg
           viewBox="0 0 500 500"
-          className="w-[420px] h-[420px] sm:w-[490px] sm:h-[490px] opacity-40"
+          className="w-[420px] h-[420px] sm:w-[490px] sm:h-[490px] opacity-35"
           animate={prefersReducedMotion ? undefined : { rotate: 360 }}
           transition={{ duration: 42, repeat: Infinity, ease: 'linear' }}
         >
           <defs>
             <linearGradient id="hero-orbit-grad-1" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#bd24df" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#2d6ade" stopOpacity="0.15" />
+              <stop offset="0%" stopColor="#F7A600" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#0ECB81" stopOpacity="0.15" />
             </linearGradient>
           </defs>
           <circle
@@ -213,8 +213,8 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
             cy="250"
             r="175"
             fill="none"
-            stroke="#2d6ade"
-            strokeOpacity="0.28"
+            stroke="#2B3139"
+            strokeOpacity="0.8"
             strokeWidth="1"
             strokeDasharray="5 12"
           />
@@ -252,10 +252,10 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
               ease: 'easeInOut',
             }}
             whileHover={{ scale: 1.12 }}
-            className={`absolute ${coin.pos} z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#091945]/95 border ${
+            className={`absolute ${coin.pos} z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#161A1E]/95 border ${
               isSelected
-                ? 'border-[#bd24df] shadow-lg shadow-[#bd24df]/40'
-                : 'border-[#2d6ade]/60 shadow-lg shadow-[#2d6ade]/25'
+                ? 'border-[#F7A600] shadow-lg shadow-[#F7A600]/25'
+                : 'border-[#2B3139] shadow-lg shadow-black/40'
             } flex items-center justify-center backdrop-blur-md cursor-pointer transition-colors`}
           >
             <CryptoIcon symbol={coin.symbol} size="md" />
@@ -263,33 +263,29 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
         );
       })}
 
-      {/* Main Glass Live Chart Card */}
+      {/* Main Live Chart Card */}
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: 'easeOut' }}
-        className="relative z-10 rounded-2xl bg-[#091945]/95 border border-[#1e326d] shadow-2xl shadow-[#2d6ade]/20 backdrop-blur-md p-5 sm:p-6 space-y-4"
+        className="relative z-10 rounded-2xl bg-[#161A1E] border border-[#2B3139] shadow-2xl shadow-black/50 p-5 sm:p-6 space-y-4"
       >
         {/* Top Row: Active Coin & Live Streaming Price */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#040d26] border border-[#1e326d] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#1E2329] border border-[#2B3139] flex items-center justify-center shrink-0">
               <CryptoIcon symbol={activePair.symbol} size="md" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-base font-bold text-white whitespace-nowrap">
+                <span className="text-base font-bold text-[#EAECEF] whitespace-nowrap">
                   {activePair.symbol}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-                  </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0ECB81]">
                   LIVE
                 </span>
               </div>
-              <div className="text-xs text-[#8a9bca] truncate">{activePair.name} Spot Index</div>
+              <div className="text-xs text-[#848E9C] truncate">{activePair.name} Spot Index</div>
             </div>
           </div>
 
@@ -299,13 +295,13 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
               initial={prefersReducedMotion ? false : { opacity: 0.7, y: -2 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25 }}
-              className="text-xl sm:text-2xl font-bold font-mono-tabular text-white"
+              className="text-xl sm:text-2xl font-bold font-mono-tabular text-[#EAECEF]"
             >
               ${formatUsd(activePair.current_price, dec)}
             </motion.div>
             <div
               className={`mt-0.5 inline-flex items-center justify-end gap-1 text-xs font-semibold font-mono-tabular ${
-                isUp ? 'text-emerald-400' : 'text-rose-400'
+                isUp ? 'text-[#0ECB81]' : 'text-[#F6465D]'
               }`}
             >
               {isUp ? (
@@ -322,7 +318,7 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
         </div>
 
         {/* Pair Switcher Bar */}
-        <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-[#040d26] border border-[#132259]">
+        <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-[#0B0E11] border border-[#2B3139]">
           {featuredPairs.slice(0, 4).map((pair) => {
             const active = pair.symbol === activePair.symbol;
             const pairUp = Number(pair.change_24h_pct || 0) >= 0;
@@ -336,14 +332,14 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
                 }}
                 className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-gradient-to-r from-[#bd24df] to-[#2d6ade] text-white shadow-sm'
-                    : 'text-[#8a9bca] hover:text-white hover:bg-[#091945]'
+                    ? 'bg-[#F7A600] text-[#0B0E11] shadow-sm'
+                    : 'text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#1E2329]'
                 }`}
               >
                 <span>{pair.base_asset}</span>
                 <span
                   className={`hidden sm:inline font-mono-tabular text-[10px] ${
-                    active ? 'text-white/90' : pairUp ? 'text-emerald-400' : 'text-rose-400'
+                    active ? 'text-[#0B0E11]/85 font-bold' : pairUp ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                   }`}
                 >
                   {pairUp ? '+' : ''}
@@ -354,8 +350,8 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
           })}
         </div>
 
-        {/* Animated Candlestick + Neon Gradient Area Chart */}
-        <div className="relative rounded-xl bg-[#040d26]/90 border border-[#132259] px-2 pt-2 pb-1 overflow-hidden">
+        {/* Animated Candlestick + Bybit Gold Area Chart */}
+        <div className="relative rounded-xl bg-[#0B0E11] border border-[#2B3139] px-2 pt-2 pb-1 overflow-hidden">
           <svg
             viewBox={`0 0 ${chartGeom.w} ${chartGeom.h}`}
             className="w-full h-44 sm:h-48 overflow-visible"
@@ -364,13 +360,13 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
           >
             <defs>
               <linearGradient id="hero-chart-stroke" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#bd24df" />
-                <stop offset="100%" stopColor="#2d6ade" />
+                <stop offset="0%" stopColor="#F7A600" />
+                <stop offset="100%" stopColor="#FFB82E" />
               </linearGradient>
               <linearGradient id="hero-chart-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#bd24df" stopOpacity="0.32" />
-                <stop offset="60%" stopColor="#2d6ade" stopOpacity="0.10" />
-                <stop offset="100%" stopColor="#040d26" stopOpacity="0" />
+                <stop offset="0%" stopColor="#F7A600" stopOpacity="0.28" />
+                <stop offset="65%" stopColor="#F7A600" stopOpacity="0.06" />
+                <stop offset="100%" stopColor="#0B0E11" stopOpacity="0" />
               </linearGradient>
             </defs>
 
@@ -382,7 +378,7 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
                 y1={chartGeom.h * ratio}
                 x2={chartGeom.w - 10}
                 y2={chartGeom.h * ratio}
-                stroke="#132259"
+                stroke="#1E2329"
                 strokeWidth="1"
                 strokeDasharray="4 4"
               />
@@ -393,7 +389,7 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
               <motion.g
                 key={`${activePair.symbol}-candle-${idx}`}
                 initial={prefersReducedMotion ? false : { opacity: 0, scaleY: 0.4 }}
-                animate={{ opacity: 0.65, scaleY: 1 }}
+                animate={{ opacity: 0.7, scaleY: 1 }}
                 transition={{ duration: 0.35, delay: idx * 0.02 }}
                 style={{ originY: '50%' }}
               >
@@ -402,7 +398,7 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
                   y1={c.wickTop}
                   x2={c.x}
                   y2={c.wickBottom}
-                  stroke={c.bullish ? '#34d399' : '#bd24df'}
+                  stroke={c.bullish ? '#0ECB81' : '#F6465D'}
                   strokeWidth="1.2"
                   strokeOpacity="0.65"
                 />
@@ -412,8 +408,8 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
                   width={9}
                   height={c.candleH}
                   rx={2}
-                  fill={c.bullish ? '#10b981' : '#bd24df'}
-                  fillOpacity="0.38"
+                  fill={c.bullish ? '#0ECB81' : '#F6465D'}
+                  fillOpacity="0.35"
                 />
               </motion.g>
             ))}
@@ -440,12 +436,12 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
                 d={chartGeom.linePath}
                 fill="none"
                 stroke="url(#hero-chart-stroke)"
-                strokeWidth="2.6"
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             )}
 
-            {/* Live Horizontal Reference Line & Pulsing Beacon */}
+            {/* Live Horizontal Reference Line & Beacon */}
             {chartGeom.last && (
               <g>
                 <line
@@ -453,8 +449,8 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
                   y1={chartGeom.last.y}
                   x2={chartGeom.last.x}
                   y2={chartGeom.last.y}
-                  stroke="#2d6ade"
-                  strokeOpacity="0.35"
+                  stroke="#F7A600"
+                  strokeOpacity="0.4"
                   strokeWidth="1"
                   strokeDasharray="3 3"
                 />
@@ -463,8 +459,8 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
                     cx={chartGeom.last.x}
                     cy={chartGeom.last.y}
                     r="9"
-                    fill="#bd24df"
-                    animate={{ r: [5, 13, 5], opacity: [0.55, 0, 0.55] }}
+                    fill="#F7A600"
+                    animate={{ r: [5, 13, 5], opacity: [0.5, 0, 0.5] }}
                     transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
                   />
                 )}
@@ -472,8 +468,8 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
                   cx={chartGeom.last.x}
                   cy={chartGeom.last.y}
                   r="4.5"
-                  fill="#ffffff"
-                  stroke="#bd24df"
+                  fill="#0B0E11"
+                  stroke="#F7A600"
                   strokeWidth="2.5"
                 />
               </g>
@@ -482,23 +478,23 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
         </div>
 
         {/* Bottom Live Stats & Quick Action */}
-        <div className="pt-1 flex flex-wrap items-center justify-between gap-3 border-t border-[#132259] text-xs">
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#2B3139] text-xs">
           <div className="grid grid-cols-3 gap-4 sm:gap-6 flex-1 min-w-0">
             <div>
-              <div className="text-[#8a9bca]">24h High</div>
-              <div className="mt-0.5 font-mono-tabular font-semibold text-white">
+              <div className="text-[#848E9C]">24h High</div>
+              <div className="mt-0.5 font-mono-tabular font-semibold text-[#EAECEF]">
                 ${formatUsd(highVal, dec)}
               </div>
             </div>
             <div>
-              <div className="text-[#8a9bca]">24h Low</div>
-              <div className="mt-0.5 font-mono-tabular font-semibold text-white">
+              <div className="text-[#848E9C]">24h Low</div>
+              <div className="mt-0.5 font-mono-tabular font-semibold text-[#EAECEF]">
                 ${formatUsd(lowVal, dec)}
               </div>
             </div>
             <div>
-              <div className="text-[#8a9bca]">24h Turnover</div>
-              <div className="mt-0.5 font-mono-tabular font-semibold text-white">
+              <div className="text-[#848E9C]">24h Turnover</div>
+              <div className="mt-0.5 font-mono-tabular font-semibold text-[#EAECEF]">
                 {formatTurnover(activePair.turnover_24h)}
               </div>
             </div>
@@ -507,7 +503,7 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
           <button
             type="button"
             onClick={onTradeClick}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#bd24df] to-[#2d6ade] hover:from-[#2d6ade] hover:to-[#bd24df] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all"
+            className="px-3.5 py-2 text-xs font-bold text-[#0B0E11] bg-[#F7A600] hover:bg-[#FFB82E] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
             <Activity className="w-3.5 h-3.5" />
             <span>Trade {activePair.base_asset}</span>

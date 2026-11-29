@@ -30,21 +30,21 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-7 text-center space-y-4">
+        <div className="min-h-screen bg-[#0B0E11] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-[#161A1E] border border-[#2B3139] rounded-2xl p-7 text-center space-y-4">
             <div className="flex justify-center pb-1">
               <NepefyLogo size="sm" showTagline={false} />
             </div>
-            <div className="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+            <div className="w-11 h-11 rounded-xl bg-[#F6465D]/12 text-[#F6465D] flex items-center justify-center mx-auto">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div className="space-y-1.5">
-              <h1 className="text-base font-bold text-slate-900">Something went wrong</h1>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <h1 className="text-base font-bold text-[#EAECEF]">Something went wrong</h1>
+              <p className="text-xs text-[#848E9C] leading-relaxed">
                 The interface encountered an unexpected error. Your balances and open orders remain safely stored on the server.
               </p>
               {this.state.message && (
-                <p className="text-[11px] font-mono text-slate-400 pt-1 break-words">
+                <p className="text-[11px] font-mono text-[#707A8A] pt-1 break-words">
                   {this.state.message}
                 </p>
               )}
@@ -52,7 +52,7 @@ export class ErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center justify-center gap-2 px-4 h-9 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 h-9 bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] text-xs font-bold rounded-lg transition-colors cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Reload Exchange</span>

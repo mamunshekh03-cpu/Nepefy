@@ -66,7 +66,7 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
 
   if (!hasMarkets) {
     return (
-      <div className="h-9 flex-1 min-w-0 flex items-center text-xs text-slate-400">
+      <div className="h-9 flex-1 min-w-0 flex items-center text-xs text-[#848E9C]">
         Connecting live market feed...
       </div>
     );
@@ -82,22 +82,22 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
             type="button"
             onClick={() => onSelectCoin?.(pair.symbol)}
             title={`Trade ${pair.symbol} on Spot Market`}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs hover:bg-slate-100/70 rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs hover:bg-[#1E2329] rounded-md transition-colors whitespace-nowrap shrink-0"
           >
             <CryptoIcon symbol={pair.base_asset} size="xs" />
-            <span className="font-semibold text-slate-900">{pair.base_asset}</span>
-            <span className="font-mono-tabular font-medium text-slate-700">
+            <span className="font-semibold text-[#EAECEF]">{pair.base_asset}</span>
+            <span className="font-mono-tabular font-medium text-[#B7BDC6]">
               ${formatTickerPrice(pair.current_price)}
             </span>
             <span
               className={`font-mono-tabular font-semibold ${
-                up ? 'text-emerald-600' : 'text-rose-600'
+                up ? 'text-[#0ECB81]' : 'text-[#F6465D]'
               }`}
             >
               {up ? '+' : ''}
               {Number(pair.change_24h_pct || 0).toFixed(2)}%
             </span>
-            <span className="ml-1.5 text-slate-300 select-none" aria-hidden="true">
+            <span className="ml-1.5 text-[#2B3139] select-none" aria-hidden="true">
               |
             </span>
           </button>
@@ -118,8 +118,8 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
       aria-label="Live cryptocurrency market prices"
     >
       {/* Subtle Left & Right Edge Fades */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent z-10" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#161A1E] to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#161A1E] to-transparent z-10" />
 
       <div ref={trackRef} className="flex items-center w-max shrink-0 will-change-transform">
         {renderTrackItems('track-a', firstCopyRef)}

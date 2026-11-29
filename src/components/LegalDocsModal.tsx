@@ -30,26 +30,26 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4">
-      <div className="w-full max-w-3xl bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[88vh]">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-slate-50/70 shrink-0">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+      <div className="w-full max-w-3xl bg-[#161A1E] border border-[#2B3139] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+        <div className="px-6 py-4 border-b border-[#2B3139] flex items-center justify-between gap-4 bg-[#12161C] shrink-0">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Nepefy Legal &amp; Compliance Center</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h2 className="text-base font-bold text-[#EAECEF]">Nepefy Legal &amp; Compliance Center</h2>
+            <p className="text-xs text-[#848E9C] mt-0.5">
               Effective Date: November 2026 · Digital Asset Trading, P2P Escrow &amp; Custody Framework
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-900 rounded-lg hover:bg-slate-200/60 transition-colors"
+            className="p-1.5 text-[#848E9C] hover:text-[#EAECEF] rounded-lg hover:bg-[#1E2329] transition-colors"
             aria-label="Close legal center"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="px-6 pt-3 border-b border-slate-200 flex items-center gap-1 overflow-x-auto shrink-0 bg-white">
+        <div className="px-6 pt-3 border-b border-[#2B3139] flex items-center gap-1 overflow-x-auto shrink-0 bg-[#161A1E]">
           {tabs.map((item) => {
             const Icon = item.icon;
             const active = tab === item.key;
@@ -60,8 +60,8 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 onClick={() => setTab(item.key)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-slate-500 hover:text-slate-900'
+                    ? 'border-[#F7A600] text-[#F7A600]'
+                    : 'border-transparent text-[#848E9C] hover:text-[#EAECEF]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -71,11 +71,11 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
           })}
         </div>
 
-        <div className="p-6 overflow-y-auto space-y-5 text-xs text-slate-600 leading-relaxed">
+        <div className="p-6 overflow-y-auto space-y-5 text-xs text-[#848E9C] leading-relaxed">
           {tab === 'TERMS' && (
             <>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">1. Platform Scope &amp; Eligibility</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">1. Platform Scope &amp; Eligibility</h3>
                 <p className="mt-1.5">
                   By registering or operating an account on Nepefy, you confirm that you are at least 18 years old and
                   legally permitted to access digital asset spot markets, peer-to-peer (P2P) escrow settlement, staking
@@ -83,16 +83,18 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">2. Dual-Wallet Ledger &amp; Transfers</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">2. Dual-Wallet Ledger &amp; Transfers</h3>
                 <p className="mt-1.5">
-                  Nepefy maintains separate operational <strong>Main Balance</strong>, <strong>Claimable Wallet</strong>
-                  , and <strong>Escrow / Withdrawal Hold</strong> balances. Deposits submitted via Binance Pay or Bybit
-                  UID require verified transaction references and pass settlement review before crediting. Withdrawal
-                  fees, minimum/maximum thresholds, and P2P service fees follow the live platform schedule.
+                  Nepefy maintains separate operational <strong className="text-[#EAECEF]">Main Balance</strong>,{' '}
+                  <strong className="text-[#EAECEF]">Claimable Wallet</strong>, and{' '}
+                  <strong className="text-[#EAECEF]">Escrow / Withdrawal Hold</strong> balances. Deposits submitted via
+                  Binance Pay or Bybit UID require verified transaction references and pass settlement review before
+                  crediting. Withdrawal fees, minimum/maximum thresholds, and P2P service fees follow the live platform
+                  schedule.
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">3. Spot Trading, P2P Escrow &amp; Staking Terms</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">3. Spot Trading, P2P Escrow &amp; Staking Terms</h3>
                 <p className="mt-1.5">
                   Spot limit orders and leveraged position trades (including Take-Profit, Stop-Loss, and liquidation
                   thresholds) execute strictly against real-time mark feeds. P2P disputes are arbitrated using
@@ -101,7 +103,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">4. Account Security &amp; Acceptable Use</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">4. Account Security &amp; Acceptable Use</h3>
                 <p className="mt-1.5">
                   Users are responsible for safeguarding account passwords and TOTP 2FA authenticators. Automated
                   scraping, wash trading, multi-account referral abuse, or fraudulent payment claims result in immediate
@@ -114,7 +116,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
           {tab === 'PRIVACY' && (
             <>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">1. Information We Collect</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">1. Information We Collect</h3>
                 <p className="mt-1.5">
                   Nepefy collects account profile attributes (full name, email address, phone number, country), security
                   telemetry (session IP address, browser user-agent, 2FA verification state), financial ledger records,
@@ -122,7 +124,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">2. How Data Is Used &amp; Protected</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">2. How Data Is Used &amp; Protected</h3>
                 <p className="mt-1.5">
                   Your information is used solely to authenticate sessions, process deposits/withdrawals and P2P escrow
                   orders, detect unauthorized access, send transactional alerts, and satisfy regulatory compliance.
@@ -131,7 +133,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">3. Retention &amp; Third-Party Disclosure</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">3. Retention &amp; Third-Party Disclosure</h3>
                 <p className="mt-1.5">
                   Nepefy never sells personal user data. Identity and transaction records are retained as required for
                   fraud prevention, dispute arbitration, and anti-money laundering recordkeeping.
@@ -143,7 +145,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
           {tab === 'RISK' && (
             <>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">1. Market Volatility &amp; Capital Risk</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">1. Market Volatility &amp; Capital Risk</h3>
                 <p className="mt-1.5">
                   Cryptocurrency and digital token markets experience rapid, unpredictable price swings. Spot trading and
                   leveraged position orders carry substantial risk of financial loss, including full collateral
@@ -151,7 +153,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">2. Staking &amp; Presale Offerings</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">2. Staking &amp; Presale Offerings</h3>
                 <p className="mt-1.5">
                   Token presale allocations and staking vault yields depend on active offering parameters. Early
                   withdrawal from fixed-term staking vaults forfeits remaining unaccrued rewards and deducts the
@@ -159,7 +161,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">3. No Financial Advice</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">3. No Financial Advice</h3>
                 <p className="mt-1.5">
                   Live market charts, order books, and estimated portfolio equity metrics are informational tools only
                   and do not constitute investment, tax, or legal advice. Never commit funds you cannot afford to risk.
@@ -171,7 +173,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
           {tab === 'AML' && (
             <>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">1. Know Your Customer (KYC) Verification</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">1. Know Your Customer (KYC) Verification</h3>
                 <p className="mt-1.5">
                   To protect platform integrity and prevent illicit transfers, Nepefy verifies user identities via
                   submitted National ID (NID), Passport, or Driving License documentation alongside matching legal name
@@ -179,7 +181,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">2. Anti-Money Laundering (AML) Monitoring</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">2. Anti-Money Laundering (AML) Monitoring</h3>
                 <p className="mt-1.5">
                   All deposits, withdrawals, P2P settlements, internal transfers, and administrative adjustments are
                   permanently logged in immutable ledgers and admin audit trails. Suspicious payment references or
@@ -187,7 +189,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">3. Sanctions &amp; Prohibited Activity</h3>
+                <h3 className="text-sm font-bold text-[#EAECEF]">3. Sanctions &amp; Prohibited Activity</h3>
                 <p className="mt-1.5">
                   Users may not fund accounts from sanctioned entities, darknet marketplaces, or stolen payment
                   instruments. Confirmed violations lead to immediate termination and reporting where legally mandated.
@@ -197,11 +199,11 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
           )}
         </div>
 
-        <div className="px-6 py-3.5 border-t border-slate-200 bg-slate-50/70 flex items-center justify-end shrink-0">
+        <div className="px-6 py-3.5 border-t border-[#2B3139] bg-[#12161C] flex items-center justify-end shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors"
+            className="h-9 px-5 bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] text-xs font-bold rounded-lg transition-colors"
           >
             Close
           </button>

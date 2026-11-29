@@ -462,21 +462,13 @@ export interface PresaleRound {
   id: string;
   token_symbol: string;
   token_name: string;
-  face_value?: number;
-  lot_size?: number;
-  issue_price?: number;
   lot_price: number;
   network_fee: number;
   tokens_per_lot: number;
   projected_win_payout: number;
   total_lots: number;
-  total_issue_size?: number;
   sold_lots: number;
   draw_date: string;
-  listing_date?: string;
-  min_lots?: number;
-  max_lots?: number;
-  winning_number?: string | null;
   status: string;
   created_at: string;
 }
@@ -493,9 +485,6 @@ export interface PresaleTicket {
   tokens_per_lot: number;
   projected_win_payout: number;
   lots_count: number;
-  ticket_numbers?: string[];
-  winning_number?: string | null;
-  draw_date?: string;
   principal_paid: number;
   fee_paid: number;
   result: 'PENDING' | 'WIN' | 'LOSS';
@@ -663,12 +652,31 @@ export interface SupportMessage {
   created_at: string;
 }
 
+export interface ContactInquiry {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  message: string;
+  status: 'OPEN' | 'RESOLVED';
+  admin_note: string;
+  ip_address?: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface SupportLiveSignal {
   seq: number;
-  type: 'SUPPORT_THREAD_CREATED' | 'SUPPORT_THREAD_UPDATED' | 'SUPPORT_CHAT_MESSAGE';
+  type:
+    | 'SUPPORT_THREAD_CREATED'
+    | 'SUPPORT_THREAD_UPDATED'
+    | 'SUPPORT_CHAT_MESSAGE'
+    | 'CONTACT_INQUIRY_NEW'
+    | 'CONTACT_INQUIRY_UPDATED';
   threadId?: string;
   thread?: SupportThread;
   message?: SupportMessage;
+  inquiry?: ContactInquiry;
 }
 
 export interface AdminAuditLog {

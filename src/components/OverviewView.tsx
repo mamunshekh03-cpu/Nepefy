@@ -3,9 +3,11 @@ import {
   ArrowDownLeft,
   ArrowDownToLine,
   ArrowLeftRight,
+  ArrowRight,
   ArrowUpRight,
   Check,
   ChevronRight,
+  Coins,
   Copy,
   Eye,
   EyeOff,
@@ -14,7 +16,6 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   TrendingDown,
   TrendingUp,
   Trophy,
@@ -45,6 +46,8 @@ interface OverviewViewProps {
 }
 
 type EquityRange = '24H' | '7D' | '30D';
+type HoldingsTab = 'HOLDINGS' | 'POSITIONS';
+type MarketWatchFilter = 'TOP' | 'GAINERS' | 'LOSERS';
 
 const toLocalDayKey = (d: Date): string => {
   const y = d.getFullYear();
@@ -92,6 +95,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const [mobileMode, setMobileMode] = useState<'PORTFOLIO' | 'MARKETS'>('PORTFOLIO');
   const [mobileSearch, setMobileSearch] = useState('');
   const [hideBalance, setHideBalance] = useState(false);
+  const [holdingsTab, setHoldingsTab] = useState<HoldingsTab>('HOLDINGS');
+  const [marketWatchFilter, setMarketWatchFilter] = useState<MarketWatchFilter>('TOP');
   const chartWrapRef = useRef<HTMLDivElement | null>(null);
   const [chartWidth, setChartWidth] = useState(560);
 
@@ -153,9 +158,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   const priceByAsset = new Map<string, number>();
   const priceBySymbol = new Map<string, number>();
+  const marketByAsset = new Map<string, MarketPair>();
   markets.forEach((m) => {
     priceByAsset.set(m.base_asset, m.current_price);
     priceBySymbol.set(m.symbol, m.current_price);
+    marketByAsset.set(m.base_asset, m);
   });
 
   const portfolioValue = holdings.reduce((acc, h) => {
@@ -389,16 +396,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const allocationItems = useMemo(() => {
     const stakingTotal = Math.max(0, activeStakedPrincipal + Number(user.profit_balance || 0));
     const items = [
-      { key: 'main', label: 'Main USDT', amount: Math.max(0, user.main_balance), barClass: 'bg-blue-600', dotClass: 'bg-blue-600' },
-      { key: 'spot', label: 'Spot Assets', amount: Math.max(0, portfolioValue + escrowedLimitSellValue), barClass: 'bg-amber-500', dotClass: 'bg-amber-500' },
+      { key: 'main', label: 'Main USDT', amount: Math.max(0, user.main_balance), barClass: 'bg-[#F7A600]' },
+      { key: 'spot', label: 'Spot Assets', amount: Math.max(0, portfolioValue + escrowedLimitSellValue), barClass: 'bg-sky-500' },
       {
         key: 'profit',
         label: activeStakedPrincipal > 0 ? 'Staking & Profit' : 'Staking Profit',
         amount: stakingTotal,
-        barClass: 'bg-emerald-500',
-        dotClass: 'bg-emerald-500',
+        barClass: 'bg-[#0ECB81]',
       },
-      { key: 'other', label: 'Escrow & Claimable', amount: Math.max(0, user.locked_balance + user.claimable_balance + openPositionEquity), barClass: 'bg-slate-400', dotClass: 'bg-slate-400' },
+      { key: 'other', label: 'Escrow & Claimable', amount: Math.max(0, user.locked_balance + user.claimable_balance + openPositionEquity), barClass: 'bg-[#474D57]' },
     ];
     const sum = items.reduce((s, it) => s + it.amount, 0);
     return items.map((it) => ({
@@ -406,6 +412,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       pct: sum > 0 ? (it.amount / sum) * 100 : 0,
     }));
   }, [user.main_balance, user.profit_balance, user.locked_balance, user.claimable_balance, activeStakedPrincipal, portfolioValue, escrowedLimitSellValue, openPositionEquity]);
+
+  const desktopWatchMarkets = useMemo(() => {
+    const list = [...markets];
+    if (marketWatchFilter === 'GAINERS') {
+      list.sort((a, b) => b.change_24h_pct - a.change_24h_pct);
+    } else if (marketWatchFilter === 'LOSERS') {
+      list.sort((a, b) => a.change_24h_pct - b.change_24h_pct);
+    }
+    return list.slice(0, 5);
+  }, [markets, marketWatchFilter]);
 
   const mobileSearchTerm = mobileSearch.trim().toLowerCase();
   const filteredMobileHoldings = holdings.filter(
@@ -418,20 +434,22 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       m.symbol.toLowerCase().includes(mobileSearchTerm)
   );
 
+  const maskBalance = (text: string) => (hideBalance ? '••••••' : text);
+
   return (
     <>
       {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
       <div className="lg:hidden space-y-4">
         {/* Top Segmented Switcher: Portfolio | Markets */}
         <div className="flex items-center justify-center">
-          <div className="inline-grid grid-cols-2 p-1 bg-slate-100 rounded-xl w-full max-w-[260px]">
+          <div className="inline-grid grid-cols-2 p-1 bg-[#161A1E] border border-[#2B3139] rounded-xl w-full max-w-[260px]">
             <button
               type="button"
               onClick={() => setMobileMode('PORTFOLIO')}
-              className={`min-h-[36px] text-xs font-semibold rounded-lg transition-colors ${
+              className={`min-h-[36px] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                 mobileMode === 'PORTFOLIO'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-[#1E2329] text-[#EAECEF]'
+                  : 'text-[#848E9C] hover:text-[#EAECEF]'
               }`}
             >
               Portfolio
@@ -439,10 +457,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <button
               type="button"
               onClick={() => setMobileMode('MARKETS')}
-              className={`min-h-[36px] text-xs font-semibold rounded-lg transition-colors ${
+              className={`min-h-[36px] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                 mobileMode === 'MARKETS'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-[#1E2329] text-[#EAECEF]'
+                  : 'text-[#848E9C] hover:text-[#EAECEF]'
               }`}
             >
               Markets
@@ -452,26 +470,26 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
         {/* Search Input */}
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#848E9C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={mobileSearch}
             onChange={(e) => setMobileSearch(e.target.value)}
             placeholder="Search coin, pair, or symbol..."
-            className="w-full h-11 pl-10 pr-4 text-sm bg-slate-100/90 border border-slate-200/80 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
+            className="w-full h-11 pl-10 pr-4 text-sm bg-[#161A1E] border border-[#2B3139] rounded-xl text-[#EAECEF] placeholder:text-[#707A8A] focus:outline-none focus:border-[#F7A600]"
           />
         </div>
 
-        {/* Hero Dark Wallet Card (Center Screen Pattern) */}
-        <section className="rounded-xl border border-slate-800 bg-[#0F172A] text-white p-5 space-y-5 ring-1 ring-emerald-500/10">
+        {/* Hero Dark Wallet Card */}
+        <section className="rounded-2xl bg-[#161A1E] border border-[#2B3139] text-[#EAECEF] p-5 space-y-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 truncate">Main Wallet</span>
+              <span className="text-xs font-medium text-[#B7BDC6] truncate">Main Wallet</span>
               <button
                 type="button"
                 onClick={() => setHideBalance((v) => !v)}
                 aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#1E2329] transition-colors"
               >
                 {hideBalance ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -482,12 +500,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 type="button"
                 onClick={handleCopyId}
                 title={`Copy UID: ${accountId}`}
-                className="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 inline-flex items-center gap-1.5 text-[11px] font-mono-tabular text-slate-200 transition-colors"
+                className="h-8 px-2.5 rounded-lg bg-[#1E2329] border border-[#2B3139] hover:border-[#474D57] inline-flex items-center gap-1.5 text-[11px] font-mono-tabular text-[#EAECEF] transition-colors"
               >
                 {copiedId ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-[#0ECB81]" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 text-slate-400" />
+                  <Copy className="w-3.5 h-3.5 text-[#848E9C]" />
                 )}
                 <span>{copiedId ? 'Copied' : accountId}</span>
               </button>
@@ -495,7 +513,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('profile')}
-                  className="h-8 px-2.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-[11px] font-semibold text-amber-300"
+                  className="h-8 px-2.5 rounded-lg bg-[#F7A600]/15 border border-[#F7A600]/35 text-[11px] font-semibold text-[#F7A600] whitespace-nowrap"
                 >
                   Verify KYC
                 </button>
@@ -504,13 +522,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <div className="text-[32px] font-bold tracking-tight font-mono-tabular leading-none text-emerald-400">
-              {hideBalance ? '••••••' : `$${formatUsd(totalEquity)}`}
+            <div className="text-[32px] font-bold tracking-tight font-mono-tabular leading-none text-[#EAECEF]">
+              {maskBalance(`$${formatUsd(totalEquity)}`)}
             </div>
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
               <span
                 className={`inline-flex items-center gap-1 font-semibold font-mono-tabular ${
-                  todayPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                  todayPnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                 }`}
               >
                 {todayPnl >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
@@ -520,9 +538,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     : `${formatSignedUsd(todayPnl)} (${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%)`}
                 </span>
               </span>
-              <span className="text-slate-400">Today&apos;s PnL</span>
+              <span className="text-[#848E9C]">Today&apos;s PnL</span>
               {!hideBalance && countryShortCode && countryShortCode !== 'USD' && (
-                <span className="text-slate-400 font-mono-tabular">
+                <span className="text-[#848E9C] font-mono-tabular">
                   · ≈ {formatFiatAmount(totalEquity * getCurrencyMeta(countryShortCode).referenceRatePerUsdt, countryShortCode)} {countryShortCode}
                 </span>
               )}
@@ -533,10 +551,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="grid grid-cols-4 gap-2 pt-1">
             {(
               [
-                { label: 'Deposit', icon: ArrowDownLeft, tab: 'funding' },
-                { label: 'Send', icon: ArrowUpRight, tab: 'funding' },
-                { label: 'Trade', icon: ArrowLeftRight, tab: 'spot' },
-                { label: 'P2P', icon: Users, tab: 'p2p' },
+                { label: 'Deposit', icon: ArrowDownLeft, tab: 'funding', primary: true },
+                { label: 'Send', icon: ArrowUpRight, tab: 'funding', primary: false },
+                { label: 'Trade', icon: ArrowLeftRight, tab: 'spot', primary: false },
+                { label: 'P2P', icon: Users, tab: 'p2p', primary: false },
               ] as const
             ).map((act) => {
               const Icon = act.icon;
@@ -547,44 +565,50 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   onClick={() => onNavigate(act.tab)}
                   className="flex flex-col items-center gap-1.5 group"
                 >
-                  <span className="w-12 h-12 rounded-full bg-slate-800 hover:bg-slate-700 group-active:scale-95 transition-all flex items-center justify-center text-emerald-300 border border-slate-700">
+                  <span
+                    className={`w-12 h-12 rounded-full group-active:scale-95 transition-transform flex items-center justify-center ${
+                      act.primary
+                        ? 'bg-[#F7A600] text-[#0B0E11]'
+                        : 'bg-[#1E2329] text-[#EAECEF] border border-[#2B3139]'
+                    }`}
+                  >
                     <Icon className="w-5 h-5" />
                   </span>
-                  <span className="text-xs font-medium text-slate-200">{act.label}</span>
+                  <span className="text-xs font-medium text-[#B7BDC6]">{act.label}</span>
                 </button>
               );
             })}
           </div>
 
           {/* Compact Balance Breakdown Footer Strip */}
-          <div className="pt-3 border-t border-slate-800 grid grid-cols-3 gap-2 text-left">
+          <div className="pt-3 border-t border-[#2B3139] grid grid-cols-3 gap-2 text-left">
             <button
               type="button"
               onClick={() => onNavigate('funding')}
-              className="rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 px-2.5 py-2 transition-colors"
+              className="rounded-xl bg-[#1E2329] hover:bg-[#252A32] border border-[#2B3139] px-2.5 py-2 transition-colors"
             >
-              <div className="text-[10px] text-slate-400">Main USDT</div>
-              <div className="text-xs font-bold font-mono-tabular text-white mt-0.5 truncate">
+              <div className="text-[10px] text-[#848E9C]">Main USDT</div>
+              <div className="text-xs font-bold font-mono-tabular text-[#EAECEF] mt-0.5 truncate">
                 {hideBalance ? '••••' : `$${formatUsd(user.main_balance)}`}
               </div>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('staking')}
-              className="rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 px-2.5 py-2 transition-colors"
+              className="rounded-xl bg-[#1E2329] hover:bg-[#252A32] border border-[#2B3139] px-2.5 py-2 transition-colors"
             >
-              <div className="text-[10px] text-slate-400">Staked &amp; Profit</div>
-              <div className="text-xs font-bold font-mono-tabular text-emerald-400 mt-0.5 truncate">
+              <div className="text-[10px] text-[#848E9C]">Staked &amp; Profit</div>
+              <div className="text-xs font-bold font-mono-tabular text-[#0ECB81] mt-0.5 truncate">
                 {hideBalance ? '••••' : `$${formatUsd(activeStakedPrincipal + Number(user.profit_balance || 0))}`}
               </div>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('spot')}
-              className="rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 px-2.5 py-2 transition-colors"
+              className="rounded-xl bg-[#1E2329] hover:bg-[#252A32] border border-[#2B3139] px-2.5 py-2 transition-colors"
             >
-              <div className="text-[10px] text-slate-400">Spot Value</div>
-              <div className="text-xs font-bold font-mono-tabular text-white mt-0.5 truncate">
+              <div className="text-[10px] text-[#848E9C]">Spot Value</div>
+              <div className="text-xs font-bold font-mono-tabular text-[#EAECEF] mt-0.5 truncate">
                 {hideBalance ? '••••' : `$${formatUsd(portfolioValue + escrowedLimitSellValue)}`}
               </div>
             </button>
@@ -592,18 +616,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </section>
 
         {user.claimable_balance > 0 && (
-          <div className="rounded-2xl border border-blue-200 bg-blue-50 p-3.5 flex items-center justify-between gap-3">
+          <div className="rounded-2xl border border-[#F7A600]/30 bg-[#F7A600]/10 p-3.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-slate-900">
+              <div className="text-xs font-semibold text-[#EAECEF]">
                 ${formatUsd(user.claimable_balance)} Claimable Rewards
               </div>
-              <div className="text-[11px] text-slate-600">Move funds into Main Balance anytime</div>
+              <div className="text-[11px] text-[#B7BDC6]">Move funds into Main Balance anytime</div>
             </div>
             <button
               type="button"
               onClick={handleClaim}
               disabled={claiming}
-              className="min-h-[38px] px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold whitespace-nowrap shrink-0"
+              className="min-h-[38px] px-3.5 rounded-xl bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] text-xs font-bold whitespace-nowrap shrink-0"
             >
               {claiming ? 'Claiming...' : 'Claim'}
             </button>
@@ -611,9 +635,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         )}
 
         {claimMessage && (
-          <div className="border border-blue-200 bg-blue-50 text-blue-800 text-xs px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
+          <div className="border border-[#0ECB81]/30 bg-[#0ECB81]/12 text-[#0ECB81] text-xs px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
             <span>{claimMessage}</span>
-            <button onClick={() => setClaimMessage(null)} className="text-blue-600 font-semibold shrink-0">
+            <button onClick={() => setClaimMessage(null)} className="text-[#EAECEF] font-semibold shrink-0 hover:underline">
               Dismiss
             </button>
           </div>
@@ -621,26 +645,26 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
         {mobileMode === 'PORTFOLIO' ? (
           <>
-            {/* Crypto Holdings Section (Matches Center Screen List) */}
+            {/* Crypto Holdings Section */}
             <section className="space-y-2.5">
               <div className="flex items-center justify-between px-0.5">
-                <h2 className="text-sm font-bold text-slate-900">
-                  Crypto <span className="text-slate-400 font-normal">({filteredMobileHoldings.length})</span>
+                <h2 className="text-sm font-bold text-[#EAECEF]">
+                  Crypto <span className="text-[#848E9C] font-normal">({filteredMobileHoldings.length})</span>
                 </h2>
                 <button
                   type="button"
                   onClick={() => setMobileMode('MARKETS')}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#F7A600]"
                 >
                   <span>All Markets</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100 overflow-hidden">
+              <div className="rounded-2xl border border-[#2B3139] bg-[#161A1E] divide-y divide-[#2B3139] overflow-hidden">
                 {filteredMobileHoldings.length === 0 ? (
                   <div className="p-5 text-center space-y-2.5">
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-[#848E9C]">
                       {mobileSearchTerm
                         ? 'No matching coin holdings found.'
                         : 'No active coin holdings yet. Tap Trade to buy BTC, ETH, or SOL.'}
@@ -648,14 +672,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate('spot', 'BTC/USDT')}
-                      className="min-h-[40px] px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold"
+                      className="min-h-[40px] px-4 rounded-xl bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] text-xs font-bold"
                     >
                       Trade Spot Crypto
                     </button>
                   </div>
                 ) : (
                   filteredMobileHoldings.map((h) => {
-                    const market = markets.find((m) => m.base_asset === h.asset);
+                    const market = marketByAsset.get(h.asset);
                     const mark = market ? market.current_price : h.avg_entry_price;
                     const changePct = market ? market.change_24h_pct : 0;
                     const costBasis = Number((h.quantity * h.avg_entry_price).toFixed(2));
@@ -668,15 +692,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         key={`mob-h-${h.asset}`}
                         type="button"
                         onClick={() => onNavigate('spot', sym)}
-                        className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors min-h-[64px]"
+                        className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#1E2329] active:bg-[#252A32] transition-colors min-h-[64px]"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <CryptoIcon symbol={h.asset} className="w-9 h-9" />
                           <div className="min-w-0">
-                            <div className="text-sm font-bold text-slate-900">{h.asset}</div>
-                            <div className="text-[11px] font-mono-tabular text-slate-500 flex items-center gap-1.5">
+                            <div className="text-sm font-bold text-[#EAECEF]">{h.asset}</div>
+                            <div className="text-[11px] font-mono-tabular text-[#848E9C] flex items-center gap-1.5">
                               <span>${formatUsd(mark, getPriceDecimals(mark))}</span>
-                              <span className={changePct >= 0 ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold'}>
+                              <span className={changePct >= 0 ? 'text-[#0ECB81] font-semibold' : 'text-[#F6465D] font-semibold'}>
                                 {changePct >= 0 ? '+' : ''}
                                 {changePct.toFixed(2)}%
                               </span>
@@ -685,14 +709,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         </div>
 
                         <div className="text-right font-mono-tabular shrink-0">
-                          <div className="text-sm font-bold text-slate-900">
+                          <div className="text-sm font-bold text-[#EAECEF]">
                             {hideBalance ? '••••' : h.quantity.toFixed(getQtyDecimals(mark))}
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-[#848E9C]">
                             {hideBalance ? '••••' : (
                               <>
                                 ${formatUsd(val)}{' '}
-                                <span className={pnlUsd >= 0 ? 'text-emerald-600' : 'text-red-600'}>
+                                <span className={pnlUsd >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}>
                                   ({formatSignedUsd(pnlUsd)})
                                 </span>
                               </>
@@ -708,36 +732,36 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
             {/* Quick Explore & Earn Tiles */}
             <section className="space-y-2.5">
-              <h2 className="text-sm font-bold text-slate-900 px-0.5">Earn &amp; Ecosystem</h2>
+              <h2 className="text-sm font-bold text-[#EAECEF] px-0.5">Earn &amp; Ecosystem</h2>
               <div className="grid grid-cols-2 gap-2.5">
                 {(
                   [
                     {
                       title: 'Staking Vaults',
-                      sub: 'Up to 25% APR yield',
+                      sub: 'Up to 18% APY yield',
                       icon: Layers,
-                      tone: 'text-emerald-600 bg-emerald-50',
+                      tone: 'text-[#0ECB81] bg-[#0ECB81]/12 border border-[#0ECB81]/25',
                       tab: 'staking',
                     },
                     {
                       title: 'Coin Presale',
                       sub: 'Early token allocations',
-                      icon: Sparkles,
-                      tone: 'text-violet-600 bg-violet-50',
+                      icon: Coins,
+                      tone: 'text-[#F7A600] bg-[#F7A600]/12 border border-[#F7A600]/25',
                       tab: 'presale',
                     },
                     {
                       title: 'Jackpot Draw',
                       sub: 'Quarterly prize pool',
                       icon: Trophy,
-                      tone: 'text-amber-600 bg-amber-50',
+                      tone: 'text-[#F7A600] bg-[#F7A600]/12 border border-[#F7A600]/25',
                       tab: 'rewards',
                     },
                     {
                       title: 'Referrals',
                       sub: 'Earn USDT bonuses',
                       icon: Gift,
-                      tone: 'text-blue-600 bg-blue-50',
+                      tone: 'text-sky-400 bg-sky-500/12 border border-sky-500/25',
                       tab: 'referrals',
                     },
                   ] as const
@@ -748,14 +772,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       key={card.title}
                       type="button"
                       onClick={() => onNavigate(card.tab)}
-                      className="rounded-2xl border border-slate-200 bg-white p-3.5 text-left hover:bg-slate-50 active:scale-[0.99] transition-all flex items-start gap-2.5"
+                      className="rounded-2xl border border-[#2B3139] bg-[#161A1E] p-3.5 text-left hover:bg-[#1E2329] active:scale-[0.99] transition-all flex items-start gap-2.5"
                     >
                       <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${card.tone}`}>
                         <Icon className="w-4 h-4" />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-900 truncate">{card.title}</div>
-                        <div className="text-[11px] text-slate-500 mt-0.5 leading-tight">{card.sub}</div>
+                        <div className="text-xs font-bold text-[#EAECEF] truncate">{card.title}</div>
+                        <div className="text-[11px] text-[#848E9C] mt-0.5 leading-tight">{card.sub}</div>
                       </div>
                     </button>
                   );
@@ -764,16 +788,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </section>
           </>
         ) : (
-          /* Live Markets Directory (Tapping any opens Coin Chart / Trade) */
+          /* Live Markets Directory */
           <section className="space-y-2.5">
             <div className="flex items-center justify-between px-0.5">
-              <h2 className="text-sm font-bold text-slate-900">
-                Live Spot Markets <span className="text-slate-400 font-normal">({filteredMobileMarkets.length})</span>
+              <h2 className="text-sm font-bold text-[#EAECEF]">
+                Live Spot Markets <span className="text-[#848E9C] font-normal">({filteredMobileMarkets.length})</span>
               </h2>
-              <span className="text-[11px] text-slate-400">Tap coin to trade</span>
+              <span className="text-[11px] text-[#848E9C]">Tap coin to trade</span>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100 overflow-hidden">
+            <div className="rounded-2xl border border-[#2B3139] bg-[#161A1E] divide-y divide-[#2B3139] overflow-hidden">
               {filteredMobileMarkets.map((m) => {
                 const pDec = getPriceDecimals(m.current_price);
                 return (
@@ -781,24 +805,24 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     key={`mob-mkt-${m.symbol}`}
                     type="button"
                     onClick={() => onNavigate('spot', m.symbol)}
-                    className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors min-h-[60px]"
+                    className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#1E2329] active:bg-[#252A32] transition-colors min-h-[60px]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <CryptoIcon symbol={m.base_asset} className="w-9 h-9" />
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-slate-900">
+                        <div className="text-sm font-bold text-[#EAECEF]">
                           {m.base_asset}
-                          <span className="text-xs font-normal text-slate-400">/USDT</span>
+                          <span className="text-xs font-normal text-[#848E9C]">/USDT</span>
                         </div>
-                        <div className="text-[11px] text-slate-500 truncate">{m.name || m.symbol}</div>
+                        <div className="text-[11px] text-[#848E9C] truncate">{m.name || m.symbol}</div>
                       </div>
                     </div>
 
                     <div className="text-right font-mono-tabular shrink-0">
-                      <div className="text-sm font-bold text-slate-900">${formatUsd(m.current_price, pDec)}</div>
+                      <div className="text-sm font-bold text-[#EAECEF]">${formatUsd(m.current_price, pDec)}</div>
                       <div
                         className={`text-[11px] font-semibold ${
-                          m.change_24h_pct >= 0 ? 'text-emerald-600' : 'text-red-600'
+                          m.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
                         }`}
                       >
                         {m.change_24h_pct >= 0 ? '+' : ''}
@@ -815,467 +839,839 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <TransactionHistoryTable ledger={ledger} title="Recent Activity" />
       </div>
 
-      {/* DESKTOP OVERVIEW (100% PRESERVED >= 1024px) */}
-      <div className="hidden lg:block space-y-6">
-      {claimMessage && (
-        <div className="border border-blue-200 bg-blue-50 text-blue-800 text-xs px-4 py-3 rounded-lg flex items-center justify-between">
-          <span>{claimMessage}</span>
-          <button onClick={() => setClaimMessage(null)} className="text-blue-600 font-medium hover:underline">
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {/* Portfolio Equity Hero — compact layout inspired by sample */}
-      <section className="rounded-xl border border-slate-800 bg-[#0F172A] text-white overflow-hidden ring-1 ring-emerald-500/10">
-        <div className="px-5 py-4 lg:px-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 className="text-2xl font-bold tracking-tight text-white">Overview</h1>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span>Account ID:</span>
-                    <span className="font-mono-tabular font-medium text-slate-200">{accountId}</span>
-                    <button
-                      type="button"
-                      onClick={handleCopyId}
-                      aria-label="Copy Account ID"
-                      title="Copy Account ID"
-                      className="inline-flex items-center text-slate-400 hover:text-emerald-400 transition-colors"
-                    >
-                      {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    </button>
+      {/* REDESIGNED DESKTOP OVERVIEW (>= 1024px): 3-COLUMN (3 / 6 / 3) INSTITUTIONAL COMMAND WORKSPACE */}
+      <div className="hidden lg:block space-y-5">
+        {/* Top Command Header */}
+        <header className="flex items-center justify-between gap-6 pb-4 border-b border-[#2B3139]">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight text-[#EAECEF]">Portfolio Overview</h1>
+            <div className="text-xs text-[#848E9C] mt-1 flex items-center gap-2 flex-wrap">
+              <span>
+                UID <span className="font-mono-tabular font-semibold text-[#B7BDC6]">{accountId}</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyId}
+                aria-label="Copy Account ID"
+                title="Copy Account ID"
+                className="inline-flex items-center text-[#848E9C] hover:text-[#F7A600] transition-colors"
+              >
+                {copiedId ? <Check className="w-3.5 h-3.5 text-[#0ECB81]" /> : <Copy className="w-3.5 h-3.5" />}
+              </button>
+              <span aria-hidden="true">·</span>
+              <span className="truncate">{user.email}</span>
+              {countryShortCode && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span title={user.country} className="font-mono-tabular font-medium text-[#B7BDC6]">
+                    {countryShortCode}
                   </span>
-                  <span className="text-slate-600" aria-hidden="true">·</span>
-                  <span className="truncate max-w-[220px] sm:max-w-none">{user.email}</span>
-                  {isVerified ? (
-                    <span className="inline-flex items-center gap-1 font-medium text-emerald-400 whitespace-nowrap">
-                      <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                      <span>Verified</span>
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('profile')}
-                      title="Complete account verification in Profile & KYC"
-                      className="inline-flex items-center gap-1 font-medium text-amber-300 hover:text-amber-200 hover:underline transition-colors whitespace-nowrap"
-                    >
-                      <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-                      <span>Unverified</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <span>Estimated Total Equity</span>
-                </div>
-                <div className="mt-1 flex flex-wrap items-end gap-x-3 gap-y-1">
-                  <span className="text-3xl lg:text-4xl font-bold tracking-tight font-mono-tabular text-white">
-                    ${formatUsd(totalEquity)}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1 pb-1 text-sm font-semibold font-mono-tabular ${
-                      todayPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                    }`}
-                  >
-                    {todayPnl >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                    <span>
-                      {formatSignedUsd(todayPnl)} ({todayPnlPct >= 0 ? '+' : ''}
-                      {todayPnlPct.toFixed(2)}%)
-                    </span>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-x-6 gap-y-3 lg:min-w-[360px] lg:border-l lg:border-slate-800 lg:pl-6">
-              <div>
-                <div className="text-[11px] font-medium text-slate-400">Unrealized PnL</div>
-                <div className={`mt-1 text-sm font-semibold font-mono-tabular ${unrealizedPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                  {formatSignedUsd(unrealizedPnl)}
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-medium text-slate-400">Escrow &amp; Withdrawal Hold</div>
-                <div className="mt-1 text-sm font-semibold font-mono-tabular text-white">
-                  ${formatUsd(user.locked_balance)}
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-medium text-slate-400">Realized Today</div>
-                <div className={`mt-1 text-sm font-semibold font-mono-tabular ${cleanRealizedTodayPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                  {formatSignedUsd(cleanRealizedTodayPnl)}
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-medium text-slate-400">Open Positions</div>
-                <div className="mt-1 text-sm font-semibold font-mono-tabular text-white">
-                  ${formatUsd(totalOpenExposure)}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-800">
-          <div className="px-5 py-3 lg:px-6 space-y-1 transition-colors hover:bg-slate-800/30">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-              <CryptoIcon symbol="USDT" className="w-5 h-5" />
-              <span>Main Balance</span>
-            </div>
-            <div className="text-xl font-bold font-mono-tabular text-white">${formatUsd(user.main_balance)}</div>
-            <div className="text-xs text-slate-400">Available for Spot, P2P &amp; Withdrawals</div>
-          </div>
-
-          <div className="px-5 py-3 lg:px-6 space-y-1 bg-slate-800/20 transition-colors hover:bg-slate-800/40">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-slate-400">{activeStakedPrincipal > 0 ? 'Staking & Profit' : 'Profit Balance'}</span>
-              <button type="button" onClick={() => onNavigate('staking')} className="text-emerald-400 hover:text-emerald-300 hover:underline font-medium whitespace-nowrap">Vaults →</button>
-            </div>
-            <div className="text-xl font-bold font-mono-tabular text-emerald-400">
-              ${formatUsd(activeStakedPrincipal + Number(user.profit_balance || 0))}
-            </div>
-            <div className="text-xs text-slate-400">
-              {activeStakedPrincipal > 0
-                ? `$${formatUsd(activeStakedPrincipal)} staked · +$${formatUsd(user.profit_balance || 0)} profit`
-                : 'Daily staking profit · Monthly unlock'}
-            </div>
-          </div>
-
-          <div className="px-5 py-3 lg:px-6 space-y-1 transition-colors hover:bg-slate-800/30">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-slate-400">Claimable Wallet</span>
-              {user.claimable_balance > 0 && (
+                </>
+              )}
+              <span aria-hidden="true">·</span>
+              {isVerified ? (
+                <span className="inline-flex items-center gap-1 font-semibold text-[#0ECB81] whitespace-nowrap">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span>Verified</span>
+                </span>
+              ) : (
                 <button
-                  onClick={handleClaim}
-                  disabled={claiming}
-                  className="h-7 px-2.5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 text-xs font-semibold rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                  type="button"
+                  onClick={() => onNavigate('profile')}
+                  title="Complete account verification in Profile & KYC"
+                  className="inline-flex items-center gap-1 font-semibold text-[#F7A600] hover:underline transition-colors whitespace-nowrap"
                 >
-                  <ArrowDownToLine className="w-3 h-3" />
-                  <span>{claiming ? 'Claiming...' : 'Claim'}</span>
+                  <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                  <span>Verify KYC</span>
                 </button>
               )}
             </div>
-            <div className="text-xl font-bold font-mono-tabular text-white">${formatUsd(user.claimable_balance)}</div>
-            <div className="text-xs text-slate-400">Transfer rewards to Main Balance</div>
           </div>
 
-          <div className="px-5 py-3 lg:px-6 space-y-1 transition-colors hover:bg-slate-800/30">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-400">Spot Coin Holdings</div>
-            <div className="text-xl font-bold font-mono-tabular text-white">${formatUsd(portfolioValue + escrowedLimitSellValue)}</div>
-            <div className="text-xs text-slate-400">{holdings.length} active asset{holdings.length === 1 ? '' : 's'} marked to live feed</div>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setHideBalance((v) => !v)}
+              className="h-9 px-3.5 inline-flex items-center gap-1.5 text-xs font-medium border border-[#2B3139] bg-[#161A1E] hover:bg-[#1E2329] text-[#EAECEF] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              aria-label={hideBalance ? 'Show balances' : 'Hide balances'}
+            >
+              {hideBalance ? <Eye className="w-3.5 h-3.5 text-[#848E9C]" /> : <EyeOff className="w-3.5 h-3.5 text-[#848E9C]" />}
+              <span>{hideBalance ? 'Show Balances' : 'Hide Balances'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('funding')}
+              className="h-9 px-4 text-xs font-medium border border-[#2B3139] bg-[#161A1E] hover:bg-[#1E2329] text-[#EAECEF] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            >
+              Deposit &amp; Withdraw
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('spot')}
+              className="h-9 px-4 text-xs font-bold bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+            >
+              <span>Trade Spot</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
-        </div>
-      </section>
+        </header>
 
-      {/* Compact Side-by-Side Analytics: Portfolio Equity Trend (Left) + Asset Allocation & Holdings (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left: Compact Full-Bleed Portfolio Equity Trend */}
-        <section className="lg:col-span-7 border border-slate-200 rounded-xl bg-white p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-slate-900">Portfolio Equity Trend</h2>
-                <span
-                  className={`text-xs font-semibold font-mono-tabular ${
-                    chartSeries.periodDelta >= 0 ? 'text-emerald-600' : 'text-red-600'
-                  }`}
-                >
-                  {formatSignedUsd(chartSeries.periodDelta)} ({chartSeries.periodDelta >= 0 ? '+' : ''}
-                  {chartSeries.periodPct.toFixed(1)}%)
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-mono-tabular text-slate-500 mt-1">
-                <span>
-                  High <strong className="text-slate-800">${formatUsd(chartSeries.maxVal)}</strong>
-                </span>
-                <span>
-                  Low <strong className="text-slate-800">${formatUsd(chartSeries.minVal)}</strong>
-                </span>
-                <span>
-                  Now <strong className="text-slate-900">${formatUsd(chartSeries.endVal)}</strong>
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 rounded-lg shrink-0">
-              {(['24H', '7D', '30D'] as const).map((range) => (
-                <button
-                  key={range}
-                  type="button"
-                  onClick={() => {
-                    setChartRange(range);
-                    setHoverPointIdx(null);
-                  }}
-                  className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
-                    chartRange === range
-                      ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {range}
-                </button>
-              ))}
-            </div>
+        {claimMessage && (
+          <div className="border border-[#0ECB81]/30 bg-[#0ECB81]/12 text-[#0ECB81] text-xs px-4 py-3 rounded-xl flex items-center justify-between">
+            <span>{claimMessage}</span>
+            <button onClick={() => setClaimMessage(null)} className="text-[#EAECEF] font-semibold hover:underline">
+              Dismiss
+            </button>
           </div>
+        )}
 
-          {(() => {
-            const w = Math.max(280, chartWidth);
-            const h = 136;
-            const yAxisPad = 48;
-            const padLeft = 4;
-            const padRight = w - yAxisPad;
-            const padTop = 10;
-            const padBottom = 14;
-            const pts = chartSeries.points;
-            const rawSpan = chartSeries.maxVal - chartSeries.minVal;
-            const span = rawSpan > 0.01 ? rawSpan : Math.max(10, chartSeries.maxVal * 0.1 || 10);
-            const yLow = Math.max(0, chartSeries.minVal - span * 0.08);
-            const yHigh = chartSeries.maxVal + span * 0.1;
-            const yMid = (yLow + yHigh) / 2;
-            const strokeColor = chartSeries.periodDelta >= 0 ? '#2563EB' : '#DC2626';
-
-            const coords = pts.map((p, idx) => {
-              const x =
-                pts.length <= 1
-                  ? (padLeft + padRight) / 2
-                  : padLeft + (idx / (pts.length - 1)) * (padRight - padLeft);
-              const y =
-                padTop +
-                (1 - (p.value - yLow) / Math.max(1e-6, yHigh - yLow)) * (h - padTop - padBottom);
-              return { ...p, x, y };
-            });
-
-            const linePath = coords
-              .map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
-              .join(' ');
-            const areaPath =
-              coords.length > 0
-                ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(h - padBottom).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(h - padBottom).toFixed(1)} Z`
-                : '';
-
-            const hoveredPt = hoverPointIdx !== null && coords[hoverPointIdx] ? coords[hoverPointIdx] : null;
-            const activePt = hoveredPt || coords[coords.length - 1];
-            const yTicks = [
-              { val: yHigh, y: padTop },
-              { val: yMid, y: padTop + (h - padTop - padBottom) / 2 },
-              { val: yLow, y: h - padBottom },
-            ];
-            const formatCompactUsd = (v: number) =>
-              v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${v.toFixed(0)}`;
-
-            return (
+        {/* 3-COLUMN ASYMMETRIC COMMAND WORKSPACE (3 / 6 / 3) */}
+        <div className="grid grid-cols-12 gap-5 items-start">
+          {/* LEFT RAIL (3 COLS): TOTAL EQUITY VAULT + QUICK ACTIONS + CUSTODY BALANCES */}
+          <aside className="col-span-3 space-y-4">
+            {/* Equity Summary + 2x2 Quick Actions */}
+            <section className="rounded-xl bg-[#161A1E] border border-[#2B3139] p-5 space-y-4">
               <div className="space-y-1.5">
-                <div ref={chartWrapRef} className="relative w-full select-none">
-                  {hoveredPt && (
-                    <div
-                      className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-mono-tabular text-white shadow-sm whitespace-nowrap"
-                      style={{
-                        left: `${Math.min(Math.max((hoveredPt.x / w) * 100, 14), 80)}%`,
-                      }}
-                    >
-                      <span className="text-slate-300 mr-1.5">{hoveredPt.label}</span>
-                      <span className="font-semibold">${formatUsd(hoveredPt.value)}</span>
-                    </div>
-                  )}
-                  <svg
-                    viewBox={`0 0 ${w} ${h}`}
-                    width={w}
-                    height={h}
-                    className="w-full h-[136px] block overflow-visible"
-                    onMouseLeave={() => setHoverPointIdx(null)}
-                  >
-                    <defs>
-                      <linearGradient id="overview-equity-grad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={strokeColor} stopOpacity="0.18" />
-                        <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0" />
-                      </linearGradient>
-                    </defs>
-
-                    {yTicks.map((tk, i) => (
-                      <g key={i}>
-                        <line
-                          x1={padLeft}
-                          y1={tk.y}
-                          x2={padRight}
-                          y2={tk.y}
-                          stroke={i === yTicks.length - 1 ? '#E2E8F0' : '#F1F5F9'}
-                          strokeDasharray={i === yTicks.length - 1 ? undefined : '3 3'}
-                          strokeWidth="1"
-                        />
-                        <text
-                          x={w}
-                          y={tk.y + 3}
-                          textAnchor="end"
-                          className="fill-slate-400 text-[10px] font-mono-tabular"
-                        >
-                          {formatCompactUsd(tk.val)}
-                        </text>
-                      </g>
-                    ))}
-
-                    {hoveredPt && (
-                      <line
-                        x1={hoveredPt.x}
-                        y1={padTop}
-                        x2={hoveredPt.x}
-                        y2={h - padBottom}
-                        stroke="#94A3B8"
-                        strokeDasharray="2 2"
-                        strokeWidth="1"
-                      />
-                    )}
-
-                    {areaPath && <path d={areaPath} fill="url(#overview-equity-grad)" />}
-                    {linePath && (
-                      <path
-                        d={linePath}
-                        fill="none"
-                        stroke={strokeColor}
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    )}
-
-                    {activePt && (
-                      <circle
-                        cx={activePt.x}
-                        cy={activePt.y}
-                        r="4"
-                        fill={strokeColor}
-                        stroke="#FFFFFF"
-                        strokeWidth="2"
-                      />
-                    )}
-
-                    {coords.map((c, idx) => (
-                      <rect
-                        key={c.key}
-                        x={c.x - (padRight - padLeft) / Math.max(2, coords.length * 2)}
-                        y={0}
-                        width={(padRight - padLeft) / Math.max(1, coords.length)}
-                        height={h}
-                        fill="transparent"
-                        className="cursor-crosshair"
-                        onMouseEnter={() => setHoverPointIdx(idx)}
-                      />
-                    ))}
-                  </svg>
+                <div className="text-xs font-medium text-[#848E9C]">Estimated Total Equity</div>
+                <div className="text-3xl font-bold tracking-tight font-mono-tabular leading-tight text-[#EAECEF]">
+                  {maskBalance(`$${formatUsd(totalEquity)}`)}
                 </div>
-
-                <div
-                  className="flex items-center justify-between text-[11px] font-mono-tabular text-slate-400"
-                  style={{ paddingRight: '48px' }}
-                >
-                  <span>{pts[0]?.label}</span>
-                  <span>{pts[Math.floor(pts.length / 2)]?.label}</span>
-                  <span>{pts[pts.length - 1]?.label}</span>
-                </div>
-              </div>
-            );
-          })()}
-        </section>
-
-        {/* Right: Compact Asset Allocation & Spot Holdings */}
-        <section className="lg:col-span-5 border border-slate-200 rounded-xl bg-white p-4 sm:p-5 flex flex-col justify-between gap-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-slate-900">Portfolio Mix &amp; Holdings</h2>
-              <button
-                type="button"
-                onClick={() => onNavigate('spot')}
-                className="text-xs font-medium text-blue-600 hover:underline whitespace-nowrap"
-              >
-                Trade Spot →
-              </button>
-            </div>
-
-            {/* Segmented Allocation Bar */}
-            <div className="space-y-2">
-              <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden flex">
-                {allocationItems.map((it) =>
-                  it.pct > 0.5 ? (
-                    <div
-                      key={it.key}
-                      className={`${it.barClass} h-full transition-all duration-300`}
-                      style={{ width: `${it.pct}%` }}
-                    />
-                  ) : null
-                )}
-              </div>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
-                {allocationItems.map((it) => (
-                  <div key={it.key} className="flex items-center justify-between gap-1.5">
-                    <span className="flex items-center gap-1.5 text-slate-600 truncate">
-                      <span className={`w-2 h-2 rounded-full shrink-0 ${it.dotClass}`} />
-                      <span className="truncate">{it.label}</span>
-                    </span>
-                    <span className="font-mono-tabular font-medium text-slate-800 shrink-0">
-                      {it.pct.toFixed(0)}%
-                    </span>
+                {!hideBalance && countryShortCode && countryShortCode !== 'USD' && (
+                  <div className="text-xs font-mono-tabular text-[#848E9C]">
+                    ≈ {formatFiatAmount(totalEquity * getCurrencyMeta(countryShortCode).referenceRatePerUsdt, countryShortCode)}{' '}
+                    {countryShortCode}
                   </div>
-                ))}
+                )}
+                <div className="pt-1 flex items-center gap-1.5 text-xs">
+                  <span className="text-[#848E9C]">24H PnL</span>
+                  <span
+                    className={`inline-flex items-center gap-1 font-semibold font-mono-tabular ${
+                      todayPnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                    }`}
+                  >
+                    {todayPnl >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+                    <span>
+                      {hideBalance
+                        ? '••••'
+                        : `${formatSignedUsd(todayPnl)} (${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%)`}
+                    </span>
+                  </span>
+                </div>
               </div>
-            </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#2B3139]">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('funding')}
+                  className="h-9 px-3 rounded-lg bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] text-xs font-bold transition-colors whitespace-nowrap"
+                >
+                  Deposit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('funding')}
+                  className="h-9 px-3 rounded-lg bg-[#1E2329] hover:bg-[#252A32] border border-[#2B3139] text-[#EAECEF] text-xs font-semibold transition-colors whitespace-nowrap"
+                >
+                  Withdraw
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('p2p')}
+                  className="h-9 px-3 rounded-lg bg-[#1E2329] hover:bg-[#252A32] border border-[#2B3139] text-[#EAECEF] text-xs font-semibold transition-colors whitespace-nowrap"
+                >
+                  P2P Escrow
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('spot')}
+                  className="h-9 px-3 rounded-lg bg-[#1E2329] hover:bg-[#252A32] border border-[#2B3139] text-[#EAECEF] text-xs font-semibold transition-colors whitespace-nowrap"
+                >
+                  Spot Trade
+                </button>
+              </div>
+            </section>
+
+            {/* Custody Wallets Breakdown */}
+            <section className="rounded-xl border border-[#2B3139] bg-[#161A1E] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#2B3139] flex items-center justify-between gap-2 bg-[#12161C]">
+                <h2 className="text-xs font-bold text-[#EAECEF]">Custody Wallets</h2>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('funding')}
+                  className="text-[11px] font-semibold text-[#F7A600] hover:underline whitespace-nowrap"
+                >
+                  Manage →
+                </button>
+              </div>
+
+              <div className="divide-y divide-[#2B3139]">
+                {/* Main Balance */}
+                <div className="px-4 py-3 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <CryptoIcon symbol="USDT" size="xs" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#EAECEF] truncate">Main (USDT)</div>
+                      <div className="text-[10.5px] text-[#848E9C] truncate">Spot &amp; P2P liquidity</div>
+                    </div>
+                  </div>
+                  <div className="text-sm font-bold font-mono-tabular text-[#EAECEF] shrink-0">
+                    {maskBalance(`$${formatUsd(user.main_balance)}`)}
+                  </div>
+                </div>
+
+                {/* Staking & Profit */}
+                <div className="px-4 py-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#EAECEF] truncate">
+                      {activeStakedPrincipal > 0 ? 'Staking & Profit' : 'Profit Balance'}
+                    </div>
+                    <div className="text-[10.5px] text-[#848E9C] truncate">
+                      {activeStakedPrincipal > 0
+                        ? `$${formatUsd(activeStakedPrincipal)} staked`
+                        : 'Daily staking yield'}
+                    </div>
+                  </div>
+                  <div className="text-sm font-bold font-mono-tabular text-[#0ECB81] shrink-0">
+                    {maskBalance(`$${formatUsd(activeStakedPrincipal + Number(user.profit_balance || 0))}`)}
+                  </div>
+                </div>
+
+                {/* Spot Holdings Value */}
+                <div className="px-4 py-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#EAECEF] truncate">Spot Holdings</div>
+                    <div className="text-[10.5px] text-[#848E9C] truncate">
+                      {holdings.length} active asset{holdings.length === 1 ? '' : 's'}
+                    </div>
+                  </div>
+                  <div className="text-sm font-bold font-mono-tabular text-[#EAECEF] shrink-0">
+                    {maskBalance(`$${formatUsd(portfolioValue + escrowedLimitSellValue)}`)}
+                  </div>
+                </div>
+
+                {/* Claimable Wallet */}
+                <div className="px-4 py-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#EAECEF] truncate">Claimable Wallet</div>
+                    <div className="text-[10.5px] text-[#848E9C] truncate">Yield &amp; referral payouts</div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-sm font-bold font-mono-tabular text-[#EAECEF]">
+                      {maskBalance(`$${formatUsd(user.claimable_balance)}`)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleClaim}
+                      disabled={claiming || user.claimable_balance <= 0}
+                      className="h-6 px-2 bg-[#F7A600] hover:bg-[#FFB82E] disabled:bg-[#1E2329] disabled:text-[#707A8A] text-[#0B0E11] text-[11px] font-bold rounded transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+                    >
+                      <ArrowDownToLine className="w-3 h-3" />
+                      <span>{claiming ? '...' : 'Claim'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Escrow & Hold */}
+                <div className="px-4 py-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#EAECEF] truncate">Escrow Hold</div>
+                    <div className="text-[10.5px] text-[#848E9C] truncate">Pending P2P / withdraw</div>
+                  </div>
+                  <div className="text-sm font-bold font-mono-tabular text-[#B7BDC6] shrink-0">
+                    {maskBalance(`$${formatUsd(user.locked_balance)}`)}
+                  </div>
+                </div>
+              </div>
+
+              {/* Allocation Bar Footer */}
+              <div className="px-4 py-3 bg-[#12161C] border-t border-[#2B3139] space-y-2">
+                <div className="h-1.5 w-full rounded-full bg-[#2B3139] overflow-hidden flex">
+                  {allocationItems.map((it) =>
+                    it.pct > 0.5 ? (
+                      <div
+                        key={it.key}
+                        className={`${it.barClass} h-full transition-all duration-300`}
+                        style={{ width: `${it.pct}%` }}
+                      />
+                    ) : null
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10.5px]">
+                  {allocationItems.map((it) => (
+                    <div key={it.key} className="flex items-center justify-between gap-1">
+                      <span className="flex items-center gap-1 text-[#848E9C] truncate">
+                        <span className={`w-2 h-1.5 rounded-xs shrink-0 ${it.barClass}`} />
+                        <span className="truncate">{it.label}</span>
+                      </span>
+                      <span className="font-mono-tabular font-semibold text-[#EAECEF] shrink-0">
+                        {it.pct.toFixed(0)}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </aside>
+
+          {/* CENTER STAGE (6 COLS): INTERACTIVE EQUITY TRAJECTORY + TABBED HOLDINGS & POSITIONS */}
+          <div className="col-span-6 space-y-5 min-w-0">
+            {/* Equity Trajectory Chart Card */}
+            <section className="rounded-xl bg-[#161A1E] border border-[#2B3139] p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-sm font-bold text-[#EAECEF]">Equity Trajectory</h2>
+                  <div className="text-xs font-mono-tabular text-[#848E9C] mt-0.5">
+                    {chartRange} Change{' '}
+                    <strong className={chartSeries.periodDelta >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}>
+                      {hideBalance
+                        ? '••••'
+                        : `${formatSignedUsd(chartSeries.periodDelta)} (${chartSeries.periodDelta >= 0 ? '+' : ''}${chartSeries.periodPct.toFixed(1)}%)`}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 p-1 bg-[#12161C] border border-[#2B3139] rounded-lg shrink-0">
+                  {(['24H', '7D', '30D'] as const).map((range) => (
+                    <button
+                      key={range}
+                      type="button"
+                      onClick={() => {
+                        setChartRange(range);
+                        setHoverPointIdx(null);
+                      }}
+                      className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                        chartRange === range
+                          ? 'bg-[#F7A600] text-[#0B0E11] font-bold'
+                          : 'text-[#848E9C] hover:text-[#EAECEF]'
+                      }`}
+                    >
+                      {range}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Interactive Dark Equity Trajectory */}
+              {(() => {
+                const w = Math.max(320, chartWidth);
+                const h = 164;
+                const yAxisPad = 52;
+                const padLeft = 4;
+                const padRight = w - yAxisPad;
+                const padTop = 12;
+                const padBottom = 14;
+                const pts = chartSeries.points;
+                const rawSpan = chartSeries.maxVal - chartSeries.minVal;
+                const span = rawSpan > 0.01 ? rawSpan : Math.max(10, chartSeries.maxVal * 0.1 || 10);
+                const yLow = Math.max(0, chartSeries.minVal - span * 0.08);
+                const yHigh = chartSeries.maxVal + span * 0.1;
+                const yMid = (yLow + yHigh) / 2;
+                const strokeColor = chartSeries.periodDelta >= 0 ? '#0ECB81' : '#F6465D';
+
+                const coords = pts.map((p, idx) => {
+                  const x =
+                    pts.length <= 1
+                      ? (padLeft + padRight) / 2
+                      : padLeft + (idx / (pts.length - 1)) * (padRight - padLeft);
+                  const y =
+                    padTop +
+                    (1 - (p.value - yLow) / Math.max(1e-6, yHigh - yLow)) * (h - padTop - padBottom);
+                  return { ...p, x, y };
+                });
+
+                const linePath = coords
+                  .map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
+                  .join(' ');
+                const areaPath =
+                  coords.length > 0
+                    ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(h - padBottom).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(h - padBottom).toFixed(1)} Z`
+                    : '';
+
+                const hoveredPt = hoverPointIdx !== null && coords[hoverPointIdx] ? coords[hoverPointIdx] : null;
+                const activePt = hoveredPt || coords[coords.length - 1];
+                const yTicks = [
+                  { val: yHigh, y: padTop },
+                  { val: yMid, y: padTop + (h - padTop - padBottom) / 2 },
+                  { val: yLow, y: h - padBottom },
+                ];
+                const formatCompactUsd = (v: number) =>
+                  v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${v.toFixed(0)}`;
+
+                return (
+                  <div className="space-y-1.5">
+                    <div ref={chartWrapRef} className="relative w-full select-none">
+                      {hoveredPt && (
+                        <div
+                          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-md bg-[#1E2329] border border-[#2B3139] text-[#EAECEF] px-2.5 py-1 text-[11px] font-mono-tabular shadow-md whitespace-nowrap"
+                          style={{
+                            left: `${Math.min(Math.max((hoveredPt.x / w) * 100, 12), 82)}%`,
+                          }}
+                        >
+                          <span className="text-[#848E9C] mr-1.5">{hoveredPt.label}</span>
+                          <span className="font-bold">
+                            {hideBalance ? '••••' : `$${formatUsd(hoveredPt.value)}`}
+                          </span>
+                        </div>
+                      )}
+                      <svg
+                        viewBox={`0 0 ${w} ${h}`}
+                        width={w}
+                        height={h}
+                        className="w-full h-[164px] block overflow-visible"
+                        onMouseLeave={() => setHoverPointIdx(null)}
+                      >
+                        <defs>
+                          <linearGradient id="overview-equity-grad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={strokeColor} stopOpacity="0.28" />
+                            <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0" />
+                          </linearGradient>
+                        </defs>
+
+                        {yTicks.map((tk, i) => (
+                          <g key={i}>
+                            <line
+                              x1={padLeft}
+                              y1={tk.y}
+                              x2={padRight}
+                              y2={tk.y}
+                              stroke={i === yTicks.length - 1 ? '#2B3139' : '#1E2329'}
+                              strokeDasharray={i === yTicks.length - 1 ? undefined : '3 3'}
+                              strokeWidth="1"
+                            />
+                            <text
+                              x={w}
+                              y={tk.y + 3}
+                              textAnchor="end"
+                              className="fill-[#848E9C] text-[10.5px] font-mono-tabular"
+                            >
+                              {hideBalance ? '•••' : formatCompactUsd(tk.val)}
+                            </text>
+                          </g>
+                        ))}
+
+                        {hoveredPt && (
+                          <line
+                            x1={hoveredPt.x}
+                            y1={padTop}
+                            x2={hoveredPt.x}
+                            y2={h - padBottom}
+                            stroke="#707A8A"
+                            strokeDasharray="2 2"
+                            strokeWidth="1"
+                          />
+                        )}
+
+                        {areaPath && <path d={areaPath} fill="url(#overview-equity-grad)" />}
+                        {linePath && (
+                          <path
+                            d={linePath}
+                            fill="none"
+                            stroke={strokeColor}
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        )}
+
+                        {activePt && (
+                          <circle
+                            cx={activePt.x}
+                            cy={activePt.y}
+                            r="4"
+                            fill={strokeColor}
+                            stroke="#161A1E"
+                            strokeWidth="2"
+                          />
+                        )}
+
+                        {coords.map((c, idx) => (
+                          <rect
+                            key={c.key}
+                            x={c.x - (padRight - padLeft) / Math.max(2, coords.length * 2)}
+                            y={0}
+                            width={(padRight - padLeft) / Math.max(1, coords.length)}
+                            height={h}
+                            fill="transparent"
+                            className="cursor-crosshair"
+                            onMouseEnter={() => setHoverPointIdx(idx)}
+                          />
+                        ))}
+                      </svg>
+                    </div>
+
+                    <div
+                      className="flex items-center justify-between text-[11px] font-mono-tabular text-[#848E9C]"
+                      style={{ paddingRight: '52px' }}
+                    >
+                      <span>{pts[0]?.label}</span>
+                      <span>
+                        High {hideBalance ? '••••' : `$${formatUsd(chartSeries.maxVal)}`} · Low{' '}
+                        {hideBalance ? '••••' : `$${formatUsd(chartSeries.minVal)}`}
+                      </span>
+                      <span>{pts[pts.length - 1]?.label}</span>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Performance Strip Footer */}
+              <div className="pt-3.5 border-t border-[#2B3139] grid grid-cols-3 gap-4">
+                <div>
+                  <div className="text-[11px] text-[#848E9C]">Unrealized PnL</div>
+                  <div
+                    className={`mt-0.5 text-sm font-semibold font-mono-tabular ${
+                      unrealizedPnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                    }`}
+                  >
+                    {hideBalance ? '••••' : formatSignedUsd(unrealizedPnl)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-[#848E9C]">Realized Today</div>
+                  <div
+                    className={`mt-0.5 text-sm font-semibold font-mono-tabular ${
+                      cleanRealizedTodayPnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                    }`}
+                  >
+                    {hideBalance ? '••••' : formatSignedUsd(cleanRealizedTodayPnl)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-[#848E9C]">Open Exposure</div>
+                  <div className="mt-0.5 text-sm font-semibold font-mono-tabular text-[#EAECEF]">
+                    {hideBalance ? '••••' : `$${formatUsd(totalOpenExposure)}`}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Tabbed Spot Holdings & 5x Margin Positions */}
+            <section className="rounded-xl border border-[#2B3139] bg-[#161A1E] flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-1 p-1 bg-[#0B0E11] border border-[#2B3139] rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setHoldingsTab('HOLDINGS')}
+                    className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                      holdingsTab === 'HOLDINGS'
+                        ? 'bg-[#1E2329] text-[#F7A600]'
+                        : 'text-[#848E9C] hover:text-[#EAECEF]'
+                    }`}
+                  >
+                    Spot Holdings ({holdings.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHoldingsTab('POSITIONS')}
+                    className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                      holdingsTab === 'POSITIONS'
+                        ? 'bg-[#1E2329] text-[#F7A600]'
+                        : 'text-[#848E9C] hover:text-[#EAECEF]'
+                    }`}
+                  >
+                    5x Positions ({openPositions.length})
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('spot')}
+                  className="text-xs font-semibold text-[#F7A600] hover:underline whitespace-nowrap shrink-0"
+                >
+                  Open Terminal →
+                </button>
+              </div>
+
+              {holdingsTab === 'HOLDINGS' ? (
+                holdings.length === 0 ? (
+                  <div className="px-6 py-10 flex flex-col items-center justify-center text-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[#1E2329] border border-[#2B3139] flex items-center justify-center text-[#F7A600]">
+                      <Coins className="w-5 h-5" />
+                    </div>
+                    <div className="space-y-1 max-w-xs">
+                      <div className="text-sm font-semibold text-[#EAECEF]">No active spot coin holdings</div>
+                      <div className="text-xs text-[#848E9C]">
+                        Buy BTC, ETH, SOL, or 25+ listed pairs to track live valuation and P&amp;L here.
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('spot', 'BTC/USDT')}
+                      className="h-9 px-4 rounded-lg bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] text-xs font-bold transition-colors whitespace-nowrap"
+                    >
+                      Buy First Asset
+                    </button>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-[#2B3139] text-[11px] font-medium text-[#848E9C] bg-[#1E2329]">
+                          <th className="py-2.5 px-4">Asset</th>
+                          <th className="py-2.5 px-3 text-right">Quantity</th>
+                          <th className="py-2.5 px-3 text-right">Entry / Mark</th>
+                          <th className="py-2.5 px-3 text-right">Value &amp; PnL</th>
+                          <th className="py-2.5 px-4 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#2B3139] text-xs">
+                        {holdings.map((h) => {
+                          const market = marketByAsset.get(h.asset);
+                          const mark = market ? market.current_price : h.avg_entry_price;
+                          const changePct = market ? market.change_24h_pct : 0;
+                          const sym = market ? market.symbol : `${h.asset}/USDT`;
+                          const costBasis = Number((h.quantity * h.avg_entry_price).toFixed(2));
+                          const val = Number((h.quantity * mark).toFixed(2));
+                          const pnlUsd = Number((val - costBasis).toFixed(2));
+                          const pnlPct = costBasis > 0 ? (pnlUsd / costBasis) * 100 : 0;
+
+                          return (
+                            <tr
+                              key={h.asset}
+                              onClick={() => onNavigate('spot', sym)}
+                              className="hover:bg-[#1E2329]/70 transition-colors cursor-pointer group"
+                            >
+                              <td className="py-3 px-4">
+                                <div className="flex items-center gap-2.5">
+                                  <CryptoIcon symbol={h.asset} size="sm" />
+                                  <div>
+                                    <div className="font-bold text-[#EAECEF] flex items-center gap-1.5">
+                                      <span>{h.asset}</span>
+                                      <span
+                                        className={`text-[11px] font-mono-tabular font-semibold ${
+                                          changePct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                                        }`}
+                                      >
+                                        {changePct >= 0 ? '+' : ''}
+                                        {changePct.toFixed(2)}%
+                                      </span>
+                                    </div>
+                                    <div className="text-[11px] text-[#848E9C]">{market?.name || sym}</div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono-tabular font-semibold text-[#EAECEF] whitespace-nowrap">
+                                {hideBalance ? '••••' : h.quantity.toFixed(getQtyDecimals(mark))}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono-tabular whitespace-nowrap">
+                                <div className="font-semibold text-[#EAECEF]">
+                                  ${formatUsd(mark, getPriceDecimals(mark))}
+                                </div>
+                                <div className="text-[11px] text-[#848E9C]">
+                                  Entry ${formatUsd(h.avg_entry_price, getPriceDecimals(h.avg_entry_price))}
+                                </div>
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono-tabular whitespace-nowrap">
+                                <div className="font-bold text-[#EAECEF]">{maskBalance(`$${formatUsd(val)}`)}</div>
+                                <div className={`text-[11px] font-semibold ${pnlUsd >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
+                                  {hideBalance
+                                    ? '••••'
+                                    : `${formatSignedUsd(pnlUsd)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`}
+                                </div>
+                              </td>
+                              <td className="py-3 px-4 text-right whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F7A600] group-hover:underline">
+                                  <span>Trade</span>
+                                  <ChevronRight className="w-3.5 h-3.5" />
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              ) : openPositions.length === 0 ? (
+                <div className="px-6 py-10 flex flex-col items-center justify-center text-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[#1E2329] border border-[#2B3139] flex items-center justify-center text-[#F7A600]">
+                    <TrendingUp className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1 max-w-xs">
+                    <div className="text-sm font-semibold text-[#EAECEF]">No open 5x leverage positions</div>
+                    <div className="text-xs text-[#848E9C]">
+                      Switch to 5x Margin mode inside the Spot Terminal to open Long or Short positions.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('spot', 'BTC/USDT')}
+                    className="h-9 px-4 rounded-lg bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] text-xs font-bold transition-colors whitespace-nowrap"
+                  >
+                    Open Margin Terminal
+                  </button>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[#2B3139] text-[11px] font-medium text-[#848E9C] bg-[#1E2329]">
+                        <th className="py-2.5 px-4">Pair &amp; Side</th>
+                        <th className="py-2.5 px-3 text-right">Margin</th>
+                        <th className="py-2.5 px-3 text-right">Entry / Mark</th>
+                        <th className="py-2.5 px-4 text-right">Live PnL</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#2B3139] text-xs">
+                      {openPositions.map((pos) => {
+                        const mark = priceBySymbol.get(pos.symbol) ?? pos.entry_price;
+                        const pnl = computePositionPnl(pos);
+                        const pnlPct = pos.amount_usd > 0 ? (pnl / pos.amount_usd) * 100 : 0;
+                        const baseAsset = pos.symbol.split('/')[0] || 'BTC';
+                        return (
+                          <tr
+                            key={pos.id}
+                            onClick={() => onNavigate('spot', pos.symbol)}
+                            className="hover:bg-[#1E2329]/70 transition-colors cursor-pointer"
+                          >
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-2.5">
+                                <CryptoIcon symbol={baseAsset} size="sm" />
+                                <div>
+                                  <div className="font-bold text-[#EAECEF]">{pos.symbol}</div>
+                                  <div
+                                    className={`text-[11px] font-semibold ${
+                                      pos.side === 'LONG' ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                                    }`}
+                                  >
+                                    {pos.side} 5x
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 text-right font-mono-tabular font-semibold text-[#EAECEF]">
+                              {maskBalance(`$${formatUsd(pos.amount_usd)}`)}
+                            </td>
+                            <td className="py-3 px-3 text-right font-mono-tabular">
+                              <div className="font-semibold text-[#EAECEF]">${formatUsd(mark, getPriceDecimals(mark))}</div>
+                              <div className="text-[11px] text-[#848E9C]">
+                                Entry ${formatUsd(pos.entry_price, getPriceDecimals(pos.entry_price))}
+                              </div>
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono-tabular">
+                              <div className={`font-bold ${pnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
+                                {hideBalance ? '••••' : formatSignedUsd(pnl)}
+                              </div>
+                              <div className={`text-[11px] ${pnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
+                                {hideBalance ? '••••' : `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%`}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
           </div>
 
-          {/* Compact Spot & Presale Asset List */}
-          <div className="border-t border-slate-100 pt-3 space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
-              <span>Spot &amp; Presale Assets ({holdings.length})</span>
-              <span>Live Mark / Value</span>
-            </div>
-
-            {holdings.length === 0 ? (
-              <div className="py-5 text-center text-xs text-slate-500 bg-slate-50/60 rounded-lg border border-slate-100">
-                No active coin holdings yet.
+          {/* RIGHT RAIL (3 COLS): LIVE MARKET RADAR + ECOSYSTEM LAUNCHER */}
+          <aside className="col-span-3 space-y-4">
+            {/* Live Market Radar */}
+            <section className="rounded-xl border border-[#2B3139] bg-[#161A1E] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C] flex items-center justify-between gap-2">
+                <h2 className="text-xs font-bold text-[#EAECEF]">Market Radar</h2>
+                <div className="flex items-center gap-0.5 p-0.5 bg-[#0B0E11] border border-[#2B3139] rounded-md">
+                  {(
+                    [
+                      ['TOP', 'Top'],
+                      ['GAINERS', 'Gain'],
+                      ['LOSERS', 'Lose'],
+                    ] as [MarketWatchFilter, string][]
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setMarketWatchFilter(key)}
+                      className={`px-2 py-0.5 text-[10.5px] font-semibold rounded transition-colors whitespace-nowrap ${
+                        marketWatchFilter === key
+                          ? 'bg-[#1E2329] text-[#F7A600]'
+                          : 'text-[#848E9C] hover:text-[#EAECEF]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            ) : (
-              <div className="divide-y divide-slate-100 max-h-[155px] overflow-y-auto pr-0.5">
-                {holdings.map((h) => {
-                  const mark = priceByAsset.get(h.asset) ?? h.avg_entry_price;
-                  const costBasis = Number((h.quantity * h.avg_entry_price).toFixed(2));
-                  const val = Number((h.quantity * mark).toFixed(2));
-                  const pnlUsd = Number((val - costBasis).toFixed(2));
-                  const pnlPct = costBasis > 0 ? (pnlUsd / costBasis) * 100 : 0;
+
+              <div className="divide-y divide-[#2B3139]">
+                {desktopWatchMarkets.map((m) => {
+                  const pDec = getPriceDecimals(m.current_price);
                   return (
-                    <div key={h.asset} className="py-2 first:pt-1 last:pb-0 flex items-center justify-between gap-3 text-xs">
+                    <button
+                      key={m.symbol}
+                      type="button"
+                      onClick={() => onNavigate('spot', m.symbol)}
+                      className="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#1E2329] transition-colors"
+                    >
                       <div className="flex items-center gap-2 min-w-0">
-                        <CryptoIcon symbol={h.asset} size="sm" />
+                        <CryptoIcon symbol={m.base_asset} size="xs" />
                         <div className="min-w-0">
-                          <div className="font-semibold text-slate-900 flex items-center gap-1.5">
-                            <span>{h.asset}</span>
-                            <span className="font-mono-tabular font-normal text-slate-500">
-                              {h.quantity.toFixed(getQtyDecimals(mark))}
-                            </span>
+                          <div className="text-xs font-bold text-[#EAECEF]">
+                            {m.base_asset}
+                            <span className="font-normal text-[#848E9C]">/USDT</span>
                           </div>
-                          <div className="text-[11px] font-mono-tabular text-slate-400 truncate">
-                            Entry ${formatUsd(h.avg_entry_price, getPriceDecimals(h.avg_entry_price))} · Mark $
-                            {formatUsd(mark, getPriceDecimals(mark))}
-                          </div>
+                          <div className="text-[10.5px] text-[#848E9C] truncate">{m.name || m.symbol}</div>
                         </div>
                       </div>
                       <div className="text-right font-mono-tabular shrink-0">
-                        <div className="font-semibold text-slate-900">${formatUsd(val)}</div>
-                        <div className={`text-[11px] font-medium ${pnlUsd >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                          {formatSignedUsd(pnlUsd)} ({pnlPct >= 0 ? '+' : ''}
-                          {pnlPct.toFixed(2)}%)
+                        <div className="text-xs font-bold text-[#EAECEF]">${formatUsd(m.current_price, pDec)}</div>
+                        <div
+                          className={`text-[10.5px] font-semibold ${
+                            m.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                          }`}
+                        >
+                          {m.change_24h_pct >= 0 ? '+' : ''}
+                          {m.change_24h_pct.toFixed(2)}%
                         </div>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
-            )}
-          </div>
-        </section>
-      </div>
+            </section>
 
+            {/* Ecosystem Launcher */}
+            <section className="rounded-xl border border-[#2B3139] bg-[#161A1E] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C]">
+                <h2 className="text-xs font-bold text-[#EAECEF]">Earn &amp; Ecosystem</h2>
+              </div>
+              <div className="divide-y divide-[#2B3139]">
+                {(
+                  [
+                    { title: 'Staking Vaults', sub: 'Up to 18% APY', icon: Layers, tab: 'staking' },
+                    { title: 'Coin Presale', sub: 'Early token lots', icon: Coins, tab: 'presale' },
+                    { title: 'Jackpot Draw', sub: 'Quarterly pool', icon: Trophy, tab: 'rewards' },
+                    { title: 'Referrals', sub: 'USDT bonuses', icon: Gift, tab: 'referrals' },
+                  ] as const
+                ).map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.title}
+                      type="button"
+                      onClick={() => onNavigate(item.tab)}
+                      className="w-full px-4 py-3 text-left hover:bg-[#1E2329] transition-colors flex items-center justify-between gap-2.5 group"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Icon className="w-4 h-4 text-[#F7A600] shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-[#EAECEF] truncate">{item.title}</div>
+                          <div className="text-[11px] text-[#848E9C] truncate">{item.sub}</div>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-3.5 h-3.5 text-[#707A8A] group-hover:text-[#F7A600] shrink-0" />
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        {/* FULL-WIDTH BOTTOM TRANSACTION LEDGER */}
         <TransactionHistoryTable ledger={ledger} />
       </div>
     </>

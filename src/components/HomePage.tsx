@@ -2,39 +2,35 @@ import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   AlertTriangle,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUp,
+  Check,
   CheckCircle2,
   ChevronDown,
   Download,
-  Globe,
-  Layers,
   Lock,
   Menu,
   Monitor,
-  Play,
   QrCode,
   Search,
   Send,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   TrendingDown,
   TrendingUp,
-  UserPlus,
-  Wallet,
   X,
+  Zap,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { formatUsd, getPriceDecimals } from '../lib/api';
+import { apiFetch, formatUsd, getPriceDecimals } from '../lib/api';
 import { COUNTRIES } from '../lib/countries';
 import { SUPPORTED_FIAT_CODES } from '../lib/currencies';
 import type { MarketPair, PlatformSettings } from '../types';
 import { CryptoIcon } from './CryptoIcon';
-import { HeroAnimatedExchangeVisual } from './HeroAnimatedExchangeVisual';
+import { HeroMarketBoard } from './HeroMarketBoard';
 import { LegalDocsModal, type LegalDocTab } from './LegalDocsModal';
 import { NepefyLogo, NepefyMark } from './NepefyLogo';
-import TERMINAL_MOCKUP_IMG from '../assets/images/crypto_laptop_mockup_1795282787363.jpg';
 
 interface HomePageProps {
   markets: MarketPair[];
@@ -43,6 +39,109 @@ interface HomePageProps {
 }
 
 type MarketFilter = 'ALL' | 'GAINERS' | 'VOLUME';
+
+const HERO_WORKSTATION_IMG = '/src/assets/images/crypto_global_desk_hero_1795978558377.jpg';
+const MOBILE_APP_SHOWCASE_IMG = '/src/assets/images/crypto_mobile_app_mockup_1795978557531.jpg';
+
+const STAKING_PLANS = [
+  { id: '6M', months: 6, apr: 18, label: '6 Months' },
+  { id: '12M', months: 12, apr: 20, label: '12 Months' },
+  { id: '24M', months: 24, apr: 22, label: '24 Months' },
+  { id: '36M', months: 36, apr: 25, label: '36 Months' },
+] as const;
+
+const TICKER_FALLBACK: MarketPair[] = [
+  {
+    symbol: 'BTC/USDT',
+    base_asset: 'BTC',
+    name: 'Bitcoin',
+    current_price: 60441.72,
+    bid: 60411.5,
+    ask: 60471.94,
+    spread_bps: 10,
+    target_price: null,
+    volatility_pct: 0.6,
+    auto_drift: 1,
+    change_24h_pct: 1.85,
+    high_24h: 61000,
+    low_24h: 58237,
+    turnover_24h: 887_410_000,
+    updated_at: new Date().toISOString(),
+    history: [],
+  },
+  {
+    symbol: 'ETH/USDT',
+    base_asset: 'ETH',
+    name: 'Ethereum',
+    current_price: 1669.89,
+    bid: 1669.05,
+    ask: 1670.72,
+    spread_bps: 10,
+    target_price: null,
+    volatility_pct: 0.65,
+    auto_drift: 1,
+    change_24h_pct: 1.5,
+    high_24h: 1702,
+    low_24h: 1618,
+    turnover_24h: 412_800_000,
+    updated_at: new Date().toISOString(),
+    history: [],
+  },
+  {
+    symbol: 'BNB/USDT',
+    base_asset: 'BNB',
+    name: 'BNB Chain',
+    current_price: 558.65,
+    bid: 558.37,
+    ask: 558.93,
+    spread_bps: 10,
+    target_price: null,
+    volatility_pct: 0.55,
+    auto_drift: 1,
+    change_24h_pct: 1.39,
+    high_24h: 566.4,
+    low_24h: 547.2,
+    turnover_24h: 146_300_000,
+    updated_at: new Date().toISOString(),
+    history: [],
+  },
+  {
+    symbol: 'SOL/USDT',
+    base_asset: 'SOL',
+    name: 'Solana',
+    current_price: 72.28,
+    bid: 72.23,
+    ask: 72.32,
+    spread_bps: 12,
+    target_price: null,
+    volatility_pct: 0.85,
+    auto_drift: 1,
+    change_24h_pct: 2.6,
+    high_24h: 74.1,
+    low_24h: 69.8,
+    turnover_24h: 198_500_000,
+    updated_at: new Date().toISOString(),
+    history: [],
+  },
+  {
+    symbol: 'XRP/USDT',
+    base_asset: 'XRP',
+    name: 'Ripple',
+    current_price: 0.9475,
+    bid: 0.9468,
+    ask: 0.9482,
+    spread_bps: 14,
+    target_price: null,
+    volatility_pct: 0.75,
+    auto_drift: 1,
+    change_24h_pct: 1.07,
+    high_24h: 0.968,
+    low_24h: 0.921,
+    turnover_24h: 92_140_000,
+    updated_at: new Date().toISOString(),
+    history: [],
+  },
+];
 
 const formatCompactTurnover = (value: number | undefined): string => {
   const num = Number(value || 0);
@@ -57,6 +156,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   publicSettings,
   onOpenAuth,
 }) => {
+  const [boardSymbol, setBoardSymbol] = useState<string>('BTC/USDT');
   const [marketFilter, setMarketFilter] = useState<MarketFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAllPairs, setShowAllPairs] = useState(false);
@@ -64,10 +164,16 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [scrolled, setScrolled] = useState(false);
 
+  const [convertUsdt, setConvertUsdt] = useState<string>('1000');
+  const [convertSymbol, setConvertSymbol] = useState<string>('BTC/USDT');
+  const [stakeAmount, setStakeAmount] = useState<string>('5000');
+  const [stakePlanId, setStakePlanId] = useState<(typeof STAKING_PLANS)[number]['id']>('36M');
+
   const [legalOpen, setLegalOpen] = useState(false);
   const [legalTab, setLegalTab] = useState<LegalDocTab>('TERMS');
 
-  const [mockupImgFailed, setMockupImgFailed] = useState(false);
+  const [deskImgFailed, setDeskImgFailed] = useState(false);
+  const [mobileImgFailed, setMobileImgFailed] = useState(false);
 
   const [contactForm, setContactForm] = useState({
     firstName: '',
@@ -76,6 +182,42 @@ export const HomePage: React.FC<HomePageProps> = ({
     message: '',
   });
   const [contactSent, setContactSent] = useState(false);
+  const [contactRefId, setContactRefId] = useState<string | null>(null);
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (contactSubmitting) return;
+    setContactError(null);
+
+    const payload = {
+      firstName: contactForm.firstName.trim(),
+      lastName: contactForm.lastName.trim(),
+      email: contactForm.email.trim(),
+      message: contactForm.message.trim(),
+    };
+
+    if (!payload.firstName || !payload.lastName || !payload.email || payload.message.length < 5) {
+      setContactError('Please complete all fields with a message of at least 5 characters.');
+      return;
+    }
+
+    setContactSubmitting(true);
+    try {
+      const res = await apiFetch<{ inquiry?: { id: string } }>('/api/public/contact', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      setContactRefId(res?.inquiry?.id || null);
+      setContactSent(true);
+      setContactForm({ firstName: '', lastName: '', email: '', message: '' });
+    } catch (err: any) {
+      setContactError(err?.message || 'Unable to submit inquiry right now. Please try again.');
+    } finally {
+      setContactSubmitting(false);
+    }
+  };
 
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
@@ -105,19 +247,47 @@ export const HomePage: React.FC<HomePageProps> = ({
     QRCode.toDataURL(targetUrl, {
       width: 220,
       margin: 1,
-      color: { dark: '#040d26', light: '#ffffff' },
+      color: { dark: '#080C15', light: '#ffffff' },
     })
       .then(setQrDataUrl)
       .catch(() => {});
   }, [apkAvailable]);
 
-  const featuredQuotes = useMemo(() => {
-    const wanted = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT'];
-    const found = wanted
-      .map((sym) => markets.find((m) => m.symbol === sym))
-      .filter((m): m is MarketPair => Boolean(m));
-    return found.length > 0 ? found : markets.slice(0, 4);
+  const tickerPairs = useMemo(() => {
+    return TICKER_FALLBACK.map((fallback) => {
+      return markets.find((m) => m.symbol === fallback.symbol) || fallback;
+    });
   }, [markets]);
+
+  const activeConvertPair = useMemo(() => {
+    return (
+      markets.find((m) => m.symbol === convertSymbol) ||
+      tickerPairs[0]
+    );
+  }, [markets, tickerPairs, convertSymbol]);
+
+  const estimatedBaseOutput = useMemo(() => {
+    const usdt = Number(convertUsdt);
+    const price = Number(activeConvertPair.current_price || 0);
+    if (!Number.isFinite(usdt) || usdt <= 0 || price <= 0) return 0;
+    return usdt / price;
+  }, [convertUsdt, activeConvertPair.current_price]);
+
+  const selectedPlan = useMemo(
+    () => STAKING_PLANS.find((p) => p.id === stakePlanId) || STAKING_PLANS[3],
+    [stakePlanId]
+  );
+
+  const stakingPreview = useMemo(() => {
+    const principal = Math.max(0, Number(stakeAmount) || 0);
+    const monthlyPayout = (principal * (selectedPlan.apr / 100)) / 12;
+    const totalYield = monthlyPayout * selectedPlan.months;
+    return {
+      monthlyPayout,
+      totalYield,
+      totalReturn: principal + totalYield,
+    };
+  }, [stakeAmount, selectedPlan]);
 
   const filteredMarkets = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -136,7 +306,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       list = [...list].sort((a, b) => Number(b.turnover_24h || 0) - Number(a.turnover_24h || 0));
     }
 
-    return showAllPairs ? list : list.slice(0, 6);
+    return showAllPairs ? list : list.slice(0, 8);
   }, [markets, marketFilter, searchQuery, showAllPairs]);
 
   const openLegal = (tab: LegalDocTab) => {
@@ -156,73 +326,121 @@ export const HomePage: React.FC<HomePageProps> = ({
     setDownloadModalOpen(true);
   };
 
-  const handleContactSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!contactForm.email.trim() || !contactForm.message.trim()) return;
-    setContactSent(true);
-    setContactForm({ firstName: '', lastName: '', email: '', message: '' });
-  };
-
   const navItems = [
-    { href: '#top', label: 'Home' },
-    { href: '#exchange', label: 'Exchange' },
-    { href: '#features', label: 'Features' },
-    { href: '#mobile-app', label: 'Mobile App' },
+    { href: '#markets', label: 'Markets' },
+    { href: '#products', label: 'Products' },
+    { href: '#earn', label: 'Earn' },
+    { href: '#security', label: 'Security' },
+    { href: '#mobile', label: 'Mobile' },
     { href: '#faq', label: 'FAQ' },
-    { href: '#contact', label: 'Contact Us' },
   ];
 
   const faqItems = [
     {
-      q: '1. How does Nepefy dual-wallet custody work?',
-      a: 'Your Main Balance holds active trading liquidity for Spot orders, P2P escrow, and withdrawals, while staking yields, presale payouts, and referral commissions accrue cleanly in your Claimable Wallet until you sweep them to Main.',
+      q: '1. How does Nepefy dual-wallet custody separate trading capital and yield?',
+      a: 'Your Main Balance stores active liquid USDT for Spot orders, 5x positions, P2P trades, and withdrawals. Automated Staking profits, Coin Presale refunds, Quarterly Jackpot prizes, and referral commissions settle separately into your Claimable Wallet for one-click sweep to Main.',
     },
     {
-      q: '2. Can I buy and sell USDT with local currencies?',
-      a: `Yes. Our P2P Market supports ${SUPPORTED_FIAT_CODES.length} fiat currencies across ${COUNTRIES.length} countries with automated escrow protection, 15-minute payment timers, live trade chat, receipt uploads, and Master Admin dispute resolution.`,
+      q: '2. Which local fiat currencies are supported in P2P Escrow?',
+      a: `Nepefy P2P Market supports ${SUPPORTED_FIAT_CODES.length} fiat currencies across ${COUNTRIES.length} countries with locked USDT escrow, 15-minute payment countdowns, proof uploads, and administrator dispute resolution.`,
     },
     {
-      q: '3. How are Staking Vault yields paid out?',
-      a: 'Fixed-term staking vaults (6M at 18% APR, 12M at 20% APR, 24M at 22% APR, and 36M at 25% APR) distribute automated 30-day profit payouts directly to your Claimable Wallet.',
+      q: '3. How are Fixed-APR Staking Vault rewards calculated and paid?',
+      a: 'Select 6M (18% APR), 12M (20% APR), 24M (22% APR), or 36M (25% APR) staking vaults. Rewards settle automatically every 30 days into your Claimable Wallet while principal returns cleanly upon vault completion.',
     },
     {
-      q: '4. What is Principal-Safe Coin Presale & Jackpot?',
-      a: 'Monthly Coin Presale lots let you participate in early-stage token allocations—if your lot is not drawn, your full principal is returned to your wallet. Quarterly Jackpots settle transparently to Claimable Wallet.',
+      q: '4. What makes Coin Presale lots principal-safe?',
+      a: 'During monthly Coin Presale lot offerings, non-winning lots receive a full principal return automatically so participants never lose base USDT allocation on unallocated draws.',
     },
     {
-      q: '5. How does Nepefy secure my account and funds?',
-      a: 'Every account supports email OTP signup verification, strong password hashing, TOTP 6-digit Authenticator 2FA for withdrawals and transfers, active login session revocation, and 4-step KYC verification.',
+      q: '5. What security controls protect withdrawals and account access?',
+      a: 'Accounts are safeguarded by email OTP verification, strong password requirements, RFC 6238 TOTP 6-digit Authenticator 2FA on payouts and payment method edits, device session management, and 4-step document KYC.',
     },
   ];
 
   return (
-    <div id="top" className="min-h-screen bg-[#040d26] text-white flex flex-col relative overflow-x-hidden">
-      {/* Sticky Top Header (Sign In / Sign Up Grouped Right) */}
+    <div id="top" className="min-h-screen bg-[#070B14] text-slate-100 flex flex-col relative overflow-x-hidden">
+      {/* Live Market Ticker Strip */}
+      <div className="bg-[#050810] border-b border-white/[0.07]">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4 text-[11px] sm:text-xs">
+          <div className="flex items-center gap-3 overflow-x-auto no-scrollbar min-w-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#10182B] border border-blue-500/30 text-[10px] font-semibold tracking-wider text-blue-400 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-400" aria-hidden="true" />
+              <span>LIVE</span>
+            </span>
+
+            <div className="flex items-center divide-x divide-white/10 min-w-0">
+              {tickerPairs.map((pair, idx) => {
+                const dec = getPriceDecimals(pair.current_price);
+                const chg = Number(pair.change_24h_pct || 0);
+                const up = chg >= 0;
+                return (
+                  <button
+                    key={pair.symbol}
+                    type="button"
+                    onClick={() => setBoardSymbol(pair.symbol)}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:text-white transition-colors cursor-pointer ${
+                      idx === 0 ? 'pr-3' : 'px-3'
+                    }`}
+                  >
+                    {idx > 0 && <CryptoIcon symbol={pair.symbol} size="xs" />}
+                    {idx > 0 && <span className="font-semibold text-slate-300">{pair.base_asset}</span>}
+                    <span className="font-mono-tabular font-medium text-slate-100">
+                      ${formatUsd(pair.current_price, dec)}
+                    </span>
+                    <span
+                      className={`font-mono-tabular font-semibold ${
+                        up ? 'text-emerald-400' : 'text-rose-400'
+                      }`}
+                    >
+                      {up ? '+' : ''}
+                      {chg.toFixed(2)}%
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="hidden xl:flex items-center gap-5 shrink-0 text-[11px] text-slate-400">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Escrow protected</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5 text-blue-400" />
+              <span>24/7 settlement</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Sticky Navigation Header */}
       <header
-        className={`sticky top-0 z-40 transition-all duration-200 ${
+        className={`sticky top-0 z-40 transition-colors duration-200 border-b ${
           scrolled
-            ? 'bg-[#040d26]/95 backdrop-blur-md border-b border-[#1e326d] shadow-lg shadow-black/20'
-            : 'bg-[#040d26]/85 backdrop-blur-sm border-b border-[#132259]'
+            ? 'bg-[#070B14]/95 backdrop-blur-md border-white/10'
+            : 'bg-[#070B14]/90 backdrop-blur-sm border-white/[0.06]'
         }`}
       >
-        <div className="max-w-[1240px] mx-auto h-16 lg:h-20 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div className="max-w-[1360px] mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
           <a
             href="#top"
-            className="inline-flex items-center whitespace-nowrap shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#bd24df]"
+            className="inline-flex items-center whitespace-nowrap shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
             aria-label="Nepefy Home"
           >
-            <NepefyLogo size="sm" showTagline={false} darkMode />
+            <NepefyLogo size="sm" showTagline={false} darkMode accentVariant="blue" />
           </a>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#b4c7ed]"
+            className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300"
           >
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="hover:text-white border-b border-transparent hover:border-[#bd24df] py-1 transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-white transition-colors whitespace-nowrap shrink-0"
               >
                 {item.label}
               </a>
@@ -233,23 +451,23 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={() => onOpenAuth('LOGIN')}
-              className="px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#2d6ade] to-[#bd24df] hover:from-[#bd24df] hover:to-[#2d6ade] rounded-lg transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex px-4 py-2 text-xs sm:text-sm font-medium text-slate-200 hover:text-white bg-[#0D131F] hover:bg-[#151D2F] border border-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Sign In
+              Log in
             </button>
             <button
               type="button"
               onClick={() => onOpenAuth('SIGNUP')}
-              className="px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#bd24df] to-[#2d6ade] hover:from-[#2d6ade] hover:to-[#bd24df] rounded-lg shadow-md shadow-[#bd24df]/20 transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_4px_18px_rgba(37,99,235,0.35)]"
             >
-              Sign Up
+              Create account
             </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden p-2 rounded-lg border border-[#1e326d] bg-[#091945] text-[#ecf2ff] hover:border-[#bd24df] cursor-pointer"
+              className="lg:hidden min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl border border-white/10 bg-[#0D131F] text-slate-100 hover:border-blue-500/60 cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -258,29 +476,29 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#1e326d] bg-[#091945] px-4 py-4 space-y-2">
+          <div className="lg:hidden border-t border-white/10 bg-[#0B101B] px-4 py-4 space-y-2">
             <div className="space-y-1">
               {navItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2.5 text-sm font-medium text-[#ecf2ff] hover:bg-[#132259] rounded-lg"
+                  className="block px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/[0.05] rounded-lg"
                 >
                   {item.label}
                 </a>
               ))}
             </div>
-            <div className="pt-3 border-t border-[#1e326d] grid grid-cols-2 gap-2.5">
+            <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onOpenAuth('LOGIN');
                 }}
-                className="px-4 py-2.5 text-xs font-semibold text-white border border-[#2d6ade] hover:bg-[#132259] rounded-lg text-center cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-100 bg-[#111827] border border-white/10 rounded-xl text-center cursor-pointer"
               >
-                Sign In
+                Log in
               </button>
               <button
                 type="button"
@@ -288,9 +506,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                   setMobileMenuOpen(false);
                   onOpenAuth('SIGNUP');
                 }}
-                className="px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-[#bd24df] to-[#2d6ade] rounded-lg text-center cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-[#2563EB] rounded-xl text-center cursor-pointer"
               >
-                Sign Up
+                Create account
               </button>
             </div>
           </div>
@@ -298,67 +516,113 @@ export const HomePage: React.FC<HomePageProps> = ({
       </header>
 
       {publicSettings?.maintenanceMode && (
-        <div className="border-b border-amber-500/30 bg-amber-950/60 px-4 sm:px-6 py-2.5">
-          <div className="max-w-[1240px] mx-auto flex items-center gap-2.5 text-xs text-amber-200">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />
+        <div className="border-b border-blue-500/30 bg-blue-500/10 px-4 sm:px-6 py-2.5">
+          <div className="max-w-[1360px] mx-auto flex items-center gap-2.5 text-xs text-blue-300">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>
-              <strong className="font-semibold">Exchange Maintenance Notice:</strong>{' '}
-              {publicSettings.maintenanceMessage}
+              <strong className="font-semibold">Maintenance Notice:</strong>{' '}
+              <span className="text-slate-100">{publicSettings.maintenanceMessage}</span>
             </span>
           </div>
         </div>
       )}
 
       <main className="flex-1">
-        {/* SECTION 1: Hero Banner with Cosmic Ambient Glow */}
-        <section className="relative overflow-hidden pt-10 pb-14 lg:pt-16 lg:pb-20">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-[#bd24df]/20 blur-[130px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-10 right-0 w-[460px] h-[460px] rounded-full bg-[#2d6ade]/20 blur-[140px]"
-          />
+        {/* SECTION 1: Hero Split */}
+        <section
+          className="relative border-b border-white/[0.08]"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 60% at 14% 28%, rgba(37, 99, 235, 0.14), transparent 72%), radial-gradient(ellipse 50% 45% at 85% 22%, rgba(99, 102, 241, 0.08), transparent 70%), #070B14',
+          }}
+        >
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-16 lg:pb-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              {/* Left 6 Cols */}
+              <div className="lg:col-span-6 space-y-6">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0D1322] border border-white/10 text-xs font-medium text-slate-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#6366F1]" aria-hidden="true" />
+                  <span>Spot · P2P · Earn — one account, one ledger</span>
+                </div>
 
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-              <div className="lg:col-span-6 text-center lg:text-left">
-                <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-tight text-white leading-[1.15] text-balance">
-                  Buy, Sell &amp; Earn Cryptocurrency with Ease
+                <h1 className="text-[40px] sm:text-[52px] lg:text-[58px] font-bold tracking-tight leading-[1.06] text-balance max-w-xl">
+                  <span className="block text-white">Trade the market.</span>
+                  <span className="block text-[#2962FF] sm:bg-gradient-to-r sm:from-[#2962FF] sm:to-[#4F46E5] sm:bg-clip-text sm:text-transparent">
+                    Earn while it moves.
+                  </span>
                 </h1>
 
-                <p className="mt-5 text-sm sm:text-base lg:text-lg text-[#b4c7ed] leading-relaxed max-w-xl mx-auto lg:mx-0">
-                  A fast, secure platform to trade {markets.length || 30}+ live USDT markets, settle P2P
-                  across {SUPPORTED_FIAT_CODES.length} fiat currencies, and earn up to 25% APR in
-                  automated staking vaults.
+                <p className="text-sm sm:text-base lg:text-[17px] text-slate-400 leading-relaxed max-w-xl">
+                  Deep spot order books, escrow-protected P2P in {SUPPORTED_FIAT_CODES.length} fiat currencies
+                  and fixed-term staking vaults up to 25% APR. Engineered on a single auditable ledger, live 24/7.
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                <div className="flex flex-wrap items-center gap-3.5 pt-1">
                   <button
                     type="button"
                     onClick={() => onOpenAuth('SIGNUP')}
-                    className="px-7 py-3.5 text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-[#bd24df] to-[#2d6ade] hover:from-[#2d6ade] hover:to-[#bd24df] rounded-xl shadow-lg shadow-[#bd24df]/25 transition-all duration-300 inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                    className="min-h-[46px] px-6 py-3 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer shadow-[0_8px_24px_rgba(37,99,235,0.35)]"
                   >
-                    <span>Get Started</span>
+                    <span>Create free account</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
                   <a
-                    href="#how-it-works"
-                    className="px-5 py-3.5 text-sm sm:text-base font-semibold text-white hover:text-[#ecf2ff] inline-flex items-center gap-2.5 whitespace-nowrap transition-colors"
+                    href="#markets"
+                    className="min-h-[46px] px-5 py-3 text-sm font-semibold text-slate-100 bg-[#0D131F] hover:bg-[#151E30] border border-white/10 rounded-xl inline-flex items-center gap-2 whitespace-nowrap transition-colors"
                   >
-                    <span className="w-9 h-9 rounded-full bg-[#132259] border border-[#2d6ade]/50 flex items-center justify-center">
-                      <Play className="w-3.5 h-3.5 fill-white text-white ml-0.5" />
-                    </span>
-                    <span>How It Works</span>
+                    <span>Explore markets</span>
                   </a>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400 pt-1">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>No deposit fees</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Email OTP + TOTP 2FA</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Withdrawals 24/7</span>
+                  </span>
+                </div>
+
+                {/* 4-Column Hairline KPI Card */}
+                <div className="pt-2 max-w-xl">
+                  <div className="rounded-xl border border-white/10 bg-[#0B101B]/90 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
+                    <div className="px-4 py-3.5">
+                      <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">PAIRS</div>
+                      <div className="text-lg font-bold font-mono-tabular text-white mt-0.5">
+                        {markets.length || 30}+
+                      </div>
+                    </div>
+                    <div className="px-4 py-3.5">
+                      <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">FIAT P2P</div>
+                      <div className="text-lg font-bold font-mono-tabular text-white mt-0.5">
+                        {SUPPORTED_FIAT_CODES.length}
+                      </div>
+                    </div>
+                    <div className="px-4 py-3.5">
+                      <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">MAX APR</div>
+                      <div className="text-lg font-bold font-mono-tabular text-white mt-0.5">25%</div>
+                    </div>
+                    <div className="px-4 py-3.5">
+                      <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">SUPPORT</div>
+                      <div className="text-lg font-bold font-mono-tabular text-white mt-0.5">24/7</div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
+              {/* Right 6 Cols: Live Market Board */}
               <div className="lg:col-span-6">
-                <HeroAnimatedExchangeVisual
+                <HeroMarketBoard
                   markets={markets}
+                  selectedSymbol={boardSymbol}
+                  onSelectSymbol={setBoardSymbol}
                   onTradeClick={() => onOpenAuth('LOGIN')}
                 />
               </div>
@@ -366,186 +630,164 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </section>
 
-        {/* SECTION 2: Core Ecosystem Strip (Matches Partner Marquee Band) */}
-        <section className="border-y border-[#132259] bg-[#091945]/45 py-6">
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 items-center text-center">
-              {[
-                { label: `${markets.length || 30}+ Spot Pairs`, icon: TrendingUp },
-                { label: `${SUPPORTED_FIAT_CODES.length} Fiat P2P`, icon: Globe },
-                { label: '18%–25% Staking', icon: Layers },
-                { label: 'Principal-Safe Presale', icon: Sparkles },
-                { label: 'TOTP 2FA Vault', icon: ShieldCheck },
-                { label: 'Android APK & Web', icon: Smartphone },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.label}
-                    className="flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-[#8a9bca] hover:text-white transition-colors py-1"
-                  >
-                    <Icon className="w-4 h-4 text-[#bd24df] shrink-0" />
-                    <span className="whitespace-nowrap">{item.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        {/* SECTION 2: Live Markets Orderboard + Instant Spot Estimator */}
+        <section id="markets" className="scroll-mt-20 py-14 lg:py-20 bg-[#070B14] border-b border-white/[0.08]">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                  Live Digital Asset Markets
+                </h2>
+                <p className="mt-1.5 text-sm text-slate-400">
+                  Streaming WebSocket price feeds, 24-hour range telemetry, and instant execution access.
+                </p>
+              </div>
 
-        {/* SECTION 3: How It Works (3 Dark Elevated Cards with Gradient Icon Badges) */}
-        <section id="how-it-works" className="relative py-16 lg:py-24">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-24 left-1/4 w-[380px] h-[380px] rounded-full bg-[#bd24df]/15 blur-[130px]"
-          />
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="text-center max-w-2xl mx-auto">
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
-                How It Works
-              </h2>
-              <p className="mt-3 text-sm sm:text-base text-[#b4c7ed] leading-relaxed">
-                Getting started with Nepefy is simple. Create an account, add funds or trade P2P, and
-                start earning across spot, staking, and presale pools.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-16 gap-x-6 mt-20">
-              {[
-                {
-                  title: 'Create Account',
-                  desc: 'Sign up with email OTP verification, set up a strong password, and protect your account with 6-digit 2FA security in minutes.',
-                  icon: UserPlus,
-                },
-                {
-                  title: 'Add Funds & P2P',
-                  desc: `Deposit USDT directly or buy and sell with ${SUPPORTED_FIAT_CODES.length} local fiat currencies under 15-minute P2P escrow protection.`,
-                  icon: Wallet,
-                },
-                {
-                  title: 'Trade, Stake & Earn',
-                  desc: 'Execute instant spot market & limit orders, lock 18%–25% APR staking vaults, or enter monthly Coin Presale and Jackpot draws.',
-                  icon: TrendingUp,
-                },
-              ].map((step) => {
-                const Icon = step.icon;
-                return (
-                  <div
-                    key={step.title}
-                    className="bg-[#091945] border border-[#1e326d] hover:border-[#bd24df] hover:-translate-y-1 transition-all duration-300 p-8 pt-12 relative rounded-2xl text-center"
-                  >
-                    <div className="w-16 h-16 rounded-full flex items-center justify-center absolute -top-8 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#bd24df] to-[#2d6ade] shadow-lg shadow-[#bd24df]/30">
-                      <Icon className="w-7 h-7 text-white" />
-                    </div>
-                    <h3 className="text-xl font-semibold text-white mt-2">{step.title}</h3>
-                    <p className="text-sm text-[#b4c7ed] mt-3 leading-relaxed">{step.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 4: Market Trend Live Stream (Real WebSocket Live Pairs) */}
-        <section id="exchange" className="scroll-mt-20 py-10 lg:py-16">
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-2xl bg-[#091945] border border-[#1e326d] p-5 sm:p-8 relative overflow-hidden">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                <div>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white">
-                    Market Trend Live Stream
-                  </h2>
-                  <p className="mt-1 text-xs sm:text-sm text-[#8a9bca]">
-                    Real-time WebSocket prices across {markets.length || 30} active USDT trading pairs.
-                  </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-1 p-1 bg-[#0D131F] border border-white/10 rounded-xl">
+                  {(
+                    [
+                      { key: 'ALL', label: 'All Assets' },
+                      { key: 'GAINERS', label: 'Top Gainers' },
+                      { key: 'VOLUME', label: 'Highest Volume' },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setMarketFilter(tab.key)}
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                        marketFilter === tab.key
+                          ? 'bg-[#2563EB] text-white'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-1 p-1 bg-[#040d26] border border-[#1e326d] rounded-lg">
-                    {(
-                      [
-                        { key: 'ALL', label: 'All Pairs' },
-                        { key: 'GAINERS', label: 'Top Gainers' },
-                        { key: 'VOLUME', label: '24h Volume' },
-                      ] as const
-                    ).map((tab) => (
-                      <button
-                        key={tab.key}
-                        type="button"
-                        onClick={() => setMarketFilter(tab.key)}
-                        className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer ${
-                          marketFilter === tab.key
-                            ? 'bg-gradient-to-r from-[#bd24df] to-[#2d6ade] text-white'
-                            : 'text-[#8a9bca] hover:text-white'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
+                <div className="relative flex-1 sm:flex-initial">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Filter symbol..."
+                    aria-label="Filter cryptocurrency markets"
+                    className="h-9 w-full sm:w-48 pl-9 pr-3 text-xs bg-[#0D131F] text-white placeholder-slate-500 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              </div>
+            </div>
 
-                  <div className="relative flex-1 sm:flex-initial">
-                    <Search className="w-4 h-4 text-[#8a9bca] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search coin..."
-                      aria-label="Search market pairs"
-                      className="h-9 w-full sm:w-48 pl-9 pr-3 text-xs bg-[#040d26] text-white placeholder-[#8a9bca] border border-[#1e326d] rounded-lg focus:outline-none focus:border-[#bd24df]"
-                    />
-                  </div>
+            {/* Spot Conversion Estimator Strip */}
+            <div className="rounded-2xl border border-white/10 bg-[#0D131F] p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div className="lg:col-span-3 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
+                  <ArrowLeftRight className="w-4 h-4 text-blue-400" />
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-white">Instant Spot Estimator</div>
+                  <div className="text-xs text-slate-400">Live USDT quote preview</div>
                 </div>
               </div>
 
+              <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#080C15] border border-white/10">
+                  <input
+                    type="number"
+                    min="1"
+                    step="any"
+                    value={convertUsdt}
+                    onChange={(e) => setConvertUsdt(e.target.value)}
+                    aria-label="USDT amount to estimate"
+                    className="w-full bg-transparent text-sm font-bold font-mono-tabular text-white focus:outline-none"
+                  />
+                  <span className="text-xs font-semibold text-slate-300 shrink-0">USDT</span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#080C15] border border-white/10">
+                  <span className="text-sm font-bold font-mono-tabular text-emerald-400 truncate">
+                    {estimatedBaseOutput > 0
+                      ? estimatedBaseOutput.toFixed(estimatedBaseOutput >= 1 ? 4 : 6)
+                      : '0.0000'}
+                  </span>
+                  <select
+                    value={activeConvertPair.symbol}
+                    onChange={(e) => setConvertSymbol(e.target.value)}
+                    aria-label="Select cryptocurrency for quote"
+                    className="bg-[#12192B] border border-white/10 rounded-lg px-2.5 py-1 text-xs font-semibold text-white focus:outline-none focus:border-blue-500 cursor-pointer"
+                  >
+                    {(markets.length > 0 ? markets : tickerPairs).map((m) => (
+                      <option key={m.symbol} value={m.symbol}>
+                        {m.base_asset}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="lg:col-span-3 flex items-center justify-end">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('SIGNUP')}
+                  className="w-full lg:w-auto min-h-[40px] px-5 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                >
+                  <span>Buy {activeConvertPair.base_asset}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-[#0D131F] overflow-hidden">
               {/* Desktop Table */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#040d26] text-[#ecf2ff] text-xs font-semibold uppercase tracking-wider">
-                      <th className="py-3.5 px-4 rounded-l-lg">#</th>
-                      <th className="py-3.5 px-4">Name</th>
-                      <th className="py-3.5 px-4 text-right">Price</th>
-                      <th className="py-3.5 px-4 text-right">Change 24H</th>
-                      <th className="py-3.5 px-4 text-right">24H Turnover</th>
-                      <th className="py-3.5 px-4 text-right rounded-r-lg">Action</th>
+                    <tr className="border-b border-white/10 bg-[#0A0F1A] text-xs font-semibold text-slate-400">
+                      <th className="py-3.5 px-5">Asset</th>
+                      <th className="py-3.5 px-4 text-right">Last Price</th>
+                      <th className="py-3.5 px-4 text-right">24h Change</th>
+                      <th className="py-3.5 px-4 text-right">24h High / Low</th>
+                      <th className="py-3.5 px-4 text-right">24h Turnover</th>
+                      <th className="py-3.5 px-5 text-right">Execution</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1e326d]/70 text-sm">
+                  <tbody className="divide-y divide-white/[0.06] text-sm">
                     {filteredMarkets.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-10 text-center text-sm text-[#8a9bca]">
+                        <td colSpan={6} className="py-12 text-center text-sm text-slate-400">
                           {markets.length === 0
                             ? 'Connecting to live market stream...'
-                            : `No pairs match "${searchQuery}".`}
+                            : `No markets match "${searchQuery}".`}
                         </td>
                       </tr>
                     ) : (
-                      filteredMarkets.map((pair, idx) => {
+                      filteredMarkets.map((pair) => {
                         const dec = getPriceDecimals(pair.current_price);
                         const chg = Number(pair.change_24h_pct || 0);
                         const isUp = chg >= 0;
                         return (
-                          <tr key={pair.symbol} className="hover:bg-[#132259]/50 transition-colors">
-                            <td className="py-4 px-4 font-mono-tabular text-xs text-[#8a9bca]">
-                              {idx + 1}
-                            </td>
-                            <td className="py-4 px-4">
+                          <tr key={pair.symbol} className="hover:bg-white/[0.025] transition-colors">
+                            <td className="py-3.5 px-5">
                               <div className="flex items-center gap-3">
                                 <CryptoIcon symbol={pair.symbol} size="md" />
                                 <div>
                                   <div className="font-semibold text-white whitespace-nowrap">
                                     {pair.name}{' '}
-                                    <span className="text-xs text-[#8a9bca]">({pair.base_asset})</span>
+                                    <span className="text-xs font-normal text-slate-400">
+                                      {pair.base_asset}
+                                    </span>
                                   </div>
-                                  <div className="text-xs text-[#8a9bca]">{pair.symbol}</div>
+                                  <div className="text-xs text-slate-400">{pair.symbol}</div>
                                 </div>
                               </div>
                             </td>
-                            <td className="py-4 px-4 text-right font-mono-tabular font-semibold text-white whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-right font-mono-tabular font-semibold text-white whitespace-nowrap">
                               ${formatUsd(pair.current_price, dec)}
                             </td>
-                            <td className="py-4 px-4 text-right whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-right whitespace-nowrap">
                               <span
                                 className={`inline-flex items-center justify-end gap-1 font-mono-tabular text-xs font-semibold ${
                                   isUp ? 'text-emerald-400' : 'text-rose-400'
@@ -562,18 +804,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 </span>
                               </span>
                             </td>
-                            <td className="py-4 px-4 text-right font-mono-tabular text-xs text-[#b4c7ed] whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-right font-mono-tabular text-xs text-slate-300 whitespace-nowrap">
+                              ${formatUsd(pair.high_24h || pair.current_price, dec)} / $
+                              {formatUsd(pair.low_24h || pair.current_price, dec)}
+                            </td>
+                            <td className="py-3.5 px-4 text-right font-mono-tabular text-xs text-slate-400 whitespace-nowrap">
                               {formatCompactTurnover(pair.turnover_24h)}
                             </td>
-                            <td className="py-4 px-4 text-right whitespace-nowrap">
+                            <td className="py-3.5 px-5 text-right whitespace-nowrap">
                               <button
                                 type="button"
                                 onClick={() => onOpenAuth('LOGIN')}
-                                className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                                  isUp
-                                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500 hover:text-white'
-                                    : 'bg-[#2d6ade]/20 text-[#ecf2ff] border border-[#2d6ade]/50 hover:bg-[#2d6ade]'
-                                }`}
+                                className="px-3.5 py-1.5 text-xs font-semibold text-slate-100 hover:text-white bg-[#151D2F] hover:bg-[#2563EB] border border-white/10 hover:border-[#2563EB] rounded-lg transition-colors cursor-pointer"
                               >
                                 Trade
                               </button>
@@ -586,13 +828,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </table>
               </div>
 
-              {/* Mobile Cards (<md) */}
-              <div className="md:hidden divide-y divide-[#1e326d]">
+              {/* Mobile Stacked Market List (<md) */}
+              <div className="md:hidden divide-y divide-white/[0.06]">
                 {filteredMarkets.length === 0 ? (
-                  <div className="py-8 text-center text-sm text-[#8a9bca]">
+                  <div className="py-10 text-center text-sm text-slate-400">
                     {markets.length === 0
                       ? 'Connecting to live market stream...'
-                      : `No pairs match "${searchQuery}".`}
+                      : `No markets match "${searchQuery}".`}
                   </div>
                 ) : (
                   filteredMarkets.map((pair) => {
@@ -600,25 +842,29 @@ export const HomePage: React.FC<HomePageProps> = ({
                     const chg = Number(pair.change_24h_pct || 0);
                     const isUp = chg >= 0;
                     return (
-                      <div key={pair.symbol} className="py-4 flex items-center justify-between gap-3">
+                      <div key={pair.symbol} className="p-4 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                           <CryptoIcon symbol={pair.symbol} size="md" />
                           <div className="min-w-0">
                             <div className="font-semibold text-white text-sm truncate">
                               {pair.symbol}
                             </div>
-                            <div className="text-xs text-[#8a9bca] truncate">
+                            <div className="text-xs text-slate-400 truncate">
                               {pair.name} · {formatCompactTurnover(pair.turnover_24h)}
                             </div>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-3 shrink-0">
-                          <div className="text-right font-mono-tabular">
-                            <div className="text-sm font-semibold text-white">
+                          <div className="text-right">
+                            <div className="font-mono-tabular text-sm font-semibold text-white">
                               ${formatUsd(pair.current_price, dec)}
                             </div>
-                            <div className={`text-xs font-semibold ${isUp ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            <div
+                              className={`font-mono-tabular text-xs font-semibold ${
+                                isUp ? 'text-emerald-400' : 'text-rose-400'
+                              }`}
+                            >
                               {isUp ? '+' : ''}
                               {chg.toFixed(2)}%
                             </div>
@@ -626,7 +872,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenAuth('LOGIN')}
-                            className="px-3 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-[#bd24df] to-[#2d6ade] rounded-lg cursor-pointer"
+                            className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2563EB] rounded-lg cursor-pointer"
                           >
                             Trade
                           </button>
@@ -637,17 +883,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                 )}
               </div>
 
-              {markets.length > 6 && !searchQuery.trim() && (
-                <div className="mt-5 pt-4 border-t border-[#1e326d] flex items-center justify-between text-xs text-[#8a9bca]">
-                  <span>
+              {markets.length > 8 && !searchQuery.trim() && (
+                <div className="px-5 py-3.5 border-t border-white/10 bg-[#0A0F1A] flex items-center justify-between text-xs text-slate-400">
+                  <span className="font-mono-tabular">
                     Showing {filteredMarkets.length} of {markets.length} active pairs
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowAllPairs((v) => !v)}
-                    className="font-semibold text-[#bd24df] hover:text-white transition-colors cursor-pointer"
+                    className="font-semibold text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
                   >
-                    {showAllPairs ? 'Show Top 6 Pairs' : `View All ${markets.length} Pairs`}
+                    {showAllPairs ? 'Show Top 8 Pairs' : `View All ${markets.length} Pairs`}
                   </button>
                 </div>
               )}
@@ -655,123 +901,216 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </section>
 
-        {/* SECTION 5: FEATURES — The Most Trusted Platform */}
-        <section id="features" className="scroll-mt-20 py-16 lg:py-24 relative">
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-5">
-                <p className="text-xs font-bold uppercase tracking-widest text-[#bd24df]">
-                  Features
-                </p>
-                <h2 className="mt-3 text-2xl sm:text-4xl font-bold text-white leading-tight">
-                  The Most Trusted Platform for Digital Currency
+        {/* SECTION 3: Architectural Product Ecosystem */}
+        <section id="products" className="scroll-mt-20 py-14 lg:py-20 border-b border-white/[0.08] bg-[#0A0E19]">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight text-balance">
+                  One Financial Architecture for Trading, P2P &amp; Passive Yield
                 </h2>
-                <p className="mt-4 text-sm sm:text-base text-[#b4c7ed] leading-relaxed">
-                  Discover tools engineered to help you trade spot markets, manage P2P escrow across{' '}
-                  {COUNTRIES.length} countries, and earn predictable staking returns on one auditable
-                  ledger.
+                <p className="mt-2.5 text-sm text-slate-400 leading-relaxed">
+                  Every module shares an auditable dual-wallet ledger separating active spot margin from earned rewards.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth('SIGNUP')}
-                  className="mt-7 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#bd24df] to-[#2d6ade] hover:from-[#2d6ade] hover:to-[#bd24df] rounded-xl transition-all duration-300 inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <span>Explore Platform</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
               </div>
-
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {[
-                  {
-                    title: 'Secure Storage & 2FA',
-                    desc: 'Protected with TOTP 6-digit 2FA, active session revocation, and 4-step KYC identity verification.',
-                    icon: Lock,
-                  },
-                  {
-                    title: 'Dual-Wallet Custody',
-                    desc: 'Trading liquidity stays isolated in Main Balance while staking yields accrue cleanly in Claimable Wallet.',
-                    icon: Wallet,
-                  },
-                  {
-                    title: 'Real-Time Price Data',
-                    desc: 'Live WebSocket orderbook streaming across 30+ USDT pairs with Market, Limit, and TP/SL orders.',
-                    icon: TrendingUp,
-                  },
-                  {
-                    title: 'P2P & Fixed Staking',
-                    desc: `Escrow-backed P2P trading in ${SUPPORTED_FIAT_CODES.length} fiat currencies plus 18%–25% APR fixed vaults.`,
-                    icon: Layers,
-                  },
-                ].map((feat) => {
-                  const Icon = feat.icon;
-                  return (
-                    <div
-                      key={feat.title}
-                      className="bg-[#091945] border border-[#1e326d] hover:border-[#2d6ade] rounded-2xl p-6 transition-all duration-300"
-                    >
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-r from-[#bd24df]/25 to-[#2d6ade]/25 border border-[#bd24df]/40 flex items-center justify-center mb-4">
-                        <Icon className="w-5 h-5 text-[#ecf2ff]" />
-                      </div>
-                      <h3 className="text-lg font-semibold text-white">{feat.title}</h3>
-                      <p className="mt-2 text-sm text-[#b4c7ed] leading-relaxed">{feat.desc}</p>
-                    </div>
-                  );
-                })}
-              </div>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('SIGNUP')}
+                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap self-start md:self-auto cursor-pointer"
+              >
+                <span>Open Account</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
-          </div>
-        </section>
 
-        {/* SECTION 6: A Simple, Secure Way Showcase */}
-        <section className="py-12 lg:py-20">
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-6">
-                <div className="rounded-2xl overflow-hidden border border-[#1e326d] bg-[#040d26] shadow-2xl shadow-[#bd24df]/10">
-                  {!mockupImgFailed ? (
+            {/* Tier 1: Asymmetric 7 / 5 Visual Showcase + Dual-Wallet Explanation */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              <div className="lg:col-span-7 rounded-2xl border border-white/10 bg-[#0D131F] overflow-hidden flex flex-col">
+                <div className="relative h-64 sm:h-80 lg:flex-1 bg-[#070B14] overflow-hidden">
+                  {!deskImgFailed ? (
                     <img
-                      src={TERMINAL_MOCKUP_IMG}
-                      alt="Nepefy trading workstation preview"
-                      onError={() => setMockupImgFailed(true)}
-                      className="w-full h-auto object-cover block"
+                      src={HERO_WORKSTATION_IMG}
+                      alt="Nepefy institutional spot and market depth workstation"
+                      referrerPolicy="no-referrer"
+                      onError={() => setDeskImgFailed(true)}
+                      className="w-full h-full object-cover block"
                     />
                   ) : (
-                    <div className="aspect-video bg-[#091945] flex items-center justify-center">
-                      <Monitor className="w-12 h-12 text-[#2d6ade]" />
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#0D131F] to-[#070B14] p-6 text-center">
+                      <Monitor className="w-12 h-12 text-blue-400 mb-3" />
+                      <div className="text-sm font-semibold text-white">Spot &amp; Margin Execution Workstation</div>
                     </div>
                   )}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#0D131F] via-[#0D131F]/35 to-transparent"
+                  />
+                </div>
+                <div className="p-6 space-y-2">
+                  <div className="text-xs font-medium text-blue-400">
+                    Spot Markets · Orderbook Depth · 5x Isolated Positions
+                  </div>
+                  <h3 className="text-xl font-bold text-white">
+                    Institutional Spot &amp; P2P Execution Desk
+                  </h3>
+                  <p className="text-sm text-slate-400 leading-relaxed">
+                    Multi-interval candlestick charts, real-time orderbook liquidity, Take-Profit / Stop-Loss
+                    risk controls, and integrated P2P fiat escrow across {COUNTRIES.length} countries.
+                  </p>
                 </div>
               </div>
 
-              <div className="lg:col-span-6">
-                <h2 className="text-2xl sm:text-4xl font-bold text-white leading-tight">
-                  A Simple, Secure Way to Buy and Sell Cryptocurrency
-                </h2>
-                <p className="mt-4 text-sm sm:text-base text-[#b4c7ed] leading-relaxed">
-                  Buy, sell, stake, and manage digital assets with confidence on a unified ledger
-                  engineered for both everyday traders and active liquidity participants.
-                </p>
-                <div className="mt-6 space-y-3 text-sm text-[#ecf2ff]">
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#bd24df] shrink-0" />
-                    <span>Instant sweep from Claimable Yield Wallet to Main Balance</span>
+              <div className="lg:col-span-5 rounded-2xl border border-white/10 bg-[#0D131F] p-6 sm:p-8 flex flex-col justify-between gap-6">
+                <div className="space-y-4">
+                  <div className="text-xs font-medium text-blue-400">Dual-Wallet Custody</div>
+                  <h3 className="text-2xl font-bold text-white leading-snug">
+                    Clean Separation Between Capital &amp; Yield
+                  </h3>
+                  <p className="text-sm text-slate-400 leading-relaxed">
+                    Main Balance holds active USDT for spot execution, P2P offers, and withdrawals.
+                    Earned yields never commingle blindly—every staking payout, presale refund, and
+                    jackpot prize lands in your Claimable Wallet first.
+                  </p>
+                </div>
+
+                <div className="divide-y divide-white/[0.08] border-t border-white/[0.08] text-sm">
+                  <div className="py-3.5 flex items-center justify-between gap-4">
+                    <span className="text-slate-100 font-medium">01. Main USDT Balance</span>
+                    <span className="text-xs text-slate-400">Spot, P2P &amp; Payouts</span>
                   </div>
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#bd24df] shrink-0" />
-                    <span>Principal-safe monthly Coin Presale lots &amp; Quarterly Jackpots</span>
+                  <div className="py-3.5 flex items-center justify-between gap-4">
+                    <span className="text-slate-100 font-medium">02. Claimable Wallet</span>
+                    <span className="text-xs text-emerald-400">Instant Sweep to Main</span>
                   </div>
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#bd24df] shrink-0" />
-                    <span>Direct Support Chat &amp; 15.00 USDT global referral commissions</span>
+                  <div className="py-3.5 flex items-center justify-between gap-4">
+                    <span className="text-slate-100 font-medium">03. Escrow &amp; Withdrawal Hold</span>
+                    <span className="text-xs text-blue-400">Isolated Protection</span>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            {/* Tier 2: Hairline Divided 3-Column Product Pillars */}
+            <div className="rounded-2xl border border-white/10 bg-[#0D131F] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
+              <div className="p-6 space-y-2.5">
+                <div className="text-xs font-mono-tabular font-semibold text-blue-400">01. Spot &amp; 5x Margin</div>
+                <h3 className="text-base font-bold text-white">Sub-Second Execution Desk</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Place limit or market orders across {markets.length || 30}+ live pairs with isolated 5x
+                  position sizing and automatic TP/SL protection.
+                </p>
+              </div>
+              <div className="p-6 space-y-2.5">
+                <div className="text-xs font-mono-tabular font-semibold text-blue-400">02. Coin Presale &amp; Jackpot</div>
+                <h3 className="text-base font-bold text-white">Principal-Safe Lot Offerings</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Join monthly Coin Presale token lots with full principal protection on unallocated draws,
+                  plus transparent Quarterly Jackpots.
+                </p>
+              </div>
+              <div className="p-6 space-y-2.5">
+                <div className="text-xs font-mono-tabular font-semibold text-blue-400">03. P2P &amp; Partner Rewards</div>
+                <h3 className="text-base font-bold text-white">Global Escrow &amp; 15 USDT Bonus</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Buy or sell USDT in {SUPPORTED_FIAT_CODES.length} fiat currencies with 15-minute dispute-backed
+                  escrow and instant referral rewards.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 4: Earn & Fixed-APR Staking Vaults */}
+        <section id="earn" className="scroll-mt-20 py-14 lg:py-20 border-b border-white/[0.08] bg-[#070B14]">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="rounded-2xl border border-white/10 bg-[#0D131F] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-6 space-y-5">
+                <div className="text-xs font-medium text-blue-400">Fixed-APR Staking Vaults</div>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
+                  Predictable 18% – 25% APR Paid Every 30 Days
+                </h2>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Lock idle USDT in fixed-term vaults backed by automated 30-day cycles. Earned yield credits
+                  directly to your Claimable Wallet while full principal unlocks at term completion.
+                </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                  {STAKING_PLANS.map((plan) => {
+                    const active = plan.id === stakePlanId;
+                    return (
+                      <button
+                        key={plan.id}
+                        type="button"
+                        onClick={() => setStakePlanId(plan.id)}
+                        className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#17233B] border-blue-500 text-white'
+                            : 'bg-[#080C15] border-white/10 text-slate-300 hover:border-white/25'
+                        }`}
+                      >
+                        <div className="text-xs text-slate-400">{plan.label}</div>
+                        <div className="text-lg font-bold font-mono-tabular text-emerald-400 mt-0.5">
+                          {plan.apr}%
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 rounded-2xl border border-white/10 bg-[#080C15] p-5 sm:p-6 space-y-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-white">Staking Yield Calculator</span>
+                  <span className="text-xs font-mono-tabular text-emerald-400">
+                    {selectedPlan.label} · {selectedPlan.apr}% APR
+                  </span>
+                </div>
+
+                <div>
+                  <label htmlFor="stake-amount-input" className="block text-xs text-slate-400 mb-1.5">
+                    Allocation Amount (USDT)
+                  </label>
+                  <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#0D131F] border border-white/10">
+                    <input
+                      id="stake-amount-input"
+                      type="number"
+                      min="10"
+                      step="any"
+                      value={stakeAmount}
+                      onChange={(e) => setStakeAmount(e.target.value)}
+                      className="w-full bg-transparent text-xl font-bold font-mono-tabular text-white focus:outline-none"
+                    />
+                    <span className="text-xs font-semibold text-slate-300 shrink-0">USDT</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 rounded-xl border border-white/10 bg-[#0D131F] p-3.5">
+                  <div>
+                    <div className="text-[11px] text-slate-400">30-Day Payout</div>
+                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-emerald-400 mt-0.5">
+                      +${formatUsd(stakingPreview.monthlyPayout)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-slate-400">Total Yield</div>
+                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-white mt-0.5">
+                      +${formatUsd(stakingPreview.totalYield)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-slate-400">Maturity Total</div>
+                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-blue-400 mt-0.5">
+                      ${formatUsd(stakingPreview.totalReturn)}
+                    </div>
+                  </div>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => onOpenAuth('SIGNUP')}
-                  className="mt-7 px-7 py-3.5 text-sm font-semibold text-white bg-gradient-to-r from-[#bd24df] to-[#2d6ade] hover:from-[#2d6ade] hover:to-[#bd24df] rounded-xl transition-all duration-300 inline-flex items-center gap-2 cursor-pointer"
+                  className="w-full min-h-[44px] py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Connect &amp; Open Wallet</span>
+                  <span>Start Earning {selectedPlan.apr}% APR</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -779,307 +1118,390 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </section>
 
-        {/* SECTION 7: Trade Anytime, Anywhere + Android APK & QR */}
-        <section id="mobile-app" className="scroll-mt-20 py-14 lg:py-20">
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-2xl bg-gradient-to-br from-[#091945] via-[#0c1b44] to-[#132259] border border-[#1e326d] p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7 space-y-5">
-                <p className="text-xs font-bold uppercase tracking-widest text-[#bd24df]">
-                  Android APK v{apkVersion} · Cross-Platform
-                </p>
-                <h2 className="text-2xl sm:text-4xl font-bold text-white leading-tight">
-                  Trade Anytime, Anywhere
+        {/* SECTION 5: Security Architecture & Mobile Application Showcase */}
+        <section id="security" className="scroll-mt-20 py-14 lg:py-20 border-b border-white/[0.08] bg-[#0A0E19]">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            {/* Security Matrix */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-5 space-y-4">
+                <div className="text-xs font-medium text-blue-400">Custody &amp; Account Protection</div>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
+                  Multi-Layer Verification Built Around Every Transfer
                 </h2>
-                <p className="text-sm sm:text-base text-[#b4c7ed] leading-relaxed max-w-xl">
-                  Access your Nepefy portfolio, real-time spot charts, P2P escrow chats, and staking
-                  vaults 24/7 across desktop browsers, Android APK, and installable mobile web apps.
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Every withdrawal, payout channel modification, and session action is guarded by cryptographic
+                  authentication and clear audit logs.
                 </p>
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth('SIGNUP')}
+                    className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Protect Your Account</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[
+                  {
+                    step: '01',
+                    title: 'RFC 6238 TOTP 2FA',
+                    desc: 'Required 6-digit Authenticator verification for logins, withdrawals, and saved payout methods.',
+                  },
+                  {
+                    step: '02',
+                    title: '4-Step Identity KYC',
+                    desc: 'Structured government ID document submission and verification progress tracking.',
+                  },
+                  {
+                    step: '03',
+                    title: 'Device Session Revocation',
+                    desc: 'Inspect active browser and mobile sessions with IP records and terminate unknown devices instantly.',
+                  },
+                  {
+                    step: '04',
+                    title: 'Escrow Arbitration Ledger',
+                    desc: 'Locked P2P funds cannot release without buyer payment confirmation or admin review.',
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.step}
+                    className="rounded-2xl border border-white/10 bg-[#0D131F] p-5 space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-mono-tabular font-semibold text-blue-400">{item.step}</span>
+                      <Lock className="w-4 h-4 text-slate-400" />
+                    </div>
+                    <h3 className="text-sm font-bold text-white">{item.title}</h3>
+                    <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Mobile App & Android APK Showcase */}
+            <div
+              id="mobile"
+              className="scroll-mt-24 rounded-2xl border border-white/10 bg-[#0D131F] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
+            >
+              <div className="lg:col-span-5 relative min-h-[260px] bg-[#070B14]">
+                {!mobileImgFailed ? (
+                  <img
+                    src={MOBILE_APP_SHOWCASE_IMG}
+                    alt="Nepefy mobile cryptocurrency portfolio and candlestick interface"
+                    referrerPolicy="no-referrer"
+                    onError={() => setMobileImgFailed(true)}
+                    className="w-full h-full object-cover block"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#0D131F]">
+                    <Smartphone className="w-12 h-12 text-blue-400 mb-3" />
+                    <div className="text-sm font-semibold text-white">Nepefy Mobile Exchange</div>
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-6">
+                <div className="space-y-3">
+                  <div className="text-xs font-medium text-slate-400">
+                    Android APK v{apkVersion} <span aria-hidden="true">·</span> Installable Web App
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white">
+                    Trade Across Desktop &amp; Mobile Without Friction
+                  </h2>
+                  <p className="text-sm text-slate-400 leading-relaxed max-w-xl">
+                    Manage spot orders, live P2P trade chats, staking vaults, and support tickets from anywhere
+                    with synced 2FA protection.
+                  </p>
+                </div>
 
                 {installFeedback && (
-                  <div className="border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 text-xs px-3.5 py-2.5 rounded-lg inline-flex items-center gap-2">
+                  <div className="border border-emerald-500/40 bg-emerald-500/15 text-emerald-400 text-xs px-3.5 py-2.5 rounded-xl inline-flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>{installFeedback}</span>
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  {apkAvailable ? (
-                    <a
-                      href="/downloads/nepefy.apk"
-                      download="Nepefy-Exchange.apk"
-                      className="px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#bd24df] to-[#2d6ade] hover:from-[#2d6ade] hover:to-[#bd24df] rounded-xl transition-all inline-flex items-center gap-2 whitespace-nowrap"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Download Android APK (v{apkVersion})</span>
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setDownloadModalOpen(true)}
-                      className="px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#bd24df] to-[#2d6ade] hover:from-[#2d6ade] hover:to-[#bd24df] rounded-xl transition-all inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Download Android APK</span>
-                    </button>
-                  )}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pt-2 border-t border-white/10">
+                  <div className="flex flex-wrap items-center gap-3">
+                    {apkAvailable ? (
+                      <a
+                        href="/downloads/nepefy.apk"
+                        download="Nepefy-Exchange.apk"
+                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>Download Android APK (v{apkVersion})</span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setDownloadModalOpen(true)}
+                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>Download Android APK</span>
+                      </button>
+                    )}
 
-                  {!isInstalled && (
-                    <button
-                      type="button"
-                      onClick={handleInstantAppInstall}
-                      className="px-5 py-3 text-sm font-semibold text-white bg-[#040d26]/80 hover:bg-[#040d26] border border-[#2d6ade]/60 rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
-                    >
-                      <Smartphone className="w-4 h-4 text-[#bd24df]" />
-                      <span>{isInstallable ? 'Install App Now' : 'Mobile Install Guide'}</span>
-                    </button>
-                  )}
-                </div>
-
-                <div className="pt-2 flex flex-wrap items-center gap-5 text-xs text-[#8a9bca]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Monitor className="w-4 h-4 text-[#ecf2ff]" /> Web Terminal
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Smartphone className="w-4 h-4 text-[#ecf2ff]" /> Android APK
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#ecf2ff]" /> Synced 2FA &amp; Push Alerts
-                  </span>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 flex flex-col items-center justify-center">
-                <div className="rounded-2xl border border-[#2d6ade]/40 bg-[#040d26]/90 p-6 text-center max-w-xs w-full space-y-3">
-                  {qrDataUrl ? (
-                    <img
-                      src={qrDataUrl}
-                      alt="Scan QR code to download Nepefy mobile app"
-                      className="w-36 h-36 mx-auto rounded-xl bg-white p-1.5"
-                    />
-                  ) : (
-                    <div className="w-36 h-36 mx-auto rounded-xl bg-[#091945] border border-[#1e326d] flex items-center justify-center">
-                      <QrCode className="w-10 h-10 text-[#8a9bca]" />
-                    </div>
-                  )}
-                  <div className="text-sm font-semibold text-white">Scan to Open on Phone</div>
-                  <div className="text-xs text-[#8a9bca] leading-relaxed">
-                    Point your Android camera to download or install Nepefy Mobile directly.
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 8: Frequently Asked Questions (Accordions) */}
-        <section id="faq" className="scroll-mt-20 py-14 lg:py-20">
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-2xl sm:text-4xl font-bold text-white">
-                Frequently Asked Questions
-              </h2>
-              <p className="mt-3 text-sm sm:text-base text-[#b4c7ed]">
-                Clear answers about Spot trading, P2P escrow, fixed-APR staking, Coin Presales, and
-                account protection.
-              </p>
-            </div>
-
-            <div className="max-w-3xl mx-auto space-y-3.5">
-              {faqItems.map((item, idx) => {
-                const isOpen = openFaqIdx === idx;
-                return (
-                  <div
-                    key={item.q}
-                    className={`rounded-2xl border transition-colors ${
-                      isOpen
-                        ? 'bg-[#091945] border-[#bd24df]/60'
-                        : 'bg-[#091945]/75 border-[#1e326d] hover:border-[#2d6ade]'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                      aria-expanded={isOpen}
-                      className="w-full px-6 py-4.5 flex items-center justify-between gap-4 text-left cursor-pointer"
-                    >
-                      <span className="text-sm sm:text-base font-semibold text-white">{item.q}</span>
-                      <ChevronDown
-                        className={`w-5 h-5 text-[#b4c7ed] shrink-0 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180 text-[#bd24df]' : ''
-                        }`}
-                      />
-                    </button>
-                    {isOpen && (
-                      <div className="px-6 pb-5 text-sm text-[#b4c7ed] leading-relaxed border-t border-[#1e326d]/70 pt-3.5">
-                        {item.a}
-                      </div>
+                    {!isInstalled && (
+                      <button
+                        type="button"
+                        onClick={handleInstantAppInstall}
+                        className="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-100 bg-[#151D2F] hover:bg-[#1E2940] border border-white/10 rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                      >
+                        <Smartphone className="w-4 h-4 text-blue-400" />
+                        <span>{isInstallable ? 'Install App Now' : 'Mobile Install Guide'}</span>
+                      </button>
                     )}
                   </div>
-                );
-              })}
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    {qrDataUrl ? (
+                      <img
+                        src={qrDataUrl}
+                        alt="Scan QR code to install Nepefy mobile app"
+                        className="w-16 h-16 rounded-lg bg-white p-1 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-lg bg-[#080C15] border border-white/10 flex items-center justify-center shrink-0">
+                        <QrCode className="w-6 h-6 text-slate-400" />
+                      </div>
+                    )}
+                    <div className="text-xs text-slate-400">
+                      <div className="font-semibold text-white">Scan QR</div>
+                      <div>Open on mobile</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 9: Get in Touch */}
-        <section id="contact" className="scroll-mt-20 py-12 lg:py-20">
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-2xl bg-[#091945] border border-[#1e326d] p-6 sm:p-10 lg:p-12 max-w-4xl mx-auto">
-              <div className="text-center max-w-xl mx-auto mb-8">
-                <h2 className="text-2xl sm:text-3xl font-bold text-white">Get in Touch</h2>
-                <p className="mt-2 text-sm text-[#b4c7ed]">
-                  Questions about onboarding, institutional liquidity, or KYC? Send us a message or
-                  sign in for live 24/7 Support Chat.
-                </p>
+        {/* SECTION 6: FAQ & Direct Support Desk */}
+        <section id="faq" className="scroll-mt-20 py-14 lg:py-20 bg-[#070B14]">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Left 7 Cols: FAQ Accordion */}
+              <div className="lg:col-span-7 space-y-5">
+                <div>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white">
+                    Frequently Asked Questions
+                  </h2>
+                  <p className="mt-1.5 text-sm text-slate-400">
+                    Key operational details across custody, P2P escrow, fixed-APR vaults, and security.
+                  </p>
+                </div>
+
+                <div className="divide-y divide-white/[0.08] rounded-2xl border border-white/10 bg-[#0D131F] overflow-hidden">
+                  {faqItems.map((item, idx) => {
+                    const isOpen = openFaqIdx === idx;
+                    return (
+                      <div key={item.q}>
+                        <button
+                          type="button"
+                          onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                          aria-expanded={isOpen}
+                          className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
+                        >
+                          <span className="text-sm font-semibold text-white">{item.q}</span>
+                          <ChevronDown
+                            className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
+                              isOpen ? 'rotate-180 text-blue-400' : ''
+                            }`}
+                          />
+                        </button>
+                        {isOpen && (
+                          <div className="px-5 pb-4 text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            {item.a}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
-              {contactSent ? (
-                <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-6 text-center space-y-3">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-                  <div className="text-base font-semibold text-white">Inquiry Received</div>
-                  <p className="text-sm text-[#b4c7ed]">
-                    For instant real-time help with deposits, P2P orders, or KYC, sign in to open a
-                    live ticket in Support Chat.
+              {/* Right 5 Cols: Inquiry Desk */}
+              <div className="lg:col-span-5 rounded-2xl bg-[#0D131F] border border-white/10 p-6 sm:p-7">
+                <div className="mb-5">
+                  <h2 className="text-xl font-bold text-white">Direct Support Desk</h2>
+                  <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                    Have questions before creating an account? Send an inquiry or sign in for live 24/7
+                    ticket chat.
                   </p>
-                  <div className="flex items-center justify-center gap-3 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setContactSent(false)}
-                      className="px-4 py-2 text-xs font-semibold text-[#b4c7ed] border border-[#1e326d] hover:text-white rounded-lg cursor-pointer"
-                    >
-                      Send Another
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenAuth('LOGIN')}
-                      className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#bd24df] to-[#2d6ade] rounded-lg cursor-pointer"
-                    >
-                      Sign In to Support
-                    </button>
-                  </div>
                 </div>
-              ) : (
-                <form onSubmit={handleContactSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <input
-                      type="text"
-                      value={contactForm.firstName}
-                      onChange={(e) => setContactForm((p) => ({ ...p, firstName: e.target.value }))}
-                      placeholder="First Name"
-                      required
-                      className="w-full h-11 px-4 text-sm bg-[#040d26] text-white placeholder-[#8a9bca] border border-[#1e326d] rounded-xl focus:outline-none focus:border-[#bd24df]"
-                    />
-                    <input
-                      type="text"
-                      value={contactForm.lastName}
-                      onChange={(e) => setContactForm((p) => ({ ...p, lastName: e.target.value }))}
-                      placeholder="Last Name"
-                      required
-                      className="w-full h-11 px-4 text-sm bg-[#040d26] text-white placeholder-[#8a9bca] border border-[#1e326d] rounded-xl focus:outline-none focus:border-[#bd24df]"
-                    />
+
+                {contactSent ? (
+                  <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-5 text-center space-y-3">
+                    <CheckCircle2 className="w-7 h-7 text-emerald-400 mx-auto" />
+                    <div className="text-sm font-semibold text-white">Inquiry Received</div>
+                    {contactRefId && (
+                      <div className="inline-block px-2.5 py-1 rounded-md bg-[#0D131F] border border-white/10 text-[11px] font-mono-tabular text-slate-200">
+                        Ref: {contactRefId}
+                      </div>
+                    )}
+                    <p className="text-xs text-slate-400">
+                      Our exchange administrators have received your message. For live ticket chat, sign in anytime.
+                    </p>
+                    <div className="flex items-center justify-center gap-2.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setContactSent(false);
+                          setContactRefId(null);
+                          setContactError(null);
+                        }}
+                        className="px-3.5 py-2 text-xs font-semibold text-slate-300 border border-white/10 hover:text-white rounded-lg cursor-pointer"
+                      >
+                        Send Another
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenAuth('LOGIN')}
+                        className="px-3.5 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-lg cursor-pointer"
+                      >
+                        Sign In to Support
+                      </button>
+                    </div>
                   </div>
-                  <input
-                    type="email"
-                    value={contactForm.email}
-                    onChange={(e) => setContactForm((p) => ({ ...p, email: e.target.value }))}
-                    placeholder="Email Address"
-                    required
-                    className="w-full h-11 px-4 text-sm bg-[#040d26] text-white placeholder-[#8a9bca] border border-[#1e326d] rounded-xl focus:outline-none focus:border-[#bd24df]"
-                  />
-                  <textarea
-                    rows={4}
-                    value={contactForm.message}
-                    onChange={(e) => setContactForm((p) => ({ ...p, message: e.target.value }))}
-                    placeholder="Message"
-                    required
-                    className="w-full p-4 text-sm bg-[#040d26] text-white placeholder-[#8a9bca] border border-[#1e326d] rounded-xl focus:outline-none focus:border-[#bd24df] resize-none"
-                  />
-                  <div className="text-center pt-1">
+                ) : (
+                  <form onSubmit={handleContactSubmit} className="space-y-3.5">
+                    {contactError && (
+                      <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-400">
+                        {contactError}
+                      </div>
+                    )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        value={contactForm.firstName}
+                        onChange={(e) => setContactForm((p) => ({ ...p, firstName: e.target.value }))}
+                        placeholder="First Name"
+                        required
+                        className="w-full h-10 px-3.5 text-xs bg-[#080C15] text-white placeholder-slate-500 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500"
+                      />
+                      <input
+                        type="text"
+                        value={contactForm.lastName}
+                        onChange={(e) => setContactForm((p) => ({ ...p, lastName: e.target.value }))}
+                        placeholder="Last Name"
+                        required
+                        className="w-full h-10 px-3.5 text-xs bg-[#080C15] text-white placeholder-slate-500 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500"
+                      />
+                    </div>
+                    <input
+                      type="email"
+                      value={contactForm.email}
+                      onChange={(e) => setContactForm((p) => ({ ...p, email: e.target.value }))}
+                      placeholder="Email Address"
+                      required
+                      className="w-full h-10 px-3.5 text-xs bg-[#080C15] text-white placeholder-slate-500 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500"
+                    />
+                    <textarea
+                      rows={4}
+                      value={contactForm.message}
+                      onChange={(e) => setContactForm((p) => ({ ...p, message: e.target.value }))}
+                      placeholder="How can our exchange desk help?"
+                      required
+                      minLength={5}
+                      className="w-full p-3.5 text-xs bg-[#080C15] text-white placeholder-slate-500 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500 resize-none"
+                    />
                     <button
                       type="submit"
-                      className="px-8 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#bd24df] to-[#2d6ade] hover:from-[#2d6ade] hover:to-[#bd24df] rounded-xl inline-flex items-center gap-2 transition-all cursor-pointer"
+                      disabled={contactSubmitting}
+                      className="w-full min-h-[44px] h-11 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] disabled:opacity-60 rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
-                      <Send className="w-4 h-4" />
-                      <span>Submit</span>
+                      <Send className="w-3.5 h-3.5" />
+                      <span>{contactSubmitting ? 'Submitting...' : 'Submit Inquiry'}</span>
                     </button>
-                  </div>
-                </form>
-              )}
+                  </form>
+                )}
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Dark Cosmic Footer */}
-      <footer className="border-t border-[#132259] bg-[#040d26]">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-8">
+      {/* Quiet Global Exchange Footer */}
+      <footer className="border-t border-white/[0.08] bg-[#050810]">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-5 space-y-3">
-            <NepefyLogo size="sm" darkMode />
-            <p className="text-xs sm:text-sm text-[#8a9bca] leading-relaxed max-w-sm">
-              Multi-asset digital currency exchange featuring real-time USDT spot orderbooks,{' '}
-              {SUPPORTED_FIAT_CODES.length}-currency P2P escrow, and automated staking vaults.
+            <NepefyLogo size="sm" darkMode accentVariant="blue" />
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
+              Global digital asset exchange supporting live USDT spot markets, {SUPPORTED_FIAT_CODES.length}-currency
+              P2P escrow, fixed-APR staking vaults, and principal-safe presales.
             </p>
           </div>
 
           <div className="md:col-span-3 space-y-3">
-            <h3 className="text-sm font-semibold text-white">Useful Links</h3>
-            <ul className="space-y-2 text-xs sm:text-sm text-[#8a9bca]">
+            <h3 className="text-sm font-semibold text-white">Exchange</h3>
+            <ul className="space-y-2 text-xs sm:text-sm text-slate-400">
               <li>
-                <a href="#top" className="hover:text-white transition-colors">
-                  Home
+                <a href="#markets" className="hover:text-blue-400 transition-colors">
+                  Live Markets
                 </a>
               </li>
               <li>
-                <a href="#exchange" className="hover:text-white transition-colors">
-                  Exchange Markets
+                <a href="#products" className="hover:text-blue-400 transition-colors">
+                  Spot, P2P &amp; Staking
                 </a>
               </li>
               <li>
-                <a href="#features" className="hover:text-white transition-colors">
-                  Features
+                <a href="#earn" className="hover:text-blue-400 transition-colors">
+                  Fixed-APR Earn
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-white transition-colors">
-                  FAQ
+                <a href="#security" className="hover:text-blue-400 transition-colors">
+                  Custody Security
                 </a>
               </li>
               <li>
-                <a href="#contact" className="hover:text-white transition-colors">
-                  Contact Us
+                <a href="#mobile" className="hover:text-blue-400 transition-colors">
+                  Mobile &amp; APK
+                </a>
+              </li>
+              <li>
+                <a href="#faq" className="hover:text-blue-400 transition-colors">
+                  FAQ &amp; Support
                 </a>
               </li>
             </ul>
           </div>
 
           <div className="md:col-span-4 space-y-3">
-            <h3 className="text-sm font-semibold text-white">Legal &amp; Access</h3>
-            <div className="flex flex-col items-start gap-2 text-xs sm:text-sm text-[#8a9bca]">
+            <h3 className="text-sm font-semibold text-white">Legal &amp; Compliance</h3>
+            <div className="flex flex-col items-start gap-2 text-xs sm:text-sm text-slate-400">
               <button
                 type="button"
                 onClick={() => openLegal('TERMS')}
-                className="hover:text-white cursor-pointer"
+                className="hover:text-blue-400 cursor-pointer"
               >
                 Terms of Service
               </button>
               <button
                 type="button"
                 onClick={() => openLegal('PRIVACY')}
-                className="hover:text-white cursor-pointer"
+                className="hover:text-blue-400 cursor-pointer"
               >
                 Privacy Policy
               </button>
               <button
                 type="button"
                 onClick={() => openLegal('RISK')}
-                className="hover:text-white cursor-pointer"
+                className="hover:text-blue-400 cursor-pointer"
               >
                 Risk Disclosure
               </button>
               <button
                 type="button"
                 onClick={() => openLegal('AML')}
-                className="hover:text-white cursor-pointer"
+                className="hover:text-blue-400 cursor-pointer"
               >
                 AML &amp; KYC Policy
               </button>
@@ -1087,12 +1509,12 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
 
-        <div className="border-t border-[#132259]">
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#8a9bca]">
+        <div className="border-t border-white/[0.08]">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
             <span>© {new Date().getFullYear()} Nepefy Exchange · All Rights Reserved</span>
             <a
               href="#top"
-              className="inline-flex items-center gap-1.5 text-[#b4c7ed] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-slate-400 hover:text-blue-400 transition-colors"
             >
               <span>Back to Top</span>
               <ArrowUp className="w-3.5 h-3.5" />
@@ -1105,18 +1527,18 @@ export const HomePage: React.FC<HomePageProps> = ({
       {downloadModalOpen && (
         <div
           onClick={() => setDownloadModalOpen(false)}
-          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#091945] border border-[#1e326d] text-white rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl"
+            className="bg-[#0D131F] border border-white/10 text-slate-100 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[#1e326d] pb-3.5">
+            <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3.5">
               <div className="flex items-center gap-2.5">
-                <NepefyMark size={28} darkMode />
+                <NepefyMark size={28} darkMode accentVariant="blue" />
                 <div>
                   <h3 className="text-base font-bold text-white">Nepefy Mobile App</h3>
-                  <p className="text-xs text-[#8a9bca]">
+                  <p className="text-xs text-slate-400">
                     Android APK (v{apkVersion}) &amp; Mobile Install
                   </p>
                 </div>
@@ -1125,36 +1547,36 @@ export const HomePage: React.FC<HomePageProps> = ({
                 type="button"
                 onClick={() => setDownloadModalOpen(false)}
                 aria-label="Close download modal"
-                className="p-1 text-[#8a9bca] hover:text-white rounded-md cursor-pointer"
+                className="p-1 text-slate-400 hover:text-white rounded-md cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {apkAvailable ? (
-              <div className="border border-[#2d6ade]/50 bg-[#132259]/60 rounded-xl p-4 space-y-3">
+              <div className="border border-blue-500/40 bg-[#080C15] rounded-xl p-4 space-y-3">
                 <div className="text-xs font-semibold text-white">
                   Direct Android Package Ready (v{apkVersion})
                 </div>
-                <p className="text-xs text-[#b4c7ed] leading-relaxed">
+                <p className="text-xs text-slate-400 leading-relaxed">
                   Download the signed Android APK installer directly to your phone and open it to
                   install Nepefy Exchange.
                 </p>
                 <a
                   href="/downloads/nepefy.apk"
                   download="Nepefy-Exchange.apk"
-                  className="w-full h-10 bg-gradient-to-r from-[#bd24df] to-[#2d6ade] text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-2"
+                  className="w-full h-10 bg-[#2563EB] hover:bg-[#3B82F6] text-white text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Nepefy-Exchange.apk</span>
                 </a>
               </div>
             ) : (
-              <div className="border border-[#1e326d] bg-[#040d26]/70 rounded-xl p-4 space-y-2.5">
+              <div className="border border-white/10 bg-[#080C15] rounded-xl p-4 space-y-2.5">
                 <div className="text-xs font-semibold text-white">
                   Instant Mobile App Install (Recommended)
                 </div>
-                <p className="text-xs text-[#b4c7ed] leading-relaxed">
+                <p className="text-xs text-slate-400 leading-relaxed">
                   {isIOS
                     ? 'On iPhone / iPad Safari: tap Share → "Add to Home Screen" to install Nepefy in full-screen app mode.'
                     : 'On Android Chrome: tap the browser menu (⋮) → "Install app" (or "Add to Home screen") to run Nepefy as a native full-screen mobile app with zero APK sideload warnings.'}
@@ -1169,7 +1591,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         setDownloadModalOpen(false);
                       }
                     }}
-                    className="w-full h-10 bg-gradient-to-r from-[#bd24df] to-[#2d6ade] text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full h-10 bg-[#2563EB] hover:bg-[#3B82F6] text-white text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Download className="w-4 h-4" />
                     <span>Install Nepefy App on This Device</span>
@@ -1179,7 +1601,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             )}
 
             {qrDataUrl && (
-              <div className="flex items-center gap-4 border border-[#1e326d] bg-[#040d26]/60 rounded-xl p-3.5">
+              <div className="flex items-center gap-4 border border-white/10 bg-[#080C15] rounded-xl p-3.5">
                 <img
                   src={qrDataUrl}
                   alt="Mobile download QR code"
@@ -1187,7 +1609,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 />
                 <div className="text-xs space-y-1">
                   <div className="font-semibold text-white">Scan from Android Phone</div>
-                  <p className="text-[#8a9bca] leading-relaxed">
+                  <p className="text-slate-400 leading-relaxed">
                     Scan this QR code with your phone camera to open the Nepefy mobile download page directly.
                   </p>
                 </div>

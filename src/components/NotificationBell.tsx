@@ -15,21 +15,21 @@ interface NotificationBellProps {
 function getCategoryStyle(category: UserNotification['category']): { label: string; color: string } {
   switch (category) {
     case 'FUNDING':
-      return { label: 'Funding', color: 'text-emerald-600' };
+      return { label: 'Funding', color: 'text-[#0ECB81]' };
     case 'TRADING':
-      return { label: 'Spot Trade', color: 'text-blue-600' };
+      return { label: 'Spot Trade', color: 'text-[#F7A600]' };
     case 'STAKING':
-      return { label: 'Staking', color: 'text-indigo-600' };
+      return { label: 'Staking', color: 'text-sky-400' };
     case 'KYC':
-      return { label: 'Identity KYC', color: 'text-amber-600' };
+      return { label: 'Identity KYC', color: 'text-[#F7A600]' };
     case 'REWARDS':
-      return { label: 'Rewards', color: 'text-emerald-600' };
+      return { label: 'Rewards', color: 'text-[#0ECB81]' };
     case 'P2P':
-      return { label: 'P2P Escrow', color: 'text-blue-600' };
+      return { label: 'P2P Escrow', color: 'text-sky-400' };
     case 'SECURITY':
-      return { label: 'Security', color: 'text-red-600' };
+      return { label: 'Security', color: 'text-[#F6465D]' };
     default:
-      return { label: 'System', color: 'text-slate-600' };
+      return { label: 'System', color: 'text-[#848E9C]' };
   }
 }
 
@@ -104,22 +104,22 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
         }
         aria-label="Notifications"
         aria-expanded={open}
-        className="relative h-9 px-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 rounded-lg inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+        className="relative h-9 px-2.5 border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#EAECEF] rounded-lg inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
       >
-        <Bell className="w-4 h-4 text-slate-600" />
+        <Bell className="w-4 h-4 text-[#848E9C]" />
         {unreadCount > 0 && (
-          <span className="font-mono-tabular text-[11px] font-bold text-white bg-blue-600 rounded px-1.5 py-0.5 leading-none">
+          <span className="font-mono-tabular text-[11px] font-bold text-[#0B0E11] bg-[#F7A600] rounded px-1.5 py-0.5 leading-none">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden z-50">
-          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/60">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#161A1E] border border-[#2B3139] rounded-xl shadow-2xl overflow-hidden z-50">
+          <div className="px-4 py-3 border-b border-[#2B3139] flex items-center justify-between gap-3 bg-[#1E2329]/70">
             <div>
-              <h3 className="text-xs font-semibold text-slate-900">Notifications</h3>
-              <p className="text-[11px] text-slate-500 font-mono-tabular">
+              <h3 className="text-xs font-semibold text-[#EAECEF]">Notifications</h3>
+              <p className="text-[11px] text-[#848E9C] font-mono-tabular">
                 {unreadCount > 0 ? `${unreadCount} unread alert${unreadCount === 1 ? '' : 's'}` : 'All caught up'}
               </p>
             </div>
@@ -130,8 +130,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                 title={soundEnabled ? 'Mute notification sound' : 'Enable notification sound'}
                 className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium border transition-colors ${
                   soundEnabled
-                    ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'
-                    : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'
+                    ? 'border-[#F7A600]/40 bg-[#F7A600]/12 text-[#F7A600] hover:bg-[#F7A600]/20'
+                    : 'border-[#2B3139] bg-[#161A1E] text-[#848E9C] hover:bg-[#252A32]'
                 }`}
               >
                 {soundEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
@@ -142,7 +142,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                   type="button"
                   disabled={markingAll}
                   onClick={handleMarkAll}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#F7A600] hover:text-[#FFB82E] disabled:opacity-50 whitespace-nowrap"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   <span>{markingAll ? 'Marking...' : 'Mark all read'}</span>
@@ -151,9 +151,9 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             </div>
           </div>
 
-          <div className="max-h-96 overflow-y-auto divide-y divide-slate-200">
+          <div className="max-h-96 overflow-y-auto divide-y divide-[#2B3139]">
             {notifications.length === 0 ? (
-              <div className="py-10 px-4 text-center text-xs text-slate-500">
+              <div className="py-10 px-4 text-center text-xs text-[#848E9C]">
                 No alerts yet. Deposits, staking yields, KYC reviews, and trade settlements appear here.
               </div>
             ) : (
@@ -166,22 +166,22 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                     type="button"
                     onClick={() => handleItemClick(n)}
                     className={`w-full text-left px-4 py-3 transition-colors block ${
-                      isUnread ? 'bg-blue-50/40 hover:bg-blue-50/70' : 'bg-white hover:bg-slate-50/70'
+                      isUnread ? 'bg-[#F7A600]/8 hover:bg-[#F7A600]/14' : 'bg-[#161A1E] hover:bg-[#1E2329]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-[11px]">
                       <span className={`font-semibold ${cat.color}`}>{cat.label}</span>
-                      <span className="font-mono-tabular text-slate-400">{formatDateTime(n.created_at)}</span>
+                      <span className="font-mono-tabular text-[#707A8A]">{formatDateTime(n.created_at)}</span>
                     </div>
                     <div className="mt-1 flex items-start justify-between gap-2">
-                      <span className={`text-xs ${isUnread ? 'font-semibold text-slate-900' : 'font-medium text-slate-800'}`}>
+                      <span className={`text-xs ${isUnread ? 'font-semibold text-[#EAECEF]' : 'font-medium text-[#D1D5DB]'}`}>
                         {n.title}
                       </span>
                       {isUnread && (
-                        <span className="text-[10px] font-semibold text-blue-600 shrink-0">NEW</span>
+                        <span className="text-[10px] font-semibold text-[#F7A600] shrink-0">NEW</span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-600 leading-relaxed">{n.message}</p>
+                    <p className="mt-0.5 text-xs text-[#848E9C] leading-relaxed">{n.message}</p>
                   </button>
                 );
               })

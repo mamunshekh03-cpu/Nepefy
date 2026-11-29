@@ -1,5 +1,14 @@
 import WebSocketClient, { type WebSocketServer, type WebSocket } from 'ws';
 import { appendLedger, db, TOP_30_PAIRS } from './db.ts';
+import {
+  calculatePositionPnl,
+  computeBidAsk,
+  computeSpotPositionCloseSettlement,
+  getPriceDecimals,
+  isPositionLiquidationTriggered,
+} from './financialMath.ts';
+
+export { calculatePositionPnl, computeBidAsk, getPriceDecimals };
 
 export interface MarketPairRow {
   symbol: string;
@@ -75,29 +84,9 @@ export function getSpotFeeRates(): { makerRate: number; takerRate: number } {
   return { makerRate: liveMakerFeeRate, takerRate: liveTakerFeeRate };
 }
 
-export function getPriceDecimals(price: number): number {
-  const p = Number(price || 0);
-  if (p <= 0) return 2;
-  if (p < 0.0001) return 8;
-  if (p < 0.01) return 6;
-  if (p < 0.1) return 5;
-  if (p < 2) return 4;
-  if (p < 50) return 3;
-  return 2;
-}
-
 export function toBinanceSymbol(symbol: string): string | null {
   const base = symbol.split('/')[0]?.toUpperCase();
   return base ? `${base}USDT` : null;
-}
-
-export function computeBidAsk(price: number, spreadBps: number): { bid: number; ask: number } {
-  const halfSpread = spreadBps / 20000;
-  const decimals = getPriceDecimals(price);
-  return {
-    bid: Number((price * (1 - halfSpread)).toFixed(decimals)),
-    ask: Number((price * (1 + halfSpread)).toFixed(decimals)),
-  };
 }
 
 function throttledBroadcast(): void {
@@ -679,10 +668,12 @@ export async function processPositionLiquidations(symbol: string, currentPrice: 
         const triggerType: 'TP' | 'SL' = tpHit ? 'TP' : 'SL';
         const { takerRate } = getSpotFeeRates();
         const pnl = calculatePositionPnl(trade, currentPrice);
-        const closeFeeUsd = Number((trade.amount_usd * takerRate).toFixed(2));
+        const { closeFeeUsd, payoutUsd: payout, realizedPnlUsd: realizedPnl } = computeSpotPositionCloseSettlement({
+          collateralUsd: trade.amount_usd,
+          pnlUsd: pnl,
+          takerFeeRate: takerRate,
+        });
         const totalFeeUsd = Number((Number(trade.fee_usd || 0) + closeFeeUsd).toFixed(2));
-        const payout = Math.max(0, Number((trade.amount_usd + pnl - closeFeeUsd).toFixed(2)));
-        const realizedPnl = Number((payout - trade.amount_usd).toFixed(2));
         const user = (await db.prepare('SELECT main_balance FROM users WHERE id = ?').get(trade.user_id)) as
           | { main_balance: number }
           | undefined;
@@ -717,13 +708,15 @@ export async function processPositionLiquidations(symbol: string, currentPrice: 
         continue;
       }
 
-      if (trade.admin_override === 'FORCE_WIN') continue;
-
-      const movePct = (currentPrice - trade.entry_price) / trade.entry_price;
-      const directional = trade.side === 'LONG' ? movePct : -movePct;
-      const rawPnl = trade.amount_usd * directional * 5;
-
-      if (rawPnl <= -(trade.amount_usd * 0.9)) {
+      if (
+        isPositionLiquidationTriggered({
+          side: trade.side,
+          amount_usd: trade.amount_usd,
+          entry_price: trade.entry_price,
+          marketPrice: currentPrice,
+          admin_override: trade.admin_override,
+        })
+      ) {
         const user = (await db.prepare('SELECT main_balance FROM users WHERE id = ?').get(trade.user_id)) as
           | { main_balance: number }
           | undefined;
@@ -945,25 +938,4 @@ export async function broadcastMarkets(): Promise<void> {
       client.send(payload);
     }
   });
-}
-
-export function calculatePositionPnl(
-  trade: {
-    side: string;
-    amount_usd: number;
-    entry_price: number;
-    admin_override: string;
-  },
-  marketPrice: number
-): number {
-  if (trade.admin_override === 'FORCE_WIN') {
-    return Number((trade.amount_usd * 0.35).toFixed(2));
-  }
-  if (trade.admin_override === 'FORCE_LOSS') {
-    return Number((-trade.amount_usd * 0.45).toFixed(2));
-  }
-  const priceMovePct = (marketPrice - trade.entry_price) / trade.entry_price;
-  const directional = trade.side === 'LONG' ? priceMovePct : -priceMovePct;
-  const rawPnl = trade.amount_usd * directional * 5;
-  return Number(Math.max(-trade.amount_usd, rawPnl).toFixed(2));
 }
