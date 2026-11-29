@@ -471,6 +471,14 @@ export interface PresaleRound {
   draw_date: string;
   status: string;
   created_at: string;
+  face_value?: number;
+  lot_size?: number;
+  issue_price?: number;
+  total_issue_size?: number;
+  listing_date?: string | null;
+  min_lots?: number;
+  max_lots?: number;
+  winning_number?: string | null;
 }
 
 export interface PresaleTicket {
@@ -491,6 +499,9 @@ export interface PresaleTicket {
   payout_amount: number;
   settled_at: string | null;
   created_at: string;
+  ticket_numbers?: string[];
+  winning_number?: string | null;
+  draw_date?: string;
 }
 
 export interface LuckyDraw {

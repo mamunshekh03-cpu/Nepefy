@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import compression from 'compression';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
@@ -569,6 +570,7 @@ async function startServer() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  app.use(compression());
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -847,7 +849,7 @@ async function startServer() {
     ],
     authRateLimiter
   );
-  app.use(['/api/deposits', '/api/withdrawals', '/api/transfers/send', '/api/trades', '/api/staking', '/api/p2p', '/api/kyc'], (req, res, next) => {
+  app.use(['/api/deposits', '/api/withdrawals', '/api/transfers/send', '/api/trades', '/api/staking', '/api/p2p', '/api/kyc', '/api/presale'], (req, res, next) => {
     if (req.method === 'POST' || req.method === 'PUT' || req.method === 'DELETE') {
       financialRateLimiter(req, res, next);
       return;
@@ -3860,19 +3862,24 @@ async function startServer() {
 
               if (delta > 0) {
                 batchCredited = Number((batchCredited + delta).toFixed(2));
-                await db.prepare(`
-                  INSERT INTO staking_daily_logs (id, user_id, position_id, package_code, day_number, daily_amount, total_accrued, credited_at)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                `).run(
-                  generateId('SDL'),
-                  pos.user_id,
-                  pos.id,
-                  pos.package_code,
-                  dayNum,
-                  delta,
-                  accruedForPosition,
-                  creditedAt
-                );
+                const existingLog = await db
+                  .prepare('SELECT id FROM staking_daily_logs WHERE position_id = ? AND day_number = ?')
+                  .get(pos.id, dayNum);
+                if (!existingLog) {
+                  await db.prepare(`
+                    INSERT INTO staking_daily_logs (id, user_id, position_id, package_code, day_number, daily_amount, total_accrued, credited_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                  `).run(
+                    generateId('SDL'),
+                    pos.user_id,
+                    pos.id,
+                    pos.package_code,
+                    dayNum,
+                    delta,
+                    accruedForPosition,
+                    creditedAt
+                  );
+                }
               }
             }
 
@@ -4098,13 +4105,19 @@ async function startServer() {
         const principalReturned = isCompleted ? Number(pos.principal_amount) : 0;
         const totalCredited = Number((profitPayout + principalReturned).toFixed(2));
 
-        let nextWalletBalance: number;
+        let nextMainBalance = Number(user.main_balance || 0);
+        let nextClaimableBalance = Number(user.claimable_balance || 0);
+
         if (targetWallet === 'MAIN') {
-          nextWalletBalance = Number((Number(user.main_balance || 0) + totalCredited).toFixed(2));
-          await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextWalletBalance, userId);
+          nextMainBalance = Number((nextMainBalance + totalCredited).toFixed(2));
+          await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMainBalance, userId);
         } else {
-          nextWalletBalance = Number((Number(user.claimable_balance || 0) + totalCredited).toFixed(2));
-          await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(nextWalletBalance, userId);
+          if (principalReturned > 0) {
+            nextMainBalance = Number((nextMainBalance + principalReturned).toFixed(2));
+            await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMainBalance, userId);
+          }
+          nextClaimableBalance = Number((nextClaimableBalance + profitPayout).toFixed(2));
+          await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(nextClaimableBalance, userId);
         }
 
         const nextTotalProfitPaid = Number((Number(pos.total_profit_paid || 0) + profitPayout).toFixed(2));
@@ -4121,15 +4134,38 @@ async function startServer() {
             WHERE id = ?
           `).run(nextTotalProfitPaid, nextMonthsPaid, nextQuartersPaid, nextAccruedDays, pos.id);
 
-          await appendLedger(
-            userId,
-            targetWallet,
-            'STAKING_PAYOUT',
-            totalCredited,
-            nextWalletBalance,
-            pos.id,
-            `Final Monthly Profit (${monthsDue} mo) + Principal Release (${pos.package_code})`
-          );
+          if (targetWallet === 'MAIN') {
+            await appendLedger(
+              userId,
+              'MAIN',
+              'STAKING_PAYOUT',
+              totalCredited,
+              nextMainBalance,
+              pos.id,
+              `Final Monthly Profit ($${profitPayout.toFixed(2)}) + Principal Release ($${principalReturned.toFixed(2)}) (${pos.package_code})`
+            );
+          } else {
+            if (principalReturned > 0) {
+              await appendLedger(
+                userId,
+                'MAIN',
+                'STAKING_PAYOUT',
+                principalReturned,
+                nextMainBalance,
+                pos.id,
+                `Principal Release ($${principalReturned.toFixed(2)}) on Vault Maturity (${pos.package_code})`
+              );
+            }
+            await appendLedger(
+              userId,
+              'CLAIMABLE',
+              'STAKING_PAYOUT',
+              profitPayout,
+              nextClaimableBalance,
+              pos.id,
+              `Final Monthly Profit (${monthsDue} mo · $${profitPayout.toFixed(2)}) (${pos.package_code})`
+            );
+          }
         } else {
           const nextPayoutIso = new Date(nextPayoutMs + monthsDue * THIRTY_DAYS_MS).toISOString();
           await db.prepare(`
@@ -4143,7 +4179,7 @@ async function startServer() {
             targetWallet,
             'STAKING_PAYOUT',
             profitPayout,
-            nextWalletBalance,
+            targetWallet === 'MAIN' ? nextMainBalance : nextClaimableBalance,
             pos.id,
             `Monthly Staking Profit Withdrawal (${monthsDue} mo · ${pos.package_code} @ ${pos.annual_roi_pct}% APR)`
           );
@@ -4196,7 +4232,8 @@ async function startServer() {
         let vaultsProcessed = 0;
 
         const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(userId)) as any;
-        let runningWallet = Number(targetWallet === 'MAIN' ? user.main_balance || 0 : user.claimable_balance || 0);
+        let runningMain = Number(user.main_balance || 0);
+        let runningClaimable = Number(user.claimable_balance || 0);
 
         for (const pos of activePositions) {
           const monthsPaid = Number(pos.months_paid || 0);
@@ -4214,7 +4251,6 @@ async function startServer() {
           const principalReturned = isCompleted ? Number(pos.principal_amount) : 0;
           const totalForVault = Number((profitPayout + principalReturned).toFixed(2));
 
-          runningWallet = Number((runningWallet + totalForVault).toFixed(2));
           totalProfitCredited = Number((totalProfitCredited + profitPayout).toFixed(2));
           totalPrincipalReturned = Number((totalPrincipalReturned + principalReturned).toFixed(2));
           vaultsProcessed++;
@@ -4241,28 +4277,50 @@ async function startServer() {
             `).run(nextTotalProfitPaid, nextMonthsPaid, nextQuartersPaid, nextAccruedDays, remainingAccruedProfit, nextPayoutIso, pos.id);
           }
 
-          await appendLedger(
-            userId,
-            targetWallet,
-            'STAKING_PAYOUT',
-            totalForVault,
-            runningWallet,
-            pos.id,
-            isCompleted
-              ? `Final Monthly Profit (${monthsDue} mo) + Principal Release (${pos.package_code})`
-              : `Monthly Staking Profit Withdrawal (${monthsDue} mo · ${pos.package_code} @ ${pos.annual_roi_pct}% APR)`
-          );
+          if (targetWallet === 'MAIN') {
+            runningMain = Number((runningMain + totalForVault).toFixed(2));
+            await appendLedger(
+              userId,
+              'MAIN',
+              'STAKING_PAYOUT',
+              totalForVault,
+              runningMain,
+              pos.id,
+              isCompleted
+                ? `Final Monthly Profit ($${profitPayout.toFixed(2)}) + Principal Release ($${principalReturned.toFixed(2)}) (${pos.package_code})`
+                : `Monthly Staking Profit Withdrawal (${monthsDue} mo · ${pos.package_code} @ ${pos.annual_roi_pct}% APR)`
+            );
+          } else {
+            if (principalReturned > 0) {
+              runningMain = Number((runningMain + principalReturned).toFixed(2));
+              await appendLedger(
+                userId,
+                'MAIN',
+                'STAKING_PAYOUT',
+                principalReturned,
+                runningMain,
+                pos.id,
+                `Principal Release ($${principalReturned.toFixed(2)}) on Vault Maturity (${pos.package_code})`
+              );
+            }
+            runningClaimable = Number((runningClaimable + profitPayout).toFixed(2));
+            await appendLedger(
+              userId,
+              'CLAIMABLE',
+              'STAKING_PAYOUT',
+              profitPayout,
+              runningClaimable,
+              pos.id,
+              `Monthly Staking Profit Withdrawal (${monthsDue} mo · ${pos.package_code} @ ${pos.annual_roi_pct}% APR)`
+            );
+          }
         }
 
         if (vaultsProcessed === 0) {
           throw new Error('No unlocked monthly profit ready yet. Daily profits unlock after each 30-day cycle.');
         }
 
-        if (targetWallet === 'MAIN') {
-          await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(runningWallet, userId);
-        } else {
-          await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(runningWallet, userId);
-        }
+        await db.prepare('UPDATE users SET main_balance = ?, claimable_balance = ? WHERE id = ?').run(runningMain, runningClaimable, userId);
 
         const nextProfitBalance = await recomputeUserProfitBalance(userId);
         const updatedUser = await db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
@@ -4409,15 +4467,19 @@ async function startServer() {
 
   app.get('/api/presale/rounds', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const rounds = await db.prepare('SELECT * FROM presale_rounds ORDER BY created_at DESC').all();
-    const tickets = await db
+    const rawTickets = (await db
       .prepare(`
-        SELECT t.*, r.token_symbol, r.token_name, r.lot_price, r.tokens_per_lot, r.projected_win_payout
+        SELECT t.*, r.token_symbol, r.token_name, r.lot_price, r.tokens_per_lot, r.projected_win_payout, r.winning_number, r.draw_date
         FROM presale_tickets t
         JOIN presale_rounds r ON t.round_id = r.id
         WHERE t.user_id = ?
         ORDER BY t.created_at DESC
       `)
-      .all(req.auth!.userId);
+      .all(req.auth!.userId)) as any[];
+    const tickets = rawTickets.map((t) => ({
+      ...t,
+      ticket_numbers: parseTicketNumbers(t.ticket_numbers),
+    }));
     res.json({ rounds, tickets });
   }));
 
@@ -4431,7 +4493,7 @@ async function startServer() {
 
     const userId = req.auth!.userId;
     try {
-      const ticket = await db.transaction(async () => {
+      const createdTickets = await db.transaction(async () => {
         const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(round_id)) as any;
         if (!round || round.status !== 'OPEN') {
           throw new Error('Presale round is not open');
@@ -4440,8 +4502,16 @@ async function startServer() {
           throw new Error(`Only ${round.total_lots - round.sold_lots} lots remaining`);
         }
 
-        const principalPaid = Number((lots * round.lot_price).toFixed(2));
-        const feePaid = Number(round.network_fee.toFixed(2)); // Fixed $0.50 USD network fee
+        const lotSize = Math.max(1, Number(round.tokens_per_lot || round.lot_size || 1));
+        const oneLotPrincipal = Number((lotSize * round.lot_price).toFixed(2));
+        const principalPaid = Number((oneLotPrincipal * lots).toFixed(2));
+        const settings = await getPlatformSettings();
+        const rawFee =
+          round.network_fee !== null && round.network_fee !== undefined
+            ? Number(round.network_fee)
+            : settings.presaleNetworkFeeUsd;
+        const feePerLot = Number((Number.isFinite(rawFee) ? rawFee : 0.1).toFixed(2));
+        const feePaid = Number((lots * feePerLot).toFixed(2));
         const totalCost = Number((principalPaid + feePaid).toFixed(2));
 
         const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(userId)) as any;
@@ -4453,13 +4523,74 @@ async function startServer() {
         await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMain, userId);
         await db.prepare('UPDATE presale_rounds SET sold_lots = sold_lots + ? WHERE id = ?').run(lots, round.id);
 
-        const ticketId = generateId('TKT');
         const now = new Date().toISOString();
 
-        await db.prepare(`
-          INSERT INTO presale_tickets (id, round_id, user_id, lots_count, principal_paid, fee_paid, result, payout_amount, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, 'PENDING', 0, ?)
-        `).run(ticketId, round.id, userId, lots, principalPaid, feePaid, now);
+        // Generate unique 6-digit lottery numbers (1 per lot) for this round
+        const existingRoundTickets = (await db
+          .prepare('SELECT ticket_numbers FROM presale_tickets WHERE round_id = ?')
+          .all(round.id)) as { ticket_numbers?: string | null }[];
+        const usedNumbers = new Set<string>();
+        for (const row of existingRoundTickets) {
+          for (const num of parseTicketNumbers(row.ticket_numbers)) {
+            usedNumbers.add(num);
+          }
+        }
+
+        const insertTicketStmt = db.prepare(`
+          INSERT INTO presale_tickets (id, round_id, user_id, lots_count, ticket_numbers, principal_paid, fee_paid, result, payout_amount, created_at)
+          VALUES (?, ?, ?, 1, ?, ?, ?, 'PENDING', 0, ?)
+        `);
+
+        const createdList: any[] = [];
+        const lotNumbers: string[] = [];
+        for (let i = 0; i < lots; i++) {
+          let candidate = '';
+          for (let attempt = 0; attempt < 80; attempt++) {
+            const rand = String(crypto.randomInt(100000, 1000000));
+            if (!usedNumbers.has(rand)) {
+              candidate = rand;
+              break;
+            }
+          }
+          if (!candidate) {
+            // Random space is exhausted for this round — fall back to a sequential free number
+            // instead of issuing a duplicate that would make two tickets win the same draw.
+            for (let n = 100000; n < 1000000; n++) {
+              const free = String(n);
+              if (!usedNumbers.has(free)) {
+                candidate = free;
+                break;
+              }
+            }
+            if (!candidate) throw new Error('No unique 6-digit lot numbers remain for this round');
+          }
+          usedNumbers.add(candidate);
+          lotNumbers.push(candidate);
+
+          const ticketId = generateId('TKT');
+          const singleNums = [candidate];
+          await insertTicketStmt.run(
+            ticketId,
+            round.id,
+            userId,
+            JSON.stringify(singleNums),
+            oneLotPrincipal,
+            feePerLot,
+            now
+          );
+          createdList.push({
+            id: ticketId,
+            round_id: round.id,
+            user_id: userId,
+            lots_count: 1,
+            ticket_numbers: singleNums,
+            principal_paid: oneLotPrincipal,
+            fee_paid: feePerLot,
+            result: 'PENDING',
+            payout_amount: 0,
+            created_at: now,
+          });
+        }
 
         await appendLedger(
           userId,
@@ -4467,14 +4598,14 @@ async function startServer() {
           'PRESALE_BUY',
           -totalCost,
           nextMain,
-          ticketId,
-          `Purchased ${lots} lot(s) of ${round.token_symbol} ($${principalPaid.toFixed(2)} + $${feePaid.toFixed(2)} fee)`
+          createdList[0].id,
+          `Purchased ${lots} lot(s) of ${round.token_symbol} (${createdList.length} tickets, $${principalPaid.toFixed(2)} + $${feePaid.toFixed(2)} fee) [${lotNumbers.join(', ')}]`
         );
 
-        return await db.prepare('SELECT * FROM presale_tickets WHERE id = ?').get(ticketId);
+        return createdList;
       })();
 
-      res.status(201).json({ ticket });
+      res.status(201).json({ ticket: createdTickets[0], tickets: createdTickets });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Presale purchase failed' });
     }
@@ -5563,7 +5694,7 @@ async function startServer() {
 
     if (body.binancePayId !== undefined) {
       const val = String(body.binancePayId).trim().slice(0, 80);
-      if (val.length < 3) {
+      if (val.length > 0 && val.length < 3) {
         res.status(400).json({ error: 'Binance Pay ID must be at least 3 characters.' });
         return;
       }
@@ -5571,7 +5702,7 @@ async function startServer() {
     }
     if (body.bybitUid !== undefined) {
       const val = String(body.bybitUid).trim().slice(0, 80);
-      if (val.length < 3) {
+      if (val.length > 0 && val.length < 3) {
         res.status(400).json({ error: 'Bybit UID must be at least 3 characters.' });
         return;
       }
@@ -5651,6 +5782,17 @@ async function startServer() {
 
     const updatedSettings = await getPlatformSettings();
     setSpotFeeRates(updatedSettings.spotMakerFeePct, updatedSettings.spotTakerFeePct);
+
+    // Sync updated presale network fee to all OPEN/UPCOMING rounds
+    if (body.presaleNetworkFeeUsd !== undefined) {
+      const newFee = Number(body.presaleNetworkFeeUsd);
+      if (Number.isFinite(newFee) && newFee >= 0) {
+        await db.prepare(
+          "UPDATE presale_rounds SET network_fee = ? WHERE status IN ('OPEN', 'UPCOMING')"
+        ).run(newFee);
+      }
+    }
+
     res.json({ settings: updatedSettings });
   }));
 
@@ -6089,8 +6231,8 @@ async function startServer() {
 
   app.post('/api/admin/presale/rounds/:id/status', requireAdmin, ah(async (req, res) => {
     const { status } = req.body || {};
-    if (!['OPEN', 'CLOSED'].includes(status)) {
-      res.status(400).json({ error: 'Round status must be OPEN or CLOSED' });
+    if (!['UPCOMING', 'OPEN', 'CLOSED'].includes(status)) {
+      res.status(400).json({ error: 'Round status must be UPCOMING, OPEN, or CLOSED' });
       return;
     }
     const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(req.params.id)) as any;
@@ -6100,6 +6242,60 @@ async function startServer() {
     }
     await db.prepare('UPDATE presale_rounds SET status = ? WHERE id = ?').run(status, round.id);
     res.json({ round: await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(round.id) });
+  }));
+
+  app.delete('/api/admin/presale/rounds/:id', requireAdmin, ah(async (req: AuthenticatedRequest, res) => {
+    try {
+      const result = await db.transaction(async () => {
+        const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(req.params.id)) as any;
+        if (!round) throw new Error('Presale round not found');
+
+        const pendingTickets = (await db
+          .prepare("SELECT * FROM presale_tickets WHERE round_id = ? AND result = 'PENDING'")
+          .all(round.id)) as any[];
+
+        let refundedCount = 0;
+        for (const ticket of pendingTickets) {
+          const refundTotal = Number((Number(ticket.principal_paid || 0) + Number(ticket.fee_paid || 0)).toFixed(2));
+          if (refundTotal > 0) {
+            const user = (await db.prepare('SELECT main_balance FROM users WHERE id = ?').get(ticket.user_id)) as any;
+            if (user) {
+              const nextMain = Number((Number(user.main_balance || 0) + refundTotal).toFixed(2));
+              await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMain, ticket.user_id);
+              await appendLedger(
+                ticket.user_id,
+                'MAIN',
+                'PRESALE_REFUND',
+                refundTotal,
+                nextMain,
+                ticket.id,
+                `Refunded cancelled IPO ${round.token_symbol} (${round.id})`
+              );
+              refundedCount += 1;
+            }
+          }
+        }
+
+        await db.prepare('DELETE FROM presale_tickets WHERE round_id = ?').run(round.id);
+        await db.prepare('DELETE FROM presale_rounds WHERE id = ?').run(round.id);
+
+        return { id: round.id, tokenSymbol: round.token_symbol, refundedCount };
+      })();
+
+      await recordAdminAuditLog({
+        req,
+        actionType: 'PRESALE_ROUND_DELETE',
+        targetType: 'PRESALE_ROUND',
+        targetId: result.id,
+        summary: `Deleted presale round ${result.tokenSymbol} (${result.id}), refunded ${result.refundedCount} pending ticket(s)`,
+      });
+      // The generic /api/admin audit middleware would otherwise log this mutation twice.
+      res.locals.auditLogged = true;
+
+      res.json({ deleted: true, ...result });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to delete presale round' });
+    }
   }));
 
   app.post('/api/admin/referrals/:id/credit', requireAdmin, ah(async (req, res) => {
@@ -6606,17 +6802,23 @@ async function startServer() {
           ? new Date(currentNextPayoutMs - ONE_DAY_MS).toISOString()
           : pos.next_payout_at;
 
+        const shiftedNextDailyIso = new Date(Date.now() + ONE_DAY_MS).toISOString();
         await db.prepare(`
           UPDATE staking_positions
-          SET accrued_days = ?, accrued_profit = ?, next_payout_at = ?
+          SET accrued_days = ?, accrued_profit = ?, next_payout_at = ?, next_daily_accrual_at = ?
           WHERE id = ?
-        `).run(nextDay, newAccruedProfit, shiftedNextPayoutIso, pos.id);
+        `).run(nextDay, newAccruedProfit, shiftedNextPayoutIso, shiftedNextDailyIso, pos.id);
 
         if (dailyDelta > 0) {
-          await db.prepare(`
-            INSERT INTO staking_daily_logs (id, user_id, position_id, package_code, day_number, daily_amount, total_accrued, credited_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-          `).run(generateId('SDL'), pos.user_id, pos.id, pos.package_code, nextDay, dailyDelta, newAccruedProfit, nowIso);
+          const existingLog = await db
+            .prepare('SELECT id FROM staking_daily_logs WHERE position_id = ? AND day_number = ?')
+            .get(pos.id, nextDay);
+          if (!existingLog) {
+            await db.prepare(`
+              INSERT INTO staking_daily_logs (id, user_id, position_id, package_code, day_number, daily_amount, total_accrued, credited_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `).run(generateId('SDL'), pos.user_id, pos.id, pos.package_code, nextDay, dailyDelta, newAccruedProfit, nowIso);
+          }
 
           const cycleDay = nextDay % 30 === 0 ? 30 : nextDay % 30;
           notificationsToSend.push({
@@ -6715,13 +6917,34 @@ async function startServer() {
   }));
 
   app.post('/api/admin/presale/rounds', requireAdmin, ah(async (req, res) => {
-    const { token_symbol, token_name, lot_price, tokens_per_lot, projected_win_payout, total_lots } = req.body || {};
+    const {
+      token_symbol,
+      token_name,
+      face_value,
+      lot_size,
+      lot_price,
+      one_lot_price,
+      tokens_per_lot,
+      projected_win_payout,
+      total_lots,
+      total_issue_size,
+      listing_date,
+      min_lots,
+      max_lots,
+      status,
+    } = req.body || {};
+
     const cleanSym = String(token_symbol || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
-    const cleanName = String(token_name || '').trim().slice(0, 64);
-    const numLotPrice = Number(lot_price);
-    const numTokensPerLot = Number(tokens_per_lot);
+    const cleanName = String(token_name || '').trim().slice(0, 80);
+    const numTokensPerLot = Math.floor(Number(tokens_per_lot || lot_size));
+    const parsedOneLotPrice = Number(one_lot_price);
+    const numLotPrice =
+      Number.isFinite(parsedOneLotPrice) && parsedOneLotPrice > 0 && Number.isFinite(numTokensPerLot) && numTokensPerLot > 0
+        ? Number((parsedOneLotPrice / numTokensPerLot).toFixed(6))
+        : Number(lot_price);
     const numWinPayout = Number(projected_win_payout);
     const numTotalLots = Math.floor(Number(total_lots));
+    const initialStatus = status === 'UPCOMING' ? 'UPCOMING' : 'OPEN';
 
     if (!cleanSym || cleanSym.length < 2 || !cleanName) {
       res.status(400).json({ error: 'Valid token symbol and name are required' });
@@ -6737,29 +6960,141 @@ async function startServer() {
       return;
     }
 
+    const numFaceValue = Number(face_value) > 0 ? Number(face_value) : 10.0;
+    const numLotSize = Math.floor(Number(lot_size)) > 0 ? Math.floor(Number(lot_size)) : Math.floor(numTokensPerLot) || 50;
+    // Standardized model: lot_price / issue_price are per-share prices and one lot costs
+    // lot_size * lot_price. The legacy issue_price request field is accepted but not used
+    // to derive a conflicting per-share value.
+    const numIssuePrice = numLotPrice;
+    const numTotalIssueSize = Number(total_issue_size) > 0
+      ? Number(total_issue_size)
+      : Number((numTotalLots * numLotSize * numLotPrice).toFixed(2));
+    const numMinLots = Math.floor(Number(min_lots)) >= 1 ? Math.floor(Number(min_lots)) : 1;
+    const numMaxLots = Math.floor(Number(max_lots)) >= numMinLots ? Math.floor(Number(max_lots)) : Math.min(500, numTotalLots);
+    const cleanListingDate = String(listing_date || '').trim() || new Date(Date.now() + 30 * 86400000).toISOString();
+    const drawDate = cleanListingDate;
+
     const presaleFee = (await getPlatformSettings()).presaleNetworkFeeUsd;
     const baseId = `IPO-${cleanSym}`;
     const existingRound = await db.prepare('SELECT id FROM presale_rounds WHERE id = ?').get(baseId);
     const id = existingRound ? `${baseId}-${crypto.randomBytes(2).toString('hex').toUpperCase()}` : baseId;
-    const drawDate = new Date(Date.now() + 30 * 86400000).toISOString();
+
     await db.prepare(`
-      INSERT INTO presale_rounds (id, token_symbol, token_name, lot_price, network_fee, tokens_per_lot, projected_win_payout, total_lots, sold_lots, draw_date, status, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 'OPEN', ?)
+      INSERT INTO presale_rounds (
+        id, token_symbol, token_name, face_value, lot_size, issue_price,
+        lot_price, network_fee, tokens_per_lot, projected_win_payout,
+        total_lots, total_issue_size, sold_lots, draw_date, listing_date,
+        min_lots, max_lots, status, created_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)
     `).run(
       id,
       cleanSym,
       cleanName,
+      Number(numFaceValue.toFixed(4)),
+      numLotSize,
+      Number(numIssuePrice.toFixed(4)),
       Number(numLotPrice.toFixed(4)),
       presaleFee,
       Number(numTokensPerLot.toFixed(4)),
       Number(numWinPayout.toFixed(2)),
       numTotalLots,
+      Number(numTotalIssueSize.toFixed(2)),
       drawDate,
+      cleanListingDate,
+      numMinLots,
+      numMaxLots,
+      initialStatus,
       new Date().toISOString()
     );
 
     res.status(201).json({ round: await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(id) });
   }));
+
+  async function settlePresaleTicketInTx(ticket: any, round: any, result: 'WIN' | 'LOSS', winningNumber?: string | null) {
+    const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(ticket.user_id)) as any;
+    if (!user) throw new Error('Ticket owner not found');
+    const now = new Date().toISOString();
+
+    if (result === 'WIN') {
+      const payoutUsd = Number((ticket.lots_count * round.projected_win_payout).toFixed(2));
+      const tokensWon = Number((ticket.lots_count * round.tokens_per_lot).toFixed(4));
+      const nextClaimable = Number((Number(user.claimable_balance || 0) + payoutUsd).toFixed(2));
+
+      await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(nextClaimable, user.id);
+
+      const existingHolding = (await db
+        .prepare('SELECT * FROM user_coin_holdings WHERE user_id = ? AND asset = ?')
+        .get(user.id, round.token_symbol)) as any;
+      if (existingHolding) {
+        await db.prepare('UPDATE user_coin_holdings SET quantity = quantity + ? WHERE user_id = ? AND asset = ?').run(
+          tokensWon,
+          user.id,
+          round.token_symbol
+        );
+      } else {
+        await db.prepare('INSERT INTO user_coin_holdings (user_id, asset, quantity, avg_entry_price) VALUES (?, ?, ?, ?)').run(
+          user.id,
+          round.token_symbol,
+          tokensWon,
+          Number((round.lot_price / round.tokens_per_lot).toFixed(4))
+        );
+      }
+
+      await db.prepare("UPDATE presale_tickets SET result = 'WIN', payout_amount = ?, settled_at = ? WHERE id = ?").run(
+        payoutUsd,
+        now,
+        ticket.id
+      );
+
+      await appendLedger(
+        user.id,
+        'CLAIMABLE',
+        'PRESALE_WIN',
+        payoutUsd,
+        nextClaimable,
+        ticket.id,
+        `Presale WIN${winningNumber ? ` (#${winningNumber})` : ''}: ${tokensWon} ${round.token_symbol} + $${payoutUsd.toFixed(2)} payout`
+      );
+
+      await createUserNotification({
+        userId: user.id,
+        category: 'REWARDS',
+        title: `Presale WIN · ${round.token_symbol}`,
+        message: `${winningNumber ? `Winning #${winningNumber}! ` : ''}Won ${tokensWon} ${round.token_symbol} + $${payoutUsd.toFixed(2)} USDT in your Claimable Wallet!`,
+        linkTab: 'presale',
+      });
+    } else {
+      // LOSS: Principal investment refunded (excluding fee) into Claimable Wallet
+      const refundUsd = Number(Number(ticket.principal_paid).toFixed(2));
+      const nextClaimable = Number((Number(user.claimable_balance || 0) + refundUsd).toFixed(2));
+      await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(nextClaimable, user.id);
+
+      await db.prepare("UPDATE presale_tickets SET result = 'LOSS', payout_amount = ?, settled_at = ? WHERE id = ?").run(
+        refundUsd,
+        now,
+        ticket.id
+      );
+
+      await appendLedger(
+        user.id,
+        'CLAIMABLE',
+        'PRESALE_REFUND',
+        refundUsd,
+        nextClaimable,
+        ticket.id,
+        `Presale Draw Refund${winningNumber ? ` (Winning #${winningNumber})` : ''}: $${refundUsd.toFixed(2)} principal returned (excl. $${Number(ticket.fee_paid).toFixed(2)} fee)`
+      );
+
+      await createUserNotification({
+        userId: user.id,
+        category: 'REWARDS',
+        title: `Presale Draw Settled · ${round.token_symbol}`,
+        message: `$${refundUsd.toFixed(2)} USDT principal was refunded to your Claimable Wallet.`,
+        linkTab: 'presale',
+      });
+    }
+  }
 
   app.post('/api/admin/presale/tickets/:id/settle', requireAdmin, ah(async (req, res) => {
     const { result } = req.body || {};
@@ -6775,94 +7110,61 @@ async function startServer() {
         if (ticket.result !== 'PENDING') throw new Error('Ticket already settled');
 
         const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(ticket.round_id)) as any;
-        const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(ticket.user_id)) as any;
-        const now = new Date().toISOString();
-
-        if (result === 'WIN') {
-          const payoutUsd = Number((ticket.lots_count * round.projected_win_payout).toFixed(2));
-          const tokensWon = Number((ticket.lots_count * round.tokens_per_lot).toFixed(4));
-          const nextClaimable = Number((user.claimable_balance + payoutUsd).toFixed(2));
-
-          await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(nextClaimable, user.id);
-
-          const existingHolding = (await db
-            .prepare('SELECT * FROM user_coin_holdings WHERE user_id = ? AND asset = ?')
-            .get(user.id, round.token_symbol)) as any;
-          if (existingHolding) {
-            await db.prepare('UPDATE user_coin_holdings SET quantity = quantity + ? WHERE user_id = ? AND asset = ?').run(
-              tokensWon,
-              user.id,
-              round.token_symbol
-            );
-          } else {
-            await db.prepare('INSERT INTO user_coin_holdings (user_id, asset, quantity, avg_entry_price) VALUES (?, ?, ?, ?)').run(
-              user.id,
-              round.token_symbol,
-              tokensWon,
-              Number((round.lot_price / round.tokens_per_lot).toFixed(4))
-            );
-          }
-
-          await db.prepare("UPDATE presale_tickets SET result = 'WIN', payout_amount = ?, settled_at = ? WHERE id = ?").run(
-            payoutUsd,
-            now,
-            ticket.id
-          );
-
-          await appendLedger(
-            user.id,
-            'CLAIMABLE',
-            'PRESALE_WIN',
-            payoutUsd,
-            nextClaimable,
-            ticket.id,
-            `Presale WIN: ${tokensWon} ${round.token_symbol} + $${payoutUsd.toFixed(2)} payout`
-          );
-
-          await createUserNotification({
-            userId: user.id,
-            category: 'REWARDS',
-            title: `Presale WIN · ${round.token_symbol}`,
-            message: `Won ${tokensWon} ${round.token_symbol} + $${payoutUsd.toFixed(2)} USDT in your Claimable Wallet!`,
-            linkTab: 'presale',
-          });
-        } else {
-          // LOSS: Principal investment refunded (excluding fee) into Claimable Wallet
-          const refundUsd = Number(ticket.principal_paid.toFixed(2));
-          const nextClaimable = Number((user.claimable_balance + refundUsd).toFixed(2));
-          await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(nextClaimable, user.id);
-
-          await db.prepare("UPDATE presale_tickets SET result = 'LOSS', payout_amount = ?, settled_at = ? WHERE id = ?").run(
-            refundUsd,
-            now,
-            ticket.id
-          );
-
-          await appendLedger(
-            user.id,
-            'CLAIMABLE',
-            'PRESALE_REFUND',
-            refundUsd,
-            nextClaimable,
-            ticket.id,
-            `Presale Draw Refund: $${refundUsd.toFixed(2)} principal returned (excl. $${ticket.fee_paid.toFixed(2)} fee)`
-          );
-
-          await createUserNotification({
-            userId: user.id,
-            category: 'REWARDS',
-            title: `Presale Draw Settled · ${round.token_symbol}`,
-            message: `$${refundUsd.toFixed(2)} USDT principal was refunded to your Claimable Wallet.`,
-            linkTab: 'presale',
-          });
-        }
-
+        await settlePresaleTicketInTx(ticket, round, result);
         return await db.prepare('SELECT * FROM presale_tickets WHERE id = ?').get(ticket.id);
       })();
 
       res.json({ ticket: settled });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Presale settlement failed' });
+    }
+  }));
+
+  app.post('/api/admin/presale/rounds/:id/draw-number', requireAdmin, ah(async (req, res) => {
+    const winningNumber = String(req.body?.winning_number || '').trim().replace(/^#/, '');
+    if (!/^\d{6}$/.test(winningNumber)) {
+      res.status(400).json({ error: 'Winning number must be a valid 6-digit number (e.g. 482910).' });
+      return;
+    }
+
+    try {
+      const summary = await db.transaction(async () => {
+        const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(req.params.id)) as any;
+        if (!round) throw new Error('Presale round not found');
+
+        const pendingTickets = (await db
+          .prepare("SELECT * FROM presale_tickets WHERE round_id = ? AND result = 'PENDING'")
+          .all(round.id)) as any[];
+
+        if (pendingTickets.length === 0) {
+          throw new Error('No pending tickets in this round to settle.');
+        }
+
+        const hasMatch = pendingTickets.some((t) => parseTicketNumbers(t.ticket_numbers).includes(winningNumber));
+        if (!hasMatch) {
+          throw new Error(`No pending ticket in ${round.token_symbol} holds number #${winningNumber}.`);
+        }
+
+        let winCount = 0;
+        let lossCount = 0;
+        for (const ticket of pendingTickets) {
+          const nums = parseTicketNumbers(ticket.ticket_numbers);
+          const isWinner = nums.includes(winningNumber);
+          await settlePresaleTicketInTx(ticket, round, isWinner ? 'WIN' : 'LOSS', winningNumber);
+          if (isWinner) winCount += 1;
+          else lossCount += 1;
+        }
+
+        await db
+          .prepare("UPDATE presale_rounds SET winning_number = ?, status = 'CLOSED' WHERE id = ?")
+          .run(winningNumber, round.id);
+
+        return { roundId: round.id, tokenSymbol: round.token_symbol, winningNumber, winCount, lossCount };
+      })();
+
+      res.json(summary);
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to declare winning number.' });
     }
   }));
 

@@ -29,6 +29,8 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
     setNotice(null);
     setBusyId(round.id);
     const lots = Math.max(1, Math.floor(Number(lotCounts[round.id] || 1)));
+    const lotSize = Math.max(1, Number(round.tokens_per_lot || round.lot_size || 1));
+    const feePerLot = Number(round.network_fee || 0);
     try {
       await apiFetch('/api/presale/buy', {
         method: 'POST',
@@ -36,7 +38,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
       });
       setNotice({
         type: 'ok',
-        text: `Purchased ${lots} lot(s) of ${round.token_symbol} ($${formatUsd(lots * round.lot_price)} principal + $${formatUsd(round.network_fee)} fixed network fee).`,
+        text: `Purchased ${lots} ticket(s) of ${round.token_symbol} ($${formatUsd(lots * lotSize * round.lot_price)} principal + $${formatUsd(lots * feePerLot)} network fee).`,
       });
       await Promise.all([loadPresale(), onRefresh()]);
     } catch (err: any) {
@@ -91,8 +93,11 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             <div className="grid grid-cols-1 gap-5">
               {rounds.map((r) => {
                 const lots = Math.max(1, Math.floor(Number(lotCounts[r.id] || 1)));
-                const principal = lots * r.lot_price;
-                const totalCost = principal + r.network_fee;
+                const lotSize = Math.max(1, Number(r.tokens_per_lot || r.lot_size || 1));
+                const perLotPrice = lotSize * r.lot_price;
+                const feePerLot = Number(r.network_fee || 0);
+                const principal = lots * perLotPrice;
+                const totalCost = principal + lots * feePerLot;
                 const remaining = r.total_lots - r.sold_lots;
 
                 return (
@@ -109,8 +114,11 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-xs text-[#848E9C]">Lot Price</div>
+                          <div className="text-xs text-[#848E9C]">Price / Share</div>
                           <div className="text-lg font-bold font-mono-tabular text-[#EAECEF]">${formatUsd(r.lot_price)}</div>
+                          <div className="text-[10.5px] text-[#848E9C]">
+                            {lotSize} {r.token_symbol} / lot = ${formatUsd(perLotPrice)}
+                          </div>
                         </div>
                       </div>
 
@@ -134,6 +142,12 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                           </div>
                         </div>
                       </div>
+
+                      {r.winning_number && (
+                        <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#F7A600]/40 bg-[#F7A600]/10 px-2.5 py-1 text-[11px] font-mono-tabular text-[#F7A600]">
+                          Winning Draw · #{r.winning_number}
+                        </div>
+                      )}
                     </div>
 
                     <div className="bg-[#1E2329] border border-[#2B3139] rounded-lg p-4 space-y-3">
@@ -150,12 +164,12 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                       </div>
                       <div className="text-xs space-y-1 border-t border-[#2B3139] pt-2.5">
                         <div className="flex justify-between text-[#848E9C]">
-                          <span>Principal ({lots} × ${formatUsd(r.lot_price)})</span>
+                          <span>Principal ({lots} × ${formatUsd(perLotPrice)})</span>
                           <span className="font-mono-tabular text-[#EAECEF]">${formatUsd(principal)}</span>
                         </div>
                         <div className="flex justify-between text-[#848E9C]">
-                          <span>Fixed Network Fee (Non-refundable)</span>
-                          <span className="font-mono-tabular text-[#B7BDC6]">${formatUsd(r.network_fee)}</span>
+                          <span>Network Fee (${formatUsd(feePerLot)} × {lots}, non-refundable)</span>
+                          <span className="font-mono-tabular text-[#B7BDC6]">${formatUsd(lots * feePerLot)}</span>
                         </div>
                         <div className="flex justify-between font-semibold text-[#EAECEF] pt-1">
                           <span>Total Deduction (Main Balance)</span>
@@ -208,6 +222,11 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                         <div className="font-semibold text-[#EAECEF]">
                           {t.token_symbol} <span className="font-mono-tabular text-[#848E9C]">({t.lots_count}x)</span>
                         </div>
+                        {t.ticket_numbers && t.ticket_numbers.length > 0 && (
+                          <div className="text-[10.5px] font-mono-tabular text-[#F7A600]">
+                            #{t.ticket_numbers.join(' · #')}
+                          </div>
+                        )}
                         <div className="text-[11px] font-mono-tabular text-[#707A8A]">{formatDateTime(t.created_at)}</div>
                       </td>
                       <td className="py-3 px-3 text-right font-mono-tabular whitespace-nowrap">
