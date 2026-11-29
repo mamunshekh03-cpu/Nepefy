@@ -537,10 +537,21 @@ async function ensureColumn(tableName: string, columnName: string, columnDef: st
 }
 
 export async function initDatabase(): Promise<void> {
+  const isProduction = process.env.NODE_ENV === 'production';
+  if (isProduction && !isPostgres) {
+    throw new Error(
+      '[db] DATABASE_URL must point to a reachable PostgreSQL instance in production. Refusing to boot on the local SQLite fallback.'
+    );
+  }
   if (isPostgres) {
     try {
       await activeDb.exec('SELECT 1');
     } catch (primaryErr: any) {
+      if (isProduction) {
+        throw new Error(
+          `[db] PostgreSQL unreachable (${primaryErr?.message || 'connection error'}). Refusing to fall back to SQLite in production.`
+        );
+      }
       const dotenvUrl = readDotenvPostgresUrl();
       let recovered = false;
       if (dotenvUrl && dotenvUrl !== activePostgresUrl) {

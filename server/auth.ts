@@ -7,11 +7,24 @@ let cachedRuntimeJwtSecret: string | null = null;
 
 function getJwtSecret(): string {
   const envSecret = process.env.JWT_SECRET?.trim();
-  if (envSecret && envSecret.length >= 16) return envSecret;
+  const isProduction = process.env.NODE_ENV === 'production';
+  const minLength = isProduction ? 32 : 16;
+  if (envSecret && envSecret.length >= minLength) return envSecret;
+  if (isProduction) {
+    throw new Error(
+      `JWT_SECRET must be set to at least ${minLength} characters in production. Generate one with: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+    );
+  }
   if (!cachedRuntimeJwtSecret) {
     cachedRuntimeJwtSecret = crypto.randomBytes(48).toString('hex');
   }
   return cachedRuntimeJwtSecret;
+}
+
+export function hasConfiguredJwtSecret(): boolean {
+  const envSecret = process.env.JWT_SECRET?.trim();
+  const minLength = process.env.NODE_ENV === 'production' ? 32 : 16;
+  return Boolean(envSecret && envSecret.length >= minLength);
 }
 
 export interface AuthTokenPayload {

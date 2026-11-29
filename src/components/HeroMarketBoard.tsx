@@ -13,81 +13,6 @@ interface HeroMarketBoardProps {
 
 const FEATURED_SYMBOLS = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT'] as const;
 
-const FALLBACK_PAIRS: MarketPair[] = [
-  {
-    symbol: 'BTC/USDT',
-    base_asset: 'BTC',
-    name: 'Bitcoin',
-    current_price: 60441.72,
-    bid: 60411.5,
-    ask: 60471.94,
-    spread_bps: 10,
-    target_price: null,
-    volatility_pct: 0.6,
-    auto_drift: 1,
-    change_24h_pct: 1.85,
-    high_24h: 61000,
-    low_24h: 58237,
-    turnover_24h: 887_410_000,
-    updated_at: new Date().toISOString(),
-    history: [],
-  },
-  {
-    symbol: 'ETH/USDT',
-    base_asset: 'ETH',
-    name: 'Ethereum',
-    current_price: 1669.89,
-    bid: 1669.05,
-    ask: 1670.72,
-    spread_bps: 10,
-    target_price: null,
-    volatility_pct: 0.65,
-    auto_drift: 1,
-    change_24h_pct: 1.5,
-    high_24h: 1702,
-    low_24h: 1618,
-    turnover_24h: 412_800_000,
-    updated_at: new Date().toISOString(),
-    history: [],
-  },
-  {
-    symbol: 'SOL/USDT',
-    base_asset: 'SOL',
-    name: 'Solana',
-    current_price: 72.28,
-    bid: 72.23,
-    ask: 72.32,
-    spread_bps: 12,
-    target_price: null,
-    volatility_pct: 0.85,
-    auto_drift: 1,
-    change_24h_pct: 2.6,
-    high_24h: 74.1,
-    low_24h: 69.8,
-    turnover_24h: 198_500_000,
-    updated_at: new Date().toISOString(),
-    history: [],
-  },
-  {
-    symbol: 'BNB/USDT',
-    base_asset: 'BNB',
-    name: 'BNB Chain',
-    current_price: 558.65,
-    bid: 558.37,
-    ask: 558.93,
-    spread_bps: 10,
-    target_price: null,
-    volatility_pct: 0.55,
-    auto_drift: 1,
-    change_24h_pct: 1.39,
-    high_24h: 566.4,
-    low_24h: 547.2,
-    turnover_24h: 146_300_000,
-    updated_at: new Date().toISOString(),
-    history: [],
-  },
-];
-
 const formatCompactTurnover = (value: number | undefined): string => {
   const num = Number(value || 0);
   if (num >= 1_000_000_000) return `$${(num / 1_000_000_000).toFixed(2)}B`;
@@ -95,33 +20,6 @@ const formatCompactTurnover = (value: number | undefined): string => {
   if (num >= 1_000) return `$${(num / 1_000).toFixed(1)}K`;
   return `$${formatUsd(num)}`;
 };
-
-function seedSeries(pair: MarketPair): number[] {
-  if (Array.isArray(pair.history) && pair.history.length >= 6) {
-    return pair.history.slice(-28).map((pt) => Number(pt.price || pair.current_price));
-  }
-  const price = Number(pair.current_price || 1);
-  const low = Number(pair.low_24h || price * 0.96);
-  const high = Number(pair.high_24h || price * 1.03);
-  const span = Math.max(high - low, price * 0.018);
-  const chg = Number(pair.change_24h_pct || 0);
-  const sign = chg >= 0 ? 1 : -1;
-  const seedHash = pair.symbol.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-
-  const count = 28;
-  const points: number[] = [];
-  for (let i = 0; i < count; i++) {
-    const t = i / (count - 1);
-    const waveA = Math.sin(t * Math.PI * 5.2 + seedHash * 0.13) * 0.22;
-    const waveB = Math.cos(t * Math.PI * 11.4 + seedHash * 0.29) * 0.12;
-    const waveC = Math.sin(t * Math.PI * 19.0 + seedHash * 0.07) * 0.07;
-    const trend = (t - 0.5) * 0.42 * sign;
-    const offset = (waveA + waveB + waveC + trend) * span * 0.65;
-    points.push(Math.max(price * 0.85, price + offset));
-  }
-  points[points.length - 1] = price;
-  return points;
-}
 
 export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   markets,
@@ -133,9 +31,10 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   const historyRef = useRef<Record<string, number[]>>({});
 
   const boardPairs = useMemo(() => {
-    return FEATURED_SYMBOLS.map((sym, idx) => {
-      return markets.find((m) => m.symbol === sym) || FALLBACK_PAIRS[idx];
-    });
+    const featured = FEATURED_SYMBOLS.map((sym) => markets.find((m) => m.symbol === sym)).filter(
+      (m): m is MarketPair => Boolean(m)
+    );
+    return featured.length > 0 ? featured : markets.slice(0, 4);
   }, [markets]);
 
   const activePair = useMemo(() => {
@@ -146,33 +45,38 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
     );
   }, [markets, boardPairs, selectedSymbol]);
 
+  // Accumulate only real ticks delivered by the live feed — nothing is synthesized.
   useEffect(() => {
     for (const pair of boardPairs) {
-      if (Array.isArray(pair.history) && pair.history.length >= 6) {
-        historyRef.current[pair.symbol] = pair.history.slice(-28).map((pt) => Number(pt.price || pair.current_price));
+      const price = Number(pair.current_price);
+      if (!Number.isFinite(price) || price <= 0) continue;
+      if (Array.isArray(pair.history) && pair.history.length >= 2) {
+        historyRef.current[pair.symbol] = pair.history
+          .slice(-28)
+          .map((pt) => Number(pt.price))
+          .filter((val) => Number.isFinite(val) && val > 0);
         continue;
       }
-      const prev = historyRef.current[pair.symbol];
-      if (!prev || prev.length === 0) {
-        historyRef.current[pair.symbol] = seedSeries(pair);
-      } else {
-        const last = prev[prev.length - 1];
-        if (Math.abs(last - pair.current_price) > 0) {
-          historyRef.current[pair.symbol] = [...prev.slice(-29), pair.current_price];
-        }
+      const prev = historyRef.current[pair.symbol] || [];
+      if (prev.length === 0 || prev[prev.length - 1] !== price) {
+        historyRef.current[pair.symbol] = [...prev.slice(-27), price];
       }
     }
   }, [boardPairs]);
 
   const series = useMemo(() => {
-    if (Array.isArray(activePair.history) && activePair.history.length >= 6) {
-      return [...activePair.history.slice(-28).map((pt) => Number(pt.price || activePair.current_price)), activePair.current_price];
+    if (!activePair) return [];
+    if (Array.isArray(activePair.history) && activePair.history.length >= 2) {
+      return [...activePair.history.slice(-28).map((pt) => Number(pt.price)), Number(activePair.current_price)].filter(
+        (val) => Number.isFinite(val) && val > 0
+      );
     }
-    const existing = historyRef.current[activePair.symbol];
-    if (existing && existing.length >= 2) {
-      return [...existing.slice(0, -1), activePair.current_price];
+    const ticks = historyRef.current[activePair.symbol] || [];
+    const price = Number(activePair.current_price);
+    if (ticks.length >= 2) {
+      return [...ticks.slice(0, -1), price];
     }
-    return seedSeries(activePair);
+    return Number.isFinite(price) && price > 0 ? [price, price] : [];
   }, [activePair]);
 
   const chartGeometry = useMemo(() => {
@@ -180,9 +84,11 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
     const height = 104;
     const padTop = 10;
     const padBottom = 8;
+    if (series.length < 2) return { width, height, linePath: '', areaPath: '' };
     const min = Math.min(...series);
     const max = Math.max(...series);
-    const range = Math.max(max - min, activePair.current_price * 0.0025);
+    const reference = Number(activePair?.current_price) || max;
+    const range = Math.max(max - min, reference * 0.0025);
 
     const coords = series.map((val, idx) => {
       const x = (idx / Math.max(series.length - 1, 1)) * width;
@@ -196,18 +102,40 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
     const areaPath = `${linePath} L ${width} ${height} L 0 ${height} Z`;
 
     return { width, height, linePath, areaPath };
-  }, [series, activePair.current_price]);
+  }, [series, activePair?.current_price]);
+
+  const watchlistPairs = useMemo(() => {
+    if (!activePair) return [];
+    return boardPairs.filter((p) => p.symbol !== activePair.symbol).slice(0, 3);
+  }, [boardPairs, activePair?.symbol]);
+
+  if (!activePair) {
+    return (
+      <div className="rounded-2xl border border-white/10 bg-[#0D131F]/95 p-5 sm:p-6 shadow-[0_24px_80px_rgba(0,0,0,0.6)] space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-100">
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" aria-hidden="true" />
+            <span>Market board</span>
+          </div>
+          <span className="text-xs font-medium text-slate-500">Connecting</span>
+        </div>
+        <div className="space-y-3" aria-hidden="true">
+          <div className="h-5 w-32 rounded bg-white/[0.06]" />
+          <div className="h-28 rounded-xl bg-white/[0.04]" />
+          <div className="h-12 rounded-xl bg-white/[0.04]" />
+        </div>
+        <p className="text-xs text-slate-500 leading-relaxed">
+          Waiting for the live exchange feed. Live prices appear here the moment the market stream connects.
+        </p>
+      </div>
+    );
+  }
 
   const dec = getPriceDecimals(activePair.current_price);
   const changePct = Number(activePair.change_24h_pct || 0);
   const isUp = changePct >= 0;
   const strokeColor = isUp ? '#10B981' : '#F43F5E';
   const fillGradId = `market-board-fill-${uid}`;
-
-  const watchlistPairs = useMemo(() => {
-    const others = boardPairs.filter((p) => p.symbol !== activePair.symbol);
-    return others.slice(0, 3);
-  }, [boardPairs, activePair.symbol]);
 
   return (
     <div className="rounded-2xl border border-white/10 bg-[#0D131F]/95 p-5 sm:p-6 shadow-[0_24px_80px_rgba(0,0,0,0.6)] space-y-4">
@@ -372,7 +300,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
 
       {/* Footer Note */}
       <div className="pt-1 flex items-center justify-between gap-3 text-[11px] text-slate-400 border-t border-white/[0.06]">
-        <span className="truncate">Indicative prices streamed over WebSocket · refreshed continuously</span>
+        <span className="truncate">Live prices streamed over WebSocket · refreshed continuously</span>
         <button
           type="button"
           onClick={onTradeClick}

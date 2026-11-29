@@ -37,23 +37,7 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
   }, [markets]);
 
   const activePair = useMemo(() => {
-    return (
-      featuredPairs.find((m) => m.symbol === selectedSymbol) ||
-      featuredPairs[0] || {
-        symbol: 'BTC/USDT',
-        base_asset: 'BTC',
-        name: 'Bitcoin',
-        current_price: 64750,
-        spread_bps: 10,
-        volatility_pct: 0.6,
-        auto_drift: 1,
-        change_24h_pct: 1.85,
-        high_24h: 65820,
-        low_24h: 62910,
-        turnover_24h: 3_420_000_000,
-        updated_at: new Date().toISOString(),
-      }
-    );
+    return featuredPairs.find((m) => m.symbol === selectedSymbol) || featuredPairs[0];
   }, [featuredPairs, selectedSymbol]);
 
   // Gently auto-rotate featured pair every 6s until user picks one manually
@@ -69,55 +53,42 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
     return () => clearInterval(timer);
   }, [featuredPairs, userPinned, prefersReducedMotion]);
 
-  // Track real live WebSocket price ticks per symbol
+  // Track real live WebSocket price ticks per symbol — nothing is synthesized.
   const liveSeries = useMemo(() => {
+    if (!activePair) return [];
     const sym = activePair.symbol;
     const price = Number(activePair.current_price || 0);
-    const chgPct = Number(activePair.change_24h_pct || 0);
-    const hasRealMarket = markets.some((m) => m.symbol === sym);
 
-    const buildSeededCurve = (anchorPrice: number) => {
-      const seeded: number[] = [];
-      const high = Number(activePair.high_24h || anchorPrice * 1.02);
-      const low = Number(activePair.low_24h || anchorPrice * 0.98);
-      const span = Math.max(anchorPrice * 0.008, high - low);
-      const denom = 1 + chgPct / 100;
-      const startPrice = denom > 0.1 ? anchorPrice / denom : anchorPrice;
-      for (let i = 0; i < 17; i++) {
-        const t = i / 17;
-        const wave = Math.sin(i * 0.85) * 0.22 + Math.cos(i * 1.4) * 0.14;
-        const interp = startPrice + (anchorPrice - startPrice) * t + wave * span * 0.35;
-        seeded.push(Math.max(anchorPrice * 0.5, interp));
-      }
-      seeded.push(anchorPrice);
-      return seeded;
-    };
+    if (Array.isArray(activePair.history) && activePair.history.length >= 2) {
+      return [...activePair.history.slice(-24).map((pt) => Number(pt.price)), price].filter(
+        (val) => Number.isFinite(val) && val > 0
+      );
+    }
 
-    if (!hasRealMarket) {
-      return buildSeededCurve(price);
+    if (!Number.isFinite(price) || price <= 0) {
+      return historyMapRef.current[sym] || [];
     }
 
     const prevList = historyMapRef.current[sym] || [];
-    if (prevList.length === 0 && price > 0) {
-      const seeded = buildSeededCurve(price);
-      historyMapRef.current[sym] = seeded;
-      return seeded;
+    if (prevList.length === 0) {
+      historyMapRef.current[sym] = [price];
+      return [price];
     }
-
-    if (price > 0 && prevList[prevList.length - 1] !== price) {
-      const updated = [...prevList.slice(-17), price];
+    if (prevList[prevList.length - 1] !== price) {
+      const updated = [...prevList.slice(-23), price];
       historyMapRef.current[sym] = updated;
       return updated;
     }
-
     return prevList;
-  }, [markets, activePair.symbol, activePair.current_price, activePair.change_24h_pct, activePair.high_24h, activePair.low_24h]);
+  }, [activePair]);
 
-  const dec = getPriceDecimals(activePair.current_price);
-  const chg = Number(activePair.change_24h_pct || 0);
+  const dec = activePair ? getPriceDecimals(activePair.current_price) : 2;
+  const chg = Number(activePair?.change_24h_pct || 0);
   const isUp = chg >= 0;
-  const highVal = Number(activePair.high_24h || activePair.current_price);
-  const lowVal = Number(activePair.low_24h || activePair.current_price);
+  const highVal = Number(activePair?.high_24h || activePair?.current_price || 0);
+  const lowVal = Number(activePair?.low_24h || activePair?.current_price || 0);
+  const updatedMs = activePair ? new Date(activePair.updated_at).getTime() : NaN;
+  const feedIsFresh = Number.isFinite(updatedMs) && Date.now() - updatedMs < 120_000;
 
   // Build smooth SVG candles + curve coordinates
   const chartGeom = useMemo(() => {
@@ -126,10 +97,11 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
     const padX = 14;
     const padTop = 18;
     const padBottom = 18;
-    const pts = liveSeries.length >= 2 ? liveSeries : [activePair.current_price, activePair.current_price];
+    const anchor = Number(activePair?.current_price) || liveSeries[liveSeries.length - 1] || 0;
+    const pts = liveSeries.length >= 2 ? liveSeries : [anchor, anchor];
     const minP = Math.min(...pts);
     const maxP = Math.max(...pts);
-    const span = Math.max(maxP - minP, activePair.current_price * 0.003, 1e-8);
+    const span = Math.max(maxP - minP, anchor * 0.003, 1e-8);
     const yMin = minP - span * 0.18;
     const yMax = maxP + span * 0.18;
 
@@ -171,7 +143,25 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
         : '';
 
     return { w, h, coords, linePath, areaPath, last };
-  }, [liveSeries, activePair.current_price]);
+  }, [liveSeries, activePair?.current_price]);
+
+  if (!activePair) {
+    return (
+      <div className="relative py-4 sm:px-5 select-none">
+        <div className="relative z-10 rounded-2xl bg-[#161A1E] border border-[#2B3139] shadow-2xl shadow-black/50 p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#848E9C]">
+            <span className="w-2 h-2 rounded-full bg-[#F7A600] animate-pulse" aria-hidden="true" />
+            Connecting to the live market feed
+          </div>
+          <div className="h-44 sm:h-48 rounded-xl bg-[#0B0E11] border border-[#2B3139]" aria-hidden="true" />
+          <p className="text-xs text-[#848E9C] leading-relaxed">
+            This terminal renders real exchange prices only. The chart appears as soon as the live WebSocket feed
+            delivers its first tick.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const floatingCoins = [
     { symbol: 'BTC', pos: '-top-3 -right-2 sm:top-2 sm:-right-4', delay: 0, duration: 4.2 },
@@ -281,8 +271,12 @@ export const HeroAnimatedExchangeVisual: React.FC<HeroAnimatedExchangeVisualProp
                 <span className="text-base font-bold text-[#EAECEF] whitespace-nowrap">
                   {activePair.symbol}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0ECB81]">
-                  LIVE
+                <span
+                  className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                    feedIsFresh ? 'text-[#0ECB81]' : 'text-[#F0B90B]'
+                  }`}
+                >
+                  {feedIsFresh ? 'LIVE' : 'LAST'}
                 </span>
               </div>
               <div className="text-xs text-[#848E9C] truncate">{activePair.name} Spot Index</div>

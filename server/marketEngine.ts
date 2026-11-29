@@ -774,9 +774,12 @@ export async function runAdminTargetAndFallbackTick(): Promise<void> {
     );
 
     let changed = false;
+    // Simulated drift exists for local development only. In production, prices freeze
+    // when the upstream feed is unavailable instead of inventing market movement.
+    const simulatedDriftAllowed = process.env.NODE_ENV !== 'production';
     for (const pair of pairs) {
       const hasTarget = pair.target_price !== null && pair.target_price > 0;
-      const offlineFallback = !binanceWsConnected && pair.auto_drift === 1;
+      const offlineFallback = simulatedDriftAllowed && !binanceWsConnected && pair.auto_drift === 1;
       if (!hasTarget && !offlineFallback) continue;
 
       let nextPrice = pair.current_price;

@@ -8,7 +8,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { WebSocketServer, WebSocket } from 'ws';
 import { db, getDatabaseMode, initDatabase, generateId, generateShortTicketId, generateUnique8DigitUid, appendLedger } from './server/db.ts';
-import { requireAuth, requireAdmin, signToken, verifyToken, type AuthenticatedRequest } from './server/auth.ts';
+import { requireAuth, requireAdmin, signToken, verifyToken, hasConfiguredJwtSecret, type AuthenticatedRequest } from './server/auth.ts';
 import { buildOtpAuthUrl, generateBase32Secret, verifyTotpCode } from './server/totp.ts';
 import { isSupabaseStorageConfigured, uploadImageAsset } from './server/storage.ts';
 import { isEmailProviderConfigured, sendOtpEmail } from './server/email.ts';
@@ -29,6 +29,35 @@ import {
 import { COUNTRIES } from './src/lib/countries.ts';
 
 const PORT = process.env.NODE_ENV === 'production' ? Number(process.env.PORT || 3000) : 3000;
+
+/**
+ * Production boots are fail-closed: a missing secret, database, or mail provider
+ * would silently degrade the exchange, so we refuse to start instead.
+ */
+function assertProductionConfiguration(): void {
+  if (process.env.NODE_ENV !== 'production') return;
+  const problems: string[] = [];
+  if (!hasConfiguredJwtSecret()) {
+    problems.push('JWT_SECRET must be a random string of at least 32 characters.');
+  }
+  if (!process.env.DATABASE_URL?.trim()) {
+    problems.push('DATABASE_URL must point to the production PostgreSQL database.');
+  }
+  if (!isEmailProviderConfigured()) {
+    problems.push(
+      'Email delivery is not configured (set RESEND_API_KEY or Gmail/SMTP credentials); signup and password recovery would fail.'
+    );
+  }
+  if (process.env.ALLOW_OTP_PREVIEW === 'true') {
+    problems.push('ALLOW_OTP_PREVIEW must be disabled in production (it exposes OTP codes in API responses).');
+  }
+  if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
+    problems.push('NODE_TLS_REJECT_UNAUTHORIZED=0 must not be used in production.');
+  }
+  if (problems.length > 0) {
+    throw new Error(`Production configuration is incomplete:\n  - ${problems.join('\n  - ')}`);
+  }
+}
 
 export interface PlatformSettingsConfig {
   binancePayId: string;
@@ -565,6 +594,7 @@ function verifyStrict2faAuth(
 }
 
 async function startServer() {
+  assertProductionConfiguration();
   await initDatabase();
 
   const app = express();
@@ -573,8 +603,18 @@ async function startServer() {
   app.use(compression());
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    if (process.env.NODE_ENV === 'production') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
+  // Account and market payloads are always live — never cache API responses.
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
     next();
   });
   app.use(express.json({ limit: '10mb' }));
@@ -752,7 +792,7 @@ async function startServer() {
         database: getDatabaseMode(),
         storage: isSupabaseStorageConfigured() ? 'supabase' : 'inline',
         emailConfigured: isEmailProviderConfigured(),
-        jwtConfigured: Boolean(process.env.JWT_SECRET?.trim() && process.env.JWT_SECRET.trim().length >= 16),
+        jwtConfigured: hasConfiguredJwtSecret(),
         adminConfigured: Boolean(adminRow),
         marketsCount: Number(pairCountRow?.cnt || 0),
         wsClients: wss.clients.size,
@@ -995,7 +1035,8 @@ async function startServer() {
     const emailRes = await sendOtpEmail({ to: emailRaw, code, purpose: 'SIGNUP_OTP' });
     const providerConfigured = isEmailProviderConfigured();
     const allowOtpPreview =
-      process.env.ALLOW_OTP_PREVIEW === 'true' || (!providerConfigured && process.env.NODE_ENV !== 'production');
+      process.env.NODE_ENV !== 'production' &&
+      (process.env.ALLOW_OTP_PREVIEW === 'true' || !providerConfigured);
     if (!emailRes.delivered && !allowOtpPreview) {
       await db.prepare('UPDATE signup_otp_codes SET used = 1 WHERE LOWER(email) = ? AND used = 0').run(emailRaw);
       res.status(503).json({
@@ -1274,7 +1315,8 @@ async function startServer() {
     const emailRes = await sendOtpEmail({ to: user.email, code, purpose: 'PASSWORD_RESET' });
     const providerConfigured = isEmailProviderConfigured();
     const allowOtpPreview =
-      process.env.ALLOW_OTP_PREVIEW === 'true' || (!providerConfigured && process.env.NODE_ENV !== 'production');
+      process.env.NODE_ENV !== 'production' &&
+      (process.env.ALLOW_OTP_PREVIEW === 'true' || !providerConfigured);
     if (!emailRes.delivered && !allowOtpPreview) {
       await db.prepare('UPDATE password_reset_codes SET used = 1 WHERE user_id = ? AND used = 0').run(user.id);
       res.status(503).json({
@@ -7811,9 +7853,7 @@ self.addEventListener('activate', (event) => {
     const dbMode = getDatabaseMode();
     const storageMode = isSupabaseStorageConfigured() ? 'supabase' : 'inline';
     const emailReady = isEmailProviderConfigured() ? 'configured' : 'unconfigured';
-    const jwtReady = Boolean(process.env.JWT_SECRET?.trim() && process.env.JWT_SECRET.trim().length >= 16)
-      ? 'env'
-      : 'ephemeral-memory';
+    const jwtReady = hasConfiguredJwtSecret() ? 'env' : 'ephemeral-memory';
     console.log(
       `Nepefy full-stack server running at http://localhost:${PORT} [env=${process.env.NODE_ENV || 'development'} db=${dbMode} storage=${storageMode} email=${emailReady} jwt=${jwtReady}]`
     );

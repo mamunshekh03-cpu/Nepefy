@@ -50,98 +50,7 @@ const STAKING_PLANS = [
   { id: '36M', months: 36, apr: 25, label: '36 Months' },
 ] as const;
 
-const TICKER_FALLBACK: MarketPair[] = [
-  {
-    symbol: 'BTC/USDT',
-    base_asset: 'BTC',
-    name: 'Bitcoin',
-    current_price: 60441.72,
-    bid: 60411.5,
-    ask: 60471.94,
-    spread_bps: 10,
-    target_price: null,
-    volatility_pct: 0.6,
-    auto_drift: 1,
-    change_24h_pct: 1.85,
-    high_24h: 61000,
-    low_24h: 58237,
-    turnover_24h: 887_410_000,
-    updated_at: new Date().toISOString(),
-    history: [],
-  },
-  {
-    symbol: 'ETH/USDT',
-    base_asset: 'ETH',
-    name: 'Ethereum',
-    current_price: 1669.89,
-    bid: 1669.05,
-    ask: 1670.72,
-    spread_bps: 10,
-    target_price: null,
-    volatility_pct: 0.65,
-    auto_drift: 1,
-    change_24h_pct: 1.5,
-    high_24h: 1702,
-    low_24h: 1618,
-    turnover_24h: 412_800_000,
-    updated_at: new Date().toISOString(),
-    history: [],
-  },
-  {
-    symbol: 'BNB/USDT',
-    base_asset: 'BNB',
-    name: 'BNB Chain',
-    current_price: 558.65,
-    bid: 558.37,
-    ask: 558.93,
-    spread_bps: 10,
-    target_price: null,
-    volatility_pct: 0.55,
-    auto_drift: 1,
-    change_24h_pct: 1.39,
-    high_24h: 566.4,
-    low_24h: 547.2,
-    turnover_24h: 146_300_000,
-    updated_at: new Date().toISOString(),
-    history: [],
-  },
-  {
-    symbol: 'SOL/USDT',
-    base_asset: 'SOL',
-    name: 'Solana',
-    current_price: 72.28,
-    bid: 72.23,
-    ask: 72.32,
-    spread_bps: 12,
-    target_price: null,
-    volatility_pct: 0.85,
-    auto_drift: 1,
-    change_24h_pct: 2.6,
-    high_24h: 74.1,
-    low_24h: 69.8,
-    turnover_24h: 198_500_000,
-    updated_at: new Date().toISOString(),
-    history: [],
-  },
-  {
-    symbol: 'XRP/USDT',
-    base_asset: 'XRP',
-    name: 'Ripple',
-    current_price: 0.9475,
-    bid: 0.9468,
-    ask: 0.9482,
-    spread_bps: 14,
-    target_price: null,
-    volatility_pct: 0.75,
-    auto_drift: 1,
-    change_24h_pct: 1.07,
-    high_24h: 0.968,
-    low_24h: 0.921,
-    turnover_24h: 92_140_000,
-    updated_at: new Date().toISOString(),
-    history: [],
-  },
-];
+const TICKER_STRIP_LIMIT = 7;
 
 const formatCompactTurnover = (value: number | undefined): string => {
   const num = Number(value || 0);
@@ -225,7 +134,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [installFeedback, setInstallFeedback] = useState<string | null>(null);
 
   const apkAvailable = Boolean(publicSettings?.androidApkAvailable);
-  const apkVersion = publicSettings?.androidApkVersion || '2.4.0';
+  const apkVersion = publicSettings?.androidApkVersion || '';
+  const apkVersionLabel = apkVersion ? ` v${apkVersion}` : '';
 
   useEffect(() => {
     const onScroll = () => {
@@ -253,25 +163,18 @@ export const HomePage: React.FC<HomePageProps> = ({
       .catch(() => {});
   }, [apkAvailable]);
 
-  const tickerPairs = useMemo(() => {
-    return TICKER_FALLBACK.map((fallback) => {
-      return markets.find((m) => m.symbol === fallback.symbol) || fallback;
-    });
-  }, [markets]);
+  const tickerPairs = useMemo(() => markets.slice(0, TICKER_STRIP_LIMIT), [markets]);
 
   const activeConvertPair = useMemo(() => {
-    return (
-      markets.find((m) => m.symbol === convertSymbol) ||
-      tickerPairs[0]
-    );
-  }, [markets, tickerPairs, convertSymbol]);
+    return markets.find((m) => m.symbol === convertSymbol) || markets[0];
+  }, [markets, convertSymbol]);
 
   const estimatedBaseOutput = useMemo(() => {
     const usdt = Number(convertUsdt);
-    const price = Number(activeConvertPair.current_price || 0);
+    const price = Number(activeConvertPair?.current_price || 0);
     if (!Number.isFinite(usdt) || usdt <= 0 || price <= 0) return 0;
     return usdt / price;
-  }, [convertUsdt, activeConvertPair.current_price]);
+  }, [convertUsdt, activeConvertPair?.current_price]);
 
   const selectedPlan = useMemo(
     () => STAKING_PLANS.find((p) => p.id === stakePlanId) || STAKING_PLANS[3],
@@ -400,6 +303,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                 );
               })}
             </div>
+            {markets.length === 0 && (
+              <span className="text-slate-500 whitespace-nowrap">Waiting for live market feed…</span>
+            )}
           </div>
 
           <div className="hidden xl:flex items-center gap-5 shrink-0 text-[11px] text-slate-400">
@@ -596,7 +502,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <div className="px-4 py-3.5">
                       <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">PAIRS</div>
                       <div className="text-lg font-bold font-mono-tabular text-white mt-0.5">
-                        {markets.length || 30}+
+                        {markets.length > 0 ? `${markets.length}+` : '—'}
                       </div>
                     </div>
                     <div className="px-4 py-3.5">
@@ -607,7 +513,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                     </div>
                     <div className="px-4 py-3.5">
                       <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">MAX APR</div>
-                      <div className="text-lg font-bold font-mono-tabular text-white mt-0.5">25%</div>
+                      <div className="text-lg font-bold font-mono-tabular text-white mt-0.5">
+                        {STAKING_PLANS[STAKING_PLANS.length - 1].apr}%
+                      </div>
                     </div>
                     <div className="px-4 py-3.5">
                       <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">SUPPORT</div>
@@ -714,12 +622,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                       : '0.0000'}
                   </span>
                   <select
-                    value={activeConvertPair.symbol}
+                    value={activeConvertPair?.symbol || ''}
                     onChange={(e) => setConvertSymbol(e.target.value)}
                     aria-label="Select cryptocurrency for quote"
-                    className="bg-[#12192B] border border-white/10 rounded-lg px-2.5 py-1 text-xs font-semibold text-white focus:outline-none focus:border-blue-500 cursor-pointer"
+                    disabled={markets.length === 0}
+                    className="bg-[#12192B] border border-white/10 rounded-lg px-2.5 py-1 text-xs font-semibold text-white focus:outline-none focus:border-blue-500 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    {(markets.length > 0 ? markets : tickerPairs).map((m) => (
+                    {markets.length === 0 && <option value="">No live pairs</option>}
+                    {markets.map((m) => (
                       <option key={m.symbol} value={m.symbol}>
                         {m.base_asset}
                       </option>
@@ -734,7 +644,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   onClick={() => onOpenAuth('SIGNUP')}
                   className="w-full lg:w-auto min-h-[40px] px-5 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
                 >
-                  <span>Buy {activeConvertPair.base_asset}</span>
+                  <span>Buy {activeConvertPair?.base_asset || 'Crypto'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -996,7 +906,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="text-xs font-mono-tabular font-semibold text-blue-400">01. Spot &amp; 5x Margin</div>
                 <h3 className="text-base font-bold text-white">Sub-Second Execution Desk</h3>
                 <p className="text-sm text-slate-400 leading-relaxed">
-                  Place limit or market orders across {markets.length || 30}+ live pairs with isolated 5x
+                  Place limit or market orders across {markets.length > 0 ? `${markets.length}+` : 'all'} live pairs with isolated 5x
                   position sizing and automatic TP/SL protection.
                 </p>
               </div>
@@ -1207,7 +1117,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-6">
                 <div className="space-y-3">
                   <div className="text-xs font-medium text-slate-400">
-                    Android APK v{apkVersion} <span aria-hidden="true">·</span> Installable Web App
+                    Android APK{apkVersionLabel} <span aria-hidden="true">·</span> Installable Web App
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-bold text-white">
                     Trade Across Desktop &amp; Mobile Without Friction
@@ -1234,7 +1144,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap"
                       >
                         <Download className="w-4 h-4" />
-                        <span>Download Android APK (v{apkVersion})</span>
+                        <span>Download Android APK{apkVersionLabel}</span>
                       </a>
                     ) : (
                       <button
@@ -1539,7 +1449,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div>
                   <h3 className="text-base font-bold text-white">Nepefy Mobile App</h3>
                   <p className="text-xs text-slate-400">
-                    Android APK (v{apkVersion}) &amp; Mobile Install
+                    Android APK{apkVersionLabel} &amp; Mobile Install
                   </p>
                 </div>
               </div>
@@ -1556,7 +1466,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {apkAvailable ? (
               <div className="border border-blue-500/40 bg-[#080C15] rounded-xl p-4 space-y-3">
                 <div className="text-xs font-semibold text-white">
-                  Direct Android Package Ready (v{apkVersion})
+                  Direct Android Package Ready{apkVersionLabel}
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   Download the signed Android APK installer directly to your phone and open it to
