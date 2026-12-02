@@ -102,13 +102,13 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             return next;
           })
         }
-        aria-label="Notifications"
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         aria-expanded={open}
-        className="relative h-9 px-2.5 border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] rounded-lg inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+        className="relative inline-flex h-11 min-h-[44px] w-11 min-w-[44px] items-center justify-center rounded-none border-0 bg-transparent p-0 text-[#E2E2EA] transition-colors shrink-0 lg:h-9 lg:min-h-0 lg:w-auto lg:min-w-0 lg:rounded-lg lg:border lg:border-[#33353B] lg:bg-[#282A30] lg:px-2.5 lg:gap-1.5 lg:hover:bg-[#33353B]"
       >
-        <Bell className="w-4 h-4 text-[#9B8F79]" />
+        <Bell className="w-5 h-5 text-[#9B8F79]" />
         {unreadCount > 0 && (
-          <span className="font-mono-tabular text-xs font-bold text-[#111319] bg-[#F0B90B] rounded px-1.5 py-0.5 leading-none">
+          <span className="hidden lg:inline-flex font-mono-tabular text-xs font-bold text-[#111319] bg-[#F0B90B] rounded px-1.5 py-0.5 leading-none">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
