@@ -1,0 +1,56 @@
+# Nepefy Android APK
+
+A thin native WebView shell around the Nepefy web app. It loads the live site, so
+there is no duplicated UI code and every web deploy is picked up instantly.
+
+## Current build
+
+| Item | Value |
+| --- | --- |
+| Application ID | `com.nepefy.exchange` |
+| Version | `1.0.0` (versionCode 1) |
+| Min / target SDK | 23 / 34 |
+| Baked server URL | `http://192.168.0.105:3000` (LAN test build) |
+| Output | `android-apk/dist/Nepefy-Exchange.apk` |
+| Served at | `/downloads/nepefy.apk` |
+
+The server URL can be changed inside the app without rebuilding:
+**Android back button → Server URL**, or automatically when the page fails to load.
+
+## Rebuild
+
+```powershell
+# LAN / local server (default)
+powershell -NoProfile -ExecutionPolicy Bypass -File android-apk/build-apk.ps1
+
+# Production domain
+powershell -NoProfile -ExecutionPolicy Bypass -File android-apk/build-apk.ps1 -ServerUrl "https://app.example.com" -VersionName "1.2.0" -VersionCode 3
+```
+
+The script needs a JDK 17+ and the Android SDK (`platforms;android-34`,
+`build-tools;34.0.0`). It auto-detects both, then compiles resources with `aapt2`,
+dexes with `d8`, aligns with `zipalign`, and signs with a local keystore in
+`android-apk/keystore/` (created on first run).
+
+**Keep `android-apk/keystore/nepefy-release.jks` and its passwords.** Android only
+accepts updates signed with the same key, so losing it means users must uninstall
+before installing a newer build.
+
+The build also copies the APK to `public/downloads/nepefy.apk`, which is what the
+Home page download button and `GET /downloads/nepefy.apk` serve.
+
+## What the shell handles
+
+- JavaScript, DOM storage, cookies (session stays logged in)
+- File pickers (`<input type="file">`) for KYC, deposit proofs, P2P receipts
+- `alert` / `confirm` / `prompt`, console messages
+- External links open in the real browser; same-host links stay in the app
+- Back button navigates history before offering exit / server URL
+- Cleartext HTTP allowed for LAN testing (`usesCleartextTraffic`)
+
+## Notes
+
+- Debuggable WebView is enabled (`WebView.setWebContentsDebuggingEnabled`), which
+  helps with `chrome://inspect`. Turn it off for a public release build.
+- For a Play Store release, target SDK 35+, bundle as AAB, and disable cleartext
+  traffic (HTTPS only).

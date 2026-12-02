@@ -15,6 +15,7 @@ import {
   X,
   ChevronUp,
   ChevronDown,
+  ChevronRight,
   BellRing,
   User as UserIcon,
   CreditCard,
@@ -116,10 +117,13 @@ export default function App() {
   const initialPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '/';
   const hasReferralParam =
     typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('ref')?.trim());
+  const isMobileOrAppShell =
+    typeof window !== 'undefined' &&
+    (window.innerWidth < 1024 || window.matchMedia('(display-mode: standalone)').matches);
   const initialGuestView: 'HOME' | 'LOGIN' | 'SIGNUP' =
     hasReferralParam || initialPath === '/signup'
       ? 'SIGNUP'
-      : initialPath === '/login'
+      : initialPath === '/login' || isMobileOrAppShell
       ? 'LOGIN'
       : 'HOME';
   const [guestView, setGuestView] = useState<'HOME' | 'LOGIN' | 'SIGNUP'>(initialGuestView);
@@ -127,14 +131,21 @@ export default function App() {
   const [holdings, setHoldings] = useState<CoinHolding[]>([]);
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [markets, setMarkets] = useState<MarketPair[]>([]);
+  const [marketFeedLive, setMarketFeedLive] = useState(false);
   const [booting, setBooting] = useState(true);
   const [activeTab, setActiveTab] = useState<NavKey>('overview');
   const [adminTab, setAdminTab] = useState<AdminTab>('DASHBOARD');
   const [adminBadges, setAdminBadges] = useState<AdminNavBadgeMap>({});
+  const [openAdminGroups, setOpenAdminGroups] = useState<Record<string, boolean>>({
+    Overview: true,
+    'Accounts & Treasury': true,
+    'Markets & Products': true,
+    'Growth & Audit': true,
+  });
   const [profileSubTab, setProfileSubTab] = useState<ProfileTab>('PERSONAL');
   const [spotSelectedSymbol, setSpotSelectedSymbol] = useState<string>('BTC/USDT');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [mobileDiscoverOpen, setMobileDiscoverOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [earnMenuOpen, setEarnMenuOpen] = useState(false);
   const [p2pSignal, setP2pSignal] = useState<P2PLiveSignal | null>(null);
@@ -159,6 +170,7 @@ export default function App() {
   } | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
+  const latestMarketTimestampRef = useRef(0);
   const desktopUserMenuRef = useRef<HTMLDivElement | null>(null);
   const mobileUserMenuRef = useRef<HTMLDivElement | null>(null);
   const earnMenuRef = useRef<HTMLDivElement | null>(null);
@@ -180,6 +192,10 @@ export default function App() {
 
   useEffect(() => {
     adminTabRef.current = adminTab;
+    const group = ADMIN_NAV_GROUPS.find((g) => g.items.some((item) => item.id === adminTab));
+    if (group) {
+      setOpenAdminGroups((prev) => (prev[group.category] ? prev : { ...prev, [group.category]: true }));
+    }
   }, [adminTab]);
 
   useEffect(() => {
@@ -255,36 +271,72 @@ export default function App() {
     return task;
   }, []);
 
+  const applyMarketSnapshot = useCallback((pairs: MarketPair[]) => {
+    const latestTimestamp = pairs.reduce((latest, pair) => {
+      const timestamp = Date.parse(pair.updated_at);
+      return Number.isFinite(timestamp) ? Math.max(latest, timestamp) : latest;
+    }, 0);
+    if (latestTimestamp < latestMarketTimestampRef.current) return;
+    latestMarketTimestampRef.current = latestTimestamp;
+    setMarkets(pairs);
+  }, []);
+
   useEffect(() => {
     refreshProfile();
     apiFetch<{ pairs: MarketPair[] }>('/api/markets')
-      .then((res) => setMarkets(res.pairs))
+      .then((res) => applyMarketSnapshot(res.pairs))
       .catch(() => {});
     apiFetch<{ settings: PlatformSettings }>('/api/public/settings')
       .then((res) => setPublicSettings(res.settings))
       .catch(() => {});
-  }, [refreshProfile]);
+  }, [applyMarketSnapshot, refreshProfile]);
 
   // Live WebSocket subscription for spot prices & real-time P2P Escrow/Chat events
   useEffect(() => {
     let closed = false;
+    let activeSocket: WebSocket | null = null;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let lastMarketFrameAt = 0;
+    let marketPollInFlight = false;
     let seq = 0;
 
+    const pollMarkets = async () => {
+      if (closed || marketPollInFlight) return;
+      marketPollInFlight = true;
+      try {
+        const res = await apiFetch<{ pairs: MarketPair[] }>('/api/markets');
+        if (!closed) applyMarketSnapshot(res.pairs);
+      } catch {
+        // Keep the last good snapshot while the feed reconnects.
+      } finally {
+        marketPollInFlight = false;
+      }
+    };
+
+    const feedWatchdog = setInterval(() => {
+      const feedIsFresh = lastMarketFrameAt > 0 && Date.now() - lastMarketFrameAt < 6000;
+      setMarketFeedLive(feedIsFresh);
+      if (!feedIsFresh) void pollMarkets();
+    }, 2000);
+
     const connect = () => {
+      if (closed) return;
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const token = getStoredToken();
       const wsUrl = token
         ? `${proto}//${window.location.host}/ws?token=${encodeURIComponent(token)}`
         : `${proto}//${window.location.host}/ws`;
       const ws = new WebSocket(wsUrl);
+      activeSocket = ws;
       wsRef.current = ws;
 
       ws.onmessage = (event) => {
         try {
           const msg = JSON.parse(event.data);
           if (msg.type === 'MARKET_SNAPSHOT' && Array.isArray(msg.pairs)) {
-            setMarkets(msg.pairs);
+            lastMarketFrameAt = Date.now();
+            setMarketFeedLive(true);
+            applyMarketSnapshot(msg.pairs);
             return;
           }
 
@@ -442,7 +494,21 @@ export default function App() {
         }
       };
 
+      ws.onerror = () => {
+        if (activeSocket === ws) setMarketFeedLive(false);
+        try {
+          ws.close();
+        } catch {
+          // The close handler will schedule the reconnect.
+        }
+      };
+
       ws.onclose = () => {
+        if (activeSocket !== ws) return;
+        activeSocket = null;
+        if (wsRef.current === ws) wsRef.current = null;
+        lastMarketFrameAt = 0;
+        setMarketFeedLive(false);
         if (!closed) {
           reconnectTimer = setTimeout(connect, 2500);
         }
@@ -453,10 +519,14 @@ export default function App() {
 
     return () => {
       closed = true;
+      clearInterval(feedWatchdog);
       if (reconnectTimer) clearTimeout(reconnectTimer);
-      wsRef.current?.close();
+      const ws = activeSocket;
+      activeSocket = null;
+      if (wsRef.current === ws) wsRef.current = null;
+      ws?.close();
     };
-  }, [refreshProfile]);
+  }, [applyMarketSnapshot, refreshProfile]);
 
   // Authenticate existing WebSocket immediately when user logs in
   useEffect(() => {
@@ -530,18 +600,22 @@ export default function App() {
 
   if (booting) {
     return (
-      <div className="min-h-screen bg-[#0B0E11] flex flex-col items-center justify-center gap-4 px-6">
+      <div className="min-h-screen bg-[#111319] flex flex-col items-center justify-center gap-4 px-6">
         <NepefyLogo size="lg" loading />
-        <p className="text-xs font-medium text-[#848E9C]">Loading Nepefy workspace...</p>
+        <p className="text-xs font-medium text-[#9B8F79]">Loading Nepefy workspace...</p>
       </div>
     );
   }
 
   if (!user) {
-    if (guestView === 'HOME') {
+    const isMobileViewport =
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 1024 || window.matchMedia('(display-mode: standalone)').matches);
+    if (guestView === 'HOME' && !isMobileViewport) {
       return (
         <HomePage
           markets={markets}
+          marketFeedLive={marketFeedLive}
           publicSettings={publicSettings}
           onOpenAuth={(mode) => navigateGuestView(mode)}
         />
@@ -550,9 +624,9 @@ export default function App() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#0B0E11] flex flex-col items-center justify-center gap-3.5 px-6">
+          <div className="min-h-screen bg-[#111319] flex flex-col items-center justify-center gap-3.5 px-6">
             <NepefyMark size={44} loading />
-            <span className="text-xs font-medium text-[#848E9C]">
+            <span className="text-xs font-medium text-[#9B8F79]">
               {guestView === 'SIGNUP' ? 'Loading sign up...' : 'Loading sign in...'}
             </span>
           </div>
@@ -589,31 +663,31 @@ export default function App() {
     menuRef: React.RefObject<HTMLDivElement | null>,
     closeDrawerOnSelect = false
   ) => (
-    <div className="p-3 border-t border-[#2B3139] bg-[#12161C]">
+    <div className="p-3 border-t border-[#33353B] bg-[#1D1F26]">
       <div className="relative" ref={menuRef}>
         {userMenuOpen && (
           <div
             role="menu"
-            className="absolute bottom-full left-0 right-0 mb-2 bg-[#161A1E] border border-[#2B3139] rounded-xl shadow-2xl overflow-hidden z-50"
+            className="absolute bottom-full left-0 right-0 mb-2 bg-[#191B21] border border-[#33353B] rounded-xl shadow-2xl overflow-hidden z-50"
           >
-            <div className="p-3.5 border-b border-[#2B3139]">
+            <div className="p-3.5 border-b border-[#33353B]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg border border-[#2B3139] bg-[#1E2329] overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg border border-[#33353B] bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
                   {user.avatar_url ? (
                     <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-xs font-bold text-[#EAECEF]">{userInitials}</span>
+                    <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#EAECEF] truncate">{user.full_name}</div>
-                  <div className="text-[11px] text-[#848E9C] truncate">{user.email}</div>
+                  <div className="text-xs font-semibold text-[#E2E2EA] truncate">{user.full_name}</div>
+                  <div className="text-xs text-[#9B8F79] truncate">{user.email}</div>
                 </div>
               </div>
             </div>
 
             <div className="p-1.5 space-y-0.5">
-              <div className="px-2.5 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#707A8A]">
+              <div className="px-2.5 pt-1 pb-1 text-xs font-semibold uppercase tracking-wider text-[#9B8F79]">
                 Profile &amp; Security
               </div>
               {(
@@ -639,22 +713,22 @@ export default function App() {
                     }}
                     className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 text-xs font-medium rounded-lg transition-colors ${
                       isActive
-                        ? 'bg-[#1E2329] text-[#F7A600] font-semibold'
-                        : 'text-[#EAECEF] hover:bg-[#1E2329] hover:text-white'
+                        ? 'bg-[#282A30] text-[#F0B90B] font-semibold'
+                        : 'text-[#E2E2EA] hover:bg-[#282A30] hover:text-white'
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <ItemIcon
-                        className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F7A600]' : 'text-[#848E9C]'}`}
+                        className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`}
                       />
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.key === '2FA' && (
                       <span
-                        className={`text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 ${
+                        className={`text-xs font-semibold px-1.5 py-0.5 rounded shrink-0 ${
                           user.two_fa_enabled
-                            ? 'bg-[#0ECB81]/15 text-[#0ECB81]'
-                            : 'bg-[#1E2329] text-[#848E9C]'
+                            ? 'bg-[#3FE397]/15 text-[#3FE397]'
+                            : 'bg-[#282A30] text-[#9B8F79]'
                         }`}
                       >
                         {user.two_fa_enabled ? 'ON' : 'OFF'}
@@ -665,7 +739,7 @@ export default function App() {
               })}
             </div>
 
-            <div className="p-1.5 border-t border-[#2B3139]">
+            <div className="p-1.5 border-t border-[#33353B]">
               <button
                 type="button"
                 role="menuitem"
@@ -687,27 +761,27 @@ export default function App() {
           onClick={() => setUserMenuOpen((prev) => !prev)}
           aria-expanded={userMenuOpen}
           aria-haspopup="menu"
-          className="w-full text-left px-2.5 py-2 rounded-lg border border-[#2B3139] bg-[#161A1E] hover:bg-[#1E2329] transition-colors flex items-center justify-between gap-2.5"
+          className="w-full text-left px-2.5 py-2 rounded-lg border border-[#33353B] bg-[#191B21] hover:bg-[#282A30] transition-colors flex items-center justify-between gap-2.5"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg border border-[#2B3139] bg-[#1E2329] overflow-hidden shrink-0 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg border border-[#33353B] bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
               {user.avatar_url ? (
                 <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
               ) : (
-                <span className="text-xs font-bold text-[#EAECEF]">{userInitials}</span>
+                <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
               )}
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#EAECEF] truncate leading-tight">
+              <div className="text-xs font-semibold text-[#E2E2EA] truncate leading-tight">
                 {user.full_name}
               </div>
-              <div className="text-[11px] text-[#848E9C] truncate leading-tight mt-0.5 font-mono-tabular">
+              <div className="text-xs text-[#9B8F79] truncate leading-tight mt-0.5 font-mono-tabular">
                 UID: {user.uid || user.id}
               </div>
             </div>
           </div>
           <ChevronUp
-            className={`w-4 h-4 text-[#848E9C] shrink-0 transition-transform ${
+            className={`w-4 h-4 text-[#9B8F79] shrink-0 transition-transform ${
               userMenuOpen ? 'rotate-180' : ''
             }`}
           />
@@ -719,61 +793,102 @@ export default function App() {
   const renderSidebarNavigation = (closeDrawerOnSelect: boolean) => {
     if (isAdmin) {
       return (
-        <nav className="p-3.5 space-y-5 flex-1 overflow-y-auto">
-          {ADMIN_NAV_GROUPS.map((group) => (
-            <div key={group.category} className="space-y-1">
-              <div className="px-3 text-[10px] font-semibold uppercase tracking-wider text-[#707A8A]">
-                {group.category}
-              </div>
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === 'admin' && adminTab === item.id;
-                  const rawBadge = adminBadges[item.id];
-                  const supportFallbackCount =
-                    item.id === 'SUPPORT' ? rawBadge?.count ?? (supportUnreadCount > 0 ? supportUnreadCount : undefined) : rawBadge?.count;
-                  const badgeCount = supportFallbackCount;
-                  const isUrgent =
-                    item.id === 'SUPPORT'
-                      ? Boolean(badgeCount && badgeCount > 0)
-                      : Boolean(rawBadge?.urgent);
+        <nav className="p-3 space-y-2 flex-1 overflow-y-auto">
+          {ADMIN_NAV_GROUPS.map((group) => {
+            const isOpen = openAdminGroups[group.category] ?? true;
+            const hasActiveChild = group.items.some((item) => activeTab === 'admin' && adminTab === item.id);
+            const groupBadgeTotal = group.items.reduce((sum, item) => {
+              const rawBadge = adminBadges[item.id];
+              const count =
+                item.id === 'SUPPORT'
+                  ? rawBadge?.count ?? (supportUnreadCount > 0 ? supportUnreadCount : 0)
+                  : rawBadge?.count ?? 0;
+              return sum + (count > 0 ? count : 0);
+            }, 0);
 
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setAdminTab(item.id);
-                        setActiveTab('admin');
-                        if (closeDrawerOnSelect) setMobileNavOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 text-sm rounded-lg transition-colors whitespace-nowrap ${
-                        isActive
-                          ? 'bg-[#1E2329] text-[#F7A600] font-semibold'
-                          : 'text-[#848E9C] hover:bg-[#1E2329]/70 hover:text-[#EAECEF] font-medium'
-                      }`}
-                    >
-                      <span className="flex items-center gap-3 min-w-0">
-                        <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F7A600]' : 'text-[#848E9C]'}`} />
-                        <span className="truncate">{item.label}</span>
+            return (
+              <div key={group.category} className="rounded-xl border border-[#33353B]/70 bg-[#191B21]/60 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenAdminGroups((prev) => ({
+                      ...prev,
+                      [group.category]: !(prev[group.category] ?? true),
+                    }))
+                  }
+                  aria-expanded={isOpen}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                    hasActiveChild ? 'text-[#E2E2EA] bg-[#282A30]/80' : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#282A30]/50'
+                  }`}
+                >
+                  <span className="truncate">{group.category}</span>
+                  <span className="flex items-center gap-1.5 shrink-0">
+                    {!isOpen && groupBadgeTotal > 0 && (
+                      <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#111319] rounded leading-none">
+                        {groupBadgeTotal}
                       </span>
-                      {badgeCount !== undefined && badgeCount > 0 && (
-                        <span
-                          className={
-                            isUrgent
-                              ? 'px-1.5 py-0.5 text-[11px] font-bold font-mono-tabular bg-[#F7A600] text-[#0B0E11] rounded-md shrink-0'
-                              : 'text-[11px] font-semibold font-mono-tabular text-[#848E9C] shrink-0'
-                          }
+                    )}
+                    {isOpen ? (
+                      <ChevronDown className="w-3.5 h-3.5 text-[#9B8F79]" />
+                    ) : (
+                      <ChevronRight className="w-3.5 h-3.5 text-[#9B8F79]" />
+                    )}
+                  </span>
+                </button>
+
+                {isOpen && (
+                  <div className="p-1.5 space-y-0.5 border-t border-[#33353B]/60 bg-[#1D1F26]/60">
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = activeTab === 'admin' && adminTab === item.id;
+                      const rawBadge = adminBadges[item.id];
+                      const badgeCount =
+                        item.id === 'SUPPORT'
+                          ? rawBadge?.count ?? (supportUnreadCount > 0 ? supportUnreadCount : undefined)
+                          : rawBadge?.count;
+                      const isUrgent =
+                        item.id === 'SUPPORT'
+                          ? Boolean(badgeCount && badgeCount > 0)
+                          : Boolean(rawBadge?.urgent);
+
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setAdminTab(item.id);
+                            setActiveTab('admin');
+                            if (closeDrawerOnSelect) setMobileNavOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                            isActive
+                              ? 'bg-[#282A30] text-[#F0B90B] font-semibold border border-[#33353B]'
+                              : 'text-[#9B8F79] hover:bg-[#282A30]/70 hover:text-[#E2E2EA] font-medium border border-transparent'
+                          }`}
                         >
-                          {badgeCount}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
+                            <span className="truncate">{item.label}</span>
+                          </span>
+                          {badgeCount !== undefined && badgeCount > 0 && (
+                            <span
+                              className={
+                                isUrgent
+                                  ? 'px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#111319] rounded-md shrink-0'
+                                  : 'px-1.5 py-0.5 text-xs font-semibold font-mono-tabular bg-[#282A30] text-[#D3C5AC] rounded-md shrink-0'
+                              }
+                            >
+                              {badgeCount}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
       );
     }
@@ -793,16 +908,16 @@ export default function App() {
               }}
               className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm rounded-lg transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#1E2329] text-[#F7A600] font-semibold'
-                  : 'text-[#848E9C] hover:bg-[#1E2329]/70 hover:text-[#EAECEF] font-medium'
+                  ? 'bg-[#282A30] text-[#F0B90B] font-semibold'
+                  : 'text-[#9B8F79] hover:bg-[#282A30]/70 hover:text-[#E2E2EA] font-medium'
               }`}
             >
               <span className="flex items-center gap-3 min-w-0">
-                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F7A600]' : 'text-[#848E9C]'}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
                 <span className="truncate">{item.label}</span>
               </span>
               {item.key === 'support' && supportUnreadCount > 0 && (
-                <span className="px-1.5 py-0.5 text-[11px] font-bold font-mono-tabular bg-[#F7A600] text-[#0B0E11] rounded-md shrink-0">
+                <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#111319] rounded-md shrink-0">
                   {supportUnreadCount}
                 </span>
               )}
@@ -816,25 +931,25 @@ export default function App() {
   const isEarnTabActive = ['staking', 'presale', 'rewards', 'referrals'].includes(activeTab);
 
   return (
-    <div className="min-h-screen bg-[#0B0E11] text-[#EAECEF] flex flex-col">
+    <div className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col">
       {/* Mobile Sidebar Drawer (< 1024px) */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-black/70 backdrop-blur-xs" onClick={() => setMobileNavOpen(false)} />
-          <aside className="relative w-64 max-w-full bg-[#12161C] border-r border-[#2B3139] flex flex-col justify-between z-10 h-full">
+          <aside className="relative w-64 max-w-full bg-[#1D1F26] border-r border-[#33353B] flex flex-col justify-between z-10 h-full">
             <div className="flex-1 flex flex-col min-h-0">
-              <div className="h-16 px-5 border-b border-[#2B3139] flex items-center justify-between shrink-0">
+              <div className="h-16 px-5 border-b border-[#33353B] flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2">
                   <NepefyLogo size="sm" />
                   {isAdmin && (
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#F7A600]">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#F0B90B]">
                       Admin
                     </span>
                   )}
                 </div>
                 <button
                   onClick={() => setMobileNavOpen(false)}
-                  className="p-1.5 text-[#848E9C] hover:text-[#EAECEF]"
+                  className="p-1.5 text-[#9B8F79] hover:text-[#E2E2EA]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -848,7 +963,7 @@ export default function App() {
       )}
 
       {/* Desktop Top Primary Command Bar (>= 1024px) */}
-      <header className="hidden lg:block sticky top-0 z-40 bg-[#12161C] border-b border-[#2B3139]">
+      <header className="hidden lg:block sticky top-0 z-40 bg-[#1D1F26] border-b border-[#33353B]">
         <div className="max-w-[1560px] mx-auto h-14 px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 min-w-0">
             <button
@@ -863,9 +978,9 @@ export default function App() {
               }}
               className="flex items-center gap-2.5 shrink-0 cursor-pointer"
             >
-              <NepefyLogo size="sm" showTagline={false} />
+              <NepefyLogo size="sm" />
               {isAdmin && (
-                <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#F7A600]/15 text-[#F7A600] border border-[#F7A600]/30 rounded">
+                <span className="px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-[#F0B90B]/15 text-[#F0B90B] border border-[#F0B90B]/30 rounded">
                   Admin Console
                 </span>
               )}
@@ -889,8 +1004,8 @@ export default function App() {
                       onClick={() => setActiveTab(item.key)}
                       className={`h-14 px-3.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
                         isActive
-                          ? 'border-[#F7A600] text-[#F7A600]'
-                          : 'border-transparent text-[#B7BDC6] hover:text-[#EAECEF]'
+                          ? 'border-[#F0B90B] text-[#F0B90B]'
+                          : 'border-transparent text-[#D3C5AC] hover:text-[#E2E2EA]'
                       }`}
                     >
                       <span>{item.label}</span>
@@ -906,8 +1021,8 @@ export default function App() {
                     aria-expanded={earnMenuOpen}
                     className={`h-14 px-3.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
                       isEarnTabActive || earnMenuOpen
-                        ? 'border-[#F7A600] text-[#F7A600]'
-                        : 'border-transparent text-[#B7BDC6] hover:text-[#EAECEF]'
+                        ? 'border-[#F0B90B] text-[#F0B90B]'
+                        : 'border-transparent text-[#D3C5AC] hover:text-[#E2E2EA]'
                     }`}
                   >
                     <span>Earn</span>
@@ -919,7 +1034,7 @@ export default function App() {
                   {earnMenuOpen && (
                     <div
                       role="menu"
-                      className="absolute top-full left-0 mt-1.5 w-60 bg-[#161A1E] border border-[#2B3139] rounded-xl shadow-2xl p-1.5 z-50 space-y-0.5"
+                      className="absolute top-full left-0 mt-1.5 w-60 bg-[#191B21] border border-[#33353B] rounded-xl shadow-2xl p-1.5 z-50 space-y-0.5"
                     >
                       {(
                         [
@@ -941,13 +1056,13 @@ export default function App() {
                               setEarnMenuOpen(false);
                             }}
                             className={`w-full px-3 py-2.5 rounded-lg text-left flex items-start gap-2.5 transition-colors cursor-pointer ${
-                              active ? 'bg-[#1E2329] text-[#F7A600]' : 'hover:bg-[#1E2329] text-[#EAECEF]'
+                              active ? 'bg-[#282A30] text-[#F0B90B]' : 'hover:bg-[#282A30] text-[#E2E2EA]'
                             }`}
                           >
-                            <SubIcon className={`w-4 h-4 mt-0.5 shrink-0 ${active ? 'text-[#F7A600]' : 'text-[#848E9C]'}`} />
+                            <SubIcon className={`w-4 h-4 mt-0.5 shrink-0 ${active ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
                             <div className="min-w-0">
                               <div className="text-xs font-semibold leading-tight">{subItem.label}</div>
-                              <div className="text-[11px] text-[#848E9C] mt-0.5">{subItem.sub}</div>
+                              <div className="text-xs text-[#9B8F79] mt-0.5">{subItem.sub}</div>
                             </div>
                           </button>
                         );
@@ -961,14 +1076,14 @@ export default function App() {
                   onClick={() => setActiveTab('support')}
                   className={`h-14 px-3.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
                     activeTab === 'support'
-                      ? 'border-[#F7A600] text-[#F7A600]'
-                      : 'border-transparent text-[#B7BDC6] hover:text-[#EAECEF]'
+                      ? 'border-[#F0B90B] text-[#F0B90B]'
+                      : 'border-transparent text-[#D3C5AC] hover:text-[#E2E2EA]'
                   }`}
                 >
                   <Headphones className="w-3.5 h-3.5" />
                   <span>Support</span>
                   {supportUnreadCount > 0 && (
-                    <span className="px-1.5 py-0.5 text-[10px] font-bold font-mono-tabular bg-[#F7A600] text-[#0B0E11] rounded">
+                    <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#111319] rounded">
                       {supportUnreadCount}
                     </span>
                   )}
@@ -983,10 +1098,10 @@ export default function App() {
                 type="button"
                 onClick={() => setActiveTab('funding')}
                 title="Main Available USDT Balance"
-                className="h-8 px-3 rounded-lg bg-[#161A1E] border border-[#2B3139] hover:border-[#F7A600]/50 flex items-center gap-2 text-xs transition-colors whitespace-nowrap cursor-pointer"
+                className="h-8 px-3 rounded-lg bg-[#191B21] border border-[#33353B] hover:border-[#F0B90B]/50 flex items-center gap-2 text-xs transition-colors whitespace-nowrap cursor-pointer"
               >
-                <span className="text-[#848E9C]">Main</span>
-                <span className="font-mono-tabular font-bold text-[#EAECEF]">
+                <span className="text-[#9B8F79]">Main</span>
+                <span className="font-mono-tabular font-bold text-[#E2E2EA]">
                   ${formatUsd(user.main_balance)}
                 </span>
               </button>
@@ -1031,40 +1146,40 @@ export default function App() {
                 onClick={() => setUserMenuOpen((prev) => !prev)}
                 aria-expanded={userMenuOpen}
                 aria-haspopup="menu"
-                className="h-9 px-2.5 rounded-lg border border-[#2B3139] bg-[#161A1E] hover:bg-[#1E2329] transition-colors flex items-center gap-2 cursor-pointer"
+                className="h-9 px-2.5 rounded-lg border border-[#33353B] bg-[#191B21] hover:bg-[#282A30] transition-colors flex items-center gap-2 cursor-pointer"
               >
-                <span className="w-6 h-6 rounded-md border border-[#2B3139] bg-[#1E2329] overflow-hidden shrink-0 flex items-center justify-center">
+                <span className="w-6 h-6 rounded-md border border-[#33353B] bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
                   {user.avatar_url ? (
                     <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-[10px] font-bold text-[#EAECEF]">{userInitials}</span>
+                    <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
                   )}
                 </span>
-                <span className="text-xs font-semibold text-[#EAECEF] max-w-[110px] truncate hidden xl:inline">
+                <span className="text-xs font-semibold text-[#E2E2EA] max-w-[110px] truncate hidden xl:inline">
                   {user.full_name}
                 </span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#848E9C] transition-transform ${userMenuOpen ? 'rotate-180' : ''}`}
+                  className={`w-3.5 h-3.5 text-[#9B8F79] transition-transform ${userMenuOpen ? 'rotate-180' : ''}`}
                 />
               </button>
 
               {userMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute top-full right-0 mt-2 w-64 bg-[#161A1E] border border-[#2B3139] rounded-xl shadow-2xl overflow-hidden z-50"
+                  className="absolute top-full right-0 mt-2 w-64 bg-[#191B21] border border-[#33353B] rounded-xl shadow-2xl overflow-hidden z-50"
                 >
-                  <div className="p-3.5 border-b border-[#2B3139] bg-[#12161C]">
+                  <div className="p-3.5 border-b border-[#33353B] bg-[#1D1F26]">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-lg border border-[#2B3139] bg-[#1E2329] overflow-hidden shrink-0 flex items-center justify-center">
+                      <div className="w-9 h-9 rounded-lg border border-[#33353B] bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
                         {user.avatar_url ? (
                           <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                         ) : (
-                          <span className="text-xs font-bold text-[#EAECEF]">{userInitials}</span>
+                          <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#EAECEF] truncate">{user.full_name}</div>
-                        <div className="text-[11px] font-mono-tabular text-[#848E9C] truncate">
+                        <div className="text-xs font-semibold text-[#E2E2EA] truncate">{user.full_name}</div>
+                        <div className="text-xs font-mono-tabular text-[#9B8F79] truncate">
                           UID: {user.uid || user.id}
                         </div>
                       </div>
@@ -1072,7 +1187,7 @@ export default function App() {
                   </div>
 
                   <div className="p-1.5 space-y-0.5">
-                    <div className="px-2.5 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#707A8A]">
+                    <div className="px-2.5 pt-1 pb-1 text-xs font-semibold uppercase tracking-wider text-[#9B8F79]">
                       Profile &amp; Security
                     </div>
                     {(
@@ -1097,22 +1212,22 @@ export default function App() {
                           }}
                           className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                             isActive
-                              ? 'bg-[#1E2329] text-[#F7A600] font-semibold'
-                              : 'text-[#EAECEF] hover:bg-[#1E2329] hover:text-white'
+                              ? 'bg-[#282A30] text-[#F0B90B] font-semibold'
+                              : 'text-[#E2E2EA] hover:bg-[#282A30] hover:text-white'
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
                             <ItemIcon
-                              className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F7A600]' : 'text-[#848E9C]'}`}
+                              className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`}
                             />
                             <span className="truncate">{item.label}</span>
                           </span>
                           {item.key === '2FA' && (
                             <span
-                              className={`text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 ${
+                              className={`text-xs font-semibold px-1.5 py-0.5 rounded shrink-0 ${
                                 user.two_fa_enabled
-                                  ? 'bg-[#0ECB81]/15 text-[#0ECB81]'
-                                  : 'bg-[#1E2329] text-[#848E9C]'
+                                  ? 'bg-[#3FE397]/15 text-[#3FE397]'
+                                  : 'bg-[#282A30] text-[#9B8F79]'
                               }`}
                             >
                               {user.two_fa_enabled ? 'ON' : 'OFF'}
@@ -1123,7 +1238,7 @@ export default function App() {
                     })}
                   </div>
 
-                  <div className="p-1.5 border-t border-[#2B3139]">
+                  <div className="p-1.5 border-t border-[#33353B]">
                     <button
                       type="button"
                       role="menuitem"
@@ -1140,59 +1255,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* Admin Horizontal Command Ribbon (Desktop) */}
-        {isAdmin && (
-          <div className="border-t border-[#2B3139] bg-[#161A1E]">
-            <div className="max-w-[1560px] mx-auto px-6 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5">
-              {ADMIN_NAV_GROUPS.flatMap((g) => g.items).map((item) => {
-                const Icon = item.icon;
-                const isActive = activeTab === 'admin' && adminTab === item.id;
-                const rawBadge = adminBadges[item.id];
-                const badgeCount =
-                  item.id === 'SUPPORT'
-                    ? rawBadge?.count ?? (supportUnreadCount > 0 ? supportUnreadCount : undefined)
-                    : rawBadge?.count;
-                const isUrgent =
-                  item.id === 'SUPPORT' ? Boolean(badgeCount && badgeCount > 0) : Boolean(rawBadge?.urgent);
-
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setAdminTab(item.id);
-                      setActiveTab('admin');
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
-                      isActive
-                        ? 'bg-[#F7A600] text-[#0B0E11]'
-                        : 'text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#1E2329]'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{item.label}</span>
-                    {badgeCount !== undefined && badgeCount > 0 && (
-                      <span
-                        className={`px-1.5 py-0.5 text-[10px] font-bold font-mono-tabular rounded leading-none ${
-                          isActive
-                            ? 'bg-[#0B0E11] text-[#F7A600]'
-                            : isUrgent
-                            ? 'bg-[#F7A600] text-[#0B0E11]'
-                            : 'bg-[#1E2329] text-[#EAECEF]'
-                        }`}
-                      >
-                        {badgeCount}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {/* Secondary Live Market Ticker Tape (Desktop) */}
-        <div className="border-t border-[#2B3139] bg-[#0B0E11]">
+        <div className="border-t border-[#33353B] bg-[#111319]">
           <div className="max-w-[1560px] mx-auto px-6 py-0.5 flex items-center">
             <LiveCoinTicker
               markets={markets}
@@ -1211,11 +1275,11 @@ export default function App() {
       </header>
 
       {/* Mobile Compact Header (< 1024px) */}
-      <header className="lg:hidden sticky top-0 z-30 h-14 border-b border-[#2B3139] bg-[#161A1E] px-3.5 sm:px-4 flex items-center justify-between gap-3">
+      <header className="lg:hidden sticky top-0 z-30 h-16 border-b border-[#33353B] bg-[#1D1F26]/95 backdrop-blur-md px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setMobileNavOpen(true)}
-            className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center text-[#848E9C] hover:text-[#EAECEF] rounded-lg shrink-0"
+            className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] rounded-lg shrink-0"
             aria-label="Open navigation"
           >
             <Menu className="w-5 h-5" />
@@ -1271,11 +1335,11 @@ export default function App() {
             className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full shrink-0"
             aria-label="Open profile"
           >
-            <span className="w-8 h-8 rounded-full border border-[#2B3139] bg-[#1E2329] overflow-hidden flex items-center justify-center">
+            <span className="w-8 h-8 rounded-full border border-[#33353B] bg-[#282A30] overflow-hidden flex items-center justify-center">
               {user.avatar_url ? (
                 <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
               ) : (
-                <span className="text-[11px] font-bold text-[#EAECEF]">{userInitials}</span>
+                <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
               )}
             </span>
           </button>
@@ -1285,11 +1349,11 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {publicSettings?.maintenanceMode && user.role !== 'ADMIN' && (
-          <div className="border-b border-[#F7A600]/30 bg-[#F7A600]/10 px-6 lg:px-8 py-2.5 flex items-center gap-2.5 text-xs text-[#F7A600]">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-[#F7A600]" />
+          <div className="border-b border-[#F0B90B]/30 bg-[#F0B90B]/10 px-6 lg:px-8 py-2.5 flex items-center gap-2.5 text-xs text-[#F0B90B]">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-[#F0B90B]" />
             <div>
               <span className="font-semibold">Scheduled Maintenance Mode: </span>
-              <span className="text-[#EAECEF]">{publicSettings.maintenanceMessage}</span>
+              <span className="text-[#E2E2EA]">{publicSettings.maintenanceMessage}</span>
             </div>
           </div>
         )}
@@ -1298,17 +1362,17 @@ export default function App() {
           <div
             className={`border-b px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs ${
               p2pAlert.urgent
-                ? 'bg-[#0ECB81]/10 border-[#0ECB81]/30 text-[#EAECEF]'
-                : 'bg-[#F7A600]/10 border-[#F7A600]/30 text-[#EAECEF]'
+                ? 'bg-[#3FE397]/10 border-[#3FE397]/30 text-[#E2E2EA]'
+                : 'bg-[#F0B90B]/10 border-[#F0B90B]/30 text-[#E2E2EA]'
             }`}
           >
             <div className="flex items-start gap-2.5 min-w-0">
               <BellRing
-                className={`w-4 h-4 shrink-0 mt-0.5 ${p2pAlert.urgent ? 'text-[#0ECB81]' : 'text-[#F7A600]'}`}
+                className={`w-4 h-4 shrink-0 mt-0.5 ${p2pAlert.urgent ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}
               />
               <div className="min-w-0">
                 <span className="font-semibold">{p2pAlert.title}: </span>
-                <span className="text-[#B7BDC6]">{p2pAlert.detail}</span>
+                <span className="text-[#D3C5AC]">{p2pAlert.detail}</span>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -1326,8 +1390,8 @@ export default function App() {
                 }}
                 className={`px-3 py-1.5 font-semibold rounded-lg whitespace-nowrap ${
                   p2pAlert.urgent
-                    ? 'bg-[#20B26C] hover:bg-[#1A9E5F] text-white'
-                    : 'bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11]'
+                    ? 'bg-[#00C77E] hover:bg-[#00A96B] text-white'
+                    : 'bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319]'
                 }`}
               >
                 {p2pAlert.ctaLabel}
@@ -1335,7 +1399,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setP2pAlert(null)}
-                className="p-1 text-[#848E9C] hover:text-[#EAECEF] rounded"
+                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
                 aria-label="Dismiss notification"
               >
                 <X className="w-4 h-4" />
@@ -1345,12 +1409,12 @@ export default function App() {
         )}
 
         {supportAlert && (
-          <div className="border-b px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#161A1E] border-[#F7A600]/30 text-[#EAECEF]">
+          <div className="border-b px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#191B21] border-[#F0B90B]/30 text-[#E2E2EA]">
             <div className="flex items-start gap-2.5 min-w-0">
-              <Headphones className="w-4 h-4 shrink-0 mt-0.5 text-[#F7A600]" />
+              <Headphones className="w-4 h-4 shrink-0 mt-0.5 text-[#F0B90B]" />
               <div className="min-w-0">
                 <span className="font-semibold">{supportAlert.title}: </span>
-                <span className="text-[#B7BDC6]">{supportAlert.detail}</span>
+                <span className="text-[#D3C5AC]">{supportAlert.detail}</span>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -1365,14 +1429,14 @@ export default function App() {
                   }
                   setSupportAlert(null);
                 }}
-                className="px-3 py-1.5 font-semibold rounded-lg text-[#0B0E11] bg-[#F7A600] hover:bg-[#FFB82E] whitespace-nowrap"
+                className="px-3 py-1.5 font-semibold rounded-lg text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] whitespace-nowrap"
               >
                 Open Support Chat
               </button>
               <button
                 type="button"
                 onClick={() => setSupportAlert(null)}
-                className="p-1 text-[#848E9C] hover:text-[#EAECEF] rounded"
+                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
                 aria-label="Dismiss support notification"
               >
                 <X className="w-4 h-4" />
@@ -1381,20 +1445,27 @@ export default function App() {
           </div>
         )}
 
-        <main
-          className={`flex-1 w-full mx-auto ${
-            !isAdmin ? 'pb-24 lg:pb-8' : 'pb-8'
-          } ${
-            !isAdmin && activeTab === 'spot'
-              ? 'px-3.5 sm:px-4 lg:px-6 pt-3.5 lg:py-4 max-w-[1560px]'
-              : isAdmin || activeTab === 'admin'
-              ? 'px-4 sm:px-6 lg:px-8 pt-4 lg:py-6 max-w-[1560px]'
-              : 'px-3.5 sm:px-6 lg:px-8 pt-3.5 lg:py-6 max-w-[1520px]'
-          }`}
-        >
+        <div className={isAdmin ? 'flex-1 flex min-w-0' : 'flex-1 flex flex-col min-w-0'}>
+          {isAdmin && (
+            <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 border-r border-[#33353B] bg-[#1D1F26]">
+              <div className="sticky top-[89px] max-h-[calc(100vh-89px)] flex flex-col flex-1 overflow-hidden">
+                {renderSidebarNavigation(false)}
+              </div>
+            </aside>
+          )}
+          <div className="flex-1 flex flex-col min-w-0">
+            <main
+              className={`flex-1 w-full mx-auto pb-24 lg:pb-8 ${
+                !isAdmin && activeTab === 'spot'
+                  ? 'px-3.5 sm:px-4 lg:px-6 pt-3.5 lg:py-4 max-w-[1560px]'
+                  : isAdmin || activeTab === 'admin'
+                  ? 'px-4 sm:px-6 lg:px-8 pt-4 lg:py-6 max-w-[1560px]'
+                  : 'px-3.5 sm:px-6 lg:px-8 pt-3.5 lg:py-6 max-w-[1520px]'
+              }`}
+            >
           <Suspense
             fallback={
-              <div className="py-20 flex flex-col items-center justify-center gap-3 text-xs font-medium text-[#848E9C]">
+              <div className="py-20 flex flex-col items-center justify-center gap-3 text-xs font-medium text-[#9B8F79]">
                 <NepefyMark size={40} loading />
                 <span>Loading module...</span>
               </div>
@@ -1472,10 +1543,10 @@ export default function App() {
           </Suspense>
         </main>
 
-        <footer className="hidden lg:flex border-t border-[#2B3139] px-6 lg:px-10 py-4 bg-[#12161C] flex-wrap items-center justify-between gap-3 text-xs text-[#848E9C]">
+        <footer className="hidden lg:flex border-t border-[#33353B] px-6 lg:px-10 py-4 bg-[#1D1F26] flex-wrap items-center justify-between gap-3 text-xs text-[#9B8F79]">
           <div className="inline-flex items-center gap-2.5">
             <NepefyMark size={24} />
-            <span>Nepefy Exchange · Built for the Future</span>
+            <span>Nepefy Exchange</span>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <button
@@ -1484,7 +1555,7 @@ export default function App() {
                 setLegalTab('TERMS');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F7A600] hover:underline"
+              className="hover:text-[#F0B90B] hover:underline"
             >
               Terms of Service
             </button>
@@ -1494,7 +1565,7 @@ export default function App() {
                 setLegalTab('PRIVACY');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F7A600] hover:underline"
+              className="hover:text-[#F0B90B] hover:underline"
             >
               Privacy Policy
             </button>
@@ -1504,7 +1575,7 @@ export default function App() {
                 setLegalTab('RISK');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F7A600] hover:underline"
+              className="hover:text-[#F0B90B] hover:underline"
             >
               Risk Disclosure
             </button>
@@ -1514,108 +1585,172 @@ export default function App() {
                 setLegalTab('AML');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F7A600] hover:underline"
+              className="hover:text-[#F0B90B] hover:underline"
             >
               AML &amp; KYC Policy
             </button>
           </div>
         </footer>
+          </div>
+        </div>
       </div>
 
       {!isAdmin && (
         <nav
           aria-label="Mobile bottom navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#161A1E]/95 backdrop-blur-md border-t border-[#2B3139] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#191B21]/95 backdrop-blur-md border-t border-[#33353B] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
         >
           {(
             [
               { key: 'overview', label: 'Home', icon: Home },
-              { key: 'p2p', label: 'P2P', icon: Users },
               { key: 'spot', label: 'Trade', icon: ArrowLeftRight },
+              { key: 'staking', label: 'Earn', icon: Layers },
               { key: 'funding', label: 'Wallet', icon: WalletIcon },
             ] as const
           ).map((item) => {
             const Icon = item.icon;
-            const isActive = activeTab === item.key && !mobileDiscoverOpen;
+            const isActive = activeTab === item.key && !mobileMoreOpen;
             return (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => {
-                  setMobileDiscoverOpen(false);
+                  setMobileMoreOpen(false);
                   setActiveTab(item.key);
                 }}
                 className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
-                  isActive ? 'text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                  isActive ? 'text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#F7A600]" aria-hidden="true" />
+                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
                 )}
-                <Icon className={`w-5 h-5 ${isActive ? 'text-[#F7A600]' : 'text-[#848E9C]'}`} />
-                <span className="text-[10px] tracking-tight leading-none">{item.label}</span>
+                <Icon className={`w-5 h-5 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
+                <span className="text-xs tracking-tight leading-none">{item.label}</span>
               </button>
             );
           })}
 
           <button
             type="button"
-            onClick={() => setMobileDiscoverOpen((prev) => !prev)}
+            onClick={() => setMobileMoreOpen((prev) => !prev)}
             className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
-              mobileDiscoverOpen || ['staking', 'presale', 'rewards', 'referrals', 'support', 'profile'].includes(activeTab)
-                ? 'text-[#F7A600] font-semibold'
-                : 'text-[#848E9C] hover:text-[#EAECEF]'
+              mobileMoreOpen || ['p2p', 'presale', 'rewards', 'referrals', 'support', 'profile'].includes(activeTab)
+                ? 'text-[#F0B90B] font-semibold'
+                : 'text-[#9B8F79] hover:text-[#E2E2EA]'
             }`}
           >
-            {(mobileDiscoverOpen || ['staking', 'presale', 'rewards', 'referrals', 'support', 'profile'].includes(activeTab)) && (
-              <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#F7A600]" aria-hidden="true" />
+            {(mobileMoreOpen || ['p2p', 'presale', 'rewards', 'referrals', 'support', 'profile'].includes(activeTab)) && (
+              <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
             )}
             <div className="relative">
               <Compass
                 className={`w-5 h-5 ${
-                  mobileDiscoverOpen || ['staking', 'presale', 'rewards', 'referrals', 'support', 'profile'].includes(activeTab)
-                    ? 'text-[#F7A600]'
-                    : 'text-[#848E9C]'
+                  mobileMoreOpen || ['p2p', 'presale', 'rewards', 'referrals', 'support', 'profile'].includes(activeTab)
+                    ? 'text-[#F0B90B]'
+                    : 'text-[#9B8F79]'
                 }`}
               />
               {supportUnreadCount > 0 && (
-                <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[#F7A600]" />
+                <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[#F0B90B]" />
               )}
             </div>
-            <span className="text-[10px] tracking-tight leading-none">Discover</span>
+            <span className="text-xs tracking-tight leading-none">More</span>
           </button>
         </nav>
       )}
 
-      {!isAdmin && mobileDiscoverOpen && (
+      {isAdmin && (
+        <nav
+          aria-label="Admin mobile bottom navigation"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#191B21]/95 backdrop-blur-md border-t border-[#33353B] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
+        >
+          {(
+            [
+              { id: 'DASHBOARD', label: 'Home', icon: LayoutDashboard },
+              { id: 'USERS', label: 'Users', icon: Users },
+              { id: 'DEPOSITS', label: 'Deposits', icon: ArrowDownLeft },
+              { id: 'WITHDRAWALS', label: 'Withdraw', icon: ArrowUpRight },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === 'admin' && adminTab === item.id;
+            const badgeCount = adminBadges[item.id]?.count;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setAdminTab(item.id);
+                  setActiveTab('admin');
+                }}
+                className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
+                  isActive ? 'text-[#F0B90B] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                }`}
+              >
+                {isActive && (
+                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
+                )}
+                <div className="relative">
+                  <Icon className={`w-5 h-5 ${isActive ? 'text-[#F0B90B]' : 'text-[#848E9C]'}`} />
+                  {badgeCount !== undefined && badgeCount > 0 && (
+                    <span className="absolute -top-1 -right-2 px-1 min-w-[14px] h-3.5 rounded-full bg-[#F0B90B] text-[#0B0E11] text-[10px] font-bold font-mono-tabular flex items-center justify-center leading-none">
+                      {badgeCount}
+                    </span>
+                  )}
+                </div>
+                <span className="text-xs tracking-tight leading-none">{item.label}</span>
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
+              mobileNavOpen || !['DASHBOARD', 'USERS', 'DEPOSITS', 'WITHDRAWALS'].includes(adminTab)
+                ? 'text-[#F0B90B] font-semibold'
+                : 'text-[#848E9C] hover:text-[#EAECEF]'
+            }`}
+          >
+            {!['DASHBOARD', 'USERS', 'DEPOSITS', 'WITHDRAWALS'].includes(adminTab) && (
+              <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
+            )}
+            <Menu className="w-5 h-5" />
+            <span className="text-xs tracking-tight leading-none">Menu</span>
+          </button>
+        </nav>
+      )}
+
+      {!isAdmin && mobileMoreOpen && (
         <div
           className="lg:hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end"
-          onClick={() => setMobileDiscoverOpen(false)}
+          onClick={() => setMobileMoreOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full bg-[#161A1E] rounded-t-3xl border-t border-[#2B3139] px-5 pt-3 pb-7 space-y-5 max-h-[82vh] overflow-y-auto"
+            className="w-full bg-[#191B21] rounded-t-3xl border-t border-[#33353B] px-5 pt-3 pb-7 space-y-5 max-h-[82vh] overflow-y-auto"
           >
-            <div className="w-10 h-1.5 bg-[#2B3139] rounded-full mx-auto" />
+            <div className="w-10 h-1.5 bg-[#33353B] rounded-full mx-auto" />
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-full border border-[#2B3139] bg-[#1E2329] overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full border border-[#33353B] bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
                   {user.avatar_url ? (
                     <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-xs font-bold text-[#EAECEF]">{userInitials}</span>
+                    <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-[#EAECEF] truncate">{user.full_name}</div>
-                  <div className="text-[11px] font-mono-tabular text-[#848E9C]">UID: {user.uid || user.id}</div>
+                  <div className="text-sm font-semibold text-[#E2E2EA] truncate">{user.full_name}</div>
+                  <div className="text-xs font-mono-tabular text-[#9B8F79]">UID: {user.uid || user.id}</div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => {
-                  setMobileDiscoverOpen(false);
+                  setMobileMoreOpen(false);
                   handleLogout();
                 }}
                 className="min-h-[40px] px-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F6465D] bg-[#F6465D]/12 hover:bg-[#F6465D]/20 border border-[#F6465D]/30 rounded-xl shrink-0"
@@ -1628,12 +1763,12 @@ export default function App() {
             <div className="grid grid-cols-3 gap-2.5">
               {(
                 [
-                  { key: 'staking', label: 'Staking', icon: Layers, tone: 'text-[#0ECB81] bg-[#0ECB81]/15' },
-                  { key: 'presale', label: 'Presale', icon: Sparkles, tone: 'text-[#F7A600] bg-[#F7A600]/15' },
-                  { key: 'rewards', label: 'Jackpot', icon: Trophy, tone: 'text-[#FFB82E] bg-[#F7A600]/15' },
+                  { key: 'p2p', label: 'P2P', icon: Users, tone: 'text-[#3FE397] bg-[#3FE397]/15' },
+                  { key: 'presale', label: 'Presale', icon: Sparkles, tone: 'text-[#F0B90B] bg-[#F0B90B]/15' },
+                  { key: 'rewards', label: 'Jackpot', icon: Trophy, tone: 'text-[#FFD87F] bg-[#F0B90B]/15' },
                   { key: 'referrals', label: 'Referrals', icon: Gift, tone: 'text-[#38BDF8] bg-[#38BDF8]/15' },
-                  { key: 'support', label: 'Support', icon: Headphones, tone: 'text-[#0ECB81] bg-[#0ECB81]/15' },
-                  { key: 'profile', label: 'Profile', icon: ShieldCheck, tone: 'text-[#EAECEF] bg-[#252A32]' },
+                  { key: 'support', label: 'Support', icon: Headphones, tone: 'text-[#3FE397] bg-[#3FE397]/15' },
+                  { key: 'profile', label: 'Profile', icon: ShieldCheck, tone: 'text-[#E2E2EA] bg-[#33353B]' },
                 ] as const
               ).map((item) => {
                 const Icon = item.icon;
@@ -1645,20 +1780,20 @@ export default function App() {
                     onClick={() => {
                       if (item.key === 'profile') setProfileSubTab('PERSONAL');
                       setActiveTab(item.key);
-                      setMobileDiscoverOpen(false);
+                      setMobileMoreOpen(false);
                     }}
                     className={`min-h-[76px] p-3 rounded-2xl border flex flex-col items-center justify-center gap-2 transition-colors relative ${
                       isActive
-                        ? 'border-[#F7A600] bg-[#F7A600]/10'
-                        : 'border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32]'
+                        ? 'border-[#F0B90B] bg-[#F0B90B]/10'
+                        : 'border-[#33353B] bg-[#282A30] hover:bg-[#33353B]'
                     }`}
                   >
                     <span className={`w-9 h-9 rounded-full flex items-center justify-center ${item.tone}`}>
                       <Icon className="w-4 h-4" />
                     </span>
-                    <span className="text-xs font-semibold text-[#EAECEF]">{item.label}</span>
+                    <span className="text-xs font-semibold text-[#E2E2EA]">{item.label}</span>
                     {item.key === 'support' && supportUnreadCount > 0 && (
-                      <span className="absolute top-2 right-2 px-1.5 py-0.5 text-[10px] font-bold bg-[#F7A600] text-[#0B0E11] rounded-full leading-none">
+                      <span className="absolute top-2 right-2 px-1.5 py-0.5 text-xs font-bold bg-[#F0B90B] text-[#111319] rounded-full leading-none">
                         {supportUnreadCount}
                       </span>
                     )}
@@ -1667,39 +1802,39 @@ export default function App() {
               })}
             </div>
 
-            <div className="pt-3 border-t border-[#2B3139] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#848E9C]">
+            <div className="pt-3 border-t border-[#33353B] flex flex-wrap items-center justify-between gap-2 text-xs text-[#9B8F79]">
               <span>Nepefy Exchange</span>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => {
-                    setMobileDiscoverOpen(false);
+                    setMobileMoreOpen(false);
                     setLegalTab('TERMS');
                     setLegalOpen(true);
                   }}
-                  className="hover:text-[#EAECEF]"
+                  className="hover:text-[#E2E2EA]"
                 >
                   Terms
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    setMobileDiscoverOpen(false);
+                    setMobileMoreOpen(false);
                     setLegalTab('PRIVACY');
                     setLegalOpen(true);
                   }}
-                  className="hover:text-[#EAECEF]"
+                  className="hover:text-[#E2E2EA]"
                 >
                   Privacy
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    setMobileDiscoverOpen(false);
+                    setMobileMoreOpen(false);
                     setLegalTab('RISK');
                     setLegalOpen(true);
                   }}
-                  className="hover:text-[#EAECEF]"
+                  className="hover:text-[#E2E2EA]"
                 >
                   Risk
                 </button>

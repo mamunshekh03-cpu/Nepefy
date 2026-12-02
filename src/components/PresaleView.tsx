@@ -50,22 +50,22 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#2B3139]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#33353B]">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#EAECEF]">Coin Presale</h1>
-          <p className="text-xs text-[#848E9C] mt-0.5">
+          <h1 className="text-xl font-bold tracking-tight text-[#E2E2EA]">Coin Presale</h1>
+          <p className="text-xs text-[#9B8F79] mt-0.5">
             Subscribe to pre-listing token lots with a fixed per-ticket network fee. Non-winning lots automatically refund principal to Claimable Wallet.
           </p>
         </div>
-        <div className="flex items-center gap-4 text-xs font-mono-tabular text-[#848E9C] shrink-0">
+        <div className="flex items-center gap-4 text-xs font-mono-tabular text-[#9B8F79] shrink-0">
           <span>
-            Active Lots: <strong className="text-[#EAECEF]">{rounds.length}</strong>
+            Active Lots: <strong className="text-[#E2E2EA]">{rounds.length}</strong>
           </span>
           <span>
-            My Tickets: <strong className="text-[#F7A600]">{tickets.length}</strong>
+            My Tickets: <strong className="text-[#F0B90B]">{tickets.length}</strong>
           </span>
           <span>
-            Main Balance: <strong className="text-[#EAECEF]">${formatUsd(user.main_balance)}</strong>
+            Main Balance: <strong className="text-[#E2E2EA]">${formatUsd(user.main_balance)}</strong>
           </span>
         </div>
       </div>
@@ -74,7 +74,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         <div
           className={`border text-xs px-4 py-3 rounded-lg ${
             notice.type === 'ok'
-              ? 'border-[#0ECB81]/30 bg-[#0ECB81]/10 text-[#0ECB81]'
+              ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
               : 'border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D]'
           }`}
         >
@@ -86,7 +86,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-7 space-y-5">
           {rounds.length === 0 ? (
-            <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] p-10 text-center text-sm text-[#848E9C]">
+            <div className="border border-[#33353B] rounded-xl bg-[#191B21] p-10 text-center text-sm text-[#9B8F79]">
               No active presale rounds right now. New token lot offerings will appear here once launched.
             </div>
           ) : (
@@ -101,22 +101,22 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                 const remaining = r.total_lots - r.sold_lots;
 
                 return (
-                  <div key={r.id} className="border border-[#2B3139] rounded-xl bg-[#161A1E] p-5 flex flex-col justify-between space-y-4">
+                  <div key={r.id} className="border border-[#33353B] rounded-xl bg-[#191B21] p-5 flex flex-col justify-between space-y-4">
                     <div>
-                      <div className="flex items-start justify-between border-b border-[#2B3139] pb-4">
+                      <div className="flex items-start justify-between border-b border-[#33353B] pb-4">
                         <div className="flex items-center gap-3">
                           <CryptoIcon symbol={r.token_symbol} size="lg" />
                           <div>
-                            <div className="text-xs font-medium text-[#F7A600]">Presale Lot Offering · {r.status}</div>
-                            <h2 className="mt-0.5 text-lg font-bold text-[#EAECEF]">
+                            <div className="text-xs font-medium text-[#F0B90B]">Presale Lot Offering · {r.status}</div>
+                            <h2 className="mt-0.5 text-lg font-bold text-[#E2E2EA]">
                               {r.token_symbol} — {r.token_name}
                             </h2>
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-xs text-[#848E9C]">Price / Share</div>
-                          <div className="text-lg font-bold font-mono-tabular text-[#EAECEF]">${formatUsd(r.lot_price)}</div>
-                          <div className="text-[10.5px] text-[#848E9C]">
+                          <div className="text-xs text-[#9B8F79]">Price / Share</div>
+                          <div className="text-lg font-bold font-mono-tabular text-[#E2E2EA]">${formatUsd(r.lot_price)}</div>
+                          <div className="text-xs text-[#9B8F79]">
                             {lotSize} {r.token_symbol} / lot = ${formatUsd(perLotPrice)}
                           </div>
                         </div>
@@ -124,63 +124,63 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
 
                       <div className="mt-4 grid grid-cols-3 gap-4 text-xs">
                         <div>
-                          <div className="text-[#848E9C]">Win Allocation</div>
-                          <div className="mt-1 font-mono-tabular font-semibold text-[#EAECEF]">
+                          <div className="text-[#9B8F79]">Win Allocation</div>
+                          <div className="mt-1 font-mono-tabular font-semibold text-[#E2E2EA]">
                             {r.tokens_per_lot} {r.token_symbol}
                           </div>
                         </div>
                         <div>
-                          <div className="text-[#848E9C]">Win Cash Payout</div>
-                          <div className="mt-1 font-mono-tabular font-semibold text-[#0ECB81]">
+                          <div className="text-[#9B8F79]">Win Cash Payout</div>
+                          <div className="mt-1 font-mono-tabular font-semibold text-[#3FE397]">
                             ${formatUsd(r.projected_win_payout)} / lot
                           </div>
                         </div>
                         <div>
-                          <div className="text-[#848E9C]">Lots Remaining</div>
-                          <div className="mt-1 font-mono-tabular font-semibold text-[#EAECEF]">
+                          <div className="text-[#9B8F79]">Lots Remaining</div>
+                          <div className="mt-1 font-mono-tabular font-semibold text-[#E2E2EA]">
                             {remaining} / {r.total_lots}
                           </div>
                         </div>
                       </div>
 
                       {r.winning_number && (
-                        <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#F7A600]/40 bg-[#F7A600]/10 px-2.5 py-1 text-[11px] font-mono-tabular text-[#F7A600]">
+                        <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#F0B90B]/40 bg-[#F0B90B]/10 px-2.5 py-1 text-xs font-mono-tabular text-[#F0B90B]">
                           Winning Draw · #{r.winning_number}
                         </div>
                       )}
                     </div>
 
-                    <div className="bg-[#1E2329] border border-[#2B3139] rounded-lg p-4 space-y-3">
+                    <div className="bg-[#282A30] border border-[#33353B] rounded-lg p-4 space-y-3">
                       <div className="flex items-center justify-between gap-4">
-                        <label className="text-xs font-medium text-[#B7BDC6]">Number of Lots</label>
+                        <label className="text-xs font-medium text-[#D3C5AC]">Number of Lots</label>
                         <input
                           type="number"
                           min="1"
                           max={Math.max(1, remaining)}
                           value={lotCounts[r.id] ?? '1'}
                           onChange={(e) => setLotCounts((prev) => ({ ...prev, [r.id]: e.target.value }))}
-                          className="w-28 h-9 px-3 text-sm font-mono-tabular bg-[#12161C] border border-[#2B3139] focus:border-[#F7A600] focus:outline-none text-[#EAECEF] rounded-lg text-right"
+                          className="w-28 h-9 px-3 text-sm font-mono-tabular bg-[#1D1F26] border border-[#33353B] focus:border-[#F0B90B] focus:outline-none text-[#E2E2EA] rounded-lg text-right"
                         />
                       </div>
-                      <div className="text-xs space-y-1 border-t border-[#2B3139] pt-2.5">
-                        <div className="flex justify-between text-[#848E9C]">
+                      <div className="text-xs space-y-1 border-t border-[#33353B] pt-2.5">
+                        <div className="flex justify-between text-[#9B8F79]">
                           <span>Principal ({lots} × ${formatUsd(perLotPrice)})</span>
-                          <span className="font-mono-tabular text-[#EAECEF]">${formatUsd(principal)}</span>
+                          <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(principal)}</span>
                         </div>
-                        <div className="flex justify-between text-[#848E9C]">
+                        <div className="flex justify-between text-[#9B8F79]">
                           <span>Network Fee (${formatUsd(feePerLot)} × {lots}, non-refundable)</span>
-                          <span className="font-mono-tabular text-[#B7BDC6]">${formatUsd(lots * feePerLot)}</span>
+                          <span className="font-mono-tabular text-[#D3C5AC]">${formatUsd(lots * feePerLot)}</span>
                         </div>
-                        <div className="flex justify-between font-semibold text-[#EAECEF] pt-1">
+                        <div className="flex justify-between font-semibold text-[#E2E2EA] pt-1">
                           <span>Total Deduction (Main Balance)</span>
-                          <span className="font-mono-tabular text-[#F7A600]">${formatUsd(totalCost)}</span>
+                          <span className="font-mono-tabular text-[#F0B90B]">${formatUsd(totalCost)}</span>
                         </div>
                       </div>
                       <button
                         type="button"
                         disabled={busyId === r.id || r.status !== 'OPEN' || remaining <= 0}
                         onClick={() => handleBuyLots(r)}
-                        className="w-full h-10 bg-[#F7A600] hover:bg-[#FFB82E] disabled:bg-[#252A32] disabled:text-[#707A8A] text-[#0B0E11] text-xs font-bold rounded-lg transition-colors"
+                        className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:bg-[#33353B] disabled:text-[#9B8F79] text-[#111319] text-xs font-bold rounded-lg transition-colors"
                       >
                         {busyId === r.id ? 'Processing Lot Purchase...' : `Purchase ${lots} Lot(s) for $${formatUsd(totalCost)}`}
                       </button>
@@ -193,60 +193,106 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         </div>
 
         {/* Right 5 Cols: User's Presale Tickets */}
-        <section className="lg:col-span-5 border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C] flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-[#EAECEF]">My Presale Draw Tickets</h2>
-            <span className="text-xs font-mono-tabular text-[#848E9C]">{tickets.length} total</span>
+        <section className="lg:col-span-5 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-[#E2E2EA]">My Presale Draw Tickets</h2>
+            <span className="text-xs font-mono-tabular text-[#9B8F79]">{tickets.length} total</span>
           </div>
-          <div className="overflow-x-auto">
+          {/* Mobile Card List (< 768px) */}
+          <div className="md:hidden divide-y divide-[#2B3139]">
+            {tickets.length === 0 ? (
+              <div className="py-8 px-4 text-center text-xs text-[#9B8F79]">
+                No presale lots purchased yet.
+              </div>
+            ) : (
+              tickets.map((t) => (
+                <div key={`mob-${t.id}`} className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-sm font-bold text-[#E2E2EA]">
+                        {t.token_symbol} <span className="font-mono-tabular text-[#9B8F79] font-normal">({t.lots_count}x)</span>
+                      </div>
+                      {t.ticket_numbers && t.ticket_numbers.length > 0 && (
+                        <div className="text-xs font-mono-tabular text-[#F0B90B] mt-0.5">
+                          #{t.ticket_numbers.join(' · #')}
+                        </div>
+                      )}
+                      <div className="text-xs font-mono-tabular text-[#9B8F79] mt-0.5">{formatDateTime(t.created_at)}</div>
+                    </div>
+                    <div className="text-right font-mono-tabular shrink-0">
+                      <span
+                        className={`text-xs font-bold ${
+                          t.result === 'WIN'
+                            ? 'text-[#3FE397]'
+                            : t.result === 'LOSS'
+                            ? 'text-[#F0B90B]'
+                            : 'text-[#D3C5AC]'
+                        }`}
+                      >
+                        {t.result === 'LOSS' ? 'Refunded' : t.result}
+                      </span>
+                      <div className="text-sm font-bold text-[#E2E2EA] mt-0.5">
+                        {t.result === 'PENDING' ? 'Pending' : `+$${formatUsd(t.payout_amount)}`}
+                      </div>
+                      <div className="text-xs text-[#9B8F79]">
+                        Paid ${formatUsd(t.principal_paid)} · Fee ${formatUsd(t.fee_paid)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#2B3139] text-[11px] font-medium text-[#848E9C] bg-[#1E2329]">
+                <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
                   <th className="py-2.5 px-3">Ticket / Token</th>
                   <th className="py-2.5 px-3 text-right">Paid</th>
                   <th className="py-2.5 px-3">Result</th>
                   <th className="py-2.5 px-3 text-right">Credit</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2B3139] text-xs">
+              <tbody className="divide-y divide-[#33353B] text-xs">
                 {tickets.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-8 px-4 text-center text-[#848E9C]">
+                    <td colSpan={4} className="py-8 px-4 text-center text-[#9B8F79]">
                       No presale lots purchased yet.
                     </td>
                   </tr>
                 ) : (
                   tickets.map((t) => (
-                    <tr key={t.id} className="hover:bg-[#1E2329]">
+                    <tr key={t.id} className="hover:bg-[#282A30]">
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-[#EAECEF]">
-                          {t.token_symbol} <span className="font-mono-tabular text-[#848E9C]">({t.lots_count}x)</span>
+                        <div className="font-semibold text-[#E2E2EA]">
+                          {t.token_symbol} <span className="font-mono-tabular text-[#9B8F79]">({t.lots_count}x)</span>
                         </div>
                         {t.ticket_numbers && t.ticket_numbers.length > 0 && (
-                          <div className="text-[10.5px] font-mono-tabular text-[#F7A600]">
+                          <div className="text-xs font-mono-tabular text-[#F0B90B]">
                             #{t.ticket_numbers.join(' · #')}
                           </div>
                         )}
-                        <div className="text-[11px] font-mono-tabular text-[#707A8A]">{formatDateTime(t.created_at)}</div>
+                        <div className="text-xs font-mono-tabular text-[#9B8F79]">{formatDateTime(t.created_at)}</div>
                       </td>
                       <td className="py-3 px-3 text-right font-mono-tabular whitespace-nowrap">
-                        <div className="text-[#EAECEF]">${formatUsd(t.principal_paid)}</div>
-                        <div className="text-[10.5px] text-[#848E9C]">Fee ${formatUsd(t.fee_paid)}</div>
+                        <div className="text-[#E2E2EA]">${formatUsd(t.principal_paid)}</div>
+                        <div className="text-xs text-[#9B8F79]">Fee ${formatUsd(t.fee_paid)}</div>
                       </td>
                       <td className="py-3 px-3 font-semibold whitespace-nowrap">
                         <span
                           className={
                             t.result === 'WIN'
-                              ? 'text-[#0ECB81]'
+                              ? 'text-[#3FE397]'
                               : t.result === 'LOSS'
-                              ? 'text-[#F7A600]'
-                              : 'text-[#B7BDC6]'
+                              ? 'text-[#F0B90B]'
+                              : 'text-[#D3C5AC]'
                           }
                         >
                           {t.result === 'LOSS' ? 'Refunded' : t.result}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-right font-mono-tabular font-semibold text-[#EAECEF] whitespace-nowrap">
+                      <td className="py-3 px-3 text-right font-mono-tabular font-semibold text-[#E2E2EA] whitespace-nowrap">
                         {t.result === 'PENDING' ? 'Pending' : `+$${formatUsd(t.payout_amount)}`}
                       </td>
                     </tr>

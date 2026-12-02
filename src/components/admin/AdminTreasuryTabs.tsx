@@ -36,51 +36,51 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Hairline KPI Strip */}
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#2B3139]">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B]">
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Pending Verification</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#F7A600]">
+          <div className="text-xs text-[#9B8F79]">Pending Verification</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#F0B90B]">
             {metrics.pendingDepositsCount} · ${formatUsd(metrics.pendingDepositsAmt)}
           </div>
         </div>
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Total Approved Deposits</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#0ECB81]">
+          <div className="text-xs text-[#9B8F79]">Total Approved Deposits</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#3FE397]">
             ${formatUsd(metrics.approvedDepositsTotal)}
           </div>
         </div>
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Total Requests Logged</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#EAECEF]">{data.deposits.length}</div>
+          <div className="text-xs text-[#9B8F79]">Total Requests Logged</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#E2E2EA]">{data.deposits.length}</div>
         </div>
       </div>
 
       {/* Unified Deposits Table Card */}
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C] flex flex-wrap items-center justify-between gap-3">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 p-1 bg-[#1E2329] rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
               {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setDepositStatusFilter(st)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    depositStatusFilter === st ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                    depositStatusFilter === st ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   {st === 'ALL' ? 'All' : st.charAt(0) + st.slice(1).toLowerCase()}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-1 p-1 bg-[#1E2329] rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
               {(['ALL', 'Binance', 'Bybit'] as const).map((gw) => (
                 <button
                   key={gw}
                   type="button"
                   onClick={() => setDepositGatewayFilter(gw)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    depositGatewayFilter === gw ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                    depositGatewayFilter === gw ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   {gw === 'ALL' ? 'All Gateways' : gw}
@@ -90,21 +90,114 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-[#848E9C] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={depositSearch}
               onChange={(e) => setDepositSearch(e.target.value)}
               placeholder="Search user or TrxID..."
-              className="w-full h-9 pl-9 pr-3 text-xs bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+              className="w-full h-9 pl-9 pr-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile: Deposit cards (< md) */}
+        <div className="md:hidden divide-y divide-[#33353B]">
+          {filteredDeposits.length === 0 ? (
+            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">
+              No deposits match the current filters.
+            </div>
+          ) : (
+            filteredDeposits.map((d) => (
+              <div key={d.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-medium text-[#E2E2EA] font-mono-tabular truncate">{d.id}</div>
+                    <div className="text-xs text-[#9B8F79]">{formatDateTime(d.created_at)}</div>
+                  </div>
+                  <span
+                    className={`shrink-0 text-xs font-semibold ${
+                      d.status === 'APPROVED'
+                        ? 'text-[#3FE397]'
+                        : d.status === 'REJECTED'
+                        ? 'text-[#F6465D]'
+                        : 'text-[#F0B90B]'
+                    }`}
+                  >
+                    {d.status}
+                  </span>
+                </div>
+
+                <div className="text-xs">
+                  <div className="font-medium text-[#E2E2EA] truncate">{d.user_name}</div>
+                  <div className="text-[#9B8F79] font-mono-tabular truncate">{d.user_email}</div>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <GatewayLogo gateway={d.gateway} size="sm" />
+                    <span className="font-mono-tabular text-[#9B8F79] truncate">{d.trx_id}</span>
+                  </div>
+                  <span className="shrink-0 font-mono-tabular font-semibold text-[#E2E2EA]">${formatUsd(d.amount)}</span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  {d.screenshot_data ? (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewImg(d.screenshot_data)}
+                      className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-lg border border-[#33353B] bg-[#282A30] text-[#F0B90B] text-xs font-medium whitespace-nowrap"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Inspect Proof</span>
+                    </button>
+                  ) : (
+                    <span className="text-xs text-[#9B8F79]">No proof</span>
+                  )}
+                  {d.status === 'PENDING' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runAction(async () => {
+                            await apiFetch(`/api/admin/deposits/${d.id}/review`, {
+                              method: 'POST',
+                              body: JSON.stringify({ decision: 'APPROVE' }),
+                            });
+                            return `Approved deposit ${d.id} ($${formatUsd(d.amount)}) to ${d.user_name}'s Main Balance.`;
+                          })
+                        }
+                        className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#00C77E] text-white text-xs font-medium whitespace-nowrap"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runAction(async () => {
+                            await apiFetch(`/api/admin/deposits/${d.id}/review`, {
+                              method: 'POST',
+                              body: JSON.stringify({ decision: 'REJECT', admin_note: 'Invalid TrxID' }),
+                            });
+                            return `Rejected deposit ${d.id}.`;
+                          })
+                        }
+                        className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D] text-xs font-medium whitespace-nowrap"
+                      >
+                        Reject
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
+              <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
                 <th className="py-3 px-4">ID · Submitted</th>
                 <th className="py-3 px-4">User</th>
                 <th className="py-3 px-4">Gateway · TrxID</th>
@@ -114,29 +207,29 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                 <th className="py-3 px-4 text-right">Decision</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#2B3139] text-xs">
+            <tbody className="divide-y divide-[#33353B] text-xs">
               {filteredDeposits.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 px-4 text-center text-[#848E9C]">
+                  <td colSpan={7} className="py-10 px-4 text-center text-[#9B8F79]">
                     No deposits match the current filters.
                   </td>
                 </tr>
               ) : (
                 filteredDeposits.map((d) => (
-                  <tr key={d.id} className="hover:bg-[#252A32]/60">
+                  <tr key={d.id} className="hover:bg-[#33353B]/60">
                     <td className="py-3 px-4 font-mono-tabular">
-                      <div className="font-medium text-[#EAECEF]">{d.id}</div>
-                      <div className="text-[#848E9C]">{formatDateTime(d.created_at)}</div>
+                      <div className="font-medium text-[#E2E2EA]">{d.id}</div>
+                      <div className="text-[#9B8F79]">{formatDateTime(d.created_at)}</div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-medium text-[#EAECEF]">{d.user_name}</div>
-                      <div className="text-[#848E9C] font-mono-tabular">{d.user_email}</div>
+                      <div className="font-medium text-[#E2E2EA]">{d.user_name}</div>
+                      <div className="text-[#9B8F79] font-mono-tabular">{d.user_email}</div>
                     </td>
                     <td className="py-3 px-4">
                       <GatewayLogo gateway={d.gateway} size="sm" />
-                      <div className="font-mono-tabular text-[#848E9C] mt-0.5">{d.trx_id}</div>
+                      <div className="font-mono-tabular text-[#9B8F79] mt-0.5">{d.trx_id}</div>
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#EAECEF]">
+                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#E2E2EA]">
                       ${formatUsd(d.amount)}
                     </td>
                     <td className="py-3 px-4">
@@ -144,23 +237,23 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                         <button
                           type="button"
                           onClick={() => setPreviewImg(d.screenshot_data)}
-                          className="inline-flex items-center gap-1 text-[#F7A600] hover:underline font-medium whitespace-nowrap"
+                          className="inline-flex items-center gap-1 text-[#F0B90B] hover:underline font-medium whitespace-nowrap"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Inspect</span>
                         </button>
                       ) : (
-                        <span className="text-[#707A8A]">No proof</span>
+                        <span className="text-[#9B8F79]">No proof</span>
                       )}
                     </td>
                     <td className="py-3 px-4 font-medium">
                       <span
                         className={
                           d.status === 'APPROVED'
-                            ? 'text-[#0ECB81]'
+                            ? 'text-[#3FE397]'
                             : d.status === 'REJECTED'
                             ? 'text-[#F6465D]'
-                            : 'text-[#F7A600]'
+                            : 'text-[#F0B90B]'
                         }
                       >
                         {d.status}
@@ -180,7 +273,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                                 return `Approved deposit ${d.id} ($${formatUsd(d.amount)}) to ${d.user_name}'s Main Balance.`;
                               })
                             }
-                            className="px-3 py-1.5 bg-[#20B26C] hover:bg-[#1A9E5F] text-white font-medium rounded-lg whitespace-nowrap"
+                            className="px-3 py-1.5 bg-[#00C77E] hover:bg-[#00A96B] text-white font-medium rounded-lg whitespace-nowrap"
                           >
                             Approve
                           </button>
@@ -201,7 +294,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                           </button>
                         </div>
                       ) : (
-                        <span className="text-[#707A8A] font-mono-tabular">
+                        <span className="text-[#9B8F79] font-mono-tabular">
                           {d.reviewed_at ? formatDateTime(d.reviewed_at) : 'Reviewed'}
                         </span>
                       )}
@@ -245,51 +338,51 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Hairline KPI Strip */}
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#2B3139]">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B]">
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Pending Payouts (Escrowed)</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#F7A600]">
+          <div className="text-xs text-[#9B8F79]">Pending Payouts (Escrowed)</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#F0B90B]">
             {metrics.pendingWithdrawalsCount} · ${formatUsd(metrics.pendingWithdrawalsAmt)}
           </div>
         </div>
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Approved Payout Volume</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#0ECB81]">
+          <div className="text-xs text-[#9B8F79]">Approved Payout Volume</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#3FE397]">
             ${formatUsd(metrics.approvedWithdrawalsTotal)}
           </div>
         </div>
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Total Withdrawals Logged</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#EAECEF]">{data.withdrawals.length}</div>
+          <div className="text-xs text-[#9B8F79]">Total Withdrawals Logged</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#E2E2EA]">{data.withdrawals.length}</div>
         </div>
       </div>
 
       {/* Unified Withdrawals Table Card */}
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C] flex flex-wrap items-center justify-between gap-3">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 p-1 bg-[#1E2329] rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
               {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setWithdrawStatusFilter(st)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    withdrawStatusFilter === st ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                    withdrawStatusFilter === st ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   {st === 'ALL' ? 'All' : st.charAt(0) + st.slice(1).toLowerCase()}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-1 p-1 bg-[#1E2329] rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
               {(['ALL', 'Binance', 'Bybit'] as const).map((gw) => (
                 <button
                   key={gw}
                   type="button"
                   onClick={() => setWithdrawGatewayFilter(gw)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    withdrawGatewayFilter === gw ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                    withdrawGatewayFilter === gw ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   {gw === 'ALL' ? 'All Gateways' : gw}
@@ -299,21 +392,112 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-[#848E9C] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={withdrawSearch}
               onChange={(e) => setWithdrawSearch(e.target.value)}
               placeholder="Search user or destination..."
-              className="w-full h-9 pl-9 pr-3 text-xs bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+              className="w-full h-9 pl-9 pr-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile: Withdrawal cards (< md) */}
+        <div className="md:hidden divide-y divide-[#33353B]">
+          {filteredWithdrawals.length === 0 ? (
+            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">
+              No withdrawal requests match the current filters.
+            </div>
+          ) : (
+            filteredWithdrawals.map((w) => (
+              <div key={w.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-medium text-[#E2E2EA] font-mono-tabular truncate">{w.id}</div>
+                    <div className="text-xs text-[#9B8F79]">{formatDateTime(w.created_at)}</div>
+                  </div>
+                  <span
+                    className={`shrink-0 text-xs font-semibold ${
+                      w.status === 'APPROVED'
+                        ? 'text-[#3FE397]'
+                        : w.status === 'REJECTED'
+                        ? 'text-[#F6465D]'
+                        : 'text-[#F0B90B]'
+                    }`}
+                  >
+                    {w.status}
+                  </span>
+                </div>
+
+                <div className="text-xs">
+                  <div className="font-medium text-[#E2E2EA] truncate">{w.user_name}</div>
+                  <div className="text-[#9B8F79] font-mono-tabular truncate">{w.user_email}</div>
+                </div>
+
+                <div className="text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <GatewayLogo gateway={w.gateway} size="sm" />
+                    <span className="font-mono-tabular text-[#9B8F79] truncate">{w.destination_address}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Amount</span>
+                    <span className="font-mono-tabular font-semibold text-[#E2E2EA]">${formatUsd(w.amount)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Fee</span>
+                    <span className="font-mono-tabular text-[#9B8F79]">${formatUsd(w.fee_usd ?? 0)}</span>
+                  </div>
+                </div>
+
+                {w.proof_note && <div className="text-xs text-[#D3C5AC]">Note: {w.proof_note}</div>}
+
+                {w.status === 'PENDING' && (
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        runAction(async () => {
+                          await apiFetch(`/api/admin/withdrawals/${w.id}/review`, {
+                            method: 'POST',
+                            body: JSON.stringify({ decision: 'APPROVE' }),
+                          });
+                          return `Approved withdrawal ${w.id} ($${formatUsd(w.amount)}).`;
+                        })
+                      }
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#F0B90B] text-[#111319] text-xs font-bold whitespace-nowrap"
+                    >
+                      Approve Payout
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        runAction(async () => {
+                          await apiFetch(`/api/admin/withdrawals/${w.id}/review`, {
+                            method: 'POST',
+                            body: JSON.stringify({ decision: 'REJECT', admin_note: 'Returned to Main Balance' }),
+                          });
+                          return `Rejected withdrawal ${w.id} and refunded Main Balance.`;
+                        })
+                      }
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D] text-xs font-medium whitespace-nowrap"
+                    >
+                      Reject &amp; Refund
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
+              <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
                 <th className="py-3 px-4">ID · Requested</th>
                 <th className="py-3 px-4">User</th>
                 <th className="py-3 px-4">Gateway · Destination</th>
@@ -323,41 +507,41 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                 <th className="py-3 px-4 text-right">Decision</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#2B3139] text-xs">
+            <tbody className="divide-y divide-[#33353B] text-xs">
               {filteredWithdrawals.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 px-4 text-center text-[#848E9C]">
+                  <td colSpan={7} className="py-10 px-4 text-center text-[#9B8F79]">
                     No withdrawal requests match the current filters.
                   </td>
                 </tr>
               ) : (
                 filteredWithdrawals.map((w) => (
-                  <tr key={w.id} className="hover:bg-[#252A32]/60">
+                  <tr key={w.id} className="hover:bg-[#33353B]/60">
                     <td className="py-3 px-4 font-mono-tabular">
-                      <div className="font-medium text-[#EAECEF]">{w.id}</div>
-                      <div className="text-[#848E9C]">{formatDateTime(w.created_at)}</div>
+                      <div className="font-medium text-[#E2E2EA]">{w.id}</div>
+                      <div className="text-[#9B8F79]">{formatDateTime(w.created_at)}</div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-medium text-[#EAECEF]">{w.user_name}</div>
-                      <div className="text-[#848E9C] font-mono-tabular">{w.user_email}</div>
+                      <div className="font-medium text-[#E2E2EA]">{w.user_name}</div>
+                      <div className="text-[#9B8F79] font-mono-tabular">{w.user_email}</div>
                     </td>
                     <td className="py-3 px-4">
                       <GatewayLogo gateway={w.gateway} size="sm" />
-                      <div className="font-mono-tabular text-[#848E9C] mt-0.5">{w.destination_address}</div>
+                      <div className="font-mono-tabular text-[#9B8F79] mt-0.5">{w.destination_address}</div>
                     </td>
                     <td className="py-3 px-4 text-right font-mono-tabular">
-                      <div className="font-semibold text-[#EAECEF]">${formatUsd(w.amount)}</div>
-                      <div className="text-[#848E9C]">Fee ${formatUsd(w.fee_usd ?? 0)}</div>
+                      <div className="font-semibold text-[#E2E2EA]">${formatUsd(w.amount)}</div>
+                      <div className="text-[#9B8F79]">Fee ${formatUsd(w.fee_usd ?? 0)}</div>
                     </td>
-                    <td className="py-3 px-4 text-[#B7BDC6]">{w.proof_note || '—'}</td>
+                    <td className="py-3 px-4 text-[#D3C5AC]">{w.proof_note || '—'}</td>
                     <td className="py-3 px-4 font-medium">
                       <span
                         className={
                           w.status === 'APPROVED'
-                            ? 'text-[#0ECB81]'
+                            ? 'text-[#3FE397]'
                             : w.status === 'REJECTED'
                             ? 'text-[#F6465D]'
-                            : 'text-[#F7A600]'
+                            : 'text-[#F0B90B]'
                         }
                       >
                         {w.status}
@@ -377,7 +561,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                                 return `Approved withdrawal ${w.id} ($${formatUsd(w.amount)}).`;
                               })
                             }
-                            className="px-3 py-1.5 bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] font-bold rounded-lg whitespace-nowrap"
+                            className="px-3 py-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] font-bold rounded-lg whitespace-nowrap"
                           >
                             Approve Payout
                           </button>
@@ -398,7 +582,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                           </button>
                         </div>
                       ) : (
-                        <span className="text-[#707A8A] font-mono-tabular">
+                        <span className="text-[#9B8F79] font-mono-tabular">
                           {w.reviewed_at ? formatDateTime(w.reviewed_at) : 'Processed'}
                         </span>
                       )}
@@ -474,22 +658,22 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
             return `Transfer ${res.referenceId} completed ($${formatUsd(res.amount)}).`;
           });
         }}
-        className="lg:col-span-4 border border-[#2B3139] rounded-xl bg-[#161A1E] p-5 flex flex-col justify-between space-y-5"
+        className="lg:col-span-4 border border-[#33353B] rounded-xl bg-[#191B21] p-5 flex flex-col justify-between space-y-5"
       >
         <div className="space-y-4">
-          <div className="pb-3.5 border-b border-[#2B3139]">
-            <h2 className="text-sm font-semibold text-[#EAECEF]">Direct Send &amp; Treasury Transfer</h2>
-            <p className="text-xs text-[#848E9C] mt-0.5">
+          <div className="pb-3.5 border-b border-[#33353B]">
+            <h2 className="text-sm font-semibold text-[#E2E2EA]">Direct Send &amp; Treasury Transfer</h2>
+            <p className="text-xs text-[#9B8F79] mt-0.5">
               Send USDT from platform treasury or route peer transfers between accounts.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-1 p-1 bg-[#1E2329] rounded-lg">
+          <div className="grid grid-cols-2 gap-1 p-1 bg-[#282A30] rounded-lg">
             <button
               type="button"
               onClick={() => setSendMode('TREASURY_SEND')}
               className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
-                sendMode === 'TREASURY_SEND' ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                sendMode === 'TREASURY_SEND' ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
               }`}
             >
               Treasury → User
@@ -498,7 +682,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
               type="button"
               onClick={() => setSendMode('USER_TO_USER')}
               className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
-                sendMode === 'USER_TO_USER' ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                sendMode === 'USER_TO_USER' ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
               }`}
             >
               User → User
@@ -507,7 +691,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
 
           {sendMode === 'USER_TO_USER' && (
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Sender Account</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Sender Account</label>
               <SelectDropdown
                 value={sendFromId}
                 onChange={setSendFromId}
@@ -521,7 +705,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Recipient Account</label>
+            <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Recipient Account</label>
             <SelectDropdown
               value={sendToId}
               onChange={setSendToId}
@@ -535,7 +719,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
 
           {sendMode === 'TREASURY_SEND' && (
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Target Wallet</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Target Wallet</label>
               <div className="grid grid-cols-2 gap-2">
                 {(['MAIN', 'CLAIMABLE'] as const).map((wt) => (
                   <button
@@ -544,8 +728,8 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
                     onClick={() => setSendWalletType(wt)}
                     className={`h-9 text-xs font-medium rounded-lg border ${
                       sendWalletType === wt
-                        ? 'border-[#F7A600] bg-[#F7A600]/10 text-[#F7A600] font-semibold'
-                        : 'border-[#2B3139] bg-[#1E2329] text-[#B7BDC6] hover:bg-[#252A32]'
+                        ? 'border-[#F0B90B] bg-[#F0B90B]/10 text-[#F0B90B] font-semibold'
+                        : 'border-[#33353B] bg-[#282A30] text-[#D3C5AC] hover:bg-[#33353B]'
                     }`}
                   >
                     {wt === 'MAIN' ? 'Main Balance' : 'Claimable Wallet'}
@@ -556,7 +740,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Amount (USDT)</label>
+            <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Amount (USDT)</label>
             <input
               type="number"
               step="0.01"
@@ -564,18 +748,18 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
               required
               value={sendAmount}
               onChange={(e) => setSendAmount(e.target.value)}
-              className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+              className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Reference Note</label>
+            <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Reference Note</label>
             <input
               type="text"
               value={sendNote}
               onChange={(e) => setSendNote(e.target.value)}
               placeholder="Settlement, bonus, or OTC transfer"
-              className="w-full h-10 px-3 text-xs bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+              className="w-full h-10 px-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
         </div>
@@ -583,34 +767,67 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
         <button
           type="submit"
           disabled={!sendToId || (sendMode === 'USER_TO_USER' && !sendFromId)}
-          className="w-full h-10 bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-50 text-[#0B0E11] text-xs font-semibold rounded-lg transition-colors"
+          className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#111319] text-xs font-semibold rounded-lg transition-colors"
         >
           Execute Transfer Now
         </button>
       </form>
 
-      <div className="lg:col-span-8 border border-[#2B3139] rounded-xl bg-[#161A1E] flex flex-col overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="lg:col-span-8 border border-[#33353B] rounded-xl bg-[#191B21] flex flex-col overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#EAECEF]">Send &amp; Internal Transfer Feed</h2>
-            <p className="text-xs text-[#848E9C]">All peer-to-peer sends, treasury disbursements, and manual wallet adjustments.</p>
+            <h2 className="text-sm font-semibold text-[#E2E2EA]">Send &amp; Internal Transfer Feed</h2>
+            <p className="text-xs text-[#9B8F79]">All peer-to-peer sends, treasury disbursements, and manual wallet adjustments.</p>
           </div>
           <div className="relative w-full sm:w-56">
-            <Search className="w-3.5 h-3.5 text-[#707A8A] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={sendSearch}
               onChange={(e) => setSendSearch(e.target.value)}
               placeholder="Filter user or ref ID..."
-              className="w-full h-8 pl-8 pr-3 text-xs bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+              className="w-full h-8 pl-8 pr-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
         </div>
 
-        <div className="overflow-x-auto flex-1">
+        {/* Mobile: Transfer cards (< md) */}
+        <div className="md:hidden divide-y divide-[#33353B] flex-1">
+          {sendTransactions.length === 0 ? (
+            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No transfer records found.</div>
+          ) : (
+            sendTransactions.map((tx) => (
+              <div key={tx.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-medium text-[#E2E2EA] font-mono-tabular truncate">{tx.reference_id}</div>
+                    <div className="text-xs text-[#9B8F79]">{formatDateTime(tx.created_at)}</div>
+                  </div>
+                  <span
+                    className={`shrink-0 font-mono-tabular font-semibold text-sm ${
+                      tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                    }`}
+                  >
+                    {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}
+                  </span>
+                </div>
+                <div className="text-xs">
+                  <div className="font-medium text-[#E2E2EA] truncate">{tx.user_name}</div>
+                  <div className="text-[#9B8F79] font-mono-tabular truncate">{tx.user_id}</div>
+                </div>
+                <div className="text-xs font-mono-tabular text-[#D3C5AC]">
+                  {tx.tx_type} · {tx.wallet_type}
+                </div>
+                <div className="text-xs text-[#D3C5AC]">{tx.description}</div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto flex-1">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
+              <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
                 <th className="py-2.5 px-4">Ref · Time</th>
                 <th className="py-2.5 px-4">Account</th>
                 <th className="py-2.5 px-4">Type</th>
@@ -618,31 +835,31 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
                 <th className="py-2.5 px-4 text-right">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#2B3139] text-xs">
+            <tbody className="divide-y divide-[#33353B] text-xs">
               {sendTransactions.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-10 px-4 text-center text-[#848E9C]">
+                  <td colSpan={5} className="py-10 px-4 text-center text-[#9B8F79]">
                     No transfer records found.
                   </td>
                 </tr>
               ) : (
                 sendTransactions.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-[#1E2329]">
+                  <tr key={tx.id} className="hover:bg-[#282A30]">
                     <td className="py-2.5 px-4 font-mono-tabular whitespace-nowrap">
-                      <div className="font-medium text-[#EAECEF]">{tx.reference_id}</div>
-                      <div className="text-[#848E9C]">{formatDateTime(tx.created_at)}</div>
+                      <div className="font-medium text-[#E2E2EA]">{tx.reference_id}</div>
+                      <div className="text-[#9B8F79]">{formatDateTime(tx.created_at)}</div>
                     </td>
                     <td className="py-2.5 px-4">
-                      <div className="font-medium text-[#EAECEF]">{tx.user_name}</div>
-                      <div className="text-[#848E9C] font-mono-tabular">{tx.user_id}</div>
+                      <div className="font-medium text-[#E2E2EA]">{tx.user_name}</div>
+                      <div className="text-[#9B8F79] font-mono-tabular">{tx.user_id}</div>
                     </td>
-                    <td className="py-2.5 px-4 font-mono-tabular text-[#B7BDC6]">
+                    <td className="py-2.5 px-4 font-mono-tabular text-[#D3C5AC]">
                       {tx.tx_type} · {tx.wallet_type}
                     </td>
-                    <td className="py-2.5 px-4 text-[#B7BDC6]">{tx.description}</td>
+                    <td className="py-2.5 px-4 text-[#D3C5AC]">{tx.description}</td>
                     <td
                       className={`py-2.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                        tx.amount >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                        tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
                       }`}
                     >
                       {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}

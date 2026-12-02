@@ -29,19 +29,23 @@ import { SUPPORTED_FIAT_CODES } from '../lib/currencies';
 import type { MarketPair, PlatformSettings } from '../types';
 import { CryptoIcon } from './CryptoIcon';
 import { HeroMarketBoard } from './HeroMarketBoard';
+import { LiveCoinTicker } from './LiveCoinTicker';
 import { LegalDocsModal, type LegalDocTab } from './LegalDocsModal';
 import { NepefyLogo, NepefyMark } from './NepefyLogo';
+import heroWorkstationImg from '../assets/images/crypto_global_desk_hero_1795978558377.jpg';
+import mobileAppShowcaseImg from '../assets/images/crypto_mobile_app_mockup_1795978557531.jpg';
 
 interface HomePageProps {
   markets: MarketPair[];
+  marketFeedLive: boolean;
   publicSettings: PlatformSettings | null;
   onOpenAuth: (mode: 'LOGIN' | 'SIGNUP') => void;
 }
 
 type MarketFilter = 'ALL' | 'GAINERS' | 'VOLUME';
 
-const HERO_WORKSTATION_IMG = '/src/assets/images/crypto_global_desk_hero_1795978558377.jpg';
-const MOBILE_APP_SHOWCASE_IMG = '/src/assets/images/crypto_mobile_app_mockup_1795978557531.jpg';
+const HERO_WORKSTATION_IMG = heroWorkstationImg;
+const MOBILE_APP_SHOWCASE_IMG = mobileAppShowcaseImg;
 
 const STAKING_PLANS = [
   { id: '6M', months: 6, apr: 18, label: '6 Months' },
@@ -62,6 +66,7 @@ const formatCompactTurnover = (value: number | undefined): string => {
 
 export const HomePage: React.FC<HomePageProps> = ({
   markets,
+  marketFeedLive,
   publicSettings,
   onOpenAuth,
 }) => {
@@ -157,7 +162,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     QRCode.toDataURL(targetUrl, {
       width: 220,
       margin: 1,
-      color: { dark: '#080C15', light: '#ffffff' },
+      color: { dark: '#111319', light: '#ffffff' },
     })
       .then(setQrDataUrl)
       .catch(() => {});
@@ -262,59 +267,37 @@ export const HomePage: React.FC<HomePageProps> = ({
   ];
 
   return (
-    <div id="top" className="min-h-screen bg-[#070B14] text-slate-100 flex flex-col relative overflow-x-hidden">
+    <div id="top" className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col relative overflow-x-hidden">
       {/* Live Market Ticker Strip */}
-      <div className="bg-[#050810] border-b border-white/[0.07]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4 text-[11px] sm:text-xs">
+      <div className="bg-[#111319] border-b border-[#33353B]">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4 text-xs sm:text-xs">
           <div className="flex items-center gap-3 overflow-x-auto no-scrollbar min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#10182B] border border-blue-500/30 text-[10px] font-semibold tracking-wider text-blue-400 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-400" aria-hidden="true" />
-              <span>LIVE</span>
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#282A30] border text-xs font-semibold tracking-wider shrink-0 ${
+                marketFeedLive
+                  ? 'border-[#3FE397]/30 text-[#3FE397]'
+                  : 'border-[#F0B90B]/30 text-[#F0B90B]'
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  marketFeedLive ? 'bg-[#3FE397]' : 'bg-[#F0B90B] animate-pulse'
+                }`}
+                aria-hidden="true"
+              />
+              <span>{marketFeedLive ? 'LIVE' : 'SYNCING'}</span>
             </span>
 
-            <div className="flex items-center divide-x divide-white/10 min-w-0">
-              {tickerPairs.map((pair, idx) => {
-                const dec = getPriceDecimals(pair.current_price);
-                const chg = Number(pair.change_24h_pct || 0);
-                const up = chg >= 0;
-                return (
-                  <button
-                    key={pair.symbol}
-                    type="button"
-                    onClick={() => setBoardSymbol(pair.symbol)}
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:text-white transition-colors cursor-pointer ${
-                      idx === 0 ? 'pr-3' : 'px-3'
-                    }`}
-                  >
-                    {idx > 0 && <CryptoIcon symbol={pair.symbol} size="xs" />}
-                    {idx > 0 && <span className="font-semibold text-slate-300">{pair.base_asset}</span>}
-                    <span className="font-mono-tabular font-medium text-slate-100">
-                      ${formatUsd(pair.current_price, dec)}
-                    </span>
-                    <span
-                      className={`font-mono-tabular font-semibold ${
-                        up ? 'text-emerald-400' : 'text-rose-400'
-                      }`}
-                    >
-                      {up ? '+' : ''}
-                      {chg.toFixed(2)}%
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            {markets.length === 0 && (
-              <span className="text-slate-500 whitespace-nowrap">Waiting for live market feed…</span>
-            )}
+            <LiveCoinTicker markets={tickerPairs} onSelectCoin={setBoardSymbol} />
           </div>
 
-          <div className="hidden xl:flex items-center gap-5 shrink-0 text-[11px] text-slate-400">
+          <div className="hidden xl:flex items-center gap-5 shrink-0 text-xs text-[#9B8F79]">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#3FE397]" />
               <span>Escrow protected</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-blue-400" />
+              <Zap className="w-3.5 h-3.5 text-[#F0B90B]" />
               <span>24/7 settlement</span>
             </span>
           </div>
@@ -325,22 +308,22 @@ export const HomePage: React.FC<HomePageProps> = ({
       <header
         className={`sticky top-0 z-40 transition-colors duration-200 border-b ${
           scrolled
-            ? 'bg-[#070B14]/95 backdrop-blur-md border-white/10'
-            : 'bg-[#070B14]/90 backdrop-blur-sm border-white/[0.06]'
+            ? 'bg-[#111319]/95 backdrop-blur-md border-[#33353B]'
+            : 'bg-[#111319]/90 backdrop-blur-sm border-[#33353B]'
         }`}
       >
         <div className="max-w-[1360px] mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
           <a
             href="#top"
-            className="inline-flex items-center whitespace-nowrap shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
+            className="inline-flex items-center whitespace-nowrap shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F0B90B]"
             aria-label="Nepefy Home"
           >
-            <NepefyLogo size="sm" showTagline={false} darkMode accentVariant="blue" />
+            <NepefyLogo size="sm" darkMode />
           </a>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300"
+            className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#D3C5AC]"
           >
             {navItems.map((item) => (
               <a
@@ -357,14 +340,14 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={() => onOpenAuth('LOGIN')}
-              className="hidden sm:inline-flex px-4 py-2 text-xs sm:text-sm font-medium text-slate-200 hover:text-white bg-[#0D131F] hover:bg-[#151D2F] border border-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex px-4 py-2 text-xs sm:text-sm font-medium text-[#E2E2EA] hover:text-white bg-[#191B21] hover:bg-[#282A30] border border-[#33353B] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Log in
             </button>
             <button
               type="button"
               onClick={() => onOpenAuth('SIGNUP')}
-              className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_4px_18px_rgba(37,99,235,0.35)]"
+              className="px-4 py-2 text-xs sm:text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_4px_18px_rgba(247,166,0,0.25)]"
             >
               Create account
             </button>
@@ -373,7 +356,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl border border-white/10 bg-[#0D131F] text-slate-100 hover:border-blue-500/60 cursor-pointer"
+              className="lg:hidden min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl border border-[#33353B] bg-[#191B21] text-[#E2E2EA] hover:border-[#F0B90B]/60 cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -382,27 +365,27 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-white/10 bg-[#0B101B] px-4 py-4 space-y-2">
+          <div className="lg:hidden border-t border-[#33353B] bg-[#1D1F26] px-4 py-4 space-y-2">
             <div className="space-y-1">
               {navItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/[0.05] rounded-lg"
+                  className="block px-3 py-2.5 text-sm font-medium text-[#E2E2EA] hover:bg-white/[0.05] rounded-lg"
                 >
                   {item.label}
                 </a>
               ))}
             </div>
-            <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2.5">
+            <div className="pt-3 border-t border-[#33353B] grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onOpenAuth('LOGIN');
                 }}
-                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-100 bg-[#111827] border border-white/10 rounded-xl text-center cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#E2E2EA] bg-[#282A30] border border-[#33353B] rounded-xl text-center cursor-pointer"
               >
                 Log in
               </button>
@@ -412,7 +395,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   setMobileMenuOpen(false);
                   onOpenAuth('SIGNUP');
                 }}
-                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-[#2563EB] rounded-xl text-center cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#111319] bg-[#F0B90B] rounded-xl text-center cursor-pointer"
               >
                 Create account
               </button>
@@ -422,12 +405,12 @@ export const HomePage: React.FC<HomePageProps> = ({
       </header>
 
       {publicSettings?.maintenanceMode && (
-        <div className="border-b border-blue-500/30 bg-blue-500/10 px-4 sm:px-6 py-2.5">
-          <div className="max-w-[1360px] mx-auto flex items-center gap-2.5 text-xs text-blue-300">
+        <div className="border-b border-[#F0B90B]/30 bg-[#F0B90B]/10 px-4 sm:px-6 py-2.5">
+          <div className="max-w-[1360px] mx-auto flex items-center gap-2.5 text-xs text-[#FFD87F]">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>
               <strong className="font-semibold">Maintenance Notice:</strong>{' '}
-              <span className="text-slate-100">{publicSettings.maintenanceMessage}</span>
+              <span className="text-[#E2E2EA]">{publicSettings.maintenanceMessage}</span>
             </span>
           </div>
         </div>
@@ -436,29 +419,29 @@ export const HomePage: React.FC<HomePageProps> = ({
       <main className="flex-1">
         {/* SECTION 1: Hero Split */}
         <section
-          className="relative border-b border-white/[0.08]"
+          className="relative border-b border-[#33353B]"
           style={{
             background:
-              'radial-gradient(ellipse 68% 60% at 14% 28%, rgba(37, 99, 235, 0.14), transparent 72%), radial-gradient(ellipse 50% 45% at 85% 22%, rgba(99, 102, 241, 0.08), transparent 70%), #070B14',
+              'radial-gradient(ellipse 68% 60% at 14% 28%, rgba(247, 166, 0, 0.12), transparent 72%), radial-gradient(ellipse 50% 45% at 85% 22%, rgba(247, 166, 0, 0.05), transparent 70%), #111319',
           }}
         >
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-16 lg:pb-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               {/* Left 6 Cols */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0D1322] border border-white/10 text-xs font-medium text-slate-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#6366F1]" aria-hidden="true" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#191B21] border border-[#33353B] text-xs font-medium text-[#D3C5AC]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
                   <span>Spot · P2P · Earn — one account, one ledger</span>
                 </div>
 
-                <h1 className="text-[40px] sm:text-[52px] lg:text-[58px] font-bold tracking-tight leading-[1.06] text-balance max-w-xl">
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-balance max-w-xl">
                   <span className="block text-white">Trade the market.</span>
-                  <span className="block text-[#2962FF] sm:bg-gradient-to-r sm:from-[#2962FF] sm:to-[#4F46E5] sm:bg-clip-text sm:text-transparent">
+                  <span className="block text-[#F0B90B] sm:bg-gradient-to-r sm:from-[#F0B90B] sm:to-[#FFD87F] sm:bg-clip-text sm:text-transparent">
                     Earn while it moves.
                   </span>
                 </h1>
 
-                <p className="text-sm sm:text-base lg:text-[17px] text-slate-400 leading-relaxed max-w-xl">
+                <p className="text-sm sm:text-base lg:text-lg text-[#9B8F79] leading-relaxed max-w-xl">
                   Deep spot order books, escrow-protected P2P in {SUPPORTED_FIAT_CODES.length} fiat currencies
                   and fixed-term staking vaults up to 25% APR. Engineered on a single auditable ledger, live 24/7.
                 </p>
@@ -467,7 +450,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenAuth('SIGNUP')}
-                    className="min-h-[46px] px-6 py-3 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer shadow-[0_8px_24px_rgba(37,99,235,0.35)]"
+                    className="min-h-[46px] px-6 py-3 text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer shadow-[0_8px_24px_rgba(247,166,0,0.25)]"
                   >
                     <span>Create free account</span>
                     <ArrowRight className="w-4 h-4" />
@@ -475,50 +458,50 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                   <a
                     href="#markets"
-                    className="min-h-[46px] px-5 py-3 text-sm font-semibold text-slate-100 bg-[#0D131F] hover:bg-[#151E30] border border-white/10 rounded-xl inline-flex items-center gap-2 whitespace-nowrap transition-colors"
+                    className="min-h-[46px] px-5 py-3 text-sm font-semibold text-[#E2E2EA] bg-[#191B21] hover:bg-[#282A30] border border-[#33353B] rounded-xl inline-flex items-center gap-2 whitespace-nowrap transition-colors"
                   >
                     <span>Explore markets</span>
                   </a>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400 pt-1">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#9B8F79] pt-1">
                   <span className="inline-flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-[#3FE397]" />
                     <span>No deposit fees</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-[#3FE397]" />
                     <span>Email OTP + TOTP 2FA</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-[#3FE397]" />
                     <span>Withdrawals 24/7</span>
                   </span>
                 </div>
 
                 {/* 4-Column Hairline KPI Card */}
                 <div className="pt-2 max-w-xl">
-                  <div className="rounded-xl border border-white/10 bg-[#0B101B]/90 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
+                  <div className="rounded-xl border border-[#33353B] bg-[#1D1F26]/90 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B]">
                     <div className="px-4 py-3.5">
-                      <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">PAIRS</div>
+                      <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">PAIRS</div>
                       <div className="text-lg font-bold font-mono-tabular text-white mt-0.5">
                         {markets.length > 0 ? `${markets.length}+` : '—'}
                       </div>
                     </div>
                     <div className="px-4 py-3.5">
-                      <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">FIAT P2P</div>
+                      <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">FIAT P2P</div>
                       <div className="text-lg font-bold font-mono-tabular text-white mt-0.5">
                         {SUPPORTED_FIAT_CODES.length}
                       </div>
                     </div>
                     <div className="px-4 py-3.5">
-                      <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">MAX APR</div>
+                      <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">MAX APR</div>
                       <div className="text-lg font-bold font-mono-tabular text-white mt-0.5">
                         {STAKING_PLANS[STAKING_PLANS.length - 1].apr}%
                       </div>
                     </div>
                     <div className="px-4 py-3.5">
-                      <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">SUPPORT</div>
+                      <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">SUPPORT</div>
                       <div className="text-lg font-bold font-mono-tabular text-white mt-0.5">24/7</div>
                     </div>
                   </div>
@@ -529,6 +512,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="lg:col-span-6">
                 <HeroMarketBoard
                   markets={markets}
+                  marketFeedLive={marketFeedLive}
                   selectedSymbol={boardSymbol}
                   onSelectSymbol={setBoardSymbol}
                   onTradeClick={() => onOpenAuth('LOGIN')}
@@ -539,20 +523,20 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* SECTION 2: Live Markets Orderboard + Instant Spot Estimator */}
-        <section id="markets" className="scroll-mt-20 py-14 lg:py-20 bg-[#070B14] border-b border-white/[0.08]">
+        <section id="markets" className="scroll-mt-20 py-14 lg:py-20 bg-[#111319] border-b border-[#33353B]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
                   Live Digital Asset Markets
                 </h2>
-                <p className="mt-1.5 text-sm text-slate-400">
+                <p className="mt-1.5 text-sm text-[#9B8F79]">
                   Streaming WebSocket price feeds, 24-hour range telemetry, and instant execution access.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-1 p-1 bg-[#0D131F] border border-white/10 rounded-xl">
+                <div className="flex items-center gap-1 p-1 bg-[#191B21] border border-[#33353B] rounded-xl">
                   {(
                     [
                       { key: 'ALL', label: 'All Assets' },
@@ -566,8 +550,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                       onClick={() => setMarketFilter(tab.key)}
                       className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                         marketFilter === tab.key
-                          ? 'bg-[#2563EB] text-white'
-                          : 'text-slate-400 hover:text-white'
+                          ? 'bg-[#F0B90B] text-[#111319]'
+                          : 'text-[#9B8F79] hover:text-white'
                       }`}
                     >
                       {tab.label}
@@ -576,33 +560,33 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
 
                 <div className="relative flex-1 sm:flex-initial">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Filter symbol..."
                     aria-label="Filter cryptocurrency markets"
-                    className="h-9 w-full sm:w-48 pl-9 pr-3 text-xs bg-[#0D131F] text-white placeholder-slate-500 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500"
+                    className="h-9 w-full sm:w-48 pl-9 pr-3 text-xs bg-[#191B21] text-white placeholder-[#9B8F79] border border-[#33353B] rounded-xl focus:outline-none focus:border-[#F0B90B]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Spot Conversion Estimator Strip */}
-            <div className="rounded-2xl border border-white/10 bg-[#0D131F] p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div className="rounded-2xl border border-[#33353B] bg-[#191B21] p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
               <div className="lg:col-span-3 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
-                  <ArrowLeftRight className="w-4 h-4 text-blue-400" />
+                <div className="w-10 h-10 rounded-xl bg-[#F0B90B]/10 border border-[#F0B90B]/20 flex items-center justify-center shrink-0">
+                  <ArrowLeftRight className="w-4 h-4 text-[#F0B90B]" />
                 </div>
                 <div>
                   <div className="text-sm font-semibold text-white">Instant Spot Estimator</div>
-                  <div className="text-xs text-slate-400">Live USDT quote preview</div>
+                  <div className="text-xs text-[#9B8F79]">Live USDT quote preview</div>
                 </div>
               </div>
 
               <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#080C15] border border-white/10">
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#111319] border border-[#33353B]">
                   <input
                     type="number"
                     min="1"
@@ -612,11 +596,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                     aria-label="USDT amount to estimate"
                     className="w-full bg-transparent text-sm font-bold font-mono-tabular text-white focus:outline-none"
                   />
-                  <span className="text-xs font-semibold text-slate-300 shrink-0">USDT</span>
+                  <span className="text-xs font-semibold text-[#D3C5AC] shrink-0">USDT</span>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#080C15] border border-white/10">
-                  <span className="text-sm font-bold font-mono-tabular text-emerald-400 truncate">
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#111319] border border-[#33353B]">
+                  <span className="text-sm font-bold font-mono-tabular text-[#3FE397] truncate">
                     {estimatedBaseOutput > 0
                       ? estimatedBaseOutput.toFixed(estimatedBaseOutput >= 1 ? 4 : 6)
                       : '0.0000'}
@@ -626,7 +610,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onChange={(e) => setConvertSymbol(e.target.value)}
                     aria-label="Select cryptocurrency for quote"
                     disabled={markets.length === 0}
-                    className="bg-[#12192B] border border-white/10 rounded-lg px-2.5 py-1 text-xs font-semibold text-white focus:outline-none focus:border-blue-500 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="bg-[#282A30] border border-[#33353B] rounded-lg px-2.5 py-1 text-xs font-semibold text-white focus:outline-none focus:border-[#F0B90B] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {markets.length === 0 && <option value="">No live pairs</option>}
                     {markets.map((m) => (
@@ -642,7 +626,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('SIGNUP')}
-                  className="w-full lg:w-auto min-h-[40px] px-5 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="w-full lg:w-auto min-h-[40px] px-5 py-2 text-xs font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-xl transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <span>Buy {activeConvertPair?.base_asset || 'Crypto'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -650,12 +634,12 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#0D131F] overflow-hidden">
+            <div className="rounded-2xl border border-[#33353B] bg-[#191B21] overflow-hidden">
               {/* Desktop Table */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-white/10 bg-[#0A0F1A] text-xs font-semibold text-slate-400">
+                    <tr className="border-b border-[#33353B] bg-[#1D1F26] text-xs font-semibold text-[#9B8F79]">
                       <th className="py-3.5 px-5">Asset</th>
                       <th className="py-3.5 px-4 text-right">Last Price</th>
                       <th className="py-3.5 px-4 text-right">24h Change</th>
@@ -664,10 +648,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <th className="py-3.5 px-5 text-right">Execution</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06] text-sm">
+                  <tbody className="divide-y divide-[#33353B] text-sm">
                     {filteredMarkets.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-12 text-center text-sm text-slate-400">
+                        <td colSpan={6} className="py-12 text-center text-sm text-[#9B8F79]">
                           {markets.length === 0
                             ? 'Connecting to live market stream...'
                             : `No markets match "${searchQuery}".`}
@@ -686,11 +670,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 <div>
                                   <div className="font-semibold text-white whitespace-nowrap">
                                     {pair.name}{' '}
-                                    <span className="text-xs font-normal text-slate-400">
+                                    <span className="text-xs font-normal text-[#9B8F79]">
                                       {pair.base_asset}
                                     </span>
                                   </div>
-                                  <div className="text-xs text-slate-400">{pair.symbol}</div>
+                                  <div className="text-xs text-[#9B8F79]">{pair.symbol}</div>
                                 </div>
                               </div>
                             </td>
@@ -700,7 +684,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
                               <span
                                 className={`inline-flex items-center justify-end gap-1 font-mono-tabular text-xs font-semibold ${
-                                  isUp ? 'text-emerald-400' : 'text-rose-400'
+                                  isUp ? 'text-[#3FE397]' : 'text-[#F6465D]'
                                 }`}
                               >
                                 {isUp ? (
@@ -714,18 +698,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 </span>
                               </span>
                             </td>
-                            <td className="py-3.5 px-4 text-right font-mono-tabular text-xs text-slate-300 whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-right font-mono-tabular text-xs text-[#D3C5AC] whitespace-nowrap">
                               ${formatUsd(pair.high_24h || pair.current_price, dec)} / $
                               {formatUsd(pair.low_24h || pair.current_price, dec)}
                             </td>
-                            <td className="py-3.5 px-4 text-right font-mono-tabular text-xs text-slate-400 whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-right font-mono-tabular text-xs text-[#9B8F79] whitespace-nowrap">
                               {formatCompactTurnover(pair.turnover_24h)}
                             </td>
                             <td className="py-3.5 px-5 text-right whitespace-nowrap">
                               <button
                                 type="button"
                                 onClick={() => onOpenAuth('LOGIN')}
-                                className="px-3.5 py-1.5 text-xs font-semibold text-slate-100 hover:text-white bg-[#151D2F] hover:bg-[#2563EB] border border-white/10 hover:border-[#2563EB] rounded-lg transition-colors cursor-pointer"
+                                className="px-3.5 py-1.5 text-xs font-semibold text-[#E2E2EA] hover:text-[#111319] bg-[#282A30] hover:bg-[#F0B90B] border border-[#33353B] hover:border-[#F0B90B] rounded-lg transition-colors cursor-pointer"
                               >
                                 Trade
                               </button>
@@ -739,9 +723,9 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {/* Mobile Stacked Market List (<md) */}
-              <div className="md:hidden divide-y divide-white/[0.06]">
+              <div className="md:hidden divide-y divide-[#33353B]">
                 {filteredMarkets.length === 0 ? (
-                  <div className="py-10 text-center text-sm text-slate-400">
+                  <div className="py-10 text-center text-sm text-[#9B8F79]">
                     {markets.length === 0
                       ? 'Connecting to live market stream...'
                       : `No markets match "${searchQuery}".`}
@@ -759,7 +743,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <div className="font-semibold text-white text-sm truncate">
                               {pair.symbol}
                             </div>
-                            <div className="text-xs text-slate-400 truncate">
+                            <div className="text-xs text-[#9B8F79] truncate">
                               {pair.name} · {formatCompactTurnover(pair.turnover_24h)}
                             </div>
                           </div>
@@ -772,7 +756,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             </div>
                             <div
                               className={`font-mono-tabular text-xs font-semibold ${
-                                isUp ? 'text-emerald-400' : 'text-rose-400'
+                                isUp ? 'text-[#3FE397]' : 'text-[#F6465D]'
                               }`}
                             >
                               {isUp ? '+' : ''}
@@ -782,7 +766,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenAuth('LOGIN')}
-                            className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2563EB] rounded-lg cursor-pointer"
+                            className="px-3 py-1.5 text-xs font-semibold text-[#111319] bg-[#F0B90B] rounded-lg cursor-pointer"
                           >
                             Trade
                           </button>
@@ -794,14 +778,14 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {markets.length > 8 && !searchQuery.trim() && (
-                <div className="px-5 py-3.5 border-t border-white/10 bg-[#0A0F1A] flex items-center justify-between text-xs text-slate-400">
+                <div className="px-5 py-3.5 border-t border-[#33353B] bg-[#1D1F26] flex items-center justify-between text-xs text-[#9B8F79]">
                   <span className="font-mono-tabular">
                     Showing {filteredMarkets.length} of {markets.length} active pairs
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowAllPairs((v) => !v)}
-                    className="font-semibold text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
+                    className="font-semibold text-[#F0B90B] hover:text-[#FFD87F] transition-colors cursor-pointer"
                   >
                     {showAllPairs ? 'Show Top 8 Pairs' : `View All ${markets.length} Pairs`}
                   </button>
@@ -812,21 +796,21 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* SECTION 3: Architectural Product Ecosystem */}
-        <section id="products" className="scroll-mt-20 py-14 lg:py-20 border-b border-white/[0.08] bg-[#0A0E19]">
+        <section id="products" className="scroll-mt-20 py-14 lg:py-20 border-b border-[#33353B] bg-[#1D1F26]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="max-w-2xl">
                 <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight text-balance">
                   One Financial Architecture for Trading, P2P &amp; Passive Yield
                 </h2>
-                <p className="mt-2.5 text-sm text-slate-400 leading-relaxed">
+                <p className="mt-2.5 text-sm text-[#9B8F79] leading-relaxed">
                   Every module shares an auditable dual-wallet ledger separating active spot margin from earned rewards.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenAuth('SIGNUP')}
-                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap self-start md:self-auto cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap self-start md:self-auto cursor-pointer"
               >
                 <span>Open Account</span>
                 <ArrowRight className="w-4 h-4" />
@@ -835,8 +819,8 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Tier 1: Asymmetric 7 / 5 Visual Showcase + Dual-Wallet Explanation */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              <div className="lg:col-span-7 rounded-2xl border border-white/10 bg-[#0D131F] overflow-hidden flex flex-col">
-                <div className="relative h-64 sm:h-80 lg:flex-1 bg-[#070B14] overflow-hidden">
+              <div className="lg:col-span-7 rounded-2xl border border-[#33353B] bg-[#191B21] overflow-hidden flex flex-col">
+                <div className="relative h-64 sm:h-80 lg:flex-1 bg-[#111319] overflow-hidden">
                   {!deskImgFailed ? (
                     <img
                       src={HERO_WORKSTATION_IMG}
@@ -846,82 +830,82 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className="w-full h-full object-cover block"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#0D131F] to-[#070B14] p-6 text-center">
-                      <Monitor className="w-12 h-12 text-blue-400 mb-3" />
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#191B21] to-[#111319] p-6 text-center">
+                      <Monitor className="w-12 h-12 text-[#F0B90B] mb-3" />
                       <div className="text-sm font-semibold text-white">Spot &amp; Margin Execution Workstation</div>
                     </div>
                   )}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#0D131F] via-[#0D131F]/35 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-[#191B21] via-[#191B21]/35 to-transparent"
                   />
                 </div>
                 <div className="p-6 space-y-2">
-                  <div className="text-xs font-medium text-blue-400">
+                  <div className="text-xs font-medium text-[#F0B90B]">
                     Spot Markets · Orderbook Depth · 5x Isolated Positions
                   </div>
                   <h3 className="text-xl font-bold text-white">
                     Institutional Spot &amp; P2P Execution Desk
                   </h3>
-                  <p className="text-sm text-slate-400 leading-relaxed">
+                  <p className="text-sm text-[#9B8F79] leading-relaxed">
                     Multi-interval candlestick charts, real-time orderbook liquidity, Take-Profit / Stop-Loss
                     risk controls, and integrated P2P fiat escrow across {COUNTRIES.length} countries.
                   </p>
                 </div>
               </div>
 
-              <div className="lg:col-span-5 rounded-2xl border border-white/10 bg-[#0D131F] p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="lg:col-span-5 rounded-2xl border border-[#33353B] bg-[#191B21] p-6 sm:p-8 flex flex-col justify-between gap-6">
                 <div className="space-y-4">
-                  <div className="text-xs font-medium text-blue-400">Dual-Wallet Custody</div>
+                  <div className="text-xs font-medium text-[#F0B90B]">Dual-Wallet Custody</div>
                   <h3 className="text-2xl font-bold text-white leading-snug">
                     Clean Separation Between Capital &amp; Yield
                   </h3>
-                  <p className="text-sm text-slate-400 leading-relaxed">
+                  <p className="text-sm text-[#9B8F79] leading-relaxed">
                     Main Balance holds active USDT for spot execution, P2P offers, and withdrawals.
                     Earned yields never commingle blindly—every staking payout, presale refund, and
                     jackpot prize lands in your Claimable Wallet first.
                   </p>
                 </div>
 
-                <div className="divide-y divide-white/[0.08] border-t border-white/[0.08] text-sm">
+                <div className="divide-y divide-[#33353B] border-t border-[#33353B] text-sm">
                   <div className="py-3.5 flex items-center justify-between gap-4">
-                    <span className="text-slate-100 font-medium">01. Main USDT Balance</span>
-                    <span className="text-xs text-slate-400">Spot, P2P &amp; Payouts</span>
+                    <span className="text-[#E2E2EA] font-medium">01. Main USDT Balance</span>
+                    <span className="text-xs text-[#9B8F79]">Spot, P2P &amp; Payouts</span>
                   </div>
                   <div className="py-3.5 flex items-center justify-between gap-4">
-                    <span className="text-slate-100 font-medium">02. Claimable Wallet</span>
-                    <span className="text-xs text-emerald-400">Instant Sweep to Main</span>
+                    <span className="text-[#E2E2EA] font-medium">02. Claimable Wallet</span>
+                    <span className="text-xs text-[#3FE397]">Instant Sweep to Main</span>
                   </div>
                   <div className="py-3.5 flex items-center justify-between gap-4">
-                    <span className="text-slate-100 font-medium">03. Escrow &amp; Withdrawal Hold</span>
-                    <span className="text-xs text-blue-400">Isolated Protection</span>
+                    <span className="text-[#E2E2EA] font-medium">03. Escrow &amp; Withdrawal Hold</span>
+                    <span className="text-xs text-[#F0B90B]">Isolated Protection</span>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Tier 2: Hairline Divided 3-Column Product Pillars */}
-            <div className="rounded-2xl border border-white/10 bg-[#0D131F] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
+            <div className="rounded-2xl border border-[#33353B] bg-[#191B21] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#33353B]">
               <div className="p-6 space-y-2.5">
-                <div className="text-xs font-mono-tabular font-semibold text-blue-400">01. Spot &amp; 5x Margin</div>
+                <div className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">01. Spot &amp; 5x Margin</div>
                 <h3 className="text-base font-bold text-white">Sub-Second Execution Desk</h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
+                <p className="text-sm text-[#9B8F79] leading-relaxed">
                   Place limit or market orders across {markets.length > 0 ? `${markets.length}+` : 'all'} live pairs with isolated 5x
                   position sizing and automatic TP/SL protection.
                 </p>
               </div>
               <div className="p-6 space-y-2.5">
-                <div className="text-xs font-mono-tabular font-semibold text-blue-400">02. Coin Presale &amp; Jackpot</div>
+                <div className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">02. Coin Presale &amp; Jackpot</div>
                 <h3 className="text-base font-bold text-white">Principal-Safe Lot Offerings</h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
+                <p className="text-sm text-[#9B8F79] leading-relaxed">
                   Join monthly Coin Presale token lots with full principal protection on unallocated draws,
                   plus transparent Quarterly Jackpots.
                 </p>
               </div>
               <div className="p-6 space-y-2.5">
-                <div className="text-xs font-mono-tabular font-semibold text-blue-400">03. P2P &amp; Partner Rewards</div>
+                <div className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">03. P2P &amp; Partner Rewards</div>
                 <h3 className="text-base font-bold text-white">Global Escrow &amp; 15 USDT Bonus</h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
+                <p className="text-sm text-[#9B8F79] leading-relaxed">
                   Buy or sell USDT in {SUPPORTED_FIAT_CODES.length} fiat currencies with 15-minute dispute-backed
                   escrow and instant referral rewards.
                 </p>
@@ -931,15 +915,15 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* SECTION 4: Earn & Fixed-APR Staking Vaults */}
-        <section id="earn" className="scroll-mt-20 py-14 lg:py-20 border-b border-white/[0.08] bg-[#070B14]">
+        <section id="earn" className="scroll-mt-20 py-14 lg:py-20 border-b border-[#33353B] bg-[#111319]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-2xl border border-white/10 bg-[#0D131F] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="rounded-2xl border border-[#33353B] bg-[#191B21] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-6 space-y-5">
-                <div className="text-xs font-medium text-blue-400">Fixed-APR Staking Vaults</div>
+                <div className="text-xs font-medium text-[#F0B90B]">Fixed-APR Staking Vaults</div>
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
                   Predictable 18% – 25% APR Paid Every 30 Days
                 </h2>
-                <p className="text-sm text-slate-400 leading-relaxed">
+                <p className="text-sm text-[#9B8F79] leading-relaxed">
                   Lock idle USDT in fixed-term vaults backed by automated 30-day cycles. Earned yield credits
                   directly to your Claimable Wallet while full principal unlocks at term completion.
                 </p>
@@ -954,12 +938,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onClick={() => setStakePlanId(plan.id)}
                         className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#17233B] border-blue-500 text-white'
-                            : 'bg-[#080C15] border-white/10 text-slate-300 hover:border-white/25'
+                            ? 'bg-[#F0B90B]/10 border-[#F0B90B] text-[#F0B90B]'
+                            : 'bg-[#111319] border-[#33353B] text-[#D3C5AC] hover:border-[#4A4D55]'
                         }`}
                       >
-                        <div className="text-xs text-slate-400">{plan.label}</div>
-                        <div className="text-lg font-bold font-mono-tabular text-emerald-400 mt-0.5">
+                        <div className="text-xs text-[#9B8F79]">{plan.label}</div>
+                        <div className="text-lg font-bold font-mono-tabular text-[#3FE397] mt-0.5">
                           {plan.apr}%
                         </div>
                       </button>
@@ -968,19 +952,19 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
               </div>
 
-              <div className="lg:col-span-6 rounded-2xl border border-white/10 bg-[#080C15] p-5 sm:p-6 space-y-5">
+              <div className="lg:col-span-6 rounded-2xl border border-[#33353B] bg-[#111319] p-5 sm:p-6 space-y-5">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-white">Staking Yield Calculator</span>
-                  <span className="text-xs font-mono-tabular text-emerald-400">
+                  <span className="text-xs font-mono-tabular text-[#3FE397]">
                     {selectedPlan.label} · {selectedPlan.apr}% APR
                   </span>
                 </div>
 
                 <div>
-                  <label htmlFor="stake-amount-input" className="block text-xs text-slate-400 mb-1.5">
+                  <label htmlFor="stake-amount-input" className="block text-xs text-[#9B8F79] mb-1.5">
                     Allocation Amount (USDT)
                   </label>
-                  <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#0D131F] border border-white/10">
+                  <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#191B21] border border-[#33353B]">
                     <input
                       id="stake-amount-input"
                       type="number"
@@ -990,26 +974,26 @@ export const HomePage: React.FC<HomePageProps> = ({
                       onChange={(e) => setStakeAmount(e.target.value)}
                       className="w-full bg-transparent text-xl font-bold font-mono-tabular text-white focus:outline-none"
                     />
-                    <span className="text-xs font-semibold text-slate-300 shrink-0">USDT</span>
+                    <span className="text-xs font-semibold text-[#D3C5AC] shrink-0">USDT</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 rounded-xl border border-white/10 bg-[#0D131F] p-3.5">
+                <div className="grid grid-cols-3 gap-3 rounded-xl border border-[#33353B] bg-[#191B21] p-3.5">
                   <div>
-                    <div className="text-[11px] text-slate-400">30-Day Payout</div>
-                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-emerald-400 mt-0.5">
+                    <div className="text-xs text-[#9B8F79]">30-Day Payout</div>
+                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-[#3FE397] mt-0.5">
                       +${formatUsd(stakingPreview.monthlyPayout)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-400">Total Yield</div>
+                    <div className="text-xs text-[#9B8F79]">Total Yield</div>
                     <div className="text-sm sm:text-base font-bold font-mono-tabular text-white mt-0.5">
                       +${formatUsd(stakingPreview.totalYield)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-400">Maturity Total</div>
-                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-blue-400 mt-0.5">
+                    <div className="text-xs text-[#9B8F79]">Maturity Total</div>
+                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-[#F0B90B] mt-0.5">
                       ${formatUsd(stakingPreview.totalReturn)}
                     </div>
                   </div>
@@ -1018,7 +1002,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('SIGNUP')}
-                  className="w-full min-h-[44px] py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[44px] py-2.5 text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Start Earning {selectedPlan.apr}% APR</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1029,16 +1013,16 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* SECTION 5: Security Architecture & Mobile Application Showcase */}
-        <section id="security" className="scroll-mt-20 py-14 lg:py-20 border-b border-white/[0.08] bg-[#0A0E19]">
+        <section id="security" className="scroll-mt-20 py-14 lg:py-20 border-b border-[#33353B] bg-[#1D1F26]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             {/* Security Matrix */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-5 space-y-4">
-                <div className="text-xs font-medium text-blue-400">Custody &amp; Account Protection</div>
+                <div className="text-xs font-medium text-[#F0B90B]">Custody &amp; Account Protection</div>
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
                   Multi-Layer Verification Built Around Every Transfer
                 </h2>
-                <p className="text-sm text-slate-400 leading-relaxed">
+                <p className="text-sm text-[#9B8F79] leading-relaxed">
                   Every withdrawal, payout channel modification, and session action is guarded by cryptographic
                   authentication and clear audit logs.
                 </p>
@@ -1046,7 +1030,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenAuth('SIGNUP')}
-                    className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
+                    className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
                   >
                     <ShieldCheck className="w-4 h-4" />
                     <span>Protect Your Account</span>
@@ -1079,14 +1063,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                 ].map((item) => (
                   <div
                     key={item.step}
-                    className="rounded-2xl border border-white/10 bg-[#0D131F] p-5 space-y-2"
+                    className="rounded-2xl border border-[#33353B] bg-[#191B21] p-5 space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono-tabular font-semibold text-blue-400">{item.step}</span>
-                      <Lock className="w-4 h-4 text-slate-400" />
+                      <span className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">{item.step}</span>
+                      <Lock className="w-4 h-4 text-[#9B8F79]" />
                     </div>
                     <h3 className="text-sm font-bold text-white">{item.title}</h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+                    <p className="text-xs text-[#9B8F79] leading-relaxed">{item.desc}</p>
                   </div>
                 ))}
               </div>
@@ -1095,9 +1079,9 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Mobile App & Android APK Showcase */}
             <div
               id="mobile"
-              className="scroll-mt-24 rounded-2xl border border-white/10 bg-[#0D131F] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
+              className="scroll-mt-24 rounded-2xl border border-[#33353B] bg-[#191B21] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
             >
-              <div className="lg:col-span-5 relative min-h-[260px] bg-[#070B14]">
+              <div className="lg:col-span-5 relative min-h-[260px] bg-[#111319]">
                 {!mobileImgFailed ? (
                   <img
                     src={MOBILE_APP_SHOWCASE_IMG}
@@ -1107,8 +1091,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="w-full h-full object-cover block"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#0D131F]">
-                    <Smartphone className="w-12 h-12 text-blue-400 mb-3" />
+                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#191B21]">
+                    <Smartphone className="w-12 h-12 text-[#F0B90B] mb-3" />
                     <div className="text-sm font-semibold text-white">Nepefy Mobile Exchange</div>
                   </div>
                 )}
@@ -1116,32 +1100,32 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-6">
                 <div className="space-y-3">
-                  <div className="text-xs font-medium text-slate-400">
+                  <div className="text-xs font-medium text-[#9B8F79]">
                     Android APK{apkVersionLabel} <span aria-hidden="true">·</span> Installable Web App
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-bold text-white">
                     Trade Across Desktop &amp; Mobile Without Friction
                   </h2>
-                  <p className="text-sm text-slate-400 leading-relaxed max-w-xl">
+                  <p className="text-sm text-[#9B8F79] leading-relaxed max-w-xl">
                     Manage spot orders, live P2P trade chats, staking vaults, and support tickets from anywhere
                     with synced 2FA protection.
                   </p>
                 </div>
 
                 {installFeedback && (
-                  <div className="border border-emerald-500/40 bg-emerald-500/15 text-emerald-400 text-xs px-3.5 py-2.5 rounded-xl inline-flex items-center gap-2">
+                  <div className="border border-[#3FE397]/40 bg-[#3FE397]/15 text-[#3FE397] text-xs px-3.5 py-2.5 rounded-xl inline-flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>{installFeedback}</span>
                   </div>
                 )}
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pt-2 border-t border-white/10">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pt-2 border-t border-[#33353B]">
                   <div className="flex flex-wrap items-center gap-3">
                     {apkAvailable ? (
                       <a
                         href="/downloads/nepefy.apk"
                         download="Nepefy-Exchange.apk"
-                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap"
                       >
                         <Download className="w-4 h-4" />
                         <span>Download Android APK{apkVersionLabel}</span>
@@ -1150,7 +1134,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <button
                         type="button"
                         onClick={() => setDownloadModalOpen(true)}
-                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                       >
                         <Download className="w-4 h-4" />
                         <span>Download Android APK</span>
@@ -1161,9 +1145,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <button
                         type="button"
                         onClick={handleInstantAppInstall}
-                        className="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-100 bg-[#151D2F] hover:bg-[#1E2940] border border-white/10 rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                        className="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#E2E2EA] bg-[#282A30] hover:bg-[#33353B] border border-[#33353B] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                       >
-                        <Smartphone className="w-4 h-4 text-blue-400" />
+                        <Smartphone className="w-4 h-4 text-[#F0B90B]" />
                         <span>{isInstallable ? 'Install App Now' : 'Mobile Install Guide'}</span>
                       </button>
                     )}
@@ -1177,11 +1161,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                         className="w-16 h-16 rounded-lg bg-white p-1 shrink-0"
                       />
                     ) : (
-                      <div className="w-16 h-16 rounded-lg bg-[#080C15] border border-white/10 flex items-center justify-center shrink-0">
-                        <QrCode className="w-6 h-6 text-slate-400" />
+                      <div className="w-16 h-16 rounded-lg bg-[#111319] border border-[#33353B] flex items-center justify-center shrink-0">
+                        <QrCode className="w-6 h-6 text-[#9B8F79]" />
                       </div>
                     )}
-                    <div className="text-xs text-slate-400">
+                    <div className="text-xs text-[#9B8F79]">
                       <div className="font-semibold text-white">Scan QR</div>
                       <div>Open on mobile</div>
                     </div>
@@ -1193,7 +1177,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* SECTION 6: FAQ & Direct Support Desk */}
-        <section id="faq" className="scroll-mt-20 py-14 lg:py-20 bg-[#070B14]">
+        <section id="faq" className="scroll-mt-20 py-14 lg:py-20 bg-[#111319]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left 7 Cols: FAQ Accordion */}
@@ -1202,12 +1186,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <h2 className="text-2xl sm:text-3xl font-bold text-white">
                     Frequently Asked Questions
                   </h2>
-                  <p className="mt-1.5 text-sm text-slate-400">
+                  <p className="mt-1.5 text-sm text-[#9B8F79]">
                     Key operational details across custody, P2P escrow, fixed-APR vaults, and security.
                   </p>
                 </div>
 
-                <div className="divide-y divide-white/[0.08] rounded-2xl border border-white/10 bg-[#0D131F] overflow-hidden">
+                <div className="divide-y divide-[#33353B] rounded-2xl border border-[#33353B] bg-[#191B21] overflow-hidden">
                   {faqItems.map((item, idx) => {
                     const isOpen = openFaqIdx === idx;
                     return (
@@ -1220,13 +1204,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                         >
                           <span className="text-sm font-semibold text-white">{item.q}</span>
                           <ChevronDown
-                            className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
-                              isOpen ? 'rotate-180 text-blue-400' : ''
+                            className={`w-4 h-4 text-[#9B8F79] shrink-0 transition-transform duration-200 ${
+                              isOpen ? 'rotate-180 text-[#F0B90B]' : ''
                             }`}
                           />
                         </button>
                         {isOpen && (
-                          <div className="px-5 pb-4 text-xs sm:text-sm text-slate-400 leading-relaxed">
+                          <div className="px-5 pb-4 text-xs sm:text-sm text-[#9B8F79] leading-relaxed">
                             {item.a}
                           </div>
                         )}
@@ -1237,25 +1221,25 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {/* Right 5 Cols: Inquiry Desk */}
-              <div className="lg:col-span-5 rounded-2xl bg-[#0D131F] border border-white/10 p-6 sm:p-7">
+              <div className="lg:col-span-5 rounded-2xl bg-[#191B21] border border-[#33353B] p-6 sm:p-7">
                 <div className="mb-5">
                   <h2 className="text-xl font-bold text-white">Direct Support Desk</h2>
-                  <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                  <p className="mt-1.5 text-xs text-[#9B8F79] leading-relaxed">
                     Have questions before creating an account? Send an inquiry or sign in for live 24/7
                     ticket chat.
                   </p>
                 </div>
 
                 {contactSent ? (
-                  <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-5 text-center space-y-3">
-                    <CheckCircle2 className="w-7 h-7 text-emerald-400 mx-auto" />
+                  <div className="rounded-xl border border-[#3FE397]/40 bg-[#3FE397]/10 p-5 text-center space-y-3">
+                    <CheckCircle2 className="w-7 h-7 text-[#3FE397] mx-auto" />
                     <div className="text-sm font-semibold text-white">Inquiry Received</div>
                     {contactRefId && (
-                      <div className="inline-block px-2.5 py-1 rounded-md bg-[#0D131F] border border-white/10 text-[11px] font-mono-tabular text-slate-200">
+                      <div className="inline-block px-2.5 py-1 rounded-md bg-[#191B21] border border-[#33353B] text-xs font-mono-tabular text-[#E2E2EA]">
                         Ref: {contactRefId}
                       </div>
                     )}
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#9B8F79]">
                       Our exchange administrators have received your message. For live ticket chat, sign in anytime.
                     </p>
                     <div className="flex items-center justify-center gap-2.5 pt-1">
@@ -1266,14 +1250,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                           setContactRefId(null);
                           setContactError(null);
                         }}
-                        className="px-3.5 py-2 text-xs font-semibold text-slate-300 border border-white/10 hover:text-white rounded-lg cursor-pointer"
+                        className="px-3.5 py-2 text-xs font-semibold text-[#D3C5AC] border border-[#33353B] hover:text-white rounded-lg cursor-pointer"
                       >
                         Send Another
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenAuth('LOGIN')}
-                        className="px-3.5 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] rounded-lg cursor-pointer"
+                        className="px-3.5 py-2 text-xs font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg cursor-pointer"
                       >
                         Sign In to Support
                       </button>
@@ -1282,7 +1266,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 ) : (
                   <form onSubmit={handleContactSubmit} className="space-y-3.5">
                     {contactError && (
-                      <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-400">
+                      <div className="rounded-lg border border-[#F6465D]/40 bg-[#F6465D]/10 px-3 py-2 text-xs text-[#F6465D]">
                         {contactError}
                       </div>
                     )}
@@ -1293,7 +1277,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onChange={(e) => setContactForm((p) => ({ ...p, firstName: e.target.value }))}
                         placeholder="First Name"
                         required
-                        className="w-full h-10 px-3.5 text-xs bg-[#080C15] text-white placeholder-slate-500 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500"
+                        className="w-full h-10 px-3.5 text-xs bg-[#111319] text-white placeholder-[#9B8F79] border border-[#33353B] rounded-xl focus:outline-none focus:border-[#F0B90B]"
                       />
                       <input
                         type="text"
@@ -1301,7 +1285,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onChange={(e) => setContactForm((p) => ({ ...p, lastName: e.target.value }))}
                         placeholder="Last Name"
                         required
-                        className="w-full h-10 px-3.5 text-xs bg-[#080C15] text-white placeholder-slate-500 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500"
+                        className="w-full h-10 px-3.5 text-xs bg-[#111319] text-white placeholder-[#9B8F79] border border-[#33353B] rounded-xl focus:outline-none focus:border-[#F0B90B]"
                       />
                     </div>
                     <input
@@ -1310,7 +1294,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       onChange={(e) => setContactForm((p) => ({ ...p, email: e.target.value }))}
                       placeholder="Email Address"
                       required
-                      className="w-full h-10 px-3.5 text-xs bg-[#080C15] text-white placeholder-slate-500 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500"
+                      className="w-full h-10 px-3.5 text-xs bg-[#111319] text-white placeholder-[#9B8F79] border border-[#33353B] rounded-xl focus:outline-none focus:border-[#F0B90B]"
                     />
                     <textarea
                       rows={4}
@@ -1319,12 +1303,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                       placeholder="How can our exchange desk help?"
                       required
                       minLength={5}
-                      className="w-full p-3.5 text-xs bg-[#080C15] text-white placeholder-slate-500 border border-white/10 rounded-xl focus:outline-none focus:border-blue-500 resize-none"
+                      className="w-full p-3.5 text-xs bg-[#111319] text-white placeholder-[#9B8F79] border border-[#33353B] rounded-xl focus:outline-none focus:border-[#F0B90B] resize-none"
                     />
                     <button
                       type="submit"
                       disabled={contactSubmitting}
-                      className="w-full min-h-[44px] h-11 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#3B82F6] disabled:opacity-60 rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] h-11 text-xs font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>{contactSubmitting ? 'Submitting...' : 'Submit Inquiry'}</span>
@@ -1338,11 +1322,11 @@ export const HomePage: React.FC<HomePageProps> = ({
       </main>
 
       {/* Quiet Global Exchange Footer */}
-      <footer className="border-t border-white/[0.08] bg-[#050810]">
+      <footer className="border-t border-[#33353B] bg-[#111319]">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-5 space-y-3">
-            <NepefyLogo size="sm" darkMode accentVariant="blue" />
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
+            <NepefyLogo size="sm" darkMode />
+            <p className="text-xs sm:text-sm text-[#9B8F79] leading-relaxed max-w-sm">
               Global digital asset exchange supporting live USDT spot markets, {SUPPORTED_FIAT_CODES.length}-currency
               P2P escrow, fixed-APR staking vaults, and principal-safe presales.
             </p>
@@ -1350,34 +1334,34 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <div className="md:col-span-3 space-y-3">
             <h3 className="text-sm font-semibold text-white">Exchange</h3>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-400">
+            <ul className="space-y-2 text-xs sm:text-sm text-[#9B8F79]">
               <li>
-                <a href="#markets" className="hover:text-blue-400 transition-colors">
+                <a href="#markets" className="hover:text-[#F0B90B] transition-colors">
                   Live Markets
                 </a>
               </li>
               <li>
-                <a href="#products" className="hover:text-blue-400 transition-colors">
+                <a href="#products" className="hover:text-[#F0B90B] transition-colors">
                   Spot, P2P &amp; Staking
                 </a>
               </li>
               <li>
-                <a href="#earn" className="hover:text-blue-400 transition-colors">
+                <a href="#earn" className="hover:text-[#F0B90B] transition-colors">
                   Fixed-APR Earn
                 </a>
               </li>
               <li>
-                <a href="#security" className="hover:text-blue-400 transition-colors">
+                <a href="#security" className="hover:text-[#F0B90B] transition-colors">
                   Custody Security
                 </a>
               </li>
               <li>
-                <a href="#mobile" className="hover:text-blue-400 transition-colors">
+                <a href="#mobile" className="hover:text-[#F0B90B] transition-colors">
                   Mobile &amp; APK
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-blue-400 transition-colors">
+                <a href="#faq" className="hover:text-[#F0B90B] transition-colors">
                   FAQ &amp; Support
                 </a>
               </li>
@@ -1386,32 +1370,32 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <div className="md:col-span-4 space-y-3">
             <h3 className="text-sm font-semibold text-white">Legal &amp; Compliance</h3>
-            <div className="flex flex-col items-start gap-2 text-xs sm:text-sm text-slate-400">
+            <div className="flex flex-col items-start gap-2 text-xs sm:text-sm text-[#9B8F79]">
               <button
                 type="button"
                 onClick={() => openLegal('TERMS')}
-                className="hover:text-blue-400 cursor-pointer"
+                className="hover:text-[#F0B90B] cursor-pointer"
               >
                 Terms of Service
               </button>
               <button
                 type="button"
                 onClick={() => openLegal('PRIVACY')}
-                className="hover:text-blue-400 cursor-pointer"
+                className="hover:text-[#F0B90B] cursor-pointer"
               >
                 Privacy Policy
               </button>
               <button
                 type="button"
                 onClick={() => openLegal('RISK')}
-                className="hover:text-blue-400 cursor-pointer"
+                className="hover:text-[#F0B90B] cursor-pointer"
               >
                 Risk Disclosure
               </button>
               <button
                 type="button"
                 onClick={() => openLegal('AML')}
-                className="hover:text-blue-400 cursor-pointer"
+                className="hover:text-[#F0B90B] cursor-pointer"
               >
                 AML &amp; KYC Policy
               </button>
@@ -1419,12 +1403,12 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
 
-        <div className="border-t border-white/[0.08]">
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <div className="border-t border-[#33353B]">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#9B8F79]">
             <span>© {new Date().getFullYear()} Nepefy Exchange · All Rights Reserved</span>
             <a
               href="#top"
-              className="inline-flex items-center gap-1.5 text-slate-400 hover:text-blue-400 transition-colors"
+              className="inline-flex items-center gap-1.5 text-[#9B8F79] hover:text-[#F0B90B] transition-colors"
             >
               <span>Back to Top</span>
               <ArrowUp className="w-3.5 h-3.5" />
@@ -1441,14 +1425,14 @@ export const HomePage: React.FC<HomePageProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0D131F] border border-white/10 text-slate-100 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl"
+            className="bg-[#191B21] border border-[#33353B] text-[#E2E2EA] rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3.5">
+            <div className="flex items-start justify-between gap-3 border-b border-[#33353B] pb-3.5">
               <div className="flex items-center gap-2.5">
-                <NepefyMark size={28} darkMode accentVariant="blue" />
+                <NepefyMark size={28} darkMode />
                 <div>
                   <h3 className="text-base font-bold text-white">Nepefy Mobile App</h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#9B8F79]">
                     Android APK{apkVersionLabel} &amp; Mobile Install
                   </p>
                 </div>
@@ -1457,36 +1441,36 @@ export const HomePage: React.FC<HomePageProps> = ({
                 type="button"
                 onClick={() => setDownloadModalOpen(false)}
                 aria-label="Close download modal"
-                className="p-1 text-slate-400 hover:text-white rounded-md cursor-pointer"
+                className="p-1 text-[#9B8F79] hover:text-white rounded-md cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {apkAvailable ? (
-              <div className="border border-blue-500/40 bg-[#080C15] rounded-xl p-4 space-y-3">
+              <div className="border border-[#F0B90B]/40 bg-[#111319] rounded-xl p-4 space-y-3">
                 <div className="text-xs font-semibold text-white">
                   Direct Android Package Ready{apkVersionLabel}
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-[#9B8F79] leading-relaxed">
                   Download the signed Android APK installer directly to your phone and open it to
                   install Nepefy Exchange.
                 </p>
                 <a
                   href="/downloads/nepefy.apk"
                   download="Nepefy-Exchange.apk"
-                  className="w-full h-10 bg-[#2563EB] hover:bg-[#3B82F6] text-white text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2"
+                  className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Nepefy-Exchange.apk</span>
                 </a>
               </div>
             ) : (
-              <div className="border border-white/10 bg-[#080C15] rounded-xl p-4 space-y-2.5">
+              <div className="border border-[#33353B] bg-[#111319] rounded-xl p-4 space-y-2.5">
                 <div className="text-xs font-semibold text-white">
                   Instant Mobile App Install (Recommended)
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-[#9B8F79] leading-relaxed">
                   {isIOS
                     ? 'On iPhone / iPad Safari: tap Share → "Add to Home Screen" to install Nepefy in full-screen app mode.'
                     : 'On Android Chrome: tap the browser menu (⋮) → "Install app" (or "Add to Home screen") to run Nepefy as a native full-screen mobile app with zero APK sideload warnings.'}
@@ -1501,7 +1485,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         setDownloadModalOpen(false);
                       }
                     }}
-                    className="w-full h-10 bg-[#2563EB] hover:bg-[#3B82F6] text-white text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Download className="w-4 h-4" />
                     <span>Install Nepefy App on This Device</span>
@@ -1511,7 +1495,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             )}
 
             {qrDataUrl && (
-              <div className="flex items-center gap-4 border border-white/10 bg-[#080C15] rounded-xl p-3.5">
+              <div className="flex items-center gap-4 border border-[#33353B] bg-[#111319] rounded-xl p-3.5">
                 <img
                   src={qrDataUrl}
                   alt="Mobile download QR code"
@@ -1519,7 +1503,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 />
                 <div className="text-xs space-y-1">
                   <div className="font-semibold text-white">Scan from Android Phone</div>
-                  <p className="text-slate-400 leading-relaxed">
+                  <p className="text-[#9B8F79] leading-relaxed">
                     Scan this QR code with your phone camera to open the Nepefy mobile download page directly.
                   </p>
                 </div>

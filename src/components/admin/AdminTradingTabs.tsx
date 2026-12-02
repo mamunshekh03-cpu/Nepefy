@@ -3,7 +3,7 @@ import { MessageSquare, Plus, Search } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd, getPriceDecimals } from '../../lib/api';
 import { CryptoIcon } from '../CryptoIcon';
 import type { MarketPair, P2POrder, SpotTrade } from '../../types';
-import type { AdminOverviewData, RunActionFn, SpotStats } from './adminTypes';
+import type { AdminCoinHolding, AdminOverviewData, RunActionFn, SpotStats } from './adminTypes';
 
 interface AdminP2PTabProps {
   data: AdminOverviewData;
@@ -35,38 +35,38 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Hairline P2P Metrics Strip */}
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-[#2B3139]">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-[#33353B]">
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Total P2P Orders</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#EAECEF]">{data.p2pOrders.length}</div>
+          <div className="text-xs text-[#9B8F79]">Total P2P Orders</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#E2E2EA]">{data.p2pOrders.length}</div>
         </div>
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Disputed Escrow</div>
-          <div className={`mt-1 text-xl font-bold font-mono-tabular ${disputedCount > 0 ? 'text-[#F6465D]' : 'text-[#0ECB81]'}`}>
+          <div className="text-xs text-[#9B8F79]">Disputed Escrow</div>
+          <div className={`mt-1 text-xl font-bold font-mono-tabular ${disputedCount > 0 ? 'text-[#F6465D]' : 'text-[#3FE397]'}`}>
             {disputedCount}
           </div>
         </div>
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Active Escrow Volume</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#EAECEF]">${formatUsd(activeEscrowUsd)}</div>
+          <div className="text-xs text-[#9B8F79]">Active Escrow Volume</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#E2E2EA]">${formatUsd(activeEscrowUsd)}</div>
         </div>
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Active Merchant Offers</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#F7A600]">
+          <div className="text-xs text-[#9B8F79]">Active Merchant Offers</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#F0B90B]">
             {activeOffersCount} / {data.p2pOffers.length}
           </div>
         </div>
       </div>
 
       {/* Unified P2P Table Card */}
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-[#1E2329] rounded-lg">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
             <button
               type="button"
               onClick={() => setP2pSubTab('ORDERS')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                p2pSubTab === 'ORDERS' ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                p2pSubTab === 'ORDERS' ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
               }`}
             >
               Escrow Orders &amp; Disputes ({data.p2pOrders.length})
@@ -75,7 +75,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
               type="button"
               onClick={() => setP2pSubTab('OFFERS')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                p2pSubTab === 'OFFERS' ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                p2pSubTab === 'OFFERS' ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
               }`}
             >
               Marketplace Offers ({data.p2pOffers.length})
@@ -83,14 +83,14 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
           </div>
 
           {p2pSubTab === 'ORDERS' && (
-            <div className="flex flex-wrap items-center gap-1 p-1 bg-[#1E2329] rounded-lg">
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-[#282A30] rounded-lg">
               {(['ALL', 'DISPUTED', 'ESCROW_LOCKED', 'PAID', 'COMPLETED'] as const).map((f) => (
                 <button
                   key={f}
                   type="button"
                   onClick={() => setP2pOrderFilter(f)}
                   className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    p2pOrderFilter === f ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                    p2pOrderFilter === f ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   {f === 'ALL' ? 'All' : f.replace('_', ' ')}
@@ -100,11 +100,176 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile: P2P cards (< md) */}
+        {p2pSubTab === 'ORDERS' ? (
+          <div className="md:hidden divide-y divide-[#33353B]">
+            {filteredP2pOrders.length === 0 ? (
+              <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No P2P orders match this filter.</div>
+            ) : (
+              filteredP2pOrders.map((ord) => (
+                <div key={ord.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-medium text-[#E2E2EA] font-mono-tabular truncate">{ord.id}</div>
+                      <div className="text-xs text-[#9B8F79] truncate">{ord.payment_method}</div>
+                    </div>
+                    <span
+                      className={`shrink-0 text-xs font-semibold ${
+                        ord.status === 'DISPUTED'
+                          ? 'text-[#F6465D]'
+                          : ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER'
+                          ? 'text-[#3FE397]'
+                          : 'text-[#F0B90B]'
+                      }`}
+                    >
+                      {ord.status}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="text-[#9B8F79]">Buyer</div>
+                      <div className="font-medium text-[#E2E2EA] truncate">{ord.buyer_name}</div>
+                      <div className="text-[#9B8F79] font-mono-tabular truncate">{ord.buyer_email}</div>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[#9B8F79]">Seller (Escrow)</div>
+                      <div className="font-medium text-[#E2E2EA] truncate">{ord.seller_name}</div>
+                      <div className="text-[#9B8F79] font-mono-tabular truncate">{ord.seller_email}</div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Amount</span>
+                      <span className="font-mono-tabular font-semibold text-[#E2E2EA]">${formatUsd(ord.amount_vusd)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Fee</span>
+                      <span className="font-mono-tabular text-[#9B8F79]">${formatUsd(ord.fee_usd ?? 0)}</span>
+                    </div>
+                  </div>
+
+                  {ord.dispute_reason && <div className="text-xs text-[#D3C5AC]">Dispute: {ord.dispute_reason}</div>}
+
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => openAdminOrderChat(ord)}
+                      className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 border border-[#33353B] bg-[#282A30] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" />
+                      <span>Chat</span>
+                    </button>
+                    {ord.status === 'DISPUTED' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            runAction(async () => {
+                              await apiFetch(`/api/admin/p2p/orders/${ord.id}/resolve`, {
+                                method: 'POST',
+                                body: JSON.stringify({ winner: 'BUYER', note: 'Payment verified by Admin' }),
+                              });
+                              return `Resolved ${ord.id} in favor of Buyer (${ord.buyer_name}).`;
+                            })
+                          }
+                          className="inline-flex items-center justify-center min-h-[44px] px-4 bg-[#00C77E] text-white rounded-lg text-xs font-medium whitespace-nowrap"
+                        >
+                          Award Buyer
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            runAction(async () => {
+                              await apiFetch(`/api/admin/p2p/orders/${ord.id}/resolve`, {
+                                method: 'POST',
+                                body: JSON.stringify({ winner: 'SELLER', note: 'Escrow refunded to Seller' }),
+                              });
+                              return `Resolved ${ord.id} in favor of Seller (${ord.seller_name}).`;
+                            })
+                          }
+                          className="inline-flex items-center justify-center min-h-[44px] px-4 border border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D] rounded-lg text-xs font-medium whitespace-nowrap"
+                        >
+                          Refund Seller
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-xs text-[#9B8F79]">{ord.admin_resolution_note || '—'}</span>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        ) : (
+          <div className="md:hidden divide-y divide-[#33353B]">
+            {data.p2pOffers.map((off) => (
+              <div key={off.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-medium text-[#E2E2EA] font-mono-tabular truncate">{off.id}</div>
+                    <div className="text-xs text-[#9B8F79] truncate">
+                      <span className={off.side === 'BUY' ? 'text-[#3FE397] font-semibold' : 'text-[#F6465D] font-semibold'}>
+                        {off.side}
+                      </span>{' '}
+                      · {off.payment_method}
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 text-xs font-semibold ${off.status === 'ACTIVE' ? 'text-[#3FE397]' : 'text-[#9B8F79]'}`}
+                  >
+                    {off.status}
+                  </span>
+                </div>
+
+                <div className="text-xs">
+                  <div className="text-[#9B8F79]">Merchant</div>
+                  <div className="font-medium text-[#E2E2EA] truncate">{off.creator_name}</div>
+                  <div className="text-[#9B8F79] font-mono-tabular truncate">{off.creator_email}</div>
+                </div>
+
+                <div className="space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="shrink-0 text-[#9B8F79]">Available / Total</span>
+                    <span className="font-mono-tabular text-[#E2E2EA] text-right">
+                      ${formatUsd(off.available_amount)} / ${formatUsd(off.total_amount)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="shrink-0 text-[#9B8F79]">Limits · Rate</span>
+                    <span className="font-mono-tabular text-[#D3C5AC] text-right">
+                      ${formatUsd(off.min_limit, 0)}–${formatUsd(off.max_limit, 0)} @ {off.rate_usd.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    runAction(async () => {
+                      const next = off.status === 'ACTIVE' ? 'CLOSED' : 'ACTIVE';
+                      await apiFetch(`/api/admin/p2p/offers/${off.id}/status`, {
+                        method: 'POST',
+                        body: JSON.stringify({ status: next }),
+                      });
+                      return `P2P offer ${off.id} set to ${next}.`;
+                    })
+                  }
+                  className="inline-flex items-center justify-center min-h-[44px] px-4 border border-[#33353B] bg-[#282A30] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
+                >
+                  {off.status === 'ACTIVE' ? 'Close Offer' : 'Reopen Offer'}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="hidden md:block overflow-x-auto">
           {p2pSubTab === 'ORDERS' ? (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
+                <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
                   <th className="py-3 px-4">Order ID</th>
                   <th className="py-3 px-4">Buyer</th>
                   <th className="py-3 px-4">Seller (Escrow)</th>
@@ -113,31 +278,31 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                   <th className="py-3 px-4 text-right">Arbitration</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2B3139] text-xs">
+              <tbody className="divide-y divide-[#33353B] text-xs">
                 {filteredP2pOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 px-4 text-center text-[#848E9C]">
+                    <td colSpan={6} className="py-10 px-4 text-center text-[#9B8F79]">
                       No P2P orders match this filter.
                     </td>
                   </tr>
                 ) : (
                   filteredP2pOrders.map((ord) => (
-                    <tr key={ord.id} className="hover:bg-[#252A32]/60">
+                    <tr key={ord.id} className="hover:bg-[#33353B]/60">
                       <td className="py-3 px-4 font-mono-tabular">
-                        <div className="font-medium text-[#EAECEF]">{ord.id}</div>
-                        <div className="text-[#848E9C]">{ord.payment_method}</div>
+                        <div className="font-medium text-[#E2E2EA]">{ord.id}</div>
+                        <div className="text-[#9B8F79]">{ord.payment_method}</div>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-medium text-[#EAECEF]">{ord.buyer_name}</div>
-                        <div className="text-[#848E9C] font-mono-tabular">{ord.buyer_email}</div>
+                        <div className="font-medium text-[#E2E2EA]">{ord.buyer_name}</div>
+                        <div className="text-[#9B8F79] font-mono-tabular">{ord.buyer_email}</div>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-medium text-[#EAECEF]">{ord.seller_name}</div>
-                        <div className="text-[#848E9C] font-mono-tabular">{ord.seller_email}</div>
+                        <div className="font-medium text-[#E2E2EA]">{ord.seller_name}</div>
+                        <div className="text-[#9B8F79] font-mono-tabular">{ord.seller_email}</div>
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular">
-                        <div className="font-semibold text-[#EAECEF]">${formatUsd(ord.amount_vusd)}</div>
-                        <div className="text-[#848E9C]">Fee ${formatUsd(ord.fee_usd ?? 0)}</div>
+                        <div className="font-semibold text-[#E2E2EA]">${formatUsd(ord.amount_vusd)}</div>
+                        <div className="text-[#9B8F79]">Fee ${formatUsd(ord.fee_usd ?? 0)}</div>
                       </td>
                       <td className="py-3 px-4">
                         <span
@@ -145,20 +310,20 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                             ord.status === 'DISPUTED'
                               ? 'text-[#F6465D]'
                               : ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER'
-                              ? 'text-[#0ECB81]'
-                              : 'text-[#F7A600]'
+                              ? 'text-[#3FE397]'
+                              : 'text-[#F0B90B]'
                           }`}
                         >
                           {ord.status}
                         </span>
-                        {ord.dispute_reason && <div className="text-[#B7BDC6] mt-0.5">{ord.dispute_reason}</div>}
+                        {ord.dispute_reason && <div className="text-[#D3C5AC] mt-0.5">{ord.dispute_reason}</div>}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="inline-flex flex-wrap items-center justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => openAdminOrderChat(ord)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#B7BDC6] rounded-lg font-medium whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
                             <span>Chat</span>
@@ -176,7 +341,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                                     return `Resolved ${ord.id} in favor of Buyer (${ord.buyer_name}).`;
                                   })
                                 }
-                                className="px-3 py-1.5 bg-[#20B26C] hover:bg-[#1A9E5F] text-white rounded-lg font-medium whitespace-nowrap"
+                                className="px-3 py-1.5 bg-[#00C77E] hover:bg-[#00A96B] text-white rounded-lg font-medium whitespace-nowrap"
                               >
                                 Award Buyer
                               </button>
@@ -197,7 +362,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                               </button>
                             </>
                           ) : (
-                            <span className="text-[#707A8A]">{ord.admin_resolution_note || '—'}</span>
+                            <span className="text-[#9B8F79]">{ord.admin_resolution_note || '—'}</span>
                           )}
                         </div>
                       </td>
@@ -209,7 +374,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
+                <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
                   <th className="py-3 px-4">Offer ID</th>
                   <th className="py-3 px-4">Merchant</th>
                   <th className="py-3 px-4">Side · Method</th>
@@ -219,28 +384,28 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                   <th className="py-3 px-4 text-right">Moderation</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2B3139] text-xs">
+              <tbody className="divide-y divide-[#33353B] text-xs">
                 {data.p2pOffers.map((off) => (
-                  <tr key={off.id} className="hover:bg-[#252A32]/60">
-                    <td className="py-3 px-4 font-mono-tabular font-medium text-[#EAECEF]">{off.id}</td>
+                  <tr key={off.id} className="hover:bg-[#33353B]/60">
+                    <td className="py-3 px-4 font-mono-tabular font-medium text-[#E2E2EA]">{off.id}</td>
                     <td className="py-3 px-4">
-                      <div className="font-medium text-[#EAECEF]">{off.creator_name}</div>
-                      <div className="text-[#848E9C] font-mono-tabular">{off.creator_email}</div>
+                      <div className="font-medium text-[#E2E2EA]">{off.creator_name}</div>
+                      <div className="text-[#9B8F79] font-mono-tabular">{off.creator_email}</div>
                     </td>
-                    <td className="py-3 px-4 text-[#B7BDC6]">
-                      <span className={off.side === 'BUY' ? 'text-[#0ECB81] font-semibold' : 'text-[#F6465D] font-semibold'}>
+                    <td className="py-3 px-4 text-[#D3C5AC]">
+                      <span className={off.side === 'BUY' ? 'text-[#3FE397] font-semibold' : 'text-[#F6465D] font-semibold'}>
                         {off.side}
                       </span>{' '}
                       · {off.payment_method}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-[#EAECEF]">
+                    <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
                       ${formatUsd(off.available_amount)} / ${formatUsd(off.total_amount)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-[#B7BDC6]">
+                    <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
                       ${formatUsd(off.min_limit, 0)}–${formatUsd(off.max_limit, 0)} @ ${off.rate_usd.toFixed(2)}
                     </td>
                     <td className="py-3 px-4 font-medium">
-                      <span className={off.status === 'ACTIVE' ? 'text-[#0ECB81]' : 'text-[#707A8A]'}>{off.status}</span>
+                      <span className={off.status === 'ACTIVE' ? 'text-[#3FE397]' : 'text-[#9B8F79]'}>{off.status}</span>
                     </td>
                     <td className="py-3 px-4 text-right">
                       <button
@@ -255,7 +420,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                             return `P2P offer ${off.id} set to ${next}.`;
                           })
                         }
-                        className="px-3 py-1.5 border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#B7BDC6] rounded-lg font-medium whitespace-nowrap"
+                        className="px-3 py-1.5 border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
                       >
                         {off.status === 'ACTIVE' ? 'Close Offer' : 'Reopen Offer'}
                       </button>
@@ -277,10 +442,13 @@ interface AdminSpotTabProps {
   displayMarkets: MarketPair[];
   filteredMarkets: MarketPair[];
   filteredTrades: SpotTrade[];
-  spotSubTab: 'MARKETS' | 'TRADES';
-  setSpotSubTab: (v: 'MARKETS' | 'TRADES') => void;
+  filteredHoldings: AdminCoinHolding[];
+  spotSubTab: 'MARKETS' | 'TRADES' | 'HOLDINGS';
+  setSpotSubTab: (v: 'MARKETS' | 'TRADES' | 'HOLDINGS') => void;
   marketSearch: string;
   setMarketSearch: (v: string) => void;
+  holdingSearch: string;
+  setHoldingSearch: (v: string) => void;
   newCoinSymbol: string;
   setNewCoinSymbol: (v: string) => void;
   newCoinName: string;
@@ -302,10 +470,13 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
   displayMarkets,
   filteredMarkets,
   filteredTrades,
+  filteredHoldings,
   spotSubTab,
   setSpotSubTab,
   marketSearch,
   setMarketSearch,
+  holdingSearch,
+  setHoldingSearch,
   newCoinSymbol,
   setNewCoinSymbol,
   newCoinName,
@@ -323,52 +494,52 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Hairline Spot Trading Summary Strip */}
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#2B3139]">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B]">
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Trading Volume &amp; Exposure</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#EAECEF]">
+          <div className="text-xs text-[#9B8F79]">Trading Volume &amp; Exposure</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#E2E2EA]">
             ${formatUsd(data.projectSummary?.spot.totalVolumeUsd ?? spotStats.totalVolumeUsd)}
           </div>
-          <div className="mt-1 text-[11px] text-[#848E9C] font-mono-tabular">
+          <div className="mt-1 text-xs text-[#9B8F79] font-mono-tabular">
             Open ${formatUsd(spotStats.openExposureUsd)} ({spotStats.openPositionCount} pos · {spotStats.openLimitCount} limit)
           </div>
         </div>
 
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Taker &amp; Maker Fee Revenue</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#0ECB81]">
+          <div className="text-xs text-[#9B8F79]">Taker &amp; Maker Fee Revenue</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#3FE397]">
             +${formatUsd(data.projectSummary?.spot.totalFeeUsd ?? spotStats.totalFeeUsd)}
           </div>
-          <div className="mt-1 text-[11px] text-[#848E9C] font-mono-tabular">
+          <div className="mt-1 text-xs text-[#9B8F79] font-mono-tabular">
             Taker ${formatUsd(data.projectSummary?.spot.takerFeeUsd ?? spotStats.takerFeeUsd)} · Maker $
             {formatUsd(data.projectSummary?.spot.makerFeeUsd ?? spotStats.makerFeeUsd)}
           </div>
         </div>
 
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Liquidation Revenue</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#0ECB81]">
+          <div className="text-xs text-[#9B8F79]">Liquidation Revenue</div>
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#3FE397]">
             +${formatUsd(data.projectSummary?.spot.liquidationUsd ?? spotStats.liquidationUsd)}
           </div>
-          <div className="mt-1 text-[11px] text-[#848E9C] font-mono-tabular">
+          <div className="mt-1 text-xs text-[#9B8F79] font-mono-tabular">
             {data.projectSummary?.spot.liquidationCount ?? spotStats.liquidationCount} liquidated ·{' '}
-            <span className={spotStats.liveUnrealizedPnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}>
+            <span className={spotStats.liveUnrealizedPnl >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}>
               Open {spotStats.liveUnrealizedPnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(spotStats.liveUnrealizedPnl))}
             </span>
           </div>
         </div>
 
         <div className="p-4">
-          <div className="text-xs text-[#848E9C]">Spot Module Platform Net P&amp;L</div>
+          <div className="text-xs text-[#9B8F79]">Spot Module Platform Net P&amp;L</div>
           <div
             className={`mt-1 text-xl font-bold font-mono-tabular ${
-              (data.projectSummary?.spot.platformNetPnl ?? 0) >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+              (data.projectSummary?.spot.platformNetPnl ?? 0) >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
             }`}
           >
             {(data.projectSummary?.spot.platformNetPnl ?? 0) >= 0 ? '+' : '-'}$
             {formatUsd(Math.abs(data.projectSummary?.spot.platformNetPnl ?? 0))}
           </div>
-          <div className="mt-1 text-[11px] text-[#848E9C] font-mono-tabular">
+          <div className="mt-1 text-xs text-[#9B8F79] font-mono-tabular">
             Fees + Liquidations − Non-Liq Trader Profit
           </div>
         </div>
@@ -395,11 +566,11 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
             });
             setAddingCoin(false);
           }}
-          className="border border-[#2B3139] rounded-xl bg-[#161A1E] p-4 flex flex-wrap items-end justify-between gap-3"
+          className="border border-[#33353B] rounded-xl bg-[#191B21] p-4 flex flex-wrap items-end justify-between gap-3"
         >
           <div>
-            <div className="text-xs font-semibold text-[#EAECEF]">List New Global Live Coin</div>
-            <div className="text-xs text-[#848E9C]">
+            <div className="text-xs font-semibold text-[#E2E2EA]">List New Global Live Coin</div>
+            <div className="text-xs text-[#9B8F79]">
               Connects directly to the global Binance live price stream (prices cannot be manually altered).
             </div>
           </div>
@@ -410,19 +581,19 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
               value={newCoinSymbol}
               onChange={(e) => setNewCoinSymbol(e.target.value.toUpperCase())}
               placeholder="Symbol (e.g. WIF, TIA)"
-              className="w-36 h-9 px-3 text-xs font-mono-tabular uppercase bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+              className="w-36 h-9 px-3 text-xs font-mono-tabular uppercase bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
             <input
               type="text"
               value={newCoinName}
               onChange={(e) => setNewCoinName(e.target.value)}
               placeholder="Coin name (optional)"
-              className="w-44 h-9 px-3 text-xs bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+              className="w-44 h-9 px-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
             <button
               type="submit"
               disabled={addingCoin}
-              className="h-9 px-4 bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-60 text-[#0B0E11] text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-4 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               {addingCoin ? 'Syncing Live Feed...' : 'Add Live Coin'}
@@ -432,14 +603,14 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
       )}
 
       {/* Unified Markets & Trades Table Card */}
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-[#1E2329] rounded-lg">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
             <button
               type="button"
               onClick={() => setSpotSubTab('MARKETS')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                spotSubTab === 'MARKETS' ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                spotSubTab === 'MARKETS' ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
               }`}
             >
               Global Live Markets ({displayMarkets.length})
@@ -448,27 +619,47 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
               type="button"
               onClick={() => setSpotSubTab('TRADES')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                spotSubTab === 'TRADES' ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                spotSubTab === 'TRADES' ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
               }`}
             >
-              Taker / Maker &amp; Liquidations ({data.trades.length})
+              User Trades &amp; Positions ({data.trades.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSpotSubTab('HOLDINGS')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                spotSubTab === 'HOLDINGS' ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+              }`}
+            >
+              Spot Holdings ({data.spotHoldings?.length ?? 0})
             </button>
           </div>
 
           {spotSubTab === 'MARKETS' ? (
             <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-[#707A8A] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={marketSearch}
                 onChange={(e) => setMarketSearch(e.target.value)}
                 placeholder="Search pair (e.g. BTC, SOL)..."
-                className="w-full h-9 pl-9 pr-3 text-xs bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-9 pl-9 pr-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              />
+            </div>
+          ) : spotSubTab === 'HOLDINGS' ? (
+            <div className="relative w-full sm:w-64">
+              <Search className="w-3.5 h-3.5 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={holdingSearch}
+                onChange={(e) => setHoldingSearch(e.target.value)}
+                placeholder="Search user or asset (e.g. BTC)..."
+                className="w-full h-9 pl-9 pr-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1 p-1 bg-[#1E2329] rounded-lg">
+              <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
                 {(
                   [
                     { id: 'ALL', label: 'All' },
@@ -483,7 +674,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                     type="button"
                     onClick={() => setTradeViewFilter(st.id)}
                     className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                      tradeViewFilter === st.id ? 'bg-[#252A32] text-[#F7A600] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                      tradeViewFilter === st.id ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                     }`}
                   >
                     {st.label}
@@ -491,24 +682,262 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                 ))}
               </div>
               <div className="relative w-full sm:w-60">
-                <Search className="w-3.5 h-3.5 text-[#707A8A] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={tradeSearch}
                   onChange={(e) => setTradeSearch(e.target.value)}
                   placeholder="Search user, pair, or trade ID..."
-                  className="w-full h-9 pl-9 pr-3 text-xs bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                  className="w-full h-9 pl-9 pr-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                 />
               </div>
             </div>
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile: Spot cards (< md) */}
+        {spotSubTab === 'MARKETS' ? (
+          <div className="md:hidden divide-y divide-[#33353B]">
+            {filteredMarkets.length === 0 ? (
+              <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No market pairs match your search.</div>
+            ) : (
+              filteredMarkets.map((m) => {
+                const dec = getPriceDecimals(m.current_price);
+                const chg = Number(m.change_24h_pct || 0);
+                return (
+                  <div key={m.symbol} className="p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <CryptoIcon symbol={m.base_asset} size="sm" />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[#E2E2EA] truncate">{m.symbol}</div>
+                          <div className="text-xs text-[#9B8F79] truncate">{m.name}</div>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="font-mono-tabular font-bold text-[#E2E2EA]">${formatUsd(m.current_price, dec)}</div>
+                        <div className={`font-mono-tabular text-xs font-semibold ${chg >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}`}>
+                          {chg >= 0 ? '+' : ''}
+                          {chg.toFixed(2)}%
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <span className="shrink-0 text-[#9B8F79]">Bid / Ask</span>
+                        <span className="font-mono-tabular text-[#D3C5AC] text-right truncate">
+                          ${formatUsd(m.bid, dec)} / ${formatUsd(m.ask, dec)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <span className="shrink-0 text-[#9B8F79]">24h H / L</span>
+                        <span className="font-mono-tabular text-[#D3C5AC] text-right truncate">
+                          ${formatUsd(Number(m.high_24h ?? m.current_price), dec)} / $
+                          {formatUsd(Number(m.low_24h ?? m.current_price), dec)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 text-xs">
+                      <span className="text-[#9B8F79]">24h Turnover</span>
+                      <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(Number(m.turnover_24h ?? 0), 0)}</span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        ) : spotSubTab === 'HOLDINGS' ? (
+          <div className="md:hidden divide-y divide-[#33353B]">
+            {filteredHoldings.length === 0 ? (
+              <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No active user spot coin holdings found.</div>
+            ) : (
+              filteredHoldings.map((h) => {
+                const livePrice = marketPriceMap.get(`${h.asset}/USDT`) ?? h.avg_entry_price;
+                const dec = getPriceDecimals(livePrice || h.avg_entry_price || 1);
+                const costBasis = Number(h.quantity) * Number(h.avg_entry_price);
+                const currentVal = Number(h.quantity) * Number(livePrice);
+                const livePnl = Number((currentVal - costBasis).toFixed(2));
+                const pnlPct = costBasis > 0 ? (livePnl / costBasis) * 100 : 0;
+
+                return (
+                  <div key={`${h.user_id}-${h.asset}`} className="p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-medium text-[#E2E2EA] truncate">{h.user_name || h.user_id}</div>
+                        <div className="text-xs text-[#9B8F79] font-mono-tabular truncate">{h.user_email || '—'}</div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <CryptoIcon symbol={h.asset} size="sm" />
+                        <span className="font-semibold text-[#E2E2EA]">{h.asset}</span>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <span className="shrink-0 text-[#9B8F79]">Quantity</span>
+                        <span className="font-mono-tabular font-semibold text-[#E2E2EA] text-right truncate">
+                          {Number(h.quantity).toFixed(6)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <span className="shrink-0 text-[#9B8F79]">Avg Entry</span>
+                        <span className="font-mono-tabular text-[#D3C5AC] text-right truncate">
+                          ${formatUsd(h.avg_entry_price, dec)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <span className="shrink-0 text-[#9B8F79]">Live Price</span>
+                        <span
+                          className={`font-mono-tabular font-semibold text-right truncate ${
+                            livePrice >= h.avg_entry_price ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                          }`}
+                        >
+                          ${formatUsd(livePrice, dec)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <span className="shrink-0 text-[#9B8F79]">Current Value</span>
+                        <span className="font-mono-tabular font-bold text-[#E2E2EA] text-right truncate">
+                          ${formatUsd(currentVal)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 text-xs">
+                      <span className="text-[#9B8F79]">Live Unrealized P&amp;L</span>
+                      <span className={`font-mono-tabular font-semibold ${livePnl >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}`}>
+                        {livePnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(livePnl))} ({pnlPct >= 0 ? '+' : ''}
+                        {pnlPct.toFixed(2)}%)
+                      </span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        ) : (
+          <div className="md:hidden divide-y divide-[#33353B]">
+            {filteredTrades.length === 0 ? (
+              <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No trades match your filter or search query.</div>
+            ) : (
+              filteredTrades.map((t) => {
+                const dec = getPriceDecimals(t.entry_price || 1);
+                const livePrice = marketPriceMap.get(t.symbol) ?? t.entry_price;
+                const livePnl = computeLiveTradePnl(t);
+                const priceChangePct = t.entry_price > 0 ? ((livePrice - t.entry_price) / t.entry_price) * 100 : 0;
+                const feeRole = t.fee_role || 'TAKER';
+                const currentValueUsd =
+                  t.status === 'OPEN' && t.order_mode === 'POSITION'
+                    ? Math.max(0, t.amount_usd + livePnl)
+                    : t.status === 'SETTLED' && t.order_mode === 'POSITION'
+                    ? Math.max(0, t.amount_usd + t.pnl_usd)
+                    : t.amount_usd;
+
+                return (
+                  <div key={t.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-mono-tabular font-medium text-[#E2E2EA] truncate">{t.id}</div>
+                        <div className="text-xs text-[#9B8F79] truncate">
+                          {t.user_name} ({t.user_email})
+                        </div>
+                      </div>
+                      <span className="shrink-0 text-xs text-[#9B8F79] font-mono-tabular text-right">
+                        {formatDateTime(t.settled_at || t.created_at)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="font-semibold text-[#E2E2EA]">{t.symbol}</span>
+                      <span className="text-[#D3C5AC]">· {t.order_mode} ·</span>
+                      <span
+                        className={
+                          t.side === 'LONG' || t.side === 'BUY' ? 'text-[#3FE397] font-semibold' : 'text-[#F6465D] font-semibold'
+                        }
+                      >
+                        {t.side}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                      <div className="min-w-0">
+                        <div className="text-[#9B8F79]">Entry</div>
+                        <div className="font-mono-tabular font-medium text-[#E2E2EA]">${formatUsd(t.entry_price, dec)}</div>
+                        {t.status === 'OPEN' ? (
+                          t.order_mode === 'LIMIT' && t.limit_price ? (
+                            <div className="text-[#9B8F79]">Target ${formatUsd(t.limit_price, dec)}</div>
+                          ) : (
+                            <div className="text-[#9B8F79]">
+                              Live ${formatUsd(livePrice, dec)}{' '}
+                              <span className={priceChangePct >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}>
+                                ({priceChangePct >= 0 ? '+' : ''}
+                                {priceChangePct.toFixed(2)}%)
+                              </span>
+                            </div>
+                          )
+                        ) : t.exit_price ? (
+                          <div className="text-[#9B8F79]">Closed ${formatUsd(t.exit_price, dec)}</div>
+                        ) : (
+                          <div className="text-[#9B8F79]">Instant Fill</div>
+                        )}
+                      </div>
+                      <div className="min-w-0 text-right">
+                        <div className="text-[#9B8F79]">Value &amp; Qty</div>
+                        <div className="font-mono-tabular font-semibold text-[#E2E2EA]">
+                          ${formatUsd(currentValueUsd)}
+                          {t.order_mode === 'POSITION' && currentValueUsd !== t.amount_usd && (
+                            <span className="text-[#9B8F79] font-normal"> (Stake ${formatUsd(t.amount_usd)})</span>
+                          )}
+                        </div>
+                        <div className="text-[#9B8F79]">
+                          {t.quantity.toFixed(4)} {t.symbol.split('/')[0]}
+                        </div>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[#9B8F79]">Role &amp; Fee</div>
+                        <div className={`font-mono-tabular font-semibold ${feeRole === 'MAKER' ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'}`}>
+                          {feeRole}
+                        </div>
+                        <div className="text-[#9B8F79]">${formatUsd(t.fee_usd || 0)}</div>
+                      </div>
+                      <div className="min-w-0 text-right">
+                        <div className="text-[#9B8F79]">Status</div>
+                        <div className="font-mono-tabular">
+                          {t.status === 'OPEN' ? (
+                            t.order_mode === 'POSITION' ? (
+                              <div>
+                                <div className="text-[#F0B90B] font-semibold">OPEN POSITION</div>
+                                <div className={livePnl >= 0 ? 'text-[#3FE397] font-semibold' : 'text-[#F6465D] font-semibold'}>
+                                  Live {livePnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(livePnl))}
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="text-[#F0B90B] font-semibold">OPEN · Limit Resting</div>
+                            )
+                          ) : t.is_liquidated === 1 ? (
+                            <span className="text-[#F6465D] font-semibold">
+                              LIQUIDATED (-${formatUsd(Math.abs(t.pnl_usd))})
+                            </span>
+                          ) : t.status === 'CANCELLED' ? (
+                            <span className="text-[#9B8F79] font-medium">CANCELLED</span>
+                          ) : (
+                            <span className={t.pnl_usd >= 0 ? 'text-[#3FE397] font-semibold' : 'text-[#F6465D] font-semibold'}>
+                              SETTLED ({t.pnl_usd >= 0 ? '+' : '-'}${formatUsd(Math.abs(t.pnl_usd))})
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
+
+        <div className="hidden md:block overflow-x-auto">
           {spotSubTab === 'MARKETS' ? (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
+                <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
                   <th className="py-3 px-4">Pair</th>
                   <th className="py-3 px-4 text-right">Global Live Price</th>
                   <th className="py-3 px-4 text-right">24h Change</th>
@@ -517,10 +946,10 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                   <th className="py-3 px-4 text-right">24h Turnover</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2B3139] text-xs">
+              <tbody className="divide-y divide-[#33353B] text-xs">
                 {filteredMarkets.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 px-4 text-center text-[#848E9C]">
+                    <td colSpan={6} className="py-10 px-4 text-center text-[#9B8F79]">
                       No market pairs match your search.
                     </td>
                   </tr>
@@ -529,34 +958,101 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                     const dec = getPriceDecimals(m.current_price);
                     const chg = Number(m.change_24h_pct || 0);
                     return (
-                      <tr key={m.symbol} className="hover:bg-[#1E2329]">
+                      <tr key={m.symbol} className="hover:bg-[#282A30]">
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2.5">
                             <CryptoIcon symbol={m.base_asset} size="sm" />
                             <div>
-                              <div className="font-semibold text-[#EAECEF]">{m.symbol}</div>
-                              <div className="text-[#848E9C]">{m.name}</div>
+                              <div className="font-semibold text-[#E2E2EA]">{m.symbol}</div>
+                              <div className="text-[#9B8F79]">{m.name}</div>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular font-bold text-[#EAECEF]">
+                        <td className="py-3 px-4 text-right font-mono-tabular font-bold text-[#E2E2EA]">
                           ${formatUsd(m.current_price, dec)}
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular font-semibold">
-                          <span className={chg >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}>
+                          <span className={chg >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}>
                             {chg >= 0 ? '+' : ''}
                             {chg.toFixed(2)}%
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular text-[#B7BDC6]">
+                        <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
                           ${formatUsd(m.bid, dec)} / ${formatUsd(m.ask, dec)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular text-[#B7BDC6]">
+                        <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
                           ${formatUsd(Number(m.high_24h ?? m.current_price), dec)} / $
                           {formatUsd(Number(m.low_24h ?? m.current_price), dec)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular text-[#EAECEF]">
+                        <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
                           ${formatUsd(Number(m.turnover_24h ?? 0), 0)}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          ) : spotSubTab === 'HOLDINGS' ? (
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                  <th className="py-3 px-4">User</th>
+                  <th className="py-3 px-4">Asset</th>
+                  <th className="py-3 px-4 text-right">Quantity</th>
+                  <th className="py-3 px-4 text-right">Avg Entry Price</th>
+                  <th className="py-3 px-4 text-right">Live Price</th>
+                  <th className="py-3 px-4 text-right">Current Value</th>
+                  <th className="py-3 px-4 text-right">Live Unrealized P&amp;L</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#33353B] text-xs">
+                {filteredHoldings.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-10 px-4 text-center text-[#9B8F79]">
+                      No active user spot coin holdings found.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredHoldings.map((h) => {
+                    const livePrice = marketPriceMap.get(`${h.asset}/USDT`) ?? h.avg_entry_price;
+                    const dec = getPriceDecimals(livePrice || h.avg_entry_price || 1);
+                    const costBasis = Number(h.quantity) * Number(h.avg_entry_price);
+                    const currentVal = Number(h.quantity) * Number(livePrice);
+                    const livePnl = Number((currentVal - costBasis).toFixed(2));
+                    const pnlPct = costBasis > 0 ? (livePnl / costBasis) * 100 : 0;
+
+                    return (
+                      <tr key={`${h.user_id}-${h.asset}`} className="hover:bg-[#282A30]">
+                        <td className="py-3 px-4">
+                          <div className="font-medium text-[#E2E2EA]">{h.user_name || h.user_id}</div>
+                          <div className="text-[#9B8F79] font-mono-tabular">{h.user_email || '—'}</div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-2">
+                            <CryptoIcon symbol={h.asset} size="sm" />
+                            <span className="font-semibold text-[#E2E2EA]">{h.asset}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#E2E2EA]">
+                          {Number(h.quantity).toFixed(6)} {h.asset}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
+                          ${formatUsd(h.avg_entry_price, dec)}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold">
+                          <span className={livePrice >= h.avg_entry_price ? 'text-[#3FE397]' : 'text-[#F6465D]'}>
+                            ${formatUsd(livePrice, dec)}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-tabular font-bold text-[#E2E2EA]">
+                          ${formatUsd(currentVal)}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold">
+                          <span className={livePnl >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}>
+                            {livePnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(livePnl))} ({pnlPct >= 0 ? '+' : ''}
+                            {pnlPct.toFixed(2)}%)
+                          </span>
                         </td>
                       </tr>
                     );
@@ -567,20 +1063,20 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
+                <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
                   <th className="py-3 px-4">Trade / User</th>
                   <th className="py-3 px-4">Pair · Mode · Side</th>
-                  <th className="py-3 px-4 text-right">Entry / Live or Exit</th>
-                  <th className="py-3 px-4 text-right">Stake</th>
+                  <th className="py-3 px-4 text-right">Entry / Closed Price</th>
+                  <th className="py-3 px-4 text-right">Value &amp; Qty</th>
                   <th className="py-3 px-4 text-right">Role &amp; Fee</th>
                   <th className="py-3 px-4">Status / Liquidation / P&amp;L</th>
                   <th className="py-3 px-4 text-right">Time</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2B3139] text-xs">
+              <tbody className="divide-y divide-[#33353B] text-xs">
                 {filteredTrades.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-10 px-4 text-center text-[#848E9C]">
+                    <td colSpan={7} className="py-10 px-4 text-center text-[#9B8F79]">
                       No trades match your filter or search query.
                     </td>
                   </tr>
@@ -591,32 +1087,38 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                     const livePnl = computeLiveTradePnl(t);
                     const priceChangePct = t.entry_price > 0 ? ((livePrice - t.entry_price) / t.entry_price) * 100 : 0;
                     const feeRole = t.fee_role || 'TAKER';
+                    const currentValueUsd =
+                      t.status === 'OPEN' && t.order_mode === 'POSITION'
+                        ? Math.max(0, t.amount_usd + livePnl)
+                        : t.status === 'SETTLED' && t.order_mode === 'POSITION'
+                        ? Math.max(0, t.amount_usd + t.pnl_usd)
+                        : t.amount_usd;
 
                     return (
-                      <tr key={t.id} className="hover:bg-[#1E2329]">
+                      <tr key={t.id} className="hover:bg-[#282A30]">
                         <td className="py-3 px-4">
-                          <div className="font-mono-tabular font-medium text-[#EAECEF]">{t.id}</div>
-                          <div className="text-[#848E9C]">
+                          <div className="font-mono-tabular font-medium text-[#E2E2EA]">{t.id}</div>
+                          <div className="text-[#9B8F79]">
                             {t.user_name} ({t.user_email})
                           </div>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="font-semibold text-[#EAECEF]">{t.symbol}</span>{' '}
-                          <span className="text-[#B7BDC6]">· {t.order_mode} ·</span>{' '}
-                          <span className={t.side === 'LONG' || t.side === 'BUY' ? 'text-[#0ECB81] font-semibold' : 'text-[#F6465D] font-semibold'}>
+                          <span className="font-semibold text-[#E2E2EA]">{t.symbol}</span>{' '}
+                          <span className="text-[#D3C5AC]">· {t.order_mode} ·</span>{' '}
+                          <span className={t.side === 'LONG' || t.side === 'BUY' ? 'text-[#3FE397] font-semibold' : 'text-[#F6465D] font-semibold'}>
                             {t.side}
                           </span>
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular">
-                          <div className="text-[#EAECEF] font-medium">Entry ${formatUsd(t.entry_price, dec)}</div>
+                          <div className="text-[#E2E2EA] font-medium">Entry ${formatUsd(t.entry_price, dec)}</div>
                           {t.status === 'OPEN' ? (
-                            <div className="text-[#848E9C]">
+                            <div className="text-[#9B8F79]">
                               {t.order_mode === 'LIMIT' && t.limit_price ? (
                                 <>Target ${formatUsd(t.limit_price, dec)} · Live ${formatUsd(livePrice, dec)}</>
                               ) : (
                                 <>
                                   Live ${formatUsd(livePrice, dec)}{' '}
-                                  <span className={priceChangePct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}>
+                                  <span className={priceChangePct >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}>
                                     ({priceChangePct >= 0 ? '+' : ''}
                                     {priceChangePct.toFixed(2)}%)
                                   </span>
@@ -624,48 +1126,53 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                               )}
                             </div>
                           ) : t.exit_price ? (
-                            <div className="text-[#848E9C]">Exit ${formatUsd(t.exit_price, dec)}</div>
+                            <div className="text-[#9B8F79]">Closed ${formatUsd(t.exit_price, dec)}</div>
                           ) : (
-                            <div className="text-[#707A8A]">Instant Fill</div>
+                            <div className="text-[#9B8F79]">Instant Fill</div>
                           )}
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular">
-                          <div className="font-semibold text-[#EAECEF]">${formatUsd(t.amount_usd)}</div>
-                          <div className="text-[#848E9C]">
+                          <div className="font-semibold text-[#E2E2EA]">
+                            ${formatUsd(currentValueUsd)}
+                            {t.order_mode === 'POSITION' && currentValueUsd !== t.amount_usd && (
+                              <span className="text-[#9B8F79] font-normal"> (Stake ${formatUsd(t.amount_usd)})</span>
+                            )}
+                          </div>
+                          <div className="text-[#9B8F79]">
                             {t.quantity.toFixed(4)} {t.symbol.split('/')[0]}
                           </div>
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular">
-                          <div className={feeRole === 'MAKER' ? 'font-semibold text-[#F7A600]' : 'font-semibold text-[#EAECEF]'}>
+                          <div className={feeRole === 'MAKER' ? 'font-semibold text-[#F0B90B]' : 'font-semibold text-[#E2E2EA]'}>
                             {feeRole}
                           </div>
-                          <div className="text-[#848E9C]">${formatUsd(t.fee_usd || 0)}</div>
+                          <div className="text-[#9B8F79]">${formatUsd(t.fee_usd || 0)}</div>
                         </td>
                         <td className="py-3 px-4 font-mono-tabular">
                           {t.status === 'OPEN' ? (
                             t.order_mode === 'POSITION' ? (
                               <div>
-                                <div className="text-[#F7A600] font-semibold">OPEN POSITION</div>
-                                <div className={livePnl >= 0 ? 'text-[#0ECB81] font-semibold' : 'text-[#F6465D] font-semibold'}>
+                                <div className="text-[#F0B90B] font-semibold">OPEN POSITION</div>
+                                <div className={livePnl >= 0 ? 'text-[#3FE397] font-semibold' : 'text-[#F6465D] font-semibold'}>
                                   Live {livePnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(livePnl))}
                                 </div>
                               </div>
                             ) : (
-                              <div className="text-[#F7A600] font-semibold">OPEN · Limit Resting</div>
+                              <div className="text-[#F0B90B] font-semibold">OPEN · Limit Resting</div>
                             )
                           ) : t.is_liquidated === 1 ? (
                             <span className="text-[#F6465D] font-semibold">
                               LIQUIDATED (-${formatUsd(Math.abs(t.pnl_usd))})
                             </span>
                           ) : t.status === 'CANCELLED' ? (
-                            <span className="text-[#707A8A] font-medium">CANCELLED</span>
+                            <span className="text-[#9B8F79] font-medium">CANCELLED</span>
                           ) : (
-                            <span className={t.pnl_usd >= 0 ? 'text-[#0ECB81] font-semibold' : 'text-[#F6465D] font-semibold'}>
+                            <span className={t.pnl_usd >= 0 ? 'text-[#3FE397] font-semibold' : 'text-[#F6465D] font-semibold'}>
                               SETTLED ({t.pnl_usd >= 0 ? '+' : '-'}${formatUsd(Math.abs(t.pnl_usd))})
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-right text-[#707A8A] font-mono-tabular">
+                        <td className="py-3 px-4 text-right text-[#9B8F79] font-mono-tabular">
                           {formatDateTime(t.settled_at || t.created_at)}
                         </td>
                       </tr>

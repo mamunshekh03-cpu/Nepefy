@@ -1,16 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <rect width="48" height="48" rx="12" fill="#0F172A" />
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 48" fill="none">
+  <rect width="48" height="48" rx="12" fill="#111319" />
+  <defs>
+    <linearGradient id="nepefy-gold" x1="26" y1="10" x2="40" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD87F" />
+      <stop offset="1" stop-color="#F0B90B" />
+    </linearGradient>
+  </defs>
   <path
-    d="M12.5 35V13L20.5 21"
-    stroke="#FFFFFF"
-    stroke-width="5.6"
+    d="M11 37V11L20 20"
+    stroke="#E2E2EA"
+    stroke-width="6.4"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
   <path
-    d="M35.5 13V35L27.5 27"
-    stroke="#3B82F6"
-    stroke-width="5.6"
+    d="M37 11V37L28 28"
+    stroke="url(#nepefy-gold)"
+    stroke-width="6.4"
     stroke-linecap="round"
     stroke-linejoin="round"
   />

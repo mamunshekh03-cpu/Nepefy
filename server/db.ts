@@ -945,6 +945,7 @@ export async function initDatabase(): Promise<void> {
       legal_name TEXT NOT NULL,
       doc_number TEXT NOT NULL,
       doc_front_data TEXT NOT NULL,
+      doc_back_data TEXT,
       selfie_data TEXT,
       status TEXT NOT NULL DEFAULT 'PENDING',
       admin_note TEXT,
@@ -1246,6 +1247,7 @@ export async function initDatabase(): Promise<void> {
   await ensureColumn('p2p_orders', 'seller_payment_snapshot', 'TEXT');
   await ensureColumn('p2p_orders', 'expires_at', 'TEXT');
   await ensureColumn('p2p_orders', 'paid_at', 'TEXT');
+  await ensureColumn('kyc_submissions', 'doc_back_data', 'TEXT');
 
   // Presale share-spec model: per-share issue price, lot size, issue size, IPO windows
   await ensureColumn('presale_rounds', 'face_value', 'DOUBLE PRECISION NOT NULL DEFAULT 10.00');

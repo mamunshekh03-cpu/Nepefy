@@ -87,6 +87,7 @@ export interface KycSubmission {
   legal_name: string;
   doc_number: string;
   doc_front_data: string;
+  doc_back_data?: string | null;
   selfie_data?: string | null;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
   admin_note?: string | null;

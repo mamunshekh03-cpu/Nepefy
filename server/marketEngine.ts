@@ -60,6 +60,8 @@ function setBoundedCache<T>(cache: Map<string, { ts: number; data: T }>, key: st
 let wssInstance: WebSocketServer | null = null;
 let binanceWs: WebSocketClient | null = null;
 let binanceWsConnected = false;
+let lastBinanceMessageAt = 0;
+let binanceReconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let targetTimer: ReturnType<typeof setInterval> | null = null;
 let restSyncTimer: ReturnType<typeof setInterval> | null = null;
 let lastBroadcastTs = 0;
@@ -95,6 +97,14 @@ function throttledBroadcast(): void {
     lastBroadcastTs = now;
     broadcastMarkets().catch(() => {});
   }
+}
+
+function scheduleBinanceReconnect(delay = 3000): void {
+  if (binanceReconnectTimer) return;
+  binanceReconnectTimer = setTimeout(() => {
+    binanceReconnectTimer = null;
+    connectBinanceStream().catch(() => {});
+  }, delay);
 }
 
 async function syncBinance24hrSnapshot(): Promise<void> {
@@ -203,6 +213,10 @@ async function seedRealInitialKlines(): Promise<void> {
 }
 
 async function connectBinanceStream(): Promise<void> {
+  if (binanceReconnectTimer) {
+    clearTimeout(binanceReconnectTimer);
+    binanceReconnectTimer = null;
+  }
   if (binanceWs) {
     try {
       binanceWs.removeAllListeners();
@@ -213,6 +227,7 @@ async function connectBinanceStream(): Promise<void> {
     binanceWs = null;
     binanceWsConnected = false;
   }
+  lastBinanceMessageAt = 0;
 
   const pairs = (await db.prepare('SELECT symbol FROM market_pairs').all()) as { symbol: string }[];
   const streams = pairs
@@ -225,13 +240,17 @@ async function connectBinanceStream(): Promise<void> {
   const wsUrl = `wss://stream.binance.com:9443/stream?streams=${streams}`;
 
   try {
-    binanceWs = new WebSocketClient(wsUrl, { handshakeTimeout: 5000 });
+    const ws = new WebSocketClient(wsUrl, { handshakeTimeout: 5000 });
+    binanceWs = ws;
 
-    binanceWs.on('open', () => {
+    ws.on('open', () => {
       binanceWsConnected = true;
+      lastBinanceMessageAt = Date.now();
+      syncBinance24hrSnapshot().catch(() => {});
     });
 
-    binanceWs.on('message', async (raw) => {
+    ws.on('message', async (raw) => {
+      lastBinanceMessageAt = Date.now();
       try {
         const msg = JSON.parse(raw.toString());
         const d = msg?.data;
@@ -300,26 +319,27 @@ async function connectBinanceStream(): Promise<void> {
       }
     });
 
-    binanceWs.on('close', () => {
+    ws.on('close', () => {
+      if (binanceWs !== ws) return;
+      binanceWs = null;
       binanceWsConnected = false;
-      setTimeout(() => {
-        connectBinanceStream().catch(() => {});
-      }, 3000);
+      lastBinanceMessageAt = 0;
+      scheduleBinanceReconnect(3000);
     });
 
-    binanceWs.on('error', () => {
+    ws.on('error', () => {
+      if (binanceWs !== ws) return;
       binanceWsConnected = false;
       try {
-        binanceWs?.close();
+        ws.close();
       } catch {
         // ignore
       }
     });
   } catch {
     binanceWsConnected = false;
-    setTimeout(() => {
-      connectBinanceStream().catch(() => {});
-    }, 5000);
+    lastBinanceMessageAt = 0;
+    scheduleBinanceReconnect(5000);
   }
 }
 
@@ -345,6 +365,17 @@ export async function initMarketEngine(wss: WebSocketServer): Promise<void> {
 
   if (targetTimer) clearInterval(targetTimer);
   targetTimer = setInterval(() => {
+    if (binanceWsConnected && Date.now() - lastBinanceMessageAt > 15000) {
+      console.warn('[market] Binance stream went stale; reconnecting and refreshing quotes.');
+      binanceWsConnected = false;
+      lastBinanceMessageAt = 0;
+      try {
+        binanceWs?.terminate();
+      } catch {
+        // ignore
+      }
+      syncBinance24hrSnapshot().catch(() => {});
+    }
     runAdminTargetAndFallbackTick().catch(() => {});
   }, 1500);
 

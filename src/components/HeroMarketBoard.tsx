@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { formatUsd, getPriceDecimals } from '../lib/api';
 import type { MarketPair } from '../types';
@@ -6,12 +6,15 @@ import { CryptoIcon } from './CryptoIcon';
 
 interface HeroMarketBoardProps {
   markets: MarketPair[];
+  marketFeedLive: boolean;
   selectedSymbol: string;
   onSelectSymbol: (symbol: string) => void;
   onTradeClick: () => void;
 }
 
 const FEATURED_SYMBOLS = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT'] as const;
+
+const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
 const formatCompactTurnover = (value: number | undefined): string => {
   const num = Number(value || 0);
@@ -23,12 +26,14 @@ const formatCompactTurnover = (value: number | undefined): string => {
 
 export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   markets,
+  marketFeedLive,
   selectedSymbol,
   onSelectSymbol,
   onTradeClick,
 }) => {
   const uid = useId().replace(/:/g, '');
   const historyRef = useRef<Record<string, number[]>>({});
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
   const boardPairs = useMemo(() => {
     const featured = FEATURED_SYMBOLS.map((sym) => markets.find((m) => m.symbol === sym)).filter(
@@ -44,6 +49,10 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
       boardPairs[0]
     );
   }, [markets, boardPairs, selectedSymbol]);
+
+  useEffect(() => {
+    setHoverIndex(null);
+  }, [activePair?.symbol]);
 
   // Accumulate only real ticks delivered by the live feed — nothing is synthesized.
   useEffect(() => {
@@ -81,28 +90,59 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
 
   const chartGeometry = useMemo(() => {
     const width = 460;
-    const height = 104;
+    const height = 80;
     const padTop = 10;
     const padBottom = 8;
-    if (series.length < 2) return { width, height, linePath: '', areaPath: '' };
-    const min = Math.min(...series);
-    const max = Math.max(...series);
-    const reference = Number(activePair?.current_price) || max;
-    const range = Math.max(max - min, reference * 0.0025);
+    const plotHeight = height - padTop - padBottom;
+    if (series.length < 2) {
+      return {
+        width,
+        height,
+        padTop,
+        padBottom,
+        linePath: '',
+        areaPath: '',
+        coords: [],
+        gridRows: [],
+        verticalGrid: [],
+      };
+    }
+
+    const rawMin = Math.min(...series);
+    const rawMax = Math.max(...series);
+    const reference = Number(activePair?.current_price) || rawMax;
+    const range = Math.max(rawMax - rawMin, reference * 0.0025);
+    const center = (rawMin + rawMax) / 2;
+    const min = center - range / 2;
+    const max = center + range / 2;
 
     const coords = series.map((val, idx) => {
       const x = (idx / Math.max(series.length - 1, 1)) * width;
-      const y = height - padBottom - ((val - min) / range) * (height - padTop - padBottom);
+      const y = height - padBottom - ((val - min) / range) * plotHeight;
       return { x, y };
     });
 
     const linePath = coords
       .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
       .join(' ');
-    const areaPath = `${linePath} L ${width} ${height} L 0 ${height} Z`;
+    const areaPath = `${linePath} L ${width} ${height - padBottom} L 0 ${height - padBottom} Z`;
+    const gridRows = Array.from({ length: 4 }, (_, index) => ({
+      y: padTop + (plotHeight / 3) * index,
+      value: max - (range / 3) * index,
+    }));
+    const verticalGrid = Array.from({ length: 7 }, (_, index) => (index / 6) * width);
 
-    return { width, height, linePath, areaPath };
+    return { width, height, padTop, padBottom, linePath, areaPath, coords, gridRows, verticalGrid };
   }, [series, activePair?.current_price]);
+
+  const handleChartPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (series.length < 2) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const x = ((event.clientX - rect.left) / rect.width) * chartGeometry.width;
+    const index = Math.round((x / chartGeometry.width) * (series.length - 1));
+    setHoverIndex(clamp(index, 0, series.length - 1));
+  };
 
   const watchlistPairs = useMemo(() => {
     if (!activePair) return [];
@@ -111,20 +151,20 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
 
   if (!activePair) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-[#0D131F]/95 p-5 sm:p-6 shadow-[0_24px_80px_rgba(0,0,0,0.6)] space-y-4">
+      <div className="rounded-2xl border border-[#33353B] bg-[#191B21]/95 p-4 sm:p-5 shadow-[0_24px_80px_rgba(0,0,0,0.6)] space-y-3">
         <div className="flex items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-100">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#E2E2EA]">
+            <span className="w-2 h-2 rounded-full bg-[#F0B90B] animate-pulse" aria-hidden="true" />
             <span>Market board</span>
           </div>
-          <span className="text-xs font-medium text-slate-500">Connecting</span>
+          <span className="text-xs font-medium text-[#9B8F79]">Connecting</span>
         </div>
         <div className="space-y-3" aria-hidden="true">
           <div className="h-5 w-32 rounded bg-white/[0.06]" />
-          <div className="h-28 rounded-xl bg-white/[0.04]" />
-          <div className="h-12 rounded-xl bg-white/[0.04]" />
+          <div className="h-20 rounded-xl bg-white/[0.04]" />
+          <div className="h-10 rounded-xl bg-white/[0.04]" />
         </div>
-        <p className="text-xs text-slate-500 leading-relaxed">
+        <p className="text-xs text-[#9B8F79] leading-relaxed">
           Waiting for the live exchange feed. Live prices appear here the moment the market stream connects.
         </p>
       </div>
@@ -134,20 +174,55 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   const dec = getPriceDecimals(activePair.current_price);
   const changePct = Number(activePair.change_24h_pct || 0);
   const isUp = changePct >= 0;
-  const strokeColor = isUp ? '#10B981' : '#F43F5E';
+  const strokeColor = isUp ? '#3FE397' : '#F6465D';
   const fillGradId = `market-board-fill-${uid}`;
+  const safeHoverIndex = hoverIndex !== null && hoverIndex < series.length ? hoverIndex : null;
+  const latestPoint = chartGeometry.coords[chartGeometry.coords.length - 1];
+  const hoverPoint = safeHoverIndex !== null ? chartGeometry.coords[safeHoverIndex] : undefined;
+  const activePoint = hoverPoint || latestPoint;
+  const activePrice = safeHoverIndex !== null ? series[safeHoverIndex] : Number(activePair.current_price);
+  const latestMovement = series.length > 1 ? series[series.length - 1] - series[series.length - 2] : 0;
+  const hoverMovement =
+    safeHoverIndex !== null && safeHoverIndex > 0 ? series[safeHoverIndex] - series[safeHoverIndex - 1] : 0;
+  const latestPointerColor =
+    latestMovement > 0 ? '#3FE397' : latestMovement < 0 ? '#F6465D' : strokeColor;
+  const pointerColor =
+    safeHoverIndex === null
+      ? latestPointerColor
+      : hoverMovement > 0
+      ? '#3FE397'
+      : hoverMovement < 0
+      ? '#F6465D'
+      : strokeColor;
+  const tooltipLeft = hoverPoint ? clamp((hoverPoint.x / chartGeometry.width) * 100, 18, 82) : 0;
+  const tooltipTop = hoverPoint ? clamp((hoverPoint.y / chartGeometry.height) * 100, 8, 92) : 0;
+  const tooltipBelow = Boolean(hoverPoint && hoverPoint.y < 28);
+  const valueTagTop = activePoint ? clamp((activePoint.y / chartGeometry.height) * 100, 6, 94) : 0;
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0D131F]/95 p-5 sm:p-6 shadow-[0_24px_80px_rgba(0,0,0,0.6)] space-y-4">
+    <div className="rounded-2xl border border-[#33353B] bg-[#191B21]/95 p-4 sm:p-5 shadow-[0_24px_80px_rgba(0,0,0,0.6)] space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
-        <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-100">
-          <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
+        <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#E2E2EA]">
+          <span
+            className={`w-2 h-2 rounded-full ${
+              marketFeedLive ? 'bg-[#3FE397]' : 'bg-[#F0B90B] animate-pulse'
+            }`}
+            aria-hidden="true"
+          />
           <span>Market board</span>
+          <span
+            className={`text-xs font-semibold tracking-wider ${
+              marketFeedLive ? 'text-[#3FE397]' : 'text-[#F0B90B]'
+            }`}
+            aria-live="polite"
+          >
+            {marketFeedLive ? 'LIVE' : 'SYNCING'}
+          </span>
         </div>
         <a
           href="#markets"
-          className="text-xs font-medium text-slate-400 hover:text-white transition-colors"
+          className="text-xs font-medium text-[#9B8F79] hover:text-white transition-colors"
         >
           All markets
         </a>
@@ -164,8 +239,8 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
               onClick={() => onSelectSymbol(pair.symbol)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 isSelected
-                  ? 'bg-[#172136] border border-white/15 text-white'
-                  : 'bg-transparent border border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                  ? 'bg-[#282A30] border border-[#F0B90B]/40 text-[#F0B90B]'
+                  : 'bg-transparent border border-transparent text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-white/[0.04]'
               }`}
             >
               <CryptoIcon symbol={pair.symbol} size="xs" />
@@ -182,19 +257,19 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
           <div className="min-w-0">
             <div className="text-sm sm:text-base font-bold text-white whitespace-nowrap">
               {activePair.base_asset}
-              <span className="font-medium text-slate-400">/USDT</span>
+              <span className="font-medium text-[#9B8F79]">/USDT</span>
             </div>
-            <div className="text-xs text-slate-400 truncate">{activePair.name}</div>
+            <div className="text-xs text-[#9B8F79] truncate">{activePair.name}</div>
           </div>
         </div>
 
         <div className="text-right shrink-0">
-          <div className="text-2xl sm:text-[28px] font-bold font-mono-tabular text-white leading-tight tracking-tight">
+          <div className="text-xl sm:text-2xl font-bold font-mono-tabular text-white leading-tight tracking-tight">
             ${formatUsd(activePair.current_price, dec)}
           </div>
           <div
             className={`inline-flex items-center justify-end gap-1 text-xs font-semibold font-mono-tabular mt-0.5 ${
-              isUp ? 'text-emerald-400' : 'text-rose-400'
+              isUp ? 'text-[#3FE397]' : 'text-[#F6465D]'
             }`}
           >
             {isUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
@@ -206,63 +281,181 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
         </div>
       </div>
 
-      {/* Live Smooth Sparkline */}
-      <div className="relative pt-1">
-        <svg
-          viewBox={`0 0 ${chartGeometry.width} ${chartGeometry.height}`}
-          className="w-full h-28 block overflow-visible"
-          aria-label={`${activePair.symbol} live price trajectory`}
-        >
-          <defs>
-            <linearGradient id={fillGradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={strokeColor} stopOpacity="0.28" />
-              <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path d={chartGeometry.areaPath} fill={`url(#${fillGradId})`} />
-          <path
-            d={chartGeometry.linePath}
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth="2.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <line
-            x1="0"
-            y1={chartGeometry.height}
-            x2={chartGeometry.width}
-            y2={chartGeometry.height}
-            stroke="rgba(255,255,255,0.08)"
-            strokeWidth="1"
-          />
-        </svg>
+      {/* Grid graph with live value pointer and hover crosshair */}
+      <div className="relative h-20 pr-[72px] select-none">
+        <div className="relative h-full">
+          <svg
+            viewBox={`0 0 ${chartGeometry.width} ${chartGeometry.height}`}
+            preserveAspectRatio="none"
+            className="w-full h-full block overflow-visible cursor-crosshair touch-pan-y focus:outline-none"
+            role="img"
+            tabIndex={0}
+            aria-label={`${activePair.symbol} live price graph. Hover or use arrow keys to inspect values.`}
+            data-testid="market-board-chart"
+            onPointerMove={handleChartPointerMove}
+            onPointerDown={handleChartPointerMove}
+            onPointerLeave={() => setHoverIndex(null)}
+            onFocus={() => setHoverIndex(series.length - 1)}
+            onBlur={() => setHoverIndex(null)}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                event.preventDefault();
+                const direction = event.key === 'ArrowRight' ? 1 : -1;
+                setHoverIndex((current) =>
+                  clamp((current ?? series.length - 1) + direction, 0, series.length - 1)
+                );
+              } else if (event.key === 'Escape') {
+                setHoverIndex(null);
+              }
+            }}
+          >
+            <defs>
+              <linearGradient id={fillGradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={strokeColor} stopOpacity="0.28" />
+                <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            <g data-testid="market-board-grid" stroke="#33353B" strokeWidth="1" opacity="0.72">
+              {chartGeometry.gridRows.map((row, index) => (
+                <line key={`horizontal-${index}`} x1="0" y1={row.y} x2={chartGeometry.width} y2={row.y} />
+              ))}
+              {chartGeometry.verticalGrid.map((x, index) => (
+                <line
+                  key={`vertical-${index}`}
+                  x1={x}
+                  y1={chartGeometry.padTop}
+                  x2={x}
+                  y2={chartGeometry.height - chartGeometry.padBottom}
+                  strokeDasharray="2 4"
+                />
+              ))}
+            </g>
+
+            {latestPoint && (
+              <line
+                x1="0"
+                y1={latestPoint.y}
+                x2={chartGeometry.width}
+                y2={latestPoint.y}
+                stroke={latestPointerColor}
+                strokeWidth="1"
+                strokeDasharray="3 4"
+                opacity="0.32"
+              />
+            )}
+            <path d={chartGeometry.areaPath} fill={`url(#${fillGradId})`} />
+            <path
+              d={chartGeometry.linePath}
+              fill="none"
+              stroke={strokeColor}
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {hoverPoint && (
+              <g data-testid="market-board-crosshair" stroke="#9B8F79" strokeWidth="1" strokeDasharray="3 3">
+                <line x1={hoverPoint.x} y1={chartGeometry.padTop} x2={hoverPoint.x} y2={chartGeometry.height - chartGeometry.padBottom} />
+                <line x1="0" y1={hoverPoint.y} x2={chartGeometry.width} y2={hoverPoint.y} />
+              </g>
+            )}
+
+            {latestPoint && (
+              <g data-testid="market-board-live-pointer">
+                <circle cx={latestPoint.x} cy={latestPoint.y} r="7" fill={latestPointerColor} opacity="0.18" />
+                <circle
+                  cx={latestPoint.x}
+                  cy={latestPoint.y}
+                  r="3.25"
+                  fill={latestPointerColor}
+                  stroke="#111319"
+                  strokeWidth="1.5"
+                />
+              </g>
+            )}
+
+            {hoverPoint && (
+              <circle
+                cx={hoverPoint.x}
+                cy={hoverPoint.y}
+                r="3.5"
+                fill={pointerColor}
+                stroke="#E2E2EA"
+                strokeWidth="1.25"
+              />
+            )}
+          </svg>
+
+          {hoverPoint && (
+            <div
+              className="pointer-events-none absolute z-20 rounded-lg border border-[#4A4D55] bg-[#1D1F26] px-2.5 py-1.5 shadow-xl shadow-black/40 whitespace-nowrap"
+              style={{
+                left: `${tooltipLeft}%`,
+                top: `${tooltipTop}%`,
+                transform: `translate(-50%, ${tooltipBelow ? '12%' : '-112%'})`,
+              }}
+            >
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#9B8F79]">
+                {safeHoverIndex === series.length - 1 ? 'Live value' : 'Selected value'}
+              </div>
+              <div className="text-xs font-bold font-mono-tabular" style={{ color: pointerColor }}>
+                ${formatUsd(activePrice, dec)}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[72px] border-l border-[#33353B] bg-[#111319]/35">
+          {chartGeometry.gridRows.map((row, index) => (
+            <span
+              key={`axis-${index}`}
+              className="absolute right-1.5 -translate-y-1/2 text-xs font-mono-tabular text-[#9B8F79] whitespace-nowrap"
+              style={{ top: `${(row.y / chartGeometry.height) * 100}%` }}
+            >
+              ${formatUsd(row.value, dec)}
+            </span>
+          ))}
+          {activePoint && (
+            <div
+              data-testid="market-board-value-tag"
+              className="absolute right-1 -translate-y-1/2 rounded px-1.5 py-1 text-xs font-bold font-mono-tabular whitespace-nowrap shadow-lg shadow-black/30"
+              style={{
+                top: `${valueTagTop}%`,
+                color: '#111319',
+                backgroundColor: pointerColor,
+              }}
+            >
+              ${formatUsd(activePrice, dec)}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* 3-Cell Range Strip */}
-      <div className="rounded-xl border border-white/10 bg-[#080C15]/90 grid grid-cols-3 divide-x divide-white/10">
-        <div className="px-3.5 py-2.5">
-          <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">24H HIGH</div>
-          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-slate-100 mt-0.5">
+      <div className="rounded-xl border border-[#33353B] bg-[#111319]/90 grid grid-cols-3 divide-x divide-[#33353B]">
+        <div className="px-3.5 py-2">
+          <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">24H HIGH</div>
+          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#E2E2EA] mt-0.5">
             ${formatUsd(activePair.high_24h || activePair.current_price, dec)}
           </div>
         </div>
-        <div className="px-3.5 py-2.5">
-          <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">24H LOW</div>
-          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-slate-100 mt-0.5">
+        <div className="px-3.5 py-2">
+          <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">24H LOW</div>
+          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#E2E2EA] mt-0.5">
             ${formatUsd(activePair.low_24h || activePair.current_price, dec)}
           </div>
         </div>
-        <div className="px-3.5 py-2.5">
-          <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">TURNOVER</div>
-          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-slate-100 mt-0.5">
+        <div className="px-3.5 py-2">
+          <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">TURNOVER</div>
+          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#E2E2EA] mt-0.5">
             {formatCompactTurnover(activePair.turnover_24h)}
           </div>
         </div>
       </div>
 
       {/* Mini Watchlist Rows */}
-      <div className="divide-y divide-white/[0.06]">
+      <div className="divide-y divide-[#33353B]">
         {watchlistPairs.map((pair) => {
           const pDec = getPriceDecimals(pair.current_price);
           const chg = Number(pair.change_24h_pct || 0);
@@ -272,21 +465,21 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
               key={pair.symbol}
               type="button"
               onClick={() => onSelectSymbol(pair.symbol)}
-              className="w-full py-2.5 px-2 -mx-2 flex items-center justify-between gap-3 rounded-lg hover:bg-white/[0.03] transition-colors text-left cursor-pointer"
+              className="w-full py-2 px-2 -mx-2 flex items-center justify-between gap-3 rounded-lg hover:bg-white/[0.03] transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <CryptoIcon symbol={pair.symbol} size="sm" />
-                <span className="text-xs sm:text-sm font-medium text-slate-200 whitespace-nowrap">
+                <span className="text-xs sm:text-sm font-medium text-[#E2E2EA] whitespace-nowrap">
                   {pair.symbol}
                 </span>
               </div>
               <div className="flex items-center gap-4 shrink-0">
-                <span className="text-xs sm:text-sm font-semibold font-mono-tabular text-slate-100">
+                <span className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#E2E2EA]">
                   ${formatUsd(pair.current_price, pDec)}
                 </span>
                 <span
                   className={`text-xs font-semibold font-mono-tabular min-w-[54px] text-right ${
-                    up ? 'text-emerald-400' : 'text-rose-400'
+                    up ? 'text-[#3FE397]' : 'text-[#F6465D]'
                   }`}
                 >
                   {up ? '+' : ''}
@@ -299,12 +492,16 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
       </div>
 
       {/* Footer Note */}
-      <div className="pt-1 flex items-center justify-between gap-3 text-[11px] text-slate-400 border-t border-white/[0.06]">
-        <span className="truncate">Live prices streamed over WebSocket · refreshed continuously</span>
+      <div className="pt-1 flex items-center justify-between gap-3 text-xs text-[#9B8F79] border-t border-[#33353B]">
+        <span className="truncate">
+          {marketFeedLive
+            ? 'Live prices streamed over WebSocket · refreshed continuously'
+            : 'Reconnecting live feed · refreshing market prices…'}
+        </span>
         <button
           type="button"
           onClick={onTradeClick}
-          className="text-xs font-semibold text-blue-400 hover:text-blue-300 whitespace-nowrap shrink-0 cursor-pointer"
+          className="text-xs font-semibold text-[#F0B90B] hover:text-[#FFD87F] whitespace-nowrap shrink-0 cursor-pointer"
         >
           Trade →
         </button>

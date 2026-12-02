@@ -17,6 +17,7 @@ import {
   Trash2,
   Upload,
   User as UserIcon,
+  X,
   XCircle,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, setStoredToken } from '../lib/api';
@@ -27,6 +28,7 @@ import { AvatarCropModal } from './AvatarCropModal';
 import { CountrySelect } from './CountrySelect';
 import { SelectDropdown } from './SelectDropdown';
 import { SecurityConfirmModal, type SensitiveActionAuthPayload } from './SecurityConfirmModal';
+import { MCard, MSegmentedTabs, MStatusPill } from './mobile/MobileUI';
 
 export type ProfileTab = 'PERSONAL' | 'PAYMENT' | 'SECURITY' | '2FA';
 
@@ -175,6 +177,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [kycLegalName, setKycLegalName] = useState(user.full_name || '');
   const [kycDocNumber, setKycDocNumber] = useState('');
   const [kycFrontData, setKycFrontData] = useState('');
+  const [kycBackData, setKycBackData] = useState('');
   const [kycSelfieData, setKycSelfieData] = useState('');
   const [submittingKyc, setSubmittingKyc] = useState(false);
 
@@ -651,7 +654,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   const handleKycImagePick = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    target: 'FRONT' | 'SELFIE'
+    target: 'FRONT' | 'BACK' | 'SELFIE'
   ) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -659,6 +662,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     try {
       const dataUrl = await readFileAsDataUrl(file);
       if (target === 'FRONT') setKycFrontData(dataUrl);
+      else if (target === 'BACK') setKycBackData(dataUrl);
       else setKycSelfieData(dataUrl);
     } catch (err: any) {
       setNotice({ type: 'err', text: err.message || 'Unable to read image file.' });
@@ -677,10 +681,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           legal_name: kycLegalName.trim(),
           doc_number: kycDocNumber.trim(),
           doc_front_data: kycFrontData,
+          doc_back_data: kycBackData,
           selfie_data: kycSelfieData || undefined,
         }),
       });
       setKycFrontData('');
+      setKycBackData('');
       setKycSelfieData('');
       setKycDocNumber('');
       await Promise.all([loadKycStatus(), onRefreshUser()]);
@@ -842,13 +848,96 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   ];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <>
+      {/* ============================ MOBILE (< 1024px) ============================ */}
+      <div className="lg:hidden mb-5 space-y-4">
+        <h2 className="text-[22px] font-bold tracking-tight text-[#f8fafc]">Security &amp; KYC</h2>
+
+        {/* Identity Overview Card */}
+        <MCard highlighted>
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f0b90b] text-base font-bold text-[#0b0e11]">
+              {user.avatar_url ? (
+                <img src={user.avatar_url} alt={user.full_name} className="h-full w-full object-cover" />
+              ) : (
+                getInitials(user.full_name)
+              )}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <span className="truncate text-[17px] font-bold text-[#f8fafc]">{user.full_name}</span>
+                {user.kyc_status === 'VERIFIED' && (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#3fe397]" />
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy('UID', user.uid || user.id)}
+                className="mt-0.5 inline-flex min-h-[28px] items-center gap-1.5 text-xs text-[#94a3b8]"
+              >
+                <span className="truncate">UID: {user.uid || user.id}</span>
+                {copiedKey === 'UID' ? (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#3fe397]" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 shrink-0 text-[#f0b90b]" />
+                )}
+              </button>
+            </div>
+            <MStatusPill
+              label={user.kyc_status === 'VERIFIED' ? 'Verified' : user.kyc_status || 'Unverified'}
+              tone={user.kyc_status === 'VERIFIED' ? 'green' : 'gold'}
+            />
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#181a20] p-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <ShieldCheck className="h-5 w-5 shrink-0 text-[#3fe397]" />
+              <div className="min-w-0">
+                <div className="truncate text-[13px] font-bold text-[#f8fafc]">
+                  Security Score: {isProfileVerified ? 'High' : 'Partial'} {verificationPct}%
+                </div>
+                <div className="text-[11px] text-[#94a3b8]">
+                  {completedStepsCount} of {totalStepsCount} protections active
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setNotice(null);
+                setSubTab('SECURITY');
+              }}
+              className="inline-flex min-h-[44px] shrink-0 items-center text-xs font-bold text-[#f0b90b] active:opacity-80"
+            >
+              Upgrade &rarr;
+            </button>
+          </div>
+        </MCard>
+
+        {/* Section switcher (maps to existing sub-tab state) */}
+        <MSegmentedTabs
+          options={[
+            { key: 'PERSONAL', label: 'Personal' },
+            { key: 'PAYMENT', label: 'Payment' },
+            { key: 'SECURITY', label: 'Security' },
+            { key: '2FA', label: '2FA' },
+          ]}
+          selectedKey={subTab}
+          onSelect={(key) => {
+            setNotice(null);
+            setSubTab(key as ProfileTab);
+          }}
+        />
+      </div>
+
+      {/* ==================== DESKTOP + SHARED ACCOUNT CONTENT ==================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* Left 3 Cols: Internal Account Navigation Rail & Verification Meter */}
-      <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-20">
-        <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C]">
-            <div className="text-xs font-semibold text-[#EAECEF]">Account Center</div>
-            <div className="text-[11px] text-[#848E9C] mt-0.5 truncate">{user.email}</div>
+      <aside className="hidden lg:block lg:col-span-3 space-y-4 lg:sticky lg:top-20">
+        <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26]">
+            <div className="text-xs font-semibold text-[#E2E2EA]">Account Center</div>
+            <div className="text-xs text-[#9B8F79] mt-0.5 truncate">{user.email}</div>
           </div>
           <nav className="p-2 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-x-visible" aria-label="Account sections">
             {(
@@ -871,8 +960,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   }}
                   className={`flex items-center gap-2.5 px-3 py-2.5 text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0 lg:w-full text-left ${
                     isActive
-                      ? 'bg-[#1E2329] border-[#F7A600] text-[#F7A600] font-semibold'
-                      : 'border-transparent text-[#B7BDC6] hover:bg-[#1E2329]/70 hover:text-[#EAECEF] font-medium'
+                      ? 'bg-[#282A30] border-[#F0B90B] text-[#F0B90B] font-semibold'
+                      : 'border-transparent text-[#D3C5AC] hover:bg-[#282A30]/70 hover:text-[#E2E2EA] font-medium'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -884,32 +973,32 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
 
         {/* Account Verification Progress Summary */}
-        <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] p-4 space-y-3">
+        <div className="border border-[#33353B] rounded-xl bg-[#191B21] p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <ShieldCheck
-                className={`w-4 h-4 shrink-0 ${isProfileVerified ? 'text-[#0ECB81]' : 'text-[#F7A600]'}`}
+                className={`w-4 h-4 shrink-0 ${isProfileVerified ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}
               />
-              <span className="text-xs font-semibold text-[#EAECEF] truncate">Verification</span>
+              <span className="text-xs font-semibold text-[#E2E2EA] truncate">Verification</span>
             </div>
             <span
               className={`text-xs font-mono-tabular font-bold ${
-                isProfileVerified ? 'text-[#0ECB81]' : 'text-[#F7A600]'
+                isProfileVerified ? 'text-[#3FE397]' : 'text-[#F0B90B]'
               }`}
             >
               {verificationPct}%
             </span>
           </div>
-          <div className="w-full h-2 bg-[#12161C] rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-[#1D1F26] rounded-full overflow-hidden">
             <div
               style={{ width: `${verificationPct}%` }}
               className={`h-full rounded-full transition-all duration-300 ${
-                isProfileVerified ? 'bg-[#0ECB81]' : 'bg-[#F7A600]'
+                isProfileVerified ? 'bg-[#3FE397]' : 'bg-[#F0B90B]'
               }`}
             />
           </div>
-          <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-[#848E9C]">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-[#9B8F79]">
               {isProfileVerified
                 ? '4/4 steps verified'
                 : `${completedStepsCount} of ${totalStepsCount} completed`}
@@ -918,7 +1007,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSubTab('PERSONAL')}
-                className="font-medium text-[#F7A600] hover:text-[#FFB82E] hover:underline whitespace-nowrap"
+                className="font-medium text-[#F0B90B] hover:text-[#FFD87F] hover:underline whitespace-nowrap"
               >
                 Checklist
               </button>
@@ -929,17 +1018,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* Right 9 Cols: Active Account Settings Workspace */}
       <div className="lg:col-span-9 space-y-5 min-w-0">
-        {/* Page Title */}
-        <div className="pb-3 border-b border-[#2B3139]">
-          <h1 className="text-xl font-bold tracking-tight text-[#EAECEF]">{activeMeta.title}</h1>
-          <p className="text-xs text-[#848E9C] mt-0.5">{activeMeta.subtitle}</p>
+        {/* Page Title (desktop) */}
+        <div className="hidden lg:block pb-3 border-b border-[#33353B]">
+          <h1 className="text-xl font-bold tracking-tight text-[#E2E2EA]">{activeMeta.title}</h1>
+          <p className="text-xs text-[#9B8F79] mt-0.5">{activeMeta.subtitle}</p>
         </div>
 
         {notice && (
           <div
             className={`px-4 py-3 rounded-lg border text-xs flex items-center justify-between gap-3 ${
               notice.type === 'ok'
-                ? 'bg-[#0ECB81]/10 border-[#0ECB81]/30 text-[#0ECB81]'
+                ? 'bg-[#3FE397]/10 border-[#3FE397]/30 text-[#3FE397]'
                 : 'bg-[#F6465D]/10 border-[#F6465D]/30 text-[#F6465D]'
             }`}
           >
@@ -955,7 +1044,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* Identity Overview Card (Personal Info only) */}
       {subTab === 'PERSONAL' && (
-        <section className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
+        <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
           {/* Top Row: Avatar (with inline upload trigger) & Core Identity */}
           <div className="px-5 py-4 flex items-center gap-4">
             <input
@@ -972,7 +1061,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 onClick={() => fileInputRef.current?.click()}
                 title={user.avatar_url ? 'Change Photo' : 'Upload Photo'}
                 aria-label={user.avatar_url ? 'Change Photo' : 'Upload Photo'}
-                className="group relative w-16 h-16 rounded-xl border border-[#2B3139] bg-[#1E2329] flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F7A600]/40 disabled:opacity-60"
+                className="group relative w-16 h-16 rounded-xl border border-[#33353B] bg-[#282A30] flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F0B90B]/40 disabled:opacity-60"
               >
                 <div className="w-full h-full rounded-xl overflow-hidden flex items-center justify-center">
                   {user.avatar_url ? (
@@ -982,13 +1071,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="text-lg font-bold text-[#F7A600]">{getInitials(user.full_name)}</span>
+                    <span className="text-lg font-bold text-[#F0B90B]">{getInitials(user.full_name)}</span>
                   )}
                 </div>
                 <span className="absolute inset-0 rounded-xl bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <Camera className="w-4 h-4 text-white" />
                 </span>
-                <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#1E2329] border border-[#2B3139] shadow-xs flex items-center justify-center text-[#F7A600] group-hover:bg-[#252A32] transition-colors">
+                <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#282A30] border border-[#33353B] shadow-xs flex items-center justify-center text-[#F0B90B] group-hover:bg-[#33353B] transition-colors">
                   <Camera className="w-3.5 h-3.5" />
                 </span>
               </button>
@@ -996,12 +1085,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <h2 className="text-lg font-bold tracking-tight text-[#EAECEF] truncate">
+                <h2 className="text-lg font-bold tracking-tight text-[#E2E2EA] truncate">
                   {user.full_name}
                 </h2>
                 <span
                   className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                    user.kyc_status === 'VERIFIED' ? 'text-[#0ECB81]' : 'text-[#F7A600]'
+                    user.kyc_status === 'VERIFIED' ? 'text-[#3FE397]' : 'text-[#F0B90B]'
                   }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1009,46 +1098,46 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </span>
               </div>
 
-              <div className="text-xs text-[#848E9C] flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                <span className="text-[#B7BDC6] font-medium">{user.email}</span>
-                <span className="text-[#474D57]" aria-hidden="true">·</span>
+              <div className="text-xs text-[#9B8F79] flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <span className="text-[#D3C5AC] font-medium">{user.email}</span>
+                <span className="text-[#4A4D55]" aria-hidden="true">·</span>
                 {user.country ? (
-                  <span className="font-medium text-[#B7BDC6]">
+                  <span className="font-medium text-[#D3C5AC]">
                     {user.country}
                     {countryShortCode ? (
-                      <span className="font-mono-tabular text-[#848E9C] ml-1">({countryShortCode})</span>
+                      <span className="font-mono-tabular text-[#9B8F79] ml-1">({countryShortCode})</span>
                     ) : null}
                   </span>
                 ) : (
-                  <span className="text-[#707A8A]">Country not set</span>
+                  <span className="text-[#9B8F79]">Country not set</span>
                 )}
-                <span className="text-[#474D57]" aria-hidden="true">·</span>
+                <span className="text-[#4A4D55]" aria-hidden="true">·</span>
                 <span>
                   Member since{' '}
-                  <span className="font-mono-tabular text-[#B7BDC6]">{formatDateTime(user.created_at)}</span>
+                  <span className="font-mono-tabular text-[#D3C5AC]">{formatDateTime(user.created_at)}</span>
                 </span>
               </div>
             </div>
           </div>
 
           {/* Bottom Row: 4-Column Account Telemetry Strip */}
-          <div className="border-t border-[#2B3139] bg-[#12161C] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="px-5 py-3 border-b sm:border-r lg:border-b-0 border-[#2B3139] flex items-center justify-between gap-2">
+          <div className="border-t border-[#33353B] bg-[#1D1F26] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="px-5 py-3 border-b sm:border-r lg:border-b-0 border-[#33353B] flex items-center justify-between gap-2">
               <div>
-                <div className="text-[11px] font-medium text-[#848E9C]">User UID</div>
-                <div className="text-sm font-semibold font-mono-tabular text-[#EAECEF] mt-0.5">
+                <div className="text-xs font-medium text-[#9B8F79]">User UID</div>
+                <div className="text-sm font-semibold font-mono-tabular text-[#E2E2EA] mt-0.5">
                   {user.uid || user.id}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy('UID', user.uid || user.id)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#F7A600] hover:text-[#FFB82E] whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#F0B90B] hover:text-[#FFD87F] whitespace-nowrap"
               >
                 {copiedKey === 'UID' ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#0ECB81]" />
-                    <span className="text-[#0ECB81]">Copied</span>
+                    <Check className="w-3.5 h-3.5 text-[#3FE397]" />
+                    <span className="text-[#3FE397]">Copied</span>
                   </>
                 ) : (
                   <>
@@ -1059,22 +1148,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </button>
             </div>
 
-            <div className="px-5 py-3 border-b lg:border-r lg:border-b-0 border-[#2B3139] flex items-center justify-between gap-2">
+            <div className="px-5 py-3 border-b lg:border-r lg:border-b-0 border-[#33353B] flex items-center justify-between gap-2">
               <div>
-                <div className="text-[11px] font-medium text-[#848E9C]">Referral Code</div>
-                <div className="text-sm font-semibold font-mono-tabular text-[#EAECEF] mt-0.5">
+                <div className="text-xs font-medium text-[#9B8F79]">Referral Code</div>
+                <div className="text-sm font-semibold font-mono-tabular text-[#E2E2EA] mt-0.5">
                   {user.referral_code}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy('REF', user.referral_code)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#F7A600] hover:text-[#FFB82E] whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#F0B90B] hover:text-[#FFD87F] whitespace-nowrap"
               >
                 {copiedKey === 'REF' ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#0ECB81]" />
-                    <span className="text-[#0ECB81]">Copied</span>
+                    <Check className="w-3.5 h-3.5 text-[#3FE397]" />
+                    <span className="text-[#3FE397]">Copied</span>
                   </>
                 ) : (
                   <>
@@ -1085,19 +1174,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </button>
             </div>
 
-            <div className="px-5 py-3 border-b sm:border-b-0 sm:border-r border-[#2B3139]">
-              <div className="text-[11px] font-medium text-[#848E9C]">Account Tier &amp; Status</div>
-              <div className="text-sm font-semibold font-mono-tabular text-[#EAECEF] mt-0.5">
-                {user.role} · <span className="text-[#0ECB81]">{user.status || 'ACTIVE'}</span>
+            <div className="px-5 py-3 border-b sm:border-b-0 sm:border-r border-[#33353B]">
+              <div className="text-xs font-medium text-[#9B8F79]">Account Tier &amp; Status</div>
+              <div className="text-sm font-semibold font-mono-tabular text-[#E2E2EA] mt-0.5">
+                {user.role} · <span className="text-[#3FE397]">{user.status || 'ACTIVE'}</span>
               </div>
             </div>
 
             <div className="px-5 py-3 flex items-center justify-between gap-2">
               <div>
-                <div className="text-[11px] font-medium text-[#848E9C]">2FA Authenticator</div>
+                <div className="text-xs font-medium text-[#9B8F79]">2FA Authenticator</div>
                 <div
                   className={`text-sm font-semibold mt-0.5 ${
-                    user.two_fa_enabled ? 'text-[#0ECB81]' : 'text-[#B7BDC6]'
+                    user.two_fa_enabled ? 'text-[#3FE397]' : 'text-[#D3C5AC]'
                   }`}
                 >
                   {user.two_fa_enabled ? 'Enabled' : 'Disabled'}
@@ -1106,7 +1195,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSubTab('2FA')}
-                className="text-xs font-medium text-[#F7A600] hover:text-[#FFB82E] hover:underline whitespace-nowrap"
+                className="text-xs font-medium text-[#F0B90B] hover:text-[#FFD87F] hover:underline whitespace-nowrap"
               >
                 {user.two_fa_enabled ? 'Manage' : 'Enable'}
               </button>
@@ -1117,27 +1206,27 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* Verification Progress & Checklist Card (Personal Info) */}
       {subTab === 'PERSONAL' && (
-        <section className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
+        <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
           <div className="px-5 py-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
                 <ShieldCheck
                   className={`w-5 h-5 shrink-0 mt-0.5 ${
-                    isProfileVerified ? 'text-[#0ECB81]' : 'text-[#F7A600]'
+                    isProfileVerified ? 'text-[#3FE397]' : 'text-[#F0B90B]'
                   }`}
                 />
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-semibold text-[#EAECEF]">Profile Verification</h2>
+                    <h2 className="text-base font-semibold text-[#E2E2EA]">Profile Verification</h2>
                     <span
                       className={`text-xs font-semibold ${
-                        isProfileVerified ? 'text-[#0ECB81]' : 'text-[#F7A600]'
+                        isProfileVerified ? 'text-[#3FE397]' : 'text-[#F0B90B]'
                       }`}
                     >
                       {isProfileVerified ? 'Verified' : 'Unverified'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#848E9C] mt-0.5">
+                  <p className="text-xs text-[#9B8F79] mt-0.5">
                     {isProfileVerified
                       ? 'All 4 identity and security requirements are complete.'
                       : 'Complete all 4 required steps below to mark your profile as Verified.'}
@@ -1146,13 +1235,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
 
               <div className="flex items-center gap-3 shrink-0">
-                <span className="text-xs font-medium text-[#848E9C]">
-                  <span className="font-mono-tabular font-semibold text-[#EAECEF]">{completedStepsCount}</span> of{' '}
+                <span className="text-xs font-medium text-[#9B8F79]">
+                  <span className="font-mono-tabular font-semibold text-[#E2E2EA]">{completedStepsCount}</span> of{' '}
                   <span className="font-mono-tabular">{totalStepsCount}</span> steps
                 </span>
                 <span
                   className={`text-sm font-bold font-mono-tabular ${
-                    isProfileVerified ? 'text-[#0ECB81]' : 'text-[#F7A600]'
+                    isProfileVerified ? 'text-[#3FE397]' : 'text-[#F0B90B]'
                   }`}
                 >
                   {verificationPct}%
@@ -1162,7 +1251,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             {/* Progress Bar */}
             <div
-              className="h-2.5 w-full bg-[#12161C] rounded-full overflow-hidden"
+              className="h-2.5 w-full bg-[#1D1F26] rounded-full overflow-hidden"
               role="progressbar"
               aria-valuenow={verificationPct}
               aria-valuemin={0}
@@ -1172,14 +1261,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <div
                 style={{ width: `${verificationPct}%` }}
                 className={`h-full rounded-full transition-all duration-500 ${
-                  isProfileVerified ? 'bg-[#0ECB81]' : 'bg-[#F7A600]'
+                  isProfileVerified ? 'bg-[#3FE397]' : 'bg-[#F0B90B]'
                 }`}
               />
             </div>
           </div>
 
           {/* 4 Verification Steps Grid */}
-          <div className="border-t border-[#2B3139] grid grid-cols-1 md:grid-cols-2">
+          <div className="border-t border-[#33353B] grid grid-cols-1 md:grid-cols-2">
             {verificationStepList.map((step, idx) => {
               const borderClasses = [
                 idx < 2 ? 'md:border-b' : '',
@@ -1191,23 +1280,23 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               return (
                 <div
                   key={step.key}
-                  className={`px-5 py-3.5 border-[#2B3139] flex items-start justify-between gap-3 ${borderClasses} ${
-                    step.completed ? 'bg-[#0ECB81]/5' : 'bg-[#161A1E]'
+                  className={`px-5 py-3.5 border-[#33353B] flex items-start justify-between gap-3 ${borderClasses} ${
+                    step.completed ? 'bg-[#3FE397]/5' : 'bg-[#191B21]'
                   }`}
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     {step.completed ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#0ECB81] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#3FE397] shrink-0 mt-0.5" />
                     ) : (
-                      <span className="w-4 h-4 rounded-full border border-[#474D57] bg-[#1E2329] text-[10px] font-mono-tabular font-bold text-[#B7BDC6] flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-4 h-4 rounded-full border border-[#4A4D55] bg-[#282A30] text-xs font-mono-tabular font-bold text-[#D3C5AC] flex items-center justify-center shrink-0 mt-0.5">
                         {step.stepNumber}
                       </span>
                     )}
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[#EAECEF]">{step.title}</div>
+                      <div className="text-xs font-semibold text-[#E2E2EA]">{step.title}</div>
                       <p
-                        className={`text-[11px] mt-0.5 leading-relaxed ${
-                          step.completed ? 'text-[#0ECB81]' : 'text-[#848E9C]'
+                        className={`text-xs mt-0.5 leading-relaxed ${
+                          step.completed ? 'text-[#3FE397]' : 'text-[#9B8F79]'
                         }`}
                       >
                         {step.summary}
@@ -1216,14 +1305,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </div>
 
                   {step.completed ? (
-                    <span className="text-[11px] font-semibold text-[#0ECB81] whitespace-nowrap shrink-0 mt-0.5">
+                    <span className="text-xs font-semibold text-[#3FE397] whitespace-nowrap shrink-0 mt-0.5">
                       Done
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={step.onAction}
-                      className="text-xs font-medium text-[#F7A600] hover:text-[#FFB82E] hover:underline whitespace-nowrap shrink-0 mt-0.5"
+                      className="text-xs font-medium text-[#F0B90B] hover:text-[#FFD87F] hover:underline whitespace-nowrap shrink-0 mt-0.5"
                     >
                       {step.actionLabel}
                     </button>
@@ -1241,14 +1330,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           ref={personalDetailsRef}
           noValidate
           onSubmit={handleSavePersonalInfo}
-          className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden"
+          className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden"
         >
-          <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#2B3139]">
+          <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#33353B]">
             <div className="flex items-center gap-2.5">
-              <UserIcon className="w-4 h-4 text-[#F7A600]" />
+              <UserIcon className="w-4 h-4 text-[#F0B90B]" />
               <div>
-                <h2 className="text-base font-semibold text-[#EAECEF]">Personal Details</h2>
-                <p className="text-xs text-[#848E9C]">
+                <h2 className="text-base font-semibold text-[#E2E2EA]">Personal Details</h2>
+                <p className="text-xs text-[#9B8F79]">
                   All fields below are required for identity verification.
                 </p>
               </div>
@@ -1261,7 +1350,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   setPersonalFieldErrors({});
                   setEditingInfo(true);
                 }}
-                className="px-4 py-2 text-xs font-bold bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] rounded-lg transition-colors whitespace-nowrap"
+                className="px-4 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] rounded-lg transition-colors whitespace-nowrap"
               >
                 Edit Profile
               </button>
@@ -1270,14 +1359,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   type="button"
                   onClick={handleCancelEdit}
-                  className="px-3.5 py-2 text-xs font-medium border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#B7BDC6] hover:text-[#EAECEF] rounded-lg transition-colors whitespace-nowrap"
+                  className="px-3.5 py-2 text-xs font-medium border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#D3C5AC] hover:text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="px-4 py-2 text-xs font-bold bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-60 text-[#0B0E11] rounded-lg transition-colors whitespace-nowrap"
+                  className="px-4 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] rounded-lg transition-colors whitespace-nowrap"
                 >
                   {savingProfile ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -1289,7 +1378,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div>
               <label
                 className={`block text-xs font-medium mb-1.5 ${
-                  editingInfo && personalFieldErrors.full_name ? 'text-[#F6465D]' : 'text-[#B7BDC6]'
+                  editingInfo && personalFieldErrors.full_name ? 'text-[#F6465D]' : 'text-[#D3C5AC]'
                 }`}
               >
                 Full Name <span className="text-[#F6465D]">*</span>
@@ -1306,21 +1395,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 }}
                 className={`w-full h-10 px-3 text-sm border rounded-lg focus:outline-none ${
                   !editingInfo
-                    ? 'bg-[#12161C] text-[#B7BDC6] border-[#2B3139]'
+                    ? 'bg-[#1D1F26] text-[#D3C5AC] border-[#33353B]'
                     : personalFieldErrors.full_name
-                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#EAECEF]'
-                    : 'bg-[#1E2329] text-[#EAECEF] border-[#2B3139] focus:border-[#F7A600]'
+                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#E2E2EA]'
+                    : 'bg-[#282A30] text-[#E2E2EA] border-[#33353B] focus:border-[#F0B90B]'
                 }`}
               />
               {editingInfo && personalFieldErrors.full_name && (
-                <p className="mt-1 text-[11px] font-medium text-[#F6465D]">{personalFieldErrors.full_name}</p>
+                <p className="mt-1 text-xs font-medium text-[#F6465D]">{personalFieldErrors.full_name}</p>
               )}
             </div>
 
             <div>
               <label
                 className={`block text-xs font-medium mb-1.5 ${
-                  editingInfo && personalFieldErrors.email ? 'text-[#F6465D]' : 'text-[#B7BDC6]'
+                  editingInfo && personalFieldErrors.email ? 'text-[#F6465D]' : 'text-[#D3C5AC]'
                 }`}
               >
                 Email Address <span className="text-[#F6465D]">*</span>
@@ -1337,21 +1426,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 }}
                 className={`w-full h-10 px-3 text-sm border rounded-lg focus:outline-none ${
                   !editingInfo
-                    ? 'bg-[#12161C] text-[#B7BDC6] border-[#2B3139]'
+                    ? 'bg-[#1D1F26] text-[#D3C5AC] border-[#33353B]'
                     : personalFieldErrors.email
-                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#EAECEF]'
-                    : 'bg-[#1E2329] text-[#EAECEF] border-[#2B3139] focus:border-[#F7A600]'
+                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#E2E2EA]'
+                    : 'bg-[#282A30] text-[#E2E2EA] border-[#33353B] focus:border-[#F0B90B]'
                 }`}
               />
               {editingInfo && personalFieldErrors.email && (
-                <p className="mt-1 text-[11px] font-medium text-[#F6465D]">{personalFieldErrors.email}</p>
+                <p className="mt-1 text-xs font-medium text-[#F6465D]">{personalFieldErrors.email}</p>
               )}
             </div>
 
             <div>
               <label
                 className={`block text-xs font-medium mb-1.5 ${
-                  editingInfo && personalFieldErrors.phone ? 'text-[#F6465D]' : 'text-[#B7BDC6]'
+                  editingInfo && personalFieldErrors.phone ? 'text-[#F6465D]' : 'text-[#D3C5AC]'
                 }`}
               >
                 Phone Number <span className="text-[#F6465D]">*</span>
@@ -1369,21 +1458,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 placeholder="+1 555 019 4820"
                 className={`w-full h-10 px-3 text-sm font-mono-tabular border rounded-lg focus:outline-none ${
                   !editingInfo
-                    ? 'bg-[#12161C] text-[#B7BDC6] border-[#2B3139]'
+                    ? 'bg-[#1D1F26] text-[#D3C5AC] border-[#33353B]'
                     : personalFieldErrors.phone
-                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#EAECEF]'
-                    : 'bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border-[#2B3139] focus:border-[#F7A600]'
+                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#E2E2EA]'
+                    : 'bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border-[#33353B] focus:border-[#F0B90B]'
                 }`}
               />
               {editingInfo && personalFieldErrors.phone && (
-                <p className="mt-1 text-[11px] font-medium text-[#F6465D]">{personalFieldErrors.phone}</p>
+                <p className="mt-1 text-xs font-medium text-[#F6465D]">{personalFieldErrors.phone}</p>
               )}
             </div>
 
             <div>
               <label
                 className={`block text-xs font-medium mb-1.5 ${
-                  editingInfo && personalFieldErrors.country ? 'text-[#F6465D]' : 'text-[#B7BDC6]'
+                  editingInfo && personalFieldErrors.country ? 'text-[#F6465D]' : 'text-[#D3C5AC]'
                 }`}
               >
                 Country / Region <span className="text-[#F6465D]">*</span>
@@ -1401,14 +1490,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 placeholder="Select Country / Region"
               />
               {editingInfo && personalFieldErrors.country && (
-                <p className="mt-1 text-[11px] font-medium text-[#F6465D]">{personalFieldErrors.country}</p>
+                <p className="mt-1 text-xs font-medium text-[#F6465D]">{personalFieldErrors.country}</p>
               )}
             </div>
 
             <div>
               <label
                 className={`block text-xs font-medium mb-1.5 ${
-                  editingInfo && personalFieldErrors.date_of_birth ? 'text-[#F6465D]' : 'text-[#B7BDC6]'
+                  editingInfo && personalFieldErrors.date_of_birth ? 'text-[#F6465D]' : 'text-[#D3C5AC]'
                 }`}
               >
                 Date of Birth <span className="text-[#F6465D]">*</span>
@@ -1425,21 +1514,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 }}
                 className={`w-full h-10 px-3 text-sm font-mono-tabular border rounded-lg focus:outline-none ${
                   !editingInfo
-                    ? 'bg-[#12161C] text-[#B7BDC6] border-[#2B3139]'
+                    ? 'bg-[#1D1F26] text-[#D3C5AC] border-[#33353B]'
                     : personalFieldErrors.date_of_birth
-                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#EAECEF]'
-                    : 'bg-[#1E2329] text-[#EAECEF] border-[#2B3139] focus:border-[#F7A600]'
+                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#E2E2EA]'
+                    : 'bg-[#282A30] text-[#E2E2EA] border-[#33353B] focus:border-[#F0B90B]'
                 }`}
               />
               {editingInfo && personalFieldErrors.date_of_birth && (
-                <p className="mt-1 text-[11px] font-medium text-[#F6465D]">{personalFieldErrors.date_of_birth}</p>
+                <p className="mt-1 text-xs font-medium text-[#F6465D]">{personalFieldErrors.date_of_birth}</p>
               )}
             </div>
 
             <div>
               <label
                 className={`block text-xs font-medium mb-1.5 ${
-                  editingInfo && personalFieldErrors.occupation ? 'text-[#F6465D]' : 'text-[#848E9C]'
+                  editingInfo && personalFieldErrors.occupation ? 'text-[#F6465D]' : 'text-[#9B8F79]'
                 }`}
               >
                 Occupation <span className="text-[#F6465D]">*</span>
@@ -1455,23 +1544,23 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   }
                 }}
                 placeholder="Software Engineer / Business Owner"
-                className={`w-full h-10 px-3 text-sm border rounded-lg focus:outline-none placeholder-[#707A8A] ${
+                className={`w-full h-10 px-3 text-sm border rounded-lg focus:outline-none placeholder-[#9B8F79] ${
                   !editingInfo
-                    ? 'bg-[#12161C] text-[#B7BDC6] border-[#2B3139]'
+                    ? 'bg-[#1D1F26] text-[#D3C5AC] border-[#33353B]'
                     : personalFieldErrors.occupation
-                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#EAECEF]'
-                    : 'bg-[#1E2329] text-[#EAECEF] border-[#2B3139] focus:border-[#F7A600]'
+                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#E2E2EA]'
+                    : 'bg-[#282A30] text-[#E2E2EA] border-[#33353B] focus:border-[#F0B90B]'
                 }`}
               />
               {editingInfo && personalFieldErrors.occupation && (
-                <p className="mt-1 text-[11px] font-medium text-[#F6465D]">{personalFieldErrors.occupation}</p>
+                <p className="mt-1 text-xs font-medium text-[#F6465D]">{personalFieldErrors.occupation}</p>
               )}
             </div>
 
             <div>
               <label
                 className={`block text-xs font-medium mb-1.5 ${
-                  editingInfo && personalFieldErrors.address ? 'text-[#F6465D]' : 'text-[#848E9C]'
+                  editingInfo && personalFieldErrors.address ? 'text-[#F6465D]' : 'text-[#9B8F79]'
                 }`}
               >
                 Residential Address <span className="text-[#F6465D]">*</span>
@@ -1487,22 +1576,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   }
                 }}
                 placeholder="House 14, Road 6, Dhanmondi, Dhaka"
-                className={`w-full h-10 px-3 text-sm border rounded-lg focus:outline-none placeholder-[#707A8A] ${
+                className={`w-full h-10 px-3 text-sm border rounded-lg focus:outline-none placeholder-[#9B8F79] ${
                   !editingInfo
-                    ? 'bg-[#12161C] text-[#B7BDC6] border-[#2B3139]'
+                    ? 'bg-[#1D1F26] text-[#D3C5AC] border-[#33353B]'
                     : personalFieldErrors.address
-                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#EAECEF]'
-                    : 'bg-[#1E2329] text-[#EAECEF] border-[#2B3139] focus:border-[#F7A600]'
+                    ? 'bg-[#F6465D]/10 border-[#F6465D] focus:border-[#F6465D] text-[#E2E2EA]'
+                    : 'bg-[#282A30] text-[#E2E2EA] border-[#33353B] focus:border-[#F0B90B]'
                 }`}
               />
               {editingInfo && personalFieldErrors.address && (
-                <p className="mt-1 text-[11px] font-medium text-[#F6465D]">{personalFieldErrors.address}</p>
+                <p className="mt-1 text-xs font-medium text-[#F6465D]">{personalFieldErrors.address}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#848E9C] mb-1.5">
-                Bio / Trading Desk Note <span className="text-[#707A8A] font-normal">(Optional)</span>
+              <label className="block text-xs font-medium text-[#9B8F79] mb-1.5">
+                Bio / Trading Desk Note <span className="text-[#9B8F79] font-normal">(Optional)</span>
               </label>
               <input
                 type="text"
@@ -1510,7 +1599,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Spot & treasury participant"
-                className="w-full h-10 px-3 text-sm bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] disabled:bg-[#12161C] disabled:text-[#B7BDC6] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] disabled:bg-[#1D1F26] disabled:text-[#D3C5AC] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
           </div>
@@ -1524,13 +1613,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         const isDocApproved = latestKyc?.status === 'APPROVED';
 
         return (
-          <section className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#2B3139] flex flex-wrap items-center justify-between gap-3">
+          <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#33353B] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <FileCheck2 className="w-4 h-4 text-[#F7A600]" />
+                <FileCheck2 className="w-4 h-4 text-[#F0B90B]" />
                 <div>
-                  <h2 className="text-base font-semibold text-[#EAECEF]">Government ID &amp; KYC Document Verification</h2>
-                  <p className="text-xs text-[#848E9C]">
+                  <h2 className="text-base font-semibold text-[#E2E2EA]">Government ID &amp; KYC Document Verification</h2>
+                  <p className="text-xs text-[#9B8F79]">
                     Submit your National ID, Passport, or Driving License for institutional identity approval.
                   </p>
                 </div>
@@ -1538,12 +1627,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <span
                 className={`text-xs font-semibold ${
                   isDocApproved
-                    ? 'text-[#0ECB81]'
+                    ? 'text-[#3FE397]'
                     : hasPending
-                    ? 'text-[#F7A600]'
+                    ? 'text-[#F0B90B]'
                     : latestKyc?.status === 'REJECTED'
                     ? 'text-[#F6465D]'
-                    : 'text-[#848E9C]'
+                    : 'text-[#9B8F79]'
                 }`}
               >
                 {latestKyc ? `Status: ${latestKyc.status}` : 'Not Submitted'}
@@ -1551,13 +1640,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
 
             {latestKyc && (
-              <div className="px-5 py-3.5 bg-[#12161C] border-b border-[#2B3139] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="px-5 py-3.5 bg-[#1D1F26] border-b border-[#33353B] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="space-y-0.5">
-                  <div className="font-semibold text-[#EAECEF]">
+                  <div className="font-semibold text-[#E2E2EA]">
                     {latestKyc.doc_type.replace('_', ' ')} · {latestKyc.legal_name} ·{' '}
                     <span className="font-mono-tabular">#{latestKyc.doc_number}</span>
                   </div>
-                  <div className="text-[#848E9C] font-mono-tabular">
+                  <div className="text-[#9B8F79] font-mono-tabular">
                     Submitted {formatDateTime(latestKyc.created_at)}
                     {latestKyc.admin_note ? ` · Admin Note: ${latestKyc.admin_note}` : ''}
                   </div>
@@ -1575,7 +1664,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <form onSubmit={handleKycSubmit} className="p-5 space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Document Type</label>
+                    <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Document Type</label>
                     <SelectDropdown
                       value={kycDocType}
                       onChange={(val) => setKycDocType(val)}
@@ -1584,12 +1673,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         { value: 'PASSPORT', label: 'Passport' },
                         { value: 'DRIVING_LICENSE', label: 'Driving License' },
                       ]}
-                      buttonClassName="w-full h-10 px-3 text-xs font-medium bg-[#1E2329] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600] text-[#EAECEF]"
+                      buttonClassName="w-full h-10 px-3 text-xs font-medium bg-[#282A30] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B] text-[#E2E2EA]"
                       menuClassName="w-full"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Legal Full Name (as on ID)</label>
+                    <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Legal Full Name (as on ID)</label>
                     <input
                       type="text"
                       required
@@ -1597,11 +1686,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       value={kycLegalName}
                       onChange={(e) => setKycLegalName(e.target.value)}
                       placeholder="Full legal name as on ID"
-                      className="w-full h-10 px-3 text-sm bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                      className="w-full h-10 px-3 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Document ID Number</label>
+                    <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Document ID Number</label>
                     <input
                       type="text"
                       required
@@ -1609,21 +1698,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       value={kycDocNumber}
                       onChange={(e) => setKycDocNumber(e.target.value)}
                       placeholder="e.g. 1995401298841"
-                      className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                      className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <label className="block text-xs font-medium text-[#B7BDC6]">
-                      Front Photo of Government ID <span className="text-[#F6465D]">*</span>
+                    <label className="block text-xs font-medium text-[#D3C5AC]">
+                      Government ID (Front) <span className="text-[#F6465D]">*</span>
                     </label>
-                    <label className="h-11 px-3 flex items-center justify-between bg-[#12161C] border border-dashed border-[#474D57] rounded-lg cursor-pointer hover:bg-[#1E2329] transition-colors">
-                      <span className="text-xs text-[#B7BDC6] truncate">
+                    <label className="h-11 px-3 flex items-center justify-between bg-[#1D1F26] border border-dashed border-[#4A4D55] rounded-lg cursor-pointer hover:bg-[#282A30] transition-colors">
+                      <span className="text-xs text-[#D3C5AC] truncate">
                         {kycFrontData ? 'ID front image attached' : 'Upload ID Front (PNG/JPG/WebP)'}
                       </span>
-                      <Upload className="w-4 h-4 text-[#848E9C] shrink-0" />
+                      <Upload className="w-4 h-4 text-[#9B8F79] shrink-0" />
                       <input
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
@@ -1632,23 +1721,70 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       />
                     </label>
                     {kycFrontData && (
-                      <img
-                        src={kycFrontData}
-                        alt="ID front preview"
-                        className="h-24 w-40 object-cover rounded-lg border border-[#2B3139]"
-                      />
+                      <div className="relative inline-block">
+                        <img
+                          src={kycFrontData}
+                          alt="ID front preview"
+                          className="h-24 w-40 object-cover rounded-lg border border-[#33353B]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setKycFrontData('')}
+                          aria-label="Remove front ID photo"
+                          title="Remove photo"
+                          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#111319] border border-[#4A4D55] text-[#E2E2EA] hover:bg-[#F6465D] hover:border-[#F6465D] hover:text-white flex items-center justify-center shadow-md transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block text-xs font-medium text-[#B7BDC6]">
-                      Selfie with ID <span className="text-[#707A8A] font-normal">(Optional)</span>
+                    <label className="block text-xs font-medium text-[#D3C5AC]">
+                      Government ID (Back) <span className="text-[#F6465D]">*</span>
                     </label>
-                    <label className="h-11 px-3 flex items-center justify-between bg-[#12161C] border border-dashed border-[#474D57] rounded-lg cursor-pointer hover:bg-[#1E2329] transition-colors">
-                      <span className="text-xs text-[#B7BDC6] truncate">
+                    <label className="h-11 px-3 flex items-center justify-between bg-[#1D1F26] border border-dashed border-[#4A4D55] rounded-lg cursor-pointer hover:bg-[#282A30] transition-colors">
+                      <span className="text-xs text-[#D3C5AC] truncate">
+                        {kycBackData ? 'ID back image attached' : 'Upload ID Back (PNG/JPG/WebP)'}
+                      </span>
+                      <Upload className="w-4 h-4 text-[#9B8F79] shrink-0" />
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={(e) => handleKycImagePick(e, 'BACK')}
+                        className="hidden"
+                      />
+                    </label>
+                    {kycBackData && (
+                      <div className="relative inline-block">
+                        <img
+                          src={kycBackData}
+                          alt="ID back preview"
+                          className="h-24 w-40 object-cover rounded-lg border border-[#33353B]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setKycBackData('')}
+                          aria-label="Remove back ID photo"
+                          title="Remove photo"
+                          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#111319] border border-[#4A4D55] text-[#E2E2EA] hover:bg-[#F6465D] hover:border-[#F6465D] hover:text-white flex items-center justify-center shadow-md transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-xs font-medium text-[#D3C5AC]">
+                      Selfie with ID <span className="text-[#9B8F79] font-normal">(Optional)</span>
+                    </label>
+                    <label className="h-11 px-3 flex items-center justify-between bg-[#1D1F26] border border-dashed border-[#4A4D55] rounded-lg cursor-pointer hover:bg-[#282A30] transition-colors">
+                      <span className="text-xs text-[#D3C5AC] truncate">
                         {kycSelfieData ? 'Selfie image attached' : 'Upload Selfie (PNG/JPG/WebP)'}
                       </span>
-                      <Upload className="w-4 h-4 text-[#848E9C] shrink-0" />
+                      <Upload className="w-4 h-4 text-[#9B8F79] shrink-0" />
                       <input
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
@@ -1657,11 +1793,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       />
                     </label>
                     {kycSelfieData && (
-                      <img
-                        src={kycSelfieData}
-                        alt="Selfie preview"
-                        className="h-24 w-40 object-cover rounded-lg border border-[#2B3139]"
-                      />
+                      <div className="relative inline-block">
+                        <img
+                          src={kycSelfieData}
+                          alt="Selfie preview"
+                          className="h-24 w-40 object-cover rounded-lg border border-[#33353B]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setKycSelfieData('')}
+                          aria-label="Remove selfie photo"
+                          title="Remove photo"
+                          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#111319] border border-[#4A4D55] text-[#E2E2EA] hover:bg-[#F6465D] hover:border-[#F6465D] hover:text-white flex items-center justify-center shadow-md transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1669,8 +1816,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    disabled={submittingKyc || !kycFrontData}
-                    className="px-4 h-10 bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-60 text-[#0B0E11] text-xs font-bold rounded-lg transition-colors whitespace-nowrap"
+                    disabled={submittingKyc || !kycFrontData || !kycBackData}
+                    className="px-4 h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-xs font-bold rounded-lg transition-colors whitespace-nowrap"
                   >
                     {submittingKyc ? 'Submitting Documents...' : 'Submit KYC Verification'}
                   </button>
@@ -1687,12 +1834,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         return (
           <div className="space-y-6">
             {!user.two_fa_enabled && (
-              <div className="border border-[#F7A600]/30 bg-[#F7A600]/10 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="border border-[#F0B90B]/30 bg-[#F0B90B]/10 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="text-sm font-semibold text-[#F7A600]">
+                  <div className="text-sm font-semibold text-[#F0B90B]">
                     2FA Verification Required for Payment Methods
                   </div>
-                  <p className="text-xs text-[#EAECEF]/90 leading-relaxed">
+                  <p className="text-xs text-[#E2E2EA]/90 leading-relaxed">
                     To set, update, or remove a payment method, your 6-digit Authenticator app (2FA) must be enabled first.
                   </p>
                 </div>
@@ -1702,7 +1849,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     setSubTab('2FA');
                     setNotice(null);
                   }}
-                  className="px-4 py-2 text-xs font-bold bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className="px-4 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] rounded-lg transition-colors whitespace-nowrap shrink-0"
                 >
                   Setup 2FA Authenticator
                 </button>
@@ -1713,16 +1860,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {/* Left: Add / Edit Payment Method Form */}
               <form
                 onSubmit={handlePaymentMethodSubmit}
-                className="lg:col-span-5 border border-[#2B3139] rounded-xl bg-[#161A1E] p-6 space-y-5"
+                className="lg:col-span-5 border border-[#33353B] rounded-xl bg-[#191B21] p-6 space-y-5"
               >
-                <div className="flex items-start justify-between gap-3 border-b border-[#2B3139] pb-4">
+                <div className="flex items-start justify-between gap-3 border-b border-[#33353B] pb-4">
                   <div className="flex items-center gap-2.5">
-                    <CreditCard className="w-4 h-4 text-[#F7A600] shrink-0" />
+                    <CreditCard className="w-4 h-4 text-[#F0B90B] shrink-0" />
                     <div>
-                      <h2 className="text-base font-semibold text-[#EAECEF]">
+                      <h2 className="text-base font-semibold text-[#E2E2EA]">
                         {editingMethodId ? 'Update Payment Method' : 'Set Payment Method'}
                       </h2>
-                      <p className="text-xs text-[#848E9C] mt-0.5">
+                      <p className="text-xs text-[#9B8F79] mt-0.5">
                         2FA Authenticator confirmation required to save
                       </p>
                     </div>
@@ -1731,7 +1878,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <button
                       type="button"
                       onClick={resetPaymentMethodForm}
-                      className="text-xs font-medium text-[#848E9C] hover:text-[#EAECEF] whitespace-nowrap"
+                      className="text-xs font-medium text-[#9B8F79] hover:text-[#E2E2EA] whitespace-nowrap"
                     >
                       Cancel Edit
                     </button>
@@ -1739,7 +1886,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+                  <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
                     Select Payment Method
                   </label>
                   <SelectDropdown
@@ -1750,13 +1897,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       label: opt,
                       icon: <GatewayLogo gateway={opt} size="xs" showText={false} />,
                     }))}
-                    buttonClassName="w-full h-10 px-3 text-sm font-medium bg-[#1E2329] border border-[#2B3139] rounded-lg hover:border-[#474D57] focus:outline-none focus:border-[#F7A600] text-[#EAECEF]"
+                    buttonClassName="w-full h-10 px-3 text-sm font-medium bg-[#282A30] border border-[#33353B] rounded-lg hover:border-[#4A4D55] focus:outline-none focus:border-[#F0B90B] text-[#E2E2EA]"
                     menuClassName="w-full max-h-64 overflow-y-auto"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+                  <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
                     {fieldMeta.labelTitle}
                   </label>
                   <input
@@ -1765,12 +1912,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={pmLabel}
                     onChange={(e) => setPmLabel(e.target.value)}
                     placeholder={fieldMeta.labelPlaceholder}
-                    className="w-full h-10 px-3 text-sm bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                    className="w-full h-10 px-3 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+                  <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
                     {fieldMeta.numberTitle}
                   </label>
                   <input
@@ -1779,12 +1926,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={pmNumber}
                     onChange={(e) => setPmNumber(e.target.value)}
                     placeholder={fieldMeta.numberPlaceholder}
-                    className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                    className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+                  <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
                     {fieldMeta.detailsTitle}
                   </label>
                   <input
@@ -1793,16 +1940,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={pmDetails}
                     onChange={(e) => setPmDetails(e.target.value)}
                     placeholder={fieldMeta.detailsPlaceholder}
-                    className="w-full h-10 px-3 text-sm bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                    className="w-full h-10 px-3 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                 </div>
 
-                <label className="flex items-center gap-2.5 text-xs text-[#B7BDC6] cursor-pointer select-none">
+                <label className="flex items-center gap-2.5 text-xs text-[#D3C5AC] cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={pmDefault}
                     onChange={(e) => setPmDefault(e.target.checked)}
-                    className="w-4 h-4 rounded border-[#2B3139] bg-[#1E2329] text-[#F7A600] focus:ring-[#F7A600]"
+                    className="w-4 h-4 rounded border-[#33353B] bg-[#282A30] text-[#F0B90B] focus:ring-[#F0B90B]"
                   />
                   <span>Set as default settlement payment method</span>
                 </label>
@@ -1810,7 +1957,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   type="submit"
                   disabled={savingMethod}
-                  className="w-full h-10 bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-60 text-[#0B0E11] text-xs font-bold rounded-lg transition-colors whitespace-nowrap"
+                  className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-xs font-bold rounded-lg transition-colors whitespace-nowrap"
                 >
                   {savingMethod
                     ? 'Saving...'
@@ -1821,13 +1968,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </form>
 
               {/* Right: Saved Payment Methods List */}
-              <div className="lg:col-span-7 border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-                <div className="px-6 py-4 border-b border-[#2B3139] flex flex-wrap items-center justify-between gap-3">
+              <div className="lg:col-span-7 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+                <div className="px-6 py-4 border-b border-[#33353B] flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-base font-semibold text-[#EAECEF]">Saved Payment Methods</h2>
-                    <p className="text-xs text-[#848E9C] mt-0.5">
+                    <h2 className="text-base font-semibold text-[#E2E2EA]">Saved Payment Methods</h2>
+                    <p className="text-xs text-[#9B8F79] mt-0.5">
                       {paymentMethods.length} configured ·{' '}
-                      <span className={user.two_fa_enabled ? 'text-[#0ECB81] font-medium' : 'text-[#F7A600] font-medium'}>
+                      <span className={user.two_fa_enabled ? 'text-[#3FE397] font-medium' : 'text-[#F0B90B] font-medium'}>
                         {user.two_fa_enabled ? '2FA Verified Actions Active' : 'Enable 2FA Required'}
                       </span>
                     </p>
@@ -1836,25 +1983,25 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
                 {loadingMethods ? (
                   <div className="p-6 space-y-3">
-                    <div className="h-14 rounded-lg bg-[#1E2329] animate-pulse" />
-                    <div className="h-14 rounded-lg bg-[#1E2329] animate-pulse" />
+                    <div className="h-14 rounded-lg bg-[#282A30] animate-pulse" />
+                    <div className="h-14 rounded-lg bg-[#282A30] animate-pulse" />
                   </div>
                 ) : paymentMethods.length === 0 ? (
                   <div className="px-6 py-12 text-center space-y-2">
-                    <p className="text-sm font-medium text-[#EAECEF]">No payment methods configured yet</p>
-                    <p className="text-xs text-[#848E9C] max-w-md mx-auto">
+                    <p className="text-sm font-medium text-[#E2E2EA]">No payment methods configured yet</p>
+                    <p className="text-xs text-[#9B8F79] max-w-md mx-auto">
                       Add your Binance Pay, Bybit Pay, Nagad, bKash, Rocket, or Bank Wire details on the left. Setting or removing any method requires 6-digit 2FA confirmation.
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#2B3139]">
+                  <div className="divide-y divide-[#33353B]">
                     {paymentMethods.map((pm) => {
                       const isEditingThis = editingMethodId === pm.id;
                       return (
                         <div
                           key={pm.id}
                           className={`px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
-                            isEditingThis ? 'bg-[#F7A600]/10' : 'hover:bg-[#252A32]/60'
+                            isEditingThis ? 'bg-[#F0B90B]/10' : 'hover:bg-[#33353B]/60'
                           }`}
                         >
                           <div className="flex items-start gap-3.5 min-w-0">
@@ -1863,24 +2010,24 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                             </div>
                             <div className="min-w-0 space-y-1">
                               <div className="flex flex-wrap items-center gap-2 text-xs">
-                                <span className="text-sm font-semibold text-[#EAECEF]">{pm.method}</span>
+                                <span className="text-sm font-semibold text-[#E2E2EA]">{pm.method}</span>
                                 {Boolean(pm.is_default) && (
                                   <>
-                                    <span aria-hidden="true" className="text-[#474D57]">·</span>
-                                    <span className="font-semibold text-[#F7A600]">Default</span>
+                                    <span aria-hidden="true" className="text-[#4A4D55]">·</span>
+                                    <span className="font-semibold text-[#F0B90B]">Default</span>
                                   </>
                                 )}
-                                <span aria-hidden="true" className="text-[#474D57]">·</span>
-                                <span className="text-[#B7BDC6] truncate">{pm.account_label}</span>
+                                <span aria-hidden="true" className="text-[#4A4D55]">·</span>
+                                <span className="text-[#D3C5AC] truncate">{pm.account_label}</span>
                               </div>
-                              <div className="text-sm font-mono-tabular font-medium text-[#EAECEF] break-all">
+                              <div className="text-sm font-mono-tabular font-medium text-[#E2E2EA] break-all">
                                 {pm.account_number}
                               </div>
-                              <div className="text-xs text-[#848E9C]">
+                              <div className="text-xs text-[#9B8F79]">
                                 {pm.extra_details ? (
                                   <>
                                     <span>{pm.extra_details}</span>
-                                    <span className="mx-1.5 text-[#474D57]">·</span>
+                                    <span className="mx-1.5 text-[#4A4D55]">·</span>
                                   </>
                                 ) : null}
                                 <span className="font-mono-tabular">Updated {formatDateTime(pm.updated_at)}</span>
@@ -1894,7 +2041,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                                 type="button"
                                 disabled={savingMethod}
                                 onClick={() => setConfirmAction({ type: 'PM_SET_DEFAULT', item: pm })}
-                                className="px-3 py-1.5 text-xs font-medium border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#B7BDC6] rounded-lg transition-colors whitespace-nowrap"
+                                className="px-3 py-1.5 text-xs font-medium border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#D3C5AC] rounded-lg transition-colors whitespace-nowrap"
                               >
                                 Set Default
                               </button>
@@ -1903,7 +2050,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                               type="button"
                               disabled={savingMethod}
                               onClick={() => handleStartEditPaymentMethod(pm)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#B7BDC6] rounded-lg transition-colors whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#D3C5AC] rounded-lg transition-colors whitespace-nowrap"
                             >
                               <Pencil className="w-3 h-3" />
                               <span>Edit</span>
@@ -1934,25 +2081,25 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handlePasswordSubmit}
-            className="lg:col-span-5 border border-[#2B3139] rounded-xl bg-[#161A1E] p-6 flex flex-col justify-between space-y-5"
+            className="lg:col-span-5 border border-[#33353B] rounded-xl bg-[#191B21] p-6 flex flex-col justify-between space-y-5"
           >
             <div className="space-y-4">
-              <div className="flex items-start justify-between border-b border-[#2B3139] pb-4">
+              <div className="flex items-start justify-between border-b border-[#33353B] pb-4">
                 <div className="flex items-center gap-2.5">
-                  <Lock className="w-4 h-4 text-[#F7A600]" />
+                  <Lock className="w-4 h-4 text-[#F0B90B]" />
                   <div>
-                    <h2 className="text-base font-semibold text-[#EAECEF]">
+                    <h2 className="text-base font-semibold text-[#E2E2EA]">
                       {user.has_password ? 'Change Account Password' : 'Set Account Password'}
                     </h2>
-                    <p className="text-xs text-[#848E9C] mt-0.5">
+                    <p className="text-xs text-[#9B8F79] mt-0.5">
                       {user.two_fa_enabled
                         ? 'Verified via Authenticator · '
                         : 'Verified via current Password · '}
                       <span
                         className={
                           user.strong_password_set
-                            ? 'font-semibold text-[#0ECB81]'
-                            : 'text-[#F7A600] font-semibold'
+                            ? 'font-semibold text-[#3FE397]'
+                            : 'text-[#F0B90B] font-semibold'
                         }
                       >
                         {user.strong_password_set ? 'Strong Password Active' : 'Upgrade to Strong Password'}
@@ -1963,7 +2110,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+                <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
                   New Strong Password (min 8 characters)
                 </label>
                 <div className="relative">
@@ -1974,12 +2121,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Enter strong password (e.g. Trader@2026!)"
-                    className="w-full h-10 pl-3 pr-10 text-sm bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                    className="w-full h-10 pl-3 pr-10 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword((v) => !v)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#848E9C] hover:text-[#EAECEF] rounded"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
                     aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
                   >
                     {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1987,17 +2134,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </div>
 
                 {/* Live Strong Password Checklist & Strength Bar */}
-                <div className="mt-2.5 bg-[#12161C] border border-[#2B3139] rounded-lg p-3 space-y-2">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-medium text-[#848E9C]">Password Strength</span>
+                <div className="mt-2.5 bg-[#1D1F26] border border-[#33353B] rounded-lg p-3 space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[#9B8F79]">Password Strength</span>
                     <span
                       className={`font-semibold ${
                         !newPassword
-                          ? 'text-[#707A8A]'
+                          ? 'text-[#9B8F79]'
                           : passwordRuleCount === 5
-                          ? 'text-[#0ECB81]'
+                          ? 'text-[#3FE397]'
                           : passwordRuleCount >= 3
-                          ? 'text-[#F7A600]'
+                          ? 'text-[#F0B90B]'
                           : 'text-[#F6465D]'
                       }`}
                     >
@@ -2017,16 +2164,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         className={`h-1 rounded-full transition-colors ${
                           passwordRuleCount >= lvl
                             ? passwordRuleCount === 5
-                              ? 'bg-[#0ECB81]'
+                              ? 'bg-[#3FE397]'
                               : passwordRuleCount >= 3
-                              ? 'bg-[#F7A600]'
+                              ? 'bg-[#F0B90B]'
                               : 'bg-[#F6465D]'
-                            : 'bg-[#2B3139]'
+                            : 'bg-[#33353B]'
                         }`}
                       />
                     ))}
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 pt-1 text-[11px]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 pt-1 text-xs">
                     {[
                       { ok: passwordChecks.length, label: 'At least 8 characters' },
                       { ok: passwordChecks.upper, label: 'Uppercase letter (A-Z)' },
@@ -2037,11 +2184,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <div
                         key={rule.label}
                         className={`flex items-center gap-1.5 ${
-                          rule.ok ? 'text-[#0ECB81] font-medium' : 'text-[#848E9C]'
+                          rule.ok ? 'text-[#3FE397] font-medium' : 'text-[#9B8F79]'
                         }`}
                       >
                         <CheckCircle2
-                          className={`w-3 h-3 shrink-0 ${rule.ok ? 'text-[#0ECB81]' : 'text-[#474D57]'}`}
+                          className={`w-3 h-3 shrink-0 ${rule.ok ? 'text-[#3FE397]' : 'text-[#4A4D55]'}`}
                         />
                         <span>{rule.label}</span>
                       </div>
@@ -2051,7 +2198,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Confirm New Password</label>
+                <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Confirm New Password</label>
                 <div className="relative">
                   <input
                     type={showConfirmPassword ? 'text' : 'password'}
@@ -2060,12 +2207,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter strong password"
-                    className="w-full h-10 pl-3 pr-10 text-sm bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                    className="w-full h-10 pl-3 pr-10 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword((v) => !v)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#848E9C] hover:text-[#EAECEF] rounded"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
                     aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -2077,7 +2224,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="submit"
               disabled={savingPassword}
-              className="w-full h-10 bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-60 text-[#0B0E11] text-xs font-bold rounded-lg transition-colors"
+              className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-xs font-bold rounded-lg transition-colors"
             >
               {savingPassword
                 ? 'Updating...'
@@ -2088,13 +2235,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </form>
 
           {/* Right: Active Sessions & Login History */}
-          <div className="lg:col-span-7 border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#2B3139] flex flex-wrap items-center justify-between gap-3">
+          <div className="lg:col-span-7 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#33353B] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Monitor className="w-4 h-4 text-[#F7A600]" />
+                <Monitor className="w-4 h-4 text-[#F0B90B]" />
                 <div>
-                  <h2 className="text-base font-semibold text-[#EAECEF]">Active Sessions &amp; Login History</h2>
-                  <p className="text-xs text-[#848E9C] mt-0.5">
+                  <h2 className="text-base font-semibold text-[#E2E2EA]">Active Sessions &amp; Login History</h2>
+                  <p className="text-xs text-[#9B8F79] mt-0.5">
                     Review devices signed into your account and terminate unknown sessions
                   </p>
                 </div>
@@ -2112,28 +2259,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             {loadingSessions ? (
               <div className="p-6 space-y-3">
-                <div className="h-12 bg-[#1E2329] rounded-lg animate-pulse" />
-                <div className="h-12 bg-[#1E2329] rounded-lg animate-pulse" />
+                <div className="h-12 bg-[#282A30] rounded-lg animate-pulse" />
+                <div className="h-12 bg-[#282A30] rounded-lg animate-pulse" />
               </div>
             ) : sessions.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#848E9C]">
+              <div className="p-8 text-center text-xs text-[#9B8F79]">
                 No recent login sessions recorded yet.
               </div>
             ) : (
-              <div className="divide-y divide-[#2B3139]">
+              <div className="divide-y divide-[#33353B]">
                 {sessions.map((ses) => (
                   <div key={ses.id} className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-[#EAECEF] truncate max-w-md">{ses.device_info}</span>
+                        <span className="font-semibold text-[#E2E2EA] truncate max-w-md">{ses.device_info}</span>
                         {ses.is_current && !ses.is_revoked && (
-                          <span className="font-semibold text-[#0ECB81]">· Current Session</span>
+                          <span className="font-semibold text-[#3FE397]">· Current Session</span>
                         )}
                         {ses.is_revoked && (
-                          <span className="font-semibold text-[#707A8A]">· Signed Out</span>
+                          <span className="font-semibold text-[#9B8F79]">· Signed Out</span>
                         )}
                       </div>
-                      <div className="font-mono-tabular text-[#848E9C]">
+                      <div className="font-mono-tabular text-[#9B8F79]">
                         IP: {ses.ip_address} · Last active {formatDateTime(ses.last_active_at)}
                       </div>
                     </div>
@@ -2142,7 +2289,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRevokeSession(ses.id)}
-                        className="px-3 py-1.5 border border-[#2B3139] bg-[#1E2329] hover:bg-[#F6465D]/15 hover:border-[#F6465D]/40 hover:text-[#F6465D] text-[#B7BDC6] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0"
+                        className="px-3 py-1.5 border border-[#33353B] bg-[#282A30] hover:bg-[#F6465D]/15 hover:border-[#F6465D]/40 hover:text-[#F6465D] text-[#D3C5AC] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0"
                       >
                         Revoke
                       </button>
@@ -2157,22 +2304,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* TAB 3: AUTHENTICATOR VERIFICATION */}
       {subTab === '2FA' && (
-        <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] p-6 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#2B3139] pb-4">
+        <div className="border border-[#33353B] rounded-xl bg-[#191B21] p-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#33353B] pb-4">
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className={`w-5 h-5 ${user.two_fa_enabled ? 'text-[#0ECB81]' : 'text-[#F7A600]'}`} />
+              <ShieldCheck className={`w-5 h-5 ${user.two_fa_enabled ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`} />
               <div>
-                <h2 className="text-base font-semibold text-[#EAECEF]">
+                <h2 className="text-base font-semibold text-[#E2E2EA]">
                   Authenticator App Verification (2FA)
                 </h2>
-                <p className="text-xs text-[#848E9C]">
+                <p className="text-xs text-[#9B8F79]">
                   Protect logins, deposits, withdrawals, P2P transfers, and account changes with time-based 6-digit codes (Google Authenticator, Authy, 1Password, or Microsoft Authenticator).
                 </p>
               </div>
             </div>
-            <div className="text-xs font-semibold text-[#B7BDC6]">
+            <div className="text-xs font-semibold text-[#D3C5AC]">
               Status:{' '}
-              <span className={user.two_fa_enabled ? 'text-[#0ECB81]' : 'text-[#F7A600]'}>
+              <span className={user.two_fa_enabled ? 'text-[#3FE397]' : 'text-[#F0B90B]'}>
                 {user.two_fa_enabled ? 'Active & Protected' : 'Not Configured'}
               </span>
             </div>
@@ -2180,20 +2327,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
           {user.two_fa_enabled ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-6 bg-[#0ECB81]/10 border border-[#0ECB81]/30 rounded-xl p-5 space-y-2">
-                <div className="text-sm font-semibold text-[#0ECB81]">Authenticator Protection Active</div>
-                <p className="text-xs text-[#EAECEF]/90 leading-relaxed">
+              <div className="lg:col-span-6 bg-[#3FE397]/10 border border-[#3FE397]/30 rounded-xl p-5 space-y-2">
+                <div className="text-sm font-semibold text-[#3FE397]">Authenticator Protection Active</div>
+                <p className="text-xs text-[#E2E2EA]/90 leading-relaxed">
                   Your account ({user.email}) is protected with RFC 6238 TOTP Authenticator verification. Logins and sensitive actions (deposits, withdrawals, transfers, and profile changes) require a live 6-digit verification code.
                 </p>
               </div>
 
               <form
                 onSubmit={handleDisable2fa}
-                className="lg:col-span-6 border border-[#2B3139] rounded-xl p-5 space-y-4 bg-[#12161C]"
+                className="lg:col-span-6 border border-[#33353B] rounded-xl p-5 space-y-4 bg-[#1D1F26]"
               >
-                <div className="text-sm font-semibold text-[#EAECEF]">Disable Authenticator</div>
+                <div className="text-sm font-semibold text-[#E2E2EA]">Disable Authenticator</div>
                 <div>
-                  <label className="block text-xs font-medium text-[#B7BDC6] mb-1">6-Digit Authenticator Code</label>
+                  <label className="block text-xs font-medium text-[#D3C5AC] mb-1">6-Digit Authenticator Code</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -2202,7 +2349,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={disableCode}
                     onChange={(e) => setDisableCode(e.target.value.replace(/\D/g, ''))}
                     placeholder="123456"
-                    className="w-full h-9 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                    className="w-full h-9 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                 </div>
                 <button
@@ -2215,10 +2362,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </form>
             </div>
           ) : !setupSecret ? (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#12161C] border border-[#2B3139] rounded-xl p-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#1D1F26] border border-[#33353B] rounded-xl p-5">
               <div className="space-y-1 max-w-xl">
-                <div className="text-sm font-semibold text-[#EAECEF]">Enable Authenticator App Verification</div>
-                <p className="text-xs text-[#848E9C]">
+                <div className="text-sm font-semibold text-[#E2E2EA]">Enable Authenticator App Verification</div>
+                <p className="text-xs text-[#9B8F79]">
                   Generate a dedicated Base32 secret key and QR code to pair your authenticator app with your Nepefy account.
                 </p>
               </div>
@@ -2226,36 +2373,36 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 type="button"
                 disabled={busy2fa}
                 onClick={handleStart2faSetup}
-                className="px-4 py-2.5 text-xs font-bold bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-60 text-[#0B0E11] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="px-4 py-2.5 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 {busy2fa ? 'Generating...' : 'Setup 2FA Authenticator'}
               </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-6 bg-[#12161C] border border-[#2B3139] rounded-xl p-5 flex flex-col sm:flex-row items-center gap-5">
+              <div className="lg:col-span-6 bg-[#1D1F26] border border-[#33353B] rounded-xl p-5 flex flex-col sm:flex-row items-center gap-5">
                 {setupQrDataUrl ? (
                   <img
                     src={setupQrDataUrl}
                     alt="2FA Authenticator QR Code"
-                    className="w-40 h-40 rounded-lg border border-[#2B3139] bg-white p-2 shrink-0"
+                    className="w-40 h-40 rounded-lg border border-[#33353B] bg-white p-2 shrink-0"
                   />
                 ) : null}
                 <div className="space-y-3 min-w-0">
                   <div>
-                    <div className="text-xs font-semibold text-[#EAECEF]">Step 1: Scan QR or Copy Secret Key</div>
-                    <p className="text-xs text-[#848E9C] mt-1">
+                    <div className="text-xs font-semibold text-[#E2E2EA]">Step 1: Scan QR or Copy Secret Key</div>
+                    <p className="text-xs text-[#9B8F79] mt-1">
                       Scan this QR code in Google Authenticator / Authy, or enter the manual setup key below.
                     </p>
                   </div>
-                  <div className="bg-[#1E2329] border border-[#2B3139] rounded-lg px-3 py-2 flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono-tabular font-bold text-[#EAECEF] break-all">
+                  <div className="bg-[#282A30] border border-[#33353B] rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                    <span className="text-xs font-mono-tabular font-bold text-[#E2E2EA] break-all">
                       {setupSecret}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopy('SECRET', setupSecret)}
-                      className="text-xs font-semibold text-[#F7A600] hover:underline shrink-0"
+                      className="text-xs font-semibold text-[#F0B90B] hover:underline shrink-0"
                     >
                       {copiedKey === 'SECRET' ? 'Copied' : 'Copy'}
                     </button>
@@ -2265,11 +2412,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
               <form
                 onSubmit={handleVerifyEnable2fa}
-                className="lg:col-span-6 border border-[#2B3139] rounded-xl bg-[#12161C] p-5 space-y-4"
+                className="lg:col-span-6 border border-[#33353B] rounded-xl bg-[#1D1F26] p-5 space-y-4"
               >
                 <div>
-                  <div className="text-xs font-semibold text-[#EAECEF]">Step 2: Enter 6-Digit Verification Code</div>
-                  <p className="text-xs text-[#848E9C] mt-1">
+                  <div className="text-xs font-semibold text-[#E2E2EA]">Step 2: Enter 6-Digit Verification Code</div>
+                  <p className="text-xs text-[#9B8F79] mt-1">
                     Enter the current 6-digit code displayed in your authenticator app to confirm and activate 2FA.
                   </p>
                 </div>
@@ -2282,7 +2429,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   value={totpVerifyCode}
                   onChange={(e) => setTotpVerifyCode(e.target.value.replace(/\D/g, ''))}
                   placeholder="000000"
-                  className="w-full h-11 px-3 text-base font-mono-tabular tracking-[0.25em] text-center bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                  className="w-full h-11 px-3 text-base font-mono-tabular tracking-[0.25em] text-center bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                 />
                 <div className="flex items-center gap-2.5">
                   <button
@@ -2292,14 +2439,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       setSetupQrDataUrl(null);
                       setTotpVerifyCode('');
                     }}
-                    className="px-4 py-2 text-xs font-medium border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#B7BDC6] rounded-lg"
+                    className="px-4 py-2 text-xs font-medium border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#D3C5AC] rounded-lg"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={busy2fa || totpVerifyCode.length !== 6}
-                    className="flex-1 py-2 text-xs font-bold bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-60 text-[#0B0E11] rounded-lg"
+                    className="flex-1 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] rounded-lg"
                   >
                     {busy2fa ? 'Verifying Code...' : 'Verify & Activate 2FA'}
                   </button>
@@ -2361,6 +2508,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         onApply={handleApplyCroppedAvatar}
       />
       </div>
-    </div>
+      </div>
+    </>
   );
 };

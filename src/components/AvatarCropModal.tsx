@@ -180,14 +180,14 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
       aria-modal="true"
       aria-labelledby="avatar-crop-title"
     >
-      <div className="w-full max-w-md bg-[#161A1E] border border-[#2B3139] rounded-xl shadow-2xl overflow-hidden">
+      <div className="w-full max-w-md bg-[#191B21] border border-[#33353B] rounded-xl shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#2B3139] flex items-center justify-between gap-3">
+        <div className="px-5 py-4 border-b border-[#33353B] flex items-center justify-between gap-3">
           <div>
-            <h3 id="avatar-crop-title" className="text-base font-semibold text-[#EAECEF]">
+            <h3 id="avatar-crop-title" className="text-base font-semibold text-[#E2E2EA]">
               Adjust &amp; Crop Photo
             </h3>
-            <p className="text-xs text-[#848E9C] mt-0.5">
+            <p className="text-xs text-[#9B8F79] mt-0.5">
               Drag to reposition and zoom to frame your profile picture.
             </p>
           </div>
@@ -195,7 +195,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close photo editor"
-            className="p-1.5 text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#1E2329] rounded-lg transition-colors"
+            className="p-1.5 text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#282A30] rounded-lg transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -216,7 +216,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
                   onPointerUp={handlePointerUp}
                   onPointerCancel={handlePointerUp}
                   style={{ width: STAGE_SIZE, height: STAGE_SIZE }}
-                  className={`relative rounded-xl bg-[#0B0E11] overflow-hidden select-none touch-none ${
+                  className={`relative rounded-xl bg-[#111319] overflow-hidden select-none touch-none ${
                     dragging ? 'cursor-grabbing' : 'cursor-grab'
                   }`}
                 >
@@ -246,7 +246,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
                       height: CROP_SIZE,
                       boxShadow: '0 0 0 9999px rgba(11, 14, 17, 0.65)',
                     }}
-                    className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 border-[#F7A600]/90"
+                    className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 border-[#F0B90B]/90"
                   >
                     {/* Subtle Rule-of-Thirds Grid */}
                     <div className="absolute inset-x-0 top-1/3 h-px bg-white/25" />
@@ -256,21 +256,21 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-[#848E9C]">
+                <div className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-[#9B8F79]">
                   <Move className="w-3 h-3" />
                   <span>Drag image to adjust position</span>
                 </div>
               </div>
 
               {/* Zoom & Rotate Controls */}
-              <div className="bg-[#1E2329] border border-[#2B3139] rounded-xl p-3.5 space-y-3">
+              <div className="bg-[#282A30] border border-[#33353B] rounded-xl p-3.5 space-y-3">
                 <div className="flex items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => handleZoomChange(zoom - 0.15)}
                     disabled={zoom <= MIN_ZOOM}
                     aria-label="Zoom out"
-                    className="p-1.5 rounded-lg border border-[#2B3139] bg-[#161A1E] hover:bg-[#252A32] disabled:opacity-40 text-[#EAECEF]"
+                    className="p-1.5 rounded-lg border border-[#33353B] bg-[#191B21] hover:bg-[#33353B] disabled:opacity-40 text-[#E2E2EA]"
                   >
                     <ZoomOut className="w-3.5 h-3.5" />
                   </button>
@@ -283,7 +283,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
                     value={zoom}
                     onChange={(e) => handleZoomChange(parseFloat(e.target.value))}
                     aria-label="Zoom level"
-                    className="flex-1 h-1.5 accent-[#F7A600] cursor-pointer"
+                    className="flex-1 h-1.5 accent-[#F0B90B] cursor-pointer"
                   />
 
                   <button
@@ -291,30 +291,30 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
                     onClick={() => handleZoomChange(zoom + 0.15)}
                     disabled={zoom >= MAX_ZOOM}
                     aria-label="Zoom in"
-                    className="p-1.5 rounded-lg border border-[#2B3139] bg-[#161A1E] hover:bg-[#252A32] disabled:opacity-40 text-[#EAECEF]"
+                    className="p-1.5 rounded-lg border border-[#33353B] bg-[#191B21] hover:bg-[#33353B] disabled:opacity-40 text-[#E2E2EA]"
                   >
                     <ZoomIn className="w-3.5 h-3.5" />
                   </button>
 
-                  <span className="w-11 text-right text-xs font-mono-tabular font-semibold text-[#EAECEF]">
+                  <span className="w-11 text-right text-xs font-mono-tabular font-semibold text-[#E2E2EA]">
                     {zoom.toFixed(1)}x
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between pt-1 border-t border-[#2B3139]">
+                <div className="flex items-center justify-between pt-1 border-t border-[#33353B]">
                   <button
                     type="button"
                     onClick={handleRotate}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#B7BDC6] hover:text-[#EAECEF] hover:bg-[#161A1E] border border-transparent hover:border-[#2B3139] rounded-lg transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#191B21] border border-transparent hover:border-[#33353B] rounded-lg transition-colors"
                   >
-                    <RotateCw className="w-3.5 h-3.5 text-[#F7A600]" />
+                    <RotateCw className="w-3.5 h-3.5 text-[#F0B90B]" />
                     <span>Rotate 90°</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#848E9C] hover:text-[#EAECEF] hover:bg-[#161A1E] border border-transparent hover:border-[#2B3139] rounded-lg transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#191B21] border border-transparent hover:border-[#33353B] rounded-lg transition-colors"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset</span>
@@ -326,11 +326,11 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-5 py-3.5 border-t border-[#2B3139] bg-[#12161C] flex items-center justify-end gap-2.5">
+        <div className="px-5 py-3.5 border-t border-[#33353B] bg-[#1D1F26] flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#EAECEF] rounded-lg transition-colors"
+            className="px-4 py-2 text-xs font-medium border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] rounded-lg transition-colors"
           >
             Cancel
           </button>
@@ -338,7 +338,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
             type="button"
             disabled={!imgSize || Boolean(loadError)}
             onClick={handleApply}
-            className="px-4 py-2 text-xs font-bold bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-50 text-[#0B0E11] rounded-lg transition-colors"
+            className="px-4 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#111319] rounded-lg transition-colors"
           >
             Apply &amp; Save
           </button>

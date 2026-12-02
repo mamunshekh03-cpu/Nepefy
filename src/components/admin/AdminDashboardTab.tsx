@@ -83,45 +83,45 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
         {/* Left 8 Cols: Custody Telemetry + Platform Financial P&L */}
         <div className="lg:col-span-8 space-y-5 min-w-0">
           {/* Primary Custody & Operations KPI Strip */}
-          <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#2B3139]">
+          <div className="border border-[#33353B] rounded-xl bg-[#191B21] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B]">
             <div className="p-4">
-              <div className="text-xs text-[#848E9C]">Total Custody Liquidity</div>
-              <div className="mt-1 text-xl font-bold font-mono-tabular text-[#EAECEF]">
+              <div className="text-xs text-[#9B8F79]">Total Custody Liquidity</div>
+              <div className="mt-1 text-xl font-bold font-mono-tabular text-[#E2E2EA]">
                 ${formatUsd(metrics.totalLiquidity)}
               </div>
-              <div className="mt-1.5 text-[11px] text-[#848E9C] font-mono-tabular">
+              <div className="mt-1.5 text-xs text-[#9B8F79] font-mono-tabular">
                 Main ${formatUsd(metrics.totalMain)} · Escrow ${formatUsd(metrics.totalLocked)}
               </div>
             </div>
 
             <div className="p-4">
-              <div className="text-xs text-[#848E9C]">Pending Action Queues</div>
+              <div className="text-xs text-[#9B8F79]">Pending Action Queues</div>
               <div
                 className={`mt-1 text-xl font-bold font-mono-tabular ${
-                  metrics.totalPendingQueue > 0 ? 'text-[#F7A600]' : 'text-[#0ECB81]'
+                  metrics.totalPendingQueue > 0 ? 'text-[#F0B90B]' : 'text-[#3FE397]'
                 }`}
               >
                 {metrics.totalPendingQueue}
               </div>
-              <div className="mt-1.5 text-[11px] text-[#848E9C] font-mono-tabular">
+              <div className="mt-1.5 text-xs text-[#9B8F79] font-mono-tabular">
                 {metrics.pendingDepositsCount} dep · {metrics.pendingWithdrawalsCount} payouts · {metrics.disputedP2p} disputes
               </div>
             </div>
 
             <div className="p-4">
-              <div className="text-xs text-[#848E9C]">Staking &amp; Spot Exposure</div>
-              <div className="mt-1 text-xl font-bold font-mono-tabular text-[#EAECEF]">
+              <div className="text-xs text-[#9B8F79]">Staking &amp; Spot Exposure</div>
+              <div className="mt-1 text-xl font-bold font-mono-tabular text-[#E2E2EA]">
                 ${formatUsd(metrics.totalStakedPrincipal + metrics.openTradesVolume)}
               </div>
-              <div className="mt-1.5 text-[11px] text-[#848E9C] font-mono-tabular">
+              <div className="mt-1.5 text-xs text-[#9B8F79] font-mono-tabular">
                 {metrics.activeStakingCount} active vaults · {metrics.openTradesCount} open trades
               </div>
             </div>
 
             <div className="p-4">
-              <div className="text-xs text-[#848E9C]">Registered Accounts</div>
-              <div className="mt-1 text-xl font-bold font-mono-tabular text-[#EAECEF]">{data.users.length}</div>
-              <div className="mt-1.5 text-[11px] text-[#848E9C] font-mono-tabular">
+              <div className="text-xs text-[#9B8F79]">Registered Accounts</div>
+              <div className="mt-1 text-xl font-bold font-mono-tabular text-[#E2E2EA]">{data.users.length}</div>
+              <div className="mt-1.5 text-xs text-[#9B8F79] font-mono-tabular">
                 {metrics.activeUsers} active · {metrics.verifiedUsers} KYC · {metrics.unverifiedUsers} pending
               </div>
             </div>
@@ -129,71 +129,71 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
 
           {/* Platform Financial P&L & Treasury Cashflow */}
           {data.projectSummary && (
-            <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C] flex flex-wrap items-center justify-between gap-2">
+            <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#EAECEF]">Platform Financial P&amp;L &amp; Treasury Cashflow</h2>
-                  <p className="text-xs text-[#848E9C]">
+                  <h2 className="text-sm font-semibold text-[#E2E2EA]">Platform Financial P&amp;L &amp; Treasury Cashflow</h2>
+                  <p className="text-xs text-[#9B8F79]">
                     Realized platform fees, liquidations, yield costs, and net deposit/withdrawal flow.
                   </p>
                 </div>
-                <div className="text-xs font-mono-tabular text-[#848E9C]">
+                <div className="text-xs font-mono-tabular text-[#9B8F79]">
                   House Floating Risk:{' '}
-                  <span className={spotStats.liveUnrealizedPnl >= 0 ? 'text-[#F6465D] font-semibold' : 'text-[#0ECB81] font-semibold'}>
+                  <span className={spotStats.liveUnrealizedPnl >= 0 ? 'text-[#F6465D] font-semibold' : 'text-[#3FE397] font-semibold'}>
                     {spotStats.liveUnrealizedPnl >= 0 ? '-' : '+'}${formatUsd(Math.abs(spotStats.liveUnrealizedPnl))}
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#2B3139]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B]">
                 <div className="p-4">
-                  <div className="text-xs text-[#848E9C]">Net Project Profit / Loss</div>
+                  <div className="text-xs text-[#9B8F79]">Net Project Profit / Loss</div>
                   <div
                     className={`mt-1 text-xl font-bold font-mono-tabular ${
-                      data.projectSummary.totals.netProjectPnlUsd >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                      data.projectSummary.totals.netProjectPnlUsd >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
                     }`}
                   >
                     {data.projectSummary.totals.netProjectPnlUsd >= 0 ? '+' : '-'}$
                     {formatUsd(Math.abs(data.projectSummary.totals.netProjectPnlUsd))}
                   </div>
-                  <div className="mt-1.5 text-[11px] text-[#848E9C] font-mono-tabular">
+                  <div className="mt-1.5 text-xs text-[#9B8F79] font-mono-tabular">
                     Rev ${formatUsd(data.projectSummary.totals.grossRevenueUsd)} · Exp $
                     {formatUsd(data.projectSummary.totals.grossExpensesUsd)}
                   </div>
                 </div>
 
                 <div className="p-4">
-                  <div className="text-xs text-[#848E9C]">Spot Taker &amp; Maker Fees</div>
-                  <div className="mt-1 text-xl font-bold font-mono-tabular text-[#0ECB81]">
+                  <div className="text-xs text-[#9B8F79]">Spot Taker &amp; Maker Fees</div>
+                  <div className="mt-1 text-xl font-bold font-mono-tabular text-[#3FE397]">
                     +${formatUsd(data.projectSummary.spot.totalFeeUsd)}
                   </div>
-                  <div className="mt-1.5 text-[11px] text-[#848E9C] font-mono-tabular">
+                  <div className="mt-1.5 text-xs text-[#9B8F79] font-mono-tabular">
                     Taker ${formatUsd(data.projectSummary.spot.takerFeeUsd)} ({data.projectSummary.spot.takerOrdersCount}) · Maker $
                     {formatUsd(data.projectSummary.spot.makerFeeUsd)} ({data.projectSummary.spot.makerOrdersCount})
                   </div>
                 </div>
 
                 <div className="p-4">
-                  <div className="text-xs text-[#848E9C]">Spot Liquidation Revenue</div>
-                  <div className="mt-1 text-xl font-bold font-mono-tabular text-[#0ECB81]">
+                  <div className="text-xs text-[#9B8F79]">Spot Liquidation Revenue</div>
+                  <div className="mt-1 text-xl font-bold font-mono-tabular text-[#3FE397]">
                     +${formatUsd(data.projectSummary.spot.liquidationUsd)}
                   </div>
-                  <div className="mt-1.5 text-[11px] text-[#848E9C] font-mono-tabular">
+                  <div className="mt-1.5 text-xs text-[#9B8F79] font-mono-tabular">
                     {data.projectSummary.spot.liquidationCount} liquidated position(s) forfeited
                   </div>
                 </div>
 
                 <div className="p-4">
-                  <div className="text-xs text-[#848E9C]">Net Treasury Cashflow</div>
+                  <div className="text-xs text-[#9B8F79]">Net Treasury Cashflow</div>
                   <div
                     className={`mt-1 text-xl font-bold font-mono-tabular ${
-                      data.projectSummary.settlements.netCashflowUsd >= 0 ? 'text-[#EAECEF]' : 'text-[#F6465D]'
+                      data.projectSummary.settlements.netCashflowUsd >= 0 ? 'text-[#E2E2EA]' : 'text-[#F6465D]'
                     }`}
                   >
                     {data.projectSummary.settlements.netCashflowUsd >= 0 ? '+' : '-'}$
                     {formatUsd(Math.abs(data.projectSummary.settlements.netCashflowUsd))}
                   </div>
-                  <div className="mt-1.5 text-[11px] text-[#848E9C] font-mono-tabular">
+                  <div className="mt-1.5 text-xs text-[#9B8F79] font-mono-tabular">
                     In ${formatUsd(data.projectSummary.settlements.depositsApprovedUsd)} · Out $
                     {formatUsd(data.projectSummary.settlements.withdrawalsApprovedUsd)}
                   </div>
@@ -206,28 +206,28 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
         {/* Right 4 Cols: Priority Review Queue + Account Cohorts */}
         <div className="lg:col-span-4 space-y-5 min-w-0">
           {pendingAlerts.length > 0 && (
-            <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-[#2B3139] bg-[#12161C] flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#EAECEF]">Priority Review Queue</span>
-                <span className="text-xs font-mono-tabular text-[#848E9C]">
+            <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#E2E2EA]">Priority Review Queue</span>
+                <span className="text-xs font-mono-tabular text-[#9B8F79]">
                   {pendingAlerts.length} active queue{pendingAlerts.length > 1 ? 's' : ''}
                 </span>
               </div>
-              <div className="divide-y divide-[#2B3139]">
+              <div className="divide-y divide-[#33353B]">
                 {pendingAlerts.map((item) => (
                   <button
                     key={item.label}
                     type="button"
                     onClick={() => setTab(item.target)}
-                    className="w-full p-3 text-left hover:bg-[#252A32]/70 transition-colors flex items-center justify-between gap-2 group"
+                    className="w-full p-3 text-left hover:bg-[#33353B]/70 transition-colors flex items-center justify-between gap-2 group"
                   >
                     <div className="min-w-0">
-                      <div className={`text-xs font-semibold ${item.urgent ? 'text-[#F6465D]' : 'text-[#F7A600]'}`}>
+                      <div className={`text-xs font-semibold ${item.urgent ? 'text-[#F6465D]' : 'text-[#F0B90B]'}`}>
                         {item.label}
                       </div>
-                      <div className="text-[11px] text-[#848E9C] mt-0.5 truncate font-mono-tabular">{item.detail}</div>
+                      <div className="text-xs text-[#9B8F79] mt-0.5 truncate font-mono-tabular">{item.detail}</div>
                     </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#707A8A] group-hover:text-[#EAECEF] shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#9B8F79] group-hover:text-[#E2E2EA] shrink-0" />
                   </button>
                 ))}
               </div>
@@ -235,27 +235,27 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
           )}
 
           {/* Account & Verification Status Cohorts */}
-          <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden flex flex-col">
-            <div className="px-4 py-3 border-b border-[#2B3139] bg-[#12161C] flex items-center justify-between">
+          <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden flex flex-col">
+            <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-[#EAECEF]">Account &amp; Verification Status</h2>
-                <p className="text-[11px] text-[#848E9C] mt-0.5">Jump to User Management cohort.</p>
+                <h2 className="text-sm font-semibold text-[#E2E2EA]">Account &amp; Verification Status</h2>
+                <p className="text-xs text-[#9B8F79] mt-0.5">Jump to User Management cohort.</p>
               </div>
               <button
                 type="button"
                 onClick={() => jumpToUsers('ALL')}
-                className="text-xs font-medium text-[#F7A600] hover:text-[#FFB82E] hover:underline whitespace-nowrap"
+                className="text-xs font-medium text-[#F0B90B] hover:text-[#FFD87F] hover:underline whitespace-nowrap"
               >
                 Manage all
               </button>
             </div>
-            <div className="divide-y divide-[#2B3139] p-1.5">
+            <div className="divide-y divide-[#33353B] p-1.5">
               {[
                 {
                   label: 'Active Users',
                   desc: 'Trading & transfers enabled',
                   count: metrics.activeUsers,
-                  color: 'text-[#0ECB81]',
+                  color: 'text-[#3FE397]',
                   filter: 'ACTIVE' as UserFilter,
                 },
                 {
@@ -269,14 +269,14 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                   label: 'Verified (KYC Passed)',
                   desc: 'Identity compliance approved',
                   count: metrics.verifiedUsers,
-                  color: 'text-[#F7A600]',
+                  color: 'text-[#F0B90B]',
                   filter: 'VERIFIED' as UserFilter,
                 },
                 {
                   label: 'Unverified (Pending)',
                   desc: 'Awaiting KYC review',
                   count: metrics.unverifiedUsers,
-                  color: 'text-[#F7A600]',
+                  color: 'text-[#F0B90B]',
                   filter: 'UNVERIFIED' as UserFilter,
                 },
               ].map((row) => (
@@ -284,15 +284,15 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                   key={row.filter}
                   type="button"
                   onClick={() => jumpToUsers(row.filter)}
-                  className="w-full py-2.5 px-2.5 flex items-center justify-between text-left hover:bg-[#1E2329] rounded-lg transition-colors"
+                  className="w-full py-2.5 px-2.5 flex items-center justify-between text-left hover:bg-[#282A30] rounded-lg transition-colors"
                 >
                   <div className="min-w-0 pr-2">
-                    <div className="text-xs font-semibold text-[#EAECEF] truncate">{row.label}</div>
-                    <div className="text-[11px] text-[#848E9C] truncate">{row.desc}</div>
+                    <div className="text-xs font-semibold text-[#E2E2EA] truncate">{row.label}</div>
+                    <div className="text-xs text-[#9B8F79] truncate">{row.desc}</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className={`text-sm font-bold font-mono-tabular ${row.color}`}>{row.count}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#707A8A]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#9B8F79]" />
                   </div>
                 </button>
               ))}
@@ -307,184 +307,227 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
 
           {/* Project-by-Project P&L Breakdown + Exchange Settlement Summary */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-7 border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden flex flex-col">
-              <div className="px-4 py-3.5 border-b border-[#2B3139] bg-[#12161C]">
-                <h3 className="text-sm font-semibold text-[#EAECEF]">Project-Wise Profit &amp; Loss Breakdown</h3>
-                <p className="text-xs text-[#848E9C] mt-0.5">
+            <div className="lg:col-span-7 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden flex flex-col">
+              <div className="px-4 py-3.5 border-b border-[#33353B] bg-[#1D1F26]">
+                <h3 className="text-sm font-semibold text-[#E2E2EA]">Project-Wise Profit &amp; Loss Breakdown</h3>
+                <p className="text-xs text-[#9B8F79] mt-0.5">
                   Realized revenue and expense streams across every exchange module.
                 </p>
               </div>
-              <div className="overflow-x-auto flex-1">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
-                      <th className="py-2.5 px-4">Project / Stream</th>
-                      <th className="py-2.5 px-4">Activity &amp; Volume</th>
-                      <th className="py-2.5 px-4 text-right">Platform P&amp;L</th>
-                      <th className="py-2.5 px-4 text-right">Module</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#2B3139] text-xs">
-                    {(() => {
-                      const ps = data.projectSummary!;
-                      const cfg = data.platformSettings;
-                      const wFee = cfg?.withdrawFeeUsd ?? 1.0;
-                      const pFee = cfg?.p2pFeeUsd ?? 0.1;
-                      const sFee = cfg?.sendFeeUsd ?? 0.2;
-                      const takerPctLabel = Number(cfg?.spotTakerFeePct ?? 0.03).toFixed(2);
-                      const makerPctLabel = Number(cfg?.spotMakerFeePct ?? 0.02).toFixed(2);
-                      const exitPenaltyPct = Number(((cfg?.stakingEmergencyPenaltyRate ?? 0.005) * 100).toFixed(2));
-                      const positionHousePnl = Number((-ps.spot.settledPositionTraderPnl).toFixed(2));
-                      const rows: { name: string; meta: string; pnl: number; target: AdminTab }[] = [
-                        {
-                          name: `Spot Trading — Taker Fees (${takerPctLabel}%)`,
-                          meta: `${ps.spot.takerOrdersCount} taker order(s) · Spot/Position fills`,
-                          pnl: ps.spot.takerFeeUsd,
-                          target: 'SPOT',
-                        },
-                        {
-                          name: `Spot Trading — Maker Fees (${makerPctLabel}%)`,
-                          meta: `${ps.spot.makerOrdersCount} resting limit fill(s)`,
-                          pnl: ps.spot.makerFeeUsd,
-                          target: 'SPOT',
-                        },
-                        {
-                          name: 'Spot Trading — Liquidations',
-                          meta: `${ps.spot.liquidationCount} liquidated position(s) collateral`,
-                          pnl: ps.spot.liquidationUsd,
-                          target: 'SPOT',
-                        },
-                        {
-                          name: 'Spot Trading — Closed Position Settlements',
-                          meta: `${ps.spot.settledPositionCount} settled · Trader P&L ${
-                            ps.spot.settledPositionTraderPnl >= 0 ? '+' : '-'
-                          }$${formatUsd(Math.abs(ps.spot.settledPositionTraderPnl))}`,
-                          pnl: positionHousePnl,
-                          target: 'SPOT',
-                        },
-                        {
-                          name: 'Coin Presale (IPO Lot Fees & Payouts)',
-                          meta: `${ps.presale.totalTickets} ticket(s) · Fee $${formatUsd(ps.presale.networkFeesUsd)} · Win bonus $${formatUsd(
-                            ps.presale.winBonusCostUsd
-                          )}`,
-                          pnl: ps.presale.platformNetPnl,
-                          target: 'PRESALE',
-                        },
-                        {
-                          name: `Wallet & Transfer Fees ($${formatUsd(wFee)} Out · $${formatUsd(pFee)} P2P · $${formatUsd(sFee)} Send)`,
-                          meta: `Withdraw $${formatUsd(ps.settlements.withdrawFeesUsd ?? 0)} · P2P $${formatUsd(
-                            ps.settlements.p2pFeesUsd ?? 0
-                          )} · Send $${formatUsd(ps.settlements.sendFeesUsd ?? 0)}`,
-                          pnl: Number(
-                            (
-                              (ps.settlements.withdrawFeesUsd ?? 0) +
-                              (ps.settlements.p2pFeesUsd ?? 0) +
-                              (ps.settlements.sendFeesUsd ?? 0)
-                            ).toFixed(2)
-                          ),
-                          target: 'WITHDRAWALS',
-                        },
-                        {
-                          name: `Staking Vault (Monthly ROI, Draw & ${exitPenaltyPct}% Exit Fee)`,
-                          meta: `${ps.staking.activeCount} active ($${formatUsd(ps.staking.activePrincipalUsd)}) · ROI $${formatUsd(
-                            ps.staking.roiPaidUsd
-                          )} · Draw $${formatUsd(ps.staking.monthlyDrawPaidUsd)}${
-                            (ps.staking.emergencyPenaltiesUsd ?? 0) > 0
-                              ? ` · Penalty +$${formatUsd(ps.staking.emergencyPenaltiesUsd ?? 0)}`
-                              : ''
-                          }`,
-                          pnl: ps.staking.platformNetPnl,
-                          target: 'STAKING',
-                        },
-                        {
-                          name: 'Rewards, Referrals & Lucky Draw',
-                          meta: `${ps.rewards.referralsCreditedCount} referrals ($${formatUsd(
-                            ps.rewards.referralsCreditedUsd
-                          )})${
-                            (ps.rewards.milestoneBonusPaidUsd ?? 0) > 0
-                              ? ` · ${ps.rewards.milestoneClaimsCount ?? 0} milestones ($${formatUsd(
-                                  ps.rewards.milestoneBonusPaidUsd ?? 0
-                                )})`
-                              : ''
-                          } · ${ps.rewards.luckyDrawsCompletedCount} draws ($${formatUsd(
-                            ps.rewards.luckyDrawPrizesPaidUsd
-                          )})`,
-                          pnl: ps.rewards.platformNetPnl,
-                          target: 'REWARDS',
-                        },
-                      ];
+              {(() => {
+                const ps = data.projectSummary!;
+                const cfg = data.platformSettings;
+                const wFee = cfg?.withdrawFeeUsd ?? 1.0;
+                const pFee = cfg?.p2pFeeUsd ?? 0.1;
+                const sFee = cfg?.sendFeeUsd ?? 0.2;
+                const takerPctLabel = Number(cfg?.spotTakerFeePct ?? 0.03).toFixed(2);
+                const makerPctLabel = Number(cfg?.spotMakerFeePct ?? 0.02).toFixed(2);
+                const exitPenaltyPct = Number(((cfg?.stakingEmergencyPenaltyRate ?? 0.005) * 100).toFixed(2));
+                const positionHousePnl = Number((-ps.spot.settledPositionTraderPnl).toFixed(2));
+                const rows: { name: string; meta: string; pnl: number; target: AdminTab }[] = [
+                  {
+                    name: `Spot Trading — Taker Fees (${takerPctLabel}%)`,
+                    meta: `${ps.spot.takerOrdersCount} taker order(s) · Spot/Position fills`,
+                    pnl: ps.spot.takerFeeUsd,
+                    target: 'SPOT',
+                  },
+                  {
+                    name: `Spot Trading — Maker Fees (${makerPctLabel}%)`,
+                    meta: `${ps.spot.makerOrdersCount} resting limit fill(s)`,
+                    pnl: ps.spot.makerFeeUsd,
+                    target: 'SPOT',
+                  },
+                  {
+                    name: 'Spot Trading — Liquidations',
+                    meta: `${ps.spot.liquidationCount} liquidated position(s) collateral`,
+                    pnl: ps.spot.liquidationUsd,
+                    target: 'SPOT',
+                  },
+                  {
+                    name: 'Spot Trading — Closed Position Settlements',
+                    meta: `${ps.spot.settledPositionCount} settled · Trader P&L ${
+                      ps.spot.settledPositionTraderPnl >= 0 ? '+' : '-'
+                    }$${formatUsd(Math.abs(ps.spot.settledPositionTraderPnl))}`,
+                    pnl: positionHousePnl,
+                    target: 'SPOT',
+                  },
+                  {
+                    name: 'Coin Presale (IPO Lot Fees & Payouts)',
+                    meta: `${ps.presale.totalTickets} ticket(s) · Fee $${formatUsd(ps.presale.networkFeesUsd)} · Win bonus $${formatUsd(
+                      ps.presale.winBonusCostUsd
+                    )}`,
+                    pnl: ps.presale.platformNetPnl,
+                    target: 'PRESALE',
+                  },
+                  {
+                    name: `Wallet & Transfer Fees ($${formatUsd(wFee)} Out · $${formatUsd(pFee)} P2P · $${formatUsd(sFee)} Send)`,
+                    meta: `Withdraw $${formatUsd(ps.settlements.withdrawFeesUsd ?? 0)} · P2P $${formatUsd(
+                      ps.settlements.p2pFeesUsd ?? 0
+                    )} · Send $${formatUsd(ps.settlements.sendFeesUsd ?? 0)}`,
+                    pnl: Number(
+                      (
+                        (ps.settlements.withdrawFeesUsd ?? 0) +
+                        (ps.settlements.p2pFeesUsd ?? 0) +
+                        (ps.settlements.sendFeesUsd ?? 0)
+                      ).toFixed(2)
+                    ),
+                    target: 'WITHDRAWALS',
+                  },
+                  {
+                    name: `Staking Vault (Monthly ROI, Draw & ${exitPenaltyPct}% Exit Fee)`,
+                    meta: `${ps.staking.activeCount} active ($${formatUsd(ps.staking.activePrincipalUsd)}) · ROI $${formatUsd(
+                      ps.staking.roiPaidUsd
+                    )} · Draw $${formatUsd(ps.staking.monthlyDrawPaidUsd)}${
+                      (ps.staking.emergencyPenaltiesUsd ?? 0) > 0
+                        ? ` · Penalty +$${formatUsd(ps.staking.emergencyPenaltiesUsd ?? 0)}`
+                        : ''
+                    }`,
+                    pnl: ps.staking.platformNetPnl,
+                    target: 'STAKING',
+                  },
+                  {
+                    name: 'Rewards, Referrals & Lucky Draw',
+                    meta: `${ps.rewards.referralsCreditedCount} referrals ($${formatUsd(
+                      ps.rewards.referralsCreditedUsd
+                    )})${
+                      (ps.rewards.milestoneBonusPaidUsd ?? 0) > 0
+                        ? ` · ${ps.rewards.milestoneClaimsCount ?? 0} milestones ($${formatUsd(
+                            ps.rewards.milestoneBonusPaidUsd ?? 0
+                          )})`
+                        : ''
+                    } · ${ps.rewards.luckyDrawsCompletedCount} draws ($${formatUsd(
+                      ps.rewards.luckyDrawPrizesPaidUsd
+                    )})`,
+                    pnl: ps.rewards.platformNetPnl,
+                    target: 'REWARDS',
+                  },
+                ];
 
-                      return rows.map((row) => (
-                        <tr key={row.name} className="hover:bg-[#252A32]/60">
-                          <td className="py-2.5 px-4 font-medium text-[#EAECEF]">{row.name}</td>
-                          <td className="py-2.5 px-4 font-mono-tabular text-[#848E9C]">{row.meta}</td>
-                          <td
-                            className={`py-2.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                              row.pnl > 0 ? 'text-[#0ECB81]' : row.pnl < 0 ? 'text-[#F6465D]' : 'text-[#B7BDC6]'
-                            }`}
-                          >
-                            {row.pnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(row.pnl))}
-                          </td>
-                          <td className="py-2.5 px-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => setTab(row.target)}
-                              className="text-xs font-medium text-[#F7A600] hover:underline whitespace-nowrap"
+                return (
+                  <>
+                    {/* Mobile: Project P&L cards (< md) */}
+                    <div className="md:hidden divide-y divide-[#33353B] flex-1">
+                      {rows.map((row) => (
+                        <div key={row.name} className="p-4 space-y-2">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0 text-xs font-medium text-[#E2E2EA]">{row.name}</div>
+                            <span
+                              className={`shrink-0 font-mono-tabular font-semibold text-xs whitespace-nowrap ${
+                                row.pnl > 0 ? 'text-[#3FE397]' : row.pnl < 0 ? 'text-[#F6465D]' : 'text-[#D3C5AC]'
+                              }`}
                             >
-                              View
-                            </button>
-                          </td>
-                        </tr>
-                      ));
-                    })()}
-                  </tbody>
-                  <tfoot>
-                    <tr className="border-t border-[#2B3139] bg-[#12161C] text-xs font-semibold">
-                      <td className="py-3 px-4 text-[#EAECEF]">Total Realized Project Net P&amp;L</td>
-                      <td className="py-3 px-4 font-mono-tabular text-[#848E9C]">
-                        Spot Vol ${formatUsd(data.projectSummary.spot.totalVolumeUsd)} · {data.projectSummary.spot.totalOrders} orders
-                      </td>
-                      <td
-                        className={`py-3 px-4 text-right font-mono-tabular whitespace-nowrap ${
-                          data.projectSummary.totals.netProjectPnlUsd >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
-                        }`}
-                      >
-                        {data.projectSummary.totals.netProjectPnlUsd >= 0 ? '+' : '-'}$
-                        {formatUsd(Math.abs(data.projectSummary.totals.netProjectPnlUsd))}
-                      </td>
-                      <td className="py-3 px-4" />
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
+                              {row.pnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(row.pnl))}
+                            </span>
+                          </div>
+                          <div className="text-xs font-mono-tabular text-[#9B8F79]">{row.meta}</div>
+                          <button
+                            type="button"
+                            onClick={() => setTab(row.target)}
+                            className="w-full min-h-[44px] inline-flex items-center justify-center text-xs font-medium text-[#F0B90B] border border-[#33353B] rounded-lg hover:bg-[#33353B]/60"
+                          >
+                            View Module
+                          </button>
+                        </div>
+                      ))}
+                      <div className="p-4 flex items-center justify-between gap-3 bg-[#1D1F26]">
+                        <div className="min-w-0 text-xs font-semibold text-[#E2E2EA]">
+                          Total Realized Project Net P&amp;L
+                        </div>
+                        <span
+                          className={`shrink-0 font-mono-tabular font-semibold text-xs whitespace-nowrap ${
+                            ps.totals.netProjectPnlUsd >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                          }`}
+                        >
+                          {ps.totals.netProjectPnlUsd >= 0 ? '+' : '-'}${formatUsd(Math.abs(ps.totals.netProjectPnlUsd))}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Desktop: Project P&L table (md+) */}
+                    <div className="hidden md:block overflow-x-auto flex-1">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                            <th className="py-2.5 px-4">Project / Stream</th>
+                            <th className="py-2.5 px-4">Activity &amp; Volume</th>
+                            <th className="py-2.5 px-4 text-right">Platform P&amp;L</th>
+                            <th className="py-2.5 px-4 text-right">Module</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#33353B] text-xs">
+                          {rows.map((row) => (
+                            <tr key={row.name} className="hover:bg-[#33353B]/60">
+                              <td className="py-2.5 px-4 font-medium text-[#E2E2EA]">{row.name}</td>
+                              <td className="py-2.5 px-4 font-mono-tabular text-[#9B8F79]">{row.meta}</td>
+                              <td
+                                className={`py-2.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
+                                  row.pnl > 0 ? 'text-[#3FE397]' : row.pnl < 0 ? 'text-[#F6465D]' : 'text-[#D3C5AC]'
+                                }`}
+                              >
+                                {row.pnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(row.pnl))}
+                              </td>
+                              <td className="py-2.5 px-4 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => setTab(row.target)}
+                                  className="text-xs font-medium text-[#F0B90B] hover:underline whitespace-nowrap"
+                                >
+                                  View
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr className="border-t border-[#33353B] bg-[#1D1F26] text-xs font-semibold">
+                            <td className="py-3 px-4 text-[#E2E2EA]">Total Realized Project Net P&amp;L</td>
+                            <td className="py-3 px-4 font-mono-tabular text-[#9B8F79]">
+                              Spot Vol ${formatUsd(ps.spot.totalVolumeUsd)} · {ps.spot.totalOrders} orders
+                            </td>
+                            <td
+                              className={`py-3 px-4 text-right font-mono-tabular whitespace-nowrap ${
+                                ps.totals.netProjectPnlUsd >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                              }`}
+                            >
+                              {ps.totals.netProjectPnlUsd >= 0 ? '+' : '-'}$
+                              {formatUsd(Math.abs(ps.totals.netProjectPnlUsd))}
+                            </td>
+                            <td className="py-3 px-4" />
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
 
-            <div className="lg:col-span-5 border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden flex flex-col">
-              <div className="px-4 py-3.5 border-b border-[#2B3139] bg-[#12161C]">
-                <h3 className="text-sm font-semibold text-[#EAECEF]">Settlement &amp; Custody Summary</h3>
-                <p className="text-xs text-[#848E9C] mt-0.5">
+            <div className="lg:col-span-5 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden flex flex-col">
+              <div className="px-4 py-3.5 border-b border-[#33353B] bg-[#1D1F26]">
+                <h3 className="text-sm font-semibold text-[#E2E2EA]">Settlement &amp; Custody Summary</h3>
+                <p className="text-xs text-[#9B8F79] mt-0.5">
                   Completed settlements, escrows, and user wallet obligations.
                 </p>
               </div>
-              <div className="divide-y divide-[#2B3139] px-4 py-1 text-xs flex-1">
+              <div className="divide-y divide-[#33353B] px-4 py-1 text-xs flex-1">
                 <div className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-[#EAECEF]">Deposits Settled (Approved)</div>
-                    <div className="text-[#848E9C] font-mono-tabular">
+                    <div className="font-semibold text-[#E2E2EA]">Deposits Settled (Approved)</div>
+                    <div className="text-[#9B8F79] font-mono-tabular">
                       {data.projectSummary.settlements.depositsApprovedCount} approved ·{' '}
                       {data.projectSummary.settlements.depositsPendingCount} pending ($
                       {formatUsd(data.projectSummary.settlements.depositsPendingUsd)})
                     </div>
                   </div>
-                  <div className="font-mono-tabular font-bold text-[#0ECB81] shrink-0">
+                  <div className="font-mono-tabular font-bold text-[#3FE397] shrink-0">
                     +${formatUsd(data.projectSummary.settlements.depositsApprovedUsd)}
                   </div>
                 </div>
 
                 <div className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-[#EAECEF]">Withdrawals Settled (Paid Out)</div>
-                    <div className="text-[#848E9C] font-mono-tabular">
+                    <div className="font-semibold text-[#E2E2EA]">Withdrawals Settled (Paid Out)</div>
+                    <div className="text-[#9B8F79] font-mono-tabular">
                       {data.projectSummary.settlements.withdrawalsApprovedCount} completed ·{' '}
                       {data.projectSummary.settlements.withdrawalsPendingCount} held ($
                       {formatUsd(data.projectSummary.settlements.withdrawalsPendingUsd)})
@@ -497,53 +540,53 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
 
                 <div className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-[#EAECEF]">P2P Escrow Settlements</div>
-                    <div className="text-[#848E9C] font-mono-tabular">
+                    <div className="font-semibold text-[#E2E2EA]">P2P Escrow Settlements</div>
+                    <div className="text-[#9B8F79] font-mono-tabular">
                       {data.projectSummary.settlements.p2pSettledCount} settled · Active escrow $
                       {formatUsd(data.projectSummary.settlements.p2pEscrowUsd)}
                     </div>
                   </div>
-                  <div className="font-mono-tabular font-bold text-[#EAECEF] shrink-0">
+                  <div className="font-mono-tabular font-bold text-[#E2E2EA] shrink-0">
                     ${formatUsd(data.projectSummary.settlements.p2pSettledUsd)}
                   </div>
                 </div>
 
                 <div className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-[#EAECEF]">Presale Lot Settlements</div>
-                    <div className="text-[#848E9C] font-mono-tabular">
+                    <div className="font-semibold text-[#E2E2EA]">Presale Lot Settlements</div>
+                    <div className="text-[#9B8F79] font-mono-tabular">
                       {data.projectSummary.presale.winCount} WIN (${formatUsd(data.projectSummary.presale.winPayoutsUsd)}) ·{' '}
                       {data.projectSummary.presale.lossCount} refunded (${formatUsd(data.projectSummary.presale.lossRefundsUsd)})
                     </div>
                   </div>
-                  <div className="font-mono-tabular font-bold text-[#EAECEF] shrink-0">
+                  <div className="font-mono-tabular font-bold text-[#E2E2EA] shrink-0">
                     ${formatUsd(data.projectSummary.presale.winPayoutsUsd + data.projectSummary.presale.lossRefundsUsd)}
                   </div>
                 </div>
 
                 <div className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-[#EAECEF]">Staking Principal &amp; Yield</div>
-                    <div className="text-[#848E9C] font-mono-tabular">
+                    <div className="font-semibold text-[#E2E2EA]">Staking Principal &amp; Yield</div>
+                    <div className="text-[#9B8F79] font-mono-tabular">
                       Active ${formatUsd(data.projectSummary.staking.activePrincipalUsd)} · Returned $
                       {formatUsd(data.projectSummary.staking.completedPrincipalUsd)}
                     </div>
                   </div>
-                  <div className="font-mono-tabular font-bold text-[#EAECEF] shrink-0">
+                  <div className="font-mono-tabular font-bold text-[#E2E2EA] shrink-0">
                     ${formatUsd(data.projectSummary.staking.totalCostUsd)} paid
                   </div>
                 </div>
 
                 <div className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-[#EAECEF]">User Wallet Liabilities</div>
-                    <div className="text-[#848E9C] font-mono-tabular">
+                    <div className="font-semibold text-[#E2E2EA]">User Wallet Liabilities</div>
+                    <div className="text-[#9B8F79] font-mono-tabular">
                       Main ${formatUsd(data.projectSummary.settlements.userMainLiabilityUsd)} · Claimable $
                       {formatUsd(data.projectSummary.settlements.userClaimableLiabilityUsd)} · Locked $
                       {formatUsd(data.projectSummary.settlements.userLockedLiabilityUsd)}
                     </div>
                   </div>
-                  <div className="font-mono-tabular font-bold text-[#EAECEF] shrink-0">
+                  <div className="font-mono-tabular font-bold text-[#E2E2EA] shrink-0">
                     ${formatUsd(data.projectSummary.settlements.userTotalLiabilityUsd)}
                   </div>
                 </div>
@@ -554,15 +597,15 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
       )}
 
       {/* Department Action Queues (Full-Width Horizontal Grid) */}
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-[#2B3139] bg-[#12161C] flex flex-wrap items-center justify-between gap-2">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+        <div className="px-4 py-3.5 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-[#EAECEF]">Department Operations Status</h2>
-            <p className="text-xs text-[#848E9C] mt-0.5">Live operational workload across exchange modules.</p>
+            <h2 className="text-sm font-semibold text-[#E2E2EA]">Department Operations Status</h2>
+            <p className="text-xs text-[#9B8F79] mt-0.5">Live operational workload across exchange modules.</p>
           </div>
         </div>
 
-        <div className="divide-y divide-[#2B3139] lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-px lg:bg-[#2B3139]">
+        <div className="divide-y divide-[#33353B] lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-px lg:bg-[#33353B]">
           {[
             {
               title: 'Manual Deposit Approvals',
@@ -606,18 +649,18 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
               target: metrics.pendingPresaleTickets > 0 ? ('PRESALE' as AdminTab) : ('REWARDS' as AdminTab),
             },
           ].map((q) => (
-            <div key={q.title} className="p-4 bg-[#161A1E] flex items-center justify-between gap-4">
+            <div key={q.title} className="p-4 bg-[#191B21] flex items-center justify-between gap-4">
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-[#EAECEF]">{q.title}</div>
-                <div className="text-xs text-[#848E9C] mt-0.5 font-mono-tabular truncate">{q.meta}</div>
-                <div className={`text-[11px] font-medium font-mono-tabular mt-1 ${q.urgent ? 'text-[#F7A600]' : 'text-[#B7BDC6]'}`}>
+                <div className="text-xs font-semibold text-[#E2E2EA]">{q.title}</div>
+                <div className="text-xs text-[#9B8F79] mt-0.5 font-mono-tabular truncate">{q.meta}</div>
+                <div className={`text-xs font-medium font-mono-tabular mt-1 ${q.urgent ? 'text-[#F0B90B]' : 'text-[#D3C5AC]'}`}>
                   {q.statusText}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setTab(q.target)}
-                className="px-3 py-1.5 text-xs font-medium border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#EAECEF] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="px-3 py-1.5 text-xs font-medium border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 Open
               </button>
@@ -627,24 +670,51 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
       </div>
 
       {/* Recent Platform Ledger Activity */}
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-[#2B3139] bg-[#12161C] flex items-center justify-between">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+        <div className="px-4 py-3.5 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-[#EAECEF]">Recent Platform Ledger Activity</h2>
-            <p className="text-xs text-[#848E9C] mt-0.5">Latest 8 financial movements across user wallets.</p>
+            <h2 className="text-sm font-semibold text-[#E2E2EA]">Recent Platform Ledger Activity</h2>
+            <p className="text-xs text-[#9B8F79] mt-0.5">Latest 8 financial movements across user wallets.</p>
           </div>
           <button
             type="button"
             onClick={() => setTab('TRANSACTIONS')}
-            className="text-xs font-medium text-[#F7A600] hover:text-[#FFB82E] hover:underline whitespace-nowrap"
+            className="text-xs font-medium text-[#F0B90B] hover:text-[#FFD87F] hover:underline whitespace-nowrap"
           >
             View all transactions
           </button>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile: ledger activity cards (< md) */}
+        <div className="md:hidden divide-y divide-[#33353B]">
+          {data.transactions.slice(0, 8).map((tx) => (
+            <div key={tx.id} className="p-4 space-y-2">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-medium text-[#E2E2EA] truncate">{tx.user_name}</div>
+                  <div className="text-xs font-mono-tabular text-[#9B8F79] truncate">
+                    {tx.user_id} · {formatDateTime(tx.created_at)}
+                  </div>
+                </div>
+                <span
+                  className={`shrink-0 font-mono-tabular font-semibold text-sm whitespace-nowrap ${
+                    tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#E2E2EA]'
+                  }`}
+                >
+                  {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}
+                </span>
+              </div>
+              <div className="text-xs font-mono-tabular text-[#D3C5AC]">
+                {tx.wallet_type} · {tx.tx_type}
+              </div>
+              <div className="text-xs text-[#D3C5AC]">{tx.description}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
+              <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
                 <th className="py-2.5 px-4">Timestamp</th>
                 <th className="py-2.5 px-4">Account</th>
                 <th className="py-2.5 px-4">Wallet · Type</th>
@@ -652,23 +722,23 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                 <th className="py-2.5 px-4 text-right">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#2B3139] text-xs">
+            <tbody className="divide-y divide-[#33353B] text-xs">
               {data.transactions.slice(0, 8).map((tx) => (
-                <tr key={tx.id} className="hover:bg-[#1E2329]">
-                  <td className="py-2.5 px-4 font-mono-tabular text-[#848E9C] whitespace-nowrap">
+                <tr key={tx.id} className="hover:bg-[#282A30]">
+                  <td className="py-2.5 px-4 font-mono-tabular text-[#9B8F79] whitespace-nowrap">
                     {formatDateTime(tx.created_at)}
                   </td>
                   <td className="py-2.5 px-4">
-                    <span className="font-medium text-[#EAECEF]">{tx.user_name}</span>{' '}
-                    <span className="text-[#707A8A] font-mono-tabular">· {tx.user_id}</span>
+                    <span className="font-medium text-[#E2E2EA]">{tx.user_name}</span>{' '}
+                    <span className="text-[#9B8F79] font-mono-tabular">· {tx.user_id}</span>
                   </td>
-                  <td className="py-2.5 px-4 font-mono-tabular text-[#B7BDC6]">
+                  <td className="py-2.5 px-4 font-mono-tabular text-[#D3C5AC]">
                     {tx.wallet_type} · {tx.tx_type}
                   </td>
-                  <td className="py-2.5 px-4 text-[#B7BDC6] max-w-md truncate">{tx.description}</td>
+                  <td className="py-2.5 px-4 text-[#D3C5AC] max-w-md truncate">{tx.description}</td>
                   <td
                     className={`py-2.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                      tx.amount >= 0 ? 'text-[#0ECB81]' : 'text-[#EAECEF]'
+                      tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#E2E2EA]'
                     }`}
                   >
                     {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}

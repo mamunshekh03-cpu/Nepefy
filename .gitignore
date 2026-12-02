@@ -14,3 +14,10 @@ data/
 .aistudio/
 .qoder/
 public/assets/aistudio/
+
+# Android APK local build artifacts
+android-apk/build/
+android-apk/keystore/
+android-apk/dist/
+Nepefy-Exchange.apk
+public/downloads/nepefy.apk

@@ -88,21 +88,21 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#161A1E] border border-[#2B3139] rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl"
+        className="bg-[#191B21] border border-[#33353B] rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#2B3139] pb-3.5">
+        <div className="flex items-start justify-between gap-3 border-b border-[#33353B] pb-3.5">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-[#F7A600] shrink-0" />
+            <ShieldCheck className="w-5 h-5 text-[#F0B90B] shrink-0" />
             <div>
-              <h3 className="text-base font-semibold text-[#EAECEF]">{title}</h3>
-              <p className="text-xs text-[#848E9C] mt-0.5">{description}</p>
+              <h3 className="text-base font-semibold text-[#E2E2EA]">{title}</h3>
+              <p className="text-xs text-[#9B8F79] mt-0.5">{description}</p>
             </div>
           </div>
           <button
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="p-1 text-[#848E9C] hover:text-[#EAECEF] rounded-md"
+            className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded-md"
             aria-label="Close security verification"
           >
             <X className="w-4 h-4" />
@@ -117,14 +117,14 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
 
         {missingRequired2fa ? (
           <div className="space-y-4">
-            <div className="border border-[#F7A600]/30 bg-[#F7A600]/10 text-[#F7A600] text-xs px-3.5 py-3 rounded-lg leading-relaxed">
+            <div className="border border-[#F0B90B]/30 bg-[#F0B90B]/10 text-[#F0B90B] text-xs px-3.5 py-3 rounded-lg leading-relaxed">
               2FA Authenticator is not enabled on your account yet. To set, update, or remove a payment method, please enable 6-digit 2FA Verification first.
             </div>
             <div className="flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-medium border border-[#2B3139] bg-[#1E2329] hover:bg-[#252A32] text-[#EAECEF] rounded-lg transition-colors whitespace-nowrap"
+                className="px-4 py-2 text-xs font-medium border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap"
               >
                 Cancel
               </button>
@@ -135,7 +135,7 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
                     onClose();
                     onGoTo2faSetup();
                   }}
-                  className="px-4 py-2 text-xs font-bold bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] rounded-lg transition-colors whitespace-nowrap"
+                  className="px-4 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] rounded-lg transition-colors whitespace-nowrap"
                 >
                   Setup 2FA Authenticator
                 </button>
@@ -145,17 +145,17 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
         ) : (
           <>
             {!authenticatorEnabled && (
-              <div className="border border-[#F7A600]/25 bg-[#F7A600]/10 text-[#EAECEF] text-xs px-3.5 py-2.5 rounded-lg">
+              <div className="border border-[#F0B90B]/25 bg-[#F0B90B]/10 text-[#E2E2EA] text-xs px-3.5 py-2.5 rounded-lg">
                 Authenticator is not enabled yet. Confirm with your Account Password, or activate Authenticator in{' '}
-                <span className="font-semibold text-[#F7A600]">Profile &amp; Security → Authenticator</span>.
+                <span className="font-semibold text-[#F0B90B]">Profile &amp; Security → Authenticator</span>.
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-3">
               {authenticatorEnabled ? (
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs font-medium text-[#B7BDC6] mb-1.5">
-                    <Smartphone className="w-3.5 h-3.5 text-[#F7A600]" />
+                  <label className="flex items-center gap-1.5 text-xs font-medium text-[#D3C5AC] mb-1.5">
+                    <Smartphone className="w-3.5 h-3.5 text-[#F0B90B]" />
                     <span>6-Digit 2FA Authenticator Code</span>
                   </label>
                   <input
@@ -167,13 +167,13 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="000000"
-                    className="w-full h-11 px-3 text-lg font-mono-tabular tracking-[0.35em] text-center bg-[#1E2329] border border-[#2B3139] text-[#EAECEF] placeholder:text-[#707A8A] rounded-lg focus:outline-none focus:border-[#F7A600] focus:ring-1 focus:ring-[#F7A600]"
+                    className="w-full h-11 px-3 text-lg font-mono-tabular tracking-[0.35em] text-center bg-[#282A30] border border-[#33353B] text-[#E2E2EA] placeholder:text-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B] focus:ring-1 focus:ring-[#F0B90B]"
                   />
                 </div>
               ) : (
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs font-medium text-[#B7BDC6] mb-1.5">
-                    <Lock className="w-3.5 h-3.5 text-[#848E9C]" />
+                  <label className="flex items-center gap-1.5 text-xs font-medium text-[#D3C5AC] mb-1.5">
+                    <Lock className="w-3.5 h-3.5 text-[#9B8F79]" />
                     <span>Account Password</span>
                   </label>
                   <input
@@ -182,7 +182,7 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter account password"
-                    className="w-full h-11 px-3 text-sm bg-[#1E2329] border border-[#2B3139] text-[#EAECEF] placeholder:text-[#707A8A] rounded-lg focus:outline-none focus:border-[#F7A600] focus:ring-1 focus:ring-[#F7A600]"
+                    className="w-full h-11 px-3 text-sm bg-[#282A30] border border-[#33353B] text-[#E2E2EA] placeholder:text-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B] focus:ring-1 focus:ring-[#F0B90B]"
                   />
                 </div>
               )}
@@ -190,7 +190,7 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
               <button
                 type="submit"
                 disabled={busy || (authenticatorEnabled ? totpCode.length !== 6 : password.length === 0)}
-                className="w-full h-10 bg-[#F7A600] hover:bg-[#FFB82E] disabled:opacity-50 text-[#0B0E11] text-xs font-bold rounded-lg transition-colors"
+                className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#111319] text-xs font-bold rounded-lg transition-colors"
               >
                 {busy
                   ? 'Verifying...'

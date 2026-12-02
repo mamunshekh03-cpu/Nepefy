@@ -2067,14 +2067,14 @@ async function startServer() {
   app.get('/api/kyc/status', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const userId = req.auth!.userId;
     const submissions = (await db
-      .prepare('SELECT id, user_id, doc_type, legal_name, doc_number, doc_front_data, selfie_data, status, admin_note, reviewed_at, created_at, updated_at FROM kyc_submissions WHERE user_id = ? ORDER BY created_at DESC LIMIT 10')
+      .prepare('SELECT id, user_id, doc_type, legal_name, doc_number, doc_front_data, doc_back_data, selfie_data, status, admin_note, reviewed_at, created_at, updated_at FROM kyc_submissions WHERE user_id = ? ORDER BY created_at DESC LIMIT 10')
       .all(userId)) as any[];
     res.json({ latest: submissions[0] || null, submissions });
   }));
 
   app.post('/api/kyc/submit', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const userId = req.auth!.userId;
-    const { doc_type, legal_name, doc_number, doc_front_data, selfie_data } = req.body || {};
+    const { doc_type, legal_name, doc_number, doc_front_data, doc_back_data, selfie_data } = req.body || {};
     const allowedDocs = new Set(['NID', 'PASSPORT', 'DRIVING_LICENSE']);
     const cleanDocType = String(doc_type || '').toUpperCase();
     const cleanLegalName = String(legal_name || '').trim().slice(0, 100);
@@ -2097,7 +2097,15 @@ async function startServer() {
       return;
     }
     if (String(doc_front_data).length > 2_500_000) {
-      res.status(400).json({ error: 'Document image exceeds 2.5MB limit.' });
+      res.status(400).json({ error: 'Document front image exceeds 2.5MB limit.' });
+      return;
+    }
+    if (!doc_back_data || !/^data:image\/(png|jpeg|jpg|webp);base64,/.test(String(doc_back_data))) {
+      res.status(400).json({ error: 'Back photo of your government ID (PNG/JPG/WebP) is required.' });
+      return;
+    }
+    if (String(doc_back_data).length > 2_500_000) {
+      res.status(400).json({ error: 'Document back image exceeds 2.5MB limit.' });
       return;
     }
     let validSelfie: string | null = null;
@@ -2122,16 +2130,17 @@ async function startServer() {
     }
 
     const storedDocFront = await uploadImageAsset(String(doc_front_data), 'kyc', userId);
+    const storedDocBack = await uploadImageAsset(String(doc_back_data), 'kyc', userId);
     const storedSelfie = validSelfie ? await uploadImageAsset(validSelfie, 'kyc', userId) : null;
 
     const kycId = generateId('KYC');
     const now = new Date().toISOString();
     await db
       .prepare(`
-        INSERT INTO kyc_submissions (id, user_id, doc_type, legal_name, doc_number, doc_front_data, selfie_data, status, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)
+        INSERT INTO kyc_submissions (id, user_id, doc_type, legal_name, doc_number, doc_front_data, doc_back_data, selfie_data, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)
       `)
-      .run(kycId, userId, cleanDocType, cleanLegalName, cleanDocNumber, storedDocFront, storedSelfie, now, now);
+      .run(kycId, userId, cleanDocType, cleanLegalName, cleanDocNumber, storedDocFront, storedDocBack, storedSelfie, now, now);
 
     const created = await db.prepare('SELECT * FROM kyc_submissions WHERE id = ?').get(kycId);
     res.status(201).json({ submission: created });
@@ -5311,6 +5320,16 @@ async function startServer() {
       `)
       .all();
 
+    const spotHoldings = await db
+      .prepare(`
+        SELECT h.*, u.full_name as user_name, u.email as user_email
+        FROM user_coin_holdings h
+        JOIN users u ON h.user_id = u.id
+        WHERE h.quantity > 0
+        ORDER BY h.quantity DESC
+      `)
+      .all();
+
     const staking = await db
       .prepare(`
         SELECT s.*, u.full_name as user_name, u.email as user_email
@@ -5706,6 +5725,7 @@ async function startServer() {
       p2pOrders,
       markets: await getMarketSnapshot(),
       trades,
+      spotHoldings,
       staking,
       presaleRounds,
       presaleTickets,
@@ -6914,48 +6934,6 @@ async function startServer() {
 
   app.post('/api/admin/staking/run-quarterly-payout', requireAdmin, ah(async (_req, res) => {
     res.json(await executeAdminMonthlyStakingPayout());
-  }));
-
-  app.post('/api/admin/staking/run-monthly-draw', requireAdmin, ah(async (_req, res) => {
-    try {
-      const result = await db.transaction(async () => {
-        const active = (await db
-          .prepare("SELECT s.*, u.email, u.full_name FROM staking_positions s JOIN users u ON s.user_id = u.id WHERE s.status = 'ACTIVE'")
-          .all()) as any[];
-        if (active.length === 0) throw new Error('No active staking positions for monthly draw');
-
-        const winner = active[crypto.randomInt(0, active.length)];
-        const bonus = 150.0;
-        const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(winner.user_id)) as any;
-        const nextClaimable = Number((user.claimable_balance + bonus).toFixed(2));
-        await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(nextClaimable, user.id);
-        await db.prepare('UPDATE staking_positions SET monthly_draw_entries = monthly_draw_entries + 1 WHERE status = ?').run('ACTIVE');
-
-        await appendLedger(
-          user.id,
-          'CLAIMABLE',
-          'STAKING_PAYOUT',
-          bonus,
-          nextClaimable,
-          winner.id,
-          `Monthly Staking Draw Winner Bonus ($${bonus.toFixed(2)})`
-        );
-
-        return { winnerId: user.id, winnerEmail: winner.email, winnerName: winner.full_name, bonus };
-      })();
-
-      createUserNotification({
-        userId: result.winnerId,
-        category: 'REWARDS',
-        title: `Monthly Staking Draw Winner`,
-        message: `Congratulations! +$${result.bonus.toFixed(2)} USDT Staking Draw Bonus credited to your Claimable Wallet.`,
-        linkTab: 'staking',
-      }).catch(() => {});
-
-      res.json({ winnerEmail: result.winnerEmail, winnerName: result.winnerName, bonus: result.bonus });
-    } catch (err: any) {
-      res.status(400).json({ error: err.message || 'Monthly staking draw failed' });
-    }
   }));
 
   app.post('/api/admin/presale/rounds', requireAdmin, ah(async (req, res) => {

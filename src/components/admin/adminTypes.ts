@@ -19,6 +19,15 @@ import type {
   WithdrawRequest,
 } from '../../types';
 
+export interface AdminCoinHolding {
+  user_id: string;
+  user_name?: string;
+  user_email?: string;
+  asset: string;
+  quantity: number;
+  avg_entry_price: number;
+}
+
 export interface AdminOverviewData {
   users: UserProfile[];
   deposits: DepositRequest[];
@@ -27,6 +36,7 @@ export interface AdminOverviewData {
   p2pOrders: P2POrder[];
   markets: MarketPair[];
   trades: SpotTrade[];
+  spotHoldings?: AdminCoinHolding[];
   staking: StakingPosition[];
   presaleRounds: PresaleRound[];
   presaleTickets: PresaleTicket[];

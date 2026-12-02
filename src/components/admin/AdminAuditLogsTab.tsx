@@ -36,11 +36,11 @@ export const AdminAuditLogsTab: React.FC<AdminAuditLogsTabProps> = ({ logs }) =>
     <div className="space-y-4">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-[#EAECEF] flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#F7A600]" />
+          <h2 className="text-base font-semibold text-[#E2E2EA] flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#F0B90B]" />
             <span>Admin Security &amp; Audit Trail</span>
           </h2>
-          <p className="text-xs text-[#848E9C] mt-0.5">
+          <p className="text-xs text-[#9B8F79] mt-0.5">
             Immutable operational log of administrative approvals, balance adjustments, KYC reviews, role changes, and settings updates.
           </p>
         </div>
@@ -49,32 +49,64 @@ export const AdminAuditLogsTab: React.FC<AdminAuditLogsTabProps> = ({ logs }) =>
           <select
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
-            className="h-9 px-3 text-xs bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+            className="h-9 px-3 text-xs bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
           >
             {actionTypes.map((type) => (
-              <option key={type} value={type} className="bg-[#161A1E] text-[#EAECEF]">
+              <option key={type} value={type} className="bg-[#191B21] text-[#E2E2EA]">
                 {type === 'ALL' ? 'All Action Types' : type}
               </option>
             ))}
           </select>
 
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#848E9C] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search admin, target ID, IP..."
-              className="h-9 pl-8 pr-3 w-56 text-xs bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+              className="h-9 pl-8 pr-3 w-56 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
         </div>
       </div>
 
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-x-auto">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+        {/* Mobile: audit log cards (< md) */}
+        <div className="md:hidden divide-y divide-[#33353B]">
+          {filtered.length === 0 ? (
+            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">
+              No matching audit log entries recorded yet.
+            </div>
+          ) : (
+            filtered.map((entry) => (
+              <div key={entry.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-xs font-mono-tabular text-[#9B8F79]">{formatDateTime(entry.created_at)}</div>
+                    <div className="font-medium text-[#E2E2EA] truncate mt-0.5">{entry.admin_email}</div>
+                    <div className="text-xs font-mono-tabular text-[#9B8F79] truncate">{entry.admin_id}</div>
+                  </div>
+                  <span className="shrink-0 font-mono-tabular font-semibold text-[#F0B90B] bg-[#F0B90B]/10 border border-[#F0B90B]/25 px-2 py-0.5 rounded text-xs">
+                    {entry.action_type}
+                  </span>
+                </div>
+                <div className="text-xs font-mono-tabular text-[#D3C5AC]">
+                  <span className="text-[#9B8F79]">Target: </span>
+                  {entry.target_type}
+                  <span className="text-[#9B8F79]"> · {entry.target_id}</span>
+                </div>
+                <div className="text-xs text-[#E2E2EA]">{entry.summary}</div>
+                <div className="text-xs font-mono-tabular text-[#9B8F79]">IP: {entry.ip_address}</div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#2B3139] text-xs font-medium text-[#848E9C] bg-[#1E2329]">
+            <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
               <th className="py-3 px-4">Timestamp</th>
               <th className="py-3 px-4">Administrator</th>
               <th className="py-3 px-4">Action</th>
@@ -83,39 +115,40 @@ export const AdminAuditLogsTab: React.FC<AdminAuditLogsTabProps> = ({ logs }) =>
               <th className="py-3 px-4">IP Address</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#2B3139] text-xs">
+          <tbody className="divide-y divide-[#33353B] text-xs">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-10 px-4 text-center text-[#848E9C]">
+                <td colSpan={6} className="py-10 px-4 text-center text-[#9B8F79]">
                   No matching audit log entries recorded yet.
                 </td>
               </tr>
             ) : (
               filtered.map((entry) => (
-                <tr key={entry.id} className="hover:bg-[#252A32]/60">
-                  <td className="py-3 px-4 font-mono-tabular text-[#848E9C] whitespace-nowrap">
+                <tr key={entry.id} className="hover:bg-[#33353B]/60">
+                  <td className="py-3 px-4 font-mono-tabular text-[#9B8F79] whitespace-nowrap">
                     {formatDateTime(entry.created_at)}
                   </td>
                   <td className="py-3 px-4">
-                    <div className="font-medium text-[#EAECEF]">{entry.admin_email}</div>
-                    <div className="text-[11px] font-mono-tabular text-[#707A8A]">{entry.admin_id}</div>
+                    <div className="font-medium text-[#E2E2EA]">{entry.admin_email}</div>
+                    <div className="text-xs font-mono-tabular text-[#9B8F79]">{entry.admin_id}</div>
                   </td>
                   <td className="py-3 px-4">
-                    <span className="font-mono-tabular font-semibold text-[#F7A600] bg-[#F7A600]/10 border border-[#F7A600]/25 px-2 py-0.5 rounded">
+                    <span className="font-mono-tabular font-semibold text-[#F0B90B] bg-[#F0B90B]/10 border border-[#F0B90B]/25 px-2 py-0.5 rounded">
                       {entry.action_type}
                     </span>
                   </td>
-                  <td className="py-3 px-4 font-mono-tabular text-[#B7BDC6]">
+                  <td className="py-3 px-4 font-mono-tabular text-[#D3C5AC]">
                     <div>{entry.target_type}</div>
-                    <div className="text-[11px] text-[#707A8A]">{entry.target_id}</div>
+                    <div className="text-xs text-[#9B8F79]">{entry.target_id}</div>
                   </td>
-                  <td className="py-3 px-4 text-[#EAECEF] max-w-md">{entry.summary}</td>
-                  <td className="py-3 px-4 font-mono-tabular text-[#848E9C] whitespace-nowrap">{entry.ip_address}</td>
+                  <td className="py-3 px-4 text-[#E2E2EA] max-w-md">{entry.summary}</td>
+                  <td className="py-3 px-4 font-mono-tabular text-[#9B8F79] whitespace-nowrap">{entry.ip_address}</td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

@@ -132,12 +132,12 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
   return (
     <form onSubmit={handleSave} className="space-y-5">
       {/* Header Banner */}
-      <div className="border border-[#2B3139] rounded-xl bg-[#161A1E] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border border-[#33353B] rounded-xl bg-[#191B21] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <Settings className="w-5 h-5 text-[#F7A600] shrink-0 mt-0.5" />
+          <Settings className="w-5 h-5 text-[#F0B90B] shrink-0 mt-0.5" />
           <div>
-            <h2 className="text-base font-semibold text-[#EAECEF]">System Settings &amp; Treasury Gateways</h2>
-            <p className="text-xs text-[#848E9C] mt-0.5">
+            <h2 className="text-base font-semibold text-[#E2E2EA]">System Settings &amp; Treasury Gateways</h2>
+            <p className="text-xs text-[#9B8F79] mt-0.5">
               Changes apply immediately across Wallet Deposit/Withdraw/Send, P2P Escrow, Staking Emergency Exit, and Presale Rounds.
             </p>
           </div>
@@ -145,7 +145,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
 
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 h-9 px-4 text-xs font-bold bg-[#F7A600] hover:bg-[#FFB82E] text-[#0B0E11] rounded-lg transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 h-9 px-4 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] rounded-lg transition-colors whitespace-nowrap shrink-0"
         >
           <Save className="w-3.5 h-3.5" />
           <span>Save Platform Settings</span>
@@ -154,16 +154,16 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
         {/* Treasury Payment Gateway IDs */}
-        <section className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#2B3139] bg-[#12161C]">
-            <h3 className="text-sm font-semibold text-[#EAECEF]">Treasury Receiving Channels</h3>
-            <p className="text-xs text-[#848E9C] mt-0.5">
+        <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26]">
+            <h3 className="text-sm font-semibold text-[#E2E2EA]">Treasury Receiving Channels</h3>
+            <p className="text-xs text-[#9B8F79] mt-0.5">
               Displayed to all users on the Wallet Deposit screen
             </p>
           </div>
           <div className="p-5 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
                 Official Binance Pay ID
               </label>
               <input
@@ -172,12 +172,12 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 minLength={3}
                 value={binancePayId}
                 onChange={(e) => setBinancePayId(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
                 Official Bybit UID
               </label>
               <input
@@ -186,54 +186,54 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 minLength={3}
                 value={bybitUid}
                 onChange={(e) => setBybitUid(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
           </div>
         </section>
 
         {/* Maintenance Mode Control */}
-        <section className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#2B3139] bg-[#12161C] flex items-center justify-between gap-3">
+        <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-[#EAECEF]">Exchange Maintenance Mode</h3>
-              <p className="text-xs text-[#848E9C] mt-0.5">
+              <h3 className="text-sm font-semibold text-[#E2E2EA]">Exchange Maintenance Mode</h3>
+              <p className="text-xs text-[#9B8F79] mt-0.5">
                 Pauses non-admin financial writes and trading while showing a live notice
               </p>
             </div>
             <span
               className={`text-xs font-semibold ${
-                maintenanceMode ? 'text-[#F7A600]' : 'text-[#0ECB81]'
+                maintenanceMode ? 'text-[#F0B90B]' : 'text-[#3FE397]'
               }`}
             >
               {maintenanceMode ? 'Maintenance ON' : 'Operational'}
             </span>
           </div>
           <div className="p-5 space-y-4">
-            <label className="flex items-start gap-3 p-3 rounded-lg border border-[#2B3139] bg-[#12161C] cursor-pointer">
+            <label className="flex items-start gap-3 p-3 rounded-lg border border-[#33353B] bg-[#1D1F26] cursor-pointer">
               <input
                 type="checkbox"
                 checked={maintenanceMode}
                 onChange={(e) => setMaintenanceMode(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-[#2B3139] bg-[#1E2329] text-[#F7A600] focus:ring-[#F7A600]"
+                className="mt-0.5 w-4 h-4 rounded border-[#33353B] bg-[#282A30] text-[#F0B90B] focus:ring-[#F0B90B]"
               />
               <div className="text-xs">
-                <div className="font-semibold text-[#EAECEF] flex items-center gap-1.5">
+                <div className="font-semibold text-[#E2E2EA] flex items-center gap-1.5">
                   {maintenanceMode ? (
-                    <AlertTriangle className="w-3.5 h-3.5 text-[#F7A600]" />
+                    <AlertTriangle className="w-3.5 h-3.5 text-[#F0B90B]" />
                   ) : (
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#0ECB81]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#3FE397]" />
                   )}
                   <span>Enable Platform-Wide Maintenance Lock</span>
                 </div>
-                <p className="text-[#848E9C] mt-0.5">
+                <p className="text-[#9B8F79] mt-0.5">
                   Admin sessions stay unrestricted so you can settle queues and re-open the platform safely.
                 </p>
               </div>
             </label>
 
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
                 Public Maintenance Banner Message
               </label>
               <input
@@ -241,23 +241,23 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 maxLength={280}
                 value={maintenanceMessage}
                 onChange={(e) => setMaintenanceMessage(e.target.value)}
-                className="w-full h-10 px-3 text-xs bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-xs bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
           </div>
         </section>
 
         {/* Deposit & Withdrawal Limits */}
-        <section className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#2B3139] bg-[#12161C]">
-            <h3 className="text-sm font-semibold text-[#EAECEF]">Deposit &amp; Withdrawal Limits (USDT)</h3>
-            <p className="text-xs text-[#848E9C] mt-0.5">
+        <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26]">
+            <h3 className="text-sm font-semibold text-[#E2E2EA]">Deposit &amp; Withdrawal Limits (USDT)</h3>
+            <p className="text-xs text-[#9B8F79] mt-0.5">
               Enforced server-side on all user funding requests
             </p>
           </div>
           <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Min Deposit (USDT)</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Min Deposit (USDT)</label>
               <input
                 type="number"
                 min="1"
@@ -265,11 +265,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={minDepositUsd}
                 onChange={(e) => setMinDepositUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Max Deposit (USDT)</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Max Deposit (USDT)</label>
               <input
                 type="number"
                 min="10"
@@ -277,11 +277,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={maxDepositUsd}
                 onChange={(e) => setMaxDepositUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Min Withdrawal (USDT)</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Min Withdrawal (USDT)</label>
               <input
                 type="number"
                 min="1"
@@ -289,11 +289,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={minWithdrawUsd}
                 onChange={(e) => setMinWithdrawUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Max Withdrawal (USDT)</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Max Withdrawal (USDT)</label>
               <input
                 type="number"
                 min="10"
@@ -301,23 +301,23 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={maxWithdrawUsd}
                 onChange={(e) => setMaxWithdrawUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
           </div>
         </section>
 
         {/* Fee Schedule & Staking Penalty */}
-        <section className="border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#2B3139] bg-[#12161C]">
-            <h3 className="text-sm font-semibold text-[#EAECEF]">Platform Fee &amp; Staking Exit Policy</h3>
-            <p className="text-xs text-[#848E9C] mt-0.5">
+        <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26]">
+            <h3 className="text-sm font-semibold text-[#E2E2EA]">Platform Fee &amp; Staking Exit Policy</h3>
+            <p className="text-xs text-[#9B8F79] mt-0.5">
               Flat service fees in USDT and early staking principal exit penalty percentage
             </p>
           </div>
           <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Withdrawal Fee (USDT)</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Withdrawal Fee (USDT)</label>
               <input
                 type="number"
                 min="0"
@@ -325,11 +325,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={withdrawFeeUsd}
                 onChange={(e) => setWithdrawFeeUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Send Transfer Fee (USDT)</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Send Transfer Fee (USDT)</label>
               <input
                 type="number"
                 min="0"
@@ -337,11 +337,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={sendFeeUsd}
                 onChange={(e) => setSendFeeUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">P2P Escrow Fee (USDT)</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">P2P Escrow Fee (USDT)</label>
               <input
                 type="number"
                 min="0"
@@ -349,11 +349,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={p2pFeeUsd}
                 onChange={(e) => setP2pFeeUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Presale Network Fee (USDT)</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Presale Network Fee (USDT)</label>
               <input
                 type="number"
                 min="0"
@@ -361,11 +361,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={presaleNetworkFeeUsd}
                 onChange={(e) => setPresaleNetworkFeeUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Spot Maker Fee (%)</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Spot Maker Fee (%)</label>
               <input
                 type="number"
                 min="0"
@@ -374,11 +374,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={spotMakerFeePct}
                 onChange={(e) => setSpotMakerFeePct(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">Spot Taker Fee (%)</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Spot Taker Fee (%)</label>
               <input
                 type="number"
                 min="0"
@@ -387,11 +387,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={spotTakerFeePct}
                 onChange={(e) => setSpotTakerFeePct(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
                 Staking Emergency Exit Penalty (%)
               </label>
               <input
@@ -402,9 +402,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={penaltyPct}
                 onChange={(e) => setPenaltyPct(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#1E2329] text-[#EAECEF] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
-              <p className="text-[11px] text-[#848E9C] mt-1">
+              <p className="text-xs text-[#9B8F79] mt-1">
                 Default is 0.50%. Applied to locked principal when a user triggers immediate Emergency Payout.
               </p>
             </div>
@@ -412,16 +412,16 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
         </section>
 
         {/* Mobile App & Android APK Distribution */}
-        <section className="lg:col-span-2 border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#2B3139] bg-[#12161C]">
-            <h3 className="text-sm font-semibold text-[#EAECEF]">Mobile App &amp; Android APK Distribution</h3>
-            <p className="text-xs text-[#848E9C] mt-0.5">
+        <section className="lg:col-span-2 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26]">
+            <h3 className="text-sm font-semibold text-[#E2E2EA]">Mobile App &amp; Android APK Distribution</h3>
+            <p className="text-xs text-[#9B8F79] mt-0.5">
               Optional direct .apk release link served via /downloads/nepefy.apk on the Home Page mobile download section
             </p>
           </div>
           <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
                 Android APK Download URL (https://...)
               </label>
               <input
@@ -429,11 +429,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 value={androidApkUrl}
                 onChange={(e) => setAndroidApkUrl(e.target.value)}
                 placeholder="https://your-cdn-or-supabase-storage/nepefy-v2.4.0.apk"
-                className="w-full h-10 px-3 text-xs font-mono-tabular bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#B7BDC6] mb-1.5">
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
                 App Release Version
               </label>
               <input
@@ -442,20 +442,20 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 value={androidApkVersion}
                 onChange={(e) => setAndroidApkVersion(e.target.value)}
                 placeholder="2.4.0"
-                className="w-full h-10 px-3 text-xs font-mono-tabular bg-[#1E2329] text-[#EAECEF] placeholder-[#707A8A] border border-[#2B3139] rounded-lg focus:outline-none focus:border-[#F7A600]"
+                className="w-full h-10 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
           </div>
         </section>
 
         {/* Live Backend & Deployment Readiness */}
-        <section className="lg:col-span-2 border border-[#2B3139] rounded-xl bg-[#161A1E] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#2B3139] bg-[#12161C] flex items-center justify-between gap-3">
+        <section className="lg:col-span-2 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between gap-3">
             <div className="flex items-start gap-2.5">
-              <Server className="w-4 h-4 text-[#F7A600] shrink-0 mt-0.5" />
+              <Server className="w-4 h-4 text-[#F0B90B] shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-semibold text-[#EAECEF]">Live Backend &amp; Deployment Readiness</h3>
-                <p className="text-xs text-[#848E9C] mt-0.5">
+                <h3 className="text-sm font-semibold text-[#E2E2EA]">Live Backend &amp; Deployment Readiness</h3>
+                <p className="text-xs text-[#9B8F79] mt-0.5">
                   Real-time server diagnostics from /api/health for production environment verification
                 </p>
               </div>
@@ -464,69 +464,69 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
               type="button"
               onClick={() => loadHealth()}
               disabled={checkingHealth}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#B7BDC6] bg-[#1E2329] border border-[#2B3139] hover:bg-[#252A32] hover:text-[#EAECEF] rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#D3C5AC] bg-[#282A30] border border-[#33353B] hover:bg-[#33353B] hover:text-[#E2E2EA] rounded-lg transition-colors cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${checkingHealth ? 'animate-spin' : ''}`} />
               <span>Check Health</span>
             </button>
           </div>
           {health ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#2B3139] text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B] text-xs">
               <div className="p-4 space-y-1">
-                <div className="text-[#848E9C] flex items-center gap-1.5">
+                <div className="text-[#9B8F79] flex items-center gap-1.5">
                   <Database className="w-3.5 h-3.5" />
                   <span>Database Engine</span>
                 </div>
-                <div className="font-semibold text-[#EAECEF] font-mono-tabular uppercase">
+                <div className="font-semibold text-[#E2E2EA] font-mono-tabular uppercase">
                   {health.database === 'postgres' ? 'PostgreSQL (Persistent)' : 'SQLite (Local File)'}
                 </div>
-                <div className="text-[11px] text-[#848E9C]">
+                <div className="text-xs text-[#9B8F79]">
                   {health.database === 'postgres' ? 'Ready for horizontal deploy' : 'Set DATABASE_URL for cloud DB'}
                 </div>
               </div>
 
               <div className="p-4 space-y-1">
-                <div className="text-[#848E9C] flex items-center gap-1.5">
+                <div className="text-[#9B8F79] flex items-center gap-1.5">
                   <HardDrive className="w-3.5 h-3.5" />
                   <span>Asset Storage</span>
                 </div>
-                <div className="font-semibold text-[#EAECEF] font-mono-tabular uppercase">
+                <div className="font-semibold text-[#E2E2EA] font-mono-tabular uppercase">
                   {health.storage === 'supabase' ? 'Supabase Bucket' : 'Database Inline'}
                 </div>
-                <div className="text-[11px] text-[#848E9C]">
+                <div className="text-xs text-[#9B8F79]">
                   {health.storage === 'supabase' ? 'External CDN active' : 'Set SUPABASE_* for bucket storage'}
                 </div>
               </div>
 
               <div className="p-4 space-y-1">
-                <div className="text-[#848E9C] flex items-center gap-1.5">
+                <div className="text-[#9B8F79] flex items-center gap-1.5">
                   <Mail className="w-3.5 h-3.5" />
                   <span>Email OTP Delivery</span>
                 </div>
-                <div className={`font-semibold flex items-center gap-1 ${health.emailConfigured ? 'text-[#0ECB81]' : 'text-[#F7A600]'}`}>
+                <div className={`font-semibold flex items-center gap-1 ${health.emailConfigured ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}>
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{health.emailConfigured ? 'Configured' : 'Unconfigured'}</span>
                 </div>
-                <div className="text-[11px] text-[#848E9C]">
+                <div className="text-xs text-[#9B8F79]">
                   {health.emailConfigured ? 'Resend / SMTP active' : 'Set RESEND_API_KEY or SMTP_*'}
                 </div>
               </div>
 
               <div className="p-4 space-y-1">
-                <div className="text-[#848E9C] flex items-center gap-1.5">
+                <div className="text-[#9B8F79] flex items-center gap-1.5">
                   <KeyRound className="w-3.5 h-3.5" />
                   <span>JWT &amp; Live Engine</span>
                 </div>
-                <div className={`font-semibold ${health.jwtConfigured ? 'text-[#0ECB81]' : 'text-[#F7A600]'}`}>
+                <div className={`font-semibold ${health.jwtConfigured ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}>
                   {health.jwtConfigured ? 'Env Secret Active' : 'Ephemeral Session Key'}
                 </div>
-                <div className="text-[11px] text-[#848E9C] font-mono-tabular">
+                <div className="text-xs text-[#9B8F79] font-mono-tabular">
                   {health.marketsCount} pairs · {health.wsClients} WS · {health.environment}
                 </div>
               </div>
             </div>
           ) : (
-            <div className="p-5 text-xs text-[#848E9C]">Loading server readiness diagnostics...</div>
+            <div className="p-5 text-xs text-[#9B8F79]">Loading server readiness diagnostics...</div>
           )}
         </section>
       </div>

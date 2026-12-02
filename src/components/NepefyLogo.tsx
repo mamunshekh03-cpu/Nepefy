@@ -5,7 +5,6 @@ interface NepefyMarkProps {
   loading?: boolean;
   cycleKey?: number;
   darkMode?: boolean;
-  accentVariant?: 'gold' | 'blue';
   className?: string;
 }
 
@@ -14,12 +13,10 @@ export const NepefyMark: React.FC<NepefyMarkProps> = ({
   loading = false,
   cycleKey = 1,
   darkMode = true,
-  accentVariant = 'gold',
   className = '',
 }) => {
   const uid = useId().replace(/:/g, '');
   const accentGradId = `nepefy-accent-${uid}`;
-  const isBlue = accentVariant === 'blue';
 
   return (
     <span
@@ -38,14 +35,14 @@ export const NepefyMark: React.FC<NepefyMarkProps> = ({
       >
         <defs>
           <linearGradient id={accentGradId} x1="26" y1="10" x2="40" y2="38" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={isBlue ? '#60A5FA' : '#FFB82E'} />
-            <stop offset="100%" stopColor={isBlue ? '#6366F1' : '#F7A600'} />
+            <stop offset="0%" stopColor="#FFD87F" />
+            <stop offset="100%" stopColor="#F0B90B" />
           </linearGradient>
         </defs>
 
         <path
           d="M11 37V11L20 20"
-          stroke={darkMode ? '#EAECEF' : '#0F172A'}
+          stroke={darkMode ? '#E2E2EA' : '#0F172A'}
           strokeWidth="6.4"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -66,19 +63,15 @@ export const NepefyMark: React.FC<NepefyMarkProps> = ({
 
 interface NepefyLogoProps {
   size?: 'sm' | 'md' | 'lg';
-  showTagline?: boolean;
   loading?: boolean;
   darkMode?: boolean;
-  accentVariant?: 'gold' | 'blue';
   className?: string;
 }
 
 export const NepefyLogo: React.FC<NepefyLogoProps> = ({
   size = 'md',
-  showTagline = true,
   loading = false,
   darkMode = true,
-  accentVariant = 'gold',
   className = '',
 }) => {
   const [pulseCycle, setPulseCycle] = useState(1);
@@ -92,8 +85,7 @@ export const NepefyLogo: React.FC<NepefyLogoProps> = ({
   }, [loading]);
 
   const markPx = size === 'lg' ? 46 : size === 'sm' ? 28 : 34;
-  const textSize = size === 'lg' ? 'text-[22px]' : size === 'sm' ? 'text-lg' : 'text-[19px]';
-  const taglineSize = size === 'lg' ? 'text-xs' : 'text-[10.5px]';
+  const textSize = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-lg' : 'text-xl';
 
   return (
     <div
@@ -103,29 +95,19 @@ export const NepefyLogo: React.FC<NepefyLogoProps> = ({
       onClick={() => {
         if (!loading) setPulseCycle((c) => c + 1);
       }}
-      title="Nepefy — Built for the Future"
+      title="Nepefy"
     >
       <NepefyMark
         size={markPx}
         loading={loading}
         cycleKey={pulseCycle}
         darkMode={darkMode}
-        accentVariant={accentVariant}
       />
 
       <div className="flex flex-col justify-center">
-        <span className={`${textSize} font-bold tracking-tight leading-none ${darkMode ? 'text-[#EAECEF]' : 'text-slate-900'}`}>
+        <span className={`${textSize} font-bold tracking-tight leading-none ${darkMode ? 'text-[#E2E2EA]' : 'text-slate-900'}`}>
           Nepefy
         </span>
-        {showTagline && (
-          <span
-            className={`${taglineSize} font-medium leading-none mt-1 tracking-tight ${
-              darkMode ? 'text-[#848E9C]' : 'text-slate-500'
-            }`}
-          >
-            Built for the Future
-          </span>
-        )}
       </div>
     </div>
   );

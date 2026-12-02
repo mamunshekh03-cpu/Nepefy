@@ -15,6 +15,7 @@ import type {
   AdminNavBadgeMap,
   AdminOverviewData,
   AdminTab,
+  AdminCoinHolding,
   JackpotStats,
   SpotStats,
   UserFilter,
@@ -129,7 +130,8 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   };
 
   // Spot Trading & Global Live Markets state
-  const [spotSubTab, setSpotSubTab] = useState<'MARKETS' | 'TRADES'>('MARKETS');
+  const [spotSubTab, setSpotSubTab] = useState<'MARKETS' | 'TRADES' | 'HOLDINGS'>('MARKETS');
+  const [holdingSearch, setHoldingSearch] = useState('');
   const [marketSearch, setMarketSearch] = useState('');
   const [newCoinSymbol, setNewCoinSymbol] = useState('');
   const [newCoinName, setNewCoinName] = useState('');
@@ -455,6 +457,19 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
     });
   }, [data, tradeViewFilter, tradeSearch]);
 
+  const filteredHoldings: AdminCoinHolding[] = useMemo(() => {
+    const list = data?.spotHoldings || [];
+    const q = holdingSearch.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (h) =>
+        h.asset.toLowerCase().includes(q) ||
+        (h.user_name || '').toLowerCase().includes(q) ||
+        (h.user_email || '').toLowerCase().includes(q) ||
+        h.user_id.toLowerCase().includes(q)
+    );
+  }, [data?.spotHoldings, holdingSearch]);
+
   const filteredStaking = useMemo(() => {
     if (!data) return [];
     if (stakingFilter === 'ALL') return data.staking;
@@ -642,9 +657,9 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   if (loading && !data) {
     return (
       <div className="space-y-5">
-        <div className="h-9 w-72 bg-[#1E2329] rounded-lg animate-pulse" />
-        <div className="h-28 border border-[#2B3139] rounded-xl bg-[#161A1E] animate-pulse" />
-        <div className="h-80 border border-[#2B3139] rounded-xl bg-[#161A1E] animate-pulse" />
+        <div className="h-9 w-72 bg-[#282A30] rounded-lg animate-pulse" />
+        <div className="h-28 border border-[#33353B] rounded-xl bg-[#191B21] animate-pulse" />
+        <div className="h-80 border border-[#33353B] rounded-xl bg-[#191B21] animate-pulse" />
       </div>
     );
   }
@@ -652,18 +667,18 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Compact Admin Context Bar */}
-      <div className="pb-3 border-b border-[#2B3139] flex flex-wrap items-center justify-between gap-3">
+      <div className="pb-3 border-b border-[#33353B] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <h1 className="text-lg font-bold tracking-tight text-[#EAECEF]">Master Admin Console</h1>
-          <span className="text-[#474D57]">/</span>
-          <span className="text-xs font-semibold text-[#F7A600] truncate">{ADMIN_TAB_LABELS[tab]}</span>
+          <h1 className="text-lg font-bold tracking-tight text-[#E2E2EA]">Master Admin Console</h1>
+          <span className="text-[#4A4D55]">/</span>
+          <span className="text-xs font-semibold text-[#F0B90B] truncate">{ADMIN_TAB_LABELS[tab]}</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => loadOverview()}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#B7BDC6] bg-[#161A1E] border border-[#2B3139] hover:bg-[#1E2329] hover:text-[#EAECEF] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#D3C5AC] bg-[#191B21] border border-[#33353B] hover:bg-[#282A30] hover:text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh Ledger</span>
@@ -671,11 +686,34 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
           <button
             type="button"
             onClick={() => setTab('SEND')}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-bold text-[#0B0E11] bg-[#F7A600] hover:bg-[#FFB82E] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-bold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <span>Send Funds</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
+        </div>
+      </div>
+
+      {/* Mobile Admin Tab Strip (< lg, where the sidebar is hidden) */}
+      <div className="-mx-4 sm:-mx-6 px-4 sm:px-6 lg:hidden overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-2 w-max pb-1">
+          {(Object.keys(ADMIN_TAB_LABELS) as AdminTab[]).map((tabKey) => {
+            const isActive = tab === tabKey;
+            return (
+              <button
+                key={tabKey}
+                type="button"
+                onClick={() => setTab(tabKey)}
+                className={`inline-flex items-center min-h-[44px] px-3.5 text-xs rounded-lg border whitespace-nowrap transition-colors ${
+                  isActive
+                    ? 'bg-[#282A30] text-[#F0B90B] font-semibold border-[#33353B]'
+                    : 'text-[#9B8F79] font-medium border-transparent hover:text-[#E2E2EA] hover:bg-[#282A30]/60'
+                }`}
+              >
+                {ADMIN_TAB_LABELS[tabKey]}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -685,7 +723,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
             <div
               className={`border text-xs px-4 py-3 rounded-xl flex items-center justify-between gap-4 ${
                 notice.type === 'ok'
-                  ? 'border-[#0ECB81]/30 bg-[#0ECB81]/10 text-[#0ECB81]'
+                  ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
                   : 'border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D]'
               }`}
             >
@@ -805,10 +843,13 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
               displayMarkets={displayMarkets}
               filteredMarkets={filteredMarkets}
               filteredTrades={filteredTrades}
+              filteredHoldings={filteredHoldings}
               spotSubTab={spotSubTab}
               setSpotSubTab={setSpotSubTab}
               marketSearch={marketSearch}
               setMarketSearch={setMarketSearch}
+              holdingSearch={holdingSearch}
+              setHoldingSearch={setHoldingSearch}
               newCoinSymbol={newCoinSymbol}
               setNewCoinSymbol={setNewCoinSymbol}
               newCoinName={newCoinName}
