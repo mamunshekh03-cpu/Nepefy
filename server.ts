@@ -136,7 +136,9 @@ async function getPlatformSettings(): Promise<PlatformSettingsConfig> {
     const parsed = Number(map.get(key));
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
   };
-  const apkUrl = resolveValidApkUrl(map.get('android_apk_url')) || resolveValidApkUrl(process.env.ANDROID_APK_URL);
+  // The deployed env is authoritative for the shipped APK so every install is
+  // pointed at the same release; the admin-editable DB row is the fallback.
+  const apkUrl = resolveValidApkUrl(process.env.ANDROID_APK_URL) || resolveValidApkUrl(map.get('android_apk_url'));
   const localApkExists = fs.existsSync(LOCAL_APK_PATH);
   return {
     binancePayId: map.get('binance_pay_id') || '904182775',
@@ -157,7 +159,7 @@ async function getPlatformSettings(): Promise<PlatformSettingsConfig> {
       map.get('maintenance_message') || 'Scheduled exchange maintenance is in progress. Please check back shortly.',
     androidApkUrl: apkUrl,
     androidApkVersion:
-      map.get('android_apk_version') || String(process.env.ANDROID_APK_VERSION || '').trim() || '2.4.0',
+      String(process.env.ANDROID_APK_VERSION || '').trim() || map.get('android_apk_version') || '2.4.0',
     androidApkAvailable: localApkExists || Boolean(apkUrl),
   };
 }
