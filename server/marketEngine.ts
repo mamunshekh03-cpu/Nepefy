@@ -251,6 +251,8 @@ async function seedRealInitialKlines(): Promise<void> {
       if (!bSym) return;
       const seedUrls = [
         `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
+        `https://api1.binance.com/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
+        `https://api3.binance.com/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
         `https://data-api.binance.vision/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
       ];
       for (const seedUrl of seedUrls) {
@@ -494,6 +496,8 @@ export async function fetchLiveKlines(
     // main REST endpoint times out.
     const endpoints = [
       `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
+      `https://api1.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
+      `https://api3.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
       `https://data-api.binance.vision/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
     ];
     for (const url of endpoints) {
@@ -1028,6 +1032,8 @@ export async function addGlobalLiveMarketPair(
 
   const seedUrls = [
     `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
+    `https://api1.binance.com/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
+    `https://api3.binance.com/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
     `https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
   ];
   let seeded = false;
