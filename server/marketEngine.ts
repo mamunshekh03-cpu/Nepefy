@@ -491,36 +491,37 @@ export async function fetchLiveKlines(
   }
 
   if (bSym) {
-    // Try the primary Binance API first, then the public data mirror
-    // (data-api.binance.vision) which is reachable from regions where the
-    // main REST endpoint times out.
+    // Try all Binance API mirrors in parallel and use the first one that
+    // responds. The primary endpoint times out from some deployment regions
+    // (e.g. Render SG), so the mirrors significantly improve reliability.
     const endpoints = [
       `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
       `https://api1.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
       `https://api3.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
       `https://data-api.binance.vision/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
     ];
-    for (const url of endpoints) {
-      try {
-        const resp = await fetch(url, { signal: AbortSignal.timeout(10000) });
-        if (resp.ok) {
-          const rows = (await resp.json()) as any[];
-          const data: LiveCandle[] = rows.map((r) => ({
-            time: Number(r[0]),
-            open: Number(r[1]),
-            high: Number(r[2]),
-            low: Number(r[3]),
-            close: Number(r[4]),
-            vol: Number(r[5]),
-          }));
-          if (data.length > 0) {
-            setBoundedCache(klineCache, cacheKey, { ts: Date.now(), data });
-            setBoundedCache(lastGoodKlines, cacheKey, { ts: Date.now(), data });
-            return data;
-          }
-        }
-      } catch {
-        // try next endpoint
+    const results = await Promise.allSettled(
+      endpoints.map((url) =>
+        fetch(url, { signal: AbortSignal.timeout(8000) }).then(async (resp) => {
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          return (await resp.json()) as any[];
+        })
+      )
+    );
+    for (const res of results) {
+      if (res.status !== 'fulfilled' || !Array.isArray(res.value) || res.value.length === 0) continue;
+      const data: LiveCandle[] = res.value.map((r) => ({
+        time: Number(r[0]),
+        open: Number(r[1]),
+        high: Number(r[2]),
+        low: Number(r[3]),
+        close: Number(r[4]),
+        vol: Number(r[5]),
+      }));
+      if (data.length > 0) {
+        setBoundedCache(klineCache, cacheKey, { ts: Date.now(), data });
+        setBoundedCache(lastGoodKlines, cacheKey, { ts: Date.now(), data });
+        return data;
       }
     }
   }
