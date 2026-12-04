@@ -156,7 +156,8 @@ async function getPlatformSettings(): Promise<PlatformSettingsConfig> {
     maintenanceMessage:
       map.get('maintenance_message') || 'Scheduled exchange maintenance is in progress. Please check back shortly.',
     androidApkUrl: apkUrl,
-    androidApkVersion: map.get('android_apk_version') || '2.4.0',
+    androidApkVersion:
+      map.get('android_apk_version') || String(process.env.ANDROID_APK_VERSION || '').trim() || '2.4.0',
     androidApkAvailable: localApkExists || Boolean(apkUrl),
   };
 }
