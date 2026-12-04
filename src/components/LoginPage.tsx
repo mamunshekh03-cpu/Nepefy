@@ -215,7 +215,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   }, [mode, needs2fa, loading, totpCode]);
 
   return (
-    <div className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
+    <div className="min-h-screen bg-black text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
       {/* Left Institutional Brand Showcase Panel (Desktop) */}
       <aside className="hidden lg:flex lg:col-span-5 lg:h-screen lg:sticky lg:top-0 bg-[#1D1F26] border-r border-[#33353B] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
         <div
@@ -298,9 +298,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </button>
         </header>
 
-        <main className="flex-1 flex items-start lg:items-center justify-center px-4 pt-2 pb-8 lg:py-10">
+        <main className="flex-1 flex items-center justify-center px-4 pt-2 pb-8 lg:py-10">
           <div className="w-full max-w-[440px]">
-            <div className="lg:bg-[#191B21] lg:border lg:border-[#33353B] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
+            <div className="auth-form-shell lg:bg-[#191B21] lg:border lg:border-[#33353B] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
               <div className="mb-7 text-center lg:mb-6 lg:text-left">
                 <div className="lg:hidden flex justify-center mb-5">
                   <NepefyLogo size="lg" markSize={34} />

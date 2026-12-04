@@ -836,6 +836,12 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const rsiTop = showRsi ? volTop + volH + 10 : 0;
   const rsiH = showRsi ? Math.max(44, svgH - rsiTop - 24) : 0;
   const xAxisY = svgH - 5;
+  const xAxisIndices =
+    candles.length <= 5
+      ? candles.map((_, idx) => idx)
+      : [0.12, 0.32, 0.52, 0.72, 0.9].map((ratio) =>
+          Math.floor(ratio * Math.max(0, candles.length - 1))
+        );
 
   const indicators = useMemo(() => {
     const computeSma = (period: number) =>
@@ -1635,21 +1641,25 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         </text>
 
                         {/* Vertical Grid & X-axis Timestamps */}
-                        {[0.12, 0.32, 0.52, 0.72, 0.9].map((ratio) => {
-                          const gx = plotW * ratio;
-                          const sampleIdx = Math.min(
-                            Math.max(0, candles.length - 1),
-                            Math.floor(ratio * Math.max(0, candles.length - 1))
-                          );
+                        {xAxisIndices.map((sampleIdx, tickIdx) => {
+                          const gx = idxToX(sampleIdx);
                           const sampleTime = candles[sampleIdx]?.time;
+                          const textAnchor =
+                            candles.length <= 5
+                              ? tickIdx === 0
+                                ? 'start'
+                                : tickIdx === xAxisIndices.length - 1
+                                  ? 'end'
+                                  : 'middle'
+                              : 'middle';
                           return (
-                            <g key={`v-${ratio}`}>
+                            <g key={`v-${sampleIdx}`}>
                               <line x1={gx} y1="0" x2={gx} y2={showRsi ? rsiTop + rsiH : volTop + volH} stroke="#1B2028" />
                               {sampleTime && (
                                 <text
                                   x={gx}
                                   y={xAxisY}
-                                  textAnchor="middle"
+                                  textAnchor={textAnchor}
                                   fontSize="11.5"
                                   fontWeight="500"
                                   fill="#9B8F79"
@@ -2759,13 +2769,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           </span>
                         </div>
                       ) : (
-                        <div className="flex items-center justify-between max-lg:justify-center gap-1.5 max-lg:gap-3 flex-1 min-w-0">
+                        <div className="flex items-center justify-between max-lg:grid max-lg:grid-cols-[2rem_minmax(0,1fr)_2rem] gap-1.5 max-lg:gap-3 flex-1 min-w-0">
                           <div className="flex lg:hidden items-center gap-2 shrink-0">
                             <button
                               type="button"
                               onClick={() => nudgePrice(-1)}
                               aria-label="Decrease price"
-                              className="w-7 h-7 inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
+                              className="w-7 h-7 mx-auto inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
@@ -2775,7 +2785,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             step="any"
                             value={priceInput}
                             onChange={(e) => handlePriceInputChange(e.target.value)}
-                            className={`flex-1 max-lg:flex-none max-lg:w-[108px] text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] bg-transparent ${noSpinInput}`}
+                            className={`w-full min-w-0 flex-1 text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] bg-transparent ${noSpinInput}`}
                           />
                           <button
                             type="button"
@@ -2801,7 +2811,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               type="button"
                               onClick={() => nudgePrice(1)}
                               aria-label="Increase price"
-                              className="w-7 h-7 inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
+                              className="w-7 h-7 mx-auto inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -2818,13 +2828,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         <span className="text-[11px] lg:text-xs font-medium text-[#848E9C] lg:text-[#9B8F79] shrink-0">
                           Amount ({pair.base_asset})
                         </span>
-                        <div className="flex items-center justify-between max-lg:justify-center gap-1.5 max-lg:gap-3 flex-1 min-w-0">
+                        <div className="flex items-center justify-between max-lg:grid max-lg:grid-cols-[2rem_minmax(0,1fr)_2rem] gap-1.5 max-lg:gap-3 flex-1 min-w-0">
                           <div className="flex lg:hidden items-center gap-2 shrink-0">
                             <button
                               type="button"
                               onClick={() => nudgeQty(-1)}
                               aria-label="Decrease amount"
-                              className="w-7 h-7 inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
+                              className="w-7 h-7 mx-auto inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
@@ -2838,7 +2848,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               setSliderPct(0);
                               handleQtyChange(e.target.value);
                             }}
-                            className={`flex-1 max-lg:flex-none max-lg:w-[108px] text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] placeholder-[#848E9C] lg:placeholder-[#9B8F79] bg-transparent ${noSpinInput}`}
+                            className={`w-full min-w-0 flex-1 text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] placeholder-[#848E9C] lg:placeholder-[#9B8F79] bg-transparent ${noSpinInput}`}
                           />
                           <span className="max-lg:hidden text-xs font-semibold text-[#D3C5AC] shrink-0">{pair.base_asset}</span>
                           <div className="flex lg:hidden items-center gap-2 shrink-0">
@@ -2846,7 +2856,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               type="button"
                               onClick={() => nudgeQty(1)}
                               aria-label="Increase amount"
-                              className="w-7 h-7 inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
+                              className="w-7 h-7 mx-auto inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -2920,13 +2930,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       <span className="text-[11px] lg:text-xs font-medium text-[#848E9C] lg:text-[#9B8F79] shrink-0">
                         {tradeMode === 'SPOT' ? 'Total (USDT)' : 'Margin (USDT)'}
                       </span>
-                      <div className="flex items-center justify-between max-lg:justify-center gap-1.5 max-lg:gap-3 flex-1 min-w-0">
+                      <div className="flex items-center justify-between max-lg:grid max-lg:grid-cols-[2rem_minmax(0,1fr)_2rem] gap-1.5 max-lg:gap-3 flex-1 min-w-0">
                         <div className="flex lg:hidden items-center gap-2 shrink-0">
                           <button
                             type="button"
                             onClick={() => nudgeTotal(-1)}
                             aria-label="Decrease total"
-                            className="w-7 h-7 inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
+                            className="w-7 h-7 mx-auto inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
@@ -2940,7 +2950,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             setSliderPct(0);
                             handleOrderValueChange(e.target.value);
                           }}
-                          className={`flex-1 max-lg:flex-none max-lg:w-[108px] text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] placeholder-[#848E9C] lg:placeholder-[#9B8F79] bg-transparent ${noSpinInput}`}
+                          className={`w-full min-w-0 flex-1 text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] placeholder-[#848E9C] lg:placeholder-[#9B8F79] bg-transparent ${noSpinInput}`}
                         />
                         <span className="max-lg:hidden text-xs font-semibold text-[#D3C5AC] shrink-0">USDT</span>
                         <div className="flex lg:hidden items-center gap-2 shrink-0">
@@ -2948,7 +2958,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             type="button"
                             onClick={() => nudgeTotal(1)}
                             aria-label="Increase total"
-                            className="w-7 h-7 inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
+                            className="w-7 h-7 mx-auto inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>

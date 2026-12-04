@@ -134,6 +134,12 @@
     border-left-color: rgba(240, 185, 11, 0.72);
   }
 
+  .auth-form-shell {
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
   :where(button, a):focus-visible {
     outline: 2px solid rgba(240, 185, 11, 0.56);
     outline-offset: 2px;
