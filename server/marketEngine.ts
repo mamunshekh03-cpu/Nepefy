@@ -46,13 +46,10 @@ const PAIR_RANK_INDEX = new Map<string, number>(TOP_30_PAIRS.map(([sym], idx) =>
 
 const priceHistory = new Map<string, MarketTickPoint[]>();
 // Keep ~60 minutes of 1s ticks so the klines fallback can build real candles
-// for every timeframe the UI exposes (1m .. 1d) even when Binance REST is
-// temporarily unreachable from the deployment region.
+// for every timeframe the UI exposes (1m .. 1d) when public candle APIs fail.
 const PRICE_HISTORY_MAX = 3600;
 const klineCache = new Map<string, { ts: number; data: LiveCandle[] }>();
-// "Last good" Binance candles kept for up to 5 minutes. Used when the REST
-// endpoints are temporarily down so the chart doesn't collapse to a single
-// live tick-candle on every failed fetch.
+// Last successful exchange candles kept briefly to bridge transient outages.
 const lastGoodKlines = new Map<string, { ts: number; data: LiveCandle[] }>();
 
 const INTERVAL_MS: Record<string, number> = {
@@ -490,6 +487,12 @@ export async function fetchLiveKlines(
     return cached.data;
   }
 
+  const cacheCandles = (data: LiveCandle[]) => {
+    setBoundedCache(klineCache, cacheKey, { ts: Date.now(), data });
+    setBoundedCache(lastGoodKlines, cacheKey, { ts: Date.now(), data });
+    return data;
+  };
+
   if (bSym) {
     // Try all Binance API mirrors in parallel and use the first one that
     // responds. The primary endpoint times out from some deployment regions
@@ -519,9 +522,80 @@ export async function fetchLiveKlines(
         vol: Number(r[5]),
       }));
       if (data.length > 0) {
-        setBoundedCache(klineCache, cacheKey, { ts: Date.now(), data });
-        setBoundedCache(lastGoodKlines, cacheKey, { ts: Date.now(), data });
-        return data;
+        return cacheCandles(data);
+      }
+    }
+
+    // Binance REST can be unavailable from some regions. Keep the chart
+    // populated with real OHLCV history from other public spot-market APIs.
+    const bybitIntervals: Record<string, string> = {
+      '1m': '1',
+      '5m': '5',
+      '15m': '15',
+      '30m': '30',
+      '1h': '60',
+      '4h': '240',
+      '1d': 'D',
+    };
+    const okxIntervals: Record<string, string> = {
+      '1m': '1m',
+      '5m': '5m',
+      '15m': '15m',
+      '30m': '30m',
+      '1h': '1H',
+      '4h': '4H',
+      '1d': '1D',
+    };
+    const toCandles = (rows: unknown): LiveCandle[] => {
+      if (!Array.isArray(rows)) return [];
+      return rows
+        .map((row: any) => ({
+          time: Number(row?.[0]),
+          open: Number(row?.[1]),
+          high: Number(row?.[2]),
+          low: Number(row?.[3]),
+          close: Number(row?.[4]),
+          vol: Number(row?.[5]),
+        }))
+        .filter(
+          (candle) =>
+            Number.isFinite(candle.time) &&
+            Number.isFinite(candle.open) &&
+            Number.isFinite(candle.high) &&
+            Number.isFinite(candle.low) &&
+            Number.isFinite(candle.close) &&
+            Number.isFinite(candle.vol) &&
+            candle.open > 0 &&
+            candle.high >= candle.low &&
+            candle.low > 0 &&
+            candle.close > 0
+        )
+        .sort((a, b) => a.time - b.time)
+        .slice(-safeLimit);
+    };
+    const alternativeResults = await Promise.allSettled([
+      fetch(
+        `https://api.bybit.com/v5/market/kline?category=spot&symbol=${bSym}&interval=${bybitIntervals[safeInterval]}&limit=${safeLimit}`,
+        { signal: AbortSignal.timeout(8000) }
+      ).then(async (resp) => {
+        if (!resp.ok) throw new Error(`Bybit HTTP ${resp.status}`);
+        const body = (await resp.json()) as any;
+        if (body?.retCode !== 0) throw new Error('Bybit returned no candle data');
+        return toCandles(body?.result?.list);
+      }),
+      fetch(
+        `https://www.okx.com/api/v5/market/history-candles?instId=${encodeURIComponent(symbol.replace('/', '-'))}&bar=${okxIntervals[safeInterval]}&limit=${safeLimit}`,
+        { signal: AbortSignal.timeout(8000) }
+      ).then(async (resp) => {
+        if (!resp.ok) throw new Error(`OKX HTTP ${resp.status}`);
+        const body = (await resp.json()) as any;
+        if (body?.code !== '0') throw new Error('OKX returned no candle data');
+        return toCandles(body?.data);
+      }),
+    ]);
+    for (const result of alternativeResults) {
+      if (result.status === 'fulfilled' && result.value.length > 0) {
+        return cacheCandles(result.value);
       }
     }
   }
