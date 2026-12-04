@@ -47,7 +47,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
             </div>
             <h3 className="mt-1 text-sm font-semibold text-[#E2E2EA]">Auto Daily Profit Accrual</h3>
             <p className="mt-1 text-xs text-[#9B8F79]">
-              Automatically credits 1 day of APR profit every 24 hours to users&apos; Profit Balance (locked until 30-day cycle completes).
+              Automatically credits 1 day of APR profit every day at 12:00 AM to users&apos; Profit Balance (locked until 30-day cycle completes).
             </p>
           </div>
           <div className="pt-2 border-t border-[#33353B] text-xs font-mono-tabular text-[#9B8F79]">

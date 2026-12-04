@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, AlertTriangle, CheckCircle2, Eye, EyeOff, KeyRound, Mail, ShieldCheck, User, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, AlertTriangle, CheckCircle2, Eye, EyeOff, KeyRound, Mail, QrCode, RefreshCw, ShieldCheck, User, X } from 'lucide-react';
 import { apiFetch, setStoredToken } from '../lib/api';
 import type { PlatformSettings, UserProfile } from '../types';
-import { NepefyLogo, NepefyMark } from './NepefyLogo';
+import { NepefyLogo } from './NepefyLogo';
 import { LegalDocsModal, type LegalDocTab } from './LegalDocsModal';
 
 interface LoginPageProps {
@@ -16,7 +16,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onBackHome,
   onGoSignup,
 }) => {
-  const [mode, setMode] = useState<'LOGIN' | 'FORGOT' | 'RESET' | 'CLAIM_ADMIN'>('LOGIN');
+  const [mode, setMode] = useState<'LOGIN' | 'QR' | 'FORGOT' | 'RESET' | 'CLAIM_ADMIN'>('LOGIN');
+  const [qrSession, setQrSession] = useState<{
+    sessionId: string;
+    secret: string;
+    pairCode: string;
+    qrDataUrl: string;
+    expiresAt: number;
+  } | null>(null);
+  const [qrExpired, setQrExpired] = useState(false);
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrSecondsLeft, setQrSecondsLeft] = useState(120);
+  const [claimCodeInput, setClaimCodeInput] = useState('');
+  const [claimBusy, setClaimBusy] = useState(false);
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
   const [adminName, setAdminName] = useState('Master Administrator');
   const [adminEmail, setAdminEmail] = useState('');
@@ -38,9 +50,72 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [legalOpen, setLegalOpen] = useState(false);
   const [legalTab, setLegalTab] = useState<LegalDocTab>('TERMS');
 
+  const loadQrSession = async () => {
+    setQrLoading(true);
+    setQrExpired(false);
+    setError(null);
+    try {
+      const res = await apiFetch<{
+        sessionId: string;
+        secret: string;
+        pairCode: string;
+        qrDataUrl: string;
+        expiresAt: number;
+      }>('/api/auth/qr/create', { method: 'POST' });
+      setQrSession(res);
+      setQrSecondsLeft(Math.max(1, Math.round((res.expiresAt - Date.now()) / 1000)));
+    } catch (err: any) {
+      setError(err.message || 'Unable to generate QR login code.');
+    } finally {
+      setQrLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (mode !== 'QR') return;
+    if (!qrSession) {
+      loadQrSession();
+      return;
+    }
+
+    const countdown = window.setInterval(() => {
+      const left = Math.max(0, Math.ceil((qrSession.expiresAt - Date.now()) / 1000));
+      setQrSecondsLeft(left);
+      if (left <= 0) setQrExpired(true);
+    }, 1000);
+
+    const poller = window.setInterval(async () => {
+      if (Date.now() > qrSession.expiresAt) {
+        setQrExpired(true);
+        return;
+      }
+      try {
+        const st = await apiFetch<{ status: string; token?: string; user?: UserProfile }>(
+          `/api/auth/qr/status/${qrSession.sessionId}?s=${encodeURIComponent(qrSession.secret)}`
+        );
+        if (st.status === 'APPROVED' && st.token && st.user) {
+          window.clearInterval(poller);
+          window.clearInterval(countdown);
+          setStoredToken(st.token);
+          onAuthenticated(st.user);
+        } else if (st.status === 'EXPIRED') {
+          setQrExpired(true);
+        }
+      } catch {
+        // ignore transient poll error
+      }
+    }, 2000);
+
+    return () => {
+      window.clearInterval(countdown);
+      window.clearInterval(poller);
+    };
+  }, [mode, qrSession]);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoNotice, setInfoNotice] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     apiFetch<{ settings: PlatformSettings }>('/api/public/settings')
@@ -126,10 +201,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       }
     } catch (err: any) {
       setError(err.message || 'Sign in failed');
+      if (needs2fa) setTotpCode('');
     } finally {
       setLoading(false);
     }
   };
+
+  // 2FA ধাপে ৬ ডিজিট পূর্ণ হলেই ফর্মটি নিজে থেকে সাবমিট হয়ে সরাসরি সাইন ইন করে।
+  useEffect(() => {
+    if (mode !== 'LOGIN' || !needs2fa || loading) return;
+    if (!/^\d{6}$/.test(totpCode)) return;
+    formRef.current?.requestSubmit();
+  }, [mode, needs2fa, loading, totpCode]);
 
   return (
     <div className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12">
@@ -213,28 +296,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
           </button>
-
-          <button
-            type="button"
-            onClick={onGoSignup}
-            className="lg:hidden inline-flex min-h-[44px] items-center gap-1.5 px-3.5 rounded-full bg-[#1D1F26] border border-[#33353B]/70 text-xs font-semibold text-[#F0B90B] active:opacity-80"
-          >
-            <span>Sign Up</span>
-          </button>
         </header>
 
         <main className="flex-1 flex items-start lg:items-center justify-center px-4 pt-2 pb-8 lg:py-10">
           <div className="w-full max-w-[440px]">
             <div className="lg:bg-[#191B21] lg:border lg:border-[#33353B] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
-              <div className="mb-6 text-center lg:text-left">
-                <div className="lg:hidden flex justify-center mb-4">
-                  <div className="relative w-14 h-14 rounded-2xl bg-[#191B21] border border-[#33353B] flex items-center justify-center shadow-lg">
-                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-[#F0B90B]/20 via-transparent to-[#FFD87F]/10 pointer-events-none" />
-                    <NepefyMark size={34} />
-                  </div>
+              <div className="mb-7 text-center lg:mb-6 lg:text-left">
+                <div className="lg:hidden flex justify-center mb-5">
+                  <NepefyLogo size="lg" />
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-[#E2E2EA]">
-                {mode === 'CLAIM_ADMIN'
+                {needs2fa && mode === 'LOGIN'
+                  ? 'Authenticator Code'
+                  : mode === 'CLAIM_ADMIN'
                   ? 'Claim Master Admin'
                   : mode === 'LOGIN'
                   ? 'Log In'
@@ -242,8 +316,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   ? 'Reset your password'
                   : 'Enter recovery code'}
               </h1>
-              <p className="text-xs sm:text-sm text-[#9B8F79] mt-1.5 max-w-[300px] mx-auto lg:mx-0 lg:max-w-none">
-                {mode === 'CLAIM_ADMIN'
+              <p className="hidden lg:block text-xs sm:text-sm text-[#9B8F79] mt-1.5 max-w-[300px] mx-auto lg:mx-0 lg:max-w-none">
+                {needs2fa && mode === 'LOGIN'
+                  ? 'Open your authenticator app and enter the 6-digit code to finish signing in.'
+                  : mode === 'CLAIM_ADMIN'
                   ? 'Set the initial Master Administrator credentials for this deployment.'
                   : mode === 'LOGIN'
                   ? 'Enter your verified credentials to access your trading portfolio.'
@@ -251,18 +327,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   ? 'We will send a 6-digit recovery code to your email.'
                   : 'Verify the 6-digit code and choose a new password.'}
               </p>
-              {mode === 'LOGIN' && (
-                <div className="lg:hidden mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1F26] px-3.5 text-xs">
-                  <span className="text-[#94A3B8]">Don&apos;t have an account?</span>
-                  <button
-                    type="button"
-                    onClick={onGoSignup}
-                    className="font-semibold text-[#F0B90B] active:opacity-80"
-                  >
-                    Sign Up
-                  </button>
-                </div>
-              )}
             </div>
 
             {needsAdminSetup && mode === 'LOGIN' && (
@@ -318,7 +382,132 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            {(mode === 'LOGIN' || mode === 'QR') && (
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1D1F26] border border-[#33353B] mb-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setMode('LOGIN');
+                  }}
+                  className={`min-h-[38px] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                    mode === 'LOGIN' ? 'bg-[#282A30] text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  }`}
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Password</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setMode('QR');
+                    if (!qrSession || qrExpired) loadQrSession();
+                  }}
+                  className={`min-h-[38px] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                    mode === 'QR' ? 'bg-[#282A30] text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  }`}
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  <span>QR Connect</span>
+                </button>
+              </div>
+            )}
+
+            {mode === 'QR' ? (
+              <div className="space-y-4 text-center">
+                <div className="relative mx-auto w-52 h-52 rounded-2xl bg-white p-3 flex items-center justify-center shadow-lg">
+                  {qrLoading ? (
+                    <RefreshCw className="w-7 h-7 text-[#111319] animate-spin" />
+                  ) : qrSession?.qrDataUrl ? (
+                    <img
+                      src={qrSession.qrDataUrl}
+                      alt="Nepefy QR Login Code"
+                      className={`w-full h-full object-contain ${qrExpired ? 'opacity-20 blur-[1px]' : ''}`}
+                    />
+                  ) : null}
+
+                  {qrExpired && (
+                    <button
+                      type="button"
+                      onClick={loadQrSession}
+                      className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#111319]/80 text-[#E2E2EA] rounded-2xl text-xs font-bold"
+                    >
+                      <RefreshCw className="w-5 h-5 text-[#F0B90B]" />
+                      <span>QR Expired · Tap to Refresh</span>
+                    </button>
+                  )}
+                </div>
+
+                {qrSession && !qrExpired && (
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#282A30] border border-[#33353B]">
+                      <span className="text-xs text-[#9B8F79]">Pair Code:</span>
+                      <span className="text-sm font-bold font-mono-tabular tracking-[0.2em] text-[#F0B90B]">
+                        {qrSession.pairCode}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#9B8F79]">
+                      Scan with your logged-in Mobile or Desktop app · Expires in{' '}
+                      <span className="font-mono-tabular text-[#E2E2EA]">
+                        {Math.floor(qrSecondsLeft / 60)}:{String(qrSecondsLeft % 60).padStart(2, '0')}
+                      </span>
+                    </p>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={loadQrSession}
+                  disabled={qrLoading}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9B8F79] hover:text-[#F0B90B]"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${qrLoading ? 'animate-spin' : ''}`} />
+                  <span>Generate New QR Code</span>
+                </button>
+
+                <div className="pt-3 border-t border-[#33353B] space-y-2 text-left">
+                  <div className="text-xs text-[#9B8F79] text-center">
+                    Or enter the 6-digit Connect Code from your logged-in device:
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={claimCodeInput}
+                      onChange={(e) => setClaimCodeInput(e.target.value.replace(/\D/g, ''))}
+                      placeholder="6-digit code"
+                      className="flex-1 h-10 px-3 text-center text-sm font-mono-tabular tracking-[0.2em] bg-[#282A30] border border-[#33353B] focus:border-[#F0B90B] rounded-lg text-[#E2E2EA] placeholder-[#9B8F79] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      disabled={claimBusy || claimCodeInput.length !== 6}
+                      onClick={async () => {
+                        setClaimBusy(true);
+                        setError(null);
+                        try {
+                          const res = await apiFetch<{ token: string; user: UserProfile }>('/api/auth/qr/claim', {
+                            method: 'POST',
+                            body: JSON.stringify({ pairCode: claimCodeInput }),
+                          });
+                          setStoredToken(res.token);
+                          onAuthenticated(res.user);
+                        } catch (err: any) {
+                          setError(err.message || 'Invalid or expired connect code.');
+                        } finally {
+                          setClaimBusy(false);
+                        }
+                      }}
+                      className="h-10 px-4 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#111319] text-xs font-bold whitespace-nowrap"
+                    >
+                      {claimBusy ? 'Connecting...' : 'Connect'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+            <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
               {mode === 'CLAIM_ADMIN' ? (
                 <>
                   <div>
@@ -382,6 +571,28 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </div>
                 </>
               ) : mode === 'LOGIN' ? (
+                needs2fa ? (
+                  <div>
+                    <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
+                      6-Digit Authenticator Code
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="\d{6}"
+                      maxLength={6}
+                      required
+                      autoFocus
+                      value={totpCode}
+                      onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
+                      placeholder="000000"
+                      className="w-full h-11 lg:h-10 px-3 text-base font-mono-tabular tracking-[0.28em] text-center bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                    />
+                    <p className="text-[11px] text-[#9B8F79] mt-2">
+                      Sign in completes automatically once all 6 digits are entered.
+                    </p>
+                  </div>
+                ) : (
                 <>
                   <div>
                     <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Email Address</label>
@@ -439,27 +650,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       </button>
                     </div>
                   </div>
-
-                  {needs2fa && (
-                    <div className="bg-[#F0B90B]/10 border border-[#F0B90B]/30 rounded-lg p-3.5 space-y-2">
-                      <label className="block text-xs font-semibold text-[#F0B90B]">
-                        6-Digit Authenticator Code
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        pattern="\d{6}"
-                        maxLength={6}
-                        required
-                        autoFocus
-                        value={totpCode}
-                        onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
-                        placeholder="000000"
-                        className="w-full h-11 lg:h-10 px-3 text-sm font-mono-tabular tracking-[0.22em] text-center bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
-                      />
-                    </div>
-                  )}
                 </>
+                )
               ) : (
                 <>
                   <div>
@@ -536,11 +728,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               >
                 <span>
                   {loading
-                    ? 'Please wait...'
+                    ? needs2fa
+                      ? 'Verifying...'
+                      : 'Please wait...'
                     : mode === 'CLAIM_ADMIN'
                     ? 'Create Master Admin'
                     : mode === 'LOGIN'
-                    ? 'Sign In'
+                    ? needs2fa
+                      ? 'Verify & Sign In'
+                      : 'Sign In'
                     : mode === 'FORGOT'
                     ? 'Send Recovery Code'
                     : 'Reset Password'}
@@ -548,6 +744,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
+            )}
 
             {mode !== 'LOGIN' ? (
               <div className="mt-5 text-center">
@@ -565,7 +762,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="mt-6 pt-5 border-t border-[#33353B] text-center text-xs text-[#9B8F79]">
+              <div className="mt-6 text-center text-xs text-[#9B8F79] lg:pt-5 lg:border-t lg:border-[#33353B]">
                 Don&apos;t have an account?{' '}
                 <button
                   type="button"
@@ -576,18 +773,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </button>
               </div>
             )}
-
-            {/* Mobile security reassurance (mirrors desktop showcase) */}
-            <div className="lg:hidden mt-6 space-y-2 rounded-2xl border border-[#1F232D] bg-[#181A20] p-3.5 text-xs text-[#94A3B8]">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 shrink-0 text-[#3FE397]" />
-                <span>Isolated Main Liquidity &amp; Claimable Yield Custody</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 shrink-0 text-[#3FE397]" />
-                <span>15-Minute Escrow Protected Local Fiat P2P Market</span>
-              </div>
-            </div>
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-[#9B8F79]">

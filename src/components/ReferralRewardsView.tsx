@@ -151,7 +151,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
         <div>
           <h1 className="text-xl font-bold tracking-tight text-[#E2E2EA]">Referral Program &amp; Milestone Bonuses</h1>
           <p className="text-xs text-[#9B8F79] mt-0.5">
-            Earn <strong className="text-[#E2E2EA]">$15.00 USDT</strong> per qualified friend whose balance reaches{' '}
+            Receive <strong className="text-[#E2E2EA]">$15.00 USDT</strong> for each qualified friend whose balance reaches{' '}
             <strong className="text-[#E2E2EA]">$500.00</strong> — unlocked once{' '}
             <strong className="text-[#E2E2EA]">10 verified users</strong> sign up with your code.
           </p>
@@ -199,7 +199,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
               <div>
                 <div className="text-xs font-semibold text-[#F0B90B]">Partner Rewards Program</div>
                 <h2 className="mt-0.5 text-xl font-bold text-[#E2E2EA]">
-                  Invite Friends · Earn $15.00 USDT Each + Milestones
+                  Invite Friends · Get $15.00 USDT Each + Milestones
                 </h2>
               </div>
               <span className="text-xs font-mono-tabular font-semibold px-2.5 py-1 rounded-md bg-[#F0B90B]/10 text-[#F0B90B] border border-[#F0B90B]/30">
@@ -337,7 +337,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
               </div>
             </div>
             <div className="bg-[#282A30] border border-[#33353B] rounded-lg p-3">
-              <div className="text-xs text-[#9B8F79]">Total Earned</div>
+              <div className="text-xs text-[#9B8F79]">Total Rewards</div>
               <div className="mt-1 text-lg font-bold font-mono-tabular text-[#3FE397]">
                 ${formatUsd(totalCombinedEarned)}
               </div>
@@ -556,7 +556,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                   <>
                     No referred users yet. Share your code{' '}
                     <span className="font-mono-tabular font-semibold text-[#E2E2EA]">{referralCode}</span> to start
-                    earning $15.00 bonuses.
+                    to qualify for $15.00 bonuses.
                   </>
                 ) : (
                   'No invited users match this filter.'
@@ -644,7 +644,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                       <>
                         No referred users yet. Share your code{' '}
                         <span className="font-mono-tabular font-semibold text-[#E2E2EA]">{referralCode}</span> to start
-                        earning $15.00 bonuses.
+                        to qualify for $15.00 bonuses.
                       </>
                     ) : (
                       'No invited users match this filter.'

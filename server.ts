@@ -6,6 +6,7 @@ import http from 'http';
 import path from 'path';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+import QRCode from 'qrcode';
 import { WebSocketServer, WebSocket } from 'ws';
 import { db, getDatabaseMode, initDatabase, generateId, generateShortTicketId, generateUnique8DigitUid, appendLedger } from './server/db.ts';
 import { requireAuth, requireAdmin, signToken, verifyToken, hasConfiguredJwtSecret, type AuthenticatedRequest } from './server/auth.ts';
@@ -1282,6 +1283,213 @@ async function startServer() {
         .run(req.auth.jti, req.auth.userId);
     }
     res.json({ ok: true });
+  }));
+
+  // QR Code Cross-Device Login (Mobile <-> Desktop)
+  interface QrLoginSession {
+    id: string;
+    secret: string;
+    pairCode: string;
+    direction: 'LOGIN_WAIT' | 'HANDOFF';
+    status: 'PENDING' | 'APPROVED' | 'CONSUMED' | 'EXPIRED';
+    userId?: string;
+    createdAt: number;
+    expiresAt: number;
+  }
+  const qrLoginSessions = new Map<string, QrLoginSession>();
+
+  const pruneQrSessions = () => {
+    const now = Date.now();
+    for (const [k, v] of qrLoginSessions.entries()) {
+      if (now > v.expiresAt + 60_000 || v.status === 'CONSUMED') {
+        qrLoginSessions.delete(k);
+      }
+    }
+  };
+
+  app.post('/api/auth/qr/create', ah(async (req, res) => {
+    pruneQrSessions();
+    const id = crypto.randomUUID();
+    const secret = crypto.randomBytes(16).toString('hex');
+    let pairCode = String(crypto.randomInt(100000, 999999));
+    while ([...qrLoginSessions.values()].some((s) => s.pairCode === pairCode && s.status === 'PENDING')) {
+      pairCode = String(crypto.randomInt(100000, 999999));
+    }
+    const now = Date.now();
+    const expiresAt = now + 120_000; // 2 minutes
+
+    qrLoginSessions.set(id, {
+      id,
+      secret,
+      pairCode,
+      direction: 'LOGIN_WAIT',
+      status: 'PENDING',
+      createdAt: now,
+      expiresAt,
+    });
+
+    const host = req.get('host');
+    const origin = req.headers.origin || (host ? `${req.protocol}://${host}` : process.env.APP_URL || 'http://localhost:3000');
+    const qrPayload = `${origin}/?qr_pair=${encodeURIComponent(id)}&s=${encodeURIComponent(secret)}`;
+    const qrDataUrl = await QRCode.toDataURL(qrPayload, {
+      width: 240,
+      margin: 2,
+      color: { dark: '#111319', light: '#FFFFFF' },
+    });
+
+    res.json({ sessionId: id, secret, pairCode, qrPayload, qrDataUrl, expiresAt });
+  }));
+
+  app.get('/api/auth/qr/status/:sessionId', ah(async (req, res) => {
+    const session = qrLoginSessions.get(req.params.sessionId);
+    const sParam = String(req.query?.s || '');
+    if (!session || session.secret !== sParam) {
+      res.status(404).json({ status: 'EXPIRED', error: 'QR session not found' });
+      return;
+    }
+    if (Date.now() > session.expiresAt) {
+      session.status = 'EXPIRED';
+      res.json({ status: 'EXPIRED' });
+      return;
+    }
+    if (session.status === 'APPROVED' && session.userId) {
+      const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(session.userId)) as any;
+      if (!user || user.status === 'INACTIVE') {
+        session.status = 'EXPIRED';
+        res.status(403).json({ status: 'EXPIRED', error: 'Account is inactive' });
+        return;
+      }
+      session.status = 'CONSUMED';
+      const jti = crypto.randomUUID();
+      const token = signToken({ userId: user.id, role: user.role, email: user.email, jti });
+      await recordLoginSession(req, user.id, jti);
+      res.json({ status: 'APPROVED', token, user: await sanitizeUser(user) });
+      return;
+    }
+    res.json({ status: session.status });
+  }));
+
+  app.post('/api/auth/qr/approve', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    pruneQrSessions();
+    const rawSessionId = String(req.body?.sessionId || '').trim();
+    const rawSecret = String(req.body?.secret || '').trim();
+    const rawPairCode = String(req.body?.pairCode || '').replace(/\D/g, '').trim();
+
+    let session: QrLoginSession | undefined;
+    if (rawSessionId && rawSecret) {
+      const candidate = qrLoginSessions.get(rawSessionId);
+      if (candidate && candidate.secret === rawSecret) {
+        session = candidate;
+      }
+    } else if (rawPairCode.length === 6) {
+      session = [...qrLoginSessions.values()].find(
+        (s) => s.pairCode === rawPairCode && s.status === 'PENDING' && Date.now() <= s.expiresAt
+      );
+    }
+
+    if (!session) {
+      res.status(404).json({ error: 'Invalid or expired QR / pairing code.' });
+      return;
+    }
+    if (Date.now() > session.expiresAt || session.status !== 'PENDING') {
+      session.status = 'EXPIRED';
+      res.status(400).json({ error: 'This QR code has expired. Please refresh it on the target device.' });
+      return;
+    }
+
+    const user = (await db.prepare('SELECT id, status FROM users WHERE id = ?').get(req.auth!.userId)) as any;
+    if (!user || user.status === 'INACTIVE') {
+      res.status(403).json({ error: 'Account is inactive.' });
+      return;
+    }
+
+    session.status = 'APPROVED';
+    session.userId = user.id;
+    res.json({ ok: true, message: 'Device connected! The other screen is signing in now.' });
+  }));
+
+  // Logged-in device generates a one-time QR code for another device to scan & auto-login
+  app.post('/api/auth/qr/handoff', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    pruneQrSessions();
+    const user = (await db.prepare('SELECT id, status FROM users WHERE id = ?').get(req.auth!.userId)) as any;
+    if (!user || user.status === 'INACTIVE') {
+      res.status(403).json({ error: 'Account is inactive.' });
+      return;
+    }
+
+    const id = crypto.randomUUID();
+    const secret = crypto.randomBytes(16).toString('hex');
+    let pairCode = String(crypto.randomInt(100000, 999999));
+    while ([...qrLoginSessions.values()].some((s) => s.pairCode === pairCode && s.status === 'PENDING')) {
+      pairCode = String(crypto.randomInt(100000, 999999));
+    }
+    const now = Date.now();
+    const expiresAt = now + 120_000;
+
+    qrLoginSessions.set(id, {
+      id,
+      secret,
+      pairCode,
+      direction: 'HANDOFF',
+      status: 'PENDING',
+      userId: user.id,
+      createdAt: now,
+      expiresAt,
+    });
+
+    const host = req.get('host');
+    const origin = req.headers.origin || (host ? `${req.protocol}://${host}` : process.env.APP_URL || 'http://localhost:3000');
+    const qrPayload = `${origin}/?qr_claim=${encodeURIComponent(id)}&s=${encodeURIComponent(secret)}`;
+    const qrDataUrl = await QRCode.toDataURL(qrPayload, {
+      width: 240,
+      margin: 2,
+      color: { dark: '#111319', light: '#FFFFFF' },
+    });
+
+    res.json({ sessionId: id, secret, pairCode, qrPayload, qrDataUrl, expiresAt });
+  }));
+
+  // Unauthenticated device claims a HANDOFF QR / 6-digit code to sign in immediately
+  app.post('/api/auth/qr/claim', ah(async (req, res) => {
+    pruneQrSessions();
+    const rawSessionId = String(req.body?.sessionId || '').trim();
+    const rawSecret = String(req.body?.secret || '').trim();
+    const rawPairCode = String(req.body?.pairCode || '').replace(/\D/g, '').trim();
+
+    let session: QrLoginSession | undefined;
+    if (rawSessionId && rawSecret) {
+      const candidate = qrLoginSessions.get(rawSessionId);
+      if (candidate && candidate.secret === rawSecret && candidate.direction === 'HANDOFF') {
+        session = candidate;
+      }
+    } else if (rawPairCode.length === 6) {
+      session = [...qrLoginSessions.values()].find(
+        (s) => s.pairCode === rawPairCode && s.direction === 'HANDOFF' && s.status === 'PENDING' && Date.now() <= s.expiresAt
+      );
+    }
+
+    if (!session || !session.userId) {
+      res.status(404).json({ error: 'Invalid or expired QR / connect code.' });
+      return;
+    }
+    if (Date.now() > session.expiresAt || session.status !== 'PENDING') {
+      session.status = 'EXPIRED';
+      res.status(400).json({ error: 'This QR code has expired. Generate a new one on the signed-in device.' });
+      return;
+    }
+
+    const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(session.userId)) as any;
+    if (!user || user.status === 'INACTIVE') {
+      session.status = 'EXPIRED';
+      res.status(403).json({ error: 'Account is inactive.' });
+      return;
+    }
+
+    session.status = 'CONSUMED';
+    const jti = crypto.randomUUID();
+    const token = signToken({ userId: user.id, role: user.role, email: user.email, jti });
+    await recordLoginSession(req, user.id, jti);
+    res.json({ token, user: await sanitizeUser(user) });
   }));
 
   app.post('/api/auth/forgot-password', ah(async (req, res) => {
@@ -3144,6 +3352,69 @@ async function startServer() {
   // 4. SPOT TRADING & POSITIONS
   // ---------------------------------------------------------------------------
 
+  // Binance P2P USDT/BDT reference rate (cached for 5 minutes)
+  let usdtBdtRateCache: { rate: number; source: 'binance-p2p' | 'fallback'; fetchedAt: number } | null = null;
+
+  app.get('/api/rates/usdt-bdt', ah(async (_req, res) => {
+    const now = Date.now();
+    if (!usdtBdtRateCache || now - usdtBdtRateCache.fetchedAt > 5 * 60 * 1000) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        const response = await fetch('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'User-Agent': 'Mozilla/5.0 (NepefyExchange/1.0)',
+          },
+          body: JSON.stringify({
+            fiat: 'BDT',
+            page: 1,
+            rows: 5,
+            tradeType: 'SELL',
+            asset: 'USDT',
+            countries: [],
+            proMerchantAds: false,
+            publisherType: null,
+            payTypes: [],
+          }),
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        const payload = (await response.json()) as {
+          data?: Array<{ adv?: { price?: string } }>;
+        };
+        const prices = (payload?.data || [])
+          .map((row) => Number(row?.adv?.price))
+          .filter((price) => Number.isFinite(price) && price > 0)
+          .sort((a, b) => a - b);
+        const median = prices.length > 0 ? prices[Math.floor(prices.length / 2)] : 0;
+        if (response.ok && median > 0) {
+          usdtBdtRateCache = {
+            rate: Number(median.toFixed(4)),
+            source: 'binance-p2p',
+            fetchedAt: now,
+          };
+        }
+      } catch (error) {
+        console.warn('[rates] Binance USDT/BDT lookup failed:', (error as Error)?.message || error);
+      }
+      if (!usdtBdtRateCache) {
+        usdtBdtRateCache = { rate: 122.5, source: 'fallback', fetchedAt: now };
+      } else if (usdtBdtRateCache.fetchedAt < now - 5 * 60 * 1000) {
+        // Keep serving the last good rate while the upstream is unreachable.
+        usdtBdtRateCache = { ...usdtBdtRateCache, fetchedAt: now };
+      }
+    }
+    res.json({
+      pair: 'USDT/BDT',
+      rate: usdtBdtRateCache.rate,
+      source: usdtBdtRateCache.source,
+      updatedAt: new Date(usdtBdtRateCache.fetchedAt).toISOString(),
+    });
+  }));
+
   app.get('/api/markets', ah(async (_req, res) => {
     res.json({ pairs: await getMarketSnapshot() });
   }));
@@ -3758,6 +4029,11 @@ async function startServer() {
 
   const ONE_DAY_MS = 86400000;
   const THIRTY_DAYS_MS = 30 * ONE_DAY_MS;
+  const getNextMidnightMs = (fromMs: number = Date.now()): number => {
+    const d = new Date(fromMs);
+    d.setHours(24, 0, 0, 0);
+    return d.getTime();
+  };
 
   function computePositionProfitSnapshot(pos: any, nowMs: number = Date.now()) {
     const monthsPaid = Number(pos.months_paid || 0);
@@ -3884,13 +4160,13 @@ async function startServer() {
         const createdMs = Date.parse(pos.created_at) || nowMs;
         const baseNextDailyMs = pos.next_daily_accrual_at
           ? Date.parse(pos.next_daily_accrual_at)
-          : createdMs + (currentAccruedDays + 1) * ONE_DAY_MS;
+          : getNextMidnightMs(createdMs);
         const monthlyProfitExact = (Number(pos.principal_amount || 0) * (Number(pos.annual_roi_pct) / 100)) / 12;
 
         let newAccruedDays = currentAccruedDays;
         let nextDailyIso = Number.isFinite(baseNextDailyMs)
           ? new Date(baseNextDailyMs).toISOString()
-          : new Date(nowMs + ONE_DAY_MS).toISOString();
+          : new Date(getNextMidnightMs(nowMs)).toISOString();
         let daysToAdd = 0;
 
         if (Number.isFinite(baseNextDailyMs) && nowMs >= baseNextDailyMs && currentAccruedDays < totalTermDays) {
@@ -3900,7 +4176,7 @@ async function startServer() {
           );
           if (daysToAdd > 0) {
             newAccruedDays = currentAccruedDays + daysToAdd;
-            nextDailyIso = new Date(baseNextDailyMs + daysToAdd * ONE_DAY_MS).toISOString();
+            nextDailyIso = new Date(getNextMidnightMs(baseNextDailyMs + (daysToAdd - 1) * ONE_DAY_MS)).toISOString();
             let batchCredited = 0;
 
             for (let step = 1; step <= daysToAdd; step++) {
@@ -4072,7 +4348,7 @@ async function startServer() {
 
         const id = generateId('STK');
         const now = new Date();
-        const nextDaily = new Date(now.getTime() + ONE_DAY_MS).toISOString();
+        const nextDaily = new Date(getNextMidnightMs(now.getTime())).toISOString();
         const nextPayout = new Date(now.getTime() + THIRTY_DAYS_MS).toISOString();
 
         await db.prepare(`
@@ -5558,21 +5834,27 @@ async function startServer() {
       `)
       .get()) as any;
 
+    const spotTakerFeeUsd = Number(spotAgg.taker_fee_usd || 0);
+    const spotMakerFeeUsd = Number(spotAgg.maker_fee_usd || 0);
+    const spotLiquidationUsd = Number(spotAgg.liquidation_usd || 0);
+    const spotSettledTraderPnl = Number(spotAgg.settled_position_trader_pnl || 0);
+    const presaleNetFeesUsd = Number(presaleAgg.network_fees_usd || 0);
+    const presaleWinBonusCostUsd = Number(presaleAgg.win_bonus_cost_usd || 0);
+    const stakingRoiPaidUsd = Number(stakingAgg.total_roi_paid_usd || 0);
+    const stakingDrawPaidUsd = Number(monthlyStakingDrawAgg?.draw_bonus_paid || 0);
+    const referralCreditedUsd = Number(referralAgg.credited_usd || 0);
+    const luckyDrawPrizesUsd = Number(luckyDrawAgg.completed_prizes_usd || 0);
+
     const spotPlatformNetPnl = Number(
-      (
-        spotAgg.taker_fee_usd +
-        spotAgg.maker_fee_usd +
-        spotAgg.liquidation_usd -
-        spotAgg.settled_position_trader_pnl
-      ).toFixed(2)
+      (spotTakerFeeUsd + spotMakerFeeUsd + spotLiquidationUsd - spotSettledTraderPnl).toFixed(2)
     );
-    const presalePlatformNetPnl = Number((presaleAgg.network_fees_usd - presaleAgg.win_bonus_cost_usd).toFixed(2));
+    const presalePlatformNetPnl = Number((presaleNetFeesUsd - presaleWinBonusCostUsd).toFixed(2));
     const emergencyPenaltiesUsd = Number(stakingAgg.emergency_penalties_usd || 0);
-    const totalStakingCostUsd = Number((stakingAgg.total_roi_paid_usd + monthlyStakingDrawAgg.draw_bonus_paid).toFixed(2));
+    const totalStakingCostUsd = Number((stakingRoiPaidUsd + stakingDrawPaidUsd).toFixed(2));
     const stakingPlatformNetPnl = Number((emergencyPenaltiesUsd - totalStakingCostUsd).toFixed(2));
     const milestoneBonusPaidUsd = Number(milestoneAgg.claimed_usd || 0);
     const totalRewardsCostUsd = Number(
-      (referralAgg.credited_usd + milestoneBonusPaidUsd + luckyDrawAgg.completed_prizes_usd).toFixed(2)
+      (referralCreditedUsd + milestoneBonusPaidUsd + luckyDrawPrizesUsd).toFixed(2)
     );
     const rewardsPlatformNetPnl = Number((-totalRewardsCostUsd).toFixed(2));
 
@@ -5582,21 +5864,21 @@ async function startServer() {
 
     const grossRevenueUsd = Number(
       (
-        spotAgg.taker_fee_usd +
-        spotAgg.maker_fee_usd +
-        spotAgg.liquidation_usd +
-        presaleAgg.network_fees_usd +
+        spotTakerFeeUsd +
+        spotMakerFeeUsd +
+        spotLiquidationUsd +
+        presaleNetFeesUsd +
         withdrawFeesUsd +
         p2pFeesUsd +
         sendFeesUsd +
         emergencyPenaltiesUsd +
-        Math.max(0, -spotAgg.settled_position_trader_pnl)
+        Math.max(0, -spotSettledTraderPnl)
       ).toFixed(2)
     );
     const grossExpensesUsd = Number(
       (
-        Math.max(0, spotAgg.settled_position_trader_pnl) +
-        presaleAgg.win_bonus_cost_usd +
+        Math.max(0, spotSettledTraderPnl) +
+        presaleWinBonusCostUsd +
         totalStakingCostUsd +
         totalRewardsCostUsd
       ).toFixed(2)

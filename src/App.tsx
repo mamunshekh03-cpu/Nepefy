@@ -30,6 +30,8 @@ import {
   Home,
   Wallet as WalletIcon,
   Compass,
+  CandlestickChart,
+  QrCode,
 } from 'lucide-react';
 import { apiFetch, formatUsd, getStoredToken, setStoredToken } from './lib/api';
 import { formatFiatAmount } from './lib/currencies';
@@ -37,6 +39,7 @@ import type { CoinHolding, LedgerEntry, MarketPair, P2POrder, PlatformSettings, 
 import { HomePage } from './components/HomePage';
 import type { P2PLiveSignal } from './components/P2POrderRoomModal';
 import type { ProfileTab } from './components/ProfileView';
+import { QrConnectModal, type QrPairParams } from './components/QrConnectModal';
 import { LegalDocsModal, type LegalDocTab } from './components/LegalDocsModal';
 import { NepefyLogo, NepefyMark } from './components/NepefyLogo';
 import { LiveCoinTicker } from './components/LiveCoinTicker';
@@ -67,7 +70,7 @@ const NAV_ITEMS: { key: NavKey; label: string; icon: React.ComponentType<{ class
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
   { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
   { key: 'p2p', label: 'P2P Market', icon: Users },
-  { key: 'spot', label: 'Spot Trading', icon: TrendingUp },
+  { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
   { key: 'staking', label: 'Staking Vaults', icon: Layers },
   { key: 'presale', label: 'Coin Presale', icon: Sparkles },
   { key: 'rewards', label: 'Jackpot', icon: Trophy },
@@ -133,7 +136,49 @@ export default function App() {
   const [markets, setMarkets] = useState<MarketPair[]>([]);
   const [marketFeedLive, setMarketFeedLive] = useState(false);
   const [booting, setBooting] = useState(true);
+  const [qrConnectOpen, setQrConnectOpen] = useState(false);
+  const [qrPairParams, setQrPairParams] = useState<QrPairParams | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const claimId = params.get('qr_claim')?.trim();
+    const claimSec = params.get('s')?.trim();
+    if (claimId && claimSec && !user) {
+      params.delete('qr_claim');
+      params.delete('s');
+      const nextSearch = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`);
+      apiFetch<{ token: string; user: UserProfile }>('/api/auth/qr/claim', {
+        method: 'POST',
+        body: JSON.stringify({ sessionId: claimId, secret: claimSec }),
+      })
+        .then((res) => {
+          if (res?.token && res?.user) {
+            setStoredToken(res.token);
+            handleAuthenticated(res.user);
+          }
+        })
+        .catch(() => {});
+      return;
+    }
+
+    if (!user) return;
+    const sid = params.get('qr_pair')?.trim();
+    const sec = params.get('s')?.trim();
+    if (sid && sec) {
+      setQrPairParams({ sessionId: sid, secret: sec });
+      setQrConnectOpen(true);
+      params.delete('qr_pair');
+      params.delete('s');
+      const nextSearch = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`);
+    }
+  }, [user?.id]);
   const [activeTab, setActiveTab] = useState<NavKey>('overview');
+  const activeTabHistoryRef = useRef<NavKey | null>(null);
+  const guestViewRef = useRef<'HOME' | 'LOGIN' | 'SIGNUP'>(guestView);
+  guestViewRef.current = guestView;
   const [adminTab, setAdminTab] = useState<AdminTab>('DASHBOARD');
   const [adminBadges, setAdminBadges] = useState<AdminNavBadgeMap>({});
   const [openAdminGroups, setOpenAdminGroups] = useState<Record<string, boolean>>({
@@ -147,7 +192,6 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [earnMenuOpen, setEarnMenuOpen] = useState(false);
   const [p2pSignal, setP2pSignal] = useState<P2PLiveSignal | null>(null);
   const [supportSignal, setSupportSignal] = useState<SupportLiveSignal | null>(null);
   const [supportUnreadCount, setSupportUnreadCount] = useState(0);
@@ -173,12 +217,12 @@ export default function App() {
   const latestMarketTimestampRef = useRef(0);
   const desktopUserMenuRef = useRef<HTMLDivElement | null>(null);
   const mobileUserMenuRef = useRef<HTMLDivElement | null>(null);
-  const earnMenuRef = useRef<HTMLDivElement | null>(null);
   const currentUserIdRef = useRef<string | null>(null);
   const currentUserRoleRef = useRef<string | null>(null);
   const activeTabRef = useRef<NavKey>('overview');
   const adminTabRef = useRef<AdminTab>('DASHBOARD');
   const refreshInFlightRef = useRef<Promise<void> | null>(null);
+  const refreshQueuedRef = useRef(false);
   const lastAuxFeedsLoadedUserRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -206,14 +250,10 @@ export default function App() {
       if (!inDesktop && !inMobile) {
         setUserMenuOpen(false);
       }
-      if (!earnMenuRef.current?.contains(target)) {
-        setEarnMenuOpen(false);
-      }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setUserMenuOpen(false);
-        setEarnMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -232,32 +272,36 @@ export default function App() {
       return;
     }
     if (refreshInFlightRef.current) {
+      refreshQueuedRef.current = true;
       return refreshInFlightRef.current;
     }
     const task = (async () => {
       try {
-        const res = await apiFetch<{ user: UserProfile; holdings: CoinHolding[]; ledger: LedgerEntry[] }>('/api/auth/me');
-        setUser(res.user);
-        if (res.user.role === 'ADMIN') {
-          setActiveTab((prev) => (prev === 'profile' ? 'profile' : 'admin'));
-        }
-        setHoldings(res.holdings);
-        setLedger(res.ledger);
-        if (lastAuxFeedsLoadedUserRef.current !== res.user.id) {
-          lastAuxFeedsLoadedUserRef.current = res.user.id;
-          const supportEndpoint = res.user.role === 'ADMIN' ? '/api/admin/support/threads' : '/api/support/threads';
-          apiFetch<{ unreadCount?: number }>(supportEndpoint)
-            .then((sRes) => {
-              setSupportUnreadCount(Number(sRes?.unreadCount || 0));
-            })
-            .catch(() => {});
-          apiFetch<{ notifications?: UserNotification[]; unreadCount?: number }>('/api/notifications')
-            .then((nRes) => {
-              setNotifications(Array.isArray(nRes?.notifications) ? nRes.notifications : []);
-              setNotifUnreadCount(Number(nRes?.unreadCount || 0));
-            })
-            .catch(() => {});
-        }
+        do {
+          refreshQueuedRef.current = false;
+          const res = await apiFetch<{ user: UserProfile; holdings: CoinHolding[]; ledger: LedgerEntry[] }>('/api/auth/me');
+          setUser(res.user);
+          if (res.user.role === 'ADMIN') {
+            setActiveTab((prev) => (prev === 'profile' ? 'profile' : 'admin'));
+          }
+          setHoldings(res.holdings);
+          setLedger(res.ledger);
+          if (lastAuxFeedsLoadedUserRef.current !== res.user.id) {
+            lastAuxFeedsLoadedUserRef.current = res.user.id;
+            const supportEndpoint = res.user.role === 'ADMIN' ? '/api/admin/support/threads' : '/api/support/threads';
+            apiFetch<{ unreadCount?: number }>(supportEndpoint)
+              .then((sRes) => {
+                setSupportUnreadCount(Number(sRes?.unreadCount || 0));
+              })
+              .catch(() => {});
+            apiFetch<{ notifications?: UserNotification[]; unreadCount?: number }>('/api/notifications')
+              .then((nRes) => {
+                setNotifications(Array.isArray(nRes?.notifications) ? nRes.notifications : []);
+                setNotifUnreadCount(Number(nRes?.unreadCount || 0));
+              })
+              .catch(() => {});
+          }
+        } while (refreshQueuedRef.current);
       } catch {
         setStoredToken(null);
         setUser(null);
@@ -269,6 +313,11 @@ export default function App() {
     })();
     refreshInFlightRef.current = task;
     return task;
+  }, []);
+
+  const updateMainBalance = useCallback((mainBalance: number) => {
+    if (!Number.isFinite(mainBalance)) return;
+    setUser((current) => (current ? { ...current, main_balance: mainBalance } : current));
   }, []);
 
   const applyMarketSnapshot = useCallback((pairs: MarketPair[]) => {
@@ -541,10 +590,92 @@ export default function App() {
     if (typeof window !== 'undefined') {
       const targetPath = view === 'LOGIN' ? '/login' : view === 'SIGNUP' ? '/signup' : '/';
       const search = view === 'SIGNUP' ? window.location.search : '';
-      window.history.replaceState(null, '', `${targetPath}${search}`);
+      const currentState =
+        window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
+      const nextState = { ...currentState, nepefyGuestView: view };
+      if (currentState.nepefyGuestView === view) {
+        window.history.replaceState(nextState, '', `${targetPath}${search}`);
+      } else {
+        window.history.pushState(nextState, '', `${targetPath}${search}`);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
+
+  // Seed the current history entry so the very first Android back press is
+  // handled by the app instead of leaving the installed PWA/APK.
+  useEffect(() => {
+    if (typeof window === 'undefined' || user) return;
+    const state = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
+    if (!state.nepefyGuestView) {
+      window.history.replaceState({ ...state, nepefyGuestView: guestViewRef.current }, '');
+    }
+  }, [user]);
+
+  // Guest screens (home / login / signup): hardware back returns to the
+  // previously shown guest screen.
+  useEffect(() => {
+    if (typeof window === 'undefined' || user) return;
+    const onPopState = (event: PopStateEvent) => {
+      const state = event.state as { nepefyGuestView?: 'HOME' | 'LOGIN' | 'SIGNUP' } | null;
+      const nextView = state?.nepefyGuestView;
+      if (nextView && nextView !== guestViewRef.current) {
+        setGuestView(nextView);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [user]);
+
+  // Authenticated app: every tab change creates a history entry so the
+  // Android back button returns to the previous tab.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!user) {
+      activeTabHistoryRef.current = null;
+      return;
+    }
+    const state = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
+    if (activeTabHistoryRef.current === null) {
+      activeTabHistoryRef.current = activeTab;
+      window.history.replaceState({ ...state, nepefyTab: activeTab }, '');
+      return;
+    }
+    if (activeTabHistoryRef.current !== activeTab) {
+      activeTabHistoryRef.current = activeTab;
+      window.history.pushState({ ...state, nepefyTab: activeTab }, '');
+    }
+  }, [activeTab, user]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !user) return;
+    const onPopState = (event: PopStateEvent) => {
+      const state = event.state as { nepefyTab?: NavKey } | null;
+      const nextTab = state?.nepefyTab;
+      if (nextTab && nextTab !== activeTabRef.current) {
+        activeTabHistoryRef.current = nextTab;
+        setMobileNavOpen(false);
+        setMobileMoreOpen(false);
+        setUserMenuOpen(false);
+        setActiveTab(nextTab);
+        window.scrollTo({ top: 0 });
+        return;
+      }
+      // Keep an unrecognised history entry anchored to the current tab so
+      // the app never falls back to a stale guest screen.
+      if (!nextTab) {
+        window.history.replaceState(
+          {
+            ...(window.history.state && typeof window.history.state === 'object' ? window.history.state : {}),
+            nepefyTab: activeTabHistoryRef.current || activeTabRef.current,
+          },
+          ''
+        );
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [user]);
 
   const handleAuthenticated = async (loggedInUser: UserProfile) => {
     setUser(loggedInUser);
@@ -608,10 +739,7 @@ export default function App() {
   }
 
   if (!user) {
-    const isMobileViewport =
-      typeof window !== 'undefined' &&
-      (window.innerWidth < 1024 || window.matchMedia('(display-mode: standalone)').matches);
-    if (guestView === 'HOME' && !isMobileViewport) {
+    if (guestView === 'HOME') {
       return (
         <HomePage
           markets={markets}
@@ -928,8 +1056,6 @@ export default function App() {
     );
   };
 
-  const isEarnTabActive = ['staking', 'presale', 'rewards', 'referrals'].includes(activeTab);
-
   return (
     <div className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col">
       {/* Mobile Sidebar Drawer (< 1024px) */}
@@ -991,123 +1117,53 @@ export default function App() {
                 {(
                   [
                     { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-                    { key: 'spot', label: 'Spot', icon: TrendingUp },
+                    { key: 'spot', label: 'Trade', icon: CandlestickChart },
                     { key: 'p2p', label: 'P2P', icon: Users },
                     { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
+                    { key: 'staking', label: 'Stake', icon: Layers },
+                    { key: 'presale', label: 'Presale', icon: Sparkles },
+                    { key: 'rewards', label: 'Jackpot', icon: Trophy },
+                    { key: 'referrals', label: 'Referrals', icon: Gift },
                   ] as const
                 ).map((item) => {
                   const isActive = activeTab === item.key;
+                  const ItemIcon = item.icon;
                   return (
                     <button
                       key={item.key}
                       type="button"
                       onClick={() => setActiveTab(item.key)}
-                      className={`h-14 px-3.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                      aria-label={item.label}
+                      title={item.label}
+                      className={`h-14 px-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
                         isActive
                           ? 'border-[#F0B90B] text-[#F0B90B]'
                           : 'border-transparent text-[#D3C5AC] hover:text-[#E2E2EA]'
                       }`}
                     >
-                      <span>{item.label}</span>
+                      <ItemIcon className="w-4 h-4 shrink-0" />
+                      <span className="hidden xl:inline">{item.label}</span>
                     </button>
                   );
                 })}
-
-                {/* Earn & Ecosystem Dropdown */}
-                <div className="relative" ref={earnMenuRef}>
-                  <button
-                    type="button"
-                    onClick={() => setEarnMenuOpen((v) => !v)}
-                    aria-expanded={earnMenuOpen}
-                    className={`h-14 px-3.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
-                      isEarnTabActive || earnMenuOpen
-                        ? 'border-[#F0B90B] text-[#F0B90B]'
-                        : 'border-transparent text-[#D3C5AC] hover:text-[#E2E2EA]'
-                    }`}
-                  >
-                    <span>Earn</span>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform ${earnMenuOpen ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-
-                  {earnMenuOpen && (
-                    <div
-                      role="menu"
-                      className="absolute top-full left-0 mt-1.5 w-60 bg-[#191B21] border border-[#33353B] rounded-xl shadow-2xl p-1.5 z-50 space-y-0.5"
-                    >
-                      {(
-                        [
-                          { key: 'staking', label: 'Staking Vaults', sub: '18%–25% APR fixed yields', icon: Layers },
-                          { key: 'presale', label: 'Coin Presale', sub: 'Principal-safe token lots', icon: Sparkles },
-                          { key: 'rewards', label: 'Jackpot', sub: 'Quarterly prize pool draw', icon: Trophy },
-                          { key: 'referrals', label: 'Referral Rewards', sub: 'Invite & unlock USDT milestones', icon: Gift },
-                        ] as const
-                      ).map((subItem) => {
-                        const SubIcon = subItem.icon;
-                        const active = activeTab === subItem.key;
-                        return (
-                          <button
-                            key={subItem.key}
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setActiveTab(subItem.key);
-                              setEarnMenuOpen(false);
-                            }}
-                            className={`w-full px-3 py-2.5 rounded-lg text-left flex items-start gap-2.5 transition-colors cursor-pointer ${
-                              active ? 'bg-[#282A30] text-[#F0B90B]' : 'hover:bg-[#282A30] text-[#E2E2EA]'
-                            }`}
-                          >
-                            <SubIcon className={`w-4 h-4 mt-0.5 shrink-0 ${active ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
-                            <div className="min-w-0">
-                              <div className="text-xs font-semibold leading-tight">{subItem.label}</div>
-                              <div className="text-xs text-[#9B8F79] mt-0.5">{subItem.sub}</div>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('support')}
-                  className={`h-14 px-3.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
-                    activeTab === 'support'
-                      ? 'border-[#F0B90B] text-[#F0B90B]'
-                      : 'border-transparent text-[#D3C5AC] hover:text-[#E2E2EA]'
-                  }`}
-                >
-                  <Headphones className="w-3.5 h-3.5" />
-                  <span>Support</span>
-                  {supportUnreadCount > 0 && (
-                    <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#111319] rounded">
-                      {supportUnreadCount}
-                    </span>
-                  )}
-                </button>
               </nav>
             )}
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            {!isAdmin && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('funding')}
-                title="Main Available USDT Balance"
-                className="h-8 px-3 rounded-lg bg-[#191B21] border border-[#33353B] hover:border-[#F0B90B]/50 flex items-center gap-2 text-xs transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <span className="text-[#9B8F79]">Main</span>
-                <span className="font-mono-tabular font-bold text-[#E2E2EA]">
-                  ${formatUsd(user.main_balance)}
-                </span>
-              </button>
-            )}
-
             <PWAInstallButton />
+            <button
+              type="button"
+              onClick={() => {
+                setQrPairParams(null);
+                setQrConnectOpen(true);
+              }}
+              title="Scan QR to connect Mobile or Desktop"
+              aria-label="QR Device Connect"
+              className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] transition-colors shrink-0 cursor-pointer"
+            >
+              <QrCode className="w-4 h-4 text-[#F0B90B]" />
+            </button>
 
             <NotificationBell
               notifications={notifications}
@@ -1139,6 +1195,23 @@ export default function App() {
               }}
             />
 
+            <button
+              type="button"
+              onClick={() => setActiveTab('support')}
+              aria-label="Support"
+              title="Support"
+              className={`relative h-10 w-10 rounded-full transition-colors flex items-center justify-center cursor-pointer ${
+                activeTab === 'support'
+                  ? 'text-[#F0B90B] bg-[#282A30]'
+                  : 'text-[#9B8F79] hover:text-[#F0B90B] hover:bg-[#282A30]'
+              }`}
+            >
+              <Headphones className="w-5 h-5" />
+              {supportUnreadCount > 0 && (
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[#1D1F26] bg-[#F0B90B]" />
+              )}
+            </button>
+
             {/* Top-Right Account Menu Dropdown */}
             <div className="relative" ref={desktopUserMenuRef}>
               <button
@@ -1146,21 +1219,17 @@ export default function App() {
                 onClick={() => setUserMenuOpen((prev) => !prev)}
                 aria-expanded={userMenuOpen}
                 aria-haspopup="menu"
-                className="h-9 px-2.5 rounded-lg border border-[#33353B] bg-[#191B21] hover:bg-[#282A30] transition-colors flex items-center gap-2 cursor-pointer"
+                aria-label="Open account menu"
+                title="Account menu"
+                className="h-10 w-10 rounded-full hover:bg-[#282A30] transition-colors flex items-center justify-center gap-1 cursor-pointer"
               >
-                <span className="w-6 h-6 rounded-md border border-[#33353B] bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
+                <span className="w-8 h-8 rounded-full bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
                   {user.avatar_url ? (
                     <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                   ) : (
                     <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
                   )}
                 </span>
-                <span className="text-xs font-semibold text-[#E2E2EA] max-w-[110px] truncate hidden xl:inline">
-                  {user.full_name}
-                </span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#9B8F79] transition-transform ${userMenuOpen ? 'rotate-180' : ''}`}
-                />
               </button>
 
               {userMenuOpen && (
@@ -1295,6 +1364,17 @@ export default function App() {
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <PWAInstallButton />
+          <button
+            type="button"
+            onClick={() => {
+              setQrPairParams(null);
+              setQrConnectOpen(true);
+            }}
+            aria-label="QR Device Connect"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[#F0B90B] hover:bg-[#282A30] transition-colors shrink-0"
+          >
+            <QrCode className="w-5 h-5" />
+          </button>
 
           <NotificationBell
             notifications={notifications}
@@ -1455,7 +1535,9 @@ export default function App() {
           )}
           <div className="flex-1 flex flex-col min-w-0">
             <main
-              className={`flex-1 w-full mx-auto pb-24 lg:pb-8 ${
+              className={`flex-1 w-full mx-auto ${
+                !isAdmin && activeTab === 'p2p' ? 'pb-0 lg:pb-8' : 'pb-24 lg:pb-8'
+              } ${
                 !isAdmin && activeTab === 'spot'
                   ? 'px-3.5 sm:px-4 lg:px-6 pt-3.5 lg:py-4 max-w-[1560px]'
                   : isAdmin || activeTab === 'admin'
@@ -1486,12 +1568,19 @@ export default function App() {
               />
             )}
             {!isAdmin && activeTab === 'funding' && (
-              <WalletFundingView user={user} ledger={ledger} onRefresh={refreshProfile} />
+              <WalletFundingView
+                user={user}
+                holdings={holdings}
+                ledger={ledger}
+                markets={markets}
+                onRefresh={refreshProfile}
+              />
             )}
             {!isAdmin && activeTab === 'p2p' && (
               <P2PSendView
                 user={user}
                 onRefresh={refreshProfile}
+                onBackToApp={() => setActiveTab('overview')}
                 liveSignal={p2pSignal}
                 focusOrderId={focusP2pOrderId}
                 onClearFocusOrder={() => setFocusP2pOrderId(null)}
@@ -1504,6 +1593,7 @@ export default function App() {
                 markets={markets}
                 initialSymbol={spotSelectedSymbol}
                 onRefresh={refreshProfile}
+                onMainBalanceChange={updateMainBalance}
                 spotMakerFeePct={publicSettings?.spotMakerFeePct}
                 spotTakerFeePct={publicSettings?.spotTakerFeePct}
               />
@@ -1598,13 +1688,17 @@ export default function App() {
       {!isAdmin && (
         <nav
           aria-label="Mobile bottom navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#191B21]/95 backdrop-blur-md border-t border-[#33353B] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
+          className={`${
+            activeTab === 'p2p'
+              ? 'hidden'
+              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#191B21]/95 backdrop-blur-md border-t border-[#33353B] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]'
+          }`}
         >
           {(
             [
               { key: 'overview', label: 'Home', icon: Home },
-              { key: 'spot', label: 'Trade', icon: ArrowLeftRight },
-              { key: 'staking', label: 'Earn', icon: Layers },
+              { key: 'spot', label: 'Trade', icon: CandlestickChart },
+              { key: 'staking', label: 'Stake', icon: Layers },
               { key: 'funding', label: 'Wallet', icon: WalletIcon },
             ] as const
           ).map((item) => {
@@ -1844,6 +1938,15 @@ export default function App() {
         </div>
       )}
 
+      <QrConnectModal
+        open={qrConnectOpen}
+        onClose={() => {
+          setQrConnectOpen(false);
+          setQrPairParams(null);
+        }}
+        initialPair={qrPairParams}
+        userEmail={user.email}
+      />
       <LegalDocsModal open={legalOpen} initialTab={legalTab} onClose={() => setLegalOpen(false)} />
       <OfflineIndicator />
     </div>

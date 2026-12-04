@@ -104,13 +104,12 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
         }
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         aria-expanded={open}
-        className="relative inline-flex h-11 min-h-[44px] w-11 min-w-[44px] items-center justify-center rounded-none border-0 bg-transparent p-0 text-[#E2E2EA] transition-colors shrink-0 lg:h-9 lg:min-h-0 lg:w-auto lg:min-w-0 lg:rounded-lg lg:border lg:border-[#33353B] lg:bg-[#282A30] lg:px-2.5 lg:gap-1.5 lg:hover:bg-[#33353B]"
+        title="Notifications"
+        className="relative inline-flex h-11 min-h-[44px] w-11 min-w-[44px] items-center justify-center rounded-none border-0 bg-transparent p-0 text-[#E2E2EA] transition-colors shrink-0 hover:text-[#F0B90B]"
       >
-        <Bell className="w-5 h-5 text-[#9B8F79]" />
+        <Bell className={`w-5 h-5 ${unreadCount > 0 ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
         {unreadCount > 0 && (
-          <span className="hidden lg:inline-flex font-mono-tabular text-xs font-bold text-[#111319] bg-[#F0B90B] rounded px-1.5 py-0.5 leading-none">
-            {unreadCount > 99 ? '99+' : unreadCount}
-          </span>
+          <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[#1D1F26] bg-[#F0B90B]" />
         )}
       </button>
 

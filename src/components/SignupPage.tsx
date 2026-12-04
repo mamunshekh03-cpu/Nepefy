@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, setStoredToken } from '../lib/api';
 import type { PlatformSettings, UserProfile } from '../types';
-import { NepefyLogo, NepefyMark } from './NepefyLogo';
+import { NepefyLogo } from './NepefyLogo';
 import { LegalDocsModal, type LegalDocTab } from './LegalDocsModal';
 
 interface SignupPageProps {
@@ -238,41 +238,34 @@ export const SignupPage: React.FC<SignupPageProps> = ({
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
           </button>
-
-          <button
-            type="button"
-            onClick={onGoLogin}
-            className="lg:hidden inline-flex min-h-[44px] items-center gap-1.5 px-3.5 rounded-full bg-[#1D1F26] border border-[#33353B]/70 text-xs font-semibold text-[#F0B90B] active:opacity-80"
-          >
-            <span>Log In</span>
-          </button>
         </header>
 
         <main className="flex-1 flex items-start lg:items-center justify-center px-4 pt-2 pb-8 lg:py-10">
           <div className="w-full max-w-[440px]">
             <div className="lg:bg-[#191B21] lg:border lg:border-[#33353B] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
-              <div className="mb-6 text-center lg:text-left">
-                <div className="lg:hidden flex justify-center mb-3.5">
-                  <div className="relative w-12 h-12 rounded-2xl bg-[#191B21] border border-[#33353B] flex items-center justify-center shadow-md">
-                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-[#F0B90B]/20 via-transparent to-[#FFD87F]/10 pointer-events-none" />
-                    <NepefyMark size={30} />
-                  </div>
+              <div className="mb-7 text-center lg:mb-6 lg:text-left">
+                <div className="lg:hidden flex justify-center mb-5">
+                  <NepefyLogo size="lg" />
                 </div>
 
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#F0B90B]">
-                    Step {step} of 2 · {step === 1 ? 'Account details' : 'Verify email'}
+                <div className="mb-3.5 flex items-center justify-center gap-2.5 lg:justify-between">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#F0B90B]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
+                    Step {step} of 2
                   </span>
-                  <div className="grid grid-cols-2 gap-1.5 w-20">
-                    <div className="h-1 rounded-full bg-[#F0B90B] transition-colors" />
-                    <div className={`h-1 rounded-full transition-colors ${step === 2 ? 'bg-[#F0B90B]' : 'bg-[#33353B]'}`} />
+                  <span className="text-[11px] font-medium text-[#9B8F79]">
+                    {step === 1 ? 'Account details' : 'Verify email'}
+                  </span>
+                  <div className="hidden lg:flex items-center gap-1.5">
+                    <span className={`h-1 w-8 rounded-full transition-colors ${step === 1 ? 'bg-[#F0B90B]' : 'bg-[#F0B90B]/40'}`} />
+                    <span className={`h-1 w-8 rounded-full transition-colors ${step === 2 ? 'bg-[#F0B90B]' : 'bg-[#33353B]'}`} />
                   </div>
                 </div>
 
                 <h1 className="text-2xl font-bold tracking-tight text-[#E2E2EA]">
                   {step === 1 ? 'Create Account' : 'Verify your email'}
                 </h1>
-              <p className="text-xs sm:text-sm text-[#9B8F79] mt-1.5">
+              <p className="hidden lg:block text-xs sm:text-sm text-[#9B8F79] mt-1.5">
                 {step === 1
                   ? 'Get started with Nepefy in under two minutes.'
                   : `Enter the 6-digit code sent to ${email.trim().toLowerCase()}`}
@@ -459,7 +452,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
               </form>
             )}
 
-            <div className="mt-6 pt-5 border-t border-[#33353B] text-center text-xs text-[#9B8F79]">
+            <div className="mt-6 text-center text-xs text-[#9B8F79] lg:pt-5 lg:border-t lg:border-[#33353B]">
               Already have an account?{' '}
               <button
                 type="button"
@@ -468,18 +461,6 @@ export const SignupPage: React.FC<SignupPageProps> = ({
               >
                 Sign in
               </button>
-            </div>
-
-            {/* Mobile security reassurance (mirrors desktop showcase) */}
-            <div className="lg:hidden mt-6 space-y-2 rounded-2xl border border-[#1F232D] bg-[#181A20] p-3.5 text-xs text-[#94A3B8]">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#3FE397]" />
-                <span>Email OTP verification &amp; encrypted session security</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#3FE397]" />
-                <span>Milestone USDT referral rewards &amp; 24/7 support</span>
-              </div>
             </div>
           </div>
 

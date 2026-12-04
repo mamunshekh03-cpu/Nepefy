@@ -151,7 +151,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
 
   if (!activePair) {
     return (
-      <div className="rounded-2xl border border-[#33353B] bg-[#191B21]/95 p-4 sm:p-5 shadow-[0_24px_80px_rgba(0,0,0,0.6)] space-y-3">
+      <div className="rounded-3xl bg-gradient-to-b from-[#191B21] to-[#14161A] p-5 space-y-3">
         <div className="flex items-center justify-between gap-4">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#E2E2EA]">
             <span className="w-2 h-2 rounded-full bg-[#F0B90B] animate-pulse" aria-hidden="true" />
@@ -200,7 +200,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   const valueTagTop = activePoint ? clamp((activePoint.y / chartGeometry.height) * 100, 6, 94) : 0;
 
   return (
-    <div className="rounded-2xl border border-[#33353B] bg-[#191B21]/95 p-4 sm:p-5 shadow-[0_24px_80px_rgba(0,0,0,0.6)] space-y-3">
+    <div className="rounded-3xl bg-gradient-to-b from-[#191B21] to-[#14161A] p-5 space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#E2E2EA]">
@@ -237,10 +237,10 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
               key={pair.symbol}
               type="button"
               onClick={() => onSelectSymbol(pair.symbol)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 isSelected
-                  ? 'bg-[#282A30] border border-[#F0B90B]/40 text-[#F0B90B]'
-                  : 'bg-transparent border border-transparent text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-white/[0.04]'
+                  ? 'bg-[#F0B90B]/10 text-[#F0B90B]'
+                  : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-white/[0.04]'
               }`}
             >
               <CryptoIcon symbol={pair.symbol} size="xs" />
@@ -433,7 +433,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
       </div>
 
       {/* 3-Cell Range Strip */}
-      <div className="rounded-xl border border-[#33353B] bg-[#111319]/90 grid grid-cols-3 divide-x divide-[#33353B]">
+      <div className="rounded-xl bg-white/[0.04] grid grid-cols-3 divide-x divide-white/[0.06]">
         <div className="px-3.5 py-2">
           <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">24H HIGH</div>
           <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#E2E2EA] mt-0.5">
@@ -455,7 +455,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
       </div>
 
       {/* Mini Watchlist Rows */}
-      <div className="divide-y divide-[#33353B]">
+      <div className="divide-y divide-white/[0.06]">
         {watchlistPairs.map((pair) => {
           const pDec = getPriceDecimals(pair.current_price);
           const chg = Number(pair.change_24h_pct || 0);
@@ -492,7 +492,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
       </div>
 
       {/* Footer Note */}
-      <div className="pt-1 flex items-center justify-between gap-3 text-xs text-[#9B8F79] border-t border-[#33353B]">
+      <div className="pt-2 flex items-center justify-between gap-3 text-xs text-[#9B8F79] border-t border-white/[0.07]">
         <span className="truncate">
           {marketFeedLive
             ? 'Live prices streamed over WebSocket · refreshed continuously'

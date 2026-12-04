@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  Bell,
   Check,
   Copy,
   Eye,
@@ -18,7 +17,17 @@ import {
   formatFiatAmount,
   getCurrencyMeta,
 } from '../lib/currencies';
-import type { DepositRequest, LedgerEntry, PlatformSettings, UserProfile, WithdrawRequest } from '../types';
+import type {
+  CoinHolding,
+  DepositRequest,
+  LedgerEntry,
+  MarketPair,
+  PlatformSettings,
+  PresaleTicket,
+  StakingPosition,
+  UserProfile,
+  WithdrawRequest,
+} from '../types';
 import { CryptoIcon, GatewayLogo } from './CryptoIcon';
 import { SelectDropdown } from './SelectDropdown';
 import { SecurityConfirmModal, type SensitiveActionAuthPayload } from './SecurityConfirmModal';
@@ -36,7 +45,9 @@ import {
 
 interface WalletFundingViewProps {
   user: UserProfile;
+  holdings: CoinHolding[];
   ledger: LedgerEntry[];
+  markets: MarketPair[];
   onRefresh: () => Promise<void>;
 }
 
@@ -81,14 +92,14 @@ const GATEWAY_INFO: Record<
 
 // Mobile-only presentation class tokens (reference Obsidian wallet styling).
 const M_INPUT_CLASS =
-  'w-full h-12 px-3 text-sm font-mono-tabular text-[#f8fafc] placeholder:text-[#64748b] bg-[#161922] border border-[#2b303c] rounded-xl focus:outline-none focus:border-[#f0b90b]';
+  'w-full h-11 px-3 text-sm font-mono-tabular text-[#f8fafc] placeholder:text-[#64748b] bg-[#161922] border border-[#2b303c] rounded-md focus:outline-none focus:border-[#f0b90b]';
 const M_AMOUNT_CLASS =
-  'w-full h-12 pl-7 pr-16 text-lg font-bold font-mono-tabular text-[#f8fafc] bg-[#161922] border border-[#2b303c] rounded-xl focus:outline-none focus:border-[#f0b90b]';
-const M_FORM_CARD_CLASS = 'rounded-2xl border border-[#1f232d] bg-[#1d1f26] p-4 space-y-3';
+  'w-full h-11 pl-7 pr-16 text-lg font-bold font-mono-tabular text-[#f8fafc] bg-[#161922] border border-[#2b303c] rounded-md focus:outline-none focus:border-[#f0b90b]';
+const M_FORM_CARD_CLASS = 'rounded-lg border border-[#1f232d] bg-[#1d1f26] p-3.5 space-y-3';
 const M_LABEL_CLASS = 'block text-xs font-semibold text-[#94a3b8]';
 
 const mChipClass = (active: boolean) =>
-  `flex-1 min-h-[44px] rounded-lg border text-xs font-mono-tabular font-semibold transition-colors ${
+  `flex-1 min-h-[40px] rounded-md border text-xs font-mono-tabular font-semibold transition-colors ${
     active
       ? 'border-[#f0b90b] bg-[#f0b90b]/15 text-[#f0b90b]'
       : 'border-[#1f232d] bg-[#181a20] text-[#94a3b8]'
@@ -120,7 +131,9 @@ type UnifiedQueueItem = {
 
 export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   user,
+  holdings,
   ledger,
+  markets,
   onRefresh,
 }) => {
   const [deposits, setDeposits] = useState<DepositRequest[]>([]);
@@ -156,8 +169,23 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [copiedOfficeId, setCopiedOfficeId] = useState(false);
   const [pendingAction, setPendingAction] = useState<'DEPOSIT' | 'WITHDRAW' | 'SEND' | null>(null);
   const [platformSettings, setPlatformSettings] = useState<PlatformSettings | null>(null);
+  const [presalePrincipal, setPresalePrincipal] = useState(0);
+  const [activeStakePrincipal, setActiveStakePrincipal] = useState(0);
   const displayCurrency = getCountryShortCode(user.country) || 'USD';
   const displayMeta = getCurrencyMeta(displayCurrency);
+  const livePriceByAsset = useMemo(
+    () => new Map(markets.map((market) => [market.base_asset, market.current_price])),
+    [markets],
+  );
+  const tradeAssetBalance = useMemo(
+    () =>
+      holdings.reduce((total, holding) => {
+        const livePrice = livePriceByAsset.get(holding.asset) ?? holding.avg_entry_price;
+        return total + Number(holding.quantity || 0) * Number(livePrice || 0);
+      }, 0),
+    [holdings, livePriceByAsset],
+  );
+  const spotTradingBalance = Number(tradeAssetBalance.toFixed(2));
 
   const handleCopyOfficeId = async (value: string) => {
     try {
@@ -183,6 +211,32 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   useEffect(() => {
     loadFundingData().catch(() => {});
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadAssetBalances = async () => {
+      const [presaleData, stakingData] = await Promise.all([
+        apiFetch<{ tickets: PresaleTicket[] }>('/api/presale/rounds'),
+        apiFetch<{ positions: StakingPosition[] }>('/api/staking/positions'),
+      ]);
+      if (cancelled) return;
+
+      const pendingPrincipal = presaleData.tickets
+        .filter((ticket) => ticket.result === 'PENDING')
+        .reduce((sum, ticket) => sum + Number(ticket.principal_paid || 0), 0);
+      const activePrincipal = stakingData.positions
+        .filter((position) => position.status === 'ACTIVE')
+        .reduce((sum, position) => sum + Number(position.principal_amount || 0), 0);
+
+      setPresalePrincipal(Number(pendingPrincipal.toFixed(2)));
+      setActiveStakePrincipal(Number(activePrincipal.toFixed(2)));
+    };
+
+    loadAssetBalances().catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user.id]);
 
   const switchMode = (tab: 'DEPOSIT' | 'WITHDRAW' | 'SEND') => {
     setActiveTab(tab);
@@ -385,17 +439,13 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const projectedBalanceAfterSend = Math.max(0, user.main_balance - totalSendDebit);
   const maxWithdrawable = Math.max(0, Math.min(maxWithdrawUsd, Number((user.main_balance - withdrawFeeUsd).toFixed(2))));
   const maxSendable = Math.max(0, Number((user.main_balance - sendFeeUsd).toFixed(2)));
-  const mobileAssetRows = [
-    { name: 'Tether USDT · Spot', value: user.main_balance },
-    { name: 'Tether USDT · Earn', value: user.profit_balance || 0 },
-    { name: 'Tether USDT · In Review', value: user.locked_balance },
-    ...(user.claimable_balance > 0
-      ? [{ name: 'Tether USDT · Claimable', value: user.claimable_balance }]
-      : []),
+  const mobileAssetRows: Array<{ bucket: string; value: number }> = [
+    { bucket: 'Spot Trading', value: spotTradingBalance },
+    { bucket: 'Coin Presale', value: presalePrincipal },
+    { bucket: 'Stake', value: activeStakePrincipal + Number(user.profit_balance || 0) },
+    { bucket: 'Locked Funds', value: user.locked_balance },
+    { bucket: 'Claimable', value: user.claimable_balance },
   ];
-  const pendingDepositCount = deposits.filter((d) => d.status === 'PENDING').length;
-  const pendingWithdrawCount = withdrawals.filter((w) => w.status === 'PENDING').length;
-
   const unifiedQueue: UnifiedQueueItem[] = [
     ...deposits.map((d) => ({
       kind: 'DEPOSIT' as const,
@@ -428,76 +478,53 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       : executeSend;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <h1 className="sr-only">Wallet</h1>
 
       {/* ============================ MOBILE (< 1024px) ============================ */}
-      <div className="lg:hidden space-y-5">
+      <div className="lg:hidden space-y-4">
         {mobileWalletTab === 'HOME' ? (
-          <div className="space-y-5">
-            {/* Header row: title + KYC badge + notifications */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <h2 className="text-[22px] font-bold text-[#f8fafc]">Wallet</h2>
+          <div className="space-y-4">
+            {/* Highlighted spot wallet balance card */}
+            <MCard highlighted className="!p-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[13px] font-medium text-[#94a3b8]">Main Balance</span>
+                  <button
+                    type="button"
+                    onClick={() => setHideBalance((v) => !v)}
+                    aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
+                    className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md text-[#94a3b8] active:opacity-80"
+                  >
+                    {hideBalance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
                 <MStatusPill
-                  label={user.kyc_status === 'VERIFIED' ? 'KYC Verified' : 'KYC L1'}
+                  label={user.kyc_status === 'VERIFIED' ? 'KYC Verified' : 'KYC Required'}
                   tone={user.kyc_status === 'VERIFIED' ? 'green' : 'gold'}
                   icon={<ShieldCheck className="h-3 w-3" />}
                 />
               </div>
-              <button
-                type="button"
-                aria-label="Notifications"
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#1f232d] bg-[#1d1f26] text-[#f8fafc] active:opacity-80"
-              >
-                <Bell className="h-4 w-4" />
-              </button>
-            </div>
 
-            {/* Highlighted spot wallet balance card */}
-            <MCard highlighted>
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-[13px] font-medium text-[#94a3b8]">Spot Wallet Balance</span>
-                <button
-                  type="button"
-                  onClick={() => setHideBalance((v) => !v)}
-                  aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                  className="-mr-2 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#94a3b8] active:opacity-80"
-                >
-                  {hideBalance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-
-              <div className="mt-0.5">
-                <MStatusPill label="SAFU Protected" tone="green" icon={<ShieldCheck className="h-3 w-3" />} />
-              </div>
-
-              <div className="mt-3 font-mono-tabular text-[28px] font-bold leading-none tracking-tight text-[#f8fafc]">
+              <div className="mt-1 font-mono-tabular text-3xl font-bold leading-none tracking-tight text-[#f8fafc]">
                 {hideBalance ? '••••••' : `$${formatUsd(user.main_balance)}`}
                 <span className="ml-1.5 text-sm font-semibold text-[#94a3b8]">USDT</span>
               </div>
 
-              <div className="mt-1.5 text-xs text-[#94a3b8]">
-                Earn Holdings:{' '}
-                <span className="font-mono-tabular font-semibold text-[#f8fafc]">
-                  {hideBalance ? '••••' : `$${formatUsd(user.profit_balance || 0)}`} USDT
-                </span>
-              </div>
-
               {!hideBalance && displayCurrency !== 'USD' && (
-                <div className="mt-1 font-mono-tabular text-xs text-[#64748b]">
+                <div className="mt-0.5 font-mono-tabular text-xs text-[#64748b]">
                   ≈ {formatFiatAmount(user.main_balance * displayMeta.referenceRatePerUsdt, displayCurrency)} {displayCurrency}
                 </div>
               )}
 
-              <div className="mt-4 grid grid-cols-3 gap-2">
+              <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#2b303c] pt-2">
                 <button
                   type="button"
                   onClick={() => {
                     switchMode('DEPOSIT');
                     setMobileWalletTab('DEPOSIT');
                   }}
-                  className="flex min-h-[44px] items-center justify-center rounded-xl bg-[#f0b90b] text-[13px] font-bold text-[#0b0e11] active:opacity-85"
+                  className="flex min-h-[40px] items-center justify-center rounded-md bg-[#f0b90b] text-[13px] font-bold text-[#0b0e11] active:opacity-85"
                 >
                   Deposit
                 </button>
@@ -507,7 +534,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     switchMode('WITHDRAW');
                     setMobileWalletTab('WITHDRAW');
                   }}
-                  className="flex min-h-[44px] items-center justify-center rounded-xl bg-[#282a30] text-[13px] font-bold text-[#f8fafc] active:opacity-85"
+                  className="flex min-h-[40px] items-center justify-center rounded-md border border-[#33353b] bg-[#20232a] text-[13px] font-bold text-[#f8fafc] active:opacity-85"
                 >
                   Withdraw
                 </button>
@@ -517,7 +544,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     switchMode('SEND');
                     setMobileWalletTab('SEND');
                   }}
-                  className="flex min-h-[44px] items-center justify-center rounded-xl bg-[#282a30] text-[13px] font-bold text-[#f8fafc] active:opacity-85"
+                  className="flex min-h-[40px] items-center justify-center rounded-md border border-[#33353b] bg-[#20232a] text-[13px] font-bold text-[#f8fafc] active:opacity-85"
                 >
                   Send
                 </button>
@@ -545,43 +572,65 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
             {/* Asset Holdings */}
             <div>
-              <MSectionHeader title="Asset Holdings" subtitle="Spot & Funding" />
-              <div className="overflow-hidden rounded-2xl border border-[#1f232d] bg-[#1d1f26]">
-                {mobileAssetRows.map((asset, index) => (
-                  <div
-                    key={asset.name}
-                    className={`flex items-center justify-between gap-3 px-4 py-3.5 ${
-                      index === 0 ? '' : 'border-t border-[#1f232d]'
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <MCoinAvatar symbolText="U" color="#26a17b" size={38} />
-                      <div className="min-w-0">
-                        <div className="truncate text-[15px] font-bold text-[#f8fafc]">USDT</div>
-                        <div className="truncate text-[11px] text-[#94a3b8]">{asset.name}</div>
-                      </div>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <div className="font-mono-tabular text-[15px] font-bold text-[#f8fafc]">
-                        {hideBalance ? '••••' : `$${formatUsd(asset.value)}`}
-                      </div>
-                      <div className="font-mono-tabular text-[11px] text-[#94a3b8]">
-                        {hideBalance
-                          ? '••••'
-                          : displayCurrency === 'USD'
-                            ? `≈ $${formatUsd(asset.value)}`
-                            : `≈ ${formatFiatAmount(asset.value * displayMeta.referenceRatePerUsdt, displayCurrency)} ${displayCurrency}`}
-                      </div>
-                    </div>
+              <div className="mb-2 flex items-end justify-between gap-2">
+                <div>
+                  <h3 className="text-[17px] font-bold text-[#f8fafc]">Asset Holdings</h3>
+                  <p className="mt-0.5 text-xs text-[#94a3b8]">USDT balance breakdown</p>
+                </div>
+                <span className="shrink-0 rounded border border-[#2b303c] bg-[#1d1f26] px-2 py-1 text-[10px] font-medium text-[#94a3b8]">
+                  {mobileAssetRows.length} categories
+                </span>
+              </div>
+              <div className="overflow-hidden rounded-lg border border-[#1f232d] bg-[#1d1f26]">
+                <div className="flex items-center gap-2.5 border-b border-[#2b303c] bg-[#20232a] px-3.5 py-2">
+                  <MCoinAvatar symbolText="U" color="#26a17b" size={30} />
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-[#f8fafc]">USDT</div>
+                    <div className="text-[10px] text-[#94a3b8]">Tether balance breakdown</div>
                   </div>
-                ))}
+                </div>
+                <div className="divide-y divide-[#1f232d]">
+                  {mobileAssetRows.map((asset) => (
+                    <div key={asset.bucket} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                      <div className="min-w-0">
+                        <div className="truncate text-[13px] font-medium text-[#e2e2ea]">
+                          {asset.bucket}
+                        </div>
+                        {asset.bucket === 'Spot Trading' && (
+                          <div className="mt-0.5 text-[10px] text-[#3FE397]">
+                            Live market value
+                          </div>
+                        )}
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="font-mono-tabular text-[15px] font-bold text-[#f8fafc]">
+                          {hideBalance ? '••••' : `$${formatUsd(asset.value)}`}
+                        </div>
+                        <div className="font-mono-tabular text-[11px] text-[#94a3b8]">
+                          {hideBalance
+                            ? '••••'
+                            : displayCurrency === 'USD'
+                              ? `≈ $${formatUsd(asset.value)}`
+                              : `≈ ${formatFiatAmount(asset.value * displayMeta.referenceRatePerUsdt, displayCurrency)} ${displayCurrency}`}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
             {/* Recent Transactions */}
-            <div>
-              <MSectionHeader title="Recent Transactions" subtitle="Deposits, Withdrawals & Transfers" />
-              <div className="overflow-hidden rounded-2xl border border-[#1f232d] bg-[#1d1f26]">
+            <div className="overflow-hidden rounded-lg border border-[#1f232d] bg-[#1d1f26]">
+              <div className="flex items-center justify-between gap-3 border-b border-[#1f232d] px-3.5 py-2.5">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#f8fafc]">Recent activity</h3>
+                  <p className="mt-0.5 text-[10px] text-[#94a3b8]">Deposits, withdrawals and transfers</p>
+                </div>
+                {ledger.length > 0 && (
+                  <span className="shrink-0 text-[10px] font-medium text-[#64748b]">Latest {Math.min(ledger.length, 6)}</span>
+                )}
+              </div>
                 {ledger.length === 0 ? (
                   <div className="px-4 py-8 text-center text-xs text-[#64748b]">
                     No transactions yet. Your activity will appear here.
@@ -616,7 +665,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <span
-                            className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl ${
+                            className={`flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-md ${
                               isNegative ? 'bg-[#f6465d]/12 text-[#f6465d]' : 'bg-[#f0b90b]/12 text-[#f0b90b]'
                             }`}
                           >
@@ -640,15 +689,22 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             {amountText}
                           </span>
                           <MStatusPill
-                            label={isPending ? 'Under Review' : 'Completed'}
-                            tone={isPending ? 'gold' : 'green'}
+                            label={
+                              isPending
+                                ? 'Under Review'
+                                : status === 'REJECTED'
+                                  ? 'Rejected'
+                                  : status === 'FAILED'
+                                    ? 'Failed'
+                                    : 'Completed'
+                            }
+                            tone={isPending ? 'gold' : isNegative ? 'red' : 'green'}
                           />
                         </div>
                       </div>
                     );
                   })
                 )}
-              </div>
             </div>
           </div>
         ) : (
@@ -1047,48 +1103,86 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         )}
       </div>
 
-      {/* Slim Horizontal Wallet Telemetry Strip (Desktop >= 1024px) */}
-      <div className="hidden lg:grid grid-cols-4 border border-[#33353B] rounded-xl bg-[#191B21] divide-x divide-[#33353B]">
+      <div className="hidden lg:flex items-end justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-[#E2E2EA]">Wallet</h2>
+          <p className="mt-1 text-xs text-[#9B8F79]">Manage your balances, funding and recent activity.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => switchMode('DEPOSIT')}
+            className="inline-flex h-9 items-center gap-2 rounded-md bg-[#F0B90B] px-3.5 text-xs font-bold text-[#111319] hover:bg-[#FFD87F]"
+          >
+            <ArrowDownLeft className="h-4 w-4" />
+            Deposit
+          </button>
+          <button
+            type="button"
+            onClick={() => switchMode('WITHDRAW')}
+            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#33353B] bg-[#1D1F26] px-3.5 text-xs font-semibold text-[#E2E2EA] hover:border-[#F0B90B]/50"
+          >
+            <ArrowUpRight className="h-4 w-4 text-[#F6465D]" />
+            Withdraw
+          </button>
+          <button
+            type="button"
+            onClick={() => switchMode('SEND')}
+            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#33353B] bg-[#1D1F26] px-3.5 text-xs font-semibold text-[#E2E2EA] hover:border-[#F0B90B]/50"
+          >
+            <Send className="h-4 w-4 text-[#F0B90B]" />
+            Send
+          </button>
+        </div>
+      </div>
+
+      {/* Wallet balance categories (Desktop >= 1024px) */}
+      <div className="hidden lg:grid grid-cols-5 border border-[#33353B] rounded-lg bg-[#191B21] divide-x divide-[#33353B]">
         <div className="px-4 py-3 flex items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 text-xs font-medium text-[#9B8F79]">
               <CryptoIcon symbol="USDT" className="w-4 h-4 shrink-0" />
-              <span className="truncate">Main Balance</span>
+              <span className="truncate">Spot Trading</span>
             </div>
             <div className="mt-1 text-lg font-bold font-mono-tabular text-[#E2E2EA]">
-              ${formatUsd(user.main_balance)}
+              ${formatUsd(spotTradingBalance)}
+            </div>
+            <div className="mt-0.5 text-[10px] font-mono-tabular text-[#3FE397]">
+              Live market value
             </div>
           </div>
           {displayCurrency !== 'USD' && (
             <div className="text-xs font-mono-tabular text-[#9B8F79] text-right shrink-0">
-              ≈ {formatFiatAmount(user.main_balance * displayMeta.referenceRatePerUsdt, displayCurrency)} {displayCurrency}
+              ≈ {formatFiatAmount(spotTradingBalance * displayMeta.referenceRatePerUsdt, displayCurrency)} {displayCurrency}
             </div>
           )}
         </div>
 
+        <div className="px-4 py-3">
+          <div className="text-xs font-medium text-[#9B8F79]">Coin Presale</div>
+          <div className="mt-1 text-lg font-bold font-mono-tabular text-[#E2E2EA]">
+            ${formatUsd(presalePrincipal)}
+          </div>
+        </div>
+
         <div className="px-4 py-3 bg-[#3FE397]/5">
-          <div className="text-xs font-medium text-[#D3C5AC]">Staking Profit</div>
+          <div className="text-xs font-medium text-[#D3C5AC]">Stake</div>
           <div className="mt-1 text-lg font-bold font-mono-tabular text-[#3FE397]">
-            ${formatUsd(user.profit_balance || 0)}
+            ${formatUsd(activeStakePrincipal + Number(user.profit_balance || 0))}
           </div>
         </div>
 
         <div className="px-4 py-3 bg-[#1D1F26]">
-          <div className="text-xs font-medium text-[#9B8F79]">Held in Review</div>
+          <div className="text-xs font-medium text-[#9B8F79]">Locked Funds</div>
           <div className="mt-1 text-lg font-bold font-mono-tabular text-[#E2E2EA]">
             ${formatUsd(user.locked_balance)}
           </div>
         </div>
 
-        <div className="px-4 py-3 flex items-center justify-between gap-2">
-          <div>
-            <div className="text-xs font-medium text-[#9B8F79]">Pending Requests</div>
-            <div className="mt-1 text-lg font-bold font-mono-tabular text-[#F0B90B]">
-              {pendingDepositCount + pendingWithdrawCount}
-            </div>
-          </div>
-          <div className="text-xs text-[#9B8F79] font-mono-tabular text-right">
-            {pendingDepositCount} Dep · {pendingWithdrawCount} Wdr
+        <div className="px-4 py-3">
+          <div className="text-xs font-medium text-[#9B8F79]">Claimable</div>
+          <div className="mt-1 text-lg font-bold font-mono-tabular text-[#F0B90B]">
+            ${formatUsd(user.claimable_balance)}
           </div>
         </div>
       </div>
@@ -1112,61 +1206,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         </div>
       )}
 
-      {/* 3-Zone Funding Architecture: 2-Col Mode Rail | 5-Col Terminal | 5-Col Settlement & Queue */}
-      <div className="hidden lg:grid lg:grid-cols-12 gap-5 items-start">
-        {/* Left 2-Col Vertical Mode Switcher Rail (Desktop >= 1024px) */}
-        <aside className="hidden lg:flex lg:col-span-2 flex-col border border-[#33353B] rounded-xl bg-[#191B21] p-2 space-y-1">
-          <div className="px-2.5 py-2 text-xs font-semibold text-[#9B8F79]">
-            Funding Rail
-          </div>
-          <button
-            type="button"
-            onClick={() => switchMode('DEPOSIT')}
-            className={`w-full px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'DEPOSIT'
-                ? 'bg-[#282A30] text-[#E2E2EA] border border-[#33353B]'
-                : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#282A30]/50 border border-transparent'
-            }`}
-          >
-            <ArrowDownLeft className={`w-4 h-4 shrink-0 ${activeTab === 'DEPOSIT' ? 'text-[#3FE397]' : 'text-[#9B8F79]'}`} />
-            <span>Deposit</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode('WITHDRAW')}
-            className={`w-full px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'WITHDRAW'
-                ? 'bg-[#282A30] text-[#E2E2EA] border border-[#33353B]'
-                : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#282A30]/50 border border-transparent'
-            }`}
-          >
-            <ArrowUpRight className={`w-4 h-4 shrink-0 ${activeTab === 'WITHDRAW' ? 'text-[#F6465D]' : 'text-[#9B8F79]'}`} />
-            <span>Withdraw</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode('SEND')}
-            className={`w-full px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'SEND'
-                ? 'bg-[#282A30] text-[#E2E2EA] border border-[#33353B]'
-                : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#282A30]/50 border border-transparent'
-            }`}
-          >
-            <Send className={`w-4 h-4 shrink-0 ${activeTab === 'SEND' ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
-            <span>Send USDT</span>
-          </button>
-
-          <div className="pt-2 mt-2 border-t border-[#33353B] px-2.5 py-2 text-xs text-[#9B8F79] space-y-1">
-            <div className="flex items-center gap-1.5 font-semibold text-[#E2E2EA]">
-              <CryptoIcon symbol="USDT" size="xs" />
-              <span>USDT Tether</span>
-            </div>
-            <div>Zero treasury deposit fee</div>
-          </div>
-        </aside>
-
-        {/* Center 5-Col: Deposit / Withdraw / Send Terminal */}
-        <section className="lg:col-span-5 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+      {/* Two-column wallet terminal and settlement overview */}
+      <div className="hidden lg:grid lg:grid-cols-12 gap-4 items-start">
+        {/* Funding terminal */}
+        <section className="lg:col-span-7 border border-[#33353B] rounded-lg bg-[#191B21] overflow-hidden">
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26] gap-3">
             <div className="hidden lg:flex items-center gap-2 text-sm font-bold text-[#E2E2EA]">
               <span>
@@ -1179,7 +1222,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             </div>
 
             <div
-              className="lg:hidden inline-flex items-center gap-1 p-1 bg-[#111319] border border-[#33353B] rounded-lg"
+              className="inline-flex items-center gap-1 p-1 bg-[#111319] border border-[#33353B] rounded-md"
               role="tablist"
               aria-label="Funding Operation"
             >
@@ -1684,8 +1727,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         </section>
 
         {/* Right 5-Col: Live Settlement Summary + Unified Deposit & Withdrawal Queue */}
-        <aside className="lg:col-span-5 space-y-5">
-          <div className="border border-[#33353B] rounded-xl bg-[#191B21] p-6 space-y-4">
+        <aside className="lg:col-span-5 space-y-4">
+          <div className="border border-[#33353B] rounded-lg bg-[#191B21] p-4 space-y-4">
             <div className="flex items-center justify-between border-b border-[#33353B] pb-3">
               <h2 className="text-sm font-bold text-[#E2E2EA]">Settlement Summary</h2>
               <span className="text-xs font-medium text-[#9B8F79]">
@@ -1775,7 +1818,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             </div>
 
             {/* Mobile Queue Cards (< md) */}
-            <div className="md:hidden border border-[#33353B] rounded-2xl bg-[#191B21] divide-y divide-[#33353B] overflow-hidden">
+            <div className="md:hidden border border-[#33353B] rounded-lg bg-[#191B21] divide-y divide-[#33353B] overflow-hidden">
               {unifiedQueue.length === 0 ? (
                 <div className="py-8 px-4 text-center text-xs text-[#9B8F79]">
                   No deposit or withdrawal requests submitted yet.
@@ -1846,7 +1889,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               )}
             </div>
 
-            <div className="hidden md:block border border-[#33353B] rounded-xl bg-[#191B21] overflow-x-auto max-h-[340px] overflow-y-auto">
+            <div className="hidden md:block border border-[#33353B] rounded-lg bg-[#191B21] overflow-x-auto max-h-[340px] overflow-y-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">

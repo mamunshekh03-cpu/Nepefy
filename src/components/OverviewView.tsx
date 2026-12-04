@@ -92,9 +92,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const [stakingPositions, setStakingPositions] = useState<StakingPosition[]>([]);
   const [stakingDailyLogs, setStakingDailyLogs] = useState<StakingDailyLog[]>([]);
   const [chartRange, setChartRange] = useState<EquityRange>('7D');
+  const [chartView, setChartView] = useState<'EQUITY' | 'VOLUME'>('EQUITY');
   const [hoverPointIdx, setHoverPointIdx] = useState<number | null>(null);
   const [hideBalance, setHideBalance] = useState(false);
+  const [usdtBdtRate, setUsdtBdtRate] = useState<number>(() => getCurrencyMeta('BDT').referenceRatePerUsdt);
   const [mobileMarketTab, setMobileMarketTab] = useState<'HOT' | 'GAINERS' | 'VOL'>('HOT');
+  const [showAllMobileMarkets, setShowAllMobileMarkets] = useState(false);
   const [holdingsTab, setHoldingsTab] = useState<HoldingsTab>('HOLDINGS');
   const [marketWatchFilter, setMarketWatchFilter] = useState<MarketWatchFilter>('TOP');
   const chartWrapRef = useRef<HTMLDivElement | null>(null);
@@ -131,6 +134,27 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       active = false;
     };
   }, [user.id, ledger.length]);
+
+  // Binance P2P USDT/BDT reference rate, refreshed every few minutes.
+  useEffect(() => {
+    let active = true;
+    const loadRate = () => {
+      apiFetch<{ rate?: number }>('/api/rates/usdt-bdt')
+        .then((res) => {
+          const rate = Number(res?.rate || 0);
+          if (active && Number.isFinite(rate) && rate > 0) {
+            setUsdtBdtRate(rate);
+          }
+        })
+        .catch(() => {});
+    };
+    loadRate();
+    const timer = window.setInterval(loadRate, 5 * 60 * 1000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
 
   const accountId = user.uid || user.id;
   const countryShortCode = getCountryShortCode(user.country);
@@ -247,6 +271,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     escrowedLimitSellValue +
     openPositionEquity;
   const baseEquity = totalEquity - todayPnl;
+  const bdtEquivalent = totalEquity * usdtBdtRate;
   const todayPnlPct = baseEquity > 0 ? (todayPnl / baseEquity) * 100 : 0;
 
   const formatSignedUsd = (val: number) =>
@@ -393,6 +418,77 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     };
   }, [chartRange, ledger, trades, stakingPositions, stakingDailyLogs, totalEquity, unrealizedPnl, user.created_at]);
 
+  const volumeSeries = useMemo(() => {
+    const nowMs = Date.now();
+    const durationMs =
+      chartRange === '24H' ? 24 * 60 * 60 * 1000 : chartRange === '7D' ? 7 * 24 * 60 * 60 * 1000 : 30 * 24 * 60 * 60 * 1000;
+    const bucketMs = chartRange === '30D' ? 6 * 60 * 60 * 1000 : 60 * 60 * 1000;
+    const startTime = nowMs - durationMs;
+    const points = Array.from({ length: durationMs / bucketMs }, (_, index) => ({
+      key: String(startTime + index * bucketMs),
+      volume: 0,
+      tradeCount: 0,
+    }));
+    if (points.length === 0) {
+      const emptyLabel = new Date(nowMs).toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+      return {
+        points,
+        total: 0,
+        max: 0,
+        tradeCount: 0,
+        axisMax: 1,
+        startLabel: emptyLabel,
+        middleLabel: emptyLabel,
+        endLabel: emptyLabel,
+      };
+    }
+
+    let tradeCount = 0;
+
+    for (const trade of trades) {
+      const executed =
+        trade.order_mode === 'POSITION'
+          ? trade.status === 'OPEN' || trade.status === 'SETTLED'
+          : trade.status === 'SETTLED';
+      if (!executed) continue;
+
+      const timestamp = Date.parse(trade.created_at);
+      const amount = Number(trade.amount_usd || 0);
+      if (
+        !Number.isFinite(timestamp) ||
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        timestamp < startTime ||
+        timestamp > nowMs
+      ) continue;
+
+      const pointIndex = Math.min(points.length - 1, Math.floor((timestamp - startTime) / bucketMs));
+      const notional = amount * (trade.order_mode === 'POSITION' ? 5 : 1);
+      points[pointIndex].volume += notional;
+      points[pointIndex].tradeCount += 1;
+      tradeCount += 1;
+    }
+
+    const total = points.reduce((sum, point) => sum + point.volume, 0);
+    const max = points.reduce((largest, point) => Math.max(largest, point.volume), 0);
+    const scale = max > 0 ? 10 ** Math.floor(Math.log10(max / 4)) : 1;
+    const tickStep = max > 0 ? Math.ceil(max / 4 / scale) * scale : 1;
+    const dateLabel = (timestamp: number) =>
+      chartRange === '24H'
+        ? new Date(timestamp).toLocaleTimeString('en-US', { hour: 'numeric' })
+        : new Date(timestamp).toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+    return {
+      points,
+      total,
+      max,
+      tradeCount,
+      axisMax: tickStep * 4,
+      startLabel: dateLabel(startTime),
+      middleLabel: dateLabel(startTime + durationMs / 2),
+      endLabel: dateLabel(nowMs),
+    };
+  }, [chartRange, trades]);
+
   const allocationItems = useMemo(() => {
     const stakingTotal = Math.max(0, activeStakedPrincipal + Number(user.profit_balance || 0));
     const items = [
@@ -430,8 +526,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     } else if (mobileMarketTab === 'VOL') {
       list.sort((a, b) => Number(b.turnover_24h || 0) - Number(a.turnover_24h || 0));
     }
-    return list.slice(0, 6);
-  }, [markets, mobileMarketTab]);
+    return showAllMobileMarkets ? list : list.slice(0, 10);
+  }, [markets, mobileMarketTab, showAllMobileMarkets]);
 
   const maskBalance = (text: string) => (hideBalance ? '••••••' : text);
 
@@ -439,13 +535,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     <>
       {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
       <div className="lg:hidden space-y-4">
-        {/* Portfolio Balance Card (Stitch) */}
-        <section className="relative overflow-hidden rounded-2xl border border-[#2B303C] border-l-2 border-l-[#F0B90B]/75 bg-[#1D1F26] bg-gradient-to-r from-[#F0B90B]/[0.035] to-[#1D1F26] p-4 space-y-3">
-          <div className="absolute -right-10 -top-10 w-32 h-32 rounded-full bg-[#F0B90B]/5 blur-2xl pointer-events-none" />
+        {/* Portfolio balance hero */}
+        <section className="relative pt-1">
+          <div className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full bg-[#F0B90B]/10 blur-3xl" aria-hidden="true" />
 
           <div className="relative flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-[13px] text-[#94A3B8] truncate">Total Portfolio Value</span>
+              <span className="text-[13px] text-[#94A3B8] truncate">Total portfolio value</span>
               <button
                 type="button"
                 onClick={() => setHideBalance((v) => !v)}
@@ -456,7 +552,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </button>
             </div>
 
-            <div className={`flex items-center gap-0.5 px-2 py-0.5 rounded-full shrink-0 ${todayPnlPct >= 0 ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#F6465D]/15 text-[#F6465D]'}`}>
+            <div className={`flex items-center gap-1 px-2.5 py-1 rounded-full shrink-0 ${todayPnlPct >= 0 ? 'bg-[#3FE397]/12 text-[#3FE397]' : 'bg-[#F6465D]/12 text-[#F6465D]'}`}>
               {todayPnlPct >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
               <span className="text-[12px] font-bold font-mono-tabular leading-none">
                 {hideBalance ? '••••' : `${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%`}
@@ -464,19 +560,35 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <div className="relative flex items-baseline gap-1.5">
-            <span className="text-[28px] leading-9 font-bold tracking-tight font-mono-tabular text-[#F8FAFC]">
-              {maskBalance(`$${formatUsd(totalEquity)}`)}
-            </span>
-            <span className="text-xs font-semibold text-[#94A3B8]">USDT</span>
+          <div className="relative mt-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+            <div className="flex items-baseline gap-1.5 min-w-0">
+              <span className="text-[34px] leading-[1.1] font-bold tracking-tight font-mono-tabular text-[#F8FAFC]">
+                {maskBalance(`$${formatUsd(totalEquity)}`)}
+              </span>
+              <span className="text-xs font-semibold text-[#94A3B8]">USDT</span>
+            </div>
+            <div className="shrink-0 pb-1 text-right">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#94A3B8]">
+                Today&apos;s PnL
+              </div>
+              <div
+                className={`text-[13px] font-bold font-mono-tabular ${
+                  todayPnl >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                }`}
+              >
+                {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
+              </div>
+            </div>
           </div>
 
-          <div className="relative flex items-center justify-between gap-2 pt-2.5 border-t border-[#1F232D]">
-            <span className="text-[13px] text-[#94A3B8]">
-              Today&apos;s PnL:{' '}
-              <span className={`font-bold font-mono-tabular ${todayPnl >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}`}>
-                {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
-              </span>
+          <div className="relative mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <span className="text-[12px] font-medium font-mono-tabular text-[#94A3B8]">
+              {hideBalance
+                ? '≈ ৳•••• BDT'
+                : `≈ ৳${bdtEquivalent.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })} BDT`}
             </span>
             <button
               type="button"
@@ -490,7 +602,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </section>
 
         {/* Primary Quick Actions */}
-        <div className="grid grid-cols-4 gap-y-3.5 gap-x-1 px-1">
+        <div className="grid grid-cols-4 gap-2">
           {(
             [
               { label: 'Deposit', icon: ArrowDownLeft, tab: 'funding' },
@@ -505,14 +617,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 key={act.label}
                 type="button"
                 onClick={() => onNavigate(act.tab)}
-                className="flex flex-col items-center gap-1.5 focus:outline-none active:opacity-75 transition-opacity"
+                className="flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-white/[0.04] py-3 focus:outline-none active:scale-95 transition-transform"
               >
-                <span
-                  className="w-12 h-12 rounded-2xl border border-[#1F232D] bg-[#1D1F26] flex items-center justify-center transition-transform active:scale-95 text-[#E2E2EA]"
-                >
-                  <Icon className="w-[21px] h-[21px]" />
-                </span>
-                <span className="text-[12px] font-medium text-[#E2E2EA]">{act.label}</span>
+                <Icon className="w-5 h-5 text-[#E2E2EA]" />
+                <span className="text-[11px] font-medium text-[#94A3B8]">{act.label}</span>
               </button>
             );
           })}
@@ -522,16 +630,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('rewards')}
-          className="w-full overflow-hidden rounded-2xl border border-[#2B303C] border-l-2 border-l-[#F0B90B]/75 bg-gradient-to-r from-[#F0B90B]/[0.035] to-[#1D1F26] p-4 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-transform"
+          className="w-full flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#F0B90B]/15 via-[#F0B90B]/[0.05] to-transparent px-4 py-3.5 text-left active:scale-[0.99] transition-transform"
         >
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex items-center gap-1.5">
-              <Trophy className="w-4 h-4 text-[#FFD87F] shrink-0" />
-              <span className="text-[11px] font-bold text-[#FFD87F] truncate">Lucky Jackpot Draw • LIVE</span>
+          <div className="flex items-center gap-3 min-w-0">
+            <Trophy className="w-5 h-5 text-[#FFD87F] shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold text-[#FFD87F] truncate">Lucky Jackpot Draw · Live</div>
+              <div className="text-sm font-semibold text-[#F8FAFC] truncate">Win rewards in the quarterly prize pool</div>
             </div>
-            <div className="text-base font-bold text-[#F8FAFC] truncate">Win rewards in the quarterly prize pool</div>
           </div>
-          <span className="shrink-0 min-h-[36px] px-4 inline-flex items-center justify-center rounded-xl bg-[#F0B90B] text-[#0B0E11] text-[13px] font-bold">
+          <span className="shrink-0 min-h-[34px] px-4 inline-flex items-center justify-center rounded-full bg-[#F0B90B] text-[#0B0E11] text-xs font-bold">
             Join
           </span>
         </button>
@@ -540,10 +648,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('presale')}
-          className="w-full rounded-xl border border-[#1F232D] bg-[#1D1F26] px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#282A30] active:scale-[0.99] transition-all"
+          className="w-full rounded-2xl bg-white/[0.03] px-3.5 py-3 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-all"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Coins className="w-[18px] h-[18px] text-[#3FE397] shrink-0" />
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-9 h-9 rounded-full bg-[#3FE397]/10 flex items-center justify-center shrink-0">
+              <Coins className="w-[18px] h-[18px] text-[#3FE397]" />
+            </span>
             <div className="min-w-0">
               <div className="text-[13px] font-semibold text-[#F8FAFC] truncate">Coin Presale Live</div>
               <div className="text-[11px] text-[#94A3B8] truncate">Early token allocations</div>
@@ -552,25 +662,31 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <ChevronRight className="w-5 h-5 text-[#94A3B8] shrink-0" />
         </button>
 
-        {/* Hot Gainers */}
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
+        {/* Markets */}
+        <section className="space-y-2">
+          <div className="flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="text-[17px] font-bold text-[#F8FAFC]">Hot Gainers</h2>
-              <p className="text-xs text-[#94A3B8] mt-0.5">24h Vol</p>
+              <h2 className="text-[17px] font-bold text-[#F8FAFC]">
+                {showAllMobileMarkets ? 'All coins' : 'Top 10 coins'}
+              </h2>
+              <p className="text-xs text-[#94A3B8] mt-0.5">Live 24h market</p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('spot')}
-              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#F0B90B] hover:text-[#FFD87F] shrink-0 transition-colors"
-            >
-              <span>View All</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            {markets.length > 10 && (
+              <button
+                type="button"
+                onClick={() => setShowAllMobileMarkets((v) => !v)}
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#F0B90B] hover:text-[#FFD87F] shrink-0 transition-colors"
+              >
+                <span>{showAllMobileMarkets ? 'Show less' : `View all ${markets.length}`}</span>
+                <ArrowRight
+                  className={`w-4 h-4 transition-transform ${showAllMobileMarkets ? 'rotate-90' : ''}`}
+                />
+              </button>
+            )}
           </div>
 
-          <div className="rounded-2xl border border-[#1F232D] bg-[#1D1F26] px-3.5 py-1.5">
-            {mobileMarkets.map((m, index) => {
+          <div className="divide-y divide-white/[0.05]">
+            {mobileMarkets.map((m) => {
               const pDec = getPriceDecimals(m.current_price);
               const isUp = m.change_24h_pct >= 0;
               const spark = (m.history || []).slice(-16).map((pt) => Number(pt.price));
@@ -579,9 +695,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   key={`mob-mkt-${m.symbol}`}
                   type="button"
                   onClick={() => onNavigate('spot', m.symbol)}
-                  className={`w-full flex items-center gap-3 py-3 text-left active:opacity-80 transition-opacity ${
-                    index < mobileMarkets.length - 1 ? 'border-b border-[#1F232D]' : ''
-                  }`}
+                  className="w-full flex items-center gap-3 py-3 text-left active:opacity-80 transition-opacity"
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <CryptoIcon symbol={m.base_asset} className="w-9 h-9 shrink-0" />
@@ -670,15 +784,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => setHideBalance((v) => !v)}
-              className="h-9 px-3.5 inline-flex items-center gap-1.5 text-xs font-medium border border-[#33353B] bg-[#191B21] hover:bg-[#282A30] text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
-              aria-label={hideBalance ? 'Show balances' : 'Hide balances'}
-            >
-              {hideBalance ? <Eye className="w-3.5 h-3.5 text-[#9B8F79]" /> : <EyeOff className="w-3.5 h-3.5 text-[#9B8F79]" />}
-              <span>{hideBalance ? 'Show Balances' : 'Hide Balances'}</span>
-            </button>
-            <button
-              type="button"
               onClick={() => onNavigate('funding')}
               className="h-9 px-4 text-xs font-medium border border-[#33353B] bg-[#191B21] hover:bg-[#282A30] text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
@@ -711,14 +816,32 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {/* Equity Summary + 2x2 Quick Actions */}
             <section className="rounded-xl bg-[#191B21] border border-[#33353B] p-5 space-y-4">
               <div className="space-y-1.5">
-                <div className="text-xs font-medium text-[#9B8F79]">Estimated Total Equity</div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-medium text-[#9B8F79]">Estimated Total Equity</span>
+                  <button
+                    type="button"
+                    onClick={() => setHideBalance((v) => !v)}
+                    aria-label={hideBalance ? 'Show balances' : 'Hide balances'}
+                    title={hideBalance ? 'Show balances' : 'Hide balances'}
+                    className="p-1 rounded-md text-[#9B8F79] hover:text-[#F0B90B] hover:bg-[#282A30] transition-colors cursor-pointer"
+                  >
+                    {hideBalance ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
                 <div className="text-3xl font-bold tracking-tight font-mono-tabular leading-tight text-[#E2E2EA]">
                   {maskBalance(`$${formatUsd(totalEquity)}`)}
                   <span className="ml-1.5 text-sm font-semibold text-[#9B8F79]">USDT</span>
                 </div>
                 {!hideBalance && countryShortCode && countryShortCode !== 'USD' && (
                   <div className="text-xs font-mono-tabular text-[#9B8F79]">
-                    ≈ {formatFiatAmount(totalEquity * getCurrencyMeta(countryShortCode).referenceRatePerUsdt, countryShortCode)}{' '}
+                    ≈{' '}
+                    {formatFiatAmount(
+                      totalEquity *
+                        (countryShortCode === 'BDT'
+                          ? usdtBdtRate
+                          : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
+                      countryShortCode
+                    )}{' '}
                     {countryShortCode}
                   </div>
                 )}
@@ -897,17 +1020,30 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="col-span-6 flex flex-col gap-4 min-w-0">
             {/* Equity Trajectory Chart Card */}
             <section className="rounded-xl bg-[#191B21] border border-[#33353B] p-5 flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-sm font-bold text-[#E2E2EA]">Equity Trajectory</h2>
-                  <div className="text-xs font-mono-tabular text-[#9B8F79] mt-0.5">
-                    {chartRange} Change{' '}
-                    <strong className={chartSeries.periodDelta >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}>
-                      {hideBalance
-                        ? '••••'
-                        : `${formatSignedUsd(chartSeries.periodDelta)} (${chartSeries.periodDelta >= 0 ? '+' : ''}${chartSeries.periodPct.toFixed(1)}%)`}
-                    </strong>
-                  </div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div role="tablist" aria-label="Portfolio chart" className="flex items-center gap-1 p-1 bg-[#1D1F26] border border-[#33353B] rounded-lg">
+                  {([
+                    { key: 'EQUITY', label: 'Equity Trajectory' },
+                    { key: 'VOLUME', label: 'Volume' },
+                  ] as const).map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={chartView === tab.key}
+                      onClick={() => {
+                        setChartView(tab.key);
+                        setHoverPointIdx(null);
+                      }}
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                        chartView === tab.key
+                          ? 'bg-[#282A30] text-[#F0B90B]'
+                          : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
 
                 <div className="flex items-center gap-1 p-1 bg-[#1D1F26] border border-[#33353B] rounded-lg shrink-0">
@@ -930,9 +1066,27 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   ))}
                 </div>
               </div>
+              <div className="text-xs font-mono-tabular text-[#9B8F79]">
+                {chartView === 'EQUITY' ? (
+                  <>
+                    {chartRange} Change{' '}
+                    <strong className={chartSeries.periodDelta >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}>
+                      {hideBalance
+                        ? '••••'
+                        : `${formatSignedUsd(chartSeries.periodDelta)} (${chartSeries.periodDelta >= 0 ? '+' : ''}${chartSeries.periodPct.toFixed(1)}%)`}
+                    </strong>
+                  </>
+                ) : (
+                  <>
+                    Trade volume · {hideBalance ? '••••' : `$${formatUsd(volumeSeries.total)} USDT`} ·{' '}
+                    {volumeSeries.tradeCount} trades in the latest 50 records
+                  </>
+                )}
+              </div>
 
-              {/* Interactive Dark Equity Trajectory */}
-              {(() => {
+              {/* Interactive Equity and Volume Charts */}
+              <div ref={chartWrapRef} className="w-full min-w-0">
+              {chartView === 'EQUITY' ? (() => {
                 const w = Math.max(320, chartWidth);
                 const h = 164;
                 const yAxisPad = 52;
@@ -978,8 +1132,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${v.toFixed(0)}`;
 
                 return (
-                  <div className="space-y-1.5">
-                    <div ref={chartWrapRef} className="relative w-full select-none">
+                  <div className="relative space-y-1.5">
                       {hoveredPt && (
                         <div
                           className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-md bg-[#282A30] border border-[#33353B] text-[#E2E2EA] px-2.5 py-1 text-xs font-mono-tabular shadow-md whitespace-nowrap"
@@ -1077,7 +1230,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           />
                         ))}
                       </svg>
-                    </div>
 
                     <div
                       className="flex items-center justify-between text-xs font-mono-tabular text-[#9B8F79]"
@@ -1092,7 +1244,106 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     </div>
                   </div>
                 );
+              })() : (() => {
+                const w = Math.max(320, chartWidth);
+                const h = 224;
+                const padLeft = 58;
+                const padRight = 8;
+                const padTop = 10;
+                const padBottom = 30;
+                const plotWidth = w - padLeft - padRight;
+                const plotHeight = h - padTop - padBottom;
+                const step = plotWidth / volumeSeries.points.length;
+                const barWidth = Math.max(1, Math.min(8, step * 0.72));
+                const tickValues = Array.from({ length: 5 }, (_, index) =>
+                  (volumeSeries.axisMax / 4) * index,
+                );
+                const formatVolumeTick = (value: number) =>
+                  value >= 1000 ? `$${(value / 1000).toFixed(1)}k` : `$${value.toFixed(value < 10 ? 1 : 0)}`;
+
+                return (
+                  <div>
+                    <svg
+                      viewBox={`0 0 ${w} ${h}`}
+                      width={w}
+                      height={h}
+                      className="w-full h-[224px] block"
+                      role="img"
+                      aria-label="Trading volume over selected time range"
+                    >
+                      {tickValues.map((value, index) => {
+                        const y = padTop + plotHeight * (1 - index / 4);
+                        return (
+                          <g key={index}>
+                            <line
+                              x1={padLeft}
+                              y1={y}
+                              x2={w - padRight}
+                              y2={y}
+                              stroke="#3A3D45"
+                              strokeDasharray="4 4"
+                              strokeWidth="1"
+                            />
+                            <text
+                              x={padLeft - 8}
+                              y={y + 4}
+                              textAnchor="end"
+                              className="fill-[#9B8F79] text-[11px] font-mono-tabular"
+                            >
+                              {hideBalance ? '•••' : formatVolumeTick(value)}
+                            </text>
+                          </g>
+                        );
+                      })}
+                      {volumeSeries.points.map((point, index) => {
+                        const barHeight = hideBalance
+                          ? 0
+                          : (point.volume / Math.max(volumeSeries.axisMax, 1e-9)) * plotHeight;
+                        const x = padLeft + index * step + (step - barWidth) / 2;
+                        const y = padTop + plotHeight - barHeight;
+                        return (
+                          <g key={point.key}>
+                            <title>
+                              {new Date(Number(point.key)).toLocaleString()} ·{' '}
+                              {hideBalance ? 'volume hidden' : `$${formatUsd(point.volume)} USDT`} ·{' '}
+                              {point.tradeCount} trades
+                            </title>
+                            <rect
+                              x={x}
+                              y={y}
+                              width={barWidth}
+                              height={Math.max(point.volume > 0 && !hideBalance ? 1 : 0, barHeight)}
+                              rx="1"
+                              fill="#3B82F6"
+                            />
+                          </g>
+                        );
+                      })}
+                      {[0, 0.5, 1].map((fraction, index) => {
+                        const label = [volumeSeries.startLabel, volumeSeries.middleLabel, volumeSeries.endLabel][index];
+                        const x = padLeft + plotWidth * fraction;
+                        return (
+                          <text
+                            key={index}
+                            x={x}
+                            y={h - 6}
+                            textAnchor={index === 0 ? 'start' : index === 2 ? 'end' : 'middle'}
+                            className="fill-[#9B8F79] text-[11px] font-mono-tabular"
+                          >
+                            {label}
+                          </text>
+                        );
+                      })}
+                    </svg>
+                    <p className="mt-1 text-[10px] text-[#64748B] text-right">
+                      {volumeSeries.tradeCount > 0
+                        ? `${volumeSeries.tradeCount} trades · latest 50 records`
+                        : 'No executed trades in this range'}
+                    </p>
+                  </div>
+                );
               })()}
+              </div>
 
               {/* Performance Strip Footer */}
               <div className="pt-3.5 border-t border-[#33353B] grid grid-cols-3 gap-4">
@@ -1416,7 +1667,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {/* Ecosystem Launcher */}
             <section className="rounded-xl border border-[#33353B] bg-[#191B21] overflow-hidden flex-1 flex flex-col">
               <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26]">
-                <h2 className="text-xs font-bold text-[#E2E2EA]">Earn &amp; Ecosystem</h2>
+                <h2 className="text-xs font-bold text-[#E2E2EA]">Stake &amp; Ecosystem</h2>
               </div>
               <div className="divide-y divide-[#33353B] flex-1 flex flex-col justify-between">
                 {(
