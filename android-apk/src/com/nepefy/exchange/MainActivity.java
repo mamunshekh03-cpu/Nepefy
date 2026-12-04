@@ -1,11 +1,13 @@
 package com.nepefy.exchange;
 
 import android.app.Activity;
+import android.Manifest;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -19,8 +21,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -34,12 +38,16 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends Activity {
 
     private static final String PREFS = "nepefy_prefs";
     private static final String KEY_SERVER_URL = "server_url";
     private static final int FILE_CHOOSER_REQUEST = 4101;
+    private static final int QR_SCAN_REQUEST = 4102;
+    private static final int CAMERA_PERMISSION_REQUEST = 1001;
     private static final String TAG = "NepefyWeb";
     private static final String BACKGROUND = "#111319";
     private static final String ACCENT = "#F0B90B";
@@ -49,6 +57,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private String serverUrl;
     private boolean serverDialogOpen = false;
+    private boolean pendingScanAfterPermission = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -86,6 +95,7 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         configureWebView();
+        webView.addJavascriptInterface(new NepefyAndroidBridge(), "NepefyAndroid");
         webView.loadUrl(serverUrl);
     }
 
@@ -152,6 +162,23 @@ public class MainActivity extends Activity {
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                // HTTPS origin-এ WebView getUserMedia-র পারমিশন গ্রান্ট।
+                runOnUiThread(() -> {
+                    String[] resources = request.getResources();
+                    if (resources == null || resources.length == 0) {
+                        request.deny();
+                        return;
+                    }
+                    Map<String, Boolean> granted = new HashMap<>();
+                    for (String r : resources) {
+                        granted.put(r, true);
+                    }
+                    request.grant(granted.keySet().toArray(new String[0]));
+                });
+            }
+
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
                 progressBar.setProgress(newProgress);
@@ -278,6 +305,19 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == QR_SCAN_REQUEST) {
+            if (resultCode == RESULT_OK && data != null) {
+                String text = data.getStringExtra(QrScanActivity.EXTRA_RESULT);
+                if (text != null && !text.isEmpty()) {
+                    runJs("window.__nepefyQrResult && window.__nepefyQrResult(" + jsString(text) + ")");
+                } else {
+                    runJs("window.__nepefyQrError && window.__nepefyQrError('No QR code detected.')");
+                }
+            } else {
+                runJs("window.__nepefyQrError && window.__nepefyQrError('QR scan cancelled.')");
+            }
+            return;
+        }
         if (requestCode == FILE_CHOOSER_REQUEST) {
             if (filePathCallback != null) {
                 Uri[] results = null;
@@ -290,6 +330,85 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == CAMERA_PERMISSION_REQUEST) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted && pendingScanAfterPermission) {
+                pendingScanAfterPermission = false;
+                launchQrScanner();
+            } else if (!granted) {
+                pendingScanAfterPermission = false;
+                runJs("window.__nepefyQrError && window.__nepefyQrError('Camera permission is required to scan a QR code.')");
+            }
+        }
+    }
+
+    private void runJs(String script) {
+        if (webView == null) return;
+        webView.evaluateJavascript(script, null);
+    }
+
+    private static String jsString(String value) {
+        if (value == null) return "null";
+        StringBuilder sb = new StringBuilder("\"");
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            switch (c) {
+                case '\\': sb.append("\\\\"); break;
+                case '"': sb.append("\\\""); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+            }
+        }
+        return sb.append("\"").toString();
+    }
+
+    private void launchQrScanner() {
+        try {
+            Intent intent = new Intent(this, QrScanActivity.class);
+            startActivityForResult(intent, QR_SCAN_REQUEST);
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to launch QR scanner", e);
+            runJs("window.__nepefyQrError && window.__nepefyQrError('Unable to open camera.')");
+        }
+    }
+
+    private boolean hasCameraPermission() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+                || checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    // JS থেকে কল হবে — নেটিভ ক্যামেরা দিয়ে QR স্ক্যান।
+    public class NepefyAndroidBridge {
+        @JavascriptInterface
+        public boolean isApp() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public void scanQr() {
+            runOnUiThread(() -> {
+                if (hasCameraPermission()) {
+                    launchQrScanner();
+                } else {
+                    pendingScanAfterPermission = true;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION_REQUEST);
+                    }
+                }
+            });
+        }
     }
 
     private void showServerDialog() {

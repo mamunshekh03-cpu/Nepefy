@@ -606,7 +606,7 @@ async function startServer() {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     if (process.env.NODE_ENV === 'production') {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
@@ -1329,7 +1329,7 @@ async function startServer() {
     });
 
     const host = req.get('host');
-    const origin = req.headers.origin || (host ? `${req.protocol}://${host}` : process.env.APP_URL || 'http://localhost:3000');
+    const origin = process.env.APP_URL || req.headers.origin || (host ? `${req.protocol}://${host}` : 'http://localhost:3000');
     const qrPayload = `${origin}/?qr_pair=${encodeURIComponent(id)}&s=${encodeURIComponent(secret)}`;
     const qrDataUrl = await QRCode.toDataURL(qrPayload, {
       width: 240,
@@ -1438,7 +1438,7 @@ async function startServer() {
     });
 
     const host = req.get('host');
-    const origin = req.headers.origin || (host ? `${req.protocol}://${host}` : process.env.APP_URL || 'http://localhost:3000');
+    const origin = process.env.APP_URL || req.headers.origin || (host ? `${req.protocol}://${host}` : 'http://localhost:3000');
     const qrPayload = `${origin}/?qr_claim=${encodeURIComponent(id)}&s=${encodeURIComponent(secret)}`;
     const qrDataUrl = await QRCode.toDataURL(qrPayload, {
       width: 240,

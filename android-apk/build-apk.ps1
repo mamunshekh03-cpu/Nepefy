@@ -86,6 +86,21 @@ foreach ($tool in @($aapt2, $d8, $zipalign, $apksigner, $androidJar, $javac)) {
     if (-not (Test-Path $tool)) { throw "Missing build tool: $tool" }
 }
 
+# ZXing core (pure-Java QR decoder) — APK-এর নেটিভ স্ক্যানারের জন্য।
+$libsDir = Join-Path $root "libs"
+$null = New-Item -ItemType Directory -Force -Path $libsDir
+$zxingJar = Join-Path $libsDir "zxing-core-3.5.3.jar"
+if (-not (Test-Path $zxingJar)) {
+    Write-Host "Downloading ZXing core..."
+    $zxingUrl = "https://repo1.maven.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar"
+    try {
+        Invoke-WebRequest -Uri $zxingUrl -OutFile $zxingJar -UseBasicParsing -ErrorAction Stop
+    } catch {
+        throw "Failed to download ZXing core from $zxingUrl : $_"
+    }
+}
+if (-not (Test-Path $zxingJar)) { throw "ZXing core jar missing: $zxingJar" }
+
 $ServerUrl = $ServerUrl.Trim()
 if (-not ($ServerUrl.StartsWith("http://") -or $ServerUrl.StartsWith("https://"))) {
     throw "ServerUrl must start with http:// or https://"
@@ -134,19 +149,21 @@ if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 Write-Host "Compiling Java sources..."
 $sources = @(
     (Join-Path $root "src\com\nepefy\exchange\MainActivity.java"),
+    (Join-Path $root "src\com\nepefy\exchange\QrScanActivity.java"),
     (Join-Path $build "generated\com\nepefy\exchange\AppConfig.java")
 )
 $generatedR = Join-Path $build "gen\com\nepefy\exchange\R.java"
 if (Test-Path $generatedR) { $sources += $generatedR }
 
-& $javac -encoding UTF-8 --release 11 -classpath $androidJar -d (Join-Path $build "classes") $sources
+$classPath = "$androidJar;$zxingJar"
+& $javac -encoding UTF-8 --release 11 -classpath $classPath -d (Join-Path $build "classes") $sources
 if ($LASTEXITCODE -ne 0) { throw "javac failed" }
 
 Write-Host "Dexing..."
 & $jar cf (Join-Path $build "classes.jar") -C (Join-Path $build "classes") .
 if ($LASTEXITCODE -ne 0) { throw "jar failed" }
 
-& $d8 --release --min-api 23 --lib $androidJar --output $build (Join-Path $build "classes.jar")
+& $d8 --release --min-api 23 --lib $androidJar --output $build (Join-Path $build "classes.jar") $zxingJar
 if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
 
 Write-Host "Packaging classes.dex..."

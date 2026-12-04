@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { CheckCircle2, QrCode, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, QrCode, RefreshCw, ScanLine, ShieldCheck, X } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 
 export interface QrPairParams {
@@ -35,6 +35,10 @@ export function parseQrPayload(raw: string): QrPairParams | null {
   return null;
 }
 
+// Android APK-এ নেটিভ ক্যামেরা স্ক্যানার ব্যবহার হবে (HTTP LAN-এ WebView getUserMedia কাজ করে না)।
+const isAndroidApp =
+  typeof window !== 'undefined' && !!(window as any).NepefyAndroid;
+
 export const QrConnectModal: React.FC<QrConnectModalProps> = ({
   open,
   onClose,
@@ -54,6 +58,119 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
   } | null>(null);
   const [handoffLoading, setHandoffLoading] = useState(false);
   const [handoffSecondsLeft, setHandoffSecondsLeft] = useState(120);
+  const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  // মোবাইলের ক্যামেরা দিয়ে অন্য ডিভাইসের QR পড়ে সেটি অনুমোদন করা (Binance/Bybit স্টাইল)।
+  useEffect(() => {
+    if (!scanning) return;
+    let cancelled = false;
+    let raf: number | null = null;
+    let stream: MediaStream | null = null;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    const start = async () => {
+      try {
+        const { default: jsQR } = await import('jsqr');
+        if (cancelled) return;
+        const media = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+        });
+        stream = media;
+        const video = videoRef.current;
+        if (cancelled || !video) {
+          media.getTracks().forEach((track) => track.stop());
+          stream = null;
+          return;
+        }
+        video.srcObject = media;
+        await video.play().catch(() => {});
+
+        const tick = () => {
+          if (cancelled) return;
+          const el = videoRef.current;
+          if (el && ctx && el.readyState === el.HAVE_ENOUGH_DATA && el.videoWidth > 0) {
+            canvas.width = el.videoWidth;
+            canvas.height = el.videoHeight;
+            ctx.drawImage(el, 0, 0, canvas.width, canvas.height);
+            const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const decoded = jsQR(frame.data, frame.width, frame.height, {
+              inversionAttempts: 'dontInvert',
+            });
+            if (decoded?.data) {
+              const parsed = parseQrPayload(decoded.data);
+              if (parsed) {
+                setStatusMsg(null);
+                setPendingPair(parsed);
+                setScanning(false);
+                return;
+              }
+              setScanError(
+                'This is not a Nepefy sign-in QR. On the other device open Log In → QR Connect, then scan the code shown there.'
+              );
+            }
+          }
+          raf = window.requestAnimationFrame(tick);
+        };
+        raf = window.requestAnimationFrame(tick);
+      } catch {
+        if (cancelled) return;
+        setScanError('Camera access is required to scan a QR code. Allow camera permission and try again.');
+        setScanning(false);
+      }
+    };
+
+    start();
+
+    return () => {
+      cancelled = true;
+      if (raf !== null) window.cancelAnimationFrame(raf);
+      stream?.getTracks().forEach((track) => track.stop());
+      const el = videoRef.current;
+      if (el) el.srcObject = null;
+    };
+  }, [scanning]);
+
+  // Android APK নেটিভ স্ক্যানার থেকে ফলাফল গ্রহণ করা।
+  useEffect(() => {
+    if (!isAndroidApp) return;
+    const w = window as any;
+    w.__nepefyQrResult = (text: string) => {
+      const parsed = parseQrPayload(text);
+      if (parsed) {
+        setStatusMsg(null);
+        setScanError(null);
+        setPendingPair(parsed);
+      } else {
+        setScanError(
+          'This is not a Nepefy sign-in QR. On the other device open Log In → QR Connect, then scan the code shown there.'
+        );
+      }
+    };
+    w.__nepefyQrError = (msg: string) => {
+      setScanError(msg || 'QR scan was cancelled.');
+    };
+    return () => {
+      delete w.__nepefyQrResult;
+      delete w.__nepefyQrError;
+    };
+  }, []);
+
+  const startScan = () => {
+    setScanError(null);
+    setStatusMsg(null);
+    if (isAndroidApp) {
+      try {
+        (window as any).NepefyAndroid.scanQr();
+      } catch {
+        setScanError('Unable to open camera. Grant camera permission and try again.');
+      }
+    } else {
+      setScanning(true);
+    }
+  };
 
   const loadHandoffQr = async () => {
     setHandoffLoading(true);
@@ -76,7 +193,11 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setScanning(false);
+      setScanError(null);
+      return;
+    }
     if (initialPair) {
       setPendingPair(initialPair);
       setStatusMsg(null);
@@ -153,7 +274,26 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
             </div>
           )}
 
-          {statusMsg?.type === 'ok' ? (
+          {scanning ? (
+            <div className="space-y-3">
+              <div className="relative mx-auto w-full max-w-[260px] aspect-square overflow-hidden rounded-2xl bg-black border border-[#33353B]">
+                <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <div className="w-40 h-40 rounded-2xl border-2 border-[#F0B90B]/80 shadow-[0_0_0_9999px_rgba(17,19,25,0.45)]" />
+                </div>
+              </div>
+              <p className="text-xs text-[#9B8F79] text-center leading-relaxed">
+                Point your camera at the QR code on the device you want to sign in.
+              </p>
+              <button
+                type="button"
+                onClick={() => setScanning(false)}
+                className="w-full h-11 rounded-xl border border-[#33353B] bg-[#282A30] text-xs font-semibold text-[#E2E2EA]"
+              >
+                Cancel Scan
+              </button>
+            </div>
+          ) : statusMsg?.type === 'ok' ? (
             <button
               type="button"
               onClick={onClose}
@@ -196,6 +336,27 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
             </div>
           ) : (
             <div className="space-y-3.5 text-center">
+              {scanError && (
+                <div className="rounded-xl border border-[#F6465D]/30 bg-[#F6465D]/10 px-3.5 py-3 text-xs text-left text-[#F6465D]">
+                  {scanError}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={startScan}
+                className="w-full h-11 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-sm font-bold inline-flex items-center justify-center gap-2"
+              >
+                <ScanLine className="w-4 h-4" />
+                <span>Scan QR Code</span>
+              </button>
+
+              <div className="flex items-center gap-3">
+                <span className="h-px flex-1 bg-[#33353B]" />
+                <span className="text-xs text-[#9B8F79]">or show this code</span>
+                <span className="h-px flex-1 bg-[#33353B]" />
+              </div>
+
               <div className="relative mx-auto w-52 h-52 rounded-2xl bg-white p-3 flex items-center justify-center shadow-lg">
                 {handoffLoading ? (
                   <RefreshCw className="w-7 h-7 text-[#111319] animate-spin" />

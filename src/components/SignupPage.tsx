@@ -168,9 +168,9 @@ export const SignupPage: React.FC<SignupPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12">
+    <div className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
       {/* Left Institutional Onboarding Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:col-span-5 bg-[#1D1F26] border-r border-[#33353B] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
+      <aside className="hidden lg:flex lg:col-span-5 lg:h-screen lg:sticky lg:top-0 bg-[#1D1F26] border-r border-[#33353B] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#F0B90B]/10 blur-[110px]"

@@ -63,6 +63,7 @@ export const NepefyMark: React.FC<NepefyMarkProps> = ({
 
 interface NepefyLogoProps {
   size?: 'sm' | 'md' | 'lg';
+  markSize?: number;
   loading?: boolean;
   darkMode?: boolean;
   className?: string;
@@ -70,6 +71,7 @@ interface NepefyLogoProps {
 
 export const NepefyLogo: React.FC<NepefyLogoProps> = ({
   size = 'md',
+  markSize,
   loading = false,
   darkMode = true,
   className = '',
@@ -84,7 +86,7 @@ export const NepefyLogo: React.FC<NepefyLogoProps> = ({
     return () => clearInterval(interval);
   }, [loading]);
 
-  const markPx = size === 'lg' ? 46 : size === 'sm' ? 28 : 34;
+  const markPx = markSize ?? (size === 'lg' ? 46 : size === 'sm' ? 28 : 34);
   const textSize = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-lg' : 'text-xl';
 
   return (

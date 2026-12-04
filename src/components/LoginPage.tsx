@@ -215,9 +215,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   }, [mode, needs2fa, loading, totpCode]);
 
   return (
-    <div className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12">
+    <div className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
       {/* Left Institutional Brand Showcase Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:col-span-5 bg-[#1D1F26] border-r border-[#33353B] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
+      <aside className="hidden lg:flex lg:col-span-5 lg:h-screen lg:sticky lg:top-0 bg-[#1D1F26] border-r border-[#33353B] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#F0B90B]/10 blur-[110px]"
@@ -303,7 +303,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <div className="lg:bg-[#191B21] lg:border lg:border-[#33353B] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
               <div className="mb-7 text-center lg:mb-6 lg:text-left">
                 <div className="lg:hidden flex justify-center mb-5">
-                  <NepefyLogo size="lg" />
+                  <NepefyLogo size="lg" markSize={34} />
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-[#E2E2EA]">
                 {needs2fa && mode === 'LOGIN'
@@ -383,7 +383,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             )}
 
             {(mode === 'LOGIN' || mode === 'QR') && (
-              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1D1F26] border border-[#33353B] mb-5">
+              <div
+                className={`grid-cols-2 gap-1 p-1 rounded-xl bg-[#1D1F26] border border-[#33353B] mb-5 ${
+                  mode === 'QR' ? 'grid' : 'hidden lg:grid'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => {
