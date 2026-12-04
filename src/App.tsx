@@ -733,7 +733,6 @@ export default function App() {
     return (
       <div className="min-h-screen bg-[#111319] flex flex-col items-center justify-center gap-4 px-6">
         <NepefyLogo size="lg" loading />
-        <p className="text-xs font-medium text-[#9B8F79]">Loading Nepefy workspace...</p>
       </div>
     );
   }

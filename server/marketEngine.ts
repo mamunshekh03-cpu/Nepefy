@@ -482,7 +482,7 @@ export async function fetchLiveKlines(
   const bSym = toBinanceSymbol(symbol);
   const allowedIntervals = new Set(['1m', '5m', '15m', '30m', '1h', '4h', '1d']);
   const safeInterval = allowedIntervals.has(interval) ? interval : '30m';
-  const safeLimit = Math.min(100, Math.max(10, Number(limit) || 40));
+  const safeLimit = Math.min(300, Math.max(10, Number(limit) || 40));
   const cacheKey = `${symbol}:${safeInterval}:${safeLimit}`;
 
   const cached = klineCache.get(cacheKey);

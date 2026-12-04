@@ -49,6 +49,68 @@ interface Candle {
   time: number;
 }
 
+type Timeframe = '1m' | '5m' | '15m' | '30m' | '1h' | '4h' | '1d';
+
+const TIMEFRAME_MS: Record<Timeframe, number> = {
+  '1m': 60_000,
+  '5m': 300_000,
+  '15m': 900_000,
+  '30m': 1_800_000,
+  '1h': 3_600_000,
+  '4h': 14_400_000,
+  '1d': 86_400_000,
+};
+
+const bucketStartFor = (ts: number, intervalMs: number): number => {
+  if (intervalMs >= TIMEFRAME_MS['1d']) {
+    const d = new Date(ts);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  }
+  return Math.floor(ts / intervalMs) * intervalMs;
+};
+
+/**
+ * Offline fallback: turn the live 1s tick history into proper OHLCV candles for
+ * the *selected* timeframe. Previously every timeframe grouped a fixed number
+ * of ticks, which produced candles a few seconds apart and an x-axis where all
+ * labels repeated the same minute.
+ */
+const buildCandlesFromTicks = (
+  ticks: { time: number; price: number; bid?: number; ask?: number }[],
+  timeframe: Timeframe,
+  limit = 120
+): Candle[] => {
+  const intervalMs = TIMEFRAME_MS[timeframe] ?? TIMEFRAME_MS['15m'];
+  const sorted = [...ticks]
+    .filter((t) => Number.isFinite(t.time) && Number.isFinite(t.price) && t.price > 0)
+    .sort((a, b) => a.time - b.time);
+  if (sorted.length === 0) return [];
+
+  const buckets = new Map<number, { time: number; price: number; bid?: number; ask?: number }[]>();
+  for (const tick of sorted) {
+    const key = bucketStartFor(tick.time, intervalMs);
+    const group = buckets.get(key);
+    if (group) group.push(tick);
+    else buckets.set(key, [tick]);
+  }
+
+  const candles: Candle[] = [];
+  buckets.forEach((group, bucketStart) => {
+    const highs = group.map((g) => Math.max(g.price, Number.isFinite(g.ask) ? (g.ask as number) : g.price));
+    const lows = group.map((g) => Math.min(g.price, Number.isFinite(g.bid) ? (g.bid as number) : g.price));
+    candles.push({
+      time: bucketStart,
+      open: group[0].price,
+      high: Math.max(...highs),
+      low: Math.max(0.00000001, Math.min(...lows)),
+      close: group[group.length - 1].price,
+      vol: group.length,
+    });
+  });
+
+  return candles.sort((a, b) => a.time - b.time).slice(-limit);
+};
+
 const formatCompactNumber = (value: number) => {
   const v = Number(value || 0);
   if (!Number.isFinite(v) || v <= 0) return '0';
@@ -115,7 +177,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
   // Chart state
   const [chartViewTab, setChartViewTab] = useState<ChartViewTab>('CHART');
-  const [timeframe, setTimeframe] = useState<'1m' | '5m' | '15m' | '30m' | '1h' | '4h' | '1d'>('15m');
+  const [timeframe, setTimeframe] = useState<Timeframe>('15m');
   const [chartStyle, setChartStyle] = useState<'CANDLES' | 'HOLLOW' | 'GRAPH'>('CANDLES');
   const [showMa, setShowMa] = useState(true);
   const [showEma, setShowEma] = useState(false);
@@ -449,21 +511,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       return cloned;
     }
 
-    const pts = pair.history || [];
-    if (pts.length === 0) return [];
-    const groupSize = timeframe === '1m' ? 1 : timeframe === '5m' ? 2 : 3;
-    const raw: Candle[] = [];
-    for (let i = 0; i < pts.length; i += groupSize) {
-      const slice = pts.slice(i, i + groupSize);
-      const open = slice[0].price;
-      const close = slice[slice.length - 1].price;
-      const vals = slice.map((s) => s.price);
-      const high = Math.max(...vals);
-      const low = Math.max(0.00000001, Math.min(...vals));
-      const vol = Math.abs(close - open) * 20 + 25 + ((i * 19) % 55);
-      raw.push({ open, high, low, close, vol, time: slice[0].time });
-    }
-    return raw;
+    // No Binance klines yet (cold start / regional outage): bucket the live tick
+    // history by the selected timeframe instead of showing seconds-wide candles.
+    return buildCandlesFromTicks(pair.history || [], timeframe, 120);
   }, [liveKlines, pair, timeframe]);
 
   const maxPanOffset = Math.max(0, allCandles.length - zoomBars);
@@ -544,6 +594,12 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
     const tick = Math.pow(10, -qtyDecimals);
     const base = Number(qtyInput) || 0;
     handleQtyChange(Math.max(0, base + dir * tick).toFixed(qtyDecimals));
+  };
+
+  const nudgeTotal = (dir: 1 | -1) => {
+    const tick = 1;
+    const base = Number(orderValueInput) || 0;
+    handleOrderValueChange(Math.max(0, base + dir * tick).toFixed(2));
   };
 
   const toggleFavorite = (symbol: string) => {
@@ -2703,7 +2759,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           </span>
                         </div>
                       ) : (
-                        <div className="flex items-center justify-between gap-1.5 flex-1 min-w-0">
+                        <div className="flex items-center justify-between max-lg:justify-center gap-1.5 max-lg:gap-3 flex-1 min-w-0">
                           <div className="flex lg:hidden items-center gap-2 shrink-0">
                             <button
                               type="button"
@@ -2719,7 +2775,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             step="any"
                             value={priceInput}
                             onChange={(e) => handlePriceInputChange(e.target.value)}
-                            className={`flex-1 text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] bg-transparent ${noSpinInput}`}
+                            className={`flex-1 max-lg:flex-none max-lg:w-[108px] text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] bg-transparent ${noSpinInput}`}
                           />
                           <button
                             type="button"
@@ -2762,7 +2818,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         <span className="text-[11px] lg:text-xs font-medium text-[#848E9C] lg:text-[#9B8F79] shrink-0">
                           Amount ({pair.base_asset})
                         </span>
-                        <div className="flex items-center justify-between gap-1.5 flex-1 min-w-0">
+                        <div className="flex items-center justify-between max-lg:justify-center gap-1.5 max-lg:gap-3 flex-1 min-w-0">
                           <div className="flex lg:hidden items-center gap-2 shrink-0">
                             <button
                               type="button"
@@ -2782,7 +2838,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               setSliderPct(0);
                               handleQtyChange(e.target.value);
                             }}
-                            className={`flex-1 text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] placeholder-[#848E9C] lg:placeholder-[#9B8F79] bg-transparent ${noSpinInput}`}
+                            className={`flex-1 max-lg:flex-none max-lg:w-[108px] text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] placeholder-[#848E9C] lg:placeholder-[#9B8F79] bg-transparent ${noSpinInput}`}
                           />
                           <span className="max-lg:hidden text-xs font-semibold text-[#D3C5AC] shrink-0">{pair.base_asset}</span>
                           <div className="flex lg:hidden items-center gap-2 shrink-0">
@@ -2864,7 +2920,17 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       <span className="text-[11px] lg:text-xs font-medium text-[#848E9C] lg:text-[#9B8F79] shrink-0">
                         {tradeMode === 'SPOT' ? 'Total (USDT)' : 'Margin (USDT)'}
                       </span>
-                      <div className="flex items-center justify-between gap-1.5 flex-1 min-w-0">
+                      <div className="flex items-center justify-between max-lg:justify-center gap-1.5 max-lg:gap-3 flex-1 min-w-0">
+                        <div className="flex lg:hidden items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => nudgeTotal(-1)}
+                            aria-label="Decrease total"
+                            className="w-7 h-7 inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                         <input
                           type="number"
                           step="any"
@@ -2874,9 +2940,19 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             setSliderPct(0);
                             handleOrderValueChange(e.target.value);
                           }}
-                          className={`flex-1 text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] placeholder-[#848E9C] lg:placeholder-[#9B8F79] bg-transparent ${noSpinInput}`}
+                          className={`flex-1 max-lg:flex-none max-lg:w-[108px] text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] placeholder-[#848E9C] lg:placeholder-[#9B8F79] bg-transparent ${noSpinInput}`}
                         />
                         <span className="max-lg:hidden text-xs font-semibold text-[#D3C5AC] shrink-0">USDT</span>
+                        <div className="flex lg:hidden items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => nudgeTotal(1)}
+                            aria-label="Increase total"
+                            className="w-7 h-7 inline-flex items-center justify-center rounded-full border border-[#33353B] bg-[#2B3139] text-[#EAECEF] active:opacity-60 shrink-0"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
