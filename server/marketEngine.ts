@@ -245,25 +245,29 @@ async function seedRealInitialKlines(): Promise<void> {
     topPairs.map(async (pair) => {
       const bSym = toBinanceSymbol(pair.symbol);
       if (!bSym) return;
-      try {
-        const resp = await fetch(
-          `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
-          { signal: AbortSignal.timeout(10000) }
-        );
-        if (!resp.ok) return;
-        const rows = (await resp.json()) as any[];
-        const pts: MarketTickPoint[] = rows.map((r) => {
-          const close = Number(r[4]);
-          const decimals = getPriceDecimals(close);
-          const rounded = Number(close.toFixed(decimals));
-          const { bid, ask } = computeBidAsk(rounded, pair.spread_bps);
-          return { time: Number(r[0]), price: rounded, bid, ask };
-        });
-        if (pts.length > 0) {
-          priceHistory.set(pair.symbol, pts);
+      const seedUrls = [
+        `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
+        `https://data-api.binance.vision/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
+      ];
+      for (const seedUrl of seedUrls) {
+        try {
+          const resp = await fetch(seedUrl, { signal: AbortSignal.timeout(10000) });
+          if (!resp.ok) continue;
+          const rows = (await resp.json()) as any[];
+          const pts: MarketTickPoint[] = rows.map((r) => {
+            const close = Number(r[4]);
+            const decimals = getPriceDecimals(close);
+            const rounded = Number(close.toFixed(decimals));
+            const { bid, ask } = computeBidAsk(rounded, pair.spread_bps);
+            return { time: Number(r[0]), price: rounded, bid, ask };
+          });
+          if (pts.length > 0) {
+            priceHistory.set(pair.symbol, pts);
+            break;
+          }
+        } catch {
+          // try next endpoint
         }
-      } catch {
-        // Fallback already seeded below
       }
     })
   );
@@ -481,28 +485,34 @@ export async function fetchLiveKlines(
   }
 
   if (bSym) {
-    try {
-      const resp = await fetch(
-        `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
-        { signal: AbortSignal.timeout(12000) }
-      );
-      if (resp.ok) {
-        const rows = (await resp.json()) as any[];
-        const data: LiveCandle[] = rows.map((r) => ({
-          time: Number(r[0]),
-          open: Number(r[1]),
-          high: Number(r[2]),
-          low: Number(r[3]),
-          close: Number(r[4]),
-          vol: Number(r[5]),
-        }));
-        if (data.length > 0) {
-          setBoundedCache(klineCache, cacheKey, { ts: Date.now(), data });
-          return data;
+    // Try the primary Binance API first, then the public data mirror
+    // (data-api.binance.vision) which is reachable from regions where the
+    // main REST endpoint times out.
+    const endpoints = [
+      `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
+      `https://data-api.binance.vision/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
+    ];
+    for (const url of endpoints) {
+      try {
+        const resp = await fetch(url, { signal: AbortSignal.timeout(10000) });
+        if (resp.ok) {
+          const rows = (await resp.json()) as any[];
+          const data: LiveCandle[] = rows.map((r) => ({
+            time: Number(r[0]),
+            open: Number(r[1]),
+            high: Number(r[2]),
+            low: Number(r[3]),
+            close: Number(r[4]),
+            vol: Number(r[5]),
+          }));
+          if (data.length > 0) {
+            setBoundedCache(klineCache, cacheKey, { ts: Date.now(), data });
+            return data;
+          }
         }
+      } catch {
+        // try next endpoint
       }
-    } catch {
-      // Fallback below
     }
   }
 
@@ -983,12 +993,15 @@ export async function addGlobalLiveMarketPair(
     `)
     .run(symbol, base, coinName, roundedPrice, safeSpread, changePct, high24, low24, turnover24, nowIso);
 
-  try {
-    const kResp = await fetch(
-      `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
-      { signal: AbortSignal.timeout(10000) }
-    );
-    if (kResp.ok) {
+  const seedUrls = [
+    `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
+    `https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
+  ];
+  let seeded = false;
+  for (const seedUrl of seedUrls) {
+    try {
+      const kResp = await fetch(seedUrl, { signal: AbortSignal.timeout(10000) });
+      if (!kResp.ok) continue;
       const rows = (await kResp.json()) as any[];
       const pts: MarketTickPoint[] = rows.map((r) => {
         const close = Number(Number(r[4]).toFixed(decimals));
@@ -997,9 +1010,14 @@ export async function addGlobalLiveMarketPair(
       });
       if (pts.length > 0) {
         priceHistory.set(symbol, pts);
+        seeded = true;
+        break;
       }
+    } catch {
+      // try next endpoint
     }
-  } catch {
+  }
+  if (!seeded) {
     const { bid, ask } = computeBidAsk(roundedPrice, safeSpread);
     priceHistory.set(symbol, [{ time: Date.now(), price: roundedPrice, bid, ask }]);
   }
