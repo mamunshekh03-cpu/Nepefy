@@ -142,6 +142,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   const apkAvailable = Boolean(publicSettings?.androidApkAvailable);
   const apkVersion = publicSettings?.androidApkVersion || '';
   const apkVersionLabel = apkVersion ? ` v${apkVersion}` : '';
+  const apkUrl = (publicSettings?.androidApkUrl || '').trim();
+  const apkDownloadHref = apkUrl || '/downloads/nepefy.apk';
 
   useEffect(() => {
     const onScroll = () => {
@@ -157,9 +159,11 @@ export const HomePage: React.FC<HomePageProps> = ({
     if (params.get('download') === 'apk') {
       setDownloadModalOpen(true);
     }
-    const targetUrl = apkAvailable
-      ? `${window.location.origin}/downloads/nepefy.apk`
-      : `${window.location.origin}/?download=apk`;
+    const targetUrl = apkUrl
+      ? apkUrl
+      : apkAvailable
+        ? `${window.location.origin}/downloads/nepefy.apk`
+        : `${window.location.origin}/?download=apk`;
     QRCode.toDataURL(targetUrl, {
       width: 220,
       margin: 1,
@@ -167,7 +171,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     })
       .then(setQrDataUrl)
       .catch(() => {});
-  }, [apkAvailable]);
+  }, [apkAvailable, apkUrl]);
 
   const tickerPairs = useMemo(() => markets.slice(0, TICKER_STRIP_LIMIT), [markets]);
 
@@ -1143,7 +1147,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="flex flex-wrap items-center gap-3">
                     {apkAvailable ? (
                       <a
-                        href="/downloads/nepefy.apk"
+                        href={apkDownloadHref}
                         download="Nepefy-Exchange.apk"
                         className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap"
                       >
@@ -1483,7 +1487,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   install Nepefy Exchange.
                 </p>
                 <a
-                  href="/downloads/nepefy.apk"
+                  href={apkDownloadHref}
                   download="Nepefy-Exchange.apk"
                   className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-semibold rounded-full inline-flex items-center justify-center gap-2"
                 >
