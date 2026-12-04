@@ -3,6 +3,26 @@
 A thin native WebView shell around the Nepefy web app. It loads the live site, so
 there is no duplicated UI code and every web deploy is picked up instantly.
 
+## How the app stays in sync with the server
+
+Two independent layers keep the installed app up to date:
+
+1. **Web content (automatic).** `MainActivity` polls
+   `GET {serverUrl}/api/public/app-version` every 30 s while the app is in the
+   foreground (and immediately on `onResume`). The server answers with a
+   fingerprint of the current web bundle (the `dist/index.html` hash, or the
+   `APP_BUILD_VERSION` env var). When the value changes the shell unregisters the
+   stale service worker, clears the WebView cache, and reloads the live site — so
+   a deploy on the PC/server reaches the phone with no manual refresh and without
+   shipping a new APK.
+2. **Native shell (optional OTA).** When the shell's own version is older than
+   `androidApkVersion` in `/api/public/settings`, the app offers to download and
+   install the newer APK (`androidApkUrl`).
+
+The APK defaults to whatever `-ServerUrl` was baked at build time, and the URL can
+be changed in-app without rebuilding: **Android back button → Server URL**, or
+automatically when the page fails to load.
+
 ## Current build
 
 | Item | Value |

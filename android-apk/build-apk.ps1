@@ -1,7 +1,7 @@
 param(
     [string]$ServerUrl = "http://192.168.0.105:3000",
-    [string]$VersionName = "1.0.0",
-    [int]$VersionCode = 1,
+    [string]$VersionName = "2.4.0",
+    [int]$VersionCode = 240,
     [string]$Output = ""
 )
 
@@ -117,12 +117,14 @@ $null = New-Item -ItemType Directory -Force -Path (Join-Path $build "gen")
 $null = New-Item -ItemType Directory -Force -Path (Join-Path $build "classes")
 $null = New-Item -ItemType Directory -Force -Path (Join-Path $build "generated\com\nepefy\exchange")
 
-# Default URL is baked into the APK. It can also be changed inside the app.
+# Default URL + app version are baked into the APK. URL can also be changed inside the app.
 $appConfig = @"
 package com.nepefy.exchange;
 
 final class AppConfig {
     static final String DEFAULT_URL = "$ServerUrl";
+    static final String VERSION_NAME = "$VersionName";
+    static final int VERSION_CODE = $VersionCode;
 
     private AppConfig() {
     }
@@ -142,6 +144,8 @@ Write-Host "Linking resources..."
     -R (Join-Path $build "res.zip") `
     --java (Join-Path $build "gen") `
     --auto-add-overlay `
+    --version-code $VersionCode `
+    --version-name $VersionName `
     --min-sdk-version 23 `
     --target-sdk-version 34
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }

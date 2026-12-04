@@ -3,17 +3,25 @@ package com.nepefy.exchange;
 import android.app.Activity;
 import android.Manifest;
 import android.app.AlertDialog;
+import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.text.InputType;
 import android.util.Log;
 import android.view.Gravity;
@@ -37,6 +45,11 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
@@ -45,6 +58,8 @@ public class MainActivity extends Activity {
 
     private static final String PREFS = "nepefy_prefs";
     private static final String KEY_SERVER_URL = "server_url";
+    private static final String KEY_WEB_VERSION = "web_version";
+    private static final long WEB_VERSION_POLL_MS = 30000L;
     private static final int FILE_CHOOSER_REQUEST = 4101;
     private static final int QR_SCAN_REQUEST = 4102;
     private static final int CAMERA_PERMISSION_REQUEST = 1001;
@@ -58,6 +73,20 @@ public class MainActivity extends Activity {
     private String serverUrl;
     private boolean serverDialogOpen = false;
     private boolean pendingScanAfterPermission = false;
+    private boolean updateCheckDone = false;
+    private long updateDownloadId = -1;
+    private BroadcastReceiver downloadReceiver;
+    private String knownWebVersion = "";
+    private boolean versionPolling = false;
+    private final Handler versionHandler = new Handler(Looper.getMainLooper());
+    private final Runnable versionPollTask = new Runnable() {
+        @Override
+        public void run() {
+            if (!versionPolling) return;
+            checkForWebVersion();
+            versionHandler.postDelayed(this, WEB_VERSION_POLL_MS);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,6 +97,7 @@ public class MainActivity extends Activity {
         if (serverUrl.isEmpty()) {
             serverUrl = AppConfig.DEFAULT_URL;
         }
+        knownWebVersion = prefs.getString(KEY_WEB_VERSION, "");
 
         Window window = getWindow();
         window.setStatusBarColor(Color.parseColor(BACKGROUND));
@@ -149,6 +179,10 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 progressBar.setVisibility(View.GONE);
+                if (!updateCheckDone) {
+                    updateCheckDone = true;
+                    checkForAppUpdate(false);
+                }
             }
 
             @Override
@@ -397,6 +431,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getAppVersion() {
+            return AppConfig.VERSION_NAME;
+        }
+
+        @JavascriptInterface
+        public int getAppVersionCode() {
+            return AppConfig.VERSION_CODE;
+        }
+
+        @JavascriptInterface
         public void scanQr() {
             runOnUiThread(() -> {
                 if (hasCameraPermission()) {
@@ -409,6 +453,281 @@ public class MainActivity extends Activity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public void checkForUpdate() {
+            checkForAppUpdate(true);
+        }
+
+        @JavascriptInterface
+        public void reload() {
+            runOnUiThread(() -> {
+                if (webView != null) {
+                    updateCheckDone = false;
+                    webView.reload();
+                }
+            });
+        }
+    }
+
+    // ---------------- Web bundle auto-update ----------------
+    // The shell polls /api/public/app-version. Whenever the PC/server ships a new
+    // web build the fingerprint changes, so the WebView clears its cache and
+    // reloads the live site on its own — no manual refresh, no new APK.
+
+    private void startWebVersionPolling() {
+        if (versionPolling) return;
+        versionPolling = true;
+        versionHandler.removeCallbacks(versionPollTask);
+        versionHandler.postDelayed(versionPollTask, 3000);
+    }
+
+    private void stopWebVersionPolling() {
+        versionPolling = false;
+        versionHandler.removeCallbacks(versionPollTask);
+    }
+
+    private void checkForWebVersion() {
+        final String base = serverUrl;
+        if (base == null || base.isEmpty()) return;
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(base + "/api/public/app-version");
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(6000);
+                conn.setReadTimeout(6000);
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("Accept", "application/json");
+                conn.setRequestProperty("Cache-Control", "no-cache");
+                if (conn.getResponseCode() != 200) return;
+
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream()))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) sb.append(line);
+                }
+
+                JSONObject root = new JSONObject(sb.toString());
+                final String version = root.optString("version", "").trim();
+                if (version.isEmpty()) return;
+                runOnUiThread(() -> handleWebVersion(version));
+            } catch (Exception e) {
+                Log.w(TAG, "Web version check failed", e);
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }).start();
+    }
+
+    private void handleWebVersion(String version) {
+        if (isFinishing() || webView == null) return;
+        if (knownWebVersion == null || knownWebVersion.isEmpty()) {
+            // First sighting on this device — just remember it, the page is already fresh.
+            knownWebVersion = version;
+            persistWebVersion(version);
+            return;
+        }
+        if (version.equals(knownWebVersion)) return;
+        knownWebVersion = version;
+        persistWebVersion(version);
+        applyWebUpdate();
+    }
+
+    private void persistWebVersion(String version) {
+        getSharedPreferences(PREFS, MODE_PRIVATE)
+                .edit()
+                .putString(KEY_WEB_VERSION, version)
+                .apply();
+    }
+
+    private void applyWebUpdate() {
+        if (webView == null || isFinishing()) return;
+        toastOnUi("Updating to the latest version...");
+        // Drop the service worker + its caches so the reload cannot serve a stale shell.
+        String script = "(function(){try{if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations()"
+                + ".then(function(rs){rs.forEach(function(r){r.unregister();});});}}catch(e){}"
+                + "try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}"
+                + "return 'ok';})()";
+        webView.evaluateJavascript(script, null);
+        versionHandler.postDelayed(() -> {
+            if (webView == null) return;
+            webView.clearCache(true);
+            updateCheckDone = false;
+            webView.loadUrl(serverUrl);
+        }, 500);
+    }
+
+    // ---------------- OTA App Update ----------------
+
+    private void checkForAppUpdate(final boolean manual) {
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(serverUrl + "/api/public/settings");
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(8000);
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("Accept", "application/json");
+
+                int code = conn.getResponseCode();
+                if (code != 200) {
+                    if (manual) toastOnUi("Unable to reach server for update check.");
+                    return;
+                }
+
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream()))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) sb.append(line);
+                }
+
+                JSONObject root = new JSONObject(sb.toString());
+                JSONObject settings = root.optJSONObject("settings");
+                if (settings == null) return;
+
+                String serverVersion = settings.optString("androidApkVersion", "").trim();
+                String apkUrl = settings.optString("androidApkUrl", "").trim();
+                boolean available = settings.optBoolean("androidApkAvailable", false);
+
+                if (serverVersion.isEmpty()) return;
+
+                if (isNewerVersion(serverVersion, AppConfig.VERSION_NAME)) {
+                    final String downloadUrl = !apkUrl.isEmpty()
+                            ? apkUrl
+                            : (available ? serverUrl + "/downloads/nepefy.apk" : "");
+                    if (downloadUrl.isEmpty()) {
+                        if (manual) toastOnUi("Update available but no APK download URL is configured.");
+                        return;
+                    }
+                    final String ver = serverVersion;
+                    runOnUiThread(() -> showUpdateDialog(ver, downloadUrl));
+                } else if (manual) {
+                    toastOnUi("You are on the latest version (" + AppConfig.VERSION_NAME + ").");
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "Update check failed", e);
+                if (manual) toastOnUi("Update check failed. Please try again.");
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }).start();
+    }
+
+    private static boolean isNewerVersion(String server, String current) {
+        int[] s = safeSplit(server);
+        int[] c = safeSplit(current);
+        int len = Math.max(s.length, c.length);
+        for (int i = 0; i < len; i++) {
+            int sv = i < s.length ? s[i] : 0;
+            int cv = i < c.length ? c[i] : 0;
+            if (sv > cv) return true;
+            if (sv < cv) return false;
+        }
+        return false;
+    }
+
+    private static int[] safeSplit(String ver) {
+        if (ver == null) return new int[0];
+        String[] parts = ver.trim().split("\\.");
+        int[] out = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            try {
+                out[i] = Integer.parseInt(parts[i].replaceAll("[^0-9]", ""));
+            } catch (Exception e) {
+                out[i] = 0;
+            }
+        }
+        return out;
+    }
+
+    private void showUpdateDialog(final String serverVersion, final String apkUrl) {
+        if (isFinishing()) return;
+        new AlertDialog.Builder(this)
+                .setTitle("Update Available")
+                .setMessage("A new version " + serverVersion + " is available.\n"
+                        + "Current version: " + AppConfig.VERSION_NAME + "\n\n"
+                        + "Download and install now?")
+                .setPositiveButton("Update", (d, w) -> downloadAndInstall(apkUrl))
+                .setNegativeButton("Later", null)
+                .show();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void downloadAndInstall(String apkUrl) {
+        try {
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(apkUrl));
+            request.setTitle("Nepefy Exchange Update");
+            request.setDescription("Downloading version " + AppConfig.VERSION_NAME);
+            request.setMimeType("application/vnd.android.package-archive");
+            request.setDestinationInExternalFilesDir(this,
+                    Environment.DIRECTORY_DOWNLOADS, "nepefy-update.apk");
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            updateDownloadId = dm.enqueue(request);
+
+            if (downloadReceiver == null) {
+                downloadReceiver = new BroadcastReceiver() {
+                    @Override
+                    public void onReceive(Context context, Intent intent) {
+                        long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                        if (id != updateDownloadId) return;
+                        Uri apkUri = dm.getUriForDownloadedFile(updateDownloadId);
+                        if (apkUri != null) {
+                            installApk(apkUri);
+                        } else {
+                            toastOnUi("APK download failed.");
+                        }
+                    }
+                };
+                IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    registerReceiver(downloadReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+                } else {
+                    registerReceiver(downloadReceiver, filter);
+                }
+            }
+            Toast.makeText(this, "Downloading update...", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Log.w(TAG, "Download failed", e);
+            toastOnUi("Failed to start download.");
+        }
+    }
+
+    private void installApk(Uri apkUri) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (!getPackageManager().canRequestPackageInstalls()) {
+                    new AlertDialog.Builder(this)
+                            .setTitle("Permission required")
+                            .setMessage("Allow Nepefy to install app updates, then try again.")
+                            .setPositiveButton("Open settings", (d, w) -> {
+                                Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        Uri.parse("package:" + getPackageName()));
+                                startActivity(intent);
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                    return;
+                }
+            }
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception e) {
+            Log.w(TAG, "Install intent failed", e);
+            toastOnUi("Unable to open installer.");
+        }
+    }
+
+    private void toastOnUi(final String msg) {
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
     }
 
     private void showServerDialog() {
@@ -433,17 +752,21 @@ public class MainActivity extends Activity {
                         return;
                     }
                     serverUrl = normalized;
+                    knownWebVersion = "";
                     getSharedPreferences(PREFS, MODE_PRIVATE)
                             .edit()
                             .putString(KEY_SERVER_URL, serverUrl)
+                            .putString(KEY_WEB_VERSION, "")
                             .apply();
                     webView.loadUrl(serverUrl);
                 })
                 .setNeutralButton("Use default", (d, which) -> {
                     serverUrl = AppConfig.DEFAULT_URL;
+                    knownWebVersion = "";
                     getSharedPreferences(PREFS, MODE_PRIVATE)
                             .edit()
                             .putString(KEY_SERVER_URL, serverUrl)
+                            .putString(KEY_WEB_VERSION, "")
                             .apply();
                     webView.loadUrl(serverUrl);
                 })
@@ -472,6 +795,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        stopWebVersionPolling();
         if (webView != null) {
             webView.onPause();
         }
@@ -483,10 +807,21 @@ public class MainActivity extends Activity {
         if (webView != null) {
             webView.onResume();
         }
+        // Re-check on every foreground so an update shipped while the app was
+        // backgrounded is applied as soon as the user returns.
+        startWebVersionPolling();
     }
 
     @Override
     protected void onDestroy() {
+        stopWebVersionPolling();
+        if (downloadReceiver != null) {
+            try {
+                unregisterReceiver(downloadReceiver);
+            } catch (Exception ignored) {
+            }
+            downloadReceiver = null;
+        }
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();

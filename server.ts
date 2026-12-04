@@ -97,6 +97,38 @@ function resolveValidApkUrl(raw?: string | null): string {
   return '';
 }
 
+/**
+ * Fingerprint of the served web bundle. The Android WebView shell polls this and
+ * reloads itself the moment the value changes, so a PC/server update reaches the
+ * installed APK without a manual refresh or shipping a new binary.
+ */
+let webBuildVersionCache: { value: string; at: number } | null = null;
+
+function computeWebBuildVersion(): string {
+  const explicit = String(process.env.APP_BUILD_VERSION || '').trim();
+  if (explicit) return explicit.slice(0, 40);
+  try {
+    const indexPath = path.resolve(process.cwd(), 'dist', 'index.html');
+    if (fs.existsSync(indexPath)) {
+      const contents = fs.readFileSync(indexPath);
+      return crypto.createHash('sha1').update(contents).digest('hex').slice(0, 12);
+    }
+  } catch {
+    // fall through to the dev marker below
+  }
+  return 'dev';
+}
+
+function getWebBuildVersion(): string {
+  const now = Date.now();
+  if (webBuildVersionCache && now - webBuildVersionCache.at < 5000) {
+    return webBuildVersionCache.value;
+  }
+  const value = computeWebBuildVersion();
+  webBuildVersionCache = { value, at: now };
+  return value;
+}
+
 async function getPlatformSettings(): Promise<PlatformSettingsConfig> {
   const rows = (await db.prepare('SELECT key, value FROM platform_settings').all()) as { key: string; value: string }[];
   const map = new Map(rows.map((r) => [r.key, r.value]));
@@ -812,6 +844,11 @@ async function startServer() {
 
   app.get('/api/public/settings', ah(async (_req, res) => {
     res.json({ settings: await getPlatformSettings() });
+  }));
+
+  // Android shell auto-update probe: returns the current web bundle fingerprint.
+  app.get('/api/public/app-version', ah(async (_req, res) => {
+    res.json({ version: getWebBuildVersion(), platform: 'web' });
   }));
 
   app.get('/downloads/nepefy.apk', ah(async (_req, res) => {
