@@ -45,7 +45,64 @@ export interface LiveCandle {
 const PAIR_RANK_INDEX = new Map<string, number>(TOP_30_PAIRS.map(([sym], idx) => [sym, idx]));
 
 const priceHistory = new Map<string, MarketTickPoint[]>();
+// Keep ~60 minutes of 1s ticks so the klines fallback can build real candles
+// for every timeframe the UI exposes (1m .. 1d) even when Binance REST is
+// temporarily unreachable from the deployment region.
+const PRICE_HISTORY_MAX = 3600;
 const klineCache = new Map<string, { ts: number; data: LiveCandle[] }>();
+
+const INTERVAL_MS: Record<string, number> = {
+  '1m': 60_000,
+  '5m': 300_000,
+  '15m': 900_000,
+  '30m': 1_800_000,
+  '1h': 3_600_000,
+  '4h': 14_400_000,
+  '1d': 86_400_000,
+};
+
+function floorToBucket(ts: number, bucketMs: number): number {
+  if (bucketMs >= INTERVAL_MS['1d']) {
+    // Floor to UTC day boundary (matches Binance daily candle open).
+    const d = new Date(ts);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  }
+  return Math.floor(ts / bucketMs) * bucketMs;
+}
+
+/**
+ * Aggregate raw 1s ticks into interval-based OHLCV candles. Used as the
+ * fallback when the Binance klines REST endpoint is unreachable. Volume is
+ * approximated by tick count inside the bucket (we don't store per-tick size).
+ */
+function buildCandlesFromTicks(ticks: MarketTickPoint[], interval: string, limit: number): LiveCandle[] {
+  if (ticks.length === 0) return [];
+  const bucketMs = INTERVAL_MS[interval] || INTERVAL_MS['30m'];
+  const buckets = new Map<number, MarketTickPoint[]>();
+  for (const t of ticks) {
+    const key = floorToBucket(t.time, bucketMs);
+    let arr = buckets.get(key);
+    if (!arr) {
+      arr = [];
+      buckets.set(key, arr);
+    }
+    arr.push(t);
+  }
+  const candles: LiveCandle[] = [];
+  for (const [start, group] of buckets) {
+    const prices = group.map((g) => g.price);
+    candles.push({
+      time: start,
+      open: group[0].price,
+      high: Math.max(...prices, ...group.map((g) => g.ask)),
+      low: Math.min(...prices, ...group.map((g) => g.bid)),
+      close: group[group.length - 1].price,
+      vol: group.length,
+    });
+  }
+  candles.sort((a, b) => a.time - b.time);
+  return candles.slice(-limit);
+}
 const bookCache = new Map<string, { ts: number; data: any }>();
 const lastDbPersistBySymbol = new Map<string, number>();
 
@@ -159,7 +216,7 @@ async function syncBinance24hrSnapshot(): Promise<void> {
         const { bid, ask } = computeBidAsk(roundedPrice, pair.spread_bps);
         const arr = priceHistory.get(pair.symbol) || [];
         arr.push({ time: nowMs, price: roundedPrice, bid, ask });
-        if (arr.length > 90) arr.shift();
+        if (arr.length > PRICE_HISTORY_MAX) arr.shift();
         priceHistory.set(pair.symbol, arr);
 
         processedRows.push({
@@ -191,7 +248,7 @@ async function seedRealInitialKlines(): Promise<void> {
       try {
         const resp = await fetch(
           `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
-          { signal: AbortSignal.timeout(5000) }
+          { signal: AbortSignal.timeout(10000) }
         );
         if (!resp.ok) return;
         const rows = (await resp.json()) as any[];
@@ -303,7 +360,7 @@ async function connectBinanceStream(): Promise<void> {
         const last = arr[arr.length - 1];
         if (!last || nowMs - last.time >= 1000) {
           arr.push({ time: nowMs, price: roundedPrice, bid, ask });
-          if (arr.length > 90) arr.shift();
+          if (arr.length > PRICE_HISTORY_MAX) arr.shift();
           priceHistory.set(symbol, arr);
         } else {
           last.price = roundedPrice;
@@ -427,7 +484,7 @@ export async function fetchLiveKlines(
     try {
       const resp = await fetch(
         `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
-        { signal: AbortSignal.timeout(4500) }
+        { signal: AbortSignal.timeout(12000) }
       );
       if (resp.ok) {
         const rows = (await resp.json()) as any[];
@@ -449,15 +506,14 @@ export async function fetchLiveKlines(
     }
   }
 
+  // Binance REST klines unreachable (regional/network) — aggregate the live
+  // tick stream we already have into proper interval-based OHLCV candles.
   const pts = priceHistory.get(symbol) || [];
-  return pts.slice(-safeLimit).map((pt) => ({
-    time: pt.time,
-    open: pt.price,
-    high: pt.ask,
-    low: pt.bid,
-    close: pt.price,
-    vol: 1,
-  }));
+  const fallback = buildCandlesFromTicks(pts, safeInterval, safeLimit);
+  if (fallback.length > 0) {
+    setBoundedCache(klineCache, cacheKey, { ts: Date.now(), data: fallback });
+  }
+  return fallback;
 }
 
 export async function fetchLiveOrderBookAndTrades(symbol: string): Promise<{
@@ -839,7 +895,7 @@ export async function runAdminTargetAndFallbackTick(): Promise<void> {
       const { bid, ask } = computeBidAsk(nextPrice, pair.spread_bps);
       const arr = priceHistory.get(pair.symbol) || [];
       arr.push({ time: nowMs, price: nextPrice, bid, ask });
-      if (arr.length > 90) arr.shift();
+      if (arr.length > PRICE_HISTORY_MAX) arr.shift();
       priceHistory.set(pair.symbol, arr);
 
       await processPendingLimitOrders(pair.symbol, pair.base_asset, nextPrice, pair.spread_bps);
@@ -860,7 +916,7 @@ export async function recordManualPriceUpdate(symbol: string, newPrice: number, 
   const { bid, ask } = computeBidAsk(newPrice, spreadBps);
   const arr = priceHistory.get(symbol) || [];
   arr.push({ time: nowMs, price: newPrice, bid, ask });
-  if (arr.length > 90) arr.shift();
+  if (arr.length > PRICE_HISTORY_MAX) arr.shift();
   priceHistory.set(symbol, arr);
 
   const pair = (await db.prepare('SELECT base_asset FROM market_pairs WHERE symbol = ?').get(symbol)) as
@@ -930,7 +986,7 @@ export async function addGlobalLiveMarketPair(
   try {
     const kResp = await fetch(
       `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
-      { signal: AbortSignal.timeout(4500) }
+      { signal: AbortSignal.timeout(10000) }
     );
     if (kResp.ok) {
       const rows = (await kResp.json()) as any[];
