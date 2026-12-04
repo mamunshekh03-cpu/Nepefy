@@ -50,6 +50,10 @@ const priceHistory = new Map<string, MarketTickPoint[]>();
 // temporarily unreachable from the deployment region.
 const PRICE_HISTORY_MAX = 3600;
 const klineCache = new Map<string, { ts: number; data: LiveCandle[] }>();
+// "Last good" Binance candles kept for up to 5 minutes. Used when the REST
+// endpoints are temporarily down so the chart doesn't collapse to a single
+// live tick-candle on every failed fetch.
+const lastGoodKlines = new Map<string, { ts: number; data: LiveCandle[] }>();
 
 const INTERVAL_MS: Record<string, number> = {
   '1m': 60_000,
@@ -507,6 +511,7 @@ export async function fetchLiveKlines(
           }));
           if (data.length > 0) {
             setBoundedCache(klineCache, cacheKey, { ts: Date.now(), data });
+            setBoundedCache(lastGoodKlines, cacheKey, { ts: Date.now(), data });
             return data;
           }
         }
@@ -516,12 +521,40 @@ export async function fetchLiveKlines(
     }
   }
 
-  // Binance REST klines unreachable (regional/network) — aggregate the live
-  // tick stream we already have into proper interval-based OHLCV candles.
+  // Binance REST klines unreachable (regional/network). If we have a recent
+  // good Binance response (<=5 min old), reuse it and refresh only the current
+  // (last) candle from the live tick stream so the chart keeps full history
+  // instead of collapsing to a single tick-candle.
+  const now = Date.now();
+  const lastGood = lastGoodKlines.get(cacheKey);
+  if (lastGood && now - lastGood.ts < 5 * 60 * 1000) {
+    const pts = priceHistory.get(symbol) || [];
+    const live = buildCandlesFromTicks(pts, safeInterval, 1);
+    const data = lastGood.data.map((c) => ({ ...c }));
+    if (live.length > 0) {
+      const last = data[data.length - 1];
+      const liveCandle = live[live.length - 1];
+      if (last && liveCandle.time === last.time) {
+        // Same bucket — refresh the in-progress candle.
+        last.close = liveCandle.close;
+        last.high = Math.max(last.high, liveCandle.high);
+        last.low = Math.min(last.low, liveCandle.low);
+        last.vol = Math.max(last.vol, liveCandle.vol);
+      } else if (liveCandle.time > (last?.time || 0)) {
+        // New bucket started — append it (cap to limit).
+        data.push(liveCandle);
+        if (data.length > safeLimit) data.shift();
+      }
+    }
+    setBoundedCache(klineCache, cacheKey, { ts: now, data });
+    return data;
+  }
+
+  // No recent Binance data — aggregate the live tick stream into candles.
   const pts = priceHistory.get(symbol) || [];
   const fallback = buildCandlesFromTicks(pts, safeInterval, safeLimit);
   if (fallback.length > 0) {
-    setBoundedCache(klineCache, cacheKey, { ts: Date.now(), data: fallback });
+    setBoundedCache(klineCache, cacheKey, { ts: now, data: fallback });
   }
   return fallback;
 }
