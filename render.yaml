@@ -33,6 +33,6 @@ services:
       - key: SUPABASE_STORAGE_BUCKET
         value: nepefy-uploads
       - key: ANDROID_APK_URL
-        value: https://github.com/mamunshekh03-cpu/Nepefy/releases/download/android-v2.5.0/Nepefy-Exchange.apk
+        value: https://github.com/mamunshekh03-cpu/Nepefy/releases/download/android-v2.6.0/Nepefy-Exchange.apk
       - key: ANDROID_APK_VERSION
-        value: "2.5.0"
+        value: "2.6.0"
