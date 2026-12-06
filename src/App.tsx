@@ -126,15 +126,15 @@ export default function App() {
   const initialPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '/';
   const hasReferralParam =
     typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('ref')?.trim());
-  const isMobileOrAppShell =
+  // Only the installed app shell is forced straight to sign-in. Regular mobile
+  // browsers still see the public landing page so anyone can download the APK.
+  const isInstalledAppShell =
     typeof window !== 'undefined' &&
-    (isAndroidAppShell ||
-      window.innerWidth < 1024 ||
-      window.matchMedia('(display-mode: standalone)').matches);
+    (isAndroidAppShell || window.matchMedia('(display-mode: standalone)').matches);
   const initialGuestView: 'HOME' | 'LOGIN' | 'SIGNUP' =
     hasReferralParam || initialPath === '/signup'
       ? 'SIGNUP'
-      : initialPath === '/login' || isMobileOrAppShell
+      : initialPath === '/login' || isInstalledAppShell
       ? 'LOGIN'
       : 'HOME';
   const [guestView, setGuestView] = useState<'HOME' | 'LOGIN' | 'SIGNUP'>(initialGuestView);
