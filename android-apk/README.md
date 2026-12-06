@@ -20,15 +20,23 @@ Two independent layers keep the installed app up to date:
    install the newer APK (`androidApkUrl`).
 
 The APK defaults to whatever `-ServerUrl` was baked at build time, and the URL can
-be changed in-app without rebuilding: **Android back button → Server URL**, or
-automatically when the page fails to load.
+be changed in-app without rebuilding whenever the page fails to load (the app
+then offers **Server URL**).
+
+## Launch behavior
+
+The installed app always opens on `{serverUrl}/login` — the public marketing
+landing page is never rendered inside the shell. Pressing Android back on the
+sign-in screen backgrounds the app instead of walking WebView history back to
+the landing page. The shell is detected by its `NepefyAndroid/<version>` user
+agent, and the web bundle forces the sign-in view for it even on wide screens.
 
 ## Current build
 
 | Item | Value |
 | --- | --- |
 | Application ID | `com.nepefy.exchange` |
-| Version | `2.7.0` (versionCode 270) |
+| Version | `2.8.0` (versionCode 280) |
 | Min / target SDK | 23 / 34 |
 | Baked server URL | `https://nepefy-exchange-34ox.onrender.com` |
 | Output | `android-apk/dist/Nepefy-Exchange.apk` |
@@ -37,9 +45,6 @@ automatically when the page fails to load.
 The build script patches `versionCode`/`versionName` into a build-time copy of
 `AndroidManifest.xml`; `aapt2`'s `--version-code`/`--version-name` flags alone
 are ignored while the manifest declares them.
-
-The server URL can be changed inside the app without rebuilding:
-**Android back button → Server URL**, or automatically when the page fails to load.
 
 ## Rebuild
 

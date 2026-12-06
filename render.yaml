@@ -34,6 +34,6 @@ services:
       - key: SUPABASE_STORAGE_BUCKET
         value: nepefy-uploads
       - key: ANDROID_APK_URL
-        value: https://github.com/mamunshekh03-cpu/Nepefy/releases/download/android-v2.7.0/Nepefy-Exchange.apk
+        value: https://github.com/mamunshekh03-cpu/Nepefy/releases/download/android-v2.8.0/Nepefy-Exchange.apk
       - key: ANDROID_APK_VERSION
-        value: "2.7.0"
+        value: "2.8.0"
