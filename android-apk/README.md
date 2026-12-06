@@ -28,11 +28,15 @@ automatically when the page fails to load.
 | Item | Value |
 | --- | --- |
 | Application ID | `com.nepefy.exchange` |
-| Version | `1.0.0` (versionCode 1) |
+| Version | `2.7.0` (versionCode 270) |
 | Min / target SDK | 23 / 34 |
-| Baked server URL | `http://192.168.0.105:3000` (LAN test build) |
+| Baked server URL | `https://nepefy-exchange-34ox.onrender.com` |
 | Output | `android-apk/dist/Nepefy-Exchange.apk` |
-| Served at | `/downloads/nepefy.apk` |
+| Served at | `/downloads/nepefy.apk` (when published into `public/downloads/`) |
+
+The build script patches `versionCode`/`versionName` into a build-time copy of
+`AndroidManifest.xml`; `aapt2`'s `--version-code`/`--version-name` flags alone
+are ignored while the manifest declares them.
 
 The server URL can be changed inside the app without rebuilding:
 **Android back button → Server URL**, or automatically when the page fails to load.

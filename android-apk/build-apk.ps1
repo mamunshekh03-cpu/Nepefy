@@ -132,6 +132,16 @@ final class AppConfig {
 "@
 Set-Content -Path (Join-Path $build "generated\com\nepefy\exchange\AppConfig.java") -Value $appConfig -Encoding ASCII
 
+# Inject versionCode/versionName into a build-time manifest copy. aapt2's
+# --version-code/--version-name flags are ignored when the manifest already
+# declares them, so patch the manifest instead.
+$manifestSrc = Join-Path $root "AndroidManifest.xml"
+$manifestOut = Join-Path $build "AndroidManifest.xml"
+$manifestText = Get-Content -Raw $manifestSrc
+$manifestText = [regex]::Replace($manifestText, 'android:versionCode="[^"]*"', "android:versionCode=`"$VersionCode`"")
+$manifestText = [regex]::Replace($manifestText, 'android:versionName="[^"]*"', "android:versionName=`"$VersionName`"")
+Set-Content -Path $manifestOut -Value $manifestText -Encoding UTF8
+
 Write-Host "Compiling resources..."
 & $aapt2 compile --dir (Join-Path $root "res") -o (Join-Path $build "res.zip")
 if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
@@ -140,7 +150,7 @@ Write-Host "Linking resources..."
 & $aapt2 link `
     -o (Join-Path $build "app-unsigned.apk") `
     -I $androidJar `
-    --manifest (Join-Path $root "AndroidManifest.xml") `
+    --manifest $manifestOut `
     -R (Join-Path $build "res.zip") `
     --java (Join-Path $build "gen") `
     --auto-add-overlay `
