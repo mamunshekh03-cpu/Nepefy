@@ -9,12 +9,15 @@ interface LoginPageProps {
   onAuthenticated: (user: UserProfile) => void;
   onBackHome: () => void;
   onGoSignup: () => void;
+  /** Installed Android app: the public landing page is not reachable. */
+  hideBackHome?: boolean;
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({
   onAuthenticated,
   onBackHome,
   onGoSignup,
+  hideBackHome = false,
 }) => {
   const [mode, setMode] = useState<'LOGIN' | 'QR' | 'FORGOT' | 'RESET' | 'CLAIM_ADMIN'>('LOGIN');
   const [qrSession, setQrSession] = useState<{
@@ -279,23 +282,27 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       {/* Right Focused Auth Workspace */}
       <div className="lg:col-span-7 flex-1 flex flex-col justify-between">
         <header className="px-4 sm:px-6 lg:px-10 h-14 lg:h-16 flex items-center justify-between lg:justify-end gap-4">
-          <button
-            type="button"
-            onClick={onBackHome}
-            className="lg:hidden inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[#94A3B8] active:opacity-80"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back</span>
-          </button>
+          {!hideBackHome && (
+            <>
+              <button
+                type="button"
+                onClick={onBackHome}
+                className="lg:hidden inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[#94A3B8] active:opacity-80"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={onBackHome}
-            className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#9B8F79] hover:text-[#E2E2EA] bg-[#282A30] border border-[#33353B] hover:bg-[#33353B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Home</span>
-          </button>
+              <button
+                type="button"
+                onClick={onBackHome}
+                className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#9B8F79] hover:text-[#E2E2EA] bg-[#282A30] border border-[#33353B] hover:bg-[#33353B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Home</span>
+              </button>
+            </>
+          )}
         </header>
 
         <main className="flex-1 flex items-center justify-center px-4 pt-2 pb-8 lg:py-10">

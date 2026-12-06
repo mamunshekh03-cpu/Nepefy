@@ -50,6 +50,12 @@ import { playNotificationSound } from './lib/sound';
 
 import type { AdminNavBadgeMap, AdminTab } from './components/admin/adminTypes';
 
+// The Android shell appends "NepefyAndroid/<version>" to the WebView user agent.
+// Inside the installed app the marketing landing page must never render: the app
+// opens straight on the login screen and back navigation stays inside the app.
+const isAndroidAppShell =
+  typeof navigator !== 'undefined' && /NepefyAndroid/i.test(navigator.userAgent);
+
 const LoginPage = lazy(() => import('./components/LoginPage').then((m) => ({ default: m.LoginPage })));
 const SignupPage = lazy(() => import('./components/SignupPage').then((m) => ({ default: m.SignupPage })));
 const OverviewView = lazy(() => import('./components/OverviewView').then((m) => ({ default: m.OverviewView })));
@@ -122,7 +128,9 @@ export default function App() {
     typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('ref')?.trim());
   const isMobileOrAppShell =
     typeof window !== 'undefined' &&
-    (window.innerWidth < 1024 || window.matchMedia('(display-mode: standalone)').matches);
+    (isAndroidAppShell ||
+      window.innerWidth < 1024 ||
+      window.matchMedia('(display-mode: standalone)').matches);
   const initialGuestView: 'HOME' | 'LOGIN' | 'SIGNUP' =
     hasReferralParam || initialPath === '/signup'
       ? 'SIGNUP'
@@ -588,14 +596,17 @@ export default function App() {
   }, [user?.id]);
 
   const navigateGuestView = useCallback((view: 'HOME' | 'LOGIN' | 'SIGNUP') => {
-    setGuestView(view);
+    // Inside the installed Android app the public landing page is never shown;
+    // any attempt to go "home" while signed out lands on the login screen.
+    const targetView = isAndroidAppShell && view === 'HOME' ? 'LOGIN' : view;
+    setGuestView(targetView);
     if (typeof window !== 'undefined') {
-      const targetPath = view === 'LOGIN' ? '/login' : view === 'SIGNUP' ? '/signup' : '/';
-      const search = view === 'SIGNUP' ? window.location.search : '';
+      const targetPath = targetView === 'LOGIN' ? '/login' : targetView === 'SIGNUP' ? '/signup' : '/';
+      const search = targetView === 'SIGNUP' ? window.location.search : '';
       const currentState =
         window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
-      const nextState = { ...currentState, nepefyGuestView: view };
-      if (currentState.nepefyGuestView === view) {
+      const nextState = { ...currentState, nepefyGuestView: targetView };
+      if (currentState.nepefyGuestView === targetView) {
         window.history.replaceState(nextState, '', `${targetPath}${search}`);
       } else {
         window.history.pushState(nextState, '', `${targetPath}${search}`);
@@ -739,8 +750,11 @@ export default function App() {
     );
   }
 
+  const effectiveGuestView: 'HOME' | 'LOGIN' | 'SIGNUP' =
+    isAndroidAppShell && guestView === 'HOME' ? 'LOGIN' : guestView;
+
   if (!user) {
-    if (guestView === 'HOME') {
+    if (effectiveGuestView === 'HOME') {
       return (
         <HomePage
           markets={markets}
@@ -756,12 +770,12 @@ export default function App() {
           <div className="min-h-screen bg-[#111319] flex flex-col items-center justify-center gap-3.5 px-6">
             <NepefyMark size={44} loading />
             <span className="text-xs font-medium text-[#9B8F79]">
-              {guestView === 'SIGNUP' ? 'Loading sign up...' : 'Loading sign in...'}
+              {effectiveGuestView === 'SIGNUP' ? 'Loading sign up...' : 'Loading sign in...'}
             </span>
           </div>
         }
       >
-        {guestView === 'SIGNUP' ? (
+        {effectiveGuestView === 'SIGNUP' ? (
           <SignupPage
             onBackHome={() => navigateGuestView('HOME')}
             onGoLogin={() => navigateGuestView('LOGIN')}
@@ -772,6 +786,7 @@ export default function App() {
             onBackHome={() => navigateGuestView('HOME')}
             onGoSignup={() => navigateGuestView('SIGNUP')}
             onAuthenticated={handleAuthenticated}
+            hideBackHome={isAndroidAppShell}
           />
         )}
       </Suspense>

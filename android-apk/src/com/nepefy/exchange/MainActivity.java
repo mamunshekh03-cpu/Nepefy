@@ -126,7 +126,9 @@ public class MainActivity extends Activity {
 
         configureWebView();
         webView.addJavascriptInterface(new NepefyAndroidBridge(), "NepefyAndroid");
-        webView.loadUrl(serverUrl);
+        // The installed app always opens on the login screen — never the public
+        // marketing landing page.
+        webView.loadUrl(appEntryUrl());
     }
 
     @SuppressWarnings("deprecation")
@@ -555,7 +557,7 @@ public class MainActivity extends Activity {
             if (webView == null) return;
             webView.clearCache(true);
             updateCheckDone = false;
-            webView.loadUrl(serverUrl);
+            webView.loadUrl(appEntryUrl());
         }, 500);
     }
 
@@ -758,7 +760,7 @@ public class MainActivity extends Activity {
                             .putString(KEY_SERVER_URL, serverUrl)
                             .putString(KEY_WEB_VERSION, "")
                             .apply();
-                    webView.loadUrl(serverUrl);
+                    webView.loadUrl(appEntryUrl());
                 })
                 .setNeutralButton("Use default", (d, which) -> {
                     serverUrl = AppConfig.DEFAULT_URL;
@@ -768,7 +770,7 @@ public class MainActivity extends Activity {
                             .putString(KEY_SERVER_URL, serverUrl)
                             .putString(KEY_WEB_VERSION, "")
                             .apply();
-                    webView.loadUrl(serverUrl);
+                    webView.loadUrl(appEntryUrl());
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
@@ -779,6 +781,13 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        String current = webView != null ? webView.getUrl() : null;
+        if (current != null && isLoginPath(current)) {
+            // Never let a hardware back press walk the WebView back to the
+            // public marketing landing page from the sign-in screen.
+            moveTaskToBack(true);
+            return;
+        }
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
             return;
@@ -790,6 +799,23 @@ public class MainActivity extends Activity {
                 .setNeutralButton("Server URL", (dialog, which) -> showServerDialog())
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    /** The app always boots on the sign-in screen, never on the landing page. */
+    private String appEntryUrl() {
+        if (serverUrl == null || serverUrl.isEmpty()) return serverUrl;
+        return serverUrl + "/login";
+    }
+
+    private static boolean isLoginPath(String url) {
+        try {
+            String path = new URL(url).getPath();
+            if (path == null) return false;
+            path = path.toLowerCase();
+            return path.equals("/login") || path.endsWith("/login");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Override
