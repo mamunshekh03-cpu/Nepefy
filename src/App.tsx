@@ -640,6 +640,15 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, [user]);
 
+  // Authenticated sessions always live at "/" so the Android shell treats the
+  // WebView as the app (tab back navigation) rather than the sign-in entry.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !user) return;
+    if (window.location.pathname !== '/') {
+      window.history.replaceState(window.history.state, '', '/');
+    }
+  }, [user?.id]);
+
   // Authenticated app: every tab change creates a history entry so the
   // Android back button returns to the previous tab.
   useEffect(() => {
