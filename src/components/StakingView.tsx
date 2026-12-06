@@ -84,7 +84,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   const [amount, setAmount] = useState('1000');
   const [profitDestination, setProfitDestination] = useState<'MAIN' | 'CLAIMABLE'>('MAIN');
   const [ledgerTab, setLedgerTab] = useState<LedgerTab>('POSITIONS');
-  const [mobileSection, setMobileSection] = useState<'STAKE' | 'VAULTS'>('STAKE');
+  const [mobileSection, setMobileSection] = useState<'NEW_PLAN' | 'ACTIVE_PLAN' | 'DAILY_PROFIT'>('NEW_PLAN');
   const [statusFilter, setStatusFilter] = useState<PositionFilter>('ACTIVE');
   const [searchQuery, setSearchQuery] = useState('');
   const [busy, setBusy] = useState(false);
@@ -95,6 +95,16 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   const [movingClaimable, setMovingClaimable] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [penaltyRate, setPenaltyRate] = useState(EMERGENCY_PENALTY_RATE);
+  const [withdrawProfitSheetOpen, setWithdrawProfitSheetOpen] = useState(false);
+  const [investmentReviewOpen, setInvestmentReviewOpen] = useState(false);
+  const [subTermsAccepted, setSubTermsAccepted] = useState(true);
+  const [investmentSuccessReceipt, setInvestmentSuccessReceipt] = useState<{
+    refId: string;
+    months: number;
+    amount: number;
+    maturityTotal: number;
+    profitPct: number;
+  } | null>(null);
 
   const loadPositions = async () => {
     try {
@@ -185,6 +195,38 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
       soonestUnlockDays,
     };
   }, [positions, profitSummary, user.profit_balance]);
+
+  const groupedDailyLogs = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        dayKey: string;
+        dateObj: Date;
+        total: number;
+        planIds: Set<string>;
+        byPkg: Record<string, number>;
+      }
+    >();
+    for (const log of dailyLogs) {
+      const dt = new Date(log.credited_at);
+      if (Number.isNaN(dt.getTime())) continue;
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      const key = `${y}-${m}-${d}`;
+      let entry = map.get(key);
+      if (!entry) {
+        entry = { dayKey: key, dateObj: dt, total: 0, planIds: new Set(), byPkg: {} };
+        map.set(key, entry);
+      }
+      const amt = Number(log.daily_amount || 0);
+      entry.total += amt;
+      entry.planIds.add(log.position_id);
+      const pkgLabel = `${log.package_code.replace('M', '')} Months Plan`;
+      entry.byPkg[pkgLabel] = (entry.byPkg[pkgLabel] || 0) + amt;
+    }
+    return Array.from(map.values()).sort((a, b) => b.dayKey.localeCompare(a.dayKey));
+  }, [dailyLogs]);
 
   const filteredPositions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -332,7 +374,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   return (
     <div className="space-y-4">
       {/* Compact Stake overview */}
-      <section className="lg:hidden">
+      <section className="hidden">
         <MCard highlighted className="!p-3">
           <div className="flex items-start justify-between gap-2">
             <span className="text-[13px] font-medium text-[#94a3b8]">Active Staking Balance</span>
@@ -649,30 +691,546 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
         </div>
       )}
 
-      {/* Mobile Clean 2-Tab Switcher (< 1024px) */}
-      <div className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1D1F26] border border-[#33353B]">
-        <button
-          type="button"
-          onClick={() => setMobileSection('STAKE')}
-          className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors ${
-            mobileSection === 'STAKE' ? 'bg-[#282A30] text-[#F0B90B] font-bold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
-          }`}
-        >
-          Stake Plan
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileSection('VAULTS')}
-          className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors ${
-            mobileSection === 'VAULTS' ? 'bg-[#282A30] text-[#F0B90B] font-bold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
-          }`}
-        >
-          My Vaults ({positions.length})
-        </button>
+      {/* Mobile 3-Tab Switcher (< 1024px) */}
+      <div
+        className="lg:hidden grid grid-cols-3 gap-1 bg-surface-low border border-outline-variant rounded-xl p-1"
+        role="tablist"
+        aria-label="Investment Plan Views"
+      >
+        {(
+          [
+            { key: 'NEW_PLAN', label: 'New Plan', ledger: null },
+            { key: 'ACTIVE_PLAN', label: 'Active Plan', ledger: 'POSITIONS' },
+            { key: 'DAILY_PROFIT', label: 'Daily Profit', ledger: 'DAILY_LOGS' },
+          ] as const
+        ).map((tab) => {
+          const active = mobileSection === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => {
+                setMobileSection(tab.key);
+                if (tab.ledger) setLedgerTab(tab.ledger);
+              }}
+              className={`py-2 px-3 rounded-lg text-[12px] leading-[16px] transition-all ${
+                active
+                  ? 'bg-primary-container text-on-primary-fixed font-semibold'
+                  : 'text-on-surface-variant hover:text-on-surface font-medium'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
+      {/* Mobile New Plan View (< 1024px) */}
+      {mobileSection === 'NEW_PLAN' && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (principalNum < 50) return;
+            setNotice(null);
+            setInvestmentReviewOpen(true);
+          }}
+          className="lg:hidden space-y-6"
+        >
+          {/* Simple Summary Card */}
+          <section className="bg-surface-low border border-outline-variant rounded-xl p-4 flex items-center justify-between">
+            <div>
+              <p className="text-[12px] leading-[16px] text-on-surface-variant">Your Balance</p>
+              <p className="text-[20px] leading-[26px] font-bold tracking-[-0.015em] text-on-surface mt-0.5 font-mono-tabular">
+                ${formatUsd(user.main_balance)}
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-1.5 bg-secondary/15 text-secondary px-3 py-1.5 rounded-full shrink-0">
+              <span
+                className="material-symbols-outlined text-base"
+                style={{ fontVariationSettings: "'FILL' 1" }}
+              >
+                verified_user
+              </span>
+              <span className="text-[12px] leading-[16px] font-medium">100% Safe</span>
+            </div>
+          </section>
+
+          {/* Choose Your Plan Section */}
+          <section className="space-y-3">
+            <h2 className="text-[15px] leading-[20px] font-semibold text-on-surface">Choose Your Plan</h2>
+            <div className="grid grid-cols-2 gap-3">
+              {PACKAGES.map((pkg) => {
+                const active = pkg.code === selectedPkg;
+                const termProfitPct = Number(((pkg.roi * pkg.months) / 12).toFixed(0));
+                const metaMap: Record<typeof pkg.code, { icon: string; badge: string }> = {
+                  '6M': { icon: 'schedule', badge: 'Short Term' },
+                  '12M': { icon: 'calendar_month', badge: 'Most Popular' },
+                  '24M': { icon: 'calendar_month', badge: 'High Growth' },
+                  '36M': { icon: 'event_available', badge: 'Max Profit' },
+                };
+                const meta = metaMap[pkg.code];
+                return (
+                  <button
+                    key={pkg.code}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedPkg(pkg.code)}
+                    className={`relative text-left rounded-xl p-4 flex flex-col justify-between min-h-[128px] active:scale-95 transition-all duration-150 ${
+                      active
+                        ? 'bg-surface-container border-2 border-primary-container hover:bg-surface-high'
+                        : 'bg-surface-low border border-outline-variant hover:bg-surface-container'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between w-full">
+                      <span
+                        className={`material-symbols-outlined text-xl ${
+                          active ? 'text-primary-container' : 'text-on-surface-variant'
+                        }`}
+                      >
+                        {meta.icon}
+                      </span>
+                      {active && (
+                        <span className="flex w-5 h-5 rounded-full bg-primary-container text-on-primary-container items-center justify-center">
+                          <span className="material-symbols-outlined text-sm font-bold">check</span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-3">
+                      <p className="text-[14px] leading-[20px] font-semibold tracking-[-0.01em] text-on-surface">
+                        {pkg.months} Months
+                      </p>
+                      <p className="text-[14px] leading-[20px] font-semibold text-secondary mt-0.5">
+                        +{termProfitPct}% Profit
+                      </p>
+                      <p
+                        className={`text-[12px] leading-[16px] mt-1 ${
+                          pkg.code === '12M' && active ? 'text-primary' : 'text-on-surface-variant'
+                        }`}
+                      >
+                        {meta.badge}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Enter Amount Section */}
+          <section className="space-y-3">
+            <h2 className="text-[15px] leading-[20px] font-semibold text-on-surface">Enter Amount</h2>
+            <div className="relative flex items-center bg-surface-container border border-outline-variant focus-within:border-primary-container rounded-lg h-14 px-4 transition-colors">
+              <input
+                aria-label="Investment amount in USDT"
+                type="number"
+                min="50"
+                step="any"
+                required
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className="w-full bg-transparent border-0 p-0 text-[14px] leading-[20px] font-semibold font-mono-tabular text-on-surface focus:outline-none focus:ring-0"
+              />
+              <div className="flex items-center gap-3 shrink-0 ml-2">
+                <span className="text-[14px] leading-[20px] font-semibold text-on-surface-variant">USDT</span>
+                <button
+                  type="button"
+                  onClick={() => setAmount(String(Math.max(0, Math.floor(user.main_balance * 100) / 100)))}
+                  className="text-[14px] leading-[20px] font-semibold text-primary-container hover:text-primary active:scale-95 transition-transform"
+                >
+                  MAX
+                </button>
+              </div>
+            </div>
+
+            {/* Quick-tap amount buttons */}
+            <div className="grid grid-cols-4 gap-2">
+              {[50, 100, 500, 1000].map((preset) => {
+                const isSelected = Number(amount) === preset;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setAmount(String(preset))}
+                    className={`h-10 rounded-lg border text-[14px] leading-[20px] font-semibold active:scale-95 transition-all ${
+                      isSelected
+                        ? 'bg-surface-container border-primary-container text-primary-container hover:bg-surface-high'
+                        : 'bg-surface-low border-outline-variant text-on-surface hover:bg-surface-container'
+                    }`}
+                  >
+                    $${preset.toLocaleString()}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Simple "Your Return" Preview Box */}
+          <section className="bg-surface-low border border-outline-variant rounded-xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[14px] leading-[20px] text-on-surface-variant">Your Return</span>
+              <span className="text-[12px] leading-[16px] font-medium bg-secondary/15 text-secondary px-2.5 py-1 rounded-full font-mono-tabular">
+                +${formatUsd(totalYield)} Profit
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <div className="flex-1 bg-surface-container rounded-lg p-3">
+                <p className="text-[12px] leading-[16px] text-on-surface-variant">You Put</p>
+                <p className="text-[14px] leading-[20px] font-semibold text-on-surface mt-0.5 font-mono-tabular">
+                  ${formatUsd(principalNum)}
+                </p>
+              </div>
+              <span className="material-symbols-outlined text-on-surface-variant shrink-0">arrow_forward</span>
+              <div className="flex-1 bg-surface-container rounded-lg p-3">
+                <p className="text-[12px] leading-[16px] text-on-surface-variant">You Get</p>
+                <p className="text-[14px] leading-[20px] font-semibold text-secondary mt-0.5 font-mono-tabular">
+                  ${formatUsd(maturityTotal)}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* Primary CTA */}
+          <section className="space-y-3 pt-1">
+            <button
+              type="submit"
+              disabled={busy || principalNum < 50}
+              className="w-full h-12 rounded-lg bg-primary-container text-on-primary-fixed text-[14px] leading-[20px] font-semibold flex items-center justify-center hover:bg-primary disabled:opacity-50 active:scale-95 transition-all duration-150"
+            >
+              {busy ? 'Starting Plan...' : 'Start Plan Now'}
+            </button>
+            <div className="flex items-center justify-center gap-1.5 text-on-surface-variant">
+              <span
+                className="material-symbols-outlined text-base text-secondary"
+                style={{ fontVariationSettings: "'FILL' 1" }}
+              >
+                lock
+              </span>
+              <span className="text-[12px] leading-[16px]">Safe &amp; Protected • Withdraw Anytime</span>
+            </div>
+          </section>
+        </form>
+      )}
+
+      {/* Mobile Active Plan View (< 1024px) */}
+      {mobileSection === 'ACTIVE_PLAN' && (
+        <div className="lg:hidden flex flex-col gap-4">
+          {/* 1. Summary Balance & Profit Card */}
+          <section className="bg-surface-low border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[14px] leading-[20px] text-on-surface-variant">Your Active Summary</span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container/15 text-secondary text-[12px] leading-[16px] font-medium">
+                <span
+                  className="material-symbols-outlined text-[16px]"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  verified_user
+                </span>
+                100% Safe
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="flex flex-col gap-1">
+                <span className="text-[12px] leading-[16px] text-on-surface-variant">Total Invested</span>
+                <span className="text-[20px] leading-[26px] font-bold tracking-[-0.015em] text-on-surface tabular-nums font-mono-tabular">
+                  ${formatUsd(portfolioMetrics.activePrincipal)}
+                </span>
+              </div>
+              <div className="flex flex-col gap-1 items-end text-right">
+                <span className="text-[12px] leading-[16px] text-on-surface-variant">Total Profit Earned</span>
+                <span className="text-[20px] leading-[26px] font-bold tracking-[-0.015em] text-secondary tabular-nums font-mono-tabular">
+                  +${formatUsd(portfolioMetrics.totalProfitPaid + portfolioMetrics.totalProfitBalance)}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* 2. Active Plan Cards */}
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-[14px] leading-[20px] font-semibold text-on-surface">
+                Your Plans ({positions.filter((pos) => pos.status === 'ACTIVE').length})
+              </h2>
+              <span className="text-[12px] leading-[16px] text-on-surface-variant">Auto-earning daily</span>
+            </div>
+
+            {positions.filter((pos) => pos.status === 'ACTIVE').length === 0 ? (
+              <div className="bg-surface-low border border-outline-variant rounded-xl p-6 text-center space-y-2">
+                <p className="text-[14px] font-semibold text-on-surface">No active plans yet</p>
+                <p className="text-[12px] text-on-surface-variant">
+                  Start an investment plan to earn daily profits automatically.
+                </p>
+              </div>
+            ) : (
+              positions
+                .filter((pos) => pos.status === 'ACTIVE')
+                .map((pos) => {
+                  const termProfitPct = Number(((pos.annual_roi_pct * pos.duration_months) / 12).toFixed(0));
+                  const maturityReturn = Number(
+                    (pos.principal_amount * (1 + (pos.annual_roi_pct / 100) * (pos.duration_months / 12))).toFixed(2)
+                  );
+                  const monthsPaid = Number(
+                    pos.months_paid ?? Math.min(pos.duration_months, (pos.quarters_paid || 0) * 3)
+                  );
+                  const pctComplete = Math.min(100, Math.round((monthsPaid / Math.max(1, pos.duration_months)) * 100));
+                  const monthsLeft = Math.max(0, pos.duration_months - monthsPaid);
+                  const monthlyEst = Number(
+                    (pos.monthly_profit ?? (pos.principal_amount * (pos.annual_roi_pct / 100)) / 12).toFixed(2)
+                  );
+                  const claimableAmt = Number(pos.claimable_profit || 0);
+                  const canClaim = Boolean(pos.can_claim && claimableAmt > 0);
+                  const isBusyClaim = claimingId === pos.id;
+
+                  return (
+                    <article
+                      key={`mob-active-${pos.id}`}
+                      className="bg-surface-low border border-outline-variant rounded-xl p-4 flex flex-col gap-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className="w-9 h-9 rounded-lg bg-primary-container/15 text-primary flex items-center justify-center shrink-0">
+                            <span className="material-symbols-outlined text-[20px]">
+                              {pos.package_code === '6M' ? 'bolt' : 'calendar_month'}
+                            </span>
+                          </div>
+                          <h3 className="text-[15px] leading-[20px] font-semibold text-on-surface">
+                            {pos.duration_months} Months Plan
+                          </h3>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-secondary-container/15 text-secondary text-[12px] leading-[16px] font-medium shrink-0">
+                          +{termProfitPct}% Profit
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 bg-surface-container rounded-lg p-3">
+                        <div className="flex flex-col gap-1">
+                          <span className="text-[12px] leading-[16px] text-on-surface-variant">You Put</span>
+                          <span className="text-[14px] leading-[20px] font-semibold text-on-surface tabular-nums font-mono-tabular">
+                            ${formatUsd(pos.principal_amount)}
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1 items-end text-right">
+                          <span className="text-[12px] leading-[16px] text-on-surface-variant">You Will Get</span>
+                          <span className="text-[14px] leading-[20px] font-semibold text-secondary tabular-nums font-mono-tabular">
+                            ${formatUsd(maturityReturn)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between text-[12px] leading-[16px]">
+                          <span className="text-on-surface">
+                            {monthsPaid} of {pos.duration_months} Months
+                          </span>
+                          <span className="text-primary font-medium">{pctComplete}% complete</span>
+                        </div>
+                        <div className="w-full h-2.5 bg-surface-highest rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-primary-container rounded-full transition-all"
+                            style={{ width: `${pctComplete}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        {monthsLeft <= 1 && monthsPaid > 0 ? (
+                          <div className="flex items-center gap-1.5 text-[12px] leading-[16px] text-on-surface-variant">
+                            <span className="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+                            <span>
+                              Status: <strong className="text-on-surface font-medium">Almost Done • 1 Month Left</strong>
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1.5 text-[12px] leading-[16px] text-on-surface-variant">
+                            <span className="material-symbols-outlined text-[16px] text-secondary">schedule</span>
+                            <span>
+                              Next Profit: <strong className="text-secondary font-medium">+${formatUsd(monthlyEst)}</strong>{' '}
+                              {typeof pos.days_until_next_payout === 'number' && pos.days_until_next_payout > 0
+                                ? `in ${pos.days_until_next_payout} days`
+                                : 'soon'}
+                            </span>
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setEmergencyTarget(pos)}
+                          className="text-[11px] font-medium text-on-surface-variant hover:text-primary shrink-0"
+                        >
+                          Early Exit
+                        </button>
+                      </div>
+
+                      {canClaim && (
+                        <button
+                          type="button"
+                          disabled={isBusyClaim}
+                          onClick={() => handleClaimMonthlyProfit(pos)}
+                          className="w-full h-11 rounded-lg bg-surface-container border border-outline-variant text-[14px] leading-[20px] font-semibold text-on-surface hover:bg-surface-high disabled:opacity-50 active:scale-[0.98] transition-all"
+                        >
+                          {isBusyClaim ? 'Withdrawing...' : `Withdraw Profit (+$${formatUsd(claimableAmt)})`}
+                        </button>
+                      )}
+                    </article>
+                  );
+                })
+            )}
+          </section>
+
+          {/* 3. Bottom CTA */}
+          <section className="flex flex-col items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setMobileSection('NEW_PLAN')}
+              className="w-full h-12 rounded-lg bg-primary-container text-on-primary-fixed text-[14px] leading-[20px] font-bold flex items-center justify-center gap-1.5 hover:bg-primary active:scale-[0.98] transition-all"
+            >
+              + Start New Plan
+            </button>
+            <p className="text-[12px] leading-[16px] text-on-surface-variant flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[15px] text-secondary">lock</span>
+              Safe &amp; Protected • Withdraw Anytime
+            </p>
+          </section>
+        </div>
+      )}
+
+      {/* Mobile Daily Profit View (< 1024px) */}
+      {mobileSection === 'DAILY_PROFIT' && (
+        <div className="lg:hidden space-y-6">
+          {/* Today's Profit Summary Card */}
+          <section className="bg-surface-low border border-outline-variant/50 rounded-xl p-4 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[14px] leading-[20px] text-on-surface-variant font-medium">
+                Today&apos;s Profit
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary/15 text-secondary text-[11px] leading-[14px] font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
+                Auto-Credited
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <div className="text-[24px] leading-[30px] font-bold text-secondary tabular-nums tracking-[-0.02em] font-mono-tabular">
+                +${formatDailyRate(portfolioMetrics.dailyRateTotal)}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px] leading-[16px] text-on-surface-variant">
+                <span>
+                  Total Daily Profit Earned:{' '}
+                  <strong className="text-on-surface font-semibold tabular-nums font-mono-tabular">
+                    +${formatUsd(portfolioMetrics.totalProfitPaid + portfolioMetrics.totalProfitBalance)}
+                  </strong>
+                </span>
+                <span className="text-on-surface-variant">
+                  From {portfolioMetrics.activeCount} Active Plan{portfolioMetrics.activeCount === 1 ? '' : 's'}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={claimingAll || portfolioMetrics.unlockedProfit <= 0}
+              onClick={() => {
+                setWithdrawProfitSheetOpen(true);
+              }}
+              className="w-full h-12 rounded-lg bg-primary-container text-on-primary-fixed text-[14px] leading-[20px] font-semibold flex items-center justify-center gap-2 hover:bg-primary disabled:opacity-50 active:scale-95 transition-transform duration-150"
+            >
+              <span className="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+              <span>
+                {claimingAll
+                  ? 'Withdrawing...'
+                  : portfolioMetrics.unlockedProfit > 0
+                    ? `Withdraw Profit (+$${formatUsd(portfolioMetrics.unlockedProfit)})`
+                    : 'Withdraw Profit'}
+              </span>
+            </button>
+          </section>
+
+          {/* Recent Daily Profits */}
+          <section className="space-y-3">
+            <div className="flex items-baseline justify-between px-1">
+              <h2 className="text-[14px] leading-[20px] font-semibold text-on-surface">Recent Daily Profits</h2>
+              <span className="text-[12px] leading-[16px] text-on-surface-variant">Auto-added every day</span>
+            </div>
+
+            {groupedDailyLogs.length === 0 ? (
+              <div className="bg-surface-low border border-outline-variant/40 rounded-xl p-6 text-center space-y-1.5">
+                <p className="text-[14px] font-semibold text-on-surface">No daily profits yet</p>
+                <p className="text-[12px] text-on-surface-variant">
+                  Daily profits are auto-added every day once your plan is active.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {groupedDailyLogs.slice(0, 15).map((grp, idx) => {
+                  const now = new Date();
+                  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+                    now.getDate()
+                  ).padStart(2, '0')}`;
+                  const yest = new Date(now);
+                  yest.setDate(now.getDate() - 1);
+                  const yestKey = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, '0')}-${String(
+                    yest.getDate()
+                  ).padStart(2, '0')}`;
+                  const shortDate = grp.dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                  const dayTitle =
+                    grp.dayKey === todayKey
+                      ? `Today (${shortDate})`
+                      : grp.dayKey === yestKey
+                        ? `Yesterday (${shortDate})`
+                        : shortDate;
+                  const planCount = grp.planIds.size;
+                  const breakdownEntries = Object.entries(grp.byPkg);
+
+                  return (
+                    <div
+                      key={grp.dayKey}
+                      className="bg-surface-low border border-outline-variant/40 rounded-xl px-4 py-3 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-full bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+                            <span className="material-symbols-outlined text-[20px]">trending_up</span>
+                          </div>
+                          <div>
+                            <p className="text-[14px] leading-[20px] font-semibold text-on-surface">{dayTitle}</p>
+                            <p className="text-[12px] leading-[16px] text-on-surface-variant">
+                              From {planCount} Plan{planCount === 1 ? '' : 's'}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-[14px] leading-[20px] font-semibold text-secondary tabular-nums font-mono-tabular">
+                          +${formatDailyRate(grp.total)}
+                        </span>
+                      </div>
+
+                      {idx === 0 && breakdownEntries.length > 0 && (
+                        <div className="pt-2 border-t border-outline-variant/30 flex flex-wrap items-center justify-between gap-2 text-[12px] leading-[16px] text-on-surface-variant">
+                          {breakdownEntries.map(([label, amt]) => (
+                            <span key={label}>
+                              {label}:{' '}
+                              <span className="text-secondary tabular-nums font-mono-tabular">
+                                +${formatDailyRate(amt)}
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <div className="flex items-center justify-center gap-2 py-2 text-[12px] leading-[16px] text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+            <span>Safe &amp; Protected • Withdraw Anytime</span>
+          </div>
+        </div>
+      )}
+
       {/* Plan selection and subscription */}
-      <div className={`${mobileSection === 'STAKE' ? 'grid' : 'hidden lg:grid'} grid-cols-1 lg:grid-cols-12 gap-5 items-start`}>
+      <div className="hidden lg:grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Plan selection */}
         <div className="lg:col-span-8 lg:order-2 flex flex-col justify-between space-y-5">
           {/* Compact mobile term selector */}
@@ -917,7 +1475,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
       </div>
 
       {/* Vault positions and profit history */}
-      <section className={`${mobileSection === 'VAULTS' ? 'block' : 'hidden lg:block'} space-y-3`}>
+      <section className="hidden lg:block space-y-3">
         <div className="rounded-lg border border-[#33353B] bg-[#191B21] p-3">
           <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
             <div>
@@ -1439,6 +1997,413 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
       </section>
 
       {/* Emergency Payout Confirmation Modal (0.5% Penalty) */}
+      {/* MOBILE WITHDRAW PROFIT BOTTOM-SHEET MODAL (< 1024px) */}
+      {withdrawProfitSheetOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-50 flex items-end justify-center"
+          onClick={() => setWithdrawProfitSheetOpen(false)}
+        >
+          <div className="fixed inset-0 bg-surface-lowest/75 backdrop-blur-[2px]" />
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="withdraw-profit-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            className="relative z-10 w-full max-w-md mx-auto bg-surface-low rounded-t-2xl border-t border-surface-variant shadow-2xl flex flex-col max-h-[85vh] overflow-y-auto"
+          >
+            {/* 1. Top Handle Bar & Header */}
+            <div className="pt-3 pb-2 px-4 flex flex-col items-center sticky top-0 bg-surface-low z-10">
+              <div className="w-10 h-1 rounded-full bg-surface-variant mb-3" />
+              <div className="w-full flex items-center justify-between">
+                <div className="w-9" />
+                <h2
+                  id="withdraw-profit-modal-title"
+                  className="text-[16px] leading-[22px] font-bold text-on-surface"
+                >
+                  Withdraw Profit
+                </h2>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => setWithdrawProfitSheetOpen(false)}
+                  className="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-high active:scale-95 transition-all"
+                >
+                  <span className="material-symbols-outlined text-[20px]">close</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Body */}
+            <div className="px-4 pb-6 pt-2 space-y-5">
+              {/* 2. Available Profit Card */}
+              <div className="bg-surface-container rounded-xl p-4 border border-surface-variant flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-[12px] leading-[16px] text-on-surface-variant">Available Profit to Withdraw</p>
+                  <div className="flex items-baseline gap-1.5 mt-1">
+                    <span className="text-[24px] leading-[30px] font-bold text-secondary tabular-nums font-mono-tabular">
+                      +${formatUsd(portfolioMetrics.unlockedProfit)}
+                    </span>
+                    <span className="text-[14px] leading-[20px] font-semibold text-on-surface-variant">USDT</span>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary/15 text-secondary text-[11px] leading-[14px] font-medium whitespace-nowrap shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
+                  Ready Anytime
+                </span>
+              </div>
+
+              {/* 3. Unlocked Payout Breakdown */}
+              <div className="bg-surface-container rounded-xl p-3.5 border border-surface-variant/70 flex items-center justify-between text-[12px]">
+                <span className="text-on-surface-variant">Ready Vaults</span>
+                <span className="font-semibold text-on-surface tabular-nums">
+                  {portfolioMetrics.readyCount} {portfolioMetrics.readyCount === 1 ? 'Vault' : 'Vaults'} Unlocked
+                </span>
+              </div>
+
+              {/* 4. Where to Send (Destination) */}
+              <div className="space-y-2">
+                <p className="text-[14px] font-semibold text-on-surface">Where to Send</p>
+                <div className="bg-surface-container rounded-xl p-3.5 border border-primary-container/60 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-surface-high flex items-center justify-center text-primary-container shrink-0">
+                      <span className="material-symbols-outlined">account_balance_wallet</span>
+                    </div>
+                    <div>
+                      <p className="text-[14px] leading-[20px] font-semibold text-on-surface">Main Wallet (USDT)</p>
+                      <p className="text-[12px] leading-[16px] text-secondary mt-0.5">Instant • Free (0 Fee)</p>
+                    </div>
+                  </div>
+                  <div className="w-6 h-6 rounded-full bg-primary-container flex items-center justify-center text-on-primary-fixed shrink-0">
+                    <span className="material-symbols-outlined text-[16px] font-bold">check</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 5. Summary Box */}
+              <div className="bg-surface-container rounded-xl p-4 border border-surface-variant space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[14px] text-on-surface-variant">You Will Receive</span>
+                  <span className="text-[15px] leading-[20px] font-bold text-secondary tabular-nums font-mono-tabular">
+                    ${formatUsd(portfolioMetrics.unlockedProfit)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[14px] text-on-surface-variant">Fee</span>
+                  <span className="text-[14px] font-semibold text-secondary">Free ($0.00)</span>
+                </div>
+              </div>
+
+              {/* 6. Primary Action */}
+              <div className="pt-1 space-y-3">
+                <button
+                  type="button"
+                  disabled={claimingAll || portfolioMetrics.unlockedProfit <= 0}
+                  onClick={async () => {
+                    setProfitDestination('MAIN');
+                    await handleClaimAllUnlocked();
+                    setWithdrawProfitSheetOpen(false);
+                  }}
+                  className="w-full h-12 rounded-lg bg-primary-container text-on-primary-fixed text-[14px] font-bold flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all disabled:opacity-50"
+                >
+                  {claimingAll ? 'Withdrawing Profit...' : 'Confirm & Withdraw Profit'}
+                </button>
+                <div className="flex items-center justify-center gap-1.5 text-on-surface-variant">
+                  <span className="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+                  <span className="text-[12px] leading-[16px]">Safe &amp; Protected • Instant Transfer</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* MOBILE INVESTMENT SUBMISSION OVERLAY (< 1024px) */}
+      {investmentReviewOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Investment Submission"
+          className="lg:hidden fixed inset-0 z-50 bg-surface text-on-surface flex flex-col overflow-hidden"
+        >
+          <header className="shrink-0 flex justify-between items-center w-full px-4 py-3 bg-surface border-b border-outline-variant/40">
+            <button
+              type="button"
+              aria-label="Back"
+              onClick={() => setInvestmentReviewOpen(false)}
+              className="w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition-transform"
+            >
+              <span className="material-symbols-outlined">arrow_back</span>
+            </button>
+            <h2 className="text-[15px] leading-[20px] font-semibold text-on-surface tracking-tight">
+              Investment Submission
+            </h2>
+            <button
+              type="button"
+              aria-label="Help"
+              onClick={() =>
+                setNotice({
+                  type: 'ok',
+                  text: 'Confirm your plan details and submit to lock your USDT allocation.',
+                })
+              }
+              className="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-transform"
+            >
+              <span className="material-symbols-outlined">help_outline</span>
+            </button>
+          </header>
+
+          <div className="flex-1 overflow-y-auto w-full max-w-md mx-auto px-4 py-5 flex flex-col gap-5 pb-10">
+            {/* Plan & Allocation Hero Card */}
+            <section className="bg-surface-low border border-outline-variant rounded-xl p-4 flex flex-col gap-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-primary-container/15 border border-primary-container/30 flex items-center justify-center shrink-0 text-primary-container">
+                    <span
+                      className="material-symbols-outlined text-2xl"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
+                    >
+                      trending_up
+                    </span>
+                  </div>
+                  <div>
+                    <p className="text-[12px] text-on-surface-variant">Selected Plan</p>
+                    <h3 className="text-[15px] leading-[20px] font-semibold text-on-surface">
+                      {activePkg.months}-Month Plan
+                    </h3>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 bg-secondary/15 text-secondary px-2.5 py-1 rounded-full text-[12px] font-medium shrink-0 tabular-nums">
+                  +{Number(((activePkg.roi * activePkg.months) / 12).toFixed(0))}% Profit
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="bg-surface-container rounded-lg p-3 border border-outline-variant/50">
+                  <p className="text-[12px] text-on-surface-variant">You Invest</p>
+                  <p className="text-[14px] leading-[20px] font-semibold text-on-surface mt-0.5 tabular-nums font-mono-tabular">
+                    ${formatUsd(principalNum)}
+                  </p>
+                  <p className="text-[11px] text-on-surface-variant mt-0.5">USDT</p>
+                </div>
+                <div className="bg-surface-container rounded-lg p-3 border border-secondary/30">
+                  <p className="text-[12px] text-on-surface-variant">Maturity Payout</p>
+                  <p className="text-[14px] leading-[20px] font-semibold text-secondary mt-0.5 tabular-nums font-mono-tabular">
+                    ${formatUsd(maturityTotal)}
+                  </p>
+                  <p className="text-[11px] text-secondary mt-0.5 tabular-nums font-mono-tabular">
+                    +${formatUsd(totalYield)} Profit
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Order Summary */}
+            <section className="bg-surface-low border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+              <h3 className="text-[14px] leading-[20px] font-semibold text-on-surface">Order Summary</h3>
+              <div className="flex flex-col gap-2 text-[12px]">
+                <div className="flex items-center justify-between py-1 border-b border-outline-variant/40">
+                  <span className="text-on-surface-variant">Funding Source</span>
+                  <span className="font-medium text-on-surface tabular-nums font-mono-tabular">
+                    Main Wallet (${formatUsd(user.main_balance)})
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-outline-variant/40">
+                  <span className="text-on-surface-variant">Duration</span>
+                  <span className="font-medium text-on-surface tabular-nums">
+                    {activePkg.months} Months ({activePkg.months * 30} Days)
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-outline-variant/40">
+                  <span className="text-on-surface-variant">Estimated Daily Profit</span>
+                  <span className="font-medium text-secondary tabular-nums font-mono-tabular">
+                    +${formatDailyRate(dailyPayout)} / day
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-outline-variant/40">
+                  <span className="text-on-surface-variant">Maturity Date</span>
+                  <span className="font-medium text-on-surface tabular-nums">
+                    {(() => {
+                      const d = new Date();
+                      d.setMonth(d.getMonth() + activePkg.months);
+                      return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+                    })()}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-1">
+                  <span className="text-on-surface-variant">Platform Fee</span>
+                  <span className="font-medium text-secondary">0.00 USDT (Free)</span>
+                </div>
+              </div>
+            </section>
+
+            {/* Vault Schedule & Authorization */}
+            <div className="bg-surface-low border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+              <div className="flex items-center justify-between text-[12px] pb-2.5 border-b border-outline-variant/40">
+                <span className="text-on-surface-variant">Payout Cycle</span>
+                <span className="font-semibold text-on-surface">Daily Accrual · 30-Day Unlock</span>
+              </div>
+              <div className="flex items-center justify-between text-[12px] pb-2.5 border-b border-outline-variant/40">
+                <span className="text-on-surface-variant">Account Security</span>
+                <span className={`font-semibold ${user.two_fa_enabled ? 'text-secondary' : 'text-primary'}`}>
+                  {user.two_fa_enabled ? '2FA Protected Session' : 'Session Authorized'}
+                </span>
+              </div>
+
+              {/* Terms Agreement */}
+              <label className="flex items-start gap-3 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={subTermsAccepted}
+                  onChange={(e) => setSubTermsAccepted(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-outline-variant bg-surface-container text-primary-container focus:ring-primary-container"
+                />
+                <span className="text-[12px] text-on-surface-variant">
+                  I confirm this <strong className="text-on-surface tabular-nums">${formatUsd(principalNum)} USDT</strong>{' '}
+                  allocation and agree to the {activePkg.months}-month lock-in terms.
+                </span>
+              </label>
+            </div>
+
+            {/* Primary CTA Section */}
+            <section className="flex flex-col gap-3 pt-1">
+              <button
+                type="button"
+                disabled={busy || !subTermsAccepted || principalNum < 50 || principalNum > user.main_balance}
+                onClick={async () => {
+                  setNotice(null);
+                  setBusy(true);
+                  try {
+                    const subRes = await apiFetch<{ position?: { id?: string } }>('/api/staking/subscribe', {
+                      method: 'POST',
+                      body: JSON.stringify({ package_code: selectedPkg, amount: principalNum }),
+                    });
+                    const profitPct = Number(((activePkg.roi * activePkg.months) / 12).toFixed(0));
+                    setInvestmentReviewOpen(false);
+                    setInvestmentSuccessReceipt({
+                      refId: subRes?.position?.id || `STK-${Date.now().toString().slice(-6)}`,
+                      months: activePkg.months,
+                      amount: principalNum,
+                      maturityTotal,
+                      profitPct,
+                    });
+                    await Promise.all([loadPositions(), onRefresh()]);
+                  } catch (err: any) {
+                    setNotice({ type: 'err', text: err.message || 'Staking subscription failed.' });
+                    setInvestmentReviewOpen(false);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                className="w-full h-12 rounded-lg bg-primary-container text-on-primary-fixed text-[14px] font-semibold flex items-center justify-center gap-2 hover:bg-primary active:scale-95 transition-all disabled:opacity-50"
+              >
+                <span className="material-symbols-outlined text-xl">check_circle</span>
+                <span>
+                  {busy
+                    ? 'Submitting Investment...'
+                    : principalNum > user.main_balance
+                      ? 'Insufficient Main Balance'
+                      : `Submit $${formatUsd(principalNum)} Investment`}
+                </span>
+              </button>
+              <div className="flex items-center justify-center gap-1.5 text-on-surface-variant">
+                <span
+                  className="material-symbols-outlined text-base text-secondary"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  verified_user
+                </span>
+                <span className="text-[12px]">Protected by Nepefy Vault • Instant Allocation</span>
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+
+      {/* MOBILE INVESTMENT SUBMITTED CONFIRMATION MODAL (< 1024px) */}
+      {investmentSuccessReceipt && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="lg:hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-background/85"
+        >
+          <div className="w-full max-w-md bg-surface-container rounded-t-2xl sm:rounded-2xl border border-outline-variant p-5 flex flex-col gap-4">
+            <div className="flex items-center justify-between border-b border-outline-variant/50 pb-3">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-secondary" />
+                <span className="text-[11px] text-secondary uppercase tracking-wider font-medium">
+                  Allocation Confirmed
+                </span>
+              </div>
+              <button
+                type="button"
+                aria-label="Close confirmation"
+                onClick={() => setInvestmentSuccessReceipt(null)}
+                className="w-8 h-8 rounded-full bg-surface-high text-on-surface-variant hover:text-on-surface flex items-center justify-center"
+              >
+                <span className="material-symbols-outlined text-lg">close</span>
+              </button>
+            </div>
+
+            <div className="flex flex-col items-center text-center gap-2 py-2">
+              <div className="w-14 h-14 rounded-full bg-secondary/15 border border-secondary/30 flex items-center justify-center text-secondary">
+                <span
+                  className="material-symbols-outlined text-3xl"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  task_alt
+                </span>
+              </div>
+              <h2 className="text-[14px] leading-[20px] font-semibold text-on-surface">Investment Submitted!</h2>
+              <p className="text-[12px] text-on-surface-variant max-w-xs">
+                Your {investmentSuccessReceipt.months}-Month plan is now active. Daily profits will begin accruing in
+                24 hours.
+              </p>
+            </div>
+
+            <div className="bg-surface-low rounded-xl p-3.5 border border-outline-variant/50 flex flex-col gap-2 text-[12px]">
+              <div className="flex items-center justify-between">
+                <span className="text-on-surface-variant">Reference ID</span>
+                <span className="font-medium text-on-surface tabular-nums font-mono">
+                  {investmentSuccessReceipt.refId}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-on-surface-variant">Invested Amount</span>
+                <span className="font-medium text-primary tabular-nums font-mono-tabular">
+                  ${formatUsd(investmentSuccessReceipt.amount)} USDT
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-on-surface-variant">Projected Return</span>
+                <span className="font-medium text-secondary tabular-nums font-mono-tabular">
+                  ${formatUsd(investmentSuccessReceipt.maturityTotal)} USDT (+{investmentSuccessReceipt.profitPct}%)
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setInvestmentSuccessReceipt(null);
+                  setMobileSection('ACTIVE_PLAN');
+                }}
+                className="w-full h-12 rounded-lg bg-primary-container text-on-primary-fixed text-[14px] font-semibold flex items-center justify-center hover:bg-primary active:scale-95 transition-all"
+              >
+                View Active Plan
+              </button>
+              <button
+                type="button"
+                onClick={() => setInvestmentSuccessReceipt(null)}
+                className="w-full py-2.5 text-on-surface-variant hover:text-on-surface text-[12px] font-medium text-center"
+              >
+                Back to Investment Plans
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {emergencyTarget && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-md bg-[#191B21] border border-[#33353B] rounded-xl shadow-2xl overflow-hidden">

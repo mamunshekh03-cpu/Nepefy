@@ -34,7 +34,7 @@ import type {
   UserProfile,
 } from '../types';
 import { CryptoIcon } from './CryptoIcon';
-import { MSparkline } from './mobile/MobileUI';
+
 import { TransactionHistoryTable } from './TransactionHistoryTable';
 
 interface OverviewViewProps {
@@ -49,6 +49,15 @@ interface OverviewViewProps {
 type EquityRange = '24H' | '7D' | '30D';
 type HoldingsTab = 'HOLDINGS' | 'POSITIONS';
 type MarketWatchFilter = 'TOP' | 'GAINERS' | 'LOSERS';
+
+const formatCompactVolume = (val?: number): string => {
+  const n = Number(val || 0);
+  if (!Number.isFinite(n) || n <= 0) return '0 Vol';
+  if (n >= 1e9) return `${(n / 1e9).toFixed(2)}B Vol`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(0)}M Vol`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K Vol`;
+  return `${n.toFixed(0)} Vol`;
+};
 
 const toLocalDayKey = (d: Date): string => {
   const y = d.getFullYear();
@@ -91,6 +100,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const [trades, setTrades] = useState<SpotTrade[]>([]);
   const [stakingPositions, setStakingPositions] = useState<StakingPosition[]>([]);
   const [stakingDailyLogs, setStakingDailyLogs] = useState<StakingDailyLog[]>([]);
+  const [liveJackpotPool, setLiveJackpotPool] = useState<number | null>(null);
   const [chartRange, setChartRange] = useState<EquityRange>('7D');
   const [chartView, setChartView] = useState<'EQUITY' | 'VOLUME'>('EQUITY');
   const [hoverPointIdx, setHoverPointIdx] = useState<number | null>(null);
@@ -124,11 +134,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         positions: [],
         dailyLogs: [],
       })),
-    ]).then(([tRes, sRes]) => {
+      apiFetch<{ activeDraw?: { prize_pool?: number } | null }>('/api/jackpot/overview').catch(() => ({
+        activeDraw: null,
+      })),
+    ]).then(([tRes, sRes, jRes]) => {
       if (!active) return;
       setTrades(Array.isArray(tRes?.trades) ? tRes.trades : []);
       setStakingPositions(Array.isArray(sRes?.positions) ? sRes.positions : []);
       setStakingDailyLogs(Array.isArray(sRes?.dailyLogs) ? sRes.dailyLogs : []);
+      const pool = Number(jRes?.activeDraw?.prize_pool || 0);
+      setLiveJackpotPool(Number.isFinite(pool) && pool > 0 ? pool : null);
     });
     return () => {
       active = false;
@@ -526,7 +541,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     } else if (mobileMarketTab === 'VOL') {
       list.sort((a, b) => Number(b.turnover_24h || 0) - Number(a.turnover_24h || 0));
     }
-    return showAllMobileMarkets ? list : list.slice(0, 10);
+    return showAllMobileMarkets ? list : list.slice(0, 4);
   }, [markets, mobileMarketTab, showAllMobileMarkets]);
 
   const maskBalance = (text: string) => (hideBalance ? '••••••' : text);
@@ -534,196 +549,256 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   return (
     <>
       {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
-      <div className="lg:hidden space-y-4">
-        {/* Portfolio balance hero */}
-        <section className="relative pt-1">
-          <div className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full bg-[#F0B90B]/10 blur-3xl" aria-hidden="true" />
+      <div className="lg:hidden flex flex-col w-full gap-4">
+        {/* Portfolio Balance Card */}
+        <section className="relative overflow-hidden rounded-xl bg-surface-container p-4 shadow-sm">
+          <div
+            className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/5 blur-2xl"
+            aria-hidden="true"
+          />
 
-          <div className="relative flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-[13px] text-[#94A3B8] truncate">Total portfolio value</span>
+          <div className="relative flex items-center justify-between mb-1">
+            <div className="flex items-center gap-1 min-w-0">
+              <span className="text-[11px] leading-[14px] font-medium text-on-surface-variant uppercase tracking-wider truncate">
+                Total Portfolio Value
+              </span>
               <button
                 type="button"
                 onClick={() => setHideBalance((v) => !v)}
                 aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                className="min-w-[28px] min-h-[28px] inline-flex items-center justify-center rounded-full text-[#94A3B8] hover:text-[#FFD87F] transition-colors shrink-0"
+                className="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center p-0.5 shrink-0"
               >
-                {hideBalance ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                <span className="material-symbols-outlined text-[16px]">
+                  {hideBalance ? 'visibility_off' : 'visibility'}
+                </span>
               </button>
             </div>
 
-            <div className={`flex items-center gap-1 px-2.5 py-1 rounded-full shrink-0 ${todayPnlPct >= 0 ? 'bg-[#3FE397]/12 text-[#3FE397]' : 'bg-[#F6465D]/12 text-[#F6465D]'}`}>
-              {todayPnlPct >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
-              <span className="text-[12px] font-bold font-mono-tabular leading-none">
+            <div
+              className={`flex items-center gap-0.5 px-2 py-0.5 rounded-full shrink-0 ${
+                todayPnlPct >= 0
+                  ? 'bg-secondary-container/15 text-secondary'
+                  : 'bg-error-container/30 text-error'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[13px]">
+                {todayPnlPct >= 0 ? 'arrow_drop_up' : 'arrow_drop_down'}
+              </span>
+              <span className="text-[11px] leading-[14px] font-semibold font-mono-tabular">
                 {hideBalance ? '••••' : `${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%`}
               </span>
             </div>
           </div>
 
-          <div className="relative mt-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-            <div className="flex items-baseline gap-1.5 min-w-0">
-              <span className="text-[34px] leading-[1.1] font-bold tracking-tight font-mono-tabular text-[#F8FAFC]">
-                {maskBalance(`$${formatUsd(totalEquity)}`)}
-              </span>
-              <span className="text-xs font-semibold text-[#94A3B8]">USDT</span>
-            </div>
-            <div className="shrink-0 pb-1 text-right">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#94A3B8]">
-                Today&apos;s PnL
-              </div>
-              <div
-                className={`text-[13px] font-bold font-mono-tabular ${
-                  todayPnl >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+          <div className="relative flex items-baseline gap-1.5 mb-2">
+            <span className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-on-surface font-mono-tabular">
+              {maskBalance(`$${formatUsd(totalEquity)}`)}
+            </span>
+            <span className="text-[12px] leading-[16px] text-on-surface-variant font-medium">USDT</span>
+          </div>
+
+          <div className="relative flex items-center justify-between pt-1">
+            <div className="flex items-center gap-1">
+              <span className="text-[12px] leading-[16px] text-on-surface-variant">Today&apos;s PnL:</span>
+              <span
+                className={`text-[12px] leading-[16px] font-semibold font-mono-tabular ${
+                  todayPnl >= 0 ? 'text-secondary' : 'text-error'
                 }`}
               >
                 {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
-              </div>
+              </span>
             </div>
-          </div>
 
-          <div className="relative mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <span className="text-[12px] font-medium font-mono-tabular text-[#94A3B8]">
-              {hideBalance
-                ? '≈ ৳•••• BDT'
-                : `≈ ৳${bdtEquivalent.toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })} BDT`}
-            </span>
             <button
               type="button"
               onClick={() => onNavigate('funding')}
-              className="inline-flex items-center gap-0.5 text-[13px] font-semibold text-[#F0B90B] hover:text-[#FFD87F] shrink-0 transition-colors"
+              className="flex items-center gap-0.5 text-primary hover:opacity-80 transition-opacity shrink-0"
             >
-              <span>Analytics</span>
-              <ChevronRight className="w-4 h-4" />
+              <span className="text-[11px] leading-[14px] font-medium">Analytics</span>
+              <span className="material-symbols-outlined text-[14px]">chevron_right</span>
             </button>
           </div>
         </section>
 
-        {/* Primary Quick Actions */}
-        <div className="grid grid-cols-4 gap-2">
+        {/* Quick Actions Grid (8 Services) */}
+        <div className="grid grid-cols-4 gap-y-3 gap-x-1 px-1">
           {(
             [
-              { label: 'Deposit', icon: ArrowDownLeft, tab: 'funding' },
-              { label: 'Send', icon: ArrowUpRight, tab: 'funding' },
-              { label: 'Withdraw', icon: ArrowDownToLine, tab: 'funding' },
-              { label: 'P2P', icon: Users, tab: 'p2p' },
-            ] as const
-          ).map((act) => {
-            const Icon = act.icon;
-            return (
-              <button
-                key={act.label}
-                type="button"
-                onClick={() => onNavigate(act.tab)}
-                className="flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-white/[0.04] py-3 focus:outline-none active:scale-95 transition-transform"
+              { label: 'Deposit', icon: 'download', tab: 'funding', arg: 'DEPOSIT', iconClass: 'text-primary' },
+              { label: 'Send', icon: 'send', tab: 'funding', arg: 'SEND', iconClass: 'text-primary' },
+              { label: 'Withdraw', icon: 'upload', tab: 'funding', arg: 'WITHDRAW', iconClass: 'text-on-surface' },
+              { label: 'P2P', icon: 'swap_horiz', tab: 'p2p', iconClass: 'text-on-surface' },
+              { label: 'Spot', icon: 'candlestick_chart', tab: 'spot', iconClass: 'text-on-surface' },
+              { label: 'Earn', icon: 'savings', tab: 'staking', iconClass: 'text-secondary' },
+              { label: 'Jackpot', icon: 'casino', tab: 'rewards', iconClass: 'text-primary-container', dot: true },
+              { label: 'Referral', icon: 'group_add', tab: 'referrals', iconClass: 'text-on-surface' },
+            ] as Array<{
+              label: string;
+              icon: string;
+              tab: string;
+              arg?: string;
+              iconClass: string;
+              dot?: boolean;
+            }>
+          ).map((act) => (
+            <button
+              key={act.label}
+              type="button"
+              onClick={() => onNavigate(act.tab, act.arg)}
+              className="flex flex-col items-center gap-1.5 group focus:outline-none"
+            >
+              <div
+                className={`relative w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center ${act.iconClass} shadow-sm group-hover:scale-105 transition-transform active:scale-95`}
               >
-                <Icon className="w-5 h-5 text-[#E2E2EA]" />
-                <span className="text-[11px] font-medium text-[#94A3B8]">{act.label}</span>
-              </button>
-            );
-          })}
+                <span className="material-symbols-outlined text-[22px]">{act.icon}</span>
+                {act.dot && (
+                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary animate-pulse" />
+                )}
+              </div>
+              <span className="text-[11px] leading-[14px] text-on-surface font-medium">{act.label}</span>
+            </button>
+          ))}
         </div>
 
-        {/* Lucky Jackpot Draw Banner */}
-        <button
-          type="button"
+        {/* Campaign / Feature Banner */}
+        <div
+          role="button"
+          tabIndex={0}
           onClick={() => onNavigate('rewards')}
-          className="w-full flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#F0B90B]/15 via-[#F0B90B]/[0.05] to-transparent px-4 py-3.5 text-left active:scale-[0.99] transition-transform"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onNavigate('rewards');
+            }
+          }}
+          className="relative overflow-hidden rounded-xl bg-surface-container p-3 shadow-sm cursor-pointer active:scale-[0.99] transition-transform"
         >
-          <div className="flex items-center gap-3 min-w-0">
-            <Trophy className="w-5 h-5 text-[#FFD87F] shrink-0" />
-            <div className="min-w-0">
-              <div className="text-[11px] font-bold text-[#FFD87F] truncate">Lucky Jackpot Draw · Live</div>
-              <div className="text-sm font-semibold text-[#F8FAFC] truncate">Win rewards in the quarterly prize pool</div>
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-primary-container/15 via-transparent to-transparent pointer-events-none"
+            aria-hidden="true"
+          />
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-lg bg-surface-high flex items-center justify-center shrink-0 text-primary">
+                <span className="material-symbols-outlined text-[24px]">workspace_premium</span>
+              </div>
+              <div className="min-w-0 flex flex-col">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[16px] leading-[22px] text-on-surface font-bold truncate">
+                    Lucky Jackpot Draw
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-primary/20 text-primary text-[10px] leading-none uppercase font-bold tracking-wider shrink-0">
+                    Live
+                  </span>
+                </div>
+                <span className="text-[12px] leading-[16px] text-on-surface-variant truncate">
+                  {liveJackpotPool
+                    ? `Win rewards up to ${formatUsd(liveJackpotPool, 0)} USDT`
+                    : 'Join live provably fair prize draws'}
+                </span>
+              </div>
             </div>
-          </div>
-          <span className="shrink-0 min-h-[34px] px-4 inline-flex items-center justify-center rounded-full bg-[#F0B90B] text-[#0B0E11] text-xs font-bold">
-            Join
-          </span>
-        </button>
-
-        {/* Launchpad Quick Strip */}
-        <button
-          type="button"
-          onClick={() => onNavigate('presale')}
-          className="w-full rounded-2xl bg-white/[0.03] px-3.5 py-3 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-all"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="w-9 h-9 rounded-full bg-[#3FE397]/10 flex items-center justify-center shrink-0">
-              <Coins className="w-[18px] h-[18px] text-[#3FE397]" />
+            <span className="px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary text-[11px] leading-[14px] font-semibold shrink-0 shadow-sm">
+              Join
             </span>
-            <div className="min-w-0">
-              <div className="text-[13px] font-semibold text-[#F8FAFC] truncate">Coin Presale Live</div>
-              <div className="text-[11px] text-[#94A3B8] truncate">Early token allocations</div>
-            </div>
           </div>
-          <ChevronRight className="w-5 h-5 text-[#94A3B8] shrink-0" />
-        </button>
+        </div>
 
-        {/* Markets */}
-        <section className="space-y-2">
-          <div className="flex items-end justify-between gap-2">
-            <div className="min-w-0">
-              <h2 className="text-[17px] font-bold text-[#F8FAFC]">
-                {showAllMobileMarkets ? 'All coins' : 'Top 10 coins'}
-              </h2>
-              <p className="text-xs text-[#94A3B8] mt-0.5">Live 24h market</p>
+        {/* Market Watchlist Header & Tabs */}
+        <section className="flex flex-col gap-2 pt-1">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1 bg-surface-container p-0.5 rounded-lg">
+              {(
+                [
+                  { key: 'HOT', label: 'Hot' },
+                  { key: 'GAINERS', label: 'Gainers' },
+                  { key: 'VOL', label: '24h Vol' },
+                ] as const
+              ).map((tab) => {
+                const active = mobileMarketTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setMobileMarketTab(tab.key)}
+                    className={`px-3 py-1 rounded-md text-[11px] leading-[14px] transition-all ${
+                      active
+                        ? 'font-semibold bg-surface-variant text-primary'
+                        : 'font-medium text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
-            {markets.length > 10 && (
+
+            {markets.length > 4 && (
               <button
                 type="button"
                 onClick={() => setShowAllMobileMarkets((v) => !v)}
-                className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#F0B90B] hover:text-[#FFD87F] shrink-0 transition-colors"
+                className="text-on-surface-variant hover:text-primary flex items-center gap-0.5 transition-colors"
               >
-                <span>{showAllMobileMarkets ? 'Show less' : `View all ${markets.length}`}</span>
-                <ArrowRight
-                  className={`w-4 h-4 transition-transform ${showAllMobileMarkets ? 'rotate-90' : ''}`}
-                />
+                <span className="text-[11px] leading-[14px] font-medium">
+                  {showAllMobileMarkets ? 'Show Less' : 'View All'}
+                </span>
+                <span
+                  className={`material-symbols-outlined text-[14px] transition-transform ${
+                    showAllMobileMarkets ? 'rotate-90' : ''
+                  }`}
+                >
+                  arrow_forward
+                </span>
               </button>
             )}
           </div>
 
-          <div className="divide-y divide-white/[0.05]">
+          {/* Watchlist Cards */}
+          <div className="flex flex-col gap-1.5">
             {mobileMarkets.map((m) => {
               const pDec = getPriceDecimals(m.current_price);
               const isUp = m.change_24h_pct >= 0;
-              const spark = (m.history || []).slice(-16).map((pt) => Number(pt.price));
               return (
                 <button
                   key={`mob-mkt-${m.symbol}`}
                   type="button"
                   onClick={() => onNavigate('spot', m.symbol)}
-                  className="w-full flex items-center gap-3 py-3 text-left active:opacity-80 transition-opacity"
+                  className="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container hover:bg-surface-high transition-colors text-left active:scale-[0.99]"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="flex items-center gap-3 min-w-0">
                     <CryptoIcon symbol={m.base_asset} className="w-9 h-9 shrink-0" />
-                    <div className="min-w-0">
+                    <div className="flex flex-col min-w-0">
                       <div className="flex items-baseline gap-1">
-                        <span className="text-sm font-bold text-[#E2E2EA]">{m.base_asset}</span>
-                        <span className="text-xs text-[#64748B] font-medium">/ USDT</span>
+                        <span className="text-[16px] leading-[22px] text-on-surface font-bold">
+                          {m.base_asset}
+                        </span>
+                        <span className="text-[12px] leading-[16px] text-on-surface-variant">/ USDT</span>
                       </div>
-                      <div className="text-[11px] text-[#94A3B8] mt-0.5 truncate">{m.name || m.symbol}</div>
+                      <span className="text-[12px] leading-[16px] text-on-surface-variant truncate">
+                        {m.name || m.symbol}
+                      </span>
                     </div>
                   </div>
 
-                  <span className="hidden min-[380px]:inline-flex shrink-0">
-                    <MSparkline data={spark} positive={isUp} width={64} height={28} />
-                  </span>
-
-                  <div className="text-right shrink-0">
-                    <div className="text-sm font-bold font-mono-tabular text-[#F8FAFC] tracking-tight">
-                      ${formatUsd(m.current_price, pDec)}
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex flex-col items-end">
+                      <span className="text-[16px] leading-[22px] text-on-surface font-semibold tracking-tight font-mono-tabular">
+                        ${formatUsd(m.current_price, pDec)}
+                      </span>
+                      <span className="text-[12px] leading-[16px] text-on-surface-variant font-mono-tabular">
+                        {formatCompactVolume(m.turnover_24h)}
+                      </span>
                     </div>
-                    <span
-                      className={`inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-bold font-mono-tabular ${
-                        isUp ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#F6465D]/15 text-[#F6465D]'
+                    <div
+                      className={`min-w-[70px] text-center px-2 py-1.5 rounded-lg text-[11px] leading-[14px] font-semibold font-mono-tabular ${
+                        isUp
+                          ? 'bg-secondary-container/15 text-secondary'
+                          : 'bg-error-container/30 text-error'
                       }`}
                     >
                       {isUp ? '+' : ''}
                       {m.change_24h_pct.toFixed(2)}%
-                    </span>
+                    </div>
                   </div>
                 </button>
               );

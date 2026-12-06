@@ -851,68 +851,121 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     <>
       {/* ============================ MOBILE (< 1024px) ============================ */}
       <div className="lg:hidden mb-5 space-y-4">
-        <h2 className="text-[22px] font-bold tracking-tight text-[#f8fafc]">Security &amp; KYC</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-[18px] leading-[24px] font-bold tracking-tight text-on-surface">
+            Security &amp; KYC Verification
+          </h2>
+        </div>
 
-        {/* Identity Overview Card */}
-        <MCard highlighted>
-          <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f0b90b] text-base font-bold text-[#0b0e11]">
-              {user.avatar_url ? (
-                <img src={user.avatar_url} alt={user.full_name} className="h-full w-full object-cover" />
-              ) : (
-                getInitials(user.full_name)
-              )}
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="truncate text-[17px] font-bold text-[#f8fafc]">{user.full_name}</span>
+        {/* Top User & Security Health Card */}
+        <div className="relative overflow-hidden bg-surface-container rounded-xl p-4 shadow-sm">
+          <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-primary/5 blur-2xl pointer-events-none" />
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative shrink-0">
+                <div className="w-12 h-12 rounded-full bg-surface-high overflow-hidden flex items-center justify-center text-primary text-[18px] font-bold">
+                  {user.avatar_url ? (
+                    <img src={user.avatar_url} alt={user.full_name} className="h-full w-full object-cover" />
+                  ) : (
+                    getInitials(user.full_name)
+                  )}
+                </div>
                 {user.kyc_status === 'VERIFIED' && (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#3fe397]" />
+                  <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-secondary-container flex items-center justify-center ring-2 ring-surface-container">
+                    <span className="material-symbols-outlined text-[10px] text-on-secondary font-bold">check</span>
+                  </span>
                 )}
               </div>
+
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-1">
+                  <span className="text-[18px] leading-[24px] font-semibold text-on-surface truncate">
+                    {user.full_name}
+                  </span>
+                  {user.kyc_status === 'VERIFIED' && (
+                    <span
+                      className="material-symbols-outlined text-[16px] text-primary shrink-0"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
+                    >
+                      verified
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1 mt-0.5">
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant font-mono-tabular truncate">
+                    UID: {user.uid || user.id}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Copy UID"
+                    onClick={() => handleCopy('UID', user.uid || user.id)}
+                    className="text-on-surface-variant hover:text-primary transition-colors flex items-center shrink-0"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">
+                      {copiedKey === 'UID' ? 'check' : 'content_copy'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full shrink-0 ${
+                user.kyc_status === 'VERIFIED' ? 'bg-secondary-container/10' : 'bg-primary-container/15'
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full animate-pulse ${
+                  user.kyc_status === 'VERIFIED' ? 'bg-secondary-container' : 'bg-primary-container'
+                }`}
+              />
+              <span
+                className={`text-[11px] leading-[14px] font-medium ${
+                  user.kyc_status === 'VERIFIED' ? 'text-secondary' : 'text-primary'
+                }`}
+              >
+                {user.kyc_status === 'VERIFIED' ? 'Verified' : user.kyc_status || 'Unverified'}
+              </span>
+            </div>
+          </div>
+
+          {/* Security Strength Bar */}
+          <div className="mt-4 bg-surface-low rounded-lg p-3">
+            <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-secondary">shield_lock</span>
+                <span className="text-[12px] leading-[16px] text-on-surface font-semibold">
+                  Security Score: {isProfileVerified ? 'High' : 'Partial'}
+                </span>
+              </div>
+              <span className="text-[12px] leading-[16px] text-secondary font-semibold font-mono-tabular">
+                {verificationPct}%
+              </span>
+            </div>
+            <div className="w-full h-1.5 bg-surface-highest rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-primary via-secondary to-secondary-container rounded-full transition-all duration-700"
+                style={{ width: `${verificationPct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between mt-2 text-[11px] leading-[14px] text-on-surface-variant">
+              <span>
+                {completedStepsCount} of {totalStepsCount} protections active
+              </span>
               <button
                 type="button"
-                onClick={() => handleCopy('UID', user.uid || user.id)}
-                className="mt-0.5 inline-flex min-h-[28px] items-center gap-1.5 text-xs text-[#94a3b8]"
+                onClick={() => {
+                  setNotice(null);
+                  setSubTab('SECURITY');
+                }}
+                className="text-primary hover:underline flex items-center gap-0.5 font-medium"
               >
-                <span className="truncate">UID: {user.uid || user.id}</span>
-                {copiedKey === 'UID' ? (
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#3fe397]" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5 shrink-0 text-[#f0b90b]" />
-                )}
+                <span>Upgrade</span>
+                <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
               </button>
             </div>
-            <MStatusPill
-              label={user.kyc_status === 'VERIFIED' ? 'Verified' : user.kyc_status || 'Unverified'}
-              tone={user.kyc_status === 'VERIFIED' ? 'green' : 'gold'}
-            />
           </div>
-
-          <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#181a20] p-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <ShieldCheck className="h-5 w-5 shrink-0 text-[#3fe397]" />
-              <div className="min-w-0">
-                <div className="truncate text-[13px] font-bold text-[#f8fafc]">
-                  Security Score: {isProfileVerified ? 'High' : 'Partial'} {verificationPct}%
-                </div>
-                <div className="text-[11px] text-[#94a3b8]">
-                  {completedStepsCount} of {totalStepsCount} protections active
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setNotice(null);
-                setSubTab('SECURITY');
-              }}
-              className="inline-flex min-h-[44px] shrink-0 items-center text-xs font-bold text-[#f0b90b] active:opacity-80"
-            >
-              Upgrade &rarr;
-            </button>
-          </div>
-        </MCard>
+        </div>
 
         {/* Section switcher (maps to existing sub-tab state) */}
         <MSegmentedTabs
@@ -2078,6 +2131,236 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* TAB 3: PASSWORD & LOGIN SESSIONS */}
       {subTab === 'SECURITY' && (
+        <div className="space-y-6">
+          {/* Mobile Verification Tiers & 2FA Hub (< 1024px) */}
+          <div className="lg:hidden flex flex-col space-y-4">
+            {/* Verification Tiers (KYC) */}
+            <div className="flex flex-col space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-primary text-[20px]">badge</span>
+                  <h3 className="text-[18px] leading-[24px] font-semibold text-on-surface">
+                    Verification Tiers (KYC)
+                  </h3>
+                </div>
+                <span className="text-[11px] text-on-surface-variant">Standard / VIP</span>
+              </div>
+
+              {/* Level 1 */}
+              <div className="bg-surface-container rounded-xl p-4 relative overflow-hidden shadow-sm">
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-secondary-container/15 flex items-center justify-center text-secondary">
+                      <span className="material-symbols-outlined text-[20px]">task_alt</span>
+                    </div>
+                    <div>
+                      <h4 className="text-[16px] leading-[22px] font-semibold text-on-surface">
+                        Level 1: {user.kyc_status === 'VERIFIED' ? 'Verified (Active)' : 'Standard KYC'}
+                      </h4>
+                      <p className="text-[12px] text-on-surface-variant">
+                        Current Status: {user.kyc_status === 'VERIFIED' ? 'Active' : user.kyc_status || 'Unverified'}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${
+                      user.kyc_status === 'VERIFIED'
+                        ? 'bg-secondary-container/15 text-secondary'
+                        : 'bg-primary-container/15 text-primary'
+                    }`}
+                  >
+                    {user.kyc_status === 'VERIFIED' ? 'Verified ✓' : 'Unverified'}
+                  </span>
+                </div>
+
+                <div className="mt-3 space-y-1.5 bg-surface-low rounded-lg p-3">
+                  <div className="text-on-surface-variant text-[11px] uppercase tracking-wider mb-1 font-semibold">
+                    Verified Requirements
+                  </div>
+                  {[
+                    'Personal Identity Information',
+                    'Government Smart NID / Passport',
+                    'Live Facial Biometric Verification',
+                  ].map((req) => (
+                    <div key={req} className="flex items-center gap-2 text-on-surface text-[12px]">
+                      <span
+                        className={`material-symbols-outlined text-[16px] ${
+                          user.kyc_status === 'VERIFIED' ? 'text-secondary' : 'text-on-surface-variant'
+                        }`}
+                      >
+                        check_circle
+                      </span>
+                      <span>{req}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <div className="bg-surface-high p-2.5 rounded-lg">
+                    <div className="text-[11px] text-on-surface-variant">Fiat Deposit / Withdraw</div>
+                    <div className="text-[15px] font-semibold text-primary mt-0.5">$50,000 / day</div>
+                  </div>
+                  <div className="bg-surface-high p-2.5 rounded-lg">
+                    <div className="text-[11px] text-on-surface-variant">Crypto Withdrawal</div>
+                    <div className="text-[15px] font-semibold text-on-surface mt-0.5">100 BTC / day</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Level 2 */}
+              <div className="bg-surface-container rounded-xl p-4 relative overflow-hidden shadow-sm">
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary">
+                      <span
+                        className="material-symbols-outlined text-[20px]"
+                        style={{ fontVariationSettings: "'FILL' 1" }}
+                      >
+                        workspace_premium
+                      </span>
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <h4 className="text-[16px] leading-[22px] font-semibold text-on-surface">
+                          Level 2: Verified Plus
+                        </h4>
+                        <span className="bg-primary-container text-on-primary-container px-1.5 py-0.5 rounded text-[10px] font-bold uppercase">
+                          PRO
+                        </span>
+                      </div>
+                      <p className="text-[12px] text-on-surface-variant">Higher limits &amp; institutional features</p>
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center bg-surface-highest text-on-surface-variant px-2 py-0.5 rounded text-[11px]">
+                    {user.kyc_status === 'VERIFIED' ? 'Optional' : 'Required'}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSubTab('PERSONAL')}
+                  className="w-full mt-3 bg-primary-container text-on-primary-container text-[14px] py-2.5 rounded-lg flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition-all font-bold shadow-sm"
+                >
+                  <span className="material-symbols-outlined text-[18px]">upload_file</span>
+                  <span>{user.kyc_status === 'VERIFIED' ? 'View KYC Documents' : 'Complete KYC Verification'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Two-Factor Authentication (2FA Hub) */}
+            <div className="flex flex-col space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-primary text-[20px]">security</span>
+                  <h3 className="text-[18px] leading-[24px] font-semibold text-on-surface">
+                    Two-Factor Authentication (2FA Hub)
+                  </h3>
+                </div>
+                <span
+                  className={`text-[11px] font-medium ${
+                    user.two_fa_enabled ? 'text-secondary' : 'text-primary'
+                  }`}
+                >
+                  {user.two_fa_enabled ? 'Protected' : 'Setup Recommended'}
+                </span>
+              </div>
+
+              <div className="bg-surface-container rounded-xl overflow-hidden divide-y divide-surface-high/60 shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => setSubTab('2FA')}
+                  className="w-full p-4 flex items-center justify-between hover:bg-surface-high/40 transition-colors text-left"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-surface-highest flex items-center justify-center text-primary shrink-0">
+                      <span className="material-symbols-outlined text-[20px]">key</span>
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[15px] font-semibold text-on-surface">Authenticator App</span>
+                        <span className="bg-primary/10 text-primary text-[10px] px-1.5 py-0.5 rounded font-semibold">
+                          Recommended
+                        </span>
+                      </div>
+                      <div className="text-[12px] text-on-surface-variant">Google / Binance Authenticator</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span
+                      className={`text-[11px] font-semibold ${
+                        user.two_fa_enabled ? 'text-secondary' : 'text-primary'
+                      }`}
+                    >
+                      {user.two_fa_enabled ? 'Enabled' : 'Enable'}
+                    </span>
+                    <span className="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_right</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSubTab('PERSONAL')}
+                  className="w-full p-4 flex items-center justify-between hover:bg-surface-high/40 transition-colors text-left"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-surface-highest flex items-center justify-center text-on-surface-variant shrink-0">
+                      <span className="material-symbols-outlined text-[20px]">mail</span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[15px] font-semibold text-on-surface block">Email Verification</span>
+                      <div className="text-[12px] text-on-surface-variant truncate">{user.email}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="text-[11px] text-secondary font-semibold">Verified</span>
+                    <span className="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_right</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSubTab('PERSONAL')}
+                  className="w-full p-4 flex items-center justify-between hover:bg-surface-high/40 transition-colors text-left"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-surface-highest flex items-center justify-center text-on-surface-variant shrink-0">
+                      <span className="material-symbols-outlined text-[20px]">smartphone</span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[15px] font-semibold text-on-surface block">Mobile Phone</span>
+                      <div className="text-[12px] text-on-surface-variant truncate">
+                        {user.phone || 'Not linked yet'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span
+                      className={`text-[11px] font-semibold ${
+                        user.phone ? 'text-secondary' : 'text-on-surface-variant'
+                      }`}
+                    >
+                      {user.phone ? 'Linked' : 'Add'}
+                    </span>
+                    <span className="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_right</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            {/* Security Advisory */}
+            <div className="bg-surface-low rounded-xl p-4 flex items-start gap-3 shadow-sm">
+              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
+                <span className="material-symbols-outlined text-[20px]">shield</span>
+              </div>
+              <div className="flex flex-col space-y-1">
+                <h4 className="text-[15px] font-semibold text-on-surface">Security Advisory &amp; Fund Safety</h4>
+                <p className="text-[12px] text-on-surface-variant">
+                  Staff will never ask for your OTP, password, or 2FA seed phrase. Always verify your login sessions below.
+                </p>
+              </div>
+            </div>
+          </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handlePasswordSubmit}
@@ -2299,6 +2582,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
             )}
           </div>
+        </div>
         </div>
       )}
 

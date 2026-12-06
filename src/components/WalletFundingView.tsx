@@ -49,6 +49,8 @@ interface WalletFundingViewProps {
   ledger: LedgerEntry[];
   markets: MarketPair[];
   onRefresh: () => Promise<void>;
+  initialMode?: 'DEPOSIT' | 'WITHDRAW' | 'SEND' | null;
+  initialModeNonce?: number;
 }
 
 const DEPOSIT_PRESETS = [100, 500, 1000, 5000];
@@ -135,18 +137,49 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   ledger,
   markets,
   onRefresh,
+  initialMode,
+  initialModeNonce,
 }) => {
   const [deposits, setDeposits] = useState<DepositRequest[]>([]);
   const [withdrawals, setWithdrawals] = useState<WithdrawRequest[]>([]);
-  const [activeTab, setActiveTab] = useState<'DEPOSIT' | 'WITHDRAW' | 'SEND'>('DEPOSIT');
+  const [activeTab, setActiveTab] = useState<'DEPOSIT' | 'WITHDRAW' | 'SEND'>(initialMode || 'DEPOSIT');
   const [hideBalance, setHideBalance] = useState(false);
   const [mobileWalletTab, setMobileWalletTab] = useState<
     'HOME' | 'DEPOSIT' | 'WITHDRAW' | 'SEND'
-  >('HOME');
+  >(initialMode || 'HOME');
 
   // Deposit state
   const [depAmount, setDepAmount] = useState('500');
   const [depGateway, setDepGateway] = useState<'Binance' | 'Bybit'>('Binance');
+  const [depChannelTab, setDepChannelTab] = useState<'Binance' | 'Bybit' | 'On-Chain'>('Binance');
+  const [mobileAccountTab, setMobileAccountTab] = useState<'OVERVIEW' | 'SPOT' | 'FUNDING' | 'EARN'>('OVERVIEW');
+  const [hideSmallBalances, setHideSmallBalances] = useState(false);
+  const [assetSearch, setAssetSearch] = useState('');
+  const [showAllMobileTx, setShowAllMobileTx] = useState(false);
+  const [submittedDepositReceipt, setSubmittedDepositReceipt] = useState<{
+    amount: number;
+    gateway: 'Binance' | 'Bybit';
+    officeId: string;
+    trxId: string;
+    submittedAt: string;
+  } | null>(null);
+  const [copiedReceiptTxId, setCopiedReceiptTxId] = useState(false);
+  const [submittedWithdrawReceipt, setSubmittedWithdrawReceipt] = useState<{
+    amount: number;
+    gateway: 'Binance' | 'Bybit';
+    destination: string;
+    refId: string;
+    submittedAt: string;
+  } | null>(null);
+  const [copiedWithdrawRef, setCopiedWithdrawRef] = useState(false);
+  const [submittedSendReceipt, setSubmittedSendReceipt] = useState<{
+    amount: number;
+    fee: number;
+    recipientLabel: string;
+    referenceId: string;
+    sentAt: string;
+  } | null>(null);
+  const [copiedSendTxId, setCopiedSendTxId] = useState(false);
   const [depTrxId, setDepTrxId] = useState('');
   const [depScreenshot, setDepScreenshot] = useState('');
   const [depBusy, setDepBusy] = useState(false);
@@ -154,6 +187,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   // Withdraw state
   const [wdrAmount, setWdrAmount] = useState('100');
   const [wdrGateway, setWdrGateway] = useState<'Binance' | 'Bybit'>('Binance');
+  const [wdrChannelTab, setWdrChannelTab] = useState<'Binance' | 'Bybit' | 'On-Chain'>('Binance');
+  const [wdrScreenshot, setWdrScreenshot] = useState('');
   const [wdrDest, setWdrDest] = useState('');
   const [wdrNote, setWdrNote] = useState('');
   const [wdrBusy, setWdrBusy] = useState(false);
@@ -162,6 +197,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [sendRecipient, setSendRecipient] = useState('');
   const [sendAmount, setSendAmount] = useState('50');
   const [sendNote, setSendNote] = useState('');
+  const [sendMethodTab, setSendMethodTab] = useState<'internal' | 'onchain'>('internal');
   const [sendBusy, setSendBusy] = useState(false);
 
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -211,6 +247,22 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   useEffect(() => {
     loadFundingData().catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!initialMode) return;
+    setActiveTab(initialMode);
+    setMobileWalletTab(initialMode);
+  }, [initialMode, initialModeNonce]);
+
+  const openMobileHistory = () => {
+    setSubmittedDepositReceipt(null);
+    setSubmittedWithdrawReceipt(null);
+    setSubmittedSendReceipt(null);
+    setMobileWalletTab('HOME');
+    window.setTimeout(() => {
+      openMobileHistory();
+    }, 60);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -308,8 +360,16 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
           ...auth,
         }),
       });
+      const submittedSnap = {
+        amount: Number(depAmount),
+        gateway: depGateway,
+        officeId: activeDepInfo.officeId,
+        trxId: depTrxId.trim(),
+        submittedAt: new Date().toISOString(),
+      };
       setPendingAction(null);
       setDepTrxId('');
+      setSubmittedDepositReceipt(submittedSnap);
       setDepScreenshot('');
       setNotice({
         type: 'ok',
@@ -350,7 +410,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const executeWithdraw = async (auth: SensitiveActionAuthPayload) => {
     setWdrBusy(true);
     try {
-      await apiFetch('/api/withdrawals', {
+      const wRes = await apiFetch<{ withdrawal?: { id?: string } }>('/api/withdrawals', {
         method: 'POST',
         body: JSON.stringify({
           amount: Number(wdrAmount),
@@ -360,8 +420,17 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
           ...auth,
         }),
       });
+      const wdrSnap = {
+        amount: Number(wdrAmount),
+        gateway: wdrGateway,
+        destination: wdrDest.trim(),
+        refId: wRes?.withdrawal?.id || `WD${Date.now().toString().slice(-10)}`,
+        submittedAt: new Date().toISOString(),
+      };
       setPendingAction(null);
       setWdrDest('');
+      setWdrScreenshot('');
+      setSubmittedWithdrawReceipt(wdrSnap);
       setWdrNote('');
       setNotice({
         type: 'ok',
@@ -410,6 +479,13 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
           }),
         }
       );
+      setSubmittedSendReceipt({
+        amount: Number(res.amount || parsedSendAmount),
+        fee: sendFeeUsd,
+        recipientLabel: `${res.recipient.full_name} (UID ${res.recipient.id})`,
+        referenceId: res.referenceId,
+        sentAt: new Date().toISOString(),
+      });
       setPendingAction(null);
       setSendNote('');
       setNotice({
@@ -484,72 +560,33 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       {/* ============================ MOBILE (< 1024px) ============================ */}
       <div className="lg:hidden space-y-4">
         {mobileWalletTab === 'HOME' ? (
-          <div className="space-y-4">
-            {/* Highlighted spot wallet balance card */}
-            <MCard highlighted className="!p-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[13px] font-medium text-[#94a3b8]">Main Balance</span>
-                  <button
-                    type="button"
-                    onClick={() => setHideBalance((v) => !v)}
-                    aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                    className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md text-[#94a3b8] active:opacity-80"
-                  >
-                    {hideBalance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-                <MStatusPill
-                  label={user.kyc_status === 'VERIFIED' ? 'KYC Verified' : 'KYC Required'}
-                  tone={user.kyc_status === 'VERIFIED' ? 'green' : 'gold'}
-                  icon={<ShieldCheck className="h-3 w-3" />}
-                />
-              </div>
-
-              <div className="mt-1 font-mono-tabular text-3xl font-bold leading-none tracking-tight text-[#f8fafc]">
-                {hideBalance ? '••••••' : `$${formatUsd(user.main_balance)}`}
-                <span className="ml-1.5 text-sm font-semibold text-[#94a3b8]">USDT</span>
-              </div>
-
-              {!hideBalance && displayCurrency !== 'USD' && (
-                <div className="mt-0.5 font-mono-tabular text-xs text-[#64748b]">
-                  ≈ {formatFiatAmount(user.main_balance * displayMeta.referenceRatePerUsdt, displayCurrency)} {displayCurrency}
-                </div>
-              )}
-
-              <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#2b303c] pt-2">
+          <div className="space-y-6 pb-4">
+            {/* Wallet Header */}
+            <div className="flex justify-between items-center h-12 -mt-1">
+              <div className="flex items-center gap-2">
+                <h2 className="text-[18px] leading-[24px] font-bold tracking-tight text-on-surface">Wallet</h2>
                 <button
                   type="button"
-                  onClick={() => {
-                    switchMode('DEPOSIT');
-                    setMobileWalletTab('DEPOSIT');
-                  }}
-                  className="flex min-h-[40px] items-center justify-center rounded-md bg-[#f0b90b] text-[13px] font-bold text-[#0b0e11] active:opacity-85"
+                  onClick={() => setHideBalance((v) => !v)}
+                  aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
+                  className="p-1.5 rounded-full text-on-surface-variant hover:bg-surface-high hover:text-on-surface active:scale-95 transition-all duration-150 flex items-center justify-center"
                 >
-                  Deposit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    switchMode('WITHDRAW');
-                    setMobileWalletTab('WITHDRAW');
-                  }}
-                  className="flex min-h-[40px] items-center justify-center rounded-md border border-[#33353b] bg-[#20232a] text-[13px] font-bold text-[#f8fafc] active:opacity-85"
-                >
-                  Withdraw
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    switchMode('SEND');
-                    setMobileWalletTab('SEND');
-                  }}
-                  className="flex min-h-[40px] items-center justify-center rounded-md border border-[#33353b] bg-[#20232a] text-[13px] font-bold text-[#f8fafc] active:opacity-85"
-                >
-                  Send
+                  <span className="material-symbols-outlined text-[20px]">
+                    {hideBalance ? 'visibility_off' : 'visibility'}
+                  </span>
                 </button>
               </div>
-            </MCard>
+              <button
+                type="button"
+                aria-label="Transaction History"
+                onClick={() => {
+                  openMobileHistory();
+                }}
+                className="p-2 rounded-full text-on-surface-variant hover:bg-surface-high hover:text-on-surface active:scale-95 transition-all duration-150 flex items-center justify-center"
+              >
+                <span className="material-symbols-outlined text-[22px]">history</span>
+              </button>
+            </div>
 
             {notice && (
               <div
@@ -570,73 +607,264 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </div>
             )}
 
-            {/* Asset Holdings */}
-            <div>
-              <div className="mb-2 flex items-end justify-between gap-2">
-                <div>
-                  <h3 className="text-[17px] font-bold text-[#f8fafc]">Asset Holdings</h3>
-                  <p className="mt-0.5 text-xs text-[#94a3b8]">USDT balance breakdown</p>
-                </div>
-                <span className="shrink-0 rounded border border-[#2b303c] bg-[#1d1f26] px-2 py-1 text-[10px] font-medium text-[#94a3b8]">
-                  {mobileAssetRows.length} categories
-                </span>
-              </div>
-              <div className="overflow-hidden rounded-lg border border-[#1f232d] bg-[#1d1f26]">
-                <div className="flex items-center gap-2.5 border-b border-[#2b303c] bg-[#20232a] px-3.5 py-2">
-                  <MCoinAvatar symbolText="U" color="#26a17b" size={30} />
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold text-[#f8fafc]">USDT</div>
-                    <div className="text-[10px] text-[#94a3b8]">Tether balance breakdown</div>
+            {/* Total Balance Card */}
+            {(() => {
+              const totalWalletEquity =
+                user.main_balance +
+                spotTradingBalance +
+                presalePrincipal +
+                activeStakePrincipal +
+                Number(user.profit_balance || 0) +
+                user.locked_balance +
+                user.claimable_balance;
+              const profitVal = Number(user.profit_balance || 0);
+              return (
+                <section className="bg-surface-container rounded-xl p-4 border border-outline-variant/40">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Total Balance (USDT)</span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary text-[11px] leading-[14px] font-medium tabular-nums font-mono-tabular">
+                      <span className="material-symbols-outlined text-[14px]">trending_up</span>
+                      {hideBalance ? '••••' : `+$${formatUsd(profitVal)} Profit`}
+                    </span>
                   </div>
-                </div>
-                <div className="divide-y divide-[#1f232d]">
-                  {mobileAssetRows.map((asset) => (
-                    <div key={asset.bucket} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                      <div className="min-w-0">
-                        <div className="truncate text-[13px] font-medium text-[#e2e2ea]">
-                          {asset.bucket}
-                        </div>
-                        {asset.bucket === 'Spot Trading' && (
-                          <div className="mt-0.5 text-[10px] text-[#3FE397]">
-                            Live market value
-                          </div>
-                        )}
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <div className="font-mono-tabular text-[15px] font-bold text-[#f8fafc]">
-                          {hideBalance ? '••••' : `$${formatUsd(asset.value)}`}
-                        </div>
-                        <div className="font-mono-tabular text-[11px] text-[#94a3b8]">
-                          {hideBalance
-                            ? '••••'
-                            : displayCurrency === 'USD'
-                              ? `≈ $${formatUsd(asset.value)}`
-                              : `≈ ${formatFiatAmount(asset.value * displayMeta.referenceRatePerUsdt, displayCurrency)} ${displayCurrency}`}
-                        </div>
-                      </div>
+
+                  <div className="mb-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-on-surface tabular-nums font-mono-tabular">
+                        {hideBalance ? '••••••••' : formatUsd(totalWalletEquity)}
+                      </span>
+                      <span className="text-[16px] leading-[22px] font-semibold text-on-surface-variant">USDT</span>
                     </div>
-                  ))}
-                </div>
+                    <p className="text-[14px] leading-[20px] text-on-surface-variant tabular-nums font-mono-tabular">
+                      {hideBalance
+                        ? '••••••••'
+                        : displayCurrency === 'USD'
+                          ? `≈ $${formatUsd(totalWalletEquity)} USD`
+                          : `≈ ${formatFiatAmount(totalWalletEquity * displayMeta.referenceRatePerUsdt, displayCurrency)} ${displayCurrency}`}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3 mt-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchMode('DEPOSIT');
+                        setMobileWalletTab('DEPOSIT');
+                      }}
+                      className="h-12 rounded-lg bg-primary-container text-on-primary-fixed text-[14px] leading-[20px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:opacity-95"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">arrow_downward</span>
+                      <span>Deposit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchMode('WITHDRAW');
+                        setMobileWalletTab('WITHDRAW');
+                      }}
+                      className="h-12 rounded-lg bg-surface-high border border-outline-variant/50 text-on-surface text-[14px] leading-[20px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:bg-surface-bright"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">arrow_upward</span>
+                      <span>Withdraw</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchMode('SEND');
+                        setMobileWalletTab('SEND');
+                      }}
+                      className="h-12 rounded-lg bg-surface-high border border-outline-variant/50 text-on-surface text-[14px] leading-[20px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:bg-surface-bright"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">send</span>
+                      <span>Send</span>
+                    </button>
+                  </div>
+                </section>
+              );
+            })()}
+
+            {/* Wallet Accounts Tabs + My Assets */}
+            <section className="space-y-3">
+              <div
+                aria-label="Wallet Accounts"
+                className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+                role="tablist"
+              >
+                {(
+                  [
+                    { key: 'OVERVIEW', label: 'Overview' },
+                    { key: 'SPOT', label: 'Spot' },
+                    { key: 'FUNDING', label: 'Funding' },
+                    { key: 'EARN', label: 'Earn' },
+                  ] as const
+                ).map((tab) => {
+                  const active = mobileAccountTab === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setMobileAccountTab(tab.key)}
+                      className={`px-3.5 py-1.5 rounded-full text-[12px] leading-[16px] font-medium border transition-all duration-150 whitespace-nowrap ${
+                        active
+                          ? 'bg-surface-high text-primary-container border-primary-container/60'
+                          : 'bg-surface-low text-on-surface-variant border-transparent hover:text-on-surface'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
-            </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-[18px] leading-[24px] font-semibold text-on-surface">My Assets</h3>
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={hideSmallBalances}
+                    onChange={(e) => setHideSmallBalances(e.target.checked)}
+                    className="w-4 h-4 rounded border-outline-variant bg-surface-high text-primary-container focus:ring-primary-container"
+                  />
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Hide small balances</span>
+                </label>
+              </div>
+
+              <div className="relative">
+                <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                  search
+                </span>
+                <input
+                  type="text"
+                  value={assetSearch}
+                  onChange={(e) => setAssetSearch(e.target.value)}
+                  placeholder="Search coin"
+                  className="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-low border border-outline-variant/50 text-on-surface placeholder:text-on-surface-variant/70 text-[14px] leading-[20px] focus:outline-none focus:border-primary-container transition-colors"
+                />
+              </div>
+
+              {(() => {
+                const coinItems: Array<{
+                  key: string;
+                  symbol: string;
+                  name: string;
+                  qtyText: string;
+                  usdValue: number;
+                  category: 'FUNDING' | 'SPOT' | 'EARN';
+                }> = [];
+
+                const fundingUsdt = user.main_balance + user.locked_balance + user.claimable_balance;
+                coinItems.push({
+                  key: 'usdt-funding',
+                  symbol: 'USDT',
+                  name: 'TetherUS · Main & Funding',
+                  qtyText: formatUsd(fundingUsdt),
+                  usdValue: fundingUsdt,
+                  category: 'FUNDING',
+                });
+
+                for (const h of holdings) {
+                  const livePrice = livePriceByAsset.get(h.asset) ?? h.avg_entry_price;
+                  const usdVal = Number(h.quantity || 0) * Number(livePrice || 0);
+                  const mkt = markets.find((m) => m.base_asset === h.asset);
+                  coinItems.push({
+                    key: `spot-${h.asset}`,
+                    symbol: h.asset,
+                    name: mkt?.name || `${h.asset} Spot`,
+                    qtyText: Number(h.quantity || 0).toFixed(4),
+                    usdValue: usdVal,
+                    category: 'SPOT',
+                  });
+                }
+
+                const earnUsdt = activeStakePrincipal + Number(user.profit_balance || 0) + presalePrincipal;
+                if (earnUsdt > 0 || mobileAccountTab === 'EARN') {
+                  coinItems.push({
+                    key: 'usdt-earn',
+                    symbol: 'USDT',
+                    name: 'Stake & Presale Earn',
+                    qtyText: formatUsd(earnUsdt),
+                    usdValue: earnUsdt,
+                    category: 'EARN',
+                  });
+                }
+
+                const q = assetSearch.trim().toLowerCase();
+                const visibleAssets = coinItems.filter((item) => {
+                  if (mobileAccountTab !== 'OVERVIEW' && item.category !== mobileAccountTab) return false;
+                  if (hideSmallBalances && item.usdValue < 10) return false;
+                  if (q && !item.symbol.toLowerCase().includes(q) && !item.name.toLowerCase().includes(q)) return false;
+                  return true;
+                });
+
+                if (visibleAssets.length === 0) {
+                  return (
+                    <div className="bg-surface-container rounded-xl px-4 py-6 border border-outline-variant/30 text-center text-xs text-on-surface-variant">
+                      No matching assets found.
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="space-y-2">
+                    {visibleAssets.map((item) => (
+                      <div
+                        key={item.key}
+                        className="bg-surface-container rounded-xl px-4 py-3 border border-outline-variant/30 flex items-center justify-between min-h-[64px] hover:bg-surface-high transition-colors"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <CryptoIcon symbol={item.symbol} className="w-8 h-8 shrink-0" />
+                          <div className="min-w-0">
+                            <div className="text-[16px] leading-[22px] font-semibold text-on-surface truncate">
+                              {item.symbol}
+                            </div>
+                            <div className="text-[12px] leading-[16px] text-on-surface-variant truncate">
+                              {item.name}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-[16px] leading-[22px] font-semibold text-on-surface tabular-nums font-mono-tabular">
+                            {hideBalance ? '••••' : item.qtyText}
+                          </div>
+                          <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">
+                            {hideBalance ? '••••' : `$${formatUsd(item.usdValue)}`}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+            </section>
 
             {/* Recent Transactions */}
-            <div className="overflow-hidden rounded-lg border border-[#1f232d] bg-[#1d1f26]">
-              <div className="flex items-center justify-between gap-3 border-b border-[#1f232d] px-3.5 py-2.5">
-                <div>
-                  <h3 className="text-sm font-semibold text-[#f8fafc]">Recent activity</h3>
-                  <p className="mt-0.5 text-[10px] text-[#94a3b8]">Deposits, withdrawals and transfers</p>
-                </div>
-                {ledger.length > 0 && (
-                  <span className="shrink-0 text-[10px] font-medium text-[#64748b]">Latest {Math.min(ledger.length, 6)}</span>
+            <section
+              id="mobile-recent-tx"
+              className="bg-surface-container rounded-xl p-4 border border-outline-variant/40 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-[18px] leading-[24px] font-semibold text-on-surface">Recent Transactions</h3>
+                {ledger.length > 5 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllMobileTx((v) => !v)}
+                    className="text-[12px] leading-[16px] font-medium text-primary-container hover:underline flex items-center gap-0.5"
+                  >
+                    <span>{showAllMobileTx ? 'Show Less' : 'View All'}</span>
+                    <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+                  </button>
                 )}
               </div>
-                {ledger.length === 0 ? (
-                  <div className="px-4 py-8 text-center text-xs text-[#64748b]">
-                    No transactions yet. Your activity will appear here.
-                  </div>
-                ) : (
-                  ledger.slice(0, 6).map((entry, index) => {
+
+              {ledger.length === 0 ? (
+                <div className="py-6 text-center text-xs text-on-surface-variant">
+                  No transactions yet. Your activity will appear here.
+                </div>
+              ) : (
+                <div className="divide-y divide-outline-variant/30">
+                  {ledger.slice(0, showAllMobileTx ? 20 : 5).map((entry) => {
                     const status = entry.status || 'SUCCESS';
                     const isPending = status === 'PENDING';
                     const isNegative = status === 'REJECTED' || status === 'FAILED';
@@ -644,83 +872,115 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     const amountText =
                       entry.amount > 0
                         ? isNegative
-                          ? `$${formatUsd(entry.amount)}`
-                          : `+$${formatUsd(entry.amount)}`
+                          ? formatUsd(entry.amount)
+                          : `+${formatUsd(entry.amount)}`
                         : entry.amount < 0
-                          ? `-$${formatUsd(Math.abs(entry.amount))}`
-                          : `$${formatUsd(0)}`;
-                    const amountColor = isNegative
-                      ? 'text-[#f6465d]'
-                      : entry.amount > 0
-                        ? 'text-[#3fe397]'
-                        : entry.amount < 0
-                          ? 'text-[#f6465d]'
-                          : 'text-[#e2e2ea]';
+                          ? `-${formatUsd(Math.abs(entry.amount))}`
+                          : formatUsd(0);
                     return (
-                      <div
-                        key={entry.id}
-                        className={`flex items-center justify-between gap-3 px-4 py-3.5 ${
-                          index === 0 ? '' : 'border-t border-[#1f232d]'
-                        }`}
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span
-                            className={`flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-md ${
-                              isNegative ? 'bg-[#f6465d]/12 text-[#f6465d]' : 'bg-[#f0b90b]/12 text-[#f0b90b]'
+                      <div key={entry.id} className="py-2.5 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                              isInflow
+                                ? 'bg-secondary/15 text-secondary'
+                                : 'bg-surface-high text-on-surface-variant'
                             }`}
                           >
-                            {isInflow ? (
-                              <ArrowDownLeft className="h-4 w-4" />
-                            ) : (
-                              <ArrowUpRight className="h-4 w-4" />
-                            )}
-                          </span>
+                            <span className="material-symbols-outlined text-[18px]">
+                              {isInflow ? 'arrow_downward' : entry.tx_type.toUpperCase().includes('SEND') ? 'send' : 'arrow_upward'}
+                            </span>
+                          </div>
                           <div className="min-w-0">
-                            <div className="truncate text-[13px] font-semibold text-[#f8fafc]">
+                            <div className="text-[14px] leading-[20px] text-on-surface font-medium truncate">
                               {mobileTxTitle(entry.tx_type)}
                             </div>
-                            <div className="truncate text-[11px] text-[#94a3b8]">
+                            <div className="text-[12px] leading-[16px] text-on-surface-variant truncate">
                               {formatDateTime(entry.created_at)}
                             </div>
                           </div>
                         </div>
-                        <div className="flex shrink-0 flex-col items-end gap-1">
-                          <span className={`font-mono-tabular text-[13px] font-bold ${amountColor}`}>
-                            {amountText}
-                          </span>
-                          <MStatusPill
-                            label={
-                              isPending
-                                ? 'Under Review'
-                                : status === 'REJECTED'
-                                  ? 'Rejected'
-                                  : status === 'FAILED'
-                                    ? 'Failed'
-                                    : 'Completed'
-                            }
-                            tone={isPending ? 'gold' : isNegative ? 'red' : 'green'}
-                          />
+
+                        <div className="text-right shrink-0">
+                          <div
+                            className={`text-[16px] leading-[22px] font-semibold tabular-nums font-mono-tabular ${
+                              isInflow ? 'text-secondary' : isNegative ? 'text-error' : 'text-on-surface'
+                            }`}
+                          >
+                            {hideBalance ? '••••' : amountText}
+                          </div>
+                          <div className="text-[11px] leading-[14px] text-on-surface-variant">
+                            {isPending
+                              ? 'Under Review'
+                              : status === 'REJECTED'
+                                ? 'Rejected'
+                                : status === 'FAILED'
+                                  ? 'Failed'
+                                  : 'Completed'}
+                          </div>
                         </div>
                       </div>
                     );
-                  })
-                )}
-            </div>
+                  })}
+                </div>
+              )}
+            </section>
           </div>
         ) : (
           /* ===================== Sub-flows: Deposit / Withdraw / Send ===================== */
           <div className="space-y-4">
-            <MAppHeader
-              title={
-                mobileWalletTab === 'DEPOSIT'
-                  ? 'Deposit USDT'
-                  : mobileWalletTab === 'WITHDRAW'
-                    ? 'Withdraw USDT'
-                    : 'Send USDT'
-              }
-              subtitle={`Main Balance $${formatUsd(user.main_balance)}`}
-              onBack={() => setMobileWalletTab('HOME')}
-            />
+                        <div className="h-14 flex items-center justify-between -mt-1">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Go back"
+                  onClick={() => setMobileWalletTab('HOME')}
+                  className="w-10 h-10 -ml-2 flex items-center justify-center text-on-surface hover:text-primary rounded-full"
+                >
+                  <span className="material-symbols-outlined">arrow_back</span>
+                </button>
+                <h1 className="text-[18px] leading-[24px] font-semibold text-on-surface">
+                  {mobileWalletTab === 'DEPOSIT'
+                    ? 'Deposit USDT'
+                    : mobileWalletTab === 'WITHDRAW'
+                      ? 'Withdraw USDT'
+                      : 'Send USDT'}
+                </h1>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Support"
+                  onClick={() =>
+                    setNotice({
+                      type: 'ok',
+                      text:
+                        mobileWalletTab === 'DEPOSIT'
+                          ? 'Send USDT to the official ID above, then enter the Order ID / TxID and upload your screenshot.'
+                          : mobileWalletTab === 'WITHDRAW'
+                            ? 'Enter your Binance Pay ID or Bybit UID, choose your withdrawal amount, and submit for 5–15 min processing.'
+                            : 'Enter a recipient Email or User ID to transfer USDT instantly.',
+                    })
+                  }
+                  className="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-primary rounded-full transition-all"
+                >
+                  <span className="material-symbols-outlined text-[20px]">help_outline</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="History"
+                  onClick={() => {
+                    setMobileWalletTab('HOME');
+                    setTimeout(() => {
+                      openMobileHistory();
+                    }, 100);
+                  }}
+                  className="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-primary rounded-full transition-all"
+                >
+                  <span className="material-symbols-outlined text-[20px]">history</span>
+                </button>
+              </div>
+            </div>
 
             {notice && (
               <div
@@ -742,119 +1002,227 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             )}
 
             {mobileWalletTab === 'DEPOSIT' && (
-              <form onSubmit={submitDeposit} className="space-y-4">
-                <div>
-                  <MSectionHeader title="Transfer Channel" subtitle={`Zero fee · ${activeDepInfo.eta}`} />
-                  <MSegmentedTabs
-                    options={[
-                      { key: 'Binance', label: 'Binance' },
-                      { key: 'Bybit', label: 'Bybit' },
-                    ]}
-                    selectedKey={depGateway}
-                    onSelect={(key) => {
-                      setDepGateway(key as 'Binance' | 'Bybit');
-                      setCopiedOfficeId(false);
-                    }}
-                  />
+              <form onSubmit={submitDeposit} className="flex flex-col w-full gap-4 pb-6">
+                {/* Platform Selector Tabs */}
+                <div className="flex flex-col gap-1">
+                  <div className="grid grid-cols-3 gap-1 bg-surface-lowest p-1 rounded-xl border border-surface-high/60">
+                    {(
+                      [
+                        { key: 'Binance', label: 'Binance Pay', icon: 'currency_exchange' },
+                        { key: 'Bybit', label: 'Bybit UID', icon: 'account_balance_wallet' },
+                        { key: 'On-Chain', label: 'On-Chain', icon: 'link' },
+                      ] as const
+                    ).map((tab) => {
+                      const active = depChannelTab === tab.key;
+                      return (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => {
+                            setDepChannelTab(tab.key);
+                            if (tab.key === 'Binance' || tab.key === 'Bybit') {
+                              setDepGateway(tab.key);
+                              setCopiedOfficeId(false);
+                              setNotice(null);
+                            } else {
+                              setNotice({
+                                type: 'ok',
+                                text: 'On-Chain direct deposits are coming soon. Use Binance Pay or Bybit UID for 0-fee deposits.',
+                              });
+                            }
+                          }}
+                          className={`py-2.5 px-1 rounded-lg text-[12px] leading-[16px] flex items-center justify-center gap-1 transition-all ${
+                            active
+                              ? 'bg-primary-container text-on-primary-container shadow-sm font-semibold'
+                              : 'text-on-surface-variant hover:text-on-surface font-medium'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[16px]">{tab.icon}</span>
+                          <span className="truncate">{tab.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <MCard className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#94a3b8]">{activeDepInfo.officeLabel}</span>
-                    <span className="text-[11px] text-[#64748b]">{activeDepInfo.eta}</span>
+                {/* Step 1: Send USDT */}
+                <div className="bg-surface-container rounded-2xl p-4 flex flex-col items-center gap-3 border border-surface-high/60 shadow-lg">
+                  <h2 className="w-full text-[17px] leading-[22px] font-semibold text-on-surface">
+                    Step 1: Send USDT to this ID
+                  </h2>
+                  <div className="bg-inverse-surface p-3 rounded-2xl shadow-sm flex items-center justify-center relative">
+                    <svg
+                      aria-label="QR Code"
+                      className="w-36 h-36 text-surface-lowest"
+                      fill="currentColor"
+                      viewBox="0 0 100 100"
+                    >
+                      <rect height="24" rx="3" width="24" x="6" y="6" />
+                      <rect fill="#e2e2ea" height="16" rx="1.5" width="16" x="10" y="10" />
+                      <rect height="8" rx="1" width="8" x="14" y="14" />
+                      <rect height="24" rx="3" width="24" x="70" y="6" />
+                      <rect fill="#e2e2ea" height="16" rx="1.5" width="16" x="74" y="10" />
+                      <rect height="8" rx="1" width="8" x="78" y="14" />
+                      <rect height="24" rx="3" width="24" x="6" y="70" />
+                      <rect fill="#e2e2ea" height="16" rx="1.5" width="16" x="10" y="74" />
+                      <rect height="8" rx="1" width="8" x="14" y="78" />
+                      <rect height="6" rx="1" width="6" x="36" y="8" />
+                      <rect height="6" rx="1" width="6" x="46" y="8" />
+                      <rect height="6" rx="1" width="6" x="58" y="8" />
+                      <rect height="6" rx="1" width="10" x="36" y="18" />
+                      <rect height="6" rx="1" width="12" x="52" y="18" />
+                      <rect height="10" rx="1" width="6" x="8" y="36" />
+                      <rect height="6" rx="1" width="6" x="18" y="36" />
+                      <rect height="6" rx="1" width="10" x="8" y="52" />
+                      <rect height="10" rx="1" width="8" x="22" y="48" />
+                      <rect height="6" rx="1" width="6" x="36" y="36" />
+                      <rect height="6" rx="1" width="6" x="58" y="36" />
+                      <rect height="6" rx="1" width="8" x="70" y="36" />
+                      <rect height="6" rx="1" width="10" x="84" y="36" />
+                      <rect height="12" rx="1" width="6" x="70" y="48" />
+                      <rect height="6" rx="1" width="12" x="82" y="48" />
+                      <rect height="8" rx="1" width="6" x="88" y="58" />
+                      <rect height="6" rx="1" width="8" x="36" y="58" />
+                      <rect height="6" rx="1" width="12" x="50" y="58" />
+                      <rect height="10" rx="1" width="6" x="36" y="70" />
+                      <rect height="6" rx="1" width="6" x="48" y="70" />
+                      <rect height="6" rx="1" width="10" x="60" y="70" />
+                      <rect height="12" rx="1" width="6" x="76" y="70" />
+                      <rect height="6" rx="1" width="6" x="88" y="70" />
+                      <rect height="6" rx="1" width="12" x="46" y="82" />
+                      <rect height="12" rx="1" width="8" x="64" y="82" />
+                      <rect height="8" rx="1" width="12" x="82" y="86" />
+                    </svg>
+                    <div className="absolute w-7 h-7 rounded-full bg-primary flex items-center justify-center shadow-sm">
+                      <span className="material-symbols-outlined text-[16px] text-on-primary font-bold">qr_code</span>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-[#1f232d] bg-[#181a20] px-3.5 py-2.5">
-                    <span className="truncate font-mono-tabular text-sm font-bold tracking-wide text-[#f8fafc]">
+                  <div className="w-full flex items-center justify-between gap-3 bg-surface-low px-4 py-3 rounded-xl border border-surface-high">
+                    <span className="text-[20px] leading-[28px] text-on-surface font-bold tracking-wider font-mono-tabular truncate">
                       {activeDepInfo.officeId}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopyOfficeId(activeDepInfo.officeId)}
-                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-md border border-[#2b303c] bg-[#1d1f26] px-2.5 text-xs font-semibold text-[#f0b90b] active:opacity-80"
+                      className="px-4 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary-container text-[12px] leading-[16px] font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0"
                     >
-                      {copiedOfficeId ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-[#3fe397]" />
-                          <span className="text-[#3fe397]">Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          <span>Copy ID</span>
-                        </>
-                      )}
+                      <span className="material-symbols-outlined text-[18px]">
+                        {copiedOfficeId ? 'check' : 'content_copy'}
+                      </span>
+                      <span>{copiedOfficeId ? 'Copied' : 'Copy ID'}</span>
                     </button>
-                  </div>
-                </MCard>
-
-                <div className={M_FORM_CARD_CLASS}>
-                  <label className={M_LABEL_CLASS}>Amount</label>
-                  <div className="relative flex items-center">
-                    <span className="pointer-events-none absolute left-3 text-sm font-bold font-mono-tabular text-[#64748b]">$</span>
-                    <input
-                      type="number"
-                      min={minDepositUsd}
-                      max={maxDepositUsd}
-                      step="0.01"
-                      required
-                      value={depAmount}
-                      onChange={(e) => setDepAmount(e.target.value)}
-                      className={M_AMOUNT_CLASS}
-                    />
-                    <span className="pointer-events-none absolute right-3 text-xs font-semibold text-[#ffd87f]">USDT</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {DEPOSIT_PRESETS.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setDepAmount(String(preset))}
-                        className={mChipClass(Number(depAmount) === preset)}
-                      >
-                        ${preset}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#64748b]">
-                    <span>Min ${formatUsd(minDepositUsd)}</span>
-                    <span>Max ${formatUsd(maxDepositUsd)}</span>
                   </div>
                 </div>
 
-                <div className={M_FORM_CARD_CLASS}>
-                  <div>
-                    <label className={M_LABEL_CLASS}>{activeDepInfo.trxLabel}</label>
-                    <input
-                      type="text"
-                      required
-                      value={depTrxId}
-                      onChange={(e) => setDepTrxId(e.target.value)}
-                      placeholder={activeDepInfo.trxPlaceholder}
-                      className={`${M_INPUT_CLASS} mt-1.5`}
-                    />
-                  </div>
-                  <div>
-                    <label className={M_LABEL_CLASS}>Receipt Proof</label>
-                    <label className="mt-1.5 flex h-12 cursor-pointer items-center justify-between rounded-xl border border-dashed border-[#2b303c] bg-[#161922] px-3 active:opacity-80">
-                      <span className="truncate text-sm text-[#94a3b8]">
-                        {depScreenshot ? 'Attached' : 'Upload PNG / JPG (max 2 MB)'}
-                      </span>
-                      <Upload className="ml-1.5 h-4 w-4 shrink-0 text-[#64748b]" />
-                      <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+                {/* Step 2: Enter Payment Details */}
+                <div className="flex flex-col gap-3 bg-surface-container rounded-2xl p-4 border border-surface-high/60 shadow-lg">
+                  <h2 className="text-[17px] leading-[22px] font-semibold text-on-surface">
+                    Step 2: Enter Payment Details
+                  </h2>
+
+                  {/* Amount */}
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
+                      Amount (Min {formatUsd(minDepositUsd)} USDT)
                     </label>
+                    <div className="relative flex items-center">
+                      <input
+                        type="number"
+                        min={minDepositUsd}
+                        max={maxDepositUsd}
+                        step="0.01"
+                        required
+                        value={depAmount}
+                        onChange={(e) => setDepAmount(e.target.value)}
+                        placeholder="0.00"
+                        className="w-full h-14 bg-surface-low text-on-surface placeholder:text-on-surface-variant/40 rounded-xl px-3 pr-16 text-[20px] font-bold border border-surface-high focus:outline-none focus:border-primary-container transition-all font-mono-tabular"
+                      />
+                      <span className="absolute right-4 text-[14px] leading-[20px] text-on-surface-variant font-semibold">
+                        USDT
+                      </span>
+                    </div>
+
+                    {/* Quick Select Chips */}
+                    <div className="grid grid-cols-4 gap-2 pt-1">
+                      {[50, 100, 500, 1000].map((preset) => {
+                        const isActive = Number(depAmount) === preset;
+                        return (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => setDepAmount(String(preset))}
+                            className={`py-2.5 rounded-xl text-[14px] leading-[20px] font-semibold transition-all active:scale-95 ${
+                              isActive
+                                ? 'bg-primary-container text-on-primary-container'
+                                : 'bg-surface-high text-on-surface hover:bg-primary-container hover:text-on-primary-container'
+                            }`}
+                          >
+                            $${preset}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
+
+                  {/* Order ID */}
+                  <div className="flex flex-col gap-1 pt-1">
+                    <label className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
+                      Order ID / TxID
+                    </label>
+                    <div className="relative flex items-center">
+                      <input
+                        type="text"
+                        required
+                        value={depTrxId}
+                        onChange={(e) => setDepTrxId(e.target.value)}
+                        placeholder="Enter Order ID or TxID"
+                        className="w-full h-12 bg-surface-low text-on-surface placeholder:text-on-surface-variant/40 rounded-xl px-3 pr-20 text-[14px] font-mono border border-surface-high focus:outline-none focus:border-primary-container transition-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const clip = await navigator.clipboard.readText();
+                            if (clip) setDepTrxId(clip.trim());
+                          } catch {
+                            setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
+                          }
+                        }}
+                        className="absolute right-2 px-3 py-1.5 rounded-lg bg-surface-high text-primary hover:bg-primary hover:text-on-primary text-[12px] leading-[16px] transition-all font-semibold"
+                      >
+                        Paste
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 3: Upload Screenshot */}
+                <div className="flex flex-col gap-3 bg-surface-container rounded-2xl p-4 border border-surface-high/60 shadow-lg">
+                  <h2 className="text-[17px] leading-[22px] font-semibold text-on-surface">
+                    Step 3: Upload Screenshot
+                  </h2>
+                  <label className="border-2 border-dashed border-outline-variant hover:border-primary/60 bg-surface-low/70 rounded-2xl py-8 px-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-all hover:bg-surface-low group">
+                    <div className="w-14 h-14 rounded-full bg-surface-high group-hover:bg-primary-container/20 flex items-center justify-center text-primary transition-all">
+                      <span className="material-symbols-outlined text-[32px]">cloud_upload</span>
+                    </div>
+                    <span className="text-[14px] leading-[20px] text-on-surface font-medium">
+                      {depScreenshot ? 'Screenshot attached · Tap to replace' : 'Tap here to upload payment screenshot'}
+                    </span>
+                    <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+                  </label>
+
                   {depScreenshot && (
-                    <div className="flex items-center justify-between gap-2 rounded-xl border border-[#2b303c] bg-[#181a20] px-3 py-2">
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-surface-high bg-surface-low px-3 py-2">
                       <div className="flex min-w-0 items-center gap-2.5">
                         <img
                           src={depScreenshot}
                           alt="Uploaded deposit receipt"
-                          className="h-8 w-12 shrink-0 rounded border border-[#2b303c] bg-[#111319] object-cover"
+                          className="h-9 w-14 shrink-0 rounded border border-surface-high bg-surface object-cover"
                         />
                         <button
                           type="button"
                           onClick={() => setPreviewImage(depScreenshot)}
-                          className="truncate text-xs font-medium text-[#f0b90b]"
+                          className="truncate text-xs font-semibold text-primary"
                         >
                           Preview Receipt
                         </button>
@@ -862,7 +1230,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setDepScreenshot('')}
-                        className="shrink-0 text-xs font-medium text-[#64748b]"
+                        className="shrink-0 text-xs font-medium text-on-surface-variant hover:text-error"
                       >
                         Remove
                       </button>
@@ -870,233 +1238,542 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   )}
                 </div>
 
-                <MButton
-                  type="submit"
-                  variant="gold"
-                  className="w-full"
-                  disabled={depBusy}
-                  label={depBusy ? 'Submitting Request…' : `Submit $${formatUsd(parsedDepAmount)} USDT Deposit`}
-                />
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#64748b]">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Authorized via {user.two_fa_enabled ? 'Authenticator 2FA' : 'Account Password'}</span>
+                {/* Simple Footer & Submit */}
+                <div className="flex flex-col items-center gap-2 pt-1">
+                  <p className="text-[12px] leading-[16px] text-on-surface-variant text-center">
+                    Your balance will be added in 5–15 minutes.
+                  </p>
+                  <button
+                    type="submit"
+                    disabled={depBusy}
+                    className="w-full py-3.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary-container text-[16px] leading-[22px] font-bold flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 disabled:opacity-50"
+                  >
+                    <span>{depBusy ? 'Submitting Deposit...' : 'Submit Deposit'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMobileWalletTab('HOME')}
+                    className="py-2 text-on-surface-variant hover:text-primary text-[12px] leading-[16px] font-medium transition-all"
+                  >
+                    View Deposit History
+                  </button>
                 </div>
               </form>
             )}
 
             {mobileWalletTab === 'WITHDRAW' && (
-              <form onSubmit={submitWithdraw} className="space-y-4">
-                <div>
-                  <MSectionHeader title="Payout Channel" subtitle={`Flat $${formatUsd(withdrawFeeUsd)} network fee`} />
-                  <MSegmentedTabs
-                    options={[
-                      { key: 'Binance', label: 'Binance' },
-                      { key: 'Bybit', label: 'Bybit' },
-                    ]}
-                    selectedKey={wdrGateway}
-                    onSelect={(key) => setWdrGateway(key as 'Binance' | 'Bybit')}
-                  />
+              <form onSubmit={submitWithdraw} className="flex flex-col w-full gap-4 pb-6">
+                {/* Platform Selector Tabs */}
+                <div className="flex flex-col gap-1">
+                  <div className="grid grid-cols-3 gap-1 bg-surface-lowest p-1 rounded-xl border border-surface-high/60">
+                    {(
+                      [
+                        { key: 'Binance', label: 'Binance Pay', icon: 'currency_exchange' },
+                        { key: 'Bybit', label: 'Bybit UID', icon: 'account_balance_wallet' },
+                        { key: 'On-Chain', label: 'On-Chain', icon: 'link' },
+                      ] as const
+                    ).map((tab) => {
+                      const active = wdrChannelTab === tab.key;
+                      return (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => {
+                            setWdrChannelTab(tab.key);
+                            if (tab.key === 'Binance' || tab.key === 'Bybit') {
+                              setWdrGateway(tab.key);
+                              setNotice(null);
+                            } else {
+                              setNotice({
+                                type: 'ok',
+                                text: 'On-Chain direct withdrawals are coming soon. Use Binance Pay or Bybit UID.',
+                              });
+                            }
+                          }}
+                          className={`py-2.5 px-1 rounded-lg text-[12px] leading-[16px] flex items-center justify-center gap-1 transition-all ${
+                            active
+                              ? 'bg-primary-container text-on-primary-container shadow-sm font-semibold'
+                              : 'text-on-surface-variant hover:text-on-surface font-medium'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[16px]">{tab.icon}</span>
+                          <span className="truncate">{tab.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div className={M_FORM_CARD_CLASS}>
-                  <label className={M_LABEL_CLASS}>Withdrawal Amount</label>
-                  <div className="relative flex items-center">
-                    <span className="pointer-events-none absolute left-3 text-sm font-bold font-mono-tabular text-[#64748b]">$</span>
-                    <input
-                      type="number"
-                      min={minWithdrawUsd}
-                      max={maxWithdrawUsd}
-                      step="0.01"
-                      required
-                      value={wdrAmount}
-                      onChange={(e) => setWdrAmount(e.target.value)}
-                      className={M_AMOUNT_CLASS}
-                    />
-                    <span className="pointer-events-none absolute right-3 text-xs font-semibold text-[#ffd87f]">USDT</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {WITHDRAW_PRESETS.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setWdrAmount(String(preset))}
-                        className={mChipClass(Number(wdrAmount) === preset)}
-                      >
-                        ${preset}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => setWdrAmount(String(maxWithdrawable))}
-                      className={mChipClass(Number(wdrAmount) === maxWithdrawable)}
+                {/* Step 1: Enter Your Pay ID */}
+                <div className="bg-surface-container rounded-2xl p-4 flex flex-col gap-3 border border-surface-high/60 shadow-lg">
+                  <h2 className="text-[17px] leading-[22px] font-semibold text-on-surface">
+                    Step 1: Enter Your Pay ID
+                  </h2>
+                  <div className="flex flex-col gap-1">
+                    <label
+                      htmlFor="mob-wdr-dest"
+                      className="text-[12px] leading-[16px] font-medium text-on-surface-variant"
                     >
-                      Max
-                    </button>
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#64748b]">
-                    <span>Min ${formatUsd(minWithdrawUsd)}</span>
-                    <span>Max ${formatUsd(maxWithdrawable)}</span>
-                  </div>
-                </div>
-
-                <div className={M_FORM_CARD_CLASS}>
-                  <div>
-                    <label className={M_LABEL_CLASS}>{GATEWAY_INFO[wdrGateway].destinationLabel}</label>
-                    <input
-                      type="text"
-                      required
-                      value={wdrDest}
-                      onChange={(e) => setWdrDest(e.target.value)}
-                      placeholder={GATEWAY_INFO[wdrGateway].withdrawPlaceholder}
-                      className={`${M_INPUT_CLASS} mt-1.5`}
-                    />
-                  </div>
-                  <div>
-                    <label className={M_LABEL_CLASS}>Settlement Note (Optional)</label>
-                    <input
-                      type="text"
-                      value={wdrNote}
-                      onChange={(e) => setWdrNote(e.target.value)}
-                      placeholder="Optional network or verification note"
-                      className={`${M_INPUT_CLASS} mt-1.5`}
-                    />
+                      Your Binance Pay ID / Bybit UID
+                    </label>
+                    <div className="relative flex items-center">
+                      <input
+                        id="mob-wdr-dest"
+                        type="text"
+                        required
+                        value={wdrDest}
+                        onChange={(e) => setWdrDest(e.target.value)}
+                        placeholder="Enter Pay ID or UID"
+                        className="w-full h-12 bg-surface-low text-on-surface placeholder:text-on-surface-variant/40 rounded-xl px-3 pr-20 text-[14px] font-mono border border-surface-high focus:outline-none focus:border-primary-container transition-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const clip = await navigator.clipboard.readText();
+                            if (clip) setWdrDest(clip.trim());
+                          } catch {
+                            setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
+                          }
+                        }}
+                        className="absolute right-2 px-3 py-1.5 rounded-lg bg-surface-high text-primary hover:bg-primary hover:text-on-primary text-[12px] leading-[16px] transition-all font-semibold"
+                      >
+                        Paste
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                <MCard className="space-y-1">
-                  <MInfoRow label="Net Payout Sent" value={`$${formatUsd(parsedWdrAmount)} USDT`} />
-                  <MInfoRow label="Network Fee" value={`$${formatUsd(withdrawFeeUsd)} USDT`} />
-                  <MInfoRow label="Projected Balance" value={`$${formatUsd(projectedBalanceAfterWithdraw)}`} />
-                  <div className="border-t border-[#1f232d] pt-2">
-                    <MInfoRow
-                      label="Total Deducted"
-                      value={`-$${formatUsd(totalWithdrawDebit)} USDT`}
-                      valueColor="#f6465d"
-                    />
-                  </div>
-                </MCard>
+                {/* Step 2: Enter Withdraw Amount */}
+                <div className="flex flex-col gap-3 bg-surface-container rounded-2xl p-4 border border-surface-high/60 shadow-lg">
+                  <h2 className="text-[17px] leading-[22px] font-semibold text-on-surface">
+                    Step 2: Enter Withdraw Amount
+                  </h2>
 
-                <MButton
-                  type="submit"
-                  variant="gold"
-                  className="w-full"
-                  disabled={wdrBusy}
-                  label={wdrBusy ? 'Holding Funds…' : `Submit $${formatUsd(parsedWdrAmount)} USDT Withdrawal`}
-                />
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#64748b]">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Authorized via {user.two_fa_enabled ? 'Authenticator 2FA' : 'Account Password'}</span>
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="mob-wdr-amount"
+                        className="text-[12px] leading-[16px] font-medium text-on-surface-variant"
+                      >
+                        Amount (Min {formatUsd(minWithdrawUsd)} USDT)
+                      </label>
+                      <span className="text-[11px] leading-[14px] text-on-surface-variant">
+                        Available:{' '}
+                        <span className="text-primary font-semibold tabular-nums font-mono-tabular">
+                          {formatUsd(user.main_balance)} USDT
+                        </span>
+                      </span>
+                    </div>
+                    <div className="relative flex items-center">
+                      <input
+                        id="mob-wdr-amount"
+                        type="number"
+                        min={minWithdrawUsd}
+                        max={maxWithdrawUsd}
+                        step="0.01"
+                        required
+                        value={wdrAmount}
+                        onChange={(e) => setWdrAmount(e.target.value)}
+                        placeholder="0.00"
+                        className="w-full h-14 bg-surface-low text-on-surface placeholder:text-on-surface-variant/40 rounded-xl px-3 pr-28 text-[20px] font-bold border border-surface-high focus:outline-none focus:border-primary-container transition-all tabular-nums font-mono-tabular"
+                      />
+                      <div className="absolute right-3 flex items-center gap-2">
+                        <span className="text-[14px] leading-[20px] text-on-surface-variant font-semibold">USDT</span>
+                        <button
+                          type="button"
+                          onClick={() => setWdrAmount(String(maxWithdrawable))}
+                          className="px-2.5 py-1 rounded-lg bg-primary-container/20 text-primary hover:bg-primary-container hover:text-on-primary-container text-[11px] leading-[14px] font-bold transition-all"
+                        >
+                          MAX
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Quick Select Chips */}
+                    <div className="grid grid-cols-4 gap-2 pt-1">
+                      {[50, 100, 500, 1000].map((preset) => {
+                        const isActive = Number(wdrAmount) === preset;
+                        return (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => setWdrAmount(String(preset))}
+                            className={`py-2.5 rounded-xl text-[14px] leading-[20px] font-semibold transition-all active:scale-95 ${
+                              isActive
+                                ? 'bg-primary-container text-on-primary-container'
+                                : 'bg-surface-high text-on-surface hover:bg-primary-container hover:text-on-primary-container'
+                            }`}
+                          >
+                            $${preset}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Reference / Note */}
+                  <div className="flex flex-col gap-1 pt-1">
+                    <label
+                      htmlFor="mob-wdr-note"
+                      className="text-[12px] leading-[16px] font-medium text-on-surface-variant"
+                    >
+                      Reference / Note (Optional)
+                    </label>
+                    <div className="relative flex items-center">
+                      <input
+                        id="mob-wdr-note"
+                        type="text"
+                        value={wdrNote}
+                        onChange={(e) => setWdrNote(e.target.value)}
+                        placeholder="Enter reference or note"
+                        className="w-full h-12 bg-surface-low text-on-surface placeholder:text-on-surface-variant/40 rounded-xl px-3 pr-20 text-[14px] font-mono border border-surface-high focus:outline-none focus:border-primary-container transition-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const clip = await navigator.clipboard.readText();
+                            if (clip) setWdrNote(clip.trim());
+                          } catch {
+                            setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
+                          }
+                        }}
+                        className="absolute right-2 px-3 py-1.5 rounded-lg bg-surface-high text-primary hover:bg-primary hover:text-on-primary text-[12px] leading-[16px] transition-all font-semibold"
+                      >
+                        Paste
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 3: Upload Screenshot */}
+                <div className="flex flex-col gap-3 bg-surface-container rounded-2xl p-4 border border-surface-high/60 shadow-lg">
+                  <h2 className="text-[17px] leading-[22px] font-semibold text-on-surface">
+                    Step 3: Upload Screenshot
+                  </h2>
+                  <label className="border-2 border-dashed border-outline-variant hover:border-primary/60 bg-surface-low/70 rounded-2xl py-8 px-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-all hover:bg-surface-low group">
+                    <div className="w-14 h-14 rounded-full bg-surface-high group-hover:bg-primary-container/20 flex items-center justify-center text-primary transition-all">
+                      <span className="material-symbols-outlined text-[32px]">cloud_upload</span>
+                    </div>
+                    <span className="text-[14px] leading-[20px] text-on-surface font-medium">
+                      {wdrScreenshot
+                        ? 'Pay ID screenshot attached · Tap to replace'
+                        : 'Tap here to upload your Pay ID screenshot'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        if (file.size > 2_000_000) {
+                          setNotice({ type: 'err', text: 'Screenshot must be smaller than 2 MB.' });
+                          return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === 'string') setWdrScreenshot(reader.result);
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                  {wdrScreenshot && (
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-surface-high bg-surface-low px-3 py-2">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <img
+                          src={wdrScreenshot}
+                          alt="Uploaded Pay ID screenshot"
+                          className="h-9 w-14 shrink-0 rounded border border-surface-high bg-surface object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setPreviewImage(wdrScreenshot)}
+                          className="truncate text-xs font-semibold text-primary"
+                        >
+                          Preview Screenshot
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setWdrScreenshot('')}
+                        className="shrink-0 text-xs font-medium text-on-surface-variant hover:text-error"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Withdraw Summary */}
+                <div className="bg-surface-container rounded-2xl p-4 flex flex-col gap-2 border border-surface-high/60 shadow-lg">
+                  <h3 className="text-[17px] leading-[22px] font-semibold text-on-surface">Withdraw Summary</h3>
+                  <div className="flex items-center justify-between text-[12px] leading-[16px]">
+                    <span className="text-on-surface-variant">Withdraw Amount</span>
+                    <span className="text-on-surface font-medium tabular-nums font-mono-tabular">
+                      {formatUsd(parsedWdrAmount)} USDT
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[12px] leading-[16px]">
+                    <span className="text-on-surface-variant">Network Fee</span>
+                    <span className="text-secondary font-medium tabular-nums font-mono-tabular">
+                      {withdrawFeeUsd <= 0 ? '0.00 USDT (Free)' : `${formatUsd(withdrawFeeUsd)} USDT`}
+                    </span>
+                  </div>
+                  <div className="h-px bg-surface-high/60 my-1" />
+                  <div className="flex items-center justify-between text-[14px] leading-[20px] font-bold">
+                    <span className="text-on-surface">You Will Receive</span>
+                    <span className="text-primary tabular-nums font-mono-tabular">
+                      {formatUsd(parsedWdrAmount)} USDT
+                    </span>
+                  </div>
+                </div>
+
+                {/* Simple Footer & Submit */}
+                <div className="flex flex-col items-center gap-2 pt-1">
+                  <p className="text-[12px] leading-[16px] text-on-surface-variant text-center">
+                    USDT will be sent to your account in 5–15 minutes.
+                  </p>
+                  <button
+                    type="submit"
+                    disabled={wdrBusy}
+                    className="w-full py-3.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary-container text-[16px] leading-[22px] font-bold flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 disabled:opacity-50"
+                  >
+                    <span>{wdrBusy ? 'Submitting Withdraw...' : 'Submit Withdraw'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileWalletTab('HOME');
+                      setTimeout(() => {
+                        openMobileHistory();
+                      }, 100);
+                    }}
+                    className="py-2 text-on-surface-variant hover:text-primary text-[12px] leading-[16px] font-medium transition-all"
+                  >
+                    View Withdraw History
+                  </button>
                 </div>
               </form>
             )}
 
             {mobileWalletTab === 'SEND' && (
-              <form onSubmit={submitSend} className="space-y-4">
-                <MCard highlighted>
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <MCoinAvatar symbolText="U" color="#26a17b" size={40} />
-                      <div>
-                        <div className="text-[15px] font-bold text-[#f8fafc]">Tether USDT</div>
-                        <div className="text-[11px] text-[#94a3b8]">Internal instant transfer</div>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-mono-tabular text-[15px] font-bold text-[#f8fafc]">
-                        ${formatUsd(user.main_balance)}
-                      </div>
-                      <div className="text-[11px] text-[#94a3b8]">Available</div>
+              <form onSubmit={submitSend} className="flex flex-col w-full space-y-4 pb-8">
+                {/* Segmented Method Tabs */}
+                <section>
+                  <div className="bg-[#191b21] p-1 rounded-xl flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSendMethodTab('internal');
+                        setNotice(null);
+                      }}
+                      className={`flex-1 py-2.5 rounded-lg flex items-center justify-center text-[14px] leading-[20px] transition-all duration-200 ${
+                        sendMethodTab === 'internal'
+                          ? 'bg-[#f0b90b] text-[#251a00] font-bold shadow-sm'
+                          : 'text-on-surface-variant hover:text-on-surface font-medium'
+                      }`}
+                    >
+                      Pay ID / UID
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSendMethodTab('onchain');
+                        setNotice({
+                          type: 'ok',
+                          text: 'On-Chain external transfers are coming soon. Use Pay ID / UID for instant internal transfers.',
+                        });
+                      }}
+                      className={`flex-1 py-2.5 rounded-lg flex items-center justify-center text-[14px] leading-[20px] transition-all duration-200 ${
+                        sendMethodTab === 'onchain'
+                          ? 'bg-[#f0b90b] text-[#251a00] font-bold shadow-sm'
+                          : 'text-on-surface-variant hover:text-on-surface font-medium'
+                      }`}
+                    >
+                      On-Chain
+                    </button>
+                  </div>
+                </section>
+
+                {/* Step 1 Card: Enter Recipient ID */}
+                <section className="bg-[#191b21] rounded-xl p-4 space-y-3">
+                  <h2 className="text-[16px] leading-[22px] text-on-surface font-semibold">
+                    Step 1: Enter Recipient ID
+                  </h2>
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="mob-send-recipient"
+                      className="block text-[12px] leading-[16px] font-medium text-on-surface-variant"
+                    >
+                      Recipient Pay ID, UID, or Email
+                    </label>
+                    <div className="bg-surface-high rounded-lg px-3 py-2 flex items-center gap-2">
+                      <input
+                        id="mob-send-recipient"
+                        type="text"
+                        required
+                        value={sendRecipient}
+                        onChange={(e) => setSendRecipient(e.target.value)}
+                        placeholder={
+                          sendMethodTab === 'internal'
+                            ? 'Enter Pay ID, UID, or Email'
+                            : 'Enter TRC20, ERC20, or TON address'
+                        }
+                        className="bg-transparent border-0 p-0 text-on-surface placeholder:text-on-surface-variant/50 text-[14px] leading-[20px] flex-1 focus:ring-0 outline-none min-w-0"
+                      />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const clip = await navigator.clipboard.readText();
+                            if (clip) setSendRecipient(clip.trim());
+                          } catch {
+                            setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded bg-[#191b21] text-[#f0b90b] text-[11px] leading-[14px] font-semibold hover:bg-surface-bright active:scale-95 transition shrink-0"
+                      >
+                        Paste
+                      </button>
                     </div>
                   </div>
-                </MCard>
+                </section>
 
-                <div className={M_FORM_CARD_CLASS}>
-                  <label className={M_LABEL_CLASS}>Recipient Email or ID</label>
-                  <input
-                    type="text"
-                    required
-                    value={sendRecipient}
-                    onChange={(e) => setSendRecipient(e.target.value)}
-                    placeholder="Enter recipient email or User ID"
-                    className={M_INPUT_CLASS}
-                  />
-                </div>
+                {/* Step 2 Card: Enter Amount */}
+                <section className="bg-[#191b21] rounded-xl p-4 space-y-3">
+                  <h2 className="text-[16px] leading-[22px] text-on-surface font-semibold">
+                    Step 2: Enter Amount
+                  </h2>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
+                      Amount (USDT)
+                    </span>
+                    <span className="text-[12px] leading-[16px] text-[#f0b90b] font-semibold font-mono-tabular">
+                      Available: {formatUsd(user.main_balance)} USDT
+                    </span>
+                  </div>
 
-                <div className={M_FORM_CARD_CLASS}>
-                  <label className={M_LABEL_CLASS}>Send Amount</label>
-                  <div className="relative flex items-center">
-                    <span className="pointer-events-none absolute left-3 text-sm font-bold font-mono-tabular text-[#64748b]">$</span>
+                  <div className="bg-surface-high rounded-xl px-3.5 py-3 flex items-center justify-between gap-2">
                     <input
                       type="number"
                       min="0.01"
                       step="0.01"
                       required
+                      inputMode="decimal"
                       value={sendAmount}
                       onChange={(e) => setSendAmount(e.target.value)}
-                      className={M_AMOUNT_CLASS}
+                      placeholder="0.00"
+                      className="bg-transparent border-0 p-0 text-on-surface text-[28px] leading-[34px] font-bold w-full focus:ring-0 outline-none placeholder:text-on-surface-variant/40 min-w-0 font-mono-tabular"
                     />
-                    <span className="pointer-events-none absolute right-3 text-xs font-semibold text-[#ffd87f]">USDT</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {SEND_PRESETS.map((preset) => (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-[16px] leading-[22px] font-bold text-on-surface">USDT</span>
                       <button
-                        key={preset}
                         type="button"
-                        onClick={() => setSendAmount(String(preset))}
-                        className={mChipClass(Number(sendAmount) === preset)}
+                        onClick={() => setSendAmount(String(maxSendable))}
+                        className="px-2.5 py-1 rounded bg-[#191b21] text-[#f0b90b] text-[11px] leading-[14px] font-bold tracking-wide hover:bg-surface-bright active:scale-95 transition"
                       >
-                        ${preset}
+                        MAX
                       </button>
-                    ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2">
+                    {[50, 100, 500, 1000].map((preset) => {
+                      const active = Number(sendAmount) === preset;
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setSendAmount(String(preset))}
+                          className={`py-2.5 rounded-lg text-[12px] leading-[16px] font-semibold transition active:scale-95 ${
+                            active
+                              ? 'bg-[#f0b90b] text-[#251a00]'
+                              : 'bg-surface-high hover:bg-surface-bright text-on-surface'
+                          }`}
+                        >
+                          $${preset}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="space-y-1 pt-1">
+                    <label
+                      htmlFor="mob-send-note"
+                      className="block text-[12px] leading-[16px] font-medium text-on-surface-variant"
+                    >
+                      Note (Optional)
+                    </label>
+                    <div className="bg-surface-high rounded-lg px-3 py-2.5 flex items-center">
+                      <input
+                        id="mob-send-note"
+                        type="text"
+                        value={sendNote}
+                        onChange={(e) => setSendNote(e.target.value)}
+                        placeholder="Add a note (optional)"
+                        className="bg-transparent border-0 p-0 text-on-surface placeholder:text-on-surface-variant/50 text-[14px] leading-[20px] flex-1 focus:ring-0 outline-none"
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                {/* Send Summary */}
+                <section className="bg-[#191b21] rounded-xl p-4 space-y-3">
+                  <h2 className="text-[16px] leading-[22px] text-on-surface font-semibold">Send Summary</h2>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[14px] leading-[20px]">
+                      <span className="text-on-surface-variant">Send Amount</span>
+                      <span className="text-on-surface font-medium font-mono-tabular">
+                        {formatUsd(parsedSendAmount)} USDT
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[14px] leading-[20px]">
+                      <span className="text-on-surface-variant">Transfer Fee</span>
+                      <span className="text-secondary font-medium font-mono-tabular">
+                        {sendFeeUsd <= 0 ? '0.00 USDT (Free)' : `${formatUsd(sendFeeUsd)} USDT`}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="border-t border-surface-high" />
+                  <div className="flex items-center justify-between text-[16px] leading-[22px] font-bold">
+                    <span className="text-on-surface">Total Deducted</span>
+                    <span className="text-[#f0b90b] font-mono-tabular">{formatUsd(totalSendDebit)} USDT</span>
+                  </div>
+                </section>
+
+                {/* Submit & History */}
+                <section className="pt-1 space-y-3">
+                  <p className="text-center text-[12px] leading-[16px] text-on-surface-variant">
+                    {sendFeeUsd <= 0
+                      ? 'Instant transfer with 0% fee.'
+                      : `Instant internal transfer · $${formatUsd(sendFeeUsd)} flat fee.`}
+                  </p>
+                  <button
+                    type="submit"
+                    disabled={sendBusy}
+                    className="w-full h-12 rounded-xl bg-[#f0b90b] hover:bg-primary text-[#251a00] text-[14px] leading-[20px] font-bold flex items-center justify-center transition active:scale-[0.99] disabled:opacity-50"
+                  >
+                    {sendBusy ? 'Sending USDT...' : 'Send USDT'}
+                  </button>
+                  <div className="text-center">
                     <button
                       type="button"
-                      onClick={() => setSendAmount(String(maxSendable))}
-                      className={mChipClass(Number(sendAmount) === maxSendable)}
+                      onClick={() => {
+                        setMobileWalletTab('HOME');
+                        setTimeout(() => {
+                          openMobileHistory();
+                        }, 100);
+                      }}
+                      className="inline-block text-[12px] leading-[16px] font-medium text-on-surface-variant hover:text-[#f0b90b] transition-colors"
                     >
-                      Max
+                      View Send History
                     </button>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#64748b]">
-                    <span>Flat fee ${formatUsd(sendFeeUsd)}</span>
-                    <span>Max ${formatUsd(maxSendable)}</span>
-                  </div>
-                </div>
-
-                <div className={M_FORM_CARD_CLASS}>
-                  <label className={M_LABEL_CLASS}>Reference Note (Optional)</label>
-                  <input
-                    type="text"
-                    value={sendNote}
-                    onChange={(e) => setSendNote(e.target.value)}
-                    placeholder="Invoice or desk settlement"
-                    className={M_INPUT_CLASS}
-                  />
-                </div>
-
-                <MCard className="space-y-1">
-                  <MInfoRow label="Recipient Receives" value={`$${formatUsd(parsedSendAmount)} USDT`} />
-                  <MInfoRow label="Send Fee" value={`$${formatUsd(sendFeeUsd)} USDT`} />
-                  <MInfoRow label="Projected Balance" value={`$${formatUsd(projectedBalanceAfterSend)}`} />
-                  <div className="border-t border-[#1f232d] pt-2">
-                    <MInfoRow
-                      label="Total Deducted"
-                      value={`-$${formatUsd(totalSendDebit)} USDT`}
-                      valueColor="#f6465d"
-                    />
-                  </div>
-                </MCard>
-
-                <MButton
-                  type="submit"
-                  variant="gold"
-                  className="w-full"
-                  disabled={sendBusy}
-                  label={sendBusy ? 'Sending USDT…' : `Send $${formatUsd(parsedSendAmount)} USDT`}
-                />
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#64748b]">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Authorized via {user.two_fa_enabled ? 'Authenticator 2FA' : 'Account Password'}</span>
-                </div>
+                </section>
               </form>
             )}
           </div>
@@ -2020,6 +2697,650 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               alt="Deposit proof"
               className="w-full max-h-96 object-contain rounded-lg border border-[#33353B]"
             />
+          </div>
+        </div>
+      )}
+
+      {submittedDepositReceipt && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Deposit Under Review"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-4"
+        >
+          <div className="w-full max-w-md bg-surface-container rounded-xl shadow-xl overflow-hidden flex flex-col relative my-auto">
+            {/* Ambient Glow Decorator */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-20 bg-primary-container/10 blur-3xl pointer-events-none rounded-full" />
+
+            {/* Modal Top Header & Status Bar */}
+            <div className="flex items-center justify-between px-4 pt-4 pb-2 relative z-10">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-high">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary-container" />
+                </span>
+                <span className="text-[11px] leading-[14px] text-primary uppercase tracking-wider font-semibold">
+                  DEPOSIT PROCESSING
+                </span>
+              </div>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={() => setSubmittedDepositReceipt(null)}
+                className="w-8 h-8 rounded-full bg-surface-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            {/* Hero Pending State Header */}
+            <div className="flex flex-col items-center text-center px-4 pt-3 pb-4 relative z-10">
+              <div className="relative mb-3">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-b from-primary/20 to-primary-container/5 flex items-center justify-center shadow-md">
+                  <span className="material-symbols-outlined text-primary text-[32px] animate-pulse">
+                    hourglass_top
+                  </span>
+                </div>
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-surface-highest flex items-center justify-center shadow">
+                  <span className="material-symbols-outlined text-primary text-[14px]">sync</span>
+                </div>
+              </div>
+              <h2 className="text-[18px] leading-[24px] text-on-surface font-bold tracking-tight">
+                Deposit Under Review
+              </h2>
+              <p className="text-[12px] leading-[16px] text-on-surface-variant mt-1 max-w-xs">
+                Your deposit request has been submitted. Our financial team is verifying your payment details and will
+                credit USDT to your main balance.
+              </p>
+            </div>
+
+            {/* Transaction Summary Card */}
+            <div className="mx-4 bg-surface-high rounded-lg p-4 shadow-sm flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] leading-[16px] text-on-surface-variant">Deposit Amount</span>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-[24px] leading-[32px] text-primary font-bold font-mono-tabular">
+                    {formatUsd(submittedDepositReceipt.amount)}
+                  </span>
+                  <span className="text-[14px] leading-[20px] text-primary font-semibold">USDT</span>
+                </div>
+              </div>
+
+              <div className="h-px bg-surface-variant/40 w-full" />
+
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Method</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-primary-container shrink-0" />
+                    <span className="text-[12px] leading-[16px] text-on-surface font-medium">
+                      {submittedDepositReceipt.gateway === 'Binance' ? 'Binance Pay' : 'Bybit UID'}
+                    </span>
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant font-mono-tabular truncate">
+                      ({submittedDepositReceipt.officeId})
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Reference / TxID</span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(submittedDepositReceipt.trxId);
+                        setCopiedReceiptTxId(true);
+                        setTimeout(() => setCopiedReceiptTxId(false), 1500);
+                      } catch {
+                        // ignore clipboard errors
+                      }
+                    }}
+                    className="flex items-center gap-1 group min-w-0"
+                  >
+                    <span className="text-[12px] leading-[16px] text-on-surface font-mono group-hover:text-primary transition-colors truncate">
+                      {copiedReceiptTxId ? 'Copied!' : submittedDepositReceipt.trxId}
+                    </span>
+                    <span className="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-primary transition-colors shrink-0">
+                      {copiedReceiptTxId ? 'check' : 'content_copy'}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Destination</span>
+                  <div className="flex items-center gap-1 text-secondary">
+                    <span
+                      className="material-symbols-outlined text-[15px]"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
+                    >
+                      verified
+                    </span>
+                    <span className="text-[12px] leading-[16px] text-on-surface font-medium">Main Spot Wallet</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Submitted At</span>
+                  <span className="text-[12px] leading-[16px] text-on-surface">
+                    {formatDateTime(submittedDepositReceipt.submittedAt)}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Est. Credit</span>
+                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container/15 text-secondary">
+                    <span className="material-symbols-outlined text-[14px]">schedule</span>
+                    <span className="text-[11px] leading-[14px] font-semibold">5 - 15 Minutes</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Verification Progress Stepper Card */}
+            <div className="mx-4 mt-3 bg-surface-high rounded-lg p-4 shadow-sm flex flex-col">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] leading-[14px] text-on-surface-variant font-semibold tracking-wider uppercase">
+                  VERIFICATION PROGRESS
+                </span>
+                <span className="text-[11px] leading-[14px] text-primary font-medium">Step 2 of 3</span>
+              </div>
+
+              <div className="relative flex flex-col gap-4">
+                <div className="absolute left-4 top-4 bottom-4 w-0.5 bg-surface-variant/70 -translate-x-1/2 z-0" />
+                <div className="absolute left-4 top-4 h-[35%] w-0.5 bg-secondary-container -translate-x-1/2 z-0" />
+
+                {/* Step 1: Completed */}
+                <div className="relative z-10 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center shrink-0 shadow-sm">
+                    <span className="material-symbols-outlined text-on-secondary-container text-[18px] font-bold">
+                      check
+                    </span>
+                  </div>
+                  <div className="flex flex-col min-w-0 pt-0.5">
+                    <span className="text-[16px] leading-tight font-semibold text-on-surface">Request Submitted</span>
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant mt-0.5">
+                      Details and payment screenshot uploaded.
+                    </span>
+                  </div>
+                </div>
+
+                {/* Step 2: In Progress */}
+                <div className="relative z-10 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-surface-highest flex items-center justify-center shrink-0 shadow-md">
+                    <span className="material-symbols-outlined text-primary text-[18px] animate-spin">refresh</span>
+                  </div>
+                  <div className="flex flex-col min-w-0 pt-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[16px] leading-tight text-primary font-semibold">
+                        Financial Team Verification
+                      </span>
+                      <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-primary-container/20 text-primary rounded">
+                        ACTIVE
+                      </span>
+                    </div>
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant mt-0.5">
+                      Verifying TxID and payment screenshot.
+                    </span>
+                  </div>
+                </div>
+
+                {/* Step 3: Pending */}
+                <div className="relative z-10 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-on-surface-variant text-[18px]">
+                      account_balance_wallet
+                    </span>
+                  </div>
+                  <div className="flex flex-col min-w-0 pt-0.5 opacity-60">
+                    <span className="text-[16px] leading-tight font-semibold text-on-surface">
+                      USDT Credited to Wallet
+                    </span>
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant mt-0.5">
+                      Balance added to your main account.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Notification Advisory Box */}
+            <div className="mx-4 mt-3 p-3 rounded-lg bg-surface-high/60 flex items-start gap-2">
+              <div className="p-1 rounded bg-primary-container/10 shrink-0 mt-0.5">
+                <span
+                  className="material-symbols-outlined text-primary text-[18px]"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  notifications_active
+                </span>
+              </div>
+              <p className="text-[12px] leading-relaxed text-on-surface-variant">
+                You will receive an in-app alert and push notification once your deposit is approved and USDT has been
+                credited.
+              </p>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="px-4 pt-4 pb-6 flex flex-col gap-2 mt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmittedDepositReceipt(null);
+                  setMobileWalletTab('HOME');
+                  setTimeout(() => {
+                    openMobileHistory();
+                  }, 100);
+                }}
+                className="w-full h-12 bg-primary-container hover:bg-primary text-on-primary text-[14px] leading-[20px] font-bold rounded-lg flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.99]"
+              >
+                <span className="material-symbols-outlined text-[20px]">receipt_long</span>
+                <span>View Deposit History</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmittedDepositReceipt(null);
+                  setMobileWalletTab('HOME');
+                }}
+                className="w-full h-11 bg-transparent hover:bg-surface-high text-on-surface-variant hover:text-on-surface text-[14px] leading-[20px] font-medium rounded-lg flex items-center justify-center transition-colors"
+              >
+                <span>Back to Wallet / Done</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {submittedWithdrawReceipt && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Withdrawal Under Review"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-4"
+        >
+          <div className="w-full max-w-md bg-surface-container rounded-xl shadow-xl overflow-hidden flex flex-col relative my-auto">
+            {/* Ambient Glow Decorator */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-20 bg-primary-container/10 blur-3xl pointer-events-none rounded-full" />
+
+            {/* Modal Top Header & Status Bar */}
+            <div className="flex items-center justify-between px-4 pt-4 pb-2 relative z-10">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-high">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary-container" />
+                </span>
+                <span className="text-[11px] leading-[14px] text-primary uppercase tracking-wider font-semibold">
+                  WITHDRAWAL PROCESSING
+                </span>
+              </div>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={() => setSubmittedWithdrawReceipt(null)}
+                className="w-8 h-8 rounded-full bg-surface-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            {/* Hero Pending State Header */}
+            <div className="flex flex-col items-center text-center px-4 pt-3 pb-4 relative z-10">
+              <div className="relative mb-3">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-b from-primary/20 to-primary-container/5 flex items-center justify-center shadow-md">
+                  <span className="material-symbols-outlined text-primary text-[32px] animate-pulse">
+                    hourglass_top
+                  </span>
+                </div>
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-surface-highest flex items-center justify-center shadow">
+                  <span className="material-symbols-outlined text-primary text-[14px]">sync</span>
+                </div>
+              </div>
+              <h2 className="text-[18px] leading-[24px] text-on-surface font-bold tracking-tight">
+                Withdrawal Under Review
+              </h2>
+              <p className="text-[12px] leading-[16px] text-on-surface-variant mt-1 max-w-xs">
+                Your withdrawal request has been submitted. Our financial team is verifying your payment details and will
+                transfer USDT directly to your recipient account.
+              </p>
+            </div>
+
+            {/* Transaction Summary Card */}
+            <div className="mx-4 bg-surface-high rounded-lg p-4 shadow-sm flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] leading-[16px] text-on-surface-variant">Withdraw Amount</span>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-[24px] leading-[32px] text-primary font-bold font-mono-tabular">
+                    {formatUsd(submittedWithdrawReceipt.amount)}
+                  </span>
+                  <span className="text-[14px] leading-[20px] text-primary font-semibold">USDT</span>
+                </div>
+              </div>
+
+              <div className="h-px bg-surface-variant/40 w-full" />
+
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Method</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-primary-container shrink-0" />
+                    <span className="text-[12px] leading-[16px] text-on-surface font-medium">
+                      {submittedWithdrawReceipt.gateway === 'Binance' ? 'Binance Pay' : 'Bybit UID'}
+                    </span>
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant font-mono-tabular truncate">
+                      ({submittedWithdrawReceipt.destination})
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Reference / TxID</span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(submittedWithdrawReceipt.refId);
+                        setCopiedWithdrawRef(true);
+                        setTimeout(() => setCopiedWithdrawRef(false), 1500);
+                      } catch {
+                        // ignore clipboard errors
+                      }
+                    }}
+                    className="flex items-center gap-1 group min-w-0"
+                  >
+                    <span className="text-[12px] leading-[16px] text-on-surface font-mono group-hover:text-primary transition-colors truncate">
+                      {copiedWithdrawRef ? 'Copied!' : submittedWithdrawReceipt.refId}
+                    </span>
+                    <span className="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-primary transition-colors shrink-0">
+                      {copiedWithdrawRef ? 'check' : 'content_copy'}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Target Account</span>
+                  <div className="flex items-center gap-1 text-secondary">
+                    <span
+                      className="material-symbols-outlined text-[15px]"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
+                    >
+                      verified
+                    </span>
+                    <span className="text-[12px] leading-[16px] text-on-surface font-medium">
+                      Bybit / Binance UID Verified
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Submitted At</span>
+                  <span className="text-[12px] leading-[16px] text-on-surface">
+                    {formatDateTime(submittedWithdrawReceipt.submittedAt)}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Est. Transfer</span>
+                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container/15 text-secondary">
+                    <span className="material-symbols-outlined text-[14px]">schedule</span>
+                    <span className="text-[11px] leading-[14px] font-semibold">5 - 15 Minutes</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Verification Progress Stepper Card */}
+            <div className="mx-4 mt-3 bg-surface-high rounded-lg p-4 shadow-sm flex flex-col">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] leading-[14px] text-on-surface-variant font-semibold tracking-wider uppercase">
+                  VERIFICATION PROGRESS
+                </span>
+                <span className="text-[11px] leading-[14px] text-primary font-medium">Step 2 of 3</span>
+              </div>
+
+              <div className="relative flex flex-col gap-4">
+                <div className="absolute left-4 top-4 bottom-4 w-0.5 bg-surface-variant/70 -translate-x-1/2 z-0" />
+                <div className="absolute left-4 top-4 h-[35%] w-0.5 bg-secondary-container -translate-x-1/2 z-0" />
+
+                {/* Step 1: Completed */}
+                <div className="relative z-10 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center shrink-0 shadow-sm">
+                    <span className="material-symbols-outlined text-on-secondary-container text-[18px] font-bold">
+                      check
+                    </span>
+                  </div>
+                  <div className="flex flex-col min-w-0 pt-0.5">
+                    <span className="text-[16px] leading-tight font-semibold text-on-surface">Request Submitted</span>
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant mt-0.5">
+                      Details and withdrawal request recorded.
+                    </span>
+                  </div>
+                </div>
+
+                {/* Step 2: In Progress */}
+                <div className="relative z-10 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-surface-highest flex items-center justify-center shrink-0 shadow-md">
+                    <span className="material-symbols-outlined text-primary text-[18px] animate-spin">refresh</span>
+                  </div>
+                  <div className="flex flex-col min-w-0 pt-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[16px] leading-tight text-primary font-semibold">
+                        Financial Team Verification
+                      </span>
+                      <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-primary-container/20 text-primary rounded">
+                        ACTIVE
+                      </span>
+                    </div>
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant mt-0.5">
+                      Verifying recipient Pay ID / Bybit UID accuracy.
+                    </span>
+                  </div>
+                </div>
+
+                {/* Step 3: Pending */}
+                <div className="relative z-10 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-on-surface-variant text-[18px]">
+                      account_balance_wallet
+                    </span>
+                  </div>
+                  <div className="flex flex-col min-w-0 pt-0.5 opacity-60">
+                    <span className="text-[16px] leading-tight font-semibold text-on-surface">
+                      USDT Transferred to Recipient
+                    </span>
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant mt-0.5">
+                      Direct transfer to your designated wallet.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Notification Advisory Box */}
+            <div className="mx-4 mt-3 p-3 rounded-lg bg-surface-high/60 flex items-start gap-2">
+              <div className="p-1 rounded bg-primary-container/10 shrink-0 mt-0.5">
+                <span
+                  className="material-symbols-outlined text-primary text-[18px]"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  notifications_active
+                </span>
+              </div>
+              <p className="text-[12px] leading-relaxed text-on-surface-variant">
+                You will receive an in-app alert and push notification once your withdrawal is approved and USDT has
+                been sent.
+              </p>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="px-4 pt-4 pb-6 flex flex-col gap-2 mt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmittedWithdrawReceipt(null);
+                  setMobileWalletTab('HOME');
+                  setTimeout(() => {
+                    openMobileHistory();
+                  }, 100);
+                }}
+                className="w-full h-12 bg-primary-container hover:bg-primary text-on-primary text-[14px] leading-[20px] font-bold rounded-lg flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.99]"
+              >
+                <span className="material-symbols-outlined text-[20px]">receipt_long</span>
+                <span>View Withdrawal History</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmittedWithdrawReceipt(null);
+                  setMobileWalletTab('HOME');
+                }}
+                className="w-full h-11 bg-transparent hover:bg-surface-high text-on-surface-variant hover:text-on-surface text-[14px] leading-[20px] font-medium rounded-lg flex items-center justify-center transition-colors"
+              >
+                <span>Back to Wallet / Done</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {submittedSendReceipt && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="USDT Sent Successfully"
+          className="fixed inset-0 z-50 bg-surface text-on-surface flex flex-col justify-between overflow-y-auto"
+        >
+          <div className="w-full max-w-md mx-auto min-h-screen flex flex-col justify-between px-4 py-4">
+            {/* Top Header */}
+            <header className="flex items-center justify-between w-full pt-1 pb-2">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/15 border border-secondary-container/30 text-secondary text-[11px] leading-[14px] font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-secondary-container" />
+                <span>TRANSFER COMPLETED</span>
+              </div>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setSubmittedSendReceipt(null)}
+                className="w-9 h-9 rounded-full bg-surface-container border border-outline-variant/40 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-high transition-all duration-150 active:scale-95"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </header>
+
+            {/* Main Content */}
+            <div className="flex-1 flex flex-col justify-center py-4 space-y-6">
+              {/* Hero Section */}
+              <section className="flex flex-col items-center text-center space-y-3">
+                <div className="relative flex items-center justify-center w-20 h-20">
+                  <div className="absolute inset-0 rounded-full bg-secondary-container/20 animate-ping opacity-75" />
+                  <div className="relative w-14 h-14 rounded-full bg-secondary-container flex items-center justify-center shadow-lg shadow-secondary-container/25">
+                    <span
+                      className="material-symbols-outlined text-on-secondary-fixed text-[32px]"
+                      style={{ fontVariationSettings: "'FILL' 1, 'wght' 700" }}
+                    >
+                      check
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-1 max-w-xs">
+                  <h2 className="text-[24px] leading-[32px] font-bold tracking-[-0.015em] text-on-surface">
+                    USDT Sent Successfully
+                  </h2>
+                  <p className="text-[14px] leading-[20px] text-on-surface-variant">
+                    Your instant transfer has been credited to the recipient&apos;s account.
+                  </p>
+                </div>
+              </section>
+
+              {/* Transaction Summary Card */}
+              <section className="bg-surface-low border border-outline-variant/40 rounded-xl p-4 space-y-3">
+                <div className="flex items-baseline justify-between pb-3 border-b border-outline-variant/30">
+                  <span className="text-[14px] leading-[20px] text-on-surface-variant">Amount Sent</span>
+                  <span className="text-[20px] leading-[28px] font-semibold text-on-surface tabular-nums font-mono-tabular">
+                    {formatUsd(submittedSendReceipt.amount)} USDT
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Recipient</span>
+                    <span className="text-[14px] leading-[20px] font-semibold text-on-surface text-right truncate">
+                      {submittedSendReceipt.recipientLabel}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Method</span>
+                    <span className="text-[14px] leading-[20px] font-semibold text-on-surface text-right">
+                      Nepefy Pay (Instant)
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Network Fee</span>
+                    <span className="text-[14px] leading-[20px] font-semibold text-secondary text-right font-mono-tabular">
+                      {submittedSendReceipt.fee <= 0
+                        ? '0.00 USDT (Free)'
+                        : `${formatUsd(submittedSendReceipt.fee)} USDT`}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Transaction ID</span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(submittedSendReceipt.referenceId);
+                          setCopiedSendTxId(true);
+                          setTimeout(() => setCopiedSendTxId(false), 1500);
+                        } catch {
+                          // ignore clipboard errors
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 text-[14px] leading-[20px] font-semibold text-on-surface hover:text-primary-container transition-colors active:scale-95 font-mono"
+                    >
+                      <span>{copiedSendTxId ? 'Copied!' : submittedSendReceipt.referenceId}</span>
+                      <span
+                        className={`material-symbols-outlined text-[16px] ${
+                          copiedSendTxId ? 'text-secondary' : 'text-on-surface-variant'
+                        }`}
+                      >
+                        {copiedSendTxId ? 'check' : 'content_copy'}
+                      </span>
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Time</span>
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant text-right">
+                      {formatDateTime(submittedSendReceipt.sentAt)}
+                    </span>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            {/* Bottom Actions */}
+            <footer className="w-full pt-3 pb-2 space-y-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmittedSendReceipt(null);
+                  setMobileWalletTab('HOME');
+                }}
+                className="w-full h-12 rounded-lg bg-primary-container text-on-primary-fixed text-[14px] leading-[20px] font-semibold flex items-center justify-center transition-all duration-150 hover:bg-primary-fixed-dim active:scale-95"
+              >
+                Done / Back to Wallet
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmittedSendReceipt(null);
+                  setMobileWalletTab('HOME');
+                  setTimeout(() => {
+                    openMobileHistory();
+                  }, 100);
+                }}
+                className="w-full h-12 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface text-[14px] leading-[20px] font-semibold flex items-center justify-center transition-all duration-150 hover:bg-surface-high active:scale-95"
+              >
+                View Send History
+              </button>
+            </footer>
           </div>
         </div>
       )}

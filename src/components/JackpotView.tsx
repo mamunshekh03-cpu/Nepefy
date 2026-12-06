@@ -81,6 +81,15 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
   const [myTicketFilter, setMyTicketFilter] = useState<'ALL' | 'ACTIVE' | 'WON' | 'LOST'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [showMobTickets, setShowMobTickets] = useState(false);
+  const [purchaseReceipt, setPurchaseReceipt] = useState<{
+    count: number;
+    totalPaid: number;
+    ticketNumbers: string[];
+    quarterLabel: string;
+    orderId: string;
+    purchasedAt: string;
+  } | null>(null);
 
   const expirySyncTriggeredRef = useRef<string | null>(null);
   const ticketInputRef = useRef<HTMLInputElement | null>(null);
@@ -242,6 +251,14 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
         res.generated_numbers && res.generated_numbers.length > 0
           ? ` Assigned Numbers: ${res.generated_numbers.map((n) => `#${n}`).join(', ')}.`
           : '';
+      setPurchaseReceipt({
+        count: parsedCount,
+        totalPaid: totalCost,
+        ticketNumbers: Array.isArray(res.generated_numbers) ? res.generated_numbers : [],
+        quarterLabel: activeDraw.quarter_label,
+        orderId: `#ORD-${Date.now().toString().slice(-6)}-LTT`,
+        purchasedAt: new Date().toISOString(),
+      });
       setStageTab('MY_TICKETS');
       setBanner({
         type: 'success',
@@ -290,46 +307,64 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
   return (
     <div>
       {/* ============================ MOBILE (< 1024px) ============================ */}
-      <div className="lg:hidden space-y-4">
-        {/* Mobile header */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-[22px] font-bold text-[#f8fafc]">Jackpot &amp; Rewards</h1>
-            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#64748b]">
-              <span className="font-semibold text-[#d3c5ac]">{activeDraw?.quarter_label || 'Quarterly Round'}</span>
-              <span aria-hidden="true">·</span>
-              <span>CSPRNG Prize Pool</span>
-            </div>
+      <div className="lg:hidden flex flex-col w-full text-on-surface pb-16">
+        {/* Live Status & Provably Fair Trust Banner */}
+        <div className="pt-1 flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1.5 bg-surface-container px-3 py-1 rounded-full shadow-sm">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary" />
+            </span>
+            <span className="text-[11px] leading-[14px] font-semibold tracking-wide text-secondary uppercase">
+              {activeDraw?.quarter_label || 'Round'} LIVE
+            </span>
           </div>
-          <button
-            type="button"
-            onClick={() => loadAll(true)}
-            disabled={refreshing}
-            aria-label="Refresh jackpot data"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#1f232d] bg-[#1d1f26] text-[#f8fafc] active:opacity-80 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <div className="inline-flex items-center gap-1 bg-surface-high px-2.5 py-1 rounded-full">
+              <span
+                className="material-symbols-outlined text-[15px] text-primary"
+                style={{ fontVariationSettings: "'FILL' 1" }}
+              >
+                verified
+              </span>
+              <span className="text-[11px] leading-[14px] text-on-surface-variant font-medium">CSPRNG Provable</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => loadAll(true)}
+              disabled={refreshing}
+              aria-label="Refresh jackpot data"
+              className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-95 transition-transform disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
         </div>
 
-        {/* Live winner ticker */}
-        <div className="flex items-center gap-2 rounded-xl bg-[#1d1f26] px-3 py-2">
-          <Megaphone className="h-4 w-4 shrink-0 text-[#ffd87f]" />
-          <p className="min-w-0 flex-1 truncate text-[11px] text-[#94a3b8]">
+        {/* Global Winners / Participants Ticker */}
+        <div className="mt-3 overflow-hidden bg-surface-lowest rounded-xl py-2 px-3 flex items-center gap-2 shadow-inner">
+          <span
+            className="material-symbols-outlined text-primary text-[18px] shrink-0"
+            style={{ fontVariationSettings: "'FILL' 1" }}
+          >
+            campaign
+          </span>
+          <p className="min-w-0 flex-1 truncate text-[12px] leading-[16px] text-on-surface-variant">
             {jackpot?.recentParticipants && jackpot.recentParticipants.length > 0
               ? jackpot.recentParticipants
                   .slice(0, 4)
-                  .map((p) => `${p.user_name} · ${p.ticket_count} ${p.ticket_count === 1 ? 'ticket' : 'tickets'}`)
-                  .join('   •   ')
-              : `${jackpot?.uniqueParticipantsCount ?? 0} participant${
-                  (jackpot?.uniqueParticipantsCount ?? 0) === 1 ? '' : 's'
-                } entered ${activeDraw?.quarter_label ?? 'this round'}`}
+                  .map(
+                    (part) =>
+                      `${part.user_name} entered ${part.ticket_count} ${part.ticket_count === 1 ? 'ticket' : 'tickets'}`
+                  )
+                  .join('  •  ')
+              : `${jackpot?.uniqueParticipantsCount ?? 0} participants joined ${activeDraw?.quarter_label ?? 'this round'}`}
           </p>
         </div>
 
-        {/* Load error */}
+        {/* Load Error or Banner */}
         {loadError && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#f6465d]/30 bg-[#f6465d]/10 px-4 py-3 text-xs text-[#f6465d]">
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#f6465d]/30 bg-[#f6465d]/10 px-4 py-3 text-xs text-[#f6465d]">
             <span className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{loadError}</span>
@@ -344,373 +379,777 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
           </div>
         )}
 
-        {/* Action error banner */}
-        {banner?.type === 'error' && (
-          <div className="flex items-start gap-2 rounded-xl border border-[#f6465d]/30 bg-[#f6465d]/10 px-3 py-2.5 text-[11px] text-[#f6465d]">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span className="flex-1 leading-relaxed">{banner.text}</span>
-            <button type="button" onClick={() => setBanner(null)} className="shrink-0 font-semibold">
+        {banner && (
+          <div
+            className={`mt-3 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
+              banner.type === 'success'
+                ? 'border-[#3fe397]/30 bg-[#3fe397]/10 text-[#3fe397]'
+                : 'border-[#f6465d]/30 bg-[#f6465d]/10 text-[#f6465d]'
+            }`}
+          >
+            <span>{banner.text}</span>
+            <button
+              type="button"
+              onClick={() => setBanner(null)}
+              className="shrink-0 font-semibold hover:underline"
+            >
               Dismiss
             </button>
           </div>
         )}
 
-        {/* Prize hero */}
-        <div className="rounded-2xl border border-[#f0b90b]/35 bg-gradient-to-b from-[#2b2210] to-[#181a20] p-4">
-          <div className="flex items-center justify-between gap-2">
-            <MStatusPill
-              label={!activeDraw ? 'Round Pending' : countdown.expired ? 'Round Settling' : `${activeDraw.quarter_label} LIVE`}
-              tone="gold"
-              icon={<Trophy className="h-3 w-3" />}
-            />
-            <MStatusPill label="Provably Fair" tone="green" icon={<ShieldCheck className="h-3 w-3" />} />
-          </div>
+        {/* Mega Jackpot Hero Card */}
+        <div className="mt-4 relative rounded-xl overflow-hidden bg-gradient-to-b from-surface-high via-surface-container to-surface-low shadow-xl">
+          <div className="absolute -top-16 -right-16 w-56 h-56 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-16 -left-16 w-56 h-56 bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
 
-          <div className="mt-3 text-center">
-            <div className="text-[12px] text-[#d3c5ac]">Guaranteed Prize Pool</div>
-            <div className="text-[32px] font-bold leading-tight font-mono-tabular text-[#ffd87f]">
-              ${formatUsd(totalPool)}
+          <div className="relative p-4 flex flex-col items-center text-center">
+            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-primary/10 mb-2">
+              <span
+                className="material-symbols-outlined text-primary text-[16px]"
+                style={{ fontVariationSettings: "'FILL' 1" }}
+              >
+                stars
+              </span>
+              <span className="text-[11px] leading-[14px] font-bold text-primary uppercase tracking-wider">
+                Guaranteed Grand Prize
+              </span>
             </div>
-            <div className="text-[11px] text-[#94a3b8]">USDT · Auto payout at countdown zero</div>
-          </div>
 
-          <div className="mt-3 grid grid-cols-4 gap-2">
-            {[
-              { label: 'Days', value: countdown.days },
-              { label: 'Hours', value: countdown.hours },
-              { label: 'Mins', value: countdown.minutes },
-              { label: 'Secs', value: countdown.seconds },
-            ].map((unit) => (
-              <div key={unit.label} className="rounded-lg bg-[#181a20] py-2 text-center">
-                <div className="text-lg font-bold font-mono-tabular text-[#f8fafc]">
-                  {String(unit.value).padStart(2, '0')}
-                </div>
-                <div className="text-[9px] font-bold uppercase text-[#64748b]">{unit.label}</div>
+            <div className="flex items-baseline justify-center gap-1 my-1">
+              <span className="text-[32px] leading-[40px] font-bold text-primary tracking-[-0.02em] drop-shadow-[0_2px_12px_rgba(240,185,11,0.35)] font-mono-tabular">
+                ${formatUsd(totalPool, 0)}
+              </span>
+              <span className="text-[16px] leading-[22px] font-semibold text-primary/80">USDT</span>
+            </div>
+            <p className="text-[12px] leading-[16px] text-on-surface-variant">
+              Draw executes automatically upon countdown zero
+            </p>
+
+            {/* Countdown Flip Timer */}
+            <div className="mt-4 flex items-center justify-center gap-2 w-full">
+              {countdown.days > 0 && (
+                <>
+                  <div className="flex flex-col items-center bg-surface-lowest/90 px-2.5 py-2 rounded-lg min-w-[54px] shadow-sm">
+                    <span className="text-[20px] leading-[28px] text-on-surface font-bold tracking-wider font-mono-tabular">
+                      {String(countdown.days).padStart(2, '0')}
+                    </span>
+                    <span className="text-[10px] leading-[14px] text-on-surface-variant font-medium">DAYS</span>
+                  </div>
+                  <span className="text-[20px] text-primary font-bold -mt-3">:</span>
+                </>
+              )}
+              <div className="flex flex-col items-center bg-surface-lowest/90 px-2.5 py-2 rounded-lg min-w-[54px] shadow-sm">
+                <span className="text-[20px] leading-[28px] text-on-surface font-bold tracking-wider font-mono-tabular">
+                  {String(countdown.hours).padStart(2, '0')}
+                </span>
+                <span className="text-[10px] leading-[14px] text-on-surface-variant font-medium">HOURS</span>
               </div>
-            ))}
-          </div>
-
-          <div className="mt-3 flex items-center justify-between rounded-lg bg-[#181a20] px-3 py-2 text-xs">
-            <span className="text-[#94a3b8]">
-              Your Entries: <span className="font-bold text-[#f8fafc]">{myActiveTicketCount} Tickets</span>
-            </span>
-            <span className="font-bold text-[#3fe397]">Win {currentOddsPct.toFixed(2)}%</span>
-          </div>
-
-          <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
-            <div className="rounded-lg bg-[#181a20] px-2.5 py-2">
-              <div className="text-[#64748b]">Base Seed {seedSharePct.toFixed(0)}%</div>
-              <div className="font-mono-tabular font-bold text-[#ffd87f]">${formatUsd(basePoolUsd)}</div>
+              <span className="text-[20px] text-primary font-bold -mt-3">:</span>
+              <div className="flex flex-col items-center bg-surface-lowest/90 px-2.5 py-2 rounded-lg min-w-[54px] shadow-sm">
+                <span className="text-[20px] leading-[28px] text-on-surface font-bold tracking-wider font-mono-tabular">
+                  {String(countdown.minutes).padStart(2, '0')}
+                </span>
+                <span className="text-[10px] leading-[14px] text-on-surface-variant font-medium">MINS</span>
+              </div>
+              <span className="text-[20px] text-primary font-bold -mt-3">:</span>
+              <div className="flex flex-col items-center bg-surface-lowest/90 px-2.5 py-2 rounded-lg min-w-[54px] shadow-sm">
+                <span className="text-[20px] leading-[28px] text-primary font-bold tracking-wider font-mono-tabular">
+                  {String(countdown.seconds).padStart(2, '0')}
+                </span>
+                <span className="text-[10px] leading-[14px] text-on-surface-variant font-medium">SECS</span>
+              </div>
             </div>
-            <div className="rounded-lg bg-[#181a20] px-2.5 py-2">
-              <div className="text-[#64748b]">Ticket Boost {boostSharePct.toFixed(0)}%</div>
-              <div className="font-mono-tabular font-bold text-[#3fe397]">+${formatUsd(ticketContributionUsd)}</div>
+
+            {/* User Active Tickets Snapshot Pill */}
+            <div className="w-full mt-4 bg-surface-lowest/70 rounded-xl p-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-left min-w-0">
+                <div className="w-10 h-10 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary shrink-0">
+                  <span
+                    className="material-symbols-outlined text-[22px]"
+                    style={{ fontVariationSettings: "'FILL' 1" }}
+                  >
+                    confirmation_number
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[16px] leading-[22px] text-on-surface font-semibold">
+                      {myActiveTicketCount} {myActiveTicketCount === 1 ? 'Ticket' : 'Tickets'}
+                    </span>
+                    <span className="text-[10px] leading-[14px] bg-secondary-container/20 text-secondary px-1.5 py-0.5 rounded font-semibold">
+                      {myActiveTicketCount >= 10 ? 'High Tier' : 'Active'}
+                    </span>
+                  </div>
+                  <p className="text-[12px] leading-[16px] text-on-surface-variant">
+                    Win Probability:{' '}
+                    <span className="text-secondary font-medium font-mono-tabular">
+                      {currentOddsPct.toFixed(2)}%
+                    </span>
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMobTickets((v) => !v)}
+                className="bg-surface-high px-3 py-2 rounded-lg text-[12px] leading-[16px] text-primary font-semibold shadow-sm active:scale-95 transition-transform shrink-0"
+              >
+                {showMobTickets ? 'Hide' : 'View All'}
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Success state (TicketSuccess styling) */}
-        {banner?.type === 'success' && (
-          <>
-            <MCard highlighted className="space-y-3 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#3fe397] text-[#0b0e11]">
-                <Check className="h-7 w-7" />
-              </div>
-              <MStatusPill label="Confirmed on Chain" tone="green" icon={<ShieldCheck className="h-3 w-3" />} />
-              <div className="text-lg font-bold text-[#f8fafc]">Payment Successful!</div>
-              <p className="text-[13px] text-[#94a3b8]">
-                Your {parsedCount} Jackpot ticket{parsedCount === 1 ? '' : 's'} are locked and active for{' '}
-                {activeDraw?.quarter_label ?? 'this round'}.
+        {/* Collapsible My Tickets Drawer */}
+        {showMobTickets && (
+          <div className="mt-3 bg-surface-container rounded-xl p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[14px] font-semibold text-on-surface">
+                My Tickets ({filteredMyTickets.length})
+              </span>
+              <span className="text-[11px] text-on-surface-variant">{activeDraw?.quarter_label}</span>
+            </div>
+            {filteredMyTickets.length === 0 ? (
+              <p className="text-xs text-on-surface-variant py-2">
+                No tickets yet. Purchase tickets below to enter this round.
               </p>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#181a20] px-3 py-2 text-xs font-semibold text-[#f8fafc]">
-                <Wallet className="h-4 w-4 text-[#ffd87f]" />
-                Debited from Main Balance: ${formatUsd(totalCost)} USDT
-              </div>
-            </MCard>
-
-            <div className="rounded-2xl border border-[#1f232d] bg-[#1d1f26] p-4">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-[15px] font-bold text-[#f8fafc]">Allocated Tickets ({parsedCount})</span>
-                {jackpot?.myTickets?.[0]?.ticket_numbers && jackpot.myTickets[0].ticket_numbers.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopyText(
-                        'mob-success',
-                        (jackpot?.myTickets?.[0]?.ticket_numbers ?? []).map((n) => `#${n}`).join(', ')
-                      )
-                    }
-                    className="inline-flex min-h-[44px] items-center gap-1 text-[12px] font-bold text-[#f0b90b]"
+            ) : (
+              <div className="space-y-2 max-h-52 overflow-y-auto">
+                {filteredMyTickets.slice(0, 10).map((t) => (
+                  <div
+                    key={t.id}
+                    className="bg-surface-low rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs"
                   >
-                    <Copy className="h-3.5 w-3.5" />
-                    {copiedKey === 'mob-success' ? 'Copied' : 'Copy All'}
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {(jackpot?.myTickets?.[0]?.ticket_numbers ?? []).slice(0, 8).map((num) => (
-                  <span
-                    key={num}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#1f232d] bg-[#181a20] px-2 py-1 text-[11px] font-bold font-mono-tabular text-[#f8fafc]"
-                  >
-                    <Ticket className="h-3 w-3 text-[#3fe397]" />
-                    #{num}
-                  </span>
+                    <div className="min-w-0">
+                      <div className="font-semibold text-on-surface truncate">
+                        {t.ticket_count} {t.ticket_count === 1 ? 'Ticket' : 'Tickets'} ·{' '}
+                        <span className="text-primary font-mono-tabular">
+                          {(t.ticket_numbers || []).slice(0, 3).map((n) => `#${n}`).join(', ')}
+                          {(t.ticket_numbers || []).length > 3 ? '…' : ''}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-on-surface-variant">{formatDateTime(t.created_at)}</div>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                        t.status === 'WON'
+                          ? 'bg-secondary/15 text-secondary'
+                          : t.status === 'ACTIVE'
+                            ? 'bg-primary/15 text-primary'
+                            : 'bg-surface-high text-on-surface-variant'
+                      }`}
+                    >
+                      {t.status}
+                    </span>
+                  </div>
                 ))}
               </div>
-              <div className="mt-3 border-t border-[#1f232d] pt-1">
-                <MInfoRow label="Receipt / Order ID" value={shortenHash(jackpot?.myTickets?.[0]?.id)} />
-                <MInfoRow label="Timestamp" value={formatDateTime(jackpot?.myTickets?.[0]?.created_at)} />
-                <MInfoRow label="Package" value={`${parsedCount} × $${formatUsd(ticketPrice)}`} />
-                <MInfoRow label="Net Deducted" value={`${formatUsd(totalCost)} USDT`} valueColor="#ffd87f" />
-                <MInfoRow label="VRF Seed Hash" value={shortenHash(activeDraw?.draw_hash)} />
-              </div>
-            </div>
-          </>
+            )}
+          </div>
         )}
 
-        {/* Get lucky tickets */}
-        <MCard highlighted>
-          <form onSubmit={handleBuyTickets} className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Ticket className="h-4 w-4 text-[#3fe397]" />
-                <span className="text-[15px] font-bold text-[#f8fafc]">Get Lucky Tickets</span>
-              </div>
-              <span className="text-[11px] text-[#94a3b8]">Main: ${formatUsd(availableMainBalance)}</span>
+        {/* Interactive Ticket Purchase Packs */}
+        <form onSubmit={handleBuyTickets} id="mob-jackpot-buy" className="mt-6">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h2 className="text-[18px] leading-[24px] text-on-surface font-semibold">Get Lucky Tickets</h2>
+              <p className="text-[12px] leading-[16px] text-on-surface-variant">
+                1 Ticket = {formatUsd(ticketPrice)} USDT • Instant allocation
+              </p>
             </div>
-            <p className="text-[11px] text-[#64748b]">
-              1 Ticket = ${formatUsd(ticketPrice)} USDT · Instant on-chain allocation
-            </p>
+            <div className="text-right">
+              <span className="text-[11px] leading-[14px] text-on-surface-variant block">Available Wallet</span>
+              <span className="text-[14px] leading-[20px] font-semibold text-secondary font-mono-tabular">
+                {formatUsd(availableMainBalance)} USDT
+              </span>
+            </div>
+          </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              {[1, 5, 10, 25, 50, 100].map((preset) => {
-                const active = parsedCount === preset;
-                return (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setTicketCount(String(preset))}
-                    className={`min-h-[64px] rounded-xl border px-2 py-2 text-center transition-colors ${
-                      active ? 'border-[#f0b90b] bg-[#f0b90b]/15' : 'border-[#1f232d] bg-[#181a20]'
-                    }`}
-                  >
-                    <div className={`text-[15px] font-bold ${active ? 'text-[#ffd87f]' : 'text-[#f8fafc]'}`}>
-                      {preset} Tkts
-                    </div>
+          {/* Quick Purchase Cards */}
+          <div className="grid grid-cols-3 gap-2 mb-3">
+            {(
+              [
+                { label: 'Starter', count: 1, badge: null, badgeClass: '' },
+                { label: 'Popular', count: 5, badge: 'POPULAR', badgeClass: 'bg-primary text-on-primary' },
+                { label: 'High Roller', count: 25, badge: 'VIP PACK', badgeClass: 'bg-secondary text-on-secondary' },
+              ] as const
+            ).map((pack) => {
+              const active = parsedCount === pack.count;
+              return (
+                <button
+                  key={pack.label}
+                  type="button"
+                  onClick={() => setTicketCount(String(pack.count))}
+                  className={`cursor-pointer p-3 rounded-xl flex flex-col items-center text-center relative transition-all active:scale-95 ${
+                    active ? 'bg-surface-high ring-1 ring-primary shadow-md' : 'bg-surface-container'
+                  }`}
+                >
+                  {pack.badge && (
                     <div
-                      className={`mt-0.5 text-[11px] font-mono-tabular ${active ? 'text-[#3fe397]' : 'text-[#94a3b8]'}`}
+                      className={`absolute -top-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-tight ${pack.badgeClass}`}
                     >
-                      ${formatUsd(preset * ticketPrice)}
+                      {pack.badge}
                     </div>
-                  </button>
-                );
-              })}
-            </div>
+                  )}
+                  <span className="text-[11px] leading-[14px] text-on-surface-variant">{pack.label}</span>
+                  <div className="my-1">
+                    <span
+                      className={`text-[18px] leading-[24px] font-bold ${
+                        active ? 'text-primary' : 'text-on-surface'
+                      }`}
+                    >
+                      {pack.count}
+                    </span>{' '}
+                    <span className="text-[11px] text-on-surface-variant">
+                      {pack.count === 1 ? 'Tkt' : 'Tkts'}
+                    </span>
+                  </div>
+                  <span className="text-[12px] leading-[16px] text-primary font-semibold font-mono-tabular">
+                    {formatUsd(pack.count * ticketPrice, 0)} USDT
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[13px] text-[#94a3b8]">Quantity</span>
-              <div className="flex items-center gap-3">
+          {/* Custom Stepper Selector & Purchase CTA */}
+          <div className="bg-surface-container p-3 rounded-xl shadow-sm">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-[14px] leading-[20px] text-on-surface font-medium">Custom Quantity</span>
+              <div className="flex items-center gap-1 bg-surface-lowest rounded-lg p-1">
                 <button
                   type="button"
                   onClick={() => handleStepQuantity(-1)}
-                  disabled={parsedCount <= 1}
-                  aria-label="Decrease ticket quantity"
-                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#1f232d] bg-[#282a30] text-[#f8fafc] active:opacity-80 disabled:opacity-40"
+                  className="w-8 h-8 rounded bg-surface-high flex items-center justify-center text-on-surface active:scale-90 transition-transform"
                 >
-                  <Minus className="h-4 w-4" />
+                  <span className="material-symbols-outlined text-[18px]">remove</span>
                 </button>
-                <span className="min-w-[28px] text-center text-[15px] font-bold font-mono-tabular text-[#f8fafc]">
-                  {parsedCount}
-                </span>
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={ticketCount}
+                  onChange={(e) => setTicketCount(e.target.value)}
+                  className="w-14 text-center text-[16px] leading-[22px] font-bold bg-transparent text-primary focus:outline-none font-mono-tabular"
+                />
                 <button
                   type="button"
                   onClick={() => handleStepQuantity(1)}
-                  disabled={parsedCount >= 100}
-                  aria-label="Increase ticket quantity"
-                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#1f232d] bg-[#282a30] text-[#f8fafc] active:opacity-80 disabled:opacity-40"
+                  className="w-8 h-8 rounded bg-surface-high flex items-center justify-center text-on-surface active:scale-90 transition-transform"
                 >
-                  <Plus className="h-4 w-4" />
+                  <span className="material-symbols-outlined text-[18px]">add</span>
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-[#1f232d] pt-3">
-              <div>
-                <div className="text-[13px] text-[#94a3b8]">Total Payable</div>
-                <div className="text-[11px] font-mono-tabular text-[#64748b]">
-                  Win {currentOddsPct.toFixed(2)}% →{' '}
-                  <span className="text-[#3fe397]">{projectedOddsPct.toFixed(2)}%</span>
-                </div>
-              </div>
-              <span className="text-[18px] font-bold font-mono-tabular text-[#ffd87f]">${formatUsd(totalCost)}</span>
+            <div className="flex items-center justify-between text-[12px] leading-[16px] text-on-surface-variant pt-1 pb-2">
+              <span>Total Payable:</span>
+              <span className="text-[16px] leading-[22px] font-bold text-on-surface font-mono-tabular">
+                {formatUsd(totalCost)} USDT
+              </span>
             </div>
 
-            {maxAffordableTickets > 0 && parsedCount !== maxAffordableTickets && (
-              <button
-                type="button"
-                onClick={() => setTicketCount(String(maxAffordableTickets))}
-                className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#1f232d] bg-[#181a20] text-[11px] font-semibold text-[#94a3b8]"
-              >
-                Max affordable: {maxAffordableTickets} tickets
-              </button>
-            )}
-
-            <MButton
+            <button
               type="submit"
-              variant="gold"
-              className="w-full"
-              disabled={!activeDraw || parsedCount < 1 || totalCost > availableMainBalance || submitting}
-              icon={<Ticket className="h-4 w-4" />}
-              label={
-                submitting
-                  ? 'Minting Tickets...'
-                  : !activeDraw
-                  ? 'Round Settling — Please Wait'
-                  : totalCost > availableMainBalance
-                  ? `Insufficient Balance (Need $${formatUsd(totalCost)})`
-                  : `Buy ${parsedCount} Ticket${parsedCount === 1 ? '' : 's'} · $${formatUsd(totalCost)}`
-              }
-            />
-          </form>
-        </MCard>
-
-        {/* Ticket history */}
-        <div className="space-y-2">
-          <MSectionHeader title="My Tickets" subtitle={`${jackpot?.myTickets.length ?? 0} purchased this cycle`} />
-          <div className="grid grid-cols-4 gap-1.5">
-            {(['ALL', 'ACTIVE', 'WON', 'LOST'] as const).map((st) => (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setMyTicketFilter(st)}
-                className={`min-h-[44px] rounded-lg border text-[11px] font-semibold transition-colors ${
-                  myTicketFilter === st
-                    ? 'border-[#f0b90b] bg-[#f0b90b]/15 text-[#f0b90b]'
-                    : 'border-[#1f232d] bg-[#181a20] text-[#94a3b8]'
-                }`}
+              disabled={submitting || !activeDraw || parsedCount < 1 || totalCost > availableMainBalance}
+              className="w-full h-12 bg-primary text-on-primary rounded-lg text-[14px] leading-[20px] font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-transform disabled:opacity-50"
+            >
+              <span
+                className="material-symbols-outlined text-[20px]"
+                style={{ fontVariationSettings: "'FILL' 1" }}
               >
-                {st === 'ALL' ? 'All' : st === 'LOST' ? 'Closed' : st.charAt(0) + st.slice(1).toLowerCase()}
-              </button>
-            ))}
+                bolt
+              </span>
+              <span>
+                {submitting
+                  ? 'Purchasing Tickets...'
+                  : totalCost > availableMainBalance
+                    ? 'Insufficient Main Balance'
+                    : 'Confirm & Purchase Tickets'}
+              </span>
+            </button>
           </div>
+        </form>
 
-          <div className="overflow-hidden rounded-2xl border border-[#1f232d] bg-[#1d1f26]">
-            {filteredMyTickets.length === 0 ? (
-              <div className="space-y-3 px-4 py-8 text-center">
-                <p className="text-xs text-[#94a3b8]">
-                  {normalizedQuery || myTicketFilter !== 'ALL'
-                    ? 'No tickets match your current filter.'
-                    : 'You have not minted any tickets for this quarterly draw yet.'}
-                </p>
-                {normalizedQuery || myTicketFilter !== 'ALL' ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setMyTicketFilter('ALL');
-                    }}
-                    className="min-h-[44px] rounded-lg border border-[#1f232d] bg-[#282a30] px-4 text-xs font-semibold text-[#f8fafc]"
-                  >
-                    Clear Filters
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setTicketCount('5')}
-                    className="min-h-[44px] rounded-lg bg-[#f0b90b] px-4 text-xs font-bold text-[#0b0e11]"
-                  >
-                    Mint First Ticket
-                  </button>
-                )}
+        {/* Prize Pool Breakdown Tiers */}
+        <div className="mt-6">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-[18px] leading-[24px] text-on-surface font-semibold">Prize Distribution</h2>
+            <span className="text-[11px] leading-[14px] text-primary font-medium">4 Award Tiers</span>
+          </div>
+          <div className="space-y-2">
+            <div className="bg-surface-container p-3 rounded-xl flex items-center justify-between shadow-sm">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary font-bold text-[16px]">
+                  1st
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[15px] font-semibold text-on-surface">Tier 1 Mega Winner</span>
+                    <span className="bg-primary/20 text-primary text-[10px] px-1.5 py-0.5 rounded font-semibold">
+                      1 Lucky User
+                    </span>
+                  </div>
+                  <p className="text-[12px] text-on-surface-variant">60% of Aggregate Pool</p>
+                </div>
               </div>
-            ) : (
-              <div className="divide-y divide-[#1f232d]">
-                {filteredMyTickets.map((t) => {
-                  const nums = t.ticket_numbers || [];
-                  return (
-                    <div key={`mob-hist-${t.id}`} className="space-y-2 p-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="truncate text-xs font-bold font-mono-tabular text-[#f8fafc]">{t.id}</div>
-                          <div className="mt-0.5 truncate text-[11px] font-mono-tabular text-[#64748b]">
-                            {t.quarter_label} · {formatDateTime(t.created_at)}
-                          </div>
-                        </div>
-                        <div className="flex shrink-0 flex-col items-end gap-1">
-                          {t.status === 'WON' ? (
-                            <MStatusPill label={`WON +$${formatUsd(t.prize_won)}`} tone="green" />
-                          ) : t.status === 'LOST' ? (
-                            <MStatusPill label="Closed" tone="neutral" />
-                          ) : (
-                            <MStatusPill label="Active" tone="gold" />
-                          )}
-                          <div className="text-[11px] font-mono-tabular text-[#d3c5ac]">
-                            {t.ticket_count}x · ${formatUsd(t.cost_usd)}
-                          </div>
-                        </div>
-                      </div>
-                      {nums.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {nums.slice(0, 8).map((num) => {
-                            const isWinNum = t.status === 'WON' && t.winning_ticket_number === num;
-                            return (
-                              <span
-                                key={num}
-                                className={`inline-flex items-center rounded-lg border px-2 py-1 text-[11px] font-bold font-mono-tabular ${
-                                  isWinNum
-                                    ? 'border-[#f0b90b]/35 bg-[#f0b90b]/15 text-[#ffd87f]'
-                                    : 'border-[#1f232d] bg-[#181a20] text-[#f8fafc]'
-                                }`}
-                              >
-                                #{num}
-                              </span>
-                            );
-                          })}
-                          {nums.length > 8 && (
-                            <button
-                              type="button"
-                              onClick={() => handleCopyText(`mobhist-${t.id}`, nums.map((n) => `#${n}`).join(', '))}
-                              className="text-[11px] font-semibold text-[#f0b90b]"
-                            >
-                              {copiedKey === `mobhist-${t.id}` ? 'Copied all' : `+${nums.length - 8} more (Copy)`}
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+              <div className="text-right font-mono-tabular">
+                <span className="text-[16px] font-bold text-primary block">{formatUsd(totalPool * 0.6, 0)}</span>
+                <span className="text-[11px] text-on-surface-variant">USDT</span>
               </div>
-            )}
+            </div>
+
+            <div className="bg-surface-container p-3 rounded-xl flex items-center justify-between shadow-sm">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-surface-high flex items-center justify-center text-on-surface font-bold text-[16px]">
+                  2nd
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[15px] font-semibold text-on-surface">Tier 2 High Rollers</span>
+                    <span className="bg-surface-highest text-on-surface-variant text-[10px] px-1.5 py-0.5 rounded font-medium">
+                      5 Users
+                    </span>
+                  </div>
+                  <p className="text-[12px] text-on-surface-variant">20% Pool Shared</p>
+                </div>
+              </div>
+              <div className="text-right font-mono-tabular">
+                <span className="text-[16px] font-bold text-on-surface block">{formatUsd(totalPool * 0.2, 0)}</span>
+                <span className="text-[11px] text-on-surface-variant">USDT</span>
+              </div>
+            </div>
+
+            <div className="bg-surface-container p-3 rounded-xl flex items-center justify-between shadow-sm">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-surface-high flex items-center justify-center text-on-surface font-bold text-[16px]">
+                  3rd
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[15px] font-semibold text-on-surface">Tier 3 Lucky 50</span>
+                    <span className="bg-surface-highest text-on-surface-variant text-[10px] px-1.5 py-0.5 rounded font-medium">
+                      50 Users
+                    </span>
+                  </div>
+                  <p className="text-[12px] text-on-surface-variant">10% Pool Shared</p>
+                </div>
+              </div>
+              <div className="text-right font-mono-tabular">
+                <span className="text-[16px] font-bold text-on-surface block">{formatUsd(totalPool * 0.1, 0)}</span>
+                <span className="text-[11px] text-on-surface-variant">USDT</span>
+              </div>
+            </div>
+
+            <div className="bg-surface-container p-3 rounded-xl flex items-center justify-between shadow-sm">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-secondary/15 flex items-center justify-center text-secondary font-bold">
+                  <span
+                    className="material-symbols-outlined text-[20px]"
+                    style={{ fontVariationSettings: "'FILL' 1" }}
+                  >
+                    card_giftcard
+                  </span>
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[15px] font-semibold text-on-surface">Community Pool</span>
+                    <span className="bg-secondary/15 text-secondary text-[10px] px-1.5 py-0.5 rounded font-medium">
+                      500 Users
+                    </span>
+                  </div>
+                  <p className="text-[12px] text-on-surface-variant">10% Community Rewards</p>
+                </div>
+              </div>
+              <div className="text-right font-mono-tabular">
+                <span className="text-[16px] font-bold text-secondary block">{formatUsd(totalPool * 0.1, 0)}</span>
+                <span className="text-[11px] text-on-surface-variant">USDT</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Provably fair */}
-        <MCard className="space-y-2">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#3fe397]" />
-            <span className="text-[13px] font-bold text-[#f8fafc]">Provably Fair · On-chain RNG</span>
+        {/* Provably Fair Verification Hub */}
+        <div className="mt-6">
+          <div className="bg-surface-low p-4 rounded-xl">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className="material-symbols-outlined text-secondary text-[22px]"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  security
+                </span>
+                <h3 className="text-[16px] leading-[22px] font-semibold text-on-surface">
+                  CSPRNG Provably Fair
+                </h3>
+              </div>
+              <span className="text-[11px] text-primary font-medium">Verified</span>
+            </div>
+            <p className="text-[12px] leading-[16px] text-on-surface-variant mb-3">
+              Every winning seed is cryptographically generated and publicly verifiable at draw settlement.
+            </p>
+            <div className="bg-surface-lowest p-2.5 rounded-lg flex items-center justify-between gap-2">
+              <div className="overflow-hidden min-w-0">
+                <span className="text-[11px] text-on-surface-variant block">Current Seed Hash:</span>
+                <span className="text-[12px] text-on-surface font-mono truncate block">
+                  {shortenHash(activeDraw?.draw_hash ?? jackpot?.history?.[0]?.draw_hash)}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopyText('mob-seed', activeDraw?.draw_hash ?? jackpot?.history?.[0]?.draw_hash)}
+                className="p-2 rounded bg-surface-high text-on-surface-variant active:text-primary transition-colors shrink-0"
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  {copiedKey === 'mob-seed' ? 'check' : 'content_copy'}
+                </span>
+              </button>
+            </div>
           </div>
-          <p className="text-[11px] leading-relaxed text-[#94a3b8]">
-            Every winner is selected by a cryptographically secure RNG and settled with an immutable SHA-256 receipt.
-          </p>
-          <button
-            type="button"
-            onClick={() => handleCopyText('mob-seed', activeDraw?.draw_hash ?? jackpot?.history?.[0]?.draw_hash)}
-            className="flex min-h-[44px] items-center justify-between rounded-lg bg-[#181a20] px-3 text-left"
-          >
-            <span className="truncate text-[11px] font-semibold font-mono-tabular text-[#f8fafc]">
-              Seed: {shortenHash(activeDraw?.draw_hash ?? jackpot?.history?.[0]?.draw_hash)}
-            </span>
-            {copiedKey === 'mob-seed' ? (
-              <Check className="h-3.5 w-3.5 shrink-0 text-[#f0b90b]" />
-            ) : (
-              <Copy className="h-3.5 w-3.5 shrink-0 text-[#f0b90b]" />
-            )}
-          </button>
-        </MCard>
+        </div>
+
+        {/* Draw History / Hall of Fame */}
+        <div className="mt-6">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-[18px] leading-[24px] text-on-surface font-semibold">Draw Hall of Fame</h2>
+            <span className="text-[11px] text-on-surface-variant">Past Rounds</span>
+          </div>
+          {!jackpot?.history || jackpot.history.length === 0 ? (
+            <div className="bg-surface-container p-4 rounded-xl text-center text-xs text-on-surface-variant">
+              No completed rounds yet.
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {jackpot.history.slice(0, 5).map((d) => (
+                <div key={d.id} className="bg-surface-container p-3 rounded-xl flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-surface-high flex items-center justify-center text-primary font-bold text-[12px] shrink-0">
+                      {d.quarter_label}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1">
+                        <span className="text-[15px] font-semibold text-on-surface font-mono-tabular">
+                          {formatUsd(d.prize_pool, 0)} USDT
+                        </span>
+                        <span
+                          className="material-symbols-outlined text-secondary text-[16px]"
+                          style={{ fontVariationSettings: "'FILL' 1" }}
+                        >
+                          check_circle
+                        </span>
+                      </div>
+                      <span className="text-[12px] text-on-surface-variant truncate block">
+                        Won by {d.winner_name || 'Verified Winner'} • Distributed
+                      </span>
+                    </div>
+                  </div>
+                  <span className="text-[11px] text-on-surface-variant shrink-0">
+                    {new Date(d.draw_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Quick Sticky Action Strip above Bottom Nav */}
+        <div className="sticky bottom-16 z-30 mt-5 -mx-3.5 px-3.5 py-2.5 bg-surface-lowest/95 backdrop-blur-xl border-t border-surface-high/60">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="text-[11px] text-on-surface-variant block">Your Active Entries</span>
+              <div className="flex items-center gap-1">
+                <span className="text-[15px] font-bold text-primary">
+                  {myActiveTicketCount} {myActiveTicketCount === 1 ? 'Ticket' : 'Tickets'}
+                </span>
+                <span
+                  className="material-symbols-outlined text-secondary text-[16px]"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  check_circle
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => document.getElementById('mob-jackpot-buy')?.scrollIntoView({ behavior: 'smooth' })}
+              className="flex-1 max-w-[180px] h-10 bg-primary text-on-primary rounded-lg text-[14px] font-bold flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-transform"
+            >
+              <span
+                className="material-symbols-outlined text-[18px]"
+                style={{ fontVariationSettings: "'FILL' 1" }}
+              >
+                bolt
+              </span>
+              <span>Buy Tickets</span>
+            </button>
+          </div>
+        </div>
       </div>
+
+      {/* MOBILE TICKET PURCHASE SUCCESS MODAL (< 1024px) */}
+      {purchaseReceipt && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Payment Successful"
+          className="lg:hidden fixed inset-0 z-50 bg-surface text-on-surface flex flex-col overflow-hidden"
+        >
+          <header className="shrink-0 h-14 px-4 flex items-center justify-between bg-surface/90 backdrop-blur-xl border-b border-surface-high/60">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Go back"
+                onClick={() => setPurchaseReceipt(null)}
+                className="w-10 h-10 -ml-2 flex items-center justify-center rounded-lg text-on-surface hover:text-primary transition-colors"
+              >
+                <span className="material-symbols-outlined text-[24px]">arrow_back</span>
+              </button>
+              <h2 className="text-[18px] leading-[24px] font-semibold text-on-surface tracking-tight">
+                Lottery &amp; Rewards
+              </h2>
+            </div>
+            <button
+              type="button"
+              aria-label="Close receipt"
+              onClick={() => setPurchaseReceipt(null)}
+              className="w-10 h-10 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface transition-colors"
+            >
+              <span className="material-symbols-outlined text-[22px]">close</span>
+            </button>
+          </header>
+
+          <div className="flex-1 overflow-y-auto px-4 pt-3 pb-24 space-y-4 select-none">
+            {/* Celebration Sparkles & Success Hero */}
+            <div className="relative w-full rounded-xl bg-surface-low p-4 overflow-hidden shadow-lg flex flex-col items-center text-center">
+              <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-secondary-container/15 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-10 right-10 w-36 h-36 bg-primary-container/10 rounded-full blur-2xl pointer-events-none" />
+
+              <div className="relative flex items-center justify-center w-20 h-20 mb-3">
+                <div className="absolute inset-0 rounded-full bg-secondary-container/20 animate-ping opacity-75" />
+                <div className="relative w-16 h-16 rounded-full bg-secondary-container flex items-center justify-center shadow-[0_0_24px_rgba(0,199,126,0.35)]">
+                  <span
+                    className="material-symbols-outlined text-surface-lowest text-[36px]"
+                    style={{ fontVariationSettings: "'FILL' 1, 'wght' 700" }}
+                  >
+                    check
+                  </span>
+                </div>
+              </div>
+
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container/15 text-secondary text-[11px] leading-[14px] uppercase tracking-wider mb-1 font-semibold">
+                <span className="material-symbols-outlined text-[14px]">verified</span>
+                Confirmed Entry
+              </span>
+              <h3 className="text-[24px] leading-[32px] text-on-surface font-bold tracking-tight">
+                Payment Successful!
+              </h3>
+              <p className="text-[14px] leading-[20px] text-on-surface-variant mt-1 max-w-[280px]">
+                Your{' '}
+                <span className="text-primary font-semibold">
+                  {purchaseReceipt.count} Lucky {purchaseReceipt.count === 1 ? 'Ticket' : 'Tickets'}
+                </span>{' '}
+                {purchaseReceipt.count === 1 ? 'is' : 'are'} locked and active for{' '}
+                <span className="text-on-surface font-semibold">{purchaseReceipt.quarterLabel}</span>.
+              </p>
+
+              <div className="mt-4 w-full py-2.5 px-3 rounded-lg bg-surface-container flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-on-surface-variant text-[12px] font-medium">
+                  <span className="material-symbols-outlined text-primary text-[18px]">account_balance_wallet</span>
+                  <span>Debited from Main Wallet</span>
+                </div>
+                <span className="text-[16px] text-on-surface font-bold font-mono-tabular">
+                  {formatUsd(purchaseReceipt.totalPaid)} USDT
+                </span>
+              </div>
+            </div>
+
+            {/* Allocated Ticket Numbers Card */}
+            <div className="w-full rounded-xl bg-surface-low p-4 space-y-3 shadow-md">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-primary text-[20px]">confirmation_number</span>
+                  <h4 className="text-[18px] leading-[24px] text-on-surface font-semibold">
+                    Allocated Tickets ({purchaseReceipt.count})
+                  </h4>
+                </div>
+                {purchaseReceipt.ticketNumbers.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyText('receipt-all', purchaseReceipt.ticketNumbers.map((n) => `#${n}`).join(', '))
+                    }
+                    className="flex items-center gap-1 text-[11px] text-primary hover:text-primary-fixed-dim transition-colors py-1 px-2 rounded-lg bg-primary/10 active:scale-95"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">
+                      {copiedKey === 'receipt-all' ? 'check' : 'content_copy'}
+                    </span>
+                    <span>{copiedKey === 'receipt-all' ? 'Copied!' : 'Copy All'}</span>
+                  </button>
+                )}
+              </div>
+
+              {purchaseReceipt.ticketNumbers.length > 0 && (
+                <div className="grid grid-cols-2 gap-2">
+                  {purchaseReceipt.ticketNumbers.slice(0, 12).map((num) => (
+                    <div
+                      key={num}
+                      className="flex items-center justify-between p-2 rounded-lg bg-surface-container hover:bg-surface-high transition-colors"
+                    >
+                      <span className="text-[12px] text-on-surface font-mono font-semibold">#{num}</span>
+                      <span className="material-symbols-outlined text-secondary text-[16px]">lock</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-secondary text-[20px]">security</span>
+                  <div className="flex flex-col text-left">
+                    <span className="text-[11px] text-on-surface font-semibold">CSPRNG Provably Fair</span>
+                    <span className="text-[11px] text-on-surface-variant">Tamper-proof random draw sequence</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Draw & Potential Win Summary Card */}
+            <div className="w-full rounded-xl bg-surface-low p-4 space-y-3 shadow-md">
+              <div className="flex items-start justify-between">
+                <div>
+                  <span className="text-[11px] uppercase tracking-wider text-on-surface-variant">Target Event</span>
+                  <h4 className="text-[18px] leading-[24px] text-on-surface font-semibold mt-0.5">
+                    {purchaseReceipt.quarterLabel}
+                  </h4>
+                </div>
+                <div className="px-2 py-1 rounded bg-surface-container text-[11px] text-secondary font-semibold flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
+                  LIVE
+                </div>
+              </div>
+
+              <div className="p-3 rounded-lg bg-surface-container flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[11px] text-on-surface-variant block">Guaranteed Prize Pool</span>
+                  <span className="text-[24px] leading-tight text-primary font-bold tracking-tight font-mono-tabular">
+                    ${formatUsd(totalPool, 0)}{' '}
+                    <span className="text-[14px] text-on-surface font-medium">USDT</span>
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-[11px] text-on-surface-variant block mb-1">Draw Closes In</span>
+                  <div className="flex items-center gap-1 font-mono font-bold text-[13px] text-on-surface">
+                    <span className="px-1.5 py-1 rounded bg-surface-high">
+                      {String(countdown.hours + countdown.days * 24).padStart(2, '0')}
+                    </span>
+                    :
+                    <span className="px-1.5 py-1 rounded bg-surface-high">
+                      {String(countdown.minutes).padStart(2, '0')}
+                    </span>
+                    :
+                    <span className="px-1.5 py-1 rounded bg-surface-high">
+                      {String(countdown.seconds).padStart(2, '0')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-lg bg-surface-container space-y-2">
+                <div className="flex items-center justify-between text-[12px]">
+                  <span className="text-on-surface-variant">Your Active Round Entries</span>
+                  <span className="font-bold text-on-surface">{myActiveTicketCount} Tickets Total</span>
+                </div>
+                <div className="w-full bg-surface-high h-2 rounded-full overflow-hidden">
+                  <div
+                    className="bg-primary-container h-full rounded-full transition-all duration-500"
+                    style={{ width: `${Math.min(100, Math.max(8, Math.round(currentOddsPct * 5))) || 12}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-on-surface-variant">
+                  <span className="flex items-center gap-1 text-secondary">
+                    <span className="material-symbols-outlined text-[13px]">trending_up</span>
+                    Win Probability: {currentOddsPct.toFixed(2)}%
+                  </span>
+                  <span>Tier: {myActiveTicketCount >= 10 ? 'Gold Entrant' : 'Active Entrant'}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Financial Receipt Table */}
+            <div className="w-full rounded-xl bg-surface-low p-4 space-y-3 shadow-md">
+              <div className="flex items-center justify-between">
+                <h4 className="text-[16px] text-on-surface font-semibold">Payment Breakdown</h4>
+                <span className="text-[11px] text-on-surface-variant font-mono">
+                  {purchaseReceipt.orderId}
+                </span>
+              </div>
+              <div className="space-y-2 text-[12px]">
+                <div className="flex items-center justify-between py-0.5">
+                  <span className="text-on-surface-variant">Order ID</span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyText('receipt-ord', purchaseReceipt.orderId)}
+                    className="flex items-center gap-1 text-on-surface font-mono"
+                  >
+                    <span>{copiedKey === 'receipt-ord' ? 'Copied!' : purchaseReceipt.orderId}</span>
+                    <span className="material-symbols-outlined text-[14px] text-on-surface-variant">content_copy</span>
+                  </button>
+                </div>
+                <div className="flex items-center justify-between py-0.5">
+                  <span className="text-on-surface-variant">Timestamp</span>
+                  <span className="text-on-surface">{formatDateTime(purchaseReceipt.purchasedAt)}</span>
+                </div>
+                <div className="flex items-center justify-between py-0.5">
+                  <span className="text-on-surface-variant">Unit Price</span>
+                  <span className="text-on-surface font-mono-tabular">
+                    {formatUsd(ticketPrice)} USDT × {purchaseReceipt.count}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-0.5">
+                  <span className="text-on-surface-variant">Payment Source</span>
+                  <span className="text-on-surface">Main Wallet (USDT)</span>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-surface-high/60 font-semibold">
+                  <span className="text-[15px] text-on-surface">Net Deducted</span>
+                  <span className="text-[18px] text-primary font-mono-tabular">
+                    {formatUsd(purchaseReceipt.totalPaid)} USDT
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Sticky Bottom Quick Actions Dock */}
+          <div className="fixed bottom-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl px-4 py-3 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.5)]">
+            <div className="flex items-center gap-2 max-w-lg mx-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  setPurchaseReceipt(null);
+                  setShowMobTickets(true);
+                }}
+                className="w-1/2 h-12 rounded-lg bg-surface-high text-on-surface text-[14px] font-semibold hover:bg-surface-bright transition-colors active:scale-[0.98]"
+              >
+                View My Tickets
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPurchaseReceipt(null);
+                  setTimeout(() => {
+                    document.getElementById('mob-jackpot-buy')?.scrollIntoView({ behavior: 'smooth' });
+                  }, 100);
+                }}
+                className="w-1/2 h-12 rounded-lg bg-primary-container text-on-primary-container text-[14px] font-bold shadow-md hover:bg-primary-fixed-dim transition-colors active:scale-[0.98] flex items-center justify-center gap-1"
+              >
+                <span className="material-symbols-outlined text-[18px]">add_circle</span>
+                <span>Buy More</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ============================ DESKTOP (>= 1024px) ============================ */}
       <div className="hidden lg:block space-y-5">

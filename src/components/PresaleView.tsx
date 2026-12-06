@@ -14,6 +14,14 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
   const [lotCounts, setLotCounts] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [mobTab, setMobTab] = useState<'ACTIVE' | 'ENDED'>('ACTIVE');
+  const [showMobTickets, setShowMobTickets] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const t = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
 
   const loadPresale = async () => {
     const res = await apiFetch<{ rounds: PresaleRound[]; tickets: PresaleTicket[] }>('/api/presale/rounds');
@@ -48,8 +56,494 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
     }
   };
 
+  const isEndedRound = (status: string) => ['SETTLED', 'COMPLETED', 'ENDED', 'CLOSED'].includes(status.toUpperCase());
+  const mobFilteredRounds = rounds.filter((r) => (mobTab === 'ENDED' ? isEndedRound(r.status) : !isEndedRound(r.status)));
+  const totalRaisedUsd = rounds.reduce(
+    (sum, r) => sum + Number(r.sold_lots || 0) * Math.max(1, Number(r.tokens_per_lot || r.lot_size || 1)) * Number(r.lot_price || 0),
+    0
+  );
+
   return (
     <div className="space-y-6">
+      {/* ============================ MOBILE LAUNCHPAD (< 1024px) ============================ */}
+      <div className="lg:hidden flex flex-col w-full pb-10 space-y-5">
+        {/* Top Banner / Platform Summary Card */}
+        <div className="relative overflow-hidden rounded-xl bg-surface-low p-4 shadow-lg">
+          <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+          <div className="flex items-start justify-between gap-2 relative z-10">
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-primary-container text-on-primary-container">
+                  <span className="material-symbols-outlined text-[14px]">rocket_launch</span>
+                </span>
+                <span className="text-[11px] leading-[14px] uppercase tracking-wider text-primary font-semibold">
+                  TOKEN LAUNCH PLATFORM
+                </span>
+              </div>
+              <h1 className="text-[18px] leading-[24px] font-semibold text-on-surface">
+                Launchpad &amp; Token Subscription
+              </h1>
+              <p className="text-[12px] leading-[16px] text-on-surface-variant">
+                Early access to high-potential vetted Web3 protocols
+              </p>
+            </div>
+            <div className="flex gap-1.5 shrink-0">
+              <button
+                type="button"
+                aria-label="My Subscriptions"
+                onClick={() => setShowMobTickets((v) => !v)}
+                className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${
+                  showMobTickets ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container text-on-surface hover:text-primary'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[20px]">inventory_2</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Rules and FAQ"
+                onClick={() => document.getElementById('mob-launchpad-guide')?.scrollIntoView({ behavior: 'smooth' })}
+                className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-on-surface hover:text-primary transition-colors"
+              >
+                <span className="material-symbols-outlined text-[20px]">help_center</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Aggregate Stats Row */}
+          <div className="grid grid-cols-3 gap-2 pt-4 relative z-10">
+            <div className="bg-surface-container rounded-lg p-2.5 flex flex-col justify-between">
+              <span className="text-[11px] leading-[14px] text-on-surface-variant">Total Subscribed</span>
+              <span className="text-[15px] leading-[20px] text-on-surface mt-1 font-bold font-mono-tabular">
+                ${formatUsd(totalRaisedUsd, 0)}
+              </span>
+              <span className="text-[10px] text-on-surface-variant">USDT Value</span>
+            </div>
+            <div className="bg-surface-container rounded-lg p-2.5 flex flex-col justify-between">
+              <span className="text-[11px] leading-[14px] text-on-surface-variant">Live Offerings</span>
+              <span className="text-[15px] leading-[20px] text-on-surface mt-1 font-bold font-mono-tabular">
+                {rounds.length}
+              </span>
+              <span className="text-[10px] text-secondary font-medium">100% Vetted</span>
+            </div>
+            <div className="bg-surface-container rounded-lg p-2.5 flex flex-col justify-between">
+              <span className="text-[11px] leading-[14px] text-on-surface-variant">My Tickets</span>
+              <span className="text-[15px] leading-[20px] text-secondary mt-1 font-bold font-mono-tabular">
+                {tickets.length}
+              </span>
+              <span className="text-[10px] text-secondary font-medium">Lots Active</span>
+            </div>
+          </div>
+        </div>
+
+        {notice && (
+          <div
+            className={`border text-xs px-4 py-3 rounded-xl flex items-center justify-between gap-2 ${
+              notice.type === 'ok'
+                ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
+                : 'border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D]'
+            }`}
+          >
+            <span>{notice.text}</span>
+            <button type="button" onClick={() => setNotice(null)} className="font-semibold shrink-0">
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {/* Collapsible My Subscriptions List */}
+        {showMobTickets && (
+          <div className="bg-surface-low rounded-xl p-4 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-on-surface">My Presale Tickets ({tickets.length})</h3>
+              <button
+                type="button"
+                onClick={() => setShowMobTickets(false)}
+                className="text-xs text-primary font-medium"
+              >
+                Close
+              </button>
+            </div>
+            {tickets.length === 0 ? (
+              <p className="text-xs text-on-surface-variant py-2">No presale lot subscriptions yet.</p>
+            ) : (
+              <div className="space-y-2 max-h-60 overflow-y-auto">
+                {tickets.map((t) => (
+                  <div key={t.id} className="bg-surface-container rounded-lg p-3 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-on-surface truncate">
+                        {t.lots_count} lot(s) · {t.token_symbol}
+                      </div>
+                      <div className="text-[11px] text-on-surface-variant">{formatDateTime(t.created_at)}</div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="font-bold text-primary font-mono-tabular">${formatUsd(t.principal_paid)}</div>
+                      <div className="text-[10px] text-secondary">{t.result}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Filter Switcher */}
+        <div className="flex items-center gap-2 bg-surface-lowest p-1 rounded-xl">
+          <button
+            type="button"
+            onClick={() => setMobTab('ACTIVE')}
+            className={`flex-1 py-2 rounded-lg text-[14px] leading-[20px] text-center transition-all ${
+              mobTab === 'ACTIVE'
+                ? 'bg-surface-container text-primary font-semibold shadow-sm'
+                : 'text-on-surface-variant hover:text-on-surface font-medium'
+            }`}
+          >
+            Active &amp; Upcoming
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobTab('ENDED')}
+            className={`flex-1 py-2 rounded-lg text-[14px] leading-[20px] text-center transition-all ${
+              mobTab === 'ENDED'
+                ? 'bg-surface-container text-primary font-semibold shadow-sm'
+                : 'text-on-surface-variant hover:text-on-surface font-medium'
+            }`}
+          >
+            Ended
+          </button>
+        </div>
+
+        {/* Launchpad Offering Cards */}
+        {mobFilteredRounds.length === 0 ? (
+          <div className="bg-surface-low rounded-xl p-8 text-center text-sm text-on-surface-variant">
+            {mobTab === 'ACTIVE'
+              ? 'No active presale rounds right now. New token offerings will appear here once launched.'
+              : 'No ended presale rounds yet.'}
+          </div>
+        ) : (
+          mobFilteredRounds.map((r) => {
+            const lots = Math.max(1, Math.floor(Number(lotCounts[r.id] || 1)));
+            const lotSize = Math.max(1, Number(r.tokens_per_lot || r.lot_size || 1));
+            const perLotPrice = lotSize * r.lot_price;
+            const feePerLot = Number(r.network_fee || 0);
+            const principal = lots * perLotPrice;
+            const totalCost = principal + lots * feePerLot;
+            const remaining = Math.max(0, r.total_lots - r.sold_lots);
+            const ended = isEndedRound(r.status);
+
+            const drawMs = Date.parse(r.draw_date);
+            const diffSec = Number.isFinite(drawMs) ? Math.max(0, Math.floor((drawMs - nowMs) / 1000)) : 0;
+            const dDays = Math.floor(diffSec / 86400);
+            const dHours = Math.floor((diffSec % 86400) / 3600);
+            const dMins = Math.floor((diffSec % 3600) / 60);
+            const dSecs = diffSec % 60;
+
+            const myRoundCommitted = tickets
+              .filter((t) => t.round_id === r.id)
+              .reduce((sum, t) => sum + Number(t.principal_paid || 0), 0);
+
+            return (
+              <div
+                key={`mob-round-${r.id}`}
+                className="flex flex-col bg-surface-low rounded-xl p-4 relative overflow-hidden shadow-xl space-y-4"
+              >
+                {/* Glow Edge Accent */}
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-secondary via-primary to-secondary" />
+
+                {/* Header status tag */}
+                <div className="flex items-center justify-between">
+                  <div
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] leading-[14px] font-semibold ${
+                      ended ? 'bg-surface-high text-on-surface-variant' : 'bg-secondary/10 text-secondary'
+                    }`}
+                  >
+                    {!ended && <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />}
+                    <span>{ended ? 'Subscription Ended' : 'Subscription Live'}</span>
+                  </div>
+                  <span className="text-[11px] leading-[14px] text-on-surface-variant uppercase tracking-wider">
+                    {r.status}
+                  </span>
+                </div>
+
+                {/* Token ID Bar */}
+                <div className="flex items-center gap-3">
+                  <CryptoIcon symbol={r.token_symbol} size="lg" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <h2 className="text-[18px] leading-[24px] font-semibold text-on-surface truncate">
+                        {r.token_name}
+                      </h2>
+                      <span className="px-1.5 py-0.5 rounded bg-surface-highest text-primary text-[11px] font-bold shrink-0">
+                        {r.token_symbol}
+                      </span>
+                    </div>
+                    <p className="text-[12px] leading-[16px] text-on-surface-variant truncate">
+                      {lotSize} {r.token_symbol} per lot • Win payout ${formatUsd(r.projected_win_payout)} / lot
+                    </p>
+                  </div>
+                </div>
+
+                {/* Countdown Timer Boxes */}
+                {!ended && (
+                  <div className="bg-surface-container rounded-xl p-3 flex flex-col space-y-1.5">
+                    <div className="flex items-center justify-between text-on-surface-variant text-[11px]">
+                      <span className="flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[16px]">timer</span>
+                        Time Remaining
+                      </span>
+                      <span className="text-primary font-medium">{formatDateTime(r.draw_date)}</span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5 pt-1">
+                      {[
+                        { val: dDays, label: 'Days', accent: false },
+                        { val: dHours, label: 'Hours', accent: false },
+                        { val: dMins, label: 'Mins', accent: false },
+                        { val: dSecs, label: 'Secs', accent: true },
+                      ].map((box) => (
+                        <div key={box.label} className="bg-surface-low rounded-lg py-2 flex flex-col items-center">
+                          <span
+                            className={`text-[16px] leading-[22px] font-bold font-mono-tabular ${
+                              box.accent ? 'text-secondary' : 'text-on-surface'
+                            }`}
+                          >
+                            {String(box.val).padStart(2, '0')}
+                          </span>
+                          <span className="text-[11px] text-on-surface-variant">{box.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Financial Specs Matrix */}
+                <div className="grid grid-cols-2 gap-2.5 bg-surface-lowest p-3 rounded-xl">
+                  <div>
+                    <span className="text-[11px] text-on-surface-variant">Sale Price</span>
+                    <p className="text-[13px] text-on-surface font-semibold mt-0.5 font-mono-tabular">
+                      1 {r.token_symbol} = {formatUsd(r.lot_price)} USDT
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-[11px] text-on-surface-variant">Total Allocation</span>
+                    <p className="text-[13px] text-on-surface font-semibold mt-0.5 font-mono-tabular">
+                      {(r.total_lots * lotSize).toLocaleString()} {r.token_symbol}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-[11px] text-on-surface-variant">Lot Size</span>
+                    <p className="text-[13px] text-on-surface font-semibold mt-0.5 font-mono-tabular">
+                      {lotSize} {r.token_symbol} (${formatUsd(perLotPrice)})
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-[11px] text-on-surface-variant">Lots Remaining</span>
+                    <p className="text-[13px] text-primary font-semibold mt-0.5 font-mono-tabular">
+                      {remaining} / {r.total_lots}
+                    </p>
+                  </div>
+                </div>
+
+                {/* 4-Step Holding & Distribution Pipeline */}
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] text-on-surface font-semibold">Timeline &amp; Steps</span>
+                    <span className="text-[11px] text-secondary font-medium">
+                      {ended ? 'Completed' : 'Step 2 of 4'}
+                    </span>
+                  </div>
+                  <div className="relative pl-6 space-y-3.5 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-highest">
+                    <div className="relative">
+                      <div className="absolute -left-[27px] top-0.5 w-4 h-4 rounded-full bg-secondary flex items-center justify-center text-on-secondary text-[10px] font-bold">
+                        <span className="material-symbols-outlined text-[12px]">done</span>
+                      </div>
+                      <div>
+                        <span className="text-[12px] text-on-surface font-medium">Offering Preparation</span>
+                        <p className="text-[11px] text-on-surface-variant">Token allocation &amp; smart contract verified</p>
+                      </div>
+                    </div>
+                    <div className="relative">
+                      <div
+                        className={`absolute -left-[27px] top-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                          ended
+                            ? 'bg-secondary text-on-secondary'
+                            : 'bg-primary-container ring-4 ring-primary-container/20 text-on-primary-container'
+                        }`}
+                      >
+                        {ended ? (
+                          <span className="material-symbols-outlined text-[12px]">done</span>
+                        ) : (
+                          <span className="w-1.5 h-1.5 rounded-full bg-on-primary-container" />
+                        )}
+                      </div>
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className={`text-[12px] font-semibold ${ended ? 'text-on-surface' : 'text-primary'}`}>
+                            Subscription Period
+                          </span>
+                          {!ended && <span className="text-[11px] text-secondary font-semibold">Active</span>}
+                        </div>
+                        <p className="text-[11px] text-on-surface-variant">Commit USDT for presale ticket lots</p>
+                      </div>
+                    </div>
+                    <div className="relative">
+                      <div className="absolute -left-[27px] top-0.5 w-4 h-4 rounded-full bg-surface-highest flex items-center justify-center text-on-surface-variant text-[10px]">
+                        3
+                      </div>
+                      <div>
+                        <span className="text-[12px] text-on-surface-variant">Draw &amp; Allocation</span>
+                        <p className="text-[11px] text-on-surface-variant">Winning lots allocated, others refunded</p>
+                      </div>
+                    </div>
+                    <div className="relative">
+                      <div className="absolute -left-[27px] top-0.5 w-4 h-4 rounded-full bg-surface-highest flex items-center justify-center text-on-surface-variant text-[10px]">
+                        4
+                      </div>
+                      <div>
+                        <span className="text-[12px] text-on-surface-variant">Distribution &amp; Spot Trading</span>
+                        <p className="text-[11px] text-on-surface-variant">Tokens credited directly to Spot Wallet</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* User Position & Commitment Action Box */}
+                {!ended && (
+                  <div className="bg-surface-container rounded-xl p-3 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-[11px] text-on-surface-variant">Your Committed</span>
+                        <div className="text-[15px] text-on-surface font-bold font-mono-tabular">
+                          {formatUsd(myRoundCommitted)}{' '}
+                          <span className="text-[11px] text-primary font-semibold">USDT</span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[11px] text-on-surface-variant">Available Balance</span>
+                        <div className="text-[15px] text-on-surface font-semibold font-mono-tabular">
+                          {formatUsd(user.main_balance)}{' '}
+                          <span className="text-[11px] text-on-surface-variant">USDT</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 bg-surface-low rounded-lg p-2">
+                      <span className="text-xs text-on-surface-variant font-medium">Ticket Lots</span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setLotCounts((prev) => ({
+                              ...prev,
+                              [r.id]: String(Math.max(1, lots - 1)),
+                            }))
+                          }
+                          className="w-8 h-8 rounded bg-surface-high text-on-surface font-bold flex items-center justify-center"
+                        >
+                          -
+                        </button>
+                        <input
+                          type="number"
+                          min={1}
+                          max={remaining || 1}
+                          value={lotCounts[r.id] ?? '1'}
+                          onChange={(e) => setLotCounts((prev) => ({ ...prev, [r.id]: e.target.value }))}
+                          className="w-12 text-center bg-transparent text-on-surface font-bold text-sm font-mono-tabular focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setLotCounts((prev) => ({
+                              ...prev,
+                              [r.id]: String(Math.min(remaining || 1, lots + 1)),
+                            }))
+                          }
+                          className="w-8 h-8 rounded bg-surface-high text-on-surface font-bold flex items-center justify-center"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={busyId === r.id || remaining <= 0 || totalCost > user.main_balance}
+                      onClick={() => handleBuyLots(r)}
+                      className="w-full h-12 bg-primary-container text-on-primary-container hover:brightness-105 active:scale-[0.99] transition-all rounded-lg text-[14px] font-bold flex items-center justify-center gap-1.5 shadow-md disabled:opacity-50"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">lock</span>
+                      <span>
+                        {busyId === r.id
+                          ? 'Committing...'
+                          : totalCost > user.main_balance
+                            ? 'Insufficient Balance'
+                            : `Commit ${formatUsd(totalCost)} USDT`}
+                      </span>
+                    </button>
+
+                    <div className="flex items-center gap-1.5 text-on-surface-variant">
+                      <span className="material-symbols-outlined text-[16px] text-primary">info</span>
+                      <span className="text-[11px]">
+                        Includes ${formatUsd(lots * feePerLot)} network fee · Non-winning lots refund to Claimable
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+
+        {/* How It Works (Simple 3-Step Guide) */}
+        <div id="mob-launchpad-guide" className="bg-surface-low rounded-xl p-4 space-y-3">
+          <div className="flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-primary text-[20px]">lightbulb</span>
+            <h3 className="text-[16px] leading-[22px] text-on-surface font-semibold">How to Participate</h3>
+          </div>
+          <div className="grid grid-cols-1 gap-2">
+            {[
+              {
+                num: '1',
+                title: 'Hold USDT in Main Wallet',
+                desc: 'Ensure sufficient USDT balance in your Main Wallet before committing to a presale round.',
+              },
+              {
+                num: '2',
+                title: 'Commit Token Lots',
+                desc: 'Select your desired number of ticket lots during the active subscription window.',
+              },
+              {
+                num: '3',
+                title: 'Receive Allocation or Refund',
+                desc: 'Winning lots credit new tokens directly; non-winning lots automatically refund principal to Claimable Wallet.',
+              },
+            ].map((step) => (
+              <div key={step.num} className="bg-surface-container p-3 rounded-lg flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[11px] font-bold shrink-0">
+                  {step.num}
+                </div>
+                <div>
+                  <h4 className="text-[12px] text-on-surface font-semibold">{step.title}</h4>
+                  <p className="text-[12px] text-on-surface-variant">{step.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Security Assurance & Disclaimer */}
+        <div className="rounded-xl bg-surface-lowest p-4 space-y-1 text-center">
+          <div className="flex items-center justify-center gap-1.5 text-primary text-[12px] font-semibold">
+            <span className="material-symbols-outlined text-[18px]">verified_user</span>
+            <span>Launchpad Vetted Guarantee</span>
+          </div>
+          <p className="text-[12px] text-on-surface-variant leading-relaxed">
+            Transparent token distribution with automatic principal refund for non-winning lots. Crypto asset
+            subscriptions carry market risk.
+          </p>
+        </div>
+      </div>
+
+      {/* ============================ DESKTOP (>= 1024px) ============================ */}
+      <div className="hidden lg:block space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#33353B]">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-[#E2E2EA]">Coin Presale</h1>
@@ -302,6 +796,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             </table>
           </div>
         </section>
+      </div>
       </div>
     </div>
   );

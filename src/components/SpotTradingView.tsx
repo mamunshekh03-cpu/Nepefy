@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -154,6 +154,14 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const takerRate = takerPct / 100;
   const [selectedSymbol, setSelectedSymbol] = useState(initialSymbol || 'BTC/USDT');
   const [mobilePairSheetOpen, setMobilePairSheetOpen] = useState(false);
+  const [mobileMarketCat, setMobileMarketCat] = useState<'Favorites' | 'Spot' | 'Futures' | 'New' | 'Zones'>('Spot');
+  const [mobileMarketPill, setMobileMarketPill] = useState<'All' | 'USDT' | 'BTC' | 'BNB' | 'Meme' | 'AI' | 'Layer 1'>('All');
+  const [mobileMarketSortKey, setMobileMarketSortKey] = useState<'vol' | 'price' | 'chg' | null>(null);
+  const [mobileMarketSortAsc, setMobileMarketSortAsc] = useState(false);
+  const [mobileHideOtherPairs, setMobileHideOtherPairs] = useState(false);
+  const [mobileChartExpanded, setMobileChartExpanded] = useState(true);
+  const [mobileFullChartOpen, setMobileFullChartOpen] = useState(false);
+  const [mobChartPeekTab, setMobChartPeekTab] = useState<'BOOK' | 'TRADES' | 'INFO'>('BOOK');
   const [pairMenuOpen, setPairMenuOpen] = useState(false);
   const [pairSearch, setPairSearch] = useState('');
   const pairMenuRef = useRef<HTMLDivElement>(null);
@@ -828,7 +836,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const isCompactChart = chartSize.w > 0 && chartSize.w < 460;
   const axisReserve = isCompactChart ? 82 : 112;
   const svgW = Math.max(isCompactChart ? 300 : 420, chartSize.w);
-  const svgH = Math.max(isCompactChart ? 260 : 380, chartSize.h);
+  const svgH = Math.max(isCompactChart ? 160 : 380, chartSize.h);
   const plotW = svgW - axisReserve;
   const pricePlotH = showRsi ? Math.round(svgH * 0.59) : Math.round(svgH * 0.74);
   const volTop = pricePlotH + 8;
@@ -1072,85 +1080,926 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
         </div>
       )}
 
-      {/* MOBILE SPOT HEADER (< 1024px ONLY — Binance-Style Pair Ticker) */}
+      {/* MOBILE SPOT TRADING (BINANCE STYLE, < 1024px) */}
       {pair && (
-        <div className="lg:hidden bg-[#0B0E11]">
-          {/* Row 1: Pair selector + action icons */}
-          <div className="flex items-center justify-between px-3 pt-2 pb-1">
-            <button
-              type="button"
-              onClick={() => setMobilePairSheetOpen(true)}
-              className="flex items-center gap-1 min-h-[36px]"
-            >
-              <span className="text-[17px] font-bold text-[#F8FAFC]">{pair.symbol}</span>
-              <ChevronDown className="w-4 h-4 text-[#848E9C]" />
-            </button>
-            <div className="flex items-center gap-0">
+        <div className="lg:hidden flex flex-col w-full gap-2 px-3.5 pb-4 bg-surface text-on-surface">
+          {/* 1. Top Mode Bar */}
+          <div className="h-11 flex items-center justify-between border-b border-surface-high/60 -mx-3.5 px-3.5">
+            <nav className="flex items-center gap-5 overflow-x-auto no-scrollbar">
               <button
                 type="button"
-                onClick={() => toggleFavorite(pair.symbol)}
-                aria-label="Favorite"
-                className="w-9 h-9 inline-flex items-center justify-center text-[#848E9C] active:opacity-60"
-              >
-                <Star className={`w-[18px] h-[18px] ${isFavorite ? 'fill-[#FCD535] text-[#FCD535]' : ''}`} />
-              </button>
-              <button
-                type="button"
-                onClick={() => sharePair(pair.symbol)}
-                aria-label="Share"
-                className="w-9 h-9 inline-flex items-center justify-center text-[#848E9C] active:opacity-60"
-              >
-                <Share2 className="w-[18px] h-[18px]" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setChartStyle(chartStyle === 'GRAPH' ? 'CANDLES' : 'GRAPH')}
-                aria-label="Chart style"
-                className={`w-9 h-9 inline-flex items-center justify-center active:opacity-60 ${
-                  chartStyle !== 'CANDLES' ? 'text-[#FCD535]' : 'text-[#848E9C]'
+                onClick={() => {
+                  setTradeMode('SPOT');
+                  setOrderType('MARKET');
+                }}
+                className={`text-[14px] leading-[20px] font-semibold transition-colors py-2.5 whitespace-nowrap relative ${
+                  tradeMode === 'SPOT' && orderType === 'MARKET'
+                    ? 'text-[#F0B90B]'
+                    : 'text-outline hover:text-on-surface'
                 }`}
               >
-                <CandlestickChart className="w-[18px] h-[18px]" />
+                Convert
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTradeMode('SPOT');
+                  if (orderType === 'MARKET') setOrderType('LIMIT');
+                }}
+                className={`text-[14px] leading-[20px] font-bold relative py-2.5 whitespace-nowrap ${
+                  tradeMode === 'SPOT' && orderType !== 'MARKET'
+                    ? 'text-[#F0B90B]'
+                    : 'text-outline hover:text-on-surface'
+                }`}
+              >
+                Spot
+                {tradeMode === 'SPOT' && orderType !== 'MARKET' && (
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#F0B90B] rounded-full" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTradeMode('POSITION')}
+                className={`text-[14px] leading-[20px] font-semibold relative py-2.5 whitespace-nowrap ${
+                  tradeMode === 'POSITION' ? 'text-[#F0B90B]' : 'text-outline hover:text-on-surface'
+                }`}
+              >
+                Margin
+                {tradeMode === 'POSITION' && (
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#F0B90B] rounded-full" />
+                )}
+              </button>
+            </nav>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                aria-label="Favorite"
+                onClick={() => toggleFavorite(pair.symbol)}
+                className="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-[#F0B90B] rounded-full"
+              >
+                <span
+                  className={`material-symbols-outlined text-[18px] ${isFavorite ? 'text-[#F0B90B]' : ''}`}
+                  style={isFavorite ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                >
+                  star
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label="Share pair"
+                onClick={() => sharePair(pair.symbol)}
+                className="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-full"
+              >
+                <span className="material-symbols-outlined text-[18px]">share</span>
               </button>
             </div>
           </div>
 
-          {/* Row 2: Price + 24h stats */}
-          <div className="flex items-start gap-3 px-3 pb-2">
-            {/* Left: price block */}
-            <div className="min-w-0 flex-1">
-              <div className={`text-[28px] leading-tight font-bold font-mono-tabular ${pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
-                {formatUsd(pair.current_price, priceDecimals)}
+          {/* 2. Pair Header */}
+          <section className="bg-surface-low rounded-xl px-3 py-2 shadow-sm">
+            <div className="flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => setMobilePairSheetOpen(true)}
+                className="flex items-center gap-2 cursor-pointer"
+              >
+                <div className="flex items-center gap-1">
+                  <span className="material-symbols-outlined text-on-surface-variant text-[18px]">swap_horiz</span>
+                  <span className="text-[18px] leading-[24px] text-on-surface font-bold tracking-tight">
+                    {pair.symbol}
+                  </span>
+                  <span className="material-symbols-outlined text-outline text-[18px]">arrow_drop_down</span>
+                </div>
+                <span
+                  className={`text-[11px] leading-[14px] px-1.5 py-0.5 rounded font-semibold tabular-nums font-mono-tabular ${
+                    pair.change_24h_pct >= 0
+                      ? 'bg-[#0ECB81]/15 text-[#0ECB81]'
+                      : 'bg-[#F6465D]/15 text-[#F6465D]'
+                  }`}
+                >
+                  {pair.change_24h_pct >= 0 ? '+' : ''}
+                  {pair.change_24h_pct.toFixed(2)}%
+                </span>
+              </button>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Toggle Candlestick Chart"
+                  onClick={() => setMobileFullChartOpen(true)}
+                  className={`w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center transition-colors ${
+                    mobileChartExpanded ? 'text-[#F0B90B]' : 'text-on-surface-variant hover:text-[#F0B90B]'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[18px]">candlestick_chart</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Select Market"
+                  onClick={() => setMobilePairSheetOpen(true)}
+                  className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[18px]">more_horiz</span>
+                </button>
               </div>
-              <div className={`text-[12px] font-semibold mt-0.5 ${pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
-                {pair.change_24h_pct >= 0 ? '+' : ''}{pair.change_24h_pct.toFixed(2)}% {pair.change_24h_pct >= 0 ? '▲' : '▼'}
-              </div>
-              <div className="text-[11px] text-[#848E9C] mt-0.5 font-mono-tabular">≈ ${formatUsd(pair.current_price, priceDecimals)}</div>
             </div>
-            {/* Right: 24h stats */}
-            <div className="shrink-0 space-y-[3px] text-[11px] font-mono-tabular min-w-[150px]">
-              <div className="flex items-center justify-between">
-                <span className="text-[#848E9C]">24h High</span>
-                <span className="text-[#EAECEF] font-medium">{formatUsd(high24h, priceDecimals)}</span>
+
+            {/* Subtle 24h High/Low/Vol Summary Strip */}
+            <div className="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-surface-high/50">
+              <div className="flex flex-col">
+                <span className="text-[10px] text-outline">24h High</span>
+                <span className="text-[11px] leading-[14px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                  {formatUsd(high24h, priceDecimals)}
+                </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#848E9C]">24h Low</span>
-                <span className="text-[#EAECEF] font-medium">{formatUsd(low24h, priceDecimals)}</span>
+              <div className="flex flex-col">
+                <span className="text-[10px] text-outline">24h Low</span>
+                <span className="text-[11px] leading-[14px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                  {formatUsd(low24h, priceDecimals)}
+                </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#848E9C]">24h Vol ({pair.base_asset})</span>
-                <span className="text-[#EAECEF] font-medium">{formatCompactNumber(pair.current_price > 0 ? turnover24h / pair.current_price : 0)}</span>
+              <div className="flex flex-col text-right">
+                <span className="text-[10px] text-outline">24h Vol (USDT)</span>
+                <span className="text-[11px] leading-[14px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                  {formatCompactNumber(turnover24h)}
+                </span>
               </div>
             </div>
-          </div>
+          </section>
+
+          {/* 3. Compact Binance-Style Live Candlestick & MA Chart */}
+          {mobileChartExpanded && (
+            <section className="bg-[#0B0E11] border border-[#1E2329] rounded-xl p-2 shadow-sm flex flex-col gap-1.5">
+              <div className="flex items-center justify-between px-0.5 border-b border-[#1E2329] pb-1">
+                <div className="flex items-center gap-2">
+                  {(['15m', '1h', '4h', '1d'] as const).map((tf) => {
+                    const active = timeframe === tf;
+                    return (
+                      <button
+                        key={tf}
+                        type="button"
+                        onClick={() => setTimeframe(tf)}
+                        className={`px-1.5 py-0.5 text-[11px] relative transition-colors ${
+                          active
+                            ? 'font-bold text-[#EAECEF]'
+                            : 'font-medium text-[#848E9C] hover:text-[#EAECEF]'
+                        }`}
+                      >
+                        {tf === '1d' ? '1D' : tf}
+                        {active && (
+                          <span className="absolute -bottom-1 left-0.5 right-0.5 h-[2px] bg-[#F0B90B] rounded-full" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`text-[11px] font-bold tabular-nums font-mono-tabular ${
+                      pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                    }`}
+                  >
+                    {formatUsd(pair.current_price, priceDecimals)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Open full Binance chart"
+                    onClick={() => setMobileFullChartOpen(true)}
+                    className="w-6 h-6 rounded bg-[#181A20] flex items-center justify-center text-[#848E9C] hover:text-[#F0B90B]"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">open_in_full</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 px-0.5 text-[10px] font-medium tabular-nums font-mono-tabular overflow-x-auto no-scrollbar">
+                <span className="text-[#F0B90B] whitespace-nowrap">
+                  MA(7): {activeMa7 ? formatUsd(activeMa7, priceDecimals) : '—'}
+                </span>
+                <span className="text-[#E879F9] whitespace-nowrap">
+                  MA(25): {activeMa25 ? formatUsd(activeMa25, priceDecimals) : '—'}
+                </span>
+                <span className="text-[#38BDF8] whitespace-nowrap">
+                  EMA(12): {activeEma12 ? formatUsd(activeEma12, priceDecimals) : '—'}
+                </span>
+              </div>
+
+              {(() => {
+                const sliceCount = 26;
+                const startIdx = Math.max(0, candles.length - sliceCount);
+                const slice = candles.slice(startIdx);
+                const ma7Slice = indicators.ma7.slice(startIdx);
+                const ma25Slice = indicators.ma25.slice(startIdx);
+                const ema12Slice = indicators.ema12.slice(startIdx);
+                if (slice.length === 0) {
+                  return (
+                    <div className="w-full h-[142px] bg-[#0B0E11] rounded-lg flex items-center justify-center text-[11px] text-[#848E9C]">
+                      Loading market candles...
+                    </div>
+                  );
+                }
+                const highs = slice.map((c) => c.high);
+                const lows = slice.map((c) => c.low);
+                const maxP = Math.max(...highs);
+                const minP = Math.min(...lows);
+                const span = Math.max(maxP - minP, maxP * 0.002 || 1);
+                const maxVol = Math.max(...slice.map((c) => c.vol || 1), 1);
+                const W = 310;
+                const H = 142;
+                const chartTop = 10;
+                const chartBottom = 106;
+                const yFor = (val: number) => chartTop + ((maxP - val) / span) * (chartBottom - chartTop);
+                const stepX = W / Math.max(1, slice.length);
+                const barW = Math.max(3, Math.min(8, stepX * 0.62));
+
+                const buildPath = (arr: (number | null)[]) =>
+                  arr
+                    .map((v, idx) => {
+                      if (v === null || !Number.isFinite(v)) return null;
+                      const x = idx * stepX + stepX / 2;
+                      const y = yFor(v);
+                      return `${idx === 0 || arr[idx - 1] === null ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+                    })
+                    .filter(Boolean)
+                    .join(' ');
+
+                const lastY = yFor(pair.current_price);
+                const liveTopPx = Math.max(4, Math.min(100, (lastY / H) * 142 - 8));
+                const miniTicks = [maxP, (maxP + minP) / 2, minP];
+
+                return (
+                  <div className="w-full h-[142px] bg-[#0B0E11] rounded-lg overflow-hidden relative flex">
+                    <svg viewBox={`0 0 ${W} ${H}`} className="w-[82%] h-full" preserveAspectRatio="none">
+                      <line x1="0" y1="24" x2={W} y2="24" stroke="#1E2329" strokeWidth="1" strokeDasharray="2 3" />
+                      <line x1="0" y1="60" x2={W} y2="60" stroke="#1E2329" strokeWidth="1" strokeDasharray="2 3" />
+                      <line x1="0" y1="96" x2={W} y2="96" stroke="#1E2329" strokeWidth="1" strokeDasharray="2 3" />
+                      <line
+                        x1="0"
+                        y1={lastY}
+                        x2={W}
+                        y2={lastY}
+                        stroke={pair.change_24h_pct >= 0 ? '#0ECB81' : '#F6465D'}
+                        strokeWidth="1"
+                        strokeDasharray="3 3"
+                        strokeOpacity="0.85"
+                      />
+                      {slice.map((c, idx) => {
+                        const xCenter = idx * stepX + stepX / 2;
+                        const isGreen = c.close >= c.open;
+                        const color = isGreen ? '#0ECB81' : '#F6465D';
+                        const yHigh = yFor(c.high);
+                        const yLow = yFor(c.low);
+                        const yOpen = yFor(c.open);
+                        const yClose = yFor(c.close);
+                        const bodyTop = Math.min(yOpen, yClose);
+                        const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
+                        const volH = Math.max(3, ((c.vol || 1) / maxVol) * 26);
+                        return (
+                          <g key={c.time || idx}>
+                            <rect
+                              x={xCenter - barW / 2}
+                              y={H - volH}
+                              width={barW}
+                              height={volH}
+                              fill={color}
+                              fillOpacity="0.28"
+                            />
+                            <line x1={xCenter} y1={yHigh} x2={xCenter} y2={yLow} stroke={color} strokeWidth="1.1" />
+                            <rect
+                              x={xCenter - barW / 2}
+                              y={bodyTop}
+                              width={barW}
+                              height={bodyH}
+                              fill={color}
+                            />
+                          </g>
+                        );
+                      })}
+                      <path
+                        d={buildPath(ma7Slice)}
+                        fill="none"
+                        stroke="#F0B90B"
+                        strokeWidth="1.3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d={buildPath(ma25Slice)}
+                        fill="none"
+                        stroke="#E879F9"
+                        strokeWidth="1.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d={buildPath(ema12Slice)}
+                        fill="none"
+                        stroke="#38BDF8"
+                        strokeWidth="1.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+
+                    <div className="w-[18%] h-full flex flex-col justify-between py-2 pl-1 text-[9px] text-[#848E9C] relative select-none font-mono-tabular border-l border-[#1E2329]/70">
+                      {miniTicks.map((tk, idx) => (
+                        <span key={idx} className="truncate tabular-nums">
+                          {formatUsd(tk, priceDecimals)}
+                        </span>
+                      ))}
+                      <span
+                        className={`absolute right-0 px-1 py-0.5 rounded-l text-[9px] font-bold tabular-nums text-[#0B0E11] ${
+                          pair.change_24h_pct >= 0 ? 'bg-[#0ECB81]' : 'bg-[#F6465D]'
+                        }`}
+                        style={{ top: `${liveTopPx}px` }}
+                      >
+                        {formatUsd(pair.current_price, priceDecimals)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
+            </section>
+          )}
+
+          {/* 4. Main Split Layout (7 cols Trade Form | 5 cols Order Book) */}
+          <section className="grid grid-cols-12 gap-2.5 items-stretch">
+            {/* LEFT COLUMN: Trade Order Form */}
+            <form
+              onSubmit={handleSubmitOrder}
+              className="col-span-7 bg-surface-low rounded-xl p-2 flex flex-col gap-2 shadow-sm"
+            >
+              {/* Buy / Sell Segmented Toggle */}
+              <div className="grid grid-cols-2 gap-1 bg-surface-lowest p-1 rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => setSide('BUY')}
+                  className={`py-1.5 rounded text-center text-[14px] leading-[20px] transition-all ${
+                    side === 'BUY'
+                      ? 'bg-[#0ECB81] text-[#002111] font-bold shadow-sm'
+                      : 'text-outline hover:text-[#0ECB81] font-semibold'
+                  }`}
+                >
+                  {tradeMode === 'SPOT' ? 'Buy' : 'Long'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSide('SELL')}
+                  className={`py-1.5 rounded text-center text-[14px] leading-[20px] transition-all ${
+                    side === 'SELL'
+                      ? 'bg-[#F6465D] text-white font-bold shadow-sm'
+                      : 'text-outline hover:text-[#F6465D] font-semibold'
+                  }`}
+                >
+                  {tradeMode === 'SPOT' ? 'Sell' : 'Short'}
+                </button>
+              </div>
+
+              {/* Order Type Selector */}
+              <button
+                type="button"
+                onClick={() => {
+                  const next: OrderType =
+                    orderType === 'LIMIT' ? 'MARKET' : orderType === 'MARKET' ? 'TPSL' : 'LIMIT';
+                  setOrderType(next);
+                  if (next === 'TPSL') setEnableTpSl(true);
+                }}
+                className="flex items-center justify-between bg-surface-container px-2 py-1.5 rounded-lg text-on-surface"
+              >
+                <div className="flex items-center gap-1">
+                  <span className="material-symbols-outlined text-outline text-[15px]">info</span>
+                  <span className="text-[12px] leading-[16px] font-semibold">
+                    {orderType === 'LIMIT' ? 'Limit' : orderType === 'MARKET' ? 'Market' : 'Stop-limit'}
+                  </span>
+                </div>
+                <span className="material-symbols-outlined text-outline text-[16px]">arrow_drop_down</span>
+              </button>
+
+              {/* Price (USDT) Input */}
+              <div className="flex items-center bg-surface-container rounded-lg px-1.5 py-1">
+                <button
+                  type="button"
+                  aria-label="Decrease Price"
+                  disabled={orderType === 'MARKET'}
+                  onClick={() => nudgePrice(-1)}
+                  className="w-7 h-8 flex items-center justify-center text-outline hover:text-on-surface font-bold text-lg disabled:opacity-40"
+                >
+                  -
+                </button>
+                <div className="flex-1 flex flex-col items-center min-w-0">
+                  <span className="text-[10px] text-outline leading-tight">Price (USDT)</span>
+                  {orderType === 'MARKET' ? (
+                    <span className="text-[13px] font-bold text-outline py-0.5">Market Price</span>
+                  ) : (
+                    <input
+                      type="number"
+                      step="any"
+                      value={priceInput}
+                      onChange={(e) => handlePriceInputChange(e.target.value)}
+                      className="w-full bg-transparent text-center text-[14px] leading-[20px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular p-0 border-0 focus:ring-0"
+                    />
+                  )}
+                </div>
+                <button
+                  type="button"
+                  aria-label="Increase Price"
+                  disabled={orderType === 'MARKET'}
+                  onClick={() => nudgePrice(1)}
+                  className="w-7 h-8 flex items-center justify-center text-outline hover:text-on-surface font-bold text-lg disabled:opacity-40"
+                >
+                  +
+                </button>
+              </div>
+
+              {/* Amount (Base) Input */}
+              <div className="flex items-center bg-surface-container rounded-lg px-1.5 py-1">
+                <button
+                  type="button"
+                  aria-label="Decrease Amount"
+                  onClick={() => nudgeQty(-1)}
+                  className="w-7 h-8 flex items-center justify-center text-outline hover:text-on-surface font-bold text-lg"
+                >
+                  -
+                </button>
+                <div className="flex-1 flex flex-col items-center min-w-0">
+                  <span className="text-[10px] text-outline leading-tight">Amount ({pair.base_asset})</span>
+                  <input
+                    type="number"
+                    step="any"
+                    value={qtyInput}
+                    onChange={(e) => handleQtyChange(e.target.value)}
+                    placeholder="0.00"
+                    className="w-full bg-transparent text-center text-[14px] leading-[20px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular placeholder:text-outline/50 p-0 border-0 focus:ring-0"
+                  />
+                </div>
+                <button
+                  type="button"
+                  aria-label="Increase Amount"
+                  onClick={() => nudgeQty(1)}
+                  className="w-7 h-8 flex items-center justify-center text-outline hover:text-on-surface font-bold text-lg"
+                >
+                  +
+                </button>
+              </div>
+
+              {/* 4-step Percentage Selector */}
+              <div className="grid grid-cols-4 gap-1">
+                {[25, 50, 75, 100].map((pct) => (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() => applySliderPercentage(pct)}
+                    className={`py-1 rounded text-center text-[11px] font-semibold transition-colors ${
+                      sliderPct === pct
+                        ? 'bg-surface-high text-[#F0B90B]'
+                        : 'bg-surface-container text-on-surface-variant hover:text-[#F0B90B] hover:bg-surface-high'
+                    }`}
+                  >
+                    {pct}%
+                  </button>
+                ))}
+              </div>
+
+              {/* Total (USDT) Input */}
+              <div className="flex items-center justify-between bg-surface-container rounded-lg px-2 py-1.5">
+                <div className="flex flex-col text-left flex-1 min-w-0">
+                  <span className="text-[10px] text-outline leading-tight">Total (USDT)</span>
+                  <input
+                    type="number"
+                    step="any"
+                    value={orderValueInput}
+                    onChange={(e) => handleOrderValueChange(e.target.value)}
+                    placeholder="0.00"
+                    className="w-full bg-transparent text-[14px] leading-[20px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular placeholder:text-outline/50 p-0 border-0 focus:ring-0"
+                  />
+                </div>
+                <span className="text-[11px] text-on-surface-variant font-semibold ml-1">USDT</span>
+              </div>
+
+              {/* Avail Balance Row */}
+              <div className="flex items-center justify-between text-outline text-[11px] pt-0.5">
+                <span>Avail</span>
+                <span className="text-on-surface font-semibold tabular-nums font-mono-tabular">
+                  {side === 'BUY' || tradeMode === 'POSITION'
+                    ? `${formatUsd(effectiveMainBalance)} USDT`
+                    : `${availableCoin.toFixed(Math.min(4, qtyDecimals))} ${pair.base_asset}`}
+                </span>
+              </div>
+
+              {/* Submit CTA */}
+              <button
+                type="submit"
+                disabled={busy}
+                className={`w-full py-2.5 rounded-lg text-[16px] leading-[22px] font-bold shadow-md hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center mt-auto disabled:opacity-50 ${
+                  side === 'BUY' ? 'bg-[#0ECB81] text-[#002111]' : 'bg-[#F6465D] text-white'
+                }`}
+              >
+                <span>
+                  {busy
+                    ? 'Submitting...'
+                    : tradeMode === 'POSITION'
+                      ? `${side === 'BUY' ? 'Long' : 'Short'} ${pair.base_asset}`
+                      : `${side === 'BUY' ? 'Buy' : 'Sell'} ${pair.base_asset}`}
+                </span>
+              </button>
+            </form>
+
+            {/* RIGHT COLUMN: Live Order Book */}
+            <div className="col-span-5 bg-surface-low rounded-xl p-2 flex flex-col justify-between shadow-sm">
+              <div className="flex items-center justify-between text-outline text-[10px] mb-1 px-0.5">
+                <span>Price (USDT)</span>
+                <span className="text-right">Amount ({pair.base_asset})</span>
+              </div>
+
+              {/* 5 Red Ask Rows */}
+              <div className="flex flex-col gap-0.5 text-right text-[11px] tabular-nums font-mono-tabular">
+                {orderBook.asks.slice(-5).map((row, idx) => (
+                  <button
+                    key={`mob2-ask-${idx}`}
+                    type="button"
+                    onClick={() => handleSelectBookPrice(row.price)}
+                    className="relative flex items-center justify-between py-0.5 px-0.5 rounded overflow-hidden w-full text-left"
+                  >
+                    <div
+                      className="absolute right-0 top-0 bottom-0 bg-[#F6465D]/15 pointer-events-none"
+                      style={{ width: `${row.depthPct}%` }}
+                    />
+                    <span className="text-[#F6465D] font-semibold z-10 text-[11px]">
+                      {formatUsd(row.price, priceDecimals)}
+                    </span>
+                    <span className="text-on-surface-variant z-10 text-[11px]">
+                      {row.qty.toFixed(Math.min(3, qtyDecimals))}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Prominent Current Price */}
+              <div className="my-1.5 py-1.5 px-1.5 bg-surface-container rounded flex flex-col justify-center">
+                <div className="flex items-center gap-0.5">
+                  <span
+                    className={`text-[15px] font-bold tabular-nums font-mono-tabular leading-tight ${
+                      pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                    }`}
+                  >
+                    {formatUsd(pair.current_price, priceDecimals)}
+                  </span>
+                  <span
+                    className={`material-symbols-outlined text-[15px] ${
+                      pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                    }`}
+                  >
+                    {pair.change_24h_pct >= 0 ? 'arrow_upward' : 'arrow_downward'}
+                  </span>
+                </div>
+                <span className="text-[10px] text-outline tabular-nums font-mono-tabular">
+                  ≈ ${formatUsd(pair.current_price, priceDecimals)}
+                </span>
+              </div>
+
+              {/* 5 Green Bid Rows */}
+              <div className="flex flex-col gap-0.5 text-right text-[11px] tabular-nums font-mono-tabular">
+                {orderBook.bids.slice(0, 5).map((row, idx) => (
+                  <button
+                    key={`mob2-bid-${idx}`}
+                    type="button"
+                    onClick={() => handleSelectBookPrice(row.price)}
+                    className="relative flex items-center justify-between py-0.5 px-0.5 rounded overflow-hidden w-full text-left"
+                  >
+                    <div
+                      className="absolute right-0 top-0 bottom-0 bg-[#0ECB81]/15 pointer-events-none"
+                      style={{ width: `${row.depthPct}%` }}
+                    />
+                    <span className="text-[#0ECB81] font-semibold z-10 text-[11px]">
+                      {formatUsd(row.price, priceDecimals)}
+                    </span>
+                    <span className="text-on-surface-variant z-10 text-[11px]">
+                      {row.qty.toFixed(Math.min(3, qtyDecimals))}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Bottom Row: Precision Toggle */}
+              <div className="mt-2 pt-1 flex items-center justify-between text-outline text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setPriceStepMultiplier((prev) => (prev === 1 ? 5 : prev === 5 ? 10 : 1))}
+                  className="bg-surface-container px-2 py-0.5 rounded text-on-surface flex items-center gap-0.5 text-[11px] font-mono-tabular"
+                >
+                  {(Math.pow(10, -priceDecimals) * priceStepMultiplier).toFixed(priceDecimals)}
+                  <span className="material-symbols-outlined text-[14px]">expand_more</span>
+                </button>
+                <span className="text-[10px] font-mono-tabular">
+                  <span className="text-[#0ECB81]">{orderBook.bidRatio}%</span> /{' '}
+                  <span className="text-[#F6465D]">{orderBook.askRatio}%</span>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* 5. Bottom Section: Open Orders, Funds, Order History */}
+          <section className="bg-surface-low rounded-xl p-3 flex flex-col gap-2 shadow-sm">
+            <div className="flex items-center justify-between border-b border-surface-high/60 pb-1">
+              <div className="flex items-center gap-4">
+                {(
+                  [
+                    { key: 'OPEN_ORDERS', label: `Open Orders (${openOrders.length + activeHoldings.length})` },
+                    { key: 'FUNDS', label: 'Funds' },
+                    { key: 'ORDER_HISTORY', label: `Order History (${historyOrders.length})` },
+                  ] as const
+                ).map((t) => {
+                  const active = bottomTab === t.key;
+                  return (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => setBottomTab(t.key)}
+                      className={`text-[13px] leading-[18px] relative pb-1.5 transition-colors ${
+                        active ? 'text-[#F0B90B] font-bold' : 'text-outline hover:text-on-surface font-semibold'
+                      }`}
+                    >
+                      {t.label}
+                      {active && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#F0B90B] rounded-full" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {bottomTab === 'OPEN_ORDERS' && (
+              <>
+                <div className="flex items-center justify-between py-0.5">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={mobileHideOtherPairs}
+                      onChange={(e) => setMobileHideOtherPairs(e.target.checked)}
+                      className="w-3.5 h-3.5 rounded bg-surface-container border-outline text-[#F0B90B]"
+                    />
+                    <span className="text-[11px] text-on-surface-variant">Hide Other Pairs</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setBottomTab('ORDER_HISTORY')}
+                    className="text-outline hover:text-[#F0B90B] transition-colors flex items-center gap-0.5 text-[11px]"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">receipt_long</span>
+                    <span>All</span>
+                  </button>
+                </div>
+
+                {(() => {
+                  const list = mobileHideOtherPairs ? pairOpenOrders : openOrders;
+                  const holdingList = mobileHideOtherPairs
+                    ? activeHoldings.filter((h) => h.asset === pair.base_asset)
+                    : activeHoldings;
+
+                  if (list.length === 0 && holdingList.length === 0) {
+                    return (
+                      <div className="py-6 text-center text-xs text-outline">
+                        No open trades or limit orders for {mobileHideOtherPairs ? pair.symbol : 'any pair'}.
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className="flex flex-col gap-2">
+                      {list.map((ord) => {
+                        const isPos = ord.order_mode === 'POSITION';
+                        const isOrdBuy = ord.side === 'BUY' || ord.side === 'LONG';
+                        const m = markets.find((x) => x.symbol === ord.symbol);
+                        const entryP = Number(ord.limit_price || ord.entry_price || 0);
+                        const liveP = m ? m.current_price : entryP;
+                        const pDec = getPriceDecimals(entryP || liveP);
+                        const qDec = getQtyDecimals(entryP || liveP);
+                        const pnl = isPos ? computeLivePnl(ord) : 0;
+                        const pnlPct = ord.amount_usd > 0 ? (pnl / ord.amount_usd) * 100 : 0;
+                        const isBusyRow = closingId === ord.id;
+
+                        return (
+                          <div key={ord.id} className="bg-surface-container rounded-lg p-2.5 flex flex-col gap-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedSymbol(ord.symbol)}
+                                className="flex items-center gap-1.5 text-left min-w-0"
+                              >
+                                <span
+                                  className={`text-[11px] px-1.5 py-0.5 rounded font-bold ${
+                                    isOrdBuy ? 'bg-[#0ECB81]/20 text-[#0ECB81]' : 'bg-[#F6465D]/20 text-[#F6465D]'
+                                  }`}
+                                >
+                                  {ord.side}
+                                </span>
+                                <span className="text-[13px] text-on-surface font-bold truncate">{ord.symbol}</span>
+                                <span className="text-[11px] text-outline shrink-0">
+                                  {isPos ? 'Margin' : ord.order_mode}
+                                </span>
+                              </button>
+
+                              {isPos ? (
+                                <button
+                                  type="button"
+                                  disabled={isBusyRow}
+                                  onClick={() => handleClosePosition(ord.id)}
+                                  className={`px-2.5 py-1 rounded text-[11px] font-semibold text-white shrink-0 disabled:opacity-60 ${
+                                    pnl >= 0 ? 'bg-[#00C77E] hover:bg-[#00A96B]' : 'bg-[#EF454A] hover:bg-[#D9363B]'
+                                  }`}
+                                >
+                                  {isBusyRow ? 'Closing...' : 'Close'}
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={isBusyRow}
+                                  onClick={() => handleCancelLimit(ord.id)}
+                                  className="px-2.5 py-1 bg-surface-high text-on-surface-variant hover:text-[#F6465D] rounded text-[11px] font-semibold transition-colors shrink-0 disabled:opacity-60"
+                                >
+                                  {isBusyRow ? 'Cancelling...' : 'Cancel'}
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-1 text-left">
+                              <div className="flex flex-col">
+                                <span className="text-[10px] text-outline">{isPos ? 'Entry (USDT)' : 'Price (USDT)'}</span>
+                                <span className="text-[12px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                                  {formatUsd(entryP, pDec)}
+                                </span>
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="text-[10px] text-outline">{isPos ? 'Live / Qty' : 'Amount'}</span>
+                                <span className="text-[12px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                                  {isPos
+                                    ? `${formatUsd(liveP, pDec)}`
+                                    : Number(ord.quantity || 0).toFixed(Math.min(4, qDec))}
+                                </span>
+                              </div>
+                              <div className="flex flex-col text-right">
+                                <span className="text-[10px] text-outline">{isPos ? 'Live PnL' : 'Total (USDT)'}</span>
+                                {isPos ? (
+                                  <span
+                                    className={`text-[12px] font-semibold tabular-nums font-mono-tabular ${
+                                      pnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                                    }`}
+                                  >
+                                    {pnl >= 0 ? `+$${formatUsd(pnl)}` : `-$${formatUsd(Math.abs(pnl))}`} (
+                                    {pnlPct >= 0 ? '+' : ''}
+                                    {pnlPct.toFixed(1)}%)
+                                  </span>
+                                ) : (
+                                  <span
+                                    className={`text-[12px] font-semibold tabular-nums font-mono-tabular ${
+                                      isOrdBuy ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                                    }`}
+                                  >
+                                    ${formatUsd(Number(ord.amount_usd || 0))}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+
+                      {holdingList.map((h) => {
+                        const m = markets.find((x) => x.base_asset === h.asset);
+                        const sym = m ? m.symbol : `${h.asset}/USDT`;
+                        const entryP = Number(h.avg_entry_price || 0);
+                        const livePrice = m ? m.current_price : entryP;
+                        const pDec = getPriceDecimals(livePrice || entryP);
+                        const qDec = getQtyDecimals(livePrice || entryP);
+                        const costBasis = Number((Number(h.quantity) * entryP).toFixed(2));
+                        const currentValue = Number((Number(h.quantity) * livePrice).toFixed(2));
+                        const livePnl = Number((currentValue - costBasis).toFixed(2));
+                        const pnlPct = costBasis > 0 ? (livePnl / costBasis) * 100 : 0;
+                        const isBusyRow = closingId === `HOLDING:${h.asset}`;
+
+                        return (
+                          <div key={`mob-hold-${h.asset}`} className="bg-surface-container rounded-lg p-2.5 flex flex-col gap-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedSymbol(sym)}
+                                className="flex items-center gap-1.5 text-left min-w-0"
+                              >
+                                <span className="text-[11px] px-1.5 py-0.5 rounded font-bold bg-[#0ECB81]/20 text-[#0ECB81]">
+                                  SPOT
+                                </span>
+                                <span className="text-[13px] text-on-surface font-bold truncate">{sym}</span>
+                                <span className="text-[11px] text-outline font-mono-tabular shrink-0">
+                                  {Number(h.quantity).toFixed(Math.min(4, qDec))}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isBusyRow}
+                                onClick={() => handleCloseSpotHolding(h.asset)}
+                                className={`px-2.5 py-1 rounded text-[11px] font-semibold text-white shrink-0 disabled:opacity-60 ${
+                                  livePnl >= 0 ? 'bg-[#00C77E] hover:bg-[#00A96B]' : 'bg-[#EF454A] hover:bg-[#D9363B]'
+                                }`}
+                              >
+                                {isBusyRow ? 'Closing...' : 'Close Spot'}
+                              </button>
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-1 text-left">
+                              <div className="flex flex-col">
+                                <span className="text-[10px] text-outline">Avg Entry</span>
+                                <span className="text-[12px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                                  {formatUsd(entryP, pDec)}
+                                </span>
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="text-[10px] text-outline">Live Mark</span>
+                                <span className="text-[12px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                                  {formatUsd(livePrice, pDec)}
+                                </span>
+                              </div>
+                              <div className="flex flex-col text-right">
+                                <span className="text-[10px] text-outline">Live PnL</span>
+                                <span
+                                  className={`text-[12px] font-semibold tabular-nums font-mono-tabular ${
+                                    livePnl >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                                  }`}
+                                >
+                                  {livePnl >= 0 ? `+$${formatUsd(livePnl)}` : `-$${formatUsd(Math.abs(livePnl))}`} (
+                                  {pnlPct >= 0 ? '+' : ''}
+                                  {pnlPct.toFixed(1)}%)
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+              </>
+            )}
+
+            {bottomTab === 'FUNDS' && (
+              <div className="flex flex-col gap-2 pt-1">
+                <div className="bg-surface-container rounded-lg p-2.5 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-on-surface">Main USDT</span>
+                  <span className="text-xs font-bold text-[#F0B90B] font-mono-tabular">
+                    ${formatUsd(effectiveMainBalance)} USDT
+                  </span>
+                </div>
+                {activeHoldings.map((h) => (
+                  <div key={h.asset} className="bg-surface-container rounded-lg p-2.5 flex items-center justify-between">
+                    <span className="text-xs font-semibold text-on-surface">{h.asset}</span>
+                    <span className="text-xs font-bold text-on-surface font-mono-tabular">
+                      {Number(h.quantity).toFixed(4)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {bottomTab === 'ORDER_HISTORY' && (
+              <div className="flex flex-col gap-2 pt-1">
+                {historyOrders.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-outline">No order history yet.</div>
+                ) : (
+                  historyOrders.slice(0, 10).map((ord) => {
+                    const isOrdBuy = ord.side === 'BUY' || ord.side === 'LONG';
+                    return (
+                      <div key={ord.id} className="bg-surface-container rounded-lg p-2.5 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                              isOrdBuy ? 'bg-[#0ECB81]/20 text-[#0ECB81]' : 'bg-[#F6465D]/20 text-[#F6465D]'
+                            }`}
+                          >
+                            {ord.side}
+                          </span>
+                          <div>
+                            <div className="text-xs font-bold text-on-surface">{ord.symbol}</div>
+                            <div className="text-[10px] text-outline">{formatDateTime(ord.created_at)}</div>
+                          </div>
+                        </div>
+                        <div className="text-right font-mono-tabular">
+                          <div className="text-xs font-semibold text-on-surface">${formatUsd(Number(ord.amount_usd || 0))}</div>
+                          <div className="text-[10px] text-outline">{ord.status}</div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </section>
         </div>
       )}
 
       {/* MAIN TERMINAL SHELL: FULL-WIDTH PAIR TICKER + 3 / 6 / 3 (ORDER TICKET LEFT | CHART CENTER | BOOK RIGHT) */}
       {pair && (
-        <div className="lg:space-y-3 max-lg:bg-[#0B0E11]">
-          {/* TOP PAIR TICKER BAR (Desktop & Tablet) */}
-          <div className="hidden lg:flex border border-[#33353B] rounded-xl bg-[#191B21] px-4 py-2.5 flex-wrap items-center justify-between gap-4 relative">
+        <div className="hidden lg:block lg:space-y-2.5">
+          {/* TOP PAIR TICKER BAR (Desktop Binance/Bybit Style) */}
+          <div className="hidden lg:flex border border-[#33353B] rounded-xl bg-[#191B21] px-4 py-2.5 items-center justify-between gap-4 relative">
+            <div className="w-full flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-5">
               {/* Pair Selector Dropdown */}
               <div ref={pairMenuRef} className="relative">
@@ -1284,11 +2133,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 </div>
               </div>
             </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-12 lg:grid-cols-[280px_minmax(0,1fr)_215px] xl:grid-cols-[300px_minmax(0,1fr)_230px] gap-x-0 max-lg:gap-y-0 lg:gap-x-2 lg:gap-y-3 items-stretch">
-            {/* CENTER FLEX CHART PANEL */}
-            <div ref={mobileChartRef} className="flex max-lg:col-span-12 max-lg:order-1 lg:order-2 min-w-0 border border-[#33353B] max-lg:border-0 rounded-xl max-lg:rounded-none bg-[#191B21] max-lg:bg-transparent flex-col overflow-hidden">
+          {/* BINANCE / BYBIT 3-COLUMN DESKTOP TERMINAL: Chart (Left) | Order Book (Middle) | Order Ticket (Right) */}
+          <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px_310px] xl:grid-cols-[minmax(0,1fr)_300px_340px] gap-2.5 items-stretch">
+            {/* CHART PANEL */}
+            <div ref={mobileChartRef} className="min-w-0 lg:order-1 border border-[#33353B] rounded-xl bg-[#191B21] flex flex-col overflow-hidden">
                 {/* Chart Top Sub-nav */}
                 <div className="max-lg:hidden px-4 min-h-[42px] py-1.5 border-b border-[#33353B] flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs">
                   <div className="flex items-center gap-5">
@@ -1338,7 +2189,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
                 {/* Timeframe & Indicator Toggle Bar */}
                 <div className="px-4 max-lg:px-0 py-1.5 max-lg:py-0 border-b border-[#33353B] max-lg:border-b max-lg:border-[#1F232D] flex flex-wrap items-center justify-between gap-2 text-xs bg-[#191B21] max-lg:bg-[#0B0E11]">
-                  <div className="flex items-center gap-1 max-lg:gap-0 max-lg:flex-1 max-lg:justify-start flex-wrap max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:scrollbar-none">
+                  <div className="flex items-center gap-1 max-lg:gap-0 max-lg:flex-1 max-lg:justify-start flex-wrap max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar">
                     {(['1m', '5m', '15m', '1h', '4h', '1d'] as const).map((tf) => (
                       <button
                         key={tf}
@@ -1561,7 +2412,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
                     {/* Interactive Candlestick + Indicator SVG Canvas */}
                     <div className="flex-1 px-2.5 pt-2 pb-2 max-lg:px-0 max-lg:pt-0 max-lg:pb-0 flex flex-col gap-1.5 relative min-w-0 bg-[#191B21] max-lg:bg-transparent">
-                      <div ref={chartCanvasWrapRef} className="flex-1 min-h-[270px] sm:min-h-[430px] max-lg:min-h-[260px] max-lg:h-[260px] relative">
+                      <div ref={chartCanvasWrapRef} className="flex-1 min-h-[270px] sm:min-h-[430px] lg:min-h-[470px] max-lg:flex-none max-lg:min-h-[220px] max-lg:h-[220px] relative">
                         <svg
                           ref={chartSvgRef}
                           viewBox={`0 0 ${svgW} ${svgH}`}
@@ -2430,175 +3281,12 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     </div>
                   </div>
                 )}
-              </div>
+            </div>
 
-              {/* RIGHT COMPACT COLUMN ON DESKTOP: ORDER BOOK & RECENT TRADES */}
-              <div className="hidden lg:flex lg:order-3 min-w-0 border border-[#33353B] rounded-xl bg-[#191B21] flex-col overflow-hidden">
-                {/* Tabs: Order Book | Recent Trades */}
-                <div className="px-2 h-10 border-b border-[#33353B] flex items-center gap-2.5 text-xs xl:text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setCenterBookTab('ORDER_BOOK')}
-                    className={`h-10 border-b-2 font-semibold transition-colors whitespace-nowrap ${
-                      centerBookTab === 'ORDER_BOOK'
-                        ? 'border-[#F0B90B] text-[#E2E2EA]'
-                        : 'border-transparent text-[#9B8F79] hover:text-[#E2E2EA]'
-                    }`}
-                  >
-                    Order Book
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCenterBookTab('RECENT_TRADES')}
-                    className={`h-10 border-b-2 font-semibold transition-colors whitespace-nowrap ${
-                      centerBookTab === 'RECENT_TRADES'
-                        ? 'border-[#F0B90B] text-[#E2E2EA]'
-                        : 'border-transparent text-[#9B8F79] hover:text-[#E2E2EA]'
-                    }`}
-                  >
-                    Recent Trades
-                  </button>
-                </div>
-
-                {centerBookTab === 'ORDER_BOOK' ? (
-                  <div className="flex-1 flex flex-col justify-between">
-                    {/* Controls: All/Bids/Asks & Step Precision */}
-                    <div className="px-2 py-2 border-b border-[#33353B] flex items-center justify-between gap-1">
-                      <div className="flex items-center gap-0.5">
-                        {(['BOTH', 'BIDS', 'ASKS'] as BookFilter[]).map((f) => (
-                          <button
-                            key={f}
-                            type="button"
-                            onClick={() => setBookFilter(f)}
-                            className={`px-1.5 py-0.5 text-xs font-medium rounded ${
-                              bookFilter === f ? 'bg-[#F0B90B] text-[#111319] font-bold' : 'text-[#9B8F79] hover:bg-[#282A30] hover:text-[#E2E2EA]'
-                            }`}
-                          >
-                            {f === 'BOTH' ? 'All' : f === 'BIDS' ? 'Buy' : 'Sell'}
-                          </button>
-                        ))}
-                      </div>
-
-                      <SelectDropdown
-                        value={priceStepMultiplier}
-                        onChange={(val) => setPriceStepMultiplier(val)}
-                        align="right"
-                        options={[
-                          { value: 1 as const, label: '0.1' },
-                          { value: 5 as const, label: '0.5' },
-                          { value: 10 as const, label: '1.0' },
-                        ]}
-                        buttonClassName="h-6 px-2 text-xs font-mono-tabular bg-[#282A30] border border-[#33353B] rounded text-[#D3C5AC] hover:bg-[#33353B]"
-                        menuClassName="w-20 font-mono-tabular"
-                      />
-                    </div>
-
-                    <div className="px-2.5 py-1.5 grid grid-cols-3 text-xs font-medium text-[#9B8F79]">
-                      <span className="truncate">Price(USDT)</span>
-                      <span className="text-right truncate">Qty({pair.base_asset})</span>
-                      <span className="text-right truncate">Total({pair.base_asset})</span>
-                    </div>
-
-                    {/* ASKS */}
-                    {bookFilter !== 'BIDS' && (
-                      <div className="text-xs font-mono-tabular">
-                        {orderBook.asks.map((row, idx) => (
-                          <button
-                            key={`ask-${idx}`}
-                            type="button"
-                            onClick={() => handleSelectBookPrice(row.price)}
-                            className="w-full relative px-2.5 py-1 grid grid-cols-3 items-center text-left hover:bg-[#282A30]"
-                          >
-                            <span
-                              className="absolute right-0 top-0 bottom-0 bg-[#F6465D]/15 pointer-events-none"
-                              style={{ width: `${row.depthPct}%` }}
-                            />
-                            <span className="relative text-[#F6465D] font-medium truncate">
-                              {formatUsd(row.price, priceDecimals)}
-                            </span>
-                            <span className="relative text-right text-[#E2E2EA] truncate">{row.qty.toFixed(bookQtyDecimals)}</span>
-                            <span className="relative text-right text-[#9B8F79] truncate">{row.total.toFixed(bookQtyDecimals)}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* MIDDLE LIVE PRICE LINE */}
-                    <div className="px-2.5 py-1.5 my-0.5 border-y border-[#33353B] bg-[#282A30] flex items-center justify-between gap-1">
-                      <span
-                        className={`text-xs font-bold font-mono-tabular whitespace-nowrap ${
-                          pair.change_24h_pct >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
-                        }`}
-                      >
-                        {formatUsd(pair.current_price, priceDecimals)}
-                      </span>
-                      <span className="text-xs font-mono-tabular text-[#9B8F79] whitespace-nowrap truncate">
-                        ≈${formatUsd(pair.current_price, priceDecimals)}
-                      </span>
-                    </div>
-
-                    {/* BIDS */}
-                    {bookFilter !== 'ASKS' && (
-                      <div className="text-xs font-mono-tabular">
-                        {orderBook.bids.map((row, idx) => (
-                          <button
-                            key={`bid-${idx}`}
-                            type="button"
-                            onClick={() => handleSelectBookPrice(row.price)}
-                            className="w-full relative px-2.5 py-1 grid grid-cols-3 items-center text-left hover:bg-[#282A30]"
-                          >
-                            <span
-                              className="absolute right-0 top-0 bottom-0 bg-[#3FE397]/15 pointer-events-none"
-                              style={{ width: `${row.depthPct}%` }}
-                            />
-                            <span className="relative text-[#3FE397] font-medium truncate">
-                              {formatUsd(row.price, priceDecimals)}
-                            </span>
-                            <span className="relative text-right text-[#E2E2EA] truncate">{row.qty.toFixed(bookQtyDecimals)}</span>
-                            <span className="relative text-right text-[#9B8F79] truncate">{row.total.toFixed(bookQtyDecimals)}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* BOTTOM B / S SENTIMENT RATIO BAR */}
-                    <div className="px-2.5 py-2 border-t border-[#33353B]">
-                      <div className="flex items-center justify-between text-xs font-mono-tabular mb-1">
-                        <span className="text-[#3FE397] font-semibold">B {orderBook.bidRatio}%</span>
-                        <span className="text-[#F6465D] font-semibold">{orderBook.askRatio}% S</span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-[#282A30]">
-                        <div className="bg-[#3FE397] h-full" style={{ width: `${orderBook.bidRatio}%` }} />
-                        <div className="bg-[#F6465D] h-full" style={{ width: `${orderBook.askRatio}%` }} />
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex-1 flex flex-col">
-                    <div className="px-2.5 py-2 grid grid-cols-3 text-xs font-medium text-[#9B8F79] border-b border-[#33353B]">
-                      <span className="truncate">Price(USDT)</span>
-                      <span className="text-right truncate">Qty({pair.base_asset})</span>
-                      <span className="text-right truncate">Time</span>
-                    </div>
-                    <div className="divide-y divide-transparent py-1 text-xs font-mono-tabular overflow-y-auto">
-                      {recentTrades.map((tr) => (
-                        <div key={tr.id} className="px-2.5 py-1.5 grid grid-cols-3 items-center">
-                          <span className={tr.isBuy ? 'text-[#3FE397] font-medium' : 'text-[#F6465D] font-medium'}>
-                            {formatUsd(tr.price, priceDecimals)}
-                          </span>
-                          <span className="text-right text-[#E2E2EA]">{tr.qty.toFixed(bookQtyDecimals)}</span>
-                          <span className="text-right text-[#9B8F79]">{tr.timeStr}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-            {/* LEFT COLUMN ON DESKTOP & MOBILE: BYBIT/BINANCE TRADE ORDER TICKET */}
+              {/* RIGHT COLUMN ON DESKTOP: BYBIT/BINANCE TRADE ORDER TICKET */}
             <form
               onSubmit={handleSubmitOrder}
-              className="flex max-lg:col-span-7 max-lg:order-2 max-lg:border-0 lg:col-span-1 lg:order-1 min-w-0 border border-[#33353B] rounded-xl max-lg:rounded-none bg-[#191B21] max-lg:bg-[#0B0E11] p-2.5 max-lg:px-2.5 max-lg:py-2.5 lg:p-3.5 flex-col gap-2.5 lg:gap-3"
+              className="lg:order-3 min-w-0 flex flex-col border border-[#33353B] rounded-xl bg-[#191B21] p-3.5"
             >
             {(() => {
               const isBuy = side === 'BUY';
@@ -3098,8 +3786,171 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             })()}
             </form>
 
-            {/* MOBILE COMPACT ORDER BOOK (5 COLS BESIDE TRADE FORM) */}
-            <div className="lg:hidden max-lg:order-2 col-span-5 min-w-0 border-l border-[#1F232D] rounded-none bg-transparent pl-1.5 pr-0 py-0 flex flex-col">
+            {/* MIDDLE COLUMN ON DESKTOP: ORDER BOOK & RECENT TRADES */}
+              <div className="hidden lg:flex lg:order-2 min-w-0 border border-[#33353B] rounded-xl bg-[#191B21] flex-col overflow-hidden">
+                {/* Tabs: Order Book | Recent Trades */}
+                <div className="px-2 h-10 border-b border-[#33353B] flex items-center gap-2.5 text-xs xl:text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setCenterBookTab('ORDER_BOOK')}
+                    className={`h-10 border-b-2 font-semibold transition-colors whitespace-nowrap ${
+                      centerBookTab === 'ORDER_BOOK'
+                        ? 'border-[#F0B90B] text-[#E2E2EA]'
+                        : 'border-transparent text-[#9B8F79] hover:text-[#E2E2EA]'
+                    }`}
+                  >
+                    Order Book
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCenterBookTab('RECENT_TRADES')}
+                    className={`h-10 border-b-2 font-semibold transition-colors whitespace-nowrap ${
+                      centerBookTab === 'RECENT_TRADES'
+                        ? 'border-[#F0B90B] text-[#E2E2EA]'
+                        : 'border-transparent text-[#9B8F79] hover:text-[#E2E2EA]'
+                    }`}
+                  >
+                    Recent Trades
+                  </button>
+                </div>
+
+                {centerBookTab === 'ORDER_BOOK' ? (
+                  <div className="flex-1 flex flex-col justify-between">
+                    {/* Controls: All/Bids/Asks & Step Precision */}
+                    <div className="px-2 py-2 border-b border-[#33353B] flex items-center justify-between gap-1">
+                      <div className="flex items-center gap-0.5">
+                        {(['BOTH', 'BIDS', 'ASKS'] as BookFilter[]).map((f) => (
+                          <button
+                            key={f}
+                            type="button"
+                            onClick={() => setBookFilter(f)}
+                            className={`px-1.5 py-0.5 text-xs font-medium rounded ${
+                              bookFilter === f ? 'bg-[#F0B90B] text-[#111319] font-bold' : 'text-[#9B8F79] hover:bg-[#282A30] hover:text-[#E2E2EA]'
+                            }`}
+                          >
+                            {f === 'BOTH' ? 'All' : f === 'BIDS' ? 'Buy' : 'Sell'}
+                          </button>
+                        ))}
+                      </div>
+
+                      <SelectDropdown
+                        value={priceStepMultiplier}
+                        onChange={(val) => setPriceStepMultiplier(val)}
+                        align="right"
+                        options={[
+                          { value: 1 as const, label: '0.1' },
+                          { value: 5 as const, label: '0.5' },
+                          { value: 10 as const, label: '1.0' },
+                        ]}
+                        buttonClassName="h-6 px-2 text-xs font-mono-tabular bg-[#282A30] border border-[#33353B] rounded text-[#D3C5AC] hover:bg-[#33353B]"
+                        menuClassName="w-20 font-mono-tabular"
+                      />
+                    </div>
+
+                    <div className="px-2.5 py-1.5 grid grid-cols-3 text-xs font-medium text-[#9B8F79]">
+                      <span className="truncate">Price(USDT)</span>
+                      <span className="text-right truncate">Qty({pair.base_asset})</span>
+                      <span className="text-right truncate">Total({pair.base_asset})</span>
+                    </div>
+
+                    {/* ASKS */}
+                    {bookFilter !== 'BIDS' && (
+                      <div className="text-xs font-mono-tabular">
+                        {orderBook.asks.map((row, idx) => (
+                          <button
+                            key={`ask-${idx}`}
+                            type="button"
+                            onClick={() => handleSelectBookPrice(row.price)}
+                            className="w-full relative px-2.5 py-1 grid grid-cols-3 items-center text-left hover:bg-[#282A30]"
+                          >
+                            <span
+                              className="absolute right-0 top-0 bottom-0 bg-[#F6465D]/15 pointer-events-none"
+                              style={{ width: `${row.depthPct}%` }}
+                            />
+                            <span className="relative text-[#F6465D] font-medium truncate">
+                              {formatUsd(row.price, priceDecimals)}
+                            </span>
+                            <span className="relative text-right text-[#E2E2EA] truncate">{row.qty.toFixed(bookQtyDecimals)}</span>
+                            <span className="relative text-right text-[#9B8F79] truncate">{row.total.toFixed(bookQtyDecimals)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* MIDDLE LIVE PRICE LINE */}
+                    <div className="px-2.5 py-1.5 my-0.5 border-y border-[#33353B] bg-[#282A30] flex items-center justify-between gap-1">
+                      <span
+                        className={`text-xs font-bold font-mono-tabular whitespace-nowrap ${
+                          pair.change_24h_pct >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                        }`}
+                      >
+                        {formatUsd(pair.current_price, priceDecimals)}
+                      </span>
+                      <span className="text-xs font-mono-tabular text-[#9B8F79] whitespace-nowrap truncate">
+                        ≈${formatUsd(pair.current_price, priceDecimals)}
+                      </span>
+                    </div>
+
+                    {/* BIDS */}
+                    {bookFilter !== 'ASKS' && (
+                      <div className="text-xs font-mono-tabular">
+                        {orderBook.bids.map((row, idx) => (
+                          <button
+                            key={`bid-${idx}`}
+                            type="button"
+                            onClick={() => handleSelectBookPrice(row.price)}
+                            className="w-full relative px-2.5 py-1 grid grid-cols-3 items-center text-left hover:bg-[#282A30]"
+                          >
+                            <span
+                              className="absolute right-0 top-0 bottom-0 bg-[#3FE397]/15 pointer-events-none"
+                              style={{ width: `${row.depthPct}%` }}
+                            />
+                            <span className="relative text-[#3FE397] font-medium truncate">
+                              {formatUsd(row.price, priceDecimals)}
+                            </span>
+                            <span className="relative text-right text-[#E2E2EA] truncate">{row.qty.toFixed(bookQtyDecimals)}</span>
+                            <span className="relative text-right text-[#9B8F79] truncate">{row.total.toFixed(bookQtyDecimals)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* BOTTOM B / S SENTIMENT RATIO BAR */}
+                    <div className="px-2.5 py-2 border-t border-[#33353B]">
+                      <div className="flex items-center justify-between text-xs font-mono-tabular mb-1">
+                        <span className="text-[#3FE397] font-semibold">B {orderBook.bidRatio}%</span>
+                        <span className="text-[#F6465D] font-semibold">{orderBook.askRatio}% S</span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-[#282A30]">
+                        <div className="bg-[#3FE397] h-full" style={{ width: `${orderBook.bidRatio}%` }} />
+                        <div className="bg-[#F6465D] h-full" style={{ width: `${orderBook.askRatio}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex-1 flex flex-col">
+                    <div className="px-2.5 py-2 grid grid-cols-3 text-xs font-medium text-[#9B8F79] border-b border-[#33353B]">
+                      <span className="truncate">Price(USDT)</span>
+                      <span className="text-right truncate">Qty({pair.base_asset})</span>
+                      <span className="text-right truncate">Time</span>
+                    </div>
+                    <div className="divide-y divide-transparent py-1 text-xs font-mono-tabular overflow-y-auto">
+                      {recentTrades.map((tr) => (
+                        <div key={tr.id} className="px-2.5 py-1.5 grid grid-cols-3 items-center">
+                          <span className={tr.isBuy ? 'text-[#3FE397] font-medium' : 'text-[#F6465D] font-medium'}>
+                            {formatUsd(tr.price, priceDecimals)}
+                          </span>
+                          <span className="text-right text-[#E2E2EA]">{tr.qty.toFixed(bookQtyDecimals)}</span>
+                          <span className="text-right text-[#9B8F79]">{tr.timeStr}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+            {/* MOBILE ORDER BOOK BELOW THE TRADE TICKET */}
+            <div className="lg:hidden min-w-0 border-t border-[#1F232D] bg-[#0B0E11] px-3 py-2 flex flex-col">
               <div>
                 <div className="flex items-center justify-between text-[9.5px] text-[#848E9C] px-0.5 pb-1.5 pt-1 border-b border-[#1F232D] mb-1">
                   <span>Price<br/>(USDT)</span>
@@ -3187,7 +4038,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       )}
 
       {/* BOTTOM FULL-WIDTH ORDERS & FUNDS DOCK */}
-      <div className="border border-[#33353B] max-lg:border-x-0 max-lg:border-b-0 max-lg:border-t-[#2B303C] rounded-xl max-lg:rounded-none bg-[#191B21] max-lg:bg-transparent overflow-hidden">
+      <div className="hidden lg:block border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
         <div className="px-4 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between overflow-x-auto">
           <div className="flex items-center gap-6">
             {(
@@ -3966,72 +4817,859 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
         </div>
       </div>
 
-      {/* MOBILE PAIR SELECTOR BOTTOM SHEET (< 1024px) */}
+      {/* MOBILE FULL-SCREEN CANDLESTICK CHART OVERLAY (< 1024px) */}
+      {mobileFullChartOpen && pair && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${pair.symbol} Candlestick Chart`}
+          className="lg:hidden fixed inset-0 z-50 bg-[#0B0E11] text-[#EAECEF] flex flex-col overflow-hidden"
+        >
+          {/* Top AppBar (Binance Style) */}
+          <header className="shrink-0 h-13 px-3 flex items-center justify-between bg-[#0B0E11] border-b border-[#1E2329]">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Go back"
+                onClick={() => setMobileFullChartOpen(false)}
+                className="w-9 h-9 -ml-1 flex items-center justify-center text-[#EAECEF] hover:text-[#F0B90B] rounded-full"
+              >
+                <span className="material-symbols-outlined text-[22px]">arrow_back</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileFullChartOpen(false);
+                  setMobilePairSheetOpen(true);
+                }}
+                className="flex items-center gap-1 text-[17px] leading-[22px] font-bold text-[#EAECEF]"
+              >
+                <span>{pair.symbol}</span>
+                <span className="material-symbols-outlined text-[18px] text-[#848E9C]">arrow_drop_down</span>
+              </button>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Favorite"
+                onClick={() => toggleFavorite(pair.symbol)}
+                className="w-9 h-9 flex items-center justify-center text-[#848E9C] hover:text-[#F0B90B] rounded-full transition-colors"
+              >
+                <span
+                  className={`material-symbols-outlined text-[20px] ${isFavorite ? 'text-[#F0B90B]' : ''}`}
+                  style={isFavorite ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                >
+                  star
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label="Share Chart"
+                onClick={() => sharePair(pair.symbol)}
+                className="w-9 h-9 flex items-center justify-center text-[#848E9C] hover:text-[#EAECEF] rounded-full transition-colors"
+              >
+                <span className="material-symbols-outlined text-[20px]">share</span>
+              </button>
+            </div>
+          </header>
+
+          {/* Scrollable Body */}
+          <div className="flex-1 overflow-y-auto px-3 pt-2.5 pb-24 space-y-2 select-none">
+            {/* 1. Top Price Summary & 24h Stats Header (Binance Exact Layout) */}
+            <section className="flex items-start justify-between gap-2 py-1.5 px-1">
+              <div className="flex flex-col min-w-0">
+                <span
+                  className={`text-[28px] leading-[32px] font-bold tracking-[-0.02em] font-mono-tabular ${
+                    pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                  }`}
+                >
+                  {formatUsd(pair.current_price, priceDecimals)}
+                </span>
+                <div className="flex items-center gap-1.5 mt-1 text-[12px] leading-[16px] font-mono-tabular">
+                  <span className="text-[#EAECEF]">≈ ${formatUsd(pair.current_price, priceDecimals)}</span>
+                  <span
+                    className={`font-semibold ${
+                      pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'
+                    }`}
+                  >
+                    {pair.change_24h_pct >= 0 ? '+' : ''}
+                    {pair.change_24h_pct.toFixed(2)}%
+                  </span>
+                </div>
+              </div>
+
+              {/* 24h Compact Key Stats Grid */}
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-right shrink-0">
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-[#848E9C]">24h High</span>
+                  <span className="text-[11px] text-[#EAECEF] font-medium font-mono-tabular">
+                    {formatUsd(high24h, priceDecimals)}
+                  </span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-[#848E9C]">24h Vol({pair.base_asset})</span>
+                  <span className="text-[11px] text-[#EAECEF] font-medium font-mono-tabular">
+                    {formatCompactNumber(pair.current_price > 0 ? turnover24h / pair.current_price : 0)}
+                  </span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-[#848E9C]">24h Low</span>
+                  <span className="text-[11px] text-[#EAECEF] font-medium font-mono-tabular">
+                    {formatUsd(low24h, priceDecimals)}
+                  </span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-[#848E9C]">24h Vol(USDT)</span>
+                  <span className="text-[11px] text-[#EAECEF] font-medium font-mono-tabular">
+                    {formatCompactNumber(turnover24h)}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            {/* 2. Binance Timeframe Interval Selection Bar */}
+            <section className="flex items-center justify-between border-y border-[#1E2329] px-1 overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setChartStyle(chartStyle === 'GRAPH' ? 'CANDLES' : 'GRAPH')}
+                  className={`py-2 text-[12px] leading-[16px] relative transition-colors ${
+                    chartStyle === 'GRAPH'
+                      ? 'text-[#EAECEF] font-bold'
+                      : 'text-[#848E9C] hover:text-[#EAECEF] font-medium'
+                  }`}
+                >
+                  Line
+                  {chartStyle === 'GRAPH' && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F0B90B] rounded-full" />
+                  )}
+                </button>
+                {(['1m', '5m', '15m', '1h', '4h', '1d'] as const).map((tf) => {
+                  const active = timeframe === tf && chartStyle !== 'GRAPH';
+                  return (
+                    <button
+                      key={tf}
+                      type="button"
+                      onClick={() => {
+                        setTimeframe(tf);
+                        if (chartStyle === 'GRAPH') setChartStyle('CANDLES');
+                      }}
+                      className={`py-2 text-[12px] leading-[16px] relative transition-colors ${
+                        active
+                          ? 'text-[#EAECEF] font-bold'
+                          : 'text-[#848E9C] hover:text-[#EAECEF] font-medium'
+                      }`}
+                    >
+                      {tf === '1d' ? '1D' : tf}
+                      {active && (
+                        <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F0B90B] rounded-full" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* 3. Dynamic Binance Candlestick Chart Stage & Indicators */}
+            <section className="flex flex-col bg-[#0B0E11] pt-1 relative overflow-hidden">
+              <div className="flex items-center flex-wrap gap-x-2.5 gap-y-0.5 text-[10px] leading-[14px] mb-1 px-1 z-10 font-mono-tabular">
+                {showMa && (
+                  <>
+                    <span className="text-[#F0B90B]">
+                      MA(7): <span className="tabular-nums">{activeMa7 ? formatUsd(activeMa7, priceDecimals) : '—'}</span>
+                    </span>
+                    <span className="text-[#E879F9]">
+                      MA(25):{' '}
+                      <span className="tabular-nums">{activeMa25 ? formatUsd(activeMa25, priceDecimals) : '—'}</span>
+                    </span>
+                  </>
+                )}
+                {showEma && (
+                  <span className="text-[#38BDF8]">
+                    EMA(12):{' '}
+                    <span className="tabular-nums">{activeEma12 ? formatUsd(activeEma12, priceDecimals) : '—'}</span>
+                  </span>
+                )}
+                {showBoll && (
+                  <span className="text-[#F0B90B]">
+                    BOLL(20,2)
+                  </span>
+                )}
+              </div>
+
+              {(() => {
+                const sliceCount = 30;
+                const startIdx = Math.max(0, candles.length - sliceCount);
+                const slice = candles.slice(startIdx);
+                const ma7Slice = indicators.ma7.slice(startIdx);
+                const ma25Slice = indicators.ma25.slice(startIdx);
+                const ema12Slice = indicators.ema12.slice(startIdx);
+                const bollUpSlice = indicators.bollUpper.slice(startIdx);
+                const bollMidSlice = indicators.bollMid.slice(startIdx);
+                const bollLowSlice = indicators.bollLower.slice(startIdx);
+                const rsiSlice = indicators.rsi.slice(startIdx);
+
+                if (slice.length === 0) {
+                  return (
+                    <div className="w-full h-64 flex items-center justify-center text-xs text-[#848E9C]">
+                      Loading market candles...
+                    </div>
+                  );
+                }
+
+                const highs = slice.map((c) => c.high);
+                const lows = slice.map((c) => c.low);
+                const maxP = Math.max(...highs);
+                const minP = Math.min(...lows);
+                const span = Math.max(maxP - minP, maxP * 0.002 || 1);
+                const maxVol = Math.max(...slice.map((c) => c.vol || 1), 1);
+                const maxIdx = highs.indexOf(maxP);
+                const minIdx = lows.indexOf(minP);
+
+                const W = 300;
+                const H = 240;
+                const padTop = 18;
+                const padBottom = 18;
+                const yFor = (val: number) => padTop + ((maxP - val) / span) * (H - padTop - padBottom);
+                const stepX = W / Math.max(1, slice.length);
+                const barW = Math.max(3, Math.min(8, stepX * 0.62));
+
+                const buildPath = (arr: (number | null)[], yMapper = yFor) =>
+                  arr
+                    .map((v, idx) => {
+                      if (v === null || !Number.isFinite(v)) return null;
+                      const x = idx * stepX + stepX / 2;
+                      const y = yMapper(v);
+                      return `${idx === 0 || arr[idx - 1] === null ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+                    })
+                    .filter(Boolean)
+                    .join(' ');
+
+                const axisTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => maxP - r * span);
+                const liveY = yFor(pair.current_price);
+                const liveTopPx = Math.max(4, Math.min(234, (liveY / H) * 256 - 9));
+                const latestRsi = rsiSlice[rsiSlice.length - 1];
+
+                return (
+                  <>
+                    <div className="relative w-full h-64 flex">
+                      <svg className="w-[82%] h-full overflow-visible" preserveAspectRatio="none" viewBox={`0 0 ${W} ${H}`}>
+                        <line stroke="#1E2329" strokeDasharray="2,3" strokeWidth="0.8" x1="0" x2={W} y1="24" y2="24" />
+                        <line stroke="#1E2329" strokeDasharray="2,3" strokeWidth="0.8" x1="0" x2={W} y1="80" y2="80" />
+                        <line stroke="#1E2329" strokeDasharray="2,3" strokeWidth="0.8" x1="0" x2={W} y1="136" y2="136" />
+                        <line stroke="#1E2329" strokeDasharray="2,3" strokeWidth="0.8" x1="0" x2={W} y1="192" y2="192" />
+
+                        {showBoll && (
+                          <>
+                            <path d={buildPath(bollUpSlice)} fill="none" opacity="0.75" stroke="#F0B90B" strokeWidth="1" strokeDasharray="2 2" />
+                            <path d={buildPath(bollMidSlice)} fill="none" opacity="0.75" stroke="#E879F9" strokeWidth="1" />
+                            <path d={buildPath(bollLowSlice)} fill="none" opacity="0.75" stroke="#38BDF8" strokeWidth="1" strokeDasharray="2 2" />
+                          </>
+                        )}
+                        {showMa && (
+                          <>
+                            <path d={buildPath(ma25Slice)} fill="none" opacity="0.9" stroke="#E879F9" strokeWidth="1.2" />
+                            <path d={buildPath(ma7Slice)} fill="none" stroke="#F0B90B" strokeWidth="1.3" />
+                          </>
+                        )}
+                        {showEma && (
+                          <path d={buildPath(ema12Slice)} fill="none" opacity="0.85" stroke="#38BDF8" strokeWidth="1.2" />
+                        )}
+
+                        {chartStyle === 'GRAPH' ? (
+                          <path
+                            d={buildPath(slice.map((c) => c.close))}
+                            fill="none"
+                            stroke="#F0B90B"
+                            strokeWidth="1.8"
+                          />
+                        ) : (
+                          slice.map((c, idx) => {
+                            const xCenter = idx * stepX + stepX / 2;
+                            const isBull = c.close >= c.open;
+                            const color = isBull ? '#0ECB81' : '#F6465D';
+                            const yHigh = yFor(c.high);
+                            const yLow = yFor(c.low);
+                            const yOpen = yFor(c.open);
+                            const yClose = yFor(c.close);
+                            const bodyTop = Math.min(yOpen, yClose);
+                            const bodyH = Math.max(1.8, Math.abs(yClose - yOpen));
+                            return (
+                              <g key={c.time || idx}>
+                                <line stroke={color} strokeWidth="1.1" x1={xCenter} x2={xCenter} y1={yHigh} y2={yLow} />
+                                <rect
+                                  fill={chartStyle === 'HOLLOW' && isBull ? 'transparent' : color}
+                                  stroke={color}
+                                  strokeWidth={chartStyle === 'HOLLOW' && isBull ? '1.1' : '0'}
+                                  height={bodyH}
+                                  width={barW}
+                                  x={xCenter - barW / 2}
+                                  y={bodyTop}
+                                />
+                              </g>
+                            );
+                          })
+                        )}
+
+                        {/* High & Low Wick Callouts (Binance Style) */}
+                        {maxIdx >= 0 && (
+                          <text
+                            x={Math.min(W - 42, Math.max(4, maxIdx * stepX + stepX / 2))}
+                            y={Math.max(10, yFor(maxP) - 4)}
+                            fill="#848E9C"
+                            fontSize="8.5"
+                            fontFamily="monospace"
+                          >
+                            {formatUsd(maxP, priceDecimals)}
+                          </text>
+                        )}
+                        {minIdx >= 0 && (
+                          <text
+                            x={Math.min(W - 42, Math.max(4, minIdx * stepX + stepX / 2))}
+                            y={Math.min(H - 4, yFor(minP) + 10)}
+                            fill="#848E9C"
+                            fontSize="8.5"
+                            fontFamily="monospace"
+                          >
+                            {formatUsd(minP, priceDecimals)}
+                          </text>
+                        )}
+
+                        <line
+                          stroke={pair.change_24h_pct >= 0 ? '#0ECB81' : '#F6465D'}
+                          strokeDasharray="2,2"
+                          strokeWidth="1"
+                          x1="0"
+                          x2={W}
+                          y1={liveY}
+                          y2={liveY}
+                        />
+                      </svg>
+
+                      {/* Right-side Price Axis & Current Price Tag */}
+                      <div className="w-[18%] h-full flex flex-col justify-between pl-1.5 text-[10px] text-[#848E9C] relative select-none font-mono-tabular">
+                        {axisTicks.map((tick, idx) => (
+                          <span key={idx} className="tabular-nums truncate">
+                            {formatUsd(tick, priceDecimals)}
+                          </span>
+                        ))}
+                        <div
+                          className={`absolute right-0 text-[10px] font-bold px-1 py-0.5 rounded-l shadow-sm tabular-nums text-[#0B0E11] ${
+                            pair.change_24h_pct >= 0 ? 'bg-[#0ECB81]' : 'bg-[#F6465D]'
+                          }`}
+                          style={{ top: `${liveTopPx}px` }}
+                        >
+                          {formatUsd(pair.current_price, priceDecimals)}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Time Axis Row */}
+                    <div className="flex items-center justify-between w-[82%] pt-1 text-[#848E9C] text-[10px] tabular-nums font-mono-tabular">
+                      {[0, 0.25, 0.5, 0.75, 1].map((r, idx) => {
+                        const c = slice[Math.min(slice.length - 1, Math.floor(r * (slice.length - 1)))];
+                        const lbl = c?.time
+                          ? new Date(c.time).toLocaleTimeString('en-US', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              hour12: false,
+                            })
+                          : '';
+                        return <span key={idx}>{lbl}</span>;
+                      })}
+                    </div>
+
+                    {/* Volume Indicator Sub-Chart */}
+                    <div className="mt-2 pt-1.5 border-t border-[#1E2329]">
+                      <div className="flex items-center gap-3 text-[10px] mb-1 text-[#848E9C] font-mono-tabular px-1">
+                        <span>
+                          Vol({pair.base_asset}):{' '}
+                          <span className="text-[#EAECEF]">
+                            {formatCompactNumber(slice[slice.length - 1]?.vol || 0)}
+                          </span>
+                        </span>
+                      </div>
+                      <div className="w-[82%] h-12 flex items-end justify-between gap-0.5">
+                        {slice.map((c, idx) => {
+                          const isBull = c.close >= c.open;
+                          const hPct = Math.max(10, Math.round(((c.vol || 1) / maxVol) * 100));
+                          return (
+                            <div
+                              key={idx}
+                              className={`flex-1 ${isBull ? 'bg-[#0ECB81]/80' : 'bg-[#F6465D]/80'}`}
+                              style={{ height: `${hPct}%` }}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* RSI(14) Sub-Chart when toggled */}
+                    {showRsi && (
+                      <div className="mt-2 pt-1.5 border-t border-[#1E2329]">
+                        <div className="flex items-center justify-between text-[10px] mb-1 px-1 font-mono-tabular">
+                          <span className="text-[#E879F9]">
+                            RSI(14): {latestRsi !== null && latestRsi !== undefined ? latestRsi.toFixed(2) : '—'}
+                          </span>
+                          <span className="text-[#848E9C]">70 / 30</span>
+                        </div>
+                        <svg className="w-[82%] h-12" viewBox={`0 0 ${W} 48`} preserveAspectRatio="none">
+                          <line x1="0" x2={W} y1="14" y2="14" stroke="#1E2329" strokeDasharray="2 2" strokeWidth="0.8" />
+                          <line x1="0" x2={W} y1="34" y2="34" stroke="#1E2329" strokeDasharray="2 2" strokeWidth="0.8" />
+                          <path
+                            d={buildPath(rsiSlice, (val) => 44 - (Math.max(0, Math.min(100, val)) / 100) * 40)}
+                            fill="none"
+                            stroke="#E879F9"
+                            strokeWidth="1.4"
+                          />
+                        </svg>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+            </section>
+
+            {/* 4. Binance Technical Indicators Selector Strip */}
+            <section className="flex items-center gap-2 px-2 py-1.5 overflow-x-auto no-scrollbar border-y border-[#1E2329] bg-[#0B0E11]">
+              <button
+                type="button"
+                onClick={() => setShowMa((v) => !v)}
+                className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                  showMa ? 'text-[#F0B90B] bg-[#1E2329]' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                }`}
+              >
+                MA
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowEma((v) => !v)}
+                className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                  showEma ? 'text-[#F0B90B] bg-[#1E2329]' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                }`}
+              >
+                EMA
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowBoll((v) => !v)}
+                className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                  showBoll ? 'text-[#F0B90B] bg-[#1E2329]' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                }`}
+              >
+                BOLL
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRsi((v) => !v)}
+                className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                  showRsi ? 'text-[#F0B90B] bg-[#1E2329]' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                }`}
+              >
+                RSI
+              </button>
+            </section>
+
+            {/* 5. Order Book & Sentiment Peek Module */}
+            <section className="flex flex-col bg-[#181A20] rounded-xl p-3.5 shadow-sm">
+              <div className="flex items-center justify-between pb-2">
+                <div className="flex items-center gap-4">
+                  {(
+                    [
+                      { key: 'BOOK', label: 'Order Book' },
+                      { key: 'TRADES', label: 'Trades' },
+                      { key: 'INFO', label: 'Coin Info' },
+                    ] as const
+                  ).map((t) => (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => setMobChartPeekTab(t.key)}
+                      className={`text-[16px] leading-[22px] font-semibold pb-0.5 transition-colors ${
+                        mobChartPeekTab === t.key
+                          ? 'text-on-surface border-b-2 border-primary'
+                          : 'text-on-surface-variant hover:text-on-surface'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-[11px] text-on-surface-variant font-mono-tabular">
+                  {(Math.pow(10, -priceDecimals) * priceStepMultiplier).toFixed(priceDecimals)}
+                </span>
+              </div>
+
+              {mobChartPeekTab === 'BOOK' && (
+                <>
+                  <div className="grid grid-cols-2 gap-3 pt-2">
+                    <div className="flex flex-col gap-1.5 text-[11px] font-mono-tabular">
+                      <div className="flex justify-between text-on-surface-variant font-medium">
+                        <span>Bid (USDT)</span>
+                        <span>Qty</span>
+                      </div>
+                      {orderBook.bids.slice(0, 4).map((b, idx) => (
+                        <div key={idx} className="relative flex justify-between py-0.5 overflow-hidden rounded px-1">
+                          <div
+                            className="absolute inset-y-0 left-0 bg-secondary/15 rounded-r"
+                            style={{ width: `${b.depthPct}%` }}
+                          />
+                          <span className="relative text-secondary font-semibold tabular-nums">
+                            {formatUsd(b.price, priceDecimals)}
+                          </span>
+                          <span className="relative text-on-surface tabular-nums">
+                            {b.qty.toFixed(Math.min(3, qtyDecimals))}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-col gap-1.5 text-[11px] font-mono-tabular">
+                      <div className="flex justify-between text-on-surface-variant font-medium">
+                        <span>Ask (USDT)</span>
+                        <span>Qty</span>
+                      </div>
+                      {orderBook.asks.slice(-4).reverse().map((a, idx) => (
+                        <div key={idx} className="relative flex justify-between py-0.5 overflow-hidden rounded px-1">
+                          <div
+                            className="absolute inset-y-0 right-0 bg-error/15 rounded-l"
+                            style={{ width: `${a.depthPct}%` }}
+                          />
+                          <span className="relative text-error font-semibold tabular-nums">
+                            {formatUsd(a.price, priceDecimals)}
+                          </span>
+                          <span className="relative text-on-surface tabular-nums">
+                            {a.qty.toFixed(Math.min(3, qtyDecimals))}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1 mt-3 pt-2">
+                    <div className="flex justify-between text-[11px] font-mono-tabular">
+                      <span className="text-secondary font-semibold">Buy {orderBook.bidRatio}%</span>
+                      <span className="text-error font-semibold">{orderBook.askRatio}% Sell</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-surface-variant rounded-full overflow-hidden flex">
+                      <div className="h-full bg-secondary transition-all duration-300" style={{ width: `${orderBook.bidRatio}%` }} />
+                      <div className="h-full bg-error transition-all duration-300" style={{ width: `${orderBook.askRatio}%` }} />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {mobChartPeekTab === 'TRADES' && (
+                <div className="pt-2 space-y-1.5 text-xs font-mono-tabular">
+                  {recentTrades.slice(0, 6).map((tr) => (
+                    <div key={tr.id} className="flex items-center justify-between py-1">
+                      <span className={tr.isBuy ? 'text-secondary font-semibold' : 'text-error font-semibold'}>
+                        {formatUsd(tr.price, priceDecimals)}
+                      </span>
+                      <span className="text-on-surface">{tr.qty.toFixed(Math.min(4, qtyDecimals))}</span>
+                      <span className="text-on-surface-variant">{tr.timeStr}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {mobChartPeekTab === 'INFO' && (
+                <div className="pt-2 space-y-2 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-on-surface-variant">Asset Name</span>
+                    <span className="text-on-surface font-semibold">{pair.name}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-on-surface-variant">Spread</span>
+                    <span className="text-primary font-mono-tabular">
+                      {(pair.spread_bps / 100).toFixed(2)}% ({pair.spread_bps} bps)
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-on-surface-variant">24h Turnover</span>
+                    <span className="text-on-surface font-mono-tabular">${formatUsd(turnover24h, 0)}</span>
+                  </div>
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* 6. Fixed Floating Bottom Quick-Action Execution Bar (Binance Style) */}
+          <aside className="fixed bottom-0 left-0 right-0 z-50 bg-[#0B0E11]/95 backdrop-blur-lg border-t border-[#1E2329] px-3 py-2.5 pb-safe">
+            <div className="flex items-center gap-2.5 max-w-lg mx-auto">
+              <div className="flex-1 grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSide('BUY');
+                    setMobileFullChartOpen(false);
+                  }}
+                  className="h-10 flex items-center justify-center gap-1 rounded-md bg-[#0ECB81] text-[#0B0E11] text-[14px] font-bold active:scale-[0.98] transition-transform"
+                >
+                  <span>Buy</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSide('SELL');
+                    setMobileFullChartOpen(false);
+                  }}
+                  className="h-10 flex items-center justify-center gap-1 rounded-md bg-[#F6465D] text-white text-[14px] font-bold active:scale-[0.98] transition-transform"
+                >
+                  <span>Sell</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* MOBILE MARKETS FULLSCREEN OVERLAY (< 1024px) */}
       {mobilePairSheetOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end"
-          onClick={() => setMobilePairSheetOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Markets"
+          className="lg:hidden fixed inset-0 z-50 bg-surface text-on-surface flex flex-col overflow-hidden"
         >
-          <div
-            className="w-full max-h-[82vh] bg-[#181A20] rounded-none border-t border-[#2B303C] p-4 flex flex-col gap-3 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-10 h-1 rounded-full bg-[#33353B] mx-auto shrink-0" />
-            <div className="flex items-center justify-between gap-2">
-              <div className="text-sm font-bold text-[#F8FAFC]">Select Spot Market</div>
-              <span className="text-xs font-mono-tabular text-[#64748B]">
-                {filteredMarkets.length} / {markets.length} Coins
-              </span>
+          {/* TopAppBar + Filters */}
+          <header className="shrink-0 bg-surface">
+            <div className="flex justify-between items-center w-full px-4 h-14">
+              <button
+                type="button"
+                aria-label="Back"
+                onClick={() => setMobilePairSheetOpen(false)}
+                className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-high hover:text-on-surface active:scale-95 transition-all duration-150"
+              >
+                <span className="material-symbols-outlined text-[22px]">arrow_back</span>
+              </button>
+              <h2 className="text-[18px] leading-[24px] font-bold text-on-surface tracking-tight">Markets</h2>
+              <button
+                type="button"
+                aria-label="Close Markets"
+                onClick={() => setMobilePairSheetOpen(false)}
+                className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-high hover:text-on-surface active:scale-95 transition-all duration-150"
+              >
+                <span className="material-symbols-outlined text-[22px]">close</span>
+              </button>
             </div>
-            <div className="relative">
-              <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={pairSearch}
-                onChange={(e) => setPairSearch(e.target.value)}
-                placeholder="Search coin (BTC, ETH, SOL...)"
-                className="w-full h-10 pl-9 pr-3 text-xs bg-transparent border-x-0 border-t-0 border-b border-[#2B303C] text-[#F8FAFC] placeholder-[#64748B] rounded-none focus:outline-none focus:border-[#F0B90B]"
-              />
+
+            {/* 1. Top Search Bar */}
+            <div className="px-4 pb-3 flex items-center gap-3">
+              <div className="relative flex-1">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">
+                  search
+                </span>
+                <input
+                  type="text"
+                  value={pairSearch}
+                  onChange={(e) => setPairSearch(e.target.value)}
+                  placeholder="Search Coin Pairs"
+                  className="w-full h-10 pl-9 pr-4 rounded-full bg-surface-high border border-outline-variant/40 text-on-surface placeholder:text-on-surface-variant text-[14px] leading-[20px] focus:outline-none focus:border-primary-container transition-colors"
+                />
+              </div>
+              <button
+                type="button"
+                aria-label="Favorites Filter"
+                onClick={() =>
+                  setMobileMarketCat((prev) => (prev === 'Favorites' ? 'Spot' : 'Favorites'))
+                }
+                className={`w-10 h-10 shrink-0 rounded-full bg-surface-high border border-outline-variant/40 flex items-center justify-center active:scale-95 transition-all ${
+                  mobileMarketCat === 'Favorites'
+                    ? 'text-primary-container border-primary-container/60'
+                    : 'text-on-surface-variant hover:text-primary-container'
+                }`}
+              >
+                <span
+                  className="material-symbols-outlined text-[20px]"
+                  style={mobileMarketCat === 'Favorites' ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                >
+                  star
+                </span>
+              </button>
             </div>
-            <div className="divide-y divide-[#1F232D] overflow-y-auto -mx-1 px-1">
-              {filteredMarkets.map((m) => {
+
+            {/* 2. Primary Category Tabs */}
+            <nav
+              aria-label="Market Categories"
+              className="px-4 flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-outline-variant/30"
+            >
+              {(['Favorites', 'Spot', 'Futures', 'New', 'Zones'] as const).map((cat) => {
+                const active = mobileMarketCat === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setMobileMarketCat(cat)}
+                    className={`pb-2.5 text-[14px] leading-[20px] whitespace-nowrap border-b-2 transition-colors ${
+                      active
+                        ? 'text-on-surface font-bold border-primary-container'
+                        : 'text-on-surface-variant hover:text-on-surface font-semibold border-transparent'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* 3. Sub-filter Pills */}
+            <div className="px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar bg-surface">
+              {(['All', 'USDT', 'BTC', 'BNB', 'Meme', 'AI', 'Layer 1'] as const).map((pill) => {
+                const active = mobileMarketPill === pill;
+                return (
+                  <button
+                    key={pill}
+                    type="button"
+                    onClick={() => setMobileMarketPill(pill)}
+                    className={`h-7 px-3 rounded-full text-[12px] leading-[16px] font-medium whitespace-nowrap border transition-all ${
+                      active
+                        ? 'bg-surface-high text-primary-container border-primary-container'
+                        : 'bg-surface-low text-on-surface-variant border-outline-variant/30 hover:text-on-surface'
+                    }`}
+                  >
+                    {pill}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 4. Market List Header */}
+            <div className="px-4 py-2 grid grid-cols-12 items-center bg-surface-lowest/60 border-y border-outline-variant/20">
+              {(
+                [
+                  { key: 'vol', label: 'Name / Vol', col: 'col-span-5 justify-start text-left' },
+                  { key: 'price', label: 'Last Price', col: 'col-span-4 justify-end text-right' },
+                  { key: 'chg', label: '24h chg%', col: 'col-span-3 justify-end text-right' },
+                ] as const
+              ).map((col) => (
+                <button
+                  key={col.key}
+                  type="button"
+                  onClick={() => {
+                    if (mobileMarketSortKey === col.key) {
+                      setMobileMarketSortAsc((prev) => !prev);
+                    } else {
+                      setMobileMarketSortKey(col.key);
+                      setMobileMarketSortAsc(false);
+                    }
+                  }}
+                  className={`${col.col} flex items-center gap-1 text-[11px] leading-[14px] font-medium transition-colors ${
+                    mobileMarketSortKey === col.key ? 'text-primary-container' : 'text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  <span>{col.label}</span>
+                  <span className="material-symbols-outlined text-[14px] leading-none">unfold_more</span>
+                </button>
+              ))}
+            </div>
+          </header>
+
+          {/* 5. Crypto Pair Rows */}
+          <div className="flex-1 overflow-y-auto divide-y divide-outline-variant/15 pb-6">
+            {(() => {
+              const q = pairSearch.trim().toLowerCase();
+              const memeSet = new Set(['DOGE', 'SHIB', 'PEPE', 'FLOKI', 'BONK', 'WIF']);
+              const aiSet = new Set(['FET', 'RNDR', 'RENDER', 'TAO', 'AGIX', 'WLD', 'NEAR']);
+
+              let list = markets.filter((m) => {
+                if (mobileMarketCat === 'Favorites' && !favoriteSymbols.includes(m.symbol)) return false;
+                if (q) {
+                  const hay = `${m.symbol} ${m.base_asset} ${m.name}`.toLowerCase();
+                  if (!hay.includes(q)) return false;
+                }
+                if (mobileMarketPill !== 'All') {
+                  if (mobileMarketPill === 'USDT' && !m.symbol.endsWith('/USDT')) return false;
+                  if (mobileMarketPill === 'BTC' && m.base_asset !== 'BTC' && !m.symbol.endsWith('/BTC')) return false;
+                  if (mobileMarketPill === 'BNB' && m.base_asset !== 'BNB' && !m.symbol.endsWith('/BNB')) return false;
+                  if (mobileMarketPill === 'Meme' && !memeSet.has(m.base_asset)) return false;
+                  if (mobileMarketPill === 'AI' && !aiSet.has(m.base_asset)) return false;
+                  if (mobileMarketPill === 'Layer 1' && (memeSet.has(m.base_asset) || aiSet.has(m.base_asset))) {
+                    return false;
+                  }
+                }
+                return true;
+              });
+
+              if (mobileMarketSortKey) {
+                list = [...list].sort((a, b) => {
+                  const valA =
+                    mobileMarketSortKey === 'vol'
+                      ? Number(a.turnover_24h || 0)
+                      : mobileMarketSortKey === 'price'
+                        ? Number(a.current_price || 0)
+                        : Number(a.change_24h_pct || 0);
+                  const valB =
+                    mobileMarketSortKey === 'vol'
+                      ? Number(b.turnover_24h || 0)
+                      : mobileMarketSortKey === 'price'
+                        ? Number(b.current_price || 0)
+                        : Number(b.change_24h_pct || 0);
+                  return mobileMarketSortAsc ? valA - valB : valB - valA;
+                });
+              }
+
+              if (list.length === 0) {
+                return (
+                  <div className="py-12 text-center text-[14px] text-on-surface-variant">
+                    No matching coin pairs found.
+                  </div>
+                );
+              }
+
+              return list.map((m) => {
                 const mDec = getPriceDecimals(m.current_price);
+                const isPos = m.change_24h_pct >= 0;
+                const [baseSym, quoteSym = 'USDT'] = m.symbol.split('/');
+                const isSelected = m.symbol === pair?.symbol;
+
                 return (
                   <button
                     key={`m-pair-${m.symbol}`}
                     type="button"
                     onClick={() => {
                       setSelectedSymbol(m.symbol);
+                      if (mobileMarketCat === 'Futures') setTradeMode('POSITION');
+                      else if (mobileMarketCat === 'Spot') setTradeMode('SPOT');
                       setMobilePairSheetOpen(false);
                     }}
-                    className={`w-full min-h-[52px] py-2.5 px-2.5 flex items-center justify-between text-xs border-l-2 ${
-                      m.symbol === pair?.symbol
-                        ? 'border-l-[#F0B90B] bg-[#F0B90B]/[0.04]'
-                        : 'border-l-transparent hover:bg-[#282A30]'
+                    className={`w-full px-4 min-h-[64px] py-2.5 grid grid-cols-12 items-center text-left hover:bg-surface-low active:bg-surface-container transition-colors ${
+                      isSelected ? 'bg-surface-container/60' : ''
                     }`}
                   >
-                    <span className="inline-flex items-center gap-2.5 min-w-0">
-                      <CryptoIcon symbol={m.base_asset} size="sm" />
-                      <span className="text-left truncate">
-                        <span className="font-bold text-[#F8FAFC] block">{m.base_asset}/USDT</span>
-                        <span className="text-xs text-[#94A3B8]">{m.name}</span>
+                    <div className="col-span-5 flex flex-col min-w-0">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-[16px] leading-[22px] font-semibold text-on-surface">{baseSym}</span>
+                        <span className="text-[12px] leading-[16px] text-on-surface-variant">/ {quoteSym}</span>
+                      </div>
+                      <span className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">
+                        Vol {formatCompactNumber(Number(m.turnover_24h || 0))}
                       </span>
-                    </span>
-                    <span className="text-right font-mono-tabular">
-                      <span className="block font-semibold text-[#F8FAFC]">${formatUsd(m.current_price, mDec)}</span>
+                    </div>
+
+                    <div className="col-span-4 flex flex-col items-end text-right">
+                      <span className="text-[16px] leading-[22px] font-semibold text-on-surface tabular-nums font-mono-tabular">
+                        {formatUsd(m.current_price, mDec)}
+                      </span>
+                      <span className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">
+                        ${formatUsd(m.current_price, mDec)}
+                      </span>
+                    </div>
+
+                    <div className="col-span-3 flex justify-end">
                       <span
-                        className={`block text-xs font-semibold ${
-                          m.change_24h_pct >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                        className={`inline-flex items-center justify-center min-w-[72px] h-8 px-2.5 rounded-lg text-[12px] leading-[16px] font-medium tabular-nums font-mono-tabular ${
+                          isPos ? 'bg-secondary-container/20 text-secondary' : 'bg-tertiary-container/20 text-tertiary'
                         }`}
                       >
-                        {m.change_24h_pct >= 0 ? '+' : ''}
+                        {isPos ? '+' : ''}
                         {m.change_24h_pct.toFixed(2)}%
                       </span>
-                    </span>
+                    </div>
                   </button>
                 );
-              })}
-            </div>
+              });
+            })()}
           </div>
         </div>
       )}

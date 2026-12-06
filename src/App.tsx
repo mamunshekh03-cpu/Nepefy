@@ -188,6 +188,8 @@ export default function App() {
     'Growth & Audit': true,
   });
   const [profileSubTab, setProfileSubTab] = useState<ProfileTab>('PERSONAL');
+  const [fundingInitialMode, setFundingInitialMode] = useState<'DEPOSIT' | 'WITHDRAW' | 'SEND' | null>(null);
+  const [fundingModeNonce, setFundingModeNonce] = useState(0);
   const [spotSelectedSymbol, setSpotSelectedSymbol] = useState<string>('BTC/USDT');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
@@ -1561,7 +1563,16 @@ export default function App() {
                 onRefresh={refreshProfile}
                 onNavigate={(t, symbol) => {
                   if (t === 'profile') setProfileSubTab('PERSONAL');
-                  if (symbol) setSpotSelectedSymbol(symbol);
+                  if (t === 'funding') {
+                    if (symbol === 'DEPOSIT' || symbol === 'WITHDRAW' || symbol === 'SEND') {
+                      setFundingInitialMode(symbol);
+                      setFundingModeNonce((n) => n + 1);
+                    } else {
+                      setFundingInitialMode(null);
+                    }
+                  } else if (symbol) {
+                    setSpotSelectedSymbol(symbol);
+                  }
                   setActiveTab(t as NavKey);
                 }}
               />
@@ -1573,6 +1584,8 @@ export default function App() {
                 ledger={ledger}
                 markets={markets}
                 onRefresh={refreshProfile}
+                initialMode={fundingInitialMode}
+                initialModeNonce={fundingModeNonce}
               />
             )}
             {!isAdmin && activeTab === 'p2p' && (
