@@ -627,6 +627,7 @@ export default function App() {
         window.history.pushState(nextState, '', `${targetPath}${search}`);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('root')?.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
 
@@ -725,6 +726,7 @@ export default function App() {
           setUserMenuOpen(false);
           setActiveTab(nextTab);
           window.scrollTo({ top: 0 });
+          document.getElementById('root')?.scrollTo({ top: 0 });
         }
         return;
       }

@@ -761,7 +761,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   key: 'usdt-funding',
                   symbol: 'USDT',
                   name: 'TetherUS · Main & Funding',
-                  qtyText: formatUsd(fundingUsdt),
+                  qtyText: `$${formatUsd(fundingUsdt)}`,
                   usdValue: fundingUsdt,
                   category: 'FUNDING',
                 });
@@ -786,7 +786,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     key: 'usdt-earn',
                     symbol: 'USDT',
                     name: 'Stake & Presale Earn',
-                    qtyText: formatUsd(earnUsdt),
+                    qtyText: `$${formatUsd(earnUsdt)}`,
                     usdValue: earnUsdt,
                     category: 'EARN',
                   });
@@ -830,9 +830,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           <div className="text-[16px] leading-[22px] font-semibold text-on-surface tabular-nums font-mono-tabular">
                             {hideBalance ? '••••' : item.qtyText}
                           </div>
-                          <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">
-                            {hideBalance ? '••••' : `$${formatUsd(item.usdValue)}`}
-                          </div>
+                          {item.symbol !== 'USDT' && (
+                            <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">
+                              {hideBalance ? '••••' : `$${formatUsd(item.usdValue)}`}
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -874,11 +876,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     const amountText =
                       entry.amount > 0
                         ? isNegative
-                          ? formatUsd(entry.amount)
-                          : `+${formatUsd(entry.amount)}`
+                          ? `$${formatUsd(entry.amount)}`
+                          : `+$${formatUsd(entry.amount)}`
                         : entry.amount < 0
-                          ? `-${formatUsd(Math.abs(entry.amount))}`
-                          : formatUsd(0);
+                          ? `-$${formatUsd(Math.abs(entry.amount))}`
+                          : `$${formatUsd(0)}`;
                     return (
                       <div key={entry.id} className="py-2.5 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
@@ -1125,7 +1127,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   {/* Amount */}
                   <div className="flex flex-col gap-1">
                     <label className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
-                      Amount (Min {formatUsd(minDepositUsd)} USDT)
+                      Amount (Min ${formatUsd(minDepositUsd)} USDT)
                     </label>
                     <div className="relative flex items-center">
                       <input
@@ -1358,12 +1360,12 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         htmlFor="mob-wdr-amount"
                         className="text-[12px] leading-[16px] font-medium text-on-surface-variant"
                       >
-                        Amount (Min {formatUsd(minWithdrawUsd)} USDT)
+                        Amount (Min ${formatUsd(minWithdrawUsd)} USDT)
                       </label>
                       <span className="text-[11px] leading-[14px] text-on-surface-variant">
                         Available:{' '}
                         <span className="text-primary font-semibold tabular-nums font-mono-tabular">
-                          {formatUsd(user.main_balance)} USDT
+                          ${formatUsd(user.main_balance)} USDT
                         </span>
                       </span>
                     </div>
@@ -1516,20 +1518,20 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   <div className="flex items-center justify-between text-[12px] leading-[16px]">
                     <span className="text-on-surface-variant">Withdraw Amount</span>
                     <span className="text-on-surface font-medium tabular-nums font-mono-tabular">
-                      {formatUsd(parsedWdrAmount)} USDT
+                      ${formatUsd(parsedWdrAmount)} USDT
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-[12px] leading-[16px]">
                     <span className="text-on-surface-variant">Network Fee</span>
                     <span className="text-secondary font-medium tabular-nums font-mono-tabular">
-                      {withdrawFeeUsd <= 0 ? '0.00 USDT (Free)' : `${formatUsd(withdrawFeeUsd)} USDT`}
+                      {withdrawFeeUsd <= 0 ? '$0.00 USDT (Free)' : `$${formatUsd(withdrawFeeUsd)} USDT`}
                     </span>
                   </div>
                   <div className="h-px bg-surface-high/60 my-1" />
                   <div className="flex items-center justify-between text-[14px] leading-[20px] font-bold">
                     <span className="text-on-surface">You Will Receive</span>
                     <span className="text-primary tabular-nums font-mono-tabular">
-                      {formatUsd(parsedWdrAmount)} USDT
+                      ${formatUsd(parsedWdrAmount)} USDT
                     </span>
                   </div>
                 </div>
@@ -1655,7 +1657,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       Amount (USDT)
                     </span>
                     <span className="text-[12px] leading-[16px] text-[#f0b90b] font-semibold font-mono-tabular">
-                      Available: {formatUsd(user.main_balance)} USDT
+                      Available: ${formatUsd(user.main_balance)} USDT
                     </span>
                   </div>
 
@@ -1730,20 +1732,20 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <div className="flex items-center justify-between text-[14px] leading-[20px]">
                       <span className="text-on-surface-variant">Send Amount</span>
                       <span className="text-on-surface font-medium font-mono-tabular">
-                        {formatUsd(parsedSendAmount)} USDT
+                        ${formatUsd(parsedSendAmount)} USDT
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-[14px] leading-[20px]">
                       <span className="text-on-surface-variant">Transfer Fee</span>
                       <span className="text-secondary font-medium font-mono-tabular">
-                        {sendFeeUsd <= 0 ? '0.00 USDT (Free)' : `${formatUsd(sendFeeUsd)} USDT`}
+                        {sendFeeUsd <= 0 ? '$0.00 USDT (Free)' : `$${formatUsd(sendFeeUsd)} USDT`}
                       </span>
                     </div>
                   </div>
                   <div className="border-t border-surface-high" />
                   <div className="flex items-center justify-between text-[16px] leading-[22px] font-bold">
                     <span className="text-on-surface">Total Deducted</span>
-                    <span className="text-[#f0b90b] font-mono-tabular">{formatUsd(totalSendDebit)} USDT</span>
+                    <span className="text-[#f0b90b] font-mono-tabular">${formatUsd(totalSendDebit)} USDT</span>
                   </div>
                 </section>
 
@@ -2762,7 +2764,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 <span className="text-[12px] leading-[16px] text-on-surface-variant">Deposit Amount</span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-[24px] leading-[32px] text-primary font-bold font-mono-tabular">
-                    {formatUsd(submittedDepositReceipt.amount)}
+                    ${formatUsd(submittedDepositReceipt.amount)}
                   </span>
                   <span className="text-[14px] leading-[20px] text-primary font-semibold">USDT</span>
                 </div>
@@ -3011,7 +3013,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 <span className="text-[12px] leading-[16px] text-on-surface-variant">Withdraw Amount</span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-[24px] leading-[32px] text-primary font-bold font-mono-tabular">
-                    {formatUsd(submittedWithdrawReceipt.amount)}
+                    ${formatUsd(submittedWithdrawReceipt.amount)}
                   </span>
                   <span className="text-[14px] leading-[20px] text-primary font-semibold">USDT</span>
                 </div>
@@ -3257,7 +3259,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 <div className="flex items-baseline justify-between pb-3 border-b border-outline-variant/30">
                   <span className="text-[14px] leading-[20px] text-on-surface-variant">Amount Sent</span>
                   <span className="text-[20px] leading-[28px] font-semibold text-on-surface tabular-nums font-mono-tabular">
-                    {formatUsd(submittedSendReceipt.amount)} USDT
+                    ${formatUsd(submittedSendReceipt.amount)} USDT
                   </span>
                 </div>
 
@@ -3278,8 +3280,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <span className="text-[12px] leading-[16px] text-on-surface-variant">Network Fee</span>
                     <span className="text-[14px] leading-[20px] font-semibold text-secondary text-right font-mono-tabular">
                       {submittedSendReceipt.fee <= 0
-                        ? '0.00 USDT (Free)'
-                        : `${formatUsd(submittedSendReceipt.fee)} USDT`}
+                        ? '$0.00 USDT (Free)'
+                        : `$${formatUsd(submittedSendReceipt.fee)} USDT`}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
