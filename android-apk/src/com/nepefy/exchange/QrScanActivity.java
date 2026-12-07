@@ -33,7 +33,7 @@ import java.util.Map;
 public class QrScanActivity extends Activity implements Camera.PreviewCallback, SurfaceHolder.Callback {
 
     public static final String EXTRA_RESULT = "qr_result";
-    private static final String BACKGROUND = "#111319";
+    private static final String BACKGROUND = "#000000";
     private static final String ACCENT = "#F0B90B";
 
     private Camera camera;

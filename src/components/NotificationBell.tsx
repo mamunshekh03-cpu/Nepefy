@@ -27,7 +27,7 @@ function getCategoryStyle(category: UserNotification['category']): { label: stri
     case 'P2P':
       return { label: 'P2P Escrow', color: 'text-sky-400' };
     case 'SECURITY':
-      return { label: 'Security', color: 'text-[#F6465D]' };
+      return { label: 'Security', color: 'text-[#ff3b3b]' };
     default:
       return { label: 'System', color: 'text-[#9B8F79]' };
   }
@@ -109,13 +109,13 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
       >
         <Bell className={`w-5 h-5 ${unreadCount > 0 ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
         {unreadCount > 0 && (
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[#1D1F26] bg-[#F0B90B]" />
+          <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[#0d0d0d] bg-[#F0B90B]" />
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#191B21] border border-[#33353B] rounded-xl shadow-2xl overflow-hidden z-50">
-          <div className="px-4 py-3 border-b border-[#33353B] flex items-center justify-between gap-3 bg-[#282A30]/70">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#0a0a0a] border border-[#262626] rounded-xl shadow-2xl overflow-hidden z-50">
+          <div className="px-4 py-3 border-b border-[#262626] flex items-center justify-between gap-3 bg-[#171717]/70">
             <div>
               <h3 className="text-xs font-semibold text-[#E2E2EA]">Notifications</h3>
               <p className="text-xs text-[#9B8F79] font-mono-tabular">
@@ -129,7 +129,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                 title={soundEnabled ? 'Mute notification sound' : 'Enable notification sound'}
                 className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border transition-colors ${soundEnabled
                     ? 'border-[#F0B90B]/40 bg-[#F0B90B]/12 text-[#F0B90B] hover:bg-[#F0B90B]/20'
-                    : 'border-[#33353B] bg-[#191B21] text-[#9B8F79] hover:bg-[#33353B]'
+                    : 'border-[#262626] bg-[#0a0a0a] text-[#9B8F79] hover:bg-[#262626]'
                   }`}
               >
                 {soundEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
@@ -149,7 +149,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             </div>
           </div>
 
-          <div className="max-h-96 overflow-y-auto divide-y divide-[#33353B]">
+          <div className="max-h-96 overflow-y-auto divide-y divide-[#262626]">
             {notifications.length === 0 ? (
               <div className="py-10 px-4 text-center text-xs text-[#9B8F79]">
                 No alerts yet. Deposits, staking yields, KYC reviews, and trade settlements appear here.
@@ -163,7 +163,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                     key={n.id}
                     type="button"
                     onClick={() => handleItemClick(n)}
-                    className={`w-full text-left px-4 py-3 transition-colors block ${isUnread ? 'bg-[#282A30] hover:bg-[#33353B]' : 'bg-[#191B21] hover:bg-[#282A30]'
+                    className={`w-full text-left px-4 py-3 transition-colors block ${isUnread ? 'bg-[#171717] hover:bg-[#262626]' : 'bg-[#0a0a0a] hover:bg-[#171717]'
                       }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">

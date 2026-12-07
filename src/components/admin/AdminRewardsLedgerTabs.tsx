@@ -190,12 +190,12 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
             Manage the 3-month scheduled jackpot cycle, pool seeding, draw proofs, and $15.00 partner referral bonuses.
           </p>
         </div>
-        <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
+        <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
           <button
             type="button"
             onClick={() => setRewardsSubTab('JACKPOT')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-              rewardsSubTab === 'JACKPOT' ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+              rewardsSubTab === 'JACKPOT' ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
             }`}
           >
             Quarterly Jackpot ({jackpotStats.activeTicketsSold})
@@ -204,7 +204,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
             type="button"
             onClick={() => setRewardsSubTab('REFERRALS')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-              rewardsSubTab === 'REFERRALS' ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+              rewardsSubTab === 'REFERRALS' ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
             }`}
           >
             Referral Program ({data.referrals.length})
@@ -215,7 +215,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
       {rewardsSubTab === 'JACKPOT' ? (
         <>
           {/* Hairline Jackpot KPI Strip */}
-          <div className="border border-[#33353B] rounded-xl bg-[#191B21] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B]">
+          <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#262626]">
             <div className="p-4">
               <div className="text-xs text-[#9B8F79]">Active Quarterly Jackpot Pool</div>
               <div className="mt-1 text-xl font-bold font-mono-tabular text-[#E2E2EA]">
@@ -263,7 +263,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
           </div>
 
           {/* Active Pool Funding Composition Strip */}
-          <div className="border border-[#33353B] rounded-xl bg-[#191B21] px-5 py-3.5 space-y-2">
+          <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] px-5 py-3.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[#E2E2EA]">Active Round Pool Composition</span>
               <div className="flex flex-wrap items-center gap-3 font-mono-tabular text-[#9B8F79]">
@@ -284,7 +284,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                 </span>
               </div>
             </div>
-            <div className="h-2 w-full bg-[#282A30] rounded-full overflow-hidden flex">
+            <div className="h-2 w-full bg-[#171717] rounded-full overflow-hidden flex">
               <div className="bg-[#F0B90B] h-full transition-all duration-300" style={{ width: `${seedSharePct}%` }} />
               <div
                 className="bg-[#3FE397] h-full transition-all duration-300"
@@ -295,9 +295,9 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             {/* Left: Round Schedule, Pool Control & Safe Two-Step Execution */}
-            <div className="lg:col-span-5 border border-[#33353B] rounded-xl bg-[#191B21] p-5 flex flex-col justify-between space-y-5">
+            <div className="lg:col-span-5 border border-[#262626] rounded-xl bg-[#0a0a0a] p-5 flex flex-col justify-between space-y-5">
               <div className="space-y-4">
-                <div className="pb-3.5 border-b border-[#33353B]">
+                <div className="pb-3.5 border-b border-[#262626]">
                   <h2 className="text-sm font-semibold text-[#E2E2EA]">3-Month Jackpot Schedule &amp; Pool</h2>
                   <p className="text-xs text-[#9B8F79] mt-0.5">
                     Configure round metadata, base prize pool, ticket pricing, or settle the active draw safely.
@@ -310,7 +310,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                     type="text"
                     value={jackpotTitleInput}
                     onChange={(e) => setJackpotTitleInput(e.target.value)}
-                    className="w-full h-9 px-3 text-xs bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                    className="w-full h-9 px-3 text-xs bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                 </div>
 
@@ -321,7 +321,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                       type="text"
                       value={quarterInput}
                       onChange={(e) => setQuarterInput(e.target.value)}
-                      className="w-full h-9 px-3 text-xs bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      className="w-full h-9 px-3 text-xs bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
                   </div>
                   <div>
@@ -332,7 +332,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                       step="1"
                       value={poolInput}
                       onChange={(e) => setPoolInput(e.target.value)}
-                      className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
                   </div>
                   <div>
@@ -343,7 +343,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                       step="1"
                       value={jackpotTicketPriceInput}
                       onChange={(e) => setJackpotTicketPriceInput(e.target.value)}
-                      className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
                   </div>
                 </div>
@@ -359,7 +359,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                         className={`px-2 py-1 rounded-md border font-mono-tabular transition-colors whitespace-nowrap ${
                           Number(poolInput) === preset
                             ? 'border-[#F0B90B] bg-[#F0B90B]/10 text-[#F0B90B] font-semibold'
-                            : 'border-[#33353B] bg-[#282A30] text-[#D3C5AC] hover:bg-[#33353B]'
+                            : 'border-[#262626] bg-[#171717] text-[#D3C5AC] hover:bg-[#262626]'
                         }`}
                       >
                         ${(preset / 1000).toFixed(preset % 1000 === 0 ? 0 : 1)}k
@@ -390,17 +390,17 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                     type="datetime-local"
                     value={jackpotDrawAtInput}
                     onChange={(e) => setJackpotDrawAtInput(e.target.value)}
-                    className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                    className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                 </div>
               </div>
 
-              <div className="space-y-3 pt-2 border-t border-[#33353B]">
+              <div className="space-y-3 pt-2 border-t border-[#262626]">
                 {/* Draw Settlement Mode Selector */}
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#E2E2EA]">Win / Loss Settlement Mode</span>
-                    <div className="flex items-center gap-1 p-0.5 bg-[#282A30] rounded-lg">
+                    <div className="flex items-center gap-1 p-0.5 bg-[#171717] rounded-lg">
                       <button
                         type="button"
                         onClick={() => {
@@ -409,7 +409,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                         }}
                         className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                           drawMethod === 'BY_NUMBER'
-                            ? 'bg-[#33353B] text-[#F0B90B] font-semibold'
+                            ? 'bg-[#262626] text-[#F0B90B] font-semibold'
                             : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                         }`}
                       >
@@ -423,7 +423,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                         }}
                         className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                           drawMethod === 'AUTO_RANDOM'
-                            ? 'bg-[#33353B] text-[#F0B90B] font-semibold'
+                            ? 'bg-[#262626] text-[#F0B90B] font-semibold'
                             : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                         }`}
                       >
@@ -443,7 +443,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                             setConfirmExecuteOpen(false);
                           }}
                           placeholder="Enter ticket # (e.g. 482917)"
-                          className="h-9 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                          className="h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                         />
                         <SelectDropdown
                           value={matchedWinningEntry ? matchedWinningEntry.ticketNumber : ''}
@@ -479,7 +479,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                             </div>
                           </div>
                         ) : (
-                          <div className="bg-[#F6465D]/10 border border-[#F6465D]/30 rounded-lg px-3 py-2 text-xs text-[#F6465D]">
+                          <div className="bg-[#ff3b3b]/10 border border-[#ff3b3b]/30 rounded-lg px-3 py-2 text-xs text-[#ff3b3b]">
                             Ticket number #{normalizedWinningNumber} does not match any active ticket in this round.
                           </div>
                         )
@@ -490,7 +490,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                       )}
                     </div>
                   ) : (
-                    <div className="bg-[#1D1F26] border border-[#33353B] rounded-lg px-3 py-2 text-xs text-[#D3C5AC]">
+                    <div className="bg-[#0d0d0d] border border-[#262626] rounded-lg px-3 py-2 text-xs text-[#D3C5AC]">
                       Cryptographic CSPRNG randomly selects one winning ticket number across all active tickets &amp;
                       qualified accounts, marking the winner WON and others LOST.
                     </div>
@@ -517,7 +517,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                               <span className="font-mono-tabular font-semibold text-[#E2E2EA]">
                                 {jackpotStats.openDraw?.quarter_label || quarterInput}
                               </span>{' '}
-                              will be marked <strong className="text-[#F6465D]">LOST</strong>.
+                              will be marked <strong className="text-[#ff3b3b]">LOST</strong>.
                             </>
                           ) : (
                             <>
@@ -538,7 +538,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                       <button
                         type="button"
                         onClick={() => setConfirmExecuteOpen(false)}
-                        className="flex-1 h-9 border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#D3C5AC] text-xs font-medium rounded-lg whitespace-nowrap"
+                        className="flex-1 h-9 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] text-xs font-medium rounded-lg whitespace-nowrap"
                       >
                         Cancel
                       </button>
@@ -569,7 +569,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                             }. Opened ${res.nextQuarterLabel} cycle.`;
                           });
                         }}
-                        className="flex-1 h-9 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-semibold rounded-lg whitespace-nowrap"
+                        className="flex-1 h-9 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-semibold rounded-lg whitespace-nowrap"
                       >
                         Confirm Win/Loss Draw
                       </button>
@@ -596,7 +596,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                           )}).`;
                         })
                       }
-                      className="flex-1 h-10 border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] text-xs font-semibold rounded-lg whitespace-nowrap"
+                      className="flex-1 h-10 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] text-xs font-semibold rounded-lg whitespace-nowrap"
                     >
                       Save Schedule &amp; Pool
                     </button>
@@ -604,7 +604,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                       type="button"
                       disabled={!jackpotStats.openDraw || (drawMethod === 'BY_NUMBER' && !matchedWinningEntry)}
                       onClick={() => setConfirmExecuteOpen(true)}
-                      className="flex-1 h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:bg-[#282A30] disabled:text-[#9B8F79] text-[#111319] text-xs font-semibold rounded-lg whitespace-nowrap"
+                      className="flex-1 h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:bg-[#171717] disabled:text-[#9B8F79] text-[#000000] text-xs font-semibold rounded-lg whitespace-nowrap"
                     >
                       {drawMethod === 'BY_NUMBER'
                         ? matchedWinningEntry
@@ -618,20 +618,20 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
             </div>
 
             {/* Right: Dual Tab Inspector (Quarterly Rounds | Pool Leaderboard) */}
-            <div className="lg:col-span-7 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden flex flex-col">
-              <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-2">
+            <div className="lg:col-span-7 border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden flex flex-col">
+              <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-[#E2E2EA]">
                   {roundInspectorTab === 'ROUNDS'
                     ? 'Quarterly Jackpot Rounds'
                     : 'Active Round Concentration Leaderboard'}
                 </h2>
-                <div className="flex items-center gap-1 p-0.5 bg-[#282A30] rounded-lg">
+                <div className="flex items-center gap-1 p-0.5 bg-[#171717] rounded-lg">
                   <button
                     type="button"
                     onClick={() => setRoundInspectorTab('ROUNDS')}
                     className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                       roundInspectorTab === 'ROUNDS'
-                        ? 'bg-[#33353B] text-[#F0B90B] font-semibold'
+                        ? 'bg-[#262626] text-[#F0B90B] font-semibold'
                         : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                     }`}
                   >
@@ -642,7 +642,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                     onClick={() => setRoundInspectorTab('LEADERBOARD')}
                     className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                       roundInspectorTab === 'LEADERBOARD'
-                        ? 'bg-[#33353B] text-[#F0B90B] font-semibold'
+                        ? 'bg-[#262626] text-[#F0B90B] font-semibold'
                         : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                     }`}
                   >
@@ -653,7 +653,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
 
               {roundInspectorTab === 'ROUNDS' ? (
                 <>
-                  <div className="md:hidden divide-y divide-[#33353B] flex-1">
+                  <div className="md:hidden divide-y divide-[#262626] flex-1">
                     {data.luckyDraws.map((d) => (
                       <div key={d.id} className="p-4 space-y-3">
                         <div className="flex items-start justify-between gap-3">
@@ -696,7 +696,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                             type="button"
                             onClick={() => handleCopyProof(d.id, d.draw_hash)}
                             title={d.draw_hash}
-                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg border border-[#33353B] bg-[#282A30] text-[#D3C5AC] text-xs font-medium font-mono-tabular"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg border border-[#262626] bg-[#171717] text-[#D3C5AC] text-xs font-medium font-mono-tabular"
                           >
                             <span>Proof {shortenHash(d.draw_hash)}</span>
                             {copiedDrawId === d.id ? (
@@ -712,7 +712,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                   <div className="hidden md:block overflow-x-auto flex-1">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                      <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                         <th className="py-2.5 px-4">Quarter / Title</th>
                         <th className="py-2.5 px-4 text-right">Sold · Users</th>
                         <th className="py-2.5 px-4 text-right">Prize Pool</th>
@@ -722,9 +722,9 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                         <th className="py-2.5 px-4 text-right">Draw Date</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#33353B] text-xs">
+                    <tbody className="divide-y divide-[#262626] text-xs">
                       {data.luckyDraws.map((d) => (
-                        <tr key={d.id} className="hover:bg-[#282A30]">
+                        <tr key={d.id} className="hover:bg-[#171717]">
                           <td className="py-2.5 px-4">
                             <div className="font-semibold text-[#E2E2EA]">{d.quarter_label}</div>
                             <div className="text-[#9B8F79]">{d.title || 'Quarterly Jackpot'}</div>
@@ -781,7 +781,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                 </>
               ) : (
                 <>
-                  <div className="md:hidden divide-y divide-[#33353B] flex-1">
+                  <div className="md:hidden divide-y divide-[#262626] flex-1">
                     {activeRoundLeaderboard.length === 0 ? (
                       <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">
                         No ticket purchases recorded yet for the active round.
@@ -808,7 +808,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                           <div className="flex items-center justify-between gap-3 text-xs">
                             <span className="text-[#9B8F79]">Ticket Share</span>
                             <div className="inline-flex items-center gap-2">
-                              <div className="w-16 h-1.5 bg-[#282A30] rounded-full overflow-hidden">
+                              <div className="w-16 h-1.5 bg-[#171717] rounded-full overflow-hidden">
                                 <div className="h-full bg-[#F0B90B]" style={{ width: `${Math.min(100, row.sharePct)}%` }} />
                               </div>
                               <span className="font-mono-tabular font-semibold text-[#E2E2EA] w-12 text-right">
@@ -823,7 +823,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                   <div className="hidden md:block overflow-x-auto flex-1">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                      <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                         <th className="py-2.5 px-4 w-14">Rank</th>
                         <th className="py-2.5 px-4">Account</th>
                         <th className="py-2.5 px-4 text-right">Tickets</th>
@@ -831,7 +831,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                         <th className="py-2.5 px-4 text-right">Ticket Share</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#33353B] text-xs">
+                    <tbody className="divide-y divide-[#262626] text-xs">
                       {activeRoundLeaderboard.length === 0 ? (
                         <tr>
                           <td colSpan={5} className="py-10 px-4 text-center text-[#9B8F79]">
@@ -840,7 +840,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                         </tr>
                       ) : (
                         activeRoundLeaderboard.map((row) => (
-                          <tr key={row.userId} className="hover:bg-[#282A30]">
+                          <tr key={row.userId} className="hover:bg-[#171717]">
                             <td className="py-2.5 px-4 font-mono-tabular font-bold text-[#E2E2EA]">#{row.rank}</td>
                             <td className="py-2.5 px-4">
                               <div className="font-medium text-[#E2E2EA]">{row.userName}</div>
@@ -854,7 +854,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                             </td>
                             <td className="py-2.5 px-4 text-right">
                               <div className="inline-flex items-center justify-end gap-2">
-                                <div className="w-16 h-1.5 bg-[#282A30] rounded-full overflow-hidden">
+                                <div className="w-16 h-1.5 bg-[#171717] rounded-full overflow-hidden">
                                   <div
                                     className="h-full bg-[#F0B90B]"
                                     style={{ width: `${Math.min(100, row.sharePct)}%` }}
@@ -877,21 +877,21 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
           </div>
 
           {/* Unified Ticket Audit Card */}
-          <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-3">
+          <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-[#E2E2EA]">Jackpot Ticket Entries Audit</h2>
                 <p className="text-xs text-[#9B8F79]">Every ticket purchased across active and past 3-month jackpot cycles.</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
+                <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
                   {(['ALL', 'ACTIVE', 'WON', 'LOST'] as const).map((st) => (
                     <button
                       key={st}
                       type="button"
                       onClick={() => setJackpotTicketFilter(st)}
                       className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                        jackpotTicketFilter === st ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                        jackpotTicketFilter === st ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                       }`}
                     >
                       {st === 'ALL' ? 'All' : st.charAt(0) + st.slice(1).toLowerCase()}
@@ -905,13 +905,13 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                     value={jackpotSearch}
                     onChange={(e) => setJackpotSearch(e.target.value)}
                     placeholder="Search user, ticket #, quarter..."
-                    className="w-full h-9 pl-9 pr-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                    className="w-full h-9 pl-9 pr-3 text-xs bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={handleExportTicketsCsv}
-                  className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] rounded-lg whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] rounded-lg whitespace-nowrap shrink-0"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Export CSV</span>
@@ -920,7 +920,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
             </div>
 
             {/* Mobile: Jackpot ticket cards (< md) */}
-            <div className="md:hidden divide-y divide-[#33353B]">
+            <div className="md:hidden divide-y divide-[#262626]">
               {filteredJackpotTickets.length === 0 ? (
                 <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No jackpot tickets match your filter.</div>
               ) : (
@@ -970,7 +970,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                                     className={`min-h-[36px] px-1.5 py-0.5 text-xs font-mono-tabular rounded border transition-colors ${
                                       isSelected
                                         ? 'border-[#F0B90B] bg-[#F0B90B]/15 text-[#F0B90B] font-semibold'
-                                        : 'border-[#33353B] bg-[#282A30] text-[#E2E2EA]'
+                                        : 'border-[#262626] bg-[#171717] text-[#E2E2EA]'
                                     }`}
                                   >
                                     #{num}
@@ -983,7 +983,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                                   className={`px-1.5 py-0.5 text-xs font-mono-tabular rounded border ${
                                     isWinNum
                                       ? 'border-[#3FE397]/40 bg-[#3FE397]/10 text-[#3FE397] font-semibold'
-                                      : 'border-[#33353B] bg-[#282A30] text-[#D3C5AC]'
+                                      : 'border-[#262626] bg-[#171717] text-[#D3C5AC]'
                                   }`}
                                 >
                                   #{num}
@@ -1030,7 +1030,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                  <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                     <th className="py-3 px-4">Ticket ID · Quarter</th>
                     <th className="py-3 px-4">Participant</th>
                     <th className="py-3 px-4">Generated Ticket Numbers</th>
@@ -1040,7 +1040,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                     <th className="py-3 px-4 text-right">Purchased</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#33353B] text-xs">
+                <tbody className="divide-y divide-[#262626] text-xs">
                   {filteredJackpotTickets.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-10 px-4 text-center text-[#9B8F79]">
@@ -1051,7 +1051,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                     filteredJackpotTickets.map((t) => {
                       const isActiveInOpen = t.status === 'ACTIVE' && t.draw_id === jackpotStats.openDraw?.id;
                       return (
-                        <tr key={t.id} className="hover:bg-[#282A30]">
+                        <tr key={t.id} className="hover:bg-[#171717]">
                           <td className="py-3 px-4 whitespace-nowrap">
                             <div className="font-mono-tabular font-medium text-[#E2E2EA]">{t.id}</div>
                             <div className="text-[#9B8F79] font-semibold">{t.quarter_label}</div>
@@ -1080,7 +1080,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                                         className={`px-1.5 py-0.5 text-xs font-mono-tabular rounded border transition-colors ${
                                           isSelected
                                             ? 'border-[#F0B90B] bg-[#F0B90B]/15 text-[#F0B90B] font-semibold'
-                                            : 'border-[#33353B] bg-[#282A30] hover:border-[#F0B90B]/60 hover:bg-[#F0B90B]/10 text-[#E2E2EA]'
+                                            : 'border-[#262626] bg-[#171717] hover:border-[#F0B90B]/60 hover:bg-[#F0B90B]/10 text-[#E2E2EA]'
                                         }`}
                                       >
                                         #{num}
@@ -1093,7 +1093,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                                       className={`px-1.5 py-0.5 text-xs font-mono-tabular rounded border ${
                                         isWinNum
                                           ? 'border-[#3FE397]/40 bg-[#3FE397]/10 text-[#3FE397] font-semibold'
-                                          : 'border-[#33353B] bg-[#282A30] text-[#D3C5AC]'
+                                          : 'border-[#262626] bg-[#171717] text-[#D3C5AC]'
                                       }`}
                                     >
                                       #{num}
@@ -1150,15 +1150,15 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
         </>
       ) : (
         /* Unified Referral Audit Card */
-        <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-3">
+        <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-[#E2E2EA]">Referral Bonus Program Audit</h2>
               <p className="text-xs text-[#9B8F79]">
                 $15.00 USDT bonus auto-credits upon referred user’s qualification ($500 balance &amp; 10 KYC), or credit manually.
               </p>
             </div>
-            <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
               {(
                 [
                   ['ALL', 'All Referrals'],
@@ -1171,7 +1171,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                   type="button"
                   onClick={() => setReferralFilter(st)}
                   className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    referralFilter === st ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                    referralFilter === st ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   {label}
@@ -1181,7 +1181,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
           </div>
 
           {/* Mobile: Referral cards (< md) */}
-          <div className="md:hidden divide-y divide-[#33353B]">
+          <div className="md:hidden divide-y divide-[#262626]">
             {filteredReferrals.length === 0 ? (
               <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No referral records match this filter.</div>
             ) : (
@@ -1224,7 +1224,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                           }'s Claimable Wallet.`;
                         })
                       }
-                      className="inline-flex items-center justify-center min-h-[44px] px-4 bg-[#F0B90B] text-[#111319] rounded-lg text-xs font-semibold whitespace-nowrap"
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 bg-[#F0B90B] text-[#000000] rounded-lg text-xs font-semibold whitespace-nowrap"
                     >
                       Credit Bonus
                     </button>
@@ -1241,7 +1241,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                   <th className="py-3 px-4">Referral ID</th>
                   <th className="py-3 px-4">Referrer</th>
                   <th className="py-3 px-4">Referred User</th>
@@ -1250,7 +1250,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                   <th className="py-3 px-4 text-right">Admin Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#33353B] text-xs">
+              <tbody className="divide-y divide-[#262626] text-xs">
                 {filteredReferrals.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-10 px-4 text-center text-[#9B8F79]">
@@ -1259,7 +1259,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                   </tr>
                 ) : (
                   filteredReferrals.map((r) => (
-                    <tr key={r.id} className="hover:bg-[#282A30]">
+                    <tr key={r.id} className="hover:bg-[#171717]">
                       <td className="py-3 px-4 font-mono-tabular font-medium text-[#E2E2EA]">{r.id}</td>
                       <td className="py-3 px-4">
                         <div className="font-medium text-[#E2E2EA]">{r.referrer_name || r.referrer_id}</div>
@@ -1289,7 +1289,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                                 }'s Claimable Wallet.`;
                               })
                             }
-                            className="px-3 py-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] rounded-lg font-semibold whitespace-nowrap"
+                            className="px-3 py-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-lg font-semibold whitespace-nowrap"
                           >
                             Credit Bonus
                           </button>
@@ -1335,17 +1335,17 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
   exportTransactionsCsv,
 }) => {
   return (
-    <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-      <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+      <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
             {(['ALL', 'MAIN', 'CLAIMABLE'] as const).map((wt) => (
               <button
                 key={wt}
                 type="button"
                 onClick={() => setTxWalletFilter(wt)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  txWalletFilter === wt ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  txWalletFilter === wt ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                 }`}
               >
                 {wt === 'ALL' ? 'All Wallets' : wt === 'MAIN' ? 'Main Balance' : 'Claimable Wallet'}
@@ -1373,14 +1373,14 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
               value={txSearch}
               onChange={(e) => setTxSearch(e.target.value)}
               placeholder="Search user, ref ID, description..."
-              className="w-full h-9 pl-9 pr-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-9 pl-9 pr-3 text-xs bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
 
           <button
             type="button"
             onClick={exportTransactionsCsv}
-            className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] rounded-lg whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] rounded-lg whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
@@ -1389,7 +1389,7 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
       </div>
 
       {/* Mobile: Transaction cards (< md) */}
-      <div className="md:hidden divide-y divide-[#33353B]">
+      <div className="md:hidden divide-y divide-[#262626]">
         {filteredTransactions.length === 0 ? (
           <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">
             No transactions match your search or filter criteria.
@@ -1404,7 +1404,7 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
                 </div>
                 <span
                   className={`shrink-0 font-mono-tabular font-semibold text-sm ${
-                    tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                    tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                   }`}
                 >
                   {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}
@@ -1438,7 +1438,7 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+            <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
               <th className="py-3 px-4">Timestamp · ID</th>
               <th className="py-3 px-4">User</th>
               <th className="py-3 px-4">Wallet · Type</th>
@@ -1448,7 +1448,7 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
               <th className="py-3 px-4 text-right">Balance After</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#33353B] text-xs">
+          <tbody className="divide-y divide-[#262626] text-xs">
             {filteredTransactions.length === 0 ? (
               <tr>
                 <td colSpan={7} className="py-10 px-4 text-center text-[#9B8F79]">
@@ -1457,7 +1457,7 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
               </tr>
             ) : (
               filteredTransactions.map((tx) => (
-                <tr key={tx.id} className="hover:bg-[#282A30]">
+                <tr key={tx.id} className="hover:bg-[#171717]">
                   <td className="py-3 px-4 font-mono-tabular whitespace-nowrap">
                     <div className="text-[#E2E2EA]">{formatDateTime(tx.created_at)}</div>
                     <div className="text-[#9B8F79]">{tx.id}</div>
@@ -1476,7 +1476,7 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
                   <td className="py-3 px-4 text-[#D3C5AC] max-w-md">{tx.description}</td>
                   <td
                     className={`py-3 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                      tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                      tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}

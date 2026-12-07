@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
     private static final int QR_SCAN_REQUEST = 4102;
     private static final int CAMERA_PERMISSION_REQUEST = 1001;
     private static final String TAG = "NepefyWeb";
-    private static final String BACKGROUND = "#111319";
+    private static final String BACKGROUND = "#000000";
     private static final String ACCENT = "#F0B90B";
 
     private WebView webView;

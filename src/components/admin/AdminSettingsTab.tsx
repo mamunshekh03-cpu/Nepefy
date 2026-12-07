@@ -132,7 +132,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
   return (
     <form onSubmit={handleSave} className="space-y-5">
       {/* Header Banner */}
-      <div className="border border-[#33353B] rounded-xl bg-[#191B21] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <Settings className="w-5 h-5 text-[#F0B90B] shrink-0 mt-0.5" />
           <div>
@@ -145,7 +145,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
 
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 h-9 px-4 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] rounded-lg transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 h-9 px-4 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-lg transition-colors whitespace-nowrap shrink-0"
         >
           <Save className="w-3.5 h-3.5" />
           <span>Save Platform Settings</span>
@@ -154,8 +154,8 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
         {/* Treasury Payment Gateway IDs */}
-        <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26]">
+        <section className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d]">
             <h3 className="text-sm font-semibold text-[#E2E2EA]">Treasury Receiving Channels</h3>
             <p className="text-xs text-[#9B8F79] mt-0.5">
               Displayed to all users on the Wallet Deposit screen
@@ -172,7 +172,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 minLength={3}
                 value={binancePayId}
                 onChange={(e) => setBinancePayId(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
 
@@ -186,15 +186,15 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 minLength={3}
                 value={bybitUid}
                 onChange={(e) => setBybitUid(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
           </div>
         </section>
 
         {/* Maintenance Mode Control */}
-        <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between gap-3">
+        <section className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-semibold text-[#E2E2EA]">Exchange Maintenance Mode</h3>
               <p className="text-xs text-[#9B8F79] mt-0.5">
@@ -210,12 +210,12 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
             </span>
           </div>
           <div className="p-5 space-y-4">
-            <label className="flex items-start gap-3 p-3 rounded-lg border border-[#33353B] bg-[#1D1F26] cursor-pointer">
+            <label className="flex items-start gap-3 p-3 rounded-lg border border-[#262626] bg-[#0d0d0d] cursor-pointer">
               <input
                 type="checkbox"
                 checked={maintenanceMode}
                 onChange={(e) => setMaintenanceMode(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-[#33353B] bg-[#282A30] text-[#F0B90B] focus:ring-[#F0B90B]"
+                className="mt-0.5 w-4 h-4 rounded border-[#262626] bg-[#171717] text-[#F0B90B] focus:ring-[#F0B90B]"
               />
               <div className="text-xs">
                 <div className="font-semibold text-[#E2E2EA] flex items-center gap-1.5">
@@ -241,15 +241,15 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 maxLength={280}
                 value={maintenanceMessage}
                 onChange={(e) => setMaintenanceMessage(e.target.value)}
-                className="w-full h-10 px-3 text-xs bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-xs bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
           </div>
         </section>
 
         {/* Deposit & Withdrawal Limits */}
-        <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26]">
+        <section className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d]">
             <h3 className="text-sm font-semibold text-[#E2E2EA]">Deposit &amp; Withdrawal Limits (USDT)</h3>
             <p className="text-xs text-[#9B8F79] mt-0.5">
               Enforced server-side on all user funding requests
@@ -265,7 +265,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={minDepositUsd}
                 onChange={(e) => setMinDepositUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
@@ -277,7 +277,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={maxDepositUsd}
                 onChange={(e) => setMaxDepositUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
@@ -289,7 +289,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={minWithdrawUsd}
                 onChange={(e) => setMinWithdrawUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
@@ -301,15 +301,15 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={maxWithdrawUsd}
                 onChange={(e) => setMaxWithdrawUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
           </div>
         </section>
 
         {/* Fee Schedule & Staking Penalty */}
-        <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26]">
+        <section className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d]">
             <h3 className="text-sm font-semibold text-[#E2E2EA]">Platform Fee &amp; Staking Exit Policy</h3>
             <p className="text-xs text-[#9B8F79] mt-0.5">
               Flat service fees in USDT and early staking principal exit penalty percentage
@@ -325,7 +325,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={withdrawFeeUsd}
                 onChange={(e) => setWithdrawFeeUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
@@ -337,7 +337,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={sendFeeUsd}
                 onChange={(e) => setSendFeeUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
@@ -349,7 +349,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={p2pFeeUsd}
                 onChange={(e) => setP2pFeeUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
@@ -361,7 +361,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={presaleNetworkFeeUsd}
                 onChange={(e) => setPresaleNetworkFeeUsd(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
@@ -374,7 +374,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={spotMakerFeePct}
                 onChange={(e) => setSpotMakerFeePct(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
@@ -387,7 +387,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={spotTakerFeePct}
                 onChange={(e) => setSpotTakerFeePct(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div className="sm:col-span-2">
@@ -402,7 +402,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 required
                 value={penaltyPct}
                 onChange={(e) => setPenaltyPct(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
               <p className="text-xs text-[#9B8F79] mt-1">
                 Default is 0.50%. Applied to locked principal when a user triggers immediate Emergency Payout.
@@ -412,8 +412,8 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
         </section>
 
         {/* Mobile App & Android APK Distribution */}
-        <section className="lg:col-span-2 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26]">
+        <section className="lg:col-span-2 border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d]">
             <h3 className="text-sm font-semibold text-[#E2E2EA]">Mobile App &amp; Android APK Distribution</h3>
             <p className="text-xs text-[#9B8F79] mt-0.5">
               Optional direct .apk release link served via /downloads/nepefy.apk on the Home Page mobile download section
@@ -429,7 +429,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 value={androidApkUrl}
                 onChange={(e) => setAndroidApkUrl(e.target.value)}
                 placeholder="https://your-cdn-or-supabase-storage/nepefy-v2.4.0.apk"
-                className="w-full h-10 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <div>
@@ -442,15 +442,15 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 value={androidApkVersion}
                 onChange={(e) => setAndroidApkVersion(e.target.value)}
                 placeholder="2.4.0"
-                className="w-full h-10 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
           </div>
         </section>
 
         {/* Live Backend & Deployment Readiness */}
-        <section className="lg:col-span-2 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between gap-3">
+        <section className="lg:col-span-2 border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between gap-3">
             <div className="flex items-start gap-2.5">
               <Server className="w-4 h-4 text-[#F0B90B] shrink-0 mt-0.5" />
               <div>
@@ -464,14 +464,14 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
               type="button"
               onClick={() => loadHealth()}
               disabled={checkingHealth}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#D3C5AC] bg-[#282A30] border border-[#33353B] hover:bg-[#33353B] hover:text-[#E2E2EA] rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#D3C5AC] bg-[#171717] border border-[#262626] hover:bg-[#262626] hover:text-[#E2E2EA] rounded-lg transition-colors cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${checkingHealth ? 'animate-spin' : ''}`} />
               <span>Check Health</span>
             </button>
           </div>
           {health ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B] text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#262626] text-xs">
               <div className="p-4 space-y-1">
                 <div className="text-[#9B8F79] flex items-center gap-1.5">
                   <Database className="w-3.5 h-3.5" />

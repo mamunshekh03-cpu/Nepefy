@@ -90,7 +90,7 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
             <stop offset="100%" stopColor="#14F195" />
           </linearGradient>
         </defs>
-        <circle cx="16" cy="16" r="16" fill="#0F172A" />
+        <circle cx="16" cy="16" r="16" fill="#000000" />
         <path
           fill="url(#nepefy-sol-grad)"
           d="M9.6 20.6c.2-.2.4-.3.7-.3h13.5c.4 0 .7.5.4.8l-2.2 2.2c-.2.2-.4.3-.7.3H7.8c-.4 0-.7-.5-.4-.8l2.2-2.2zm0-11.2c.2-.2.4-.3.7-.3h13.5c.4 0 .7.5.4.8L22 12.1c-.2.2-.4.3-.7.3H7.8c-.4 0-.7-.5-.4-.8l2.2-2.2zm12.4 5.4c-.2-.2-.4-.3-.7-.3H7.8c-.4 0-.7.5-.4.8l2.2 2.2c.2.2.4.3.7.3h13.5c.4 0 .7-.5.4-.8L22 14.8z"
@@ -114,7 +114,7 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
   if (sym === 'XRP') {
     return (
       <svg viewBox="0 0 32 32" className={`${box} shrink-0`} aria-label="Ripple (XRP)">
-        <circle cx="16" cy="16" r="16" fill="#23292F" />
+        <circle cx="16" cy="16" r="16" fill="#111111" />
         <path
           fill="#FFFFFF"
           d="M23.1 8.5h2.7l-5.6 5.5c-2.3 2.3-6.1 2.3-8.4 0L6.2 8.5h2.7l4.2 4.2c1.6 1.6 4.2 1.6 5.8 0l4.2-4.2zm-14.2 15H6.2l5.6-5.5c2.3-2.3 6.1-2.3 8.4 0l5.6 5.5h-2.7l-4.2-4.2c-1.6-1.6-4.2-1.6-5.8 0l-4.2 4.2z"
@@ -157,9 +157,9 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
         <circle cx="16" cy="16" r="13.2" fill="#E83F25" />
         {/* Stylized Shiba Inu ears & geometric face */}
         <path fill="#FFFFFF" d="M8.5 8.5l4.8 3.2 2.7-.7 2.7.7 4.8-3.2-1 6.7c.9 1.3 1.3 2.8 1 4.4-.5 3.1-3.6 5.4-7.5 5.4s-7-2.3-7.5-5.4c-.3-1.6.1-3.1 1-4.4l-1-6.7z" />
-        <circle cx="13.1" cy="16.3" r="1.15" fill="#1E293B" />
-        <circle cx="18.9" cy="16.3" r="1.15" fill="#1E293B" />
-        <path fill="#1E293B" d="M14.7 19.3h2.6l-1.3 1.6z" />
+        <circle cx="13.1" cy="16.3" r="1.15" fill="#111111" />
+        <circle cx="18.9" cy="16.3" r="1.15" fill="#111111" />
+        <path fill="#111111" d="M14.7 19.3h2.6l-1.3 1.6z" />
       </svg>
     );
   }
@@ -179,7 +179,7 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
   if (sym === 'NEAR') {
     return (
       <svg viewBox="0 0 32 32" className={`${box} shrink-0`} aria-label="NEAR Protocol (NEAR)">
-        <circle cx="16" cy="16" r="16" fill="#0F172A" />
+        <circle cx="16" cy="16" r="16" fill="#000000" />
         <path
           fill="#FFFFFF"
           d="M22.2 9.4l-3.8 5.6a.6.6 0 0 0 .9.8l3.1-2.5v8.8a.4.4 0 0 1-.7.2L11.2 9.5a2 2 0 0 0-3.5 1.3v10.4a2 2 0 0 0 3.7 1l3.8-5.6a.6.6 0 0 0-.9-.8l-3.1 2.5V9.5a.4.4 0 0 1 .7-.2l10.5 12.8a2 2 0 0 0 3.5-1.3V10.4a2 2 0 0 0-3.7-1z"
@@ -191,7 +191,7 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
   if (sym === 'APT') {
     return (
       <svg viewBox="0 0 32 32" className={`${box} shrink-0`} aria-label="Aptos (APT)">
-        <circle cx="16" cy="16" r="16" fill="#111827" />
+        <circle cx="16" cy="16" r="16" fill="#0a0a0a" />
         <path
           fill="#FFFFFF"
           d="M20.8 10.2h-9.4l-1.8 2h7.9l-1.1 1.4h-8.1l-1.5 2h10.8l-1.1 1.4H6.7l1.2 2h7.6l-1.2 1.5H9.6l1.7 1.8h10.4l1.6-2h-7.4l1.1-1.5h7.6l1.3-1.8H16l1.1-1.4h8.2l1.4-2h-8.4l1.2-1.4h6.4z"
@@ -207,8 +207,8 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
         {/* Clean Pepe frog emblem */}
         <circle cx="11.5" cy="13" r="3.4" fill="#FFFFFF" />
         <circle cx="20.5" cy="13" r="3.4" fill="#FFFFFF" />
-        <circle cx="12" cy="13.1" r="1.5" fill="#111827" />
-        <circle cx="21" cy="13.1" r="1.5" fill="#111827" />
+        <circle cx="12" cy="13.1" r="1.5" fill="#0a0a0a" />
+        <circle cx="21" cy="13.1" r="1.5" fill="#0a0a0a" />
         <path d="M9.5 19.8c2.2 2.1 10.8 2.1 13 0" fill="none" stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" />
         <path d="M10.5 21.8c3 1.5 8 1.5 11 0" fill="none" stroke="#166534" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
@@ -218,7 +218,7 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
   if (sym === 'HBAR') {
     return (
       <svg viewBox="0 0 32 32" className={`${box} shrink-0`} aria-label="Hedera (HBAR)">
-        <circle cx="16" cy="16" r="16" fill="#111827" />
+        <circle cx="16" cy="16" r="16" fill="#0a0a0a" />
         <path
           fill="#FFFFFF"
           d="M10 8.5h2.4v5.1h7.2V8.5H22v15h-2.4v-5.1h-7.2v5.1H10v-15zm2.4 7v1.1h7.2v-1.1h-7.2z"
@@ -316,7 +316,7 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
 
   return (
     <div
-      className={`${box} shrink-0 rounded-full bg-[#282A30] border border-[#33353B] flex items-center justify-center text-xs font-bold text-[#F0B90B]`}
+      className={`${box} shrink-0 rounded-full bg-[#171717] border border-[#262626] flex items-center justify-center text-xs font-bold text-[#F0B90B]`}
       aria-label={sym}
     >
       {sym.slice(0, 3)}
@@ -345,7 +345,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
     return (
       <span className={`inline-flex items-center ${gapClass} whitespace-nowrap`}>
         <span
-          className={`${bybitBox} shrink-0 rounded-md bg-[#15182A] border border-[#33353B] inline-flex items-center justify-center px-1`}
+          className={`${bybitBox} shrink-0 rounded-md bg-[#15182A] border border-[#262626] inline-flex items-center justify-center px-1`}
           aria-label="Bybit"
         >
           <svg viewBox="0 -1 13547 4515" className="w-full h-auto" aria-hidden="true">
@@ -371,7 +371,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
     return (
       <span className={`inline-flex items-center ${gapClass} whitespace-nowrap`}>
         <span
-          className={`${iconBox} shrink-0 rounded-md bg-white/95 border border-[#33353B] inline-flex items-center justify-center p-0.5`}
+          className={`${iconBox} shrink-0 rounded-md bg-white/95 border border-[#262626] inline-flex items-center justify-center p-0.5`}
           aria-label="Nagad"
         >
           <svg viewBox="4 0 56 51" className="w-full h-full" aria-hidden="true">
@@ -406,7 +406,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
     return (
       <span className={`inline-flex items-center ${gapClass} whitespace-nowrap`}>
         <span
-          className={`${iconBox} shrink-0 rounded-md bg-white/95 border border-[#33353B] inline-flex items-center justify-center p-0.5`}
+          className={`${iconBox} shrink-0 rounded-md bg-white/95 border border-[#262626] inline-flex items-center justify-center p-0.5`}
           aria-label="bKash"
         >
           <svg viewBox="124 -4 126 121" className="w-full h-full" aria-hidden="true">
@@ -449,7 +449,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
     return (
       <span className={`inline-flex items-center ${gapClass} whitespace-nowrap`}>
         <svg viewBox="0 0 32 32" className={`${iconBox} shrink-0`} aria-label="Bank Wire">
-          <rect width="32" height="32" rx="7" fill="#0F172A" />
+          <rect width="32" height="32" rx="7" fill="#000000" />
           <path
             d="M16 7.2L7.5 12v1.6h17V12L16 7.2zm-6.4 8.1v6.2h2.2v-6.2H9.6zm5.3 0v6.2h2.2v-6.2h-2.2zm5.3 0v6.2h2.2v-6.2h-2.2zM7.5 23v1.8h17V23h-17z"
             fill="#FFFFFF"

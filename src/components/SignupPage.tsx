@@ -168,9 +168,9 @@ export const SignupPage: React.FC<SignupPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
+    <div className="min-h-screen bg-[#000000] text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
       {/* Left Institutional Onboarding Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:col-span-5 lg:h-screen lg:sticky lg:top-0 bg-[#1D1F26] border-r border-[#33353B] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
+      <aside className="hidden lg:flex lg:col-span-5 lg:h-screen lg:sticky lg:top-0 bg-[#0d0d0d] border-r border-[#262626] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#F0B90B]/10 blur-[110px]"
@@ -197,7 +197,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
             </p>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-[#33353B] bg-[#191B21] p-5 text-xs text-[#D3C5AC]">
+          <div className="space-y-3 rounded-xl border border-[#262626] bg-[#0a0a0a] p-5 text-xs text-[#D3C5AC]">
             <div className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-[#3FE397] shrink-0 mt-0.5" />
               <span>Email OTP verification &amp; encrypted session security</span>
@@ -233,7 +233,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
           <button
             type="button"
             onClick={onBackHome}
-            className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#9B8F79] hover:text-[#E2E2EA] bg-[#282A30] border border-[#33353B] hover:bg-[#33353B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#9B8F79] hover:text-[#E2E2EA] bg-[#171717] border border-[#262626] hover:bg-[#262626] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
@@ -242,7 +242,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
 
         <main className="flex-1 flex items-start lg:items-center justify-center px-4 pt-2 pb-8 lg:py-10">
           <div className="w-full max-w-[440px]">
-            <div className="lg:bg-[#191B21] lg:border lg:border-[#33353B] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
+            <div className="lg:bg-[#0a0a0a] lg:border lg:border-[#262626] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
               <div className="mb-7 text-center lg:mb-6 lg:text-left">
                 <div className="lg:hidden flex justify-center mb-5">
                   <NepefyLogo size="lg" />
@@ -258,7 +258,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                   </span>
                   <div className="hidden lg:flex items-center gap-1.5">
                     <span className={`h-1 w-8 rounded-full transition-colors ${step === 1 ? 'bg-[#F0B90B]' : 'bg-[#F0B90B]/40'}`} />
-                    <span className={`h-1 w-8 rounded-full transition-colors ${step === 2 ? 'bg-[#F0B90B]' : 'bg-[#33353B]'}`} />
+                    <span className={`h-1 w-8 rounded-full transition-colors ${step === 2 ? 'bg-[#F0B90B]' : 'bg-[#262626]'}`} />
                   </div>
                 </div>
 
@@ -283,7 +283,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
             )}
 
             {error && (
-              <div className="mb-5 border border-[#F6465D]/40 bg-[#F6465D]/12 text-[#F6465D] text-xs px-3.5 py-2.5 rounded-lg">
+              <div className="mb-5 border border-[#ff3b3b]/40 bg-[#ff3b3b]/12 text-[#ff3b3b] text-xs px-3.5 py-2.5 rounded-lg">
                 {error}
               </div>
             )}
@@ -295,7 +295,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                   <span>{infoNotice}</span>
                 </div>
                 {signupOtpPreview && (
-                  <div className="font-mono-tabular text-xs bg-[#111319] border border-[#3FE397]/30 rounded px-2.5 py-1 inline-block text-[#E2E2EA]">
+                  <div className="font-mono-tabular text-xs bg-[#000000] border border-[#3FE397]/30 rounded px-2.5 py-1 inline-block text-[#E2E2EA]">
                     Verification OTP:{' '}
                     <strong className="tracking-widest text-[#F0B90B]">{signupOtpPreview}</strong>
                   </div>
@@ -318,7 +318,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Enter your full name"
-                      className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
                   </div>
                 </div>
@@ -334,7 +334,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@domain.com"
-                      className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
                   </div>
                 </div>
@@ -354,7 +354,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Create a password"
-                      className="w-full h-11 lg:h-10 pl-9 pr-10 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      className="w-full h-11 lg:h-10 pl-9 pr-10 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
                     <button
                       type="button"
@@ -378,7 +378,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                       value={referralCode}
                       onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
                       placeholder="Optional referral code"
-                      className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
                   </div>
                 </div>
@@ -386,7 +386,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 <button
                   type="submit"
                   disabled={sendingOtp}
-                  className="w-full h-12 lg:h-10.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-sm font-bold rounded-xl lg:rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="w-full h-12 lg:h-10.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-sm font-bold rounded-xl lg:rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <span>{sendingOtp ? 'Sending Verification Code...' : 'Continue'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -408,7 +408,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                     value={signupOtp}
                     onChange={(e) => setSignupOtp(e.target.value.replace(/\D/g, ''))}
                     placeholder="000000"
-                    className="w-full h-11 px-3 text-base font-mono-tabular tracking-[0.28em] text-center bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                    className="w-full h-11 px-3 text-base font-mono-tabular tracking-[0.28em] text-center bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                   <div className="mt-2.5 flex items-center justify-between text-xs">
                     <button
@@ -444,7 +444,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 <button
                   type="submit"
                   disabled={loading || signupOtp.trim().length !== 6}
-                  className="w-full h-12 lg:h-10.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-sm font-bold rounded-xl lg:rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="w-full h-12 lg:h-10.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-sm font-bold rounded-xl lg:rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <span>{loading ? 'Creating Account...' : 'Verify & Create Account'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -452,7 +452,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
               </form>
             )}
 
-            <div className="mt-6 text-center text-xs text-[#9B8F79] lg:pt-5 lg:border-t lg:border-[#33353B]">
+            <div className="mt-6 text-center text-xs text-[#9B8F79] lg:pt-5 lg:border-t lg:border-[#262626]">
               Already have an account?{' '}
               <button
                 type="button"

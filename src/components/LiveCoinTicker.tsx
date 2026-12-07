@@ -82,7 +82,7 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
             type="button"
             onClick={() => onSelectCoin?.(pair.symbol)}
             title={`Trade ${pair.symbol} on Spot Market`}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs hover:bg-[#282A30] rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs hover:bg-[#171717] rounded-md transition-colors whitespace-nowrap shrink-0"
           >
             <CryptoIcon symbol={pair.base_asset} size="xs" />
             <span className="font-semibold text-[#E2E2EA]">{pair.base_asset}</span>
@@ -91,13 +91,13 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
             </span>
             <span
               className={`font-mono-tabular font-semibold ${
-                up ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                up ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
               }`}
             >
               {up ? '+' : ''}
               {Number(pair.change_24h_pct || 0).toFixed(2)}%
             </span>
-            <span className="ml-1.5 text-[#33353B] select-none" aria-hidden="true">
+            <span className="ml-1.5 text-[#262626] select-none" aria-hidden="true">
               |
             </span>
           </button>
@@ -118,8 +118,8 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
       aria-label="Live cryptocurrency market prices"
     >
       {/* Subtle Left & Right Edge Fades */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#191B21] to-transparent z-10" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#191B21] to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#0a0a0a] to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0a0a0a] to-transparent z-10" />
 
       <div ref={trackRef} className="flex items-center w-max shrink-0 will-change-transform">
         {renderTrackItems('track-a', firstCopyRef)}

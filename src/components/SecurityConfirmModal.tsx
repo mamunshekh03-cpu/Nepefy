@@ -88,9 +88,9 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#191B21] border border-[#33353B] rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl"
+        className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#33353B] pb-3.5">
+        <div className="flex items-start justify-between gap-3 border-b border-[#262626] pb-3.5">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-[#F0B90B] shrink-0" />
             <div>
@@ -110,7 +110,7 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
         </div>
 
         {error && (
-          <div className="border border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D] text-xs px-3.5 py-2.5 rounded-lg">
+          <div className="border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] text-xs px-3.5 py-2.5 rounded-lg">
             {error}
           </div>
         )}
@@ -124,7 +124,7 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-medium border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap"
+                className="px-4 py-2 text-xs font-medium border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap"
               >
                 Cancel
               </button>
@@ -135,7 +135,7 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
                     onClose();
                     onGoTo2faSetup();
                   }}
-                  className="px-4 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] rounded-lg transition-colors whitespace-nowrap"
+                  className="px-4 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-lg transition-colors whitespace-nowrap"
                 >
                   Setup 2FA Authenticator
                 </button>
@@ -167,7 +167,7 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="000000"
-                    className="w-full h-11 px-3 text-lg font-mono-tabular tracking-[0.35em] text-center bg-[#282A30] border border-[#33353B] text-[#E2E2EA] placeholder:text-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B] focus:ring-1 focus:ring-[#F0B90B]"
+                    className="w-full h-11 px-3 text-lg font-mono-tabular tracking-[0.35em] text-center bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder:text-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B] focus:ring-1 focus:ring-[#F0B90B]"
                   />
                 </div>
               ) : (
@@ -182,7 +182,7 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter account password"
-                    className="w-full h-11 px-3 text-sm bg-[#282A30] border border-[#33353B] text-[#E2E2EA] placeholder:text-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B] focus:ring-1 focus:ring-[#F0B90B]"
+                    className="w-full h-11 px-3 text-sm bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder:text-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B] focus:ring-1 focus:ring-[#F0B90B]"
                   />
                 </div>
               )}
@@ -190,7 +190,7 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
               <button
                 type="submit"
                 disabled={busy || (authenticatorEnabled ? totpCode.length !== 6 : password.length === 0)}
-                className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#111319] text-xs font-bold rounded-lg transition-colors"
+                className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#000000] text-xs font-bold rounded-lg transition-colors"
               >
                 {busy
                   ? 'Verifying...'

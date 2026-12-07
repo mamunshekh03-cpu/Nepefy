@@ -167,7 +167,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     QRCode.toDataURL(targetUrl, {
       width: 220,
       margin: 1,
-      color: { dark: '#111319', light: '#ffffff' },
+      color: { dark: '#000000', light: '#ffffff' },
     })
       .then(setQrDataUrl)
       .catch(() => {});
@@ -277,13 +277,13 @@ export const HomePage: React.FC<HomePageProps> = ({
   ];
 
   return (
-    <div id="top" className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col relative overflow-x-hidden">
+    <div id="top" className="min-h-screen bg-[#000000] text-[#E2E2EA] flex flex-col relative overflow-x-hidden">
       {/* Live Market Ticker Strip */}
-      <div className="bg-[#111319] border-b border-white/[0.06]">
+      <div className="bg-[#000000] border-b border-white/[0.06]">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4 text-xs sm:text-xs">
           <div className="flex items-center gap-3 overflow-x-auto no-scrollbar min-w-0">
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#282A30] border text-xs font-semibold tracking-wider shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#171717] border text-xs font-semibold tracking-wider shrink-0 ${
                 marketFeedLive
                   ? 'border-[#3FE397]/30 text-[#3FE397]'
                   : 'border-[#F0B90B]/30 text-[#F0B90B]'
@@ -318,8 +318,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       <header
         className={`sticky top-0 z-40 transition-colors duration-200 border-b ${
           scrolled
-            ? 'bg-[#111319]/90 backdrop-blur-xl border-white/[0.07]'
-            : 'bg-[#111319]/75 backdrop-blur-lg border-white/[0.04]'
+            ? 'bg-[#000000]/90 backdrop-blur-xl border-white/[0.07]'
+            : 'bg-[#000000]/75 backdrop-blur-lg border-white/[0.04]'
         }`}
       >
         <div className="max-w-[1360px] mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
@@ -357,7 +357,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={() => onOpenAuth('SIGNUP')}
-              className="px-4 py-2 text-xs sm:text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_4px_18px_rgba(247,166,0,0.25)]"
+              className="px-4 py-2 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_4px_18px_rgba(247,166,0,0.25)]"
             >
               Create account
             </button>
@@ -375,7 +375,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-white/[0.07] bg-[#14161B] px-4 py-4 space-y-2">
+          <div className="lg:hidden border-t border-white/[0.07] bg-[#000000] px-4 py-4 space-y-2">
             <div className="space-y-1">
               {navItems.map((item) => (
                 <a
@@ -405,7 +405,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   setMobileMenuOpen(false);
                   onOpenAuth('SIGNUP');
                 }}
-                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#111319] bg-[#F0B90B] rounded-full text-center cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#000000] bg-[#F0B90B] rounded-full text-center cursor-pointer"
               >
                 Create account
               </button>
@@ -432,7 +432,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           className="relative border-b border-white/[0.06]"
           style={{
             background:
-              'radial-gradient(ellipse 68% 60% at 14% 28%, rgba(247, 166, 0, 0.12), transparent 72%), radial-gradient(ellipse 50% 45% at 85% 22%, rgba(247, 166, 0, 0.05), transparent 70%), #111319',
+              'radial-gradient(ellipse 68% 60% at 14% 28%, rgba(247, 166, 0, 0.12), transparent 72%), radial-gradient(ellipse 50% 45% at 85% 22%, rgba(247, 166, 0, 0.05), transparent 70%), #000000',
           }}
         >
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-16 lg:pb-20">
@@ -460,7 +460,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenAuth('SIGNUP')}
-                    className="min-h-[46px] px-6 py-3 text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer shadow-[0_8px_24px_rgba(247,166,0,0.25)]"
+                    className="min-h-[46px] px-6 py-3 text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer shadow-[0_8px_24px_rgba(247,166,0,0.25)]"
                   >
                     <span>Create free account</span>
                     <ArrowRight className="w-4 h-4" />
@@ -533,7 +533,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* SECTION 2: Live Markets + Instant Spot Estimator */}
-        <section id="markets" className="scroll-mt-20 py-16 lg:py-24 bg-[#111319]">
+        <section id="markets" className="scroll-mt-20 py-16 lg:py-24 bg-[#000000]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="max-w-xl">
@@ -563,7 +563,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       onClick={() => setMarketFilter(tab.key)}
                       className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors whitespace-nowrap cursor-pointer ${
                         marketFilter === tab.key
-                          ? 'bg-[#F0B90B] text-[#111319]'
+                          ? 'bg-[#F0B90B] text-[#000000]'
                           : 'text-[#9B8F79] hover:text-white'
                       }`}
                     >
@@ -623,7 +623,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onChange={(e) => setConvertSymbol(e.target.value)}
                     aria-label="Select cryptocurrency for quote"
                     disabled={markets.length === 0}
-                    className="bg-[#1D1F26] border-0 rounded-md px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-[#F0B90B]/60 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="bg-[#0d0d0d] border-0 rounded-md px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-[#F0B90B]/60 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {markets.length === 0 && <option value="">No live pairs</option>}
                     {markets.map((m) => (
@@ -638,7 +638,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenAuth('SIGNUP')}
-                className="min-h-[40px] px-6 py-2.5 text-xs font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0"
+                className="min-h-[40px] px-6 py-2.5 text-xs font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0"
               >
                 <span>Buy {activeConvertPair?.base_asset || 'Crypto'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -695,7 +695,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
                               <span
                                 className={`inline-flex items-center justify-end gap-1 font-mono-tabular text-xs font-semibold ${
-                                  isUp ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                                  isUp ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                                 }`}
                               >
                                 {isUp ? (
@@ -720,7 +720,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onOpenAuth('LOGIN')}
-                                className="px-3.5 py-1.5 text-xs font-semibold text-[#E2E2EA] hover:text-[#111319] bg-white/[0.05] hover:bg-[#F0B90B] rounded-full transition-colors cursor-pointer"
+                                className="px-3.5 py-1.5 text-xs font-semibold text-[#E2E2EA] hover:text-[#000000] bg-white/[0.05] hover:bg-[#F0B90B] rounded-full transition-colors cursor-pointer"
                               >
                                 Trade
                               </button>
@@ -767,7 +767,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             </div>
                             <div
                               className={`font-mono-tabular text-xs font-semibold ${
-                                isUp ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                                isUp ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                               }`}
                             >
                               {isUp ? '+' : ''}
@@ -777,7 +777,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenAuth('LOGIN')}
-                            className="px-3.5 py-1.5 text-xs font-semibold text-[#111319] bg-[#F0B90B] rounded-full cursor-pointer"
+                            className="px-3.5 py-1.5 text-xs font-semibold text-[#000000] bg-[#F0B90B] rounded-full cursor-pointer"
                           >
                             Trade
                           </button>
@@ -812,7 +812,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* SECTION 3: Architectural Product Ecosystem */}
-        <section id="products" className="scroll-mt-20 py-16 lg:py-24 bg-[#111319]">
+        <section id="products" className="scroll-mt-20 py-16 lg:py-24 bg-[#000000]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="max-w-2xl">
@@ -829,7 +829,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenAuth('SIGNUP')}
-                className="min-h-[44px] px-6 py-2.5 text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap self-start md:self-auto cursor-pointer"
+                className="min-h-[44px] px-6 py-2.5 text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap self-start md:self-auto cursor-pointer"
               >
                 <span>Open account</span>
                 <ArrowRight className="w-4 h-4" />
@@ -839,7 +839,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Tier 1: Editorial showcase + dual-wallet explanation */}
             <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
               <div className="lg:col-span-7">
-                <div className="relative h-64 sm:h-80 lg:h-[420px] rounded-3xl bg-[#191B21] overflow-hidden">
+                <div className="relative h-64 sm:h-80 lg:h-[420px] rounded-3xl bg-[#0a0a0a] overflow-hidden">
                   {!deskImgFailed ? (
                     <img
                       src={HERO_WORKSTATION_IMG}
@@ -849,14 +849,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className="w-full h-full object-cover block"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#23262E] to-[#111319] p-6 text-center">
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#111111] to-[#000000] p-6 text-center">
                       <Monitor className="w-12 h-12 text-[#F0B90B] mb-3" />
                       <div className="text-sm font-semibold text-white">Spot &amp; Margin Execution Workstation</div>
                     </div>
                   )}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#111319]/80 via-transparent to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-[#000000]/80 via-transparent to-transparent"
                   />
                 </div>
                 <div className="mt-5 space-y-2">
@@ -933,7 +933,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* SECTION 4: Stake & Fixed-APR Vaults */}
-        <section id="earn" className="scroll-mt-20 py-16 lg:py-24 bg-[#0E1015]">
+        <section id="earn" className="scroll-mt-20 py-16 lg:py-24 bg-[#000000]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
               <div className="lg:col-span-6 space-y-5">
@@ -1024,7 +1024,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('SIGNUP')}
-                  className="w-full min-h-[46px] py-2.5 text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[46px] py-2.5 text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Stake at {selectedPlan.apr}% APR</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1035,7 +1035,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* SECTION 5: Security Architecture & Mobile Application Showcase */}
-        <section id="security" className="scroll-mt-20 py-16 lg:py-24 bg-[#111319]">
+        <section id="security" className="scroll-mt-20 py-16 lg:py-24 bg-[#000000]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
             {/* Security Matrix */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
@@ -1054,7 +1054,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenAuth('SIGNUP')}
-                    className="min-h-[44px] px-6 py-2.5 text-xs sm:text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 cursor-pointer"
+                    className="min-h-[44px] px-6 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 cursor-pointer"
                   >
                     <ShieldCheck className="w-4 h-4" />
                     <span>Protect your account</span>
@@ -1105,7 +1105,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               id="mobile"
               className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-14"
             >
-              <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-[340px] rounded-3xl overflow-hidden bg-[#191B21]">
+              <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-[340px] rounded-3xl overflow-hidden bg-[#0a0a0a]">
                 {!mobileImgFailed ? (
                   <img
                     src={MOBILE_APP_SHOWCASE_IMG}
@@ -1115,7 +1115,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="w-full h-full object-cover block"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#191B21]">
+                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#0a0a0a]">
                     <Smartphone className="w-12 h-12 text-[#F0B90B] mb-3" />
                     <div className="text-sm font-semibold text-white">Nepefy Mobile Exchange</div>
                   </div>
@@ -1149,7 +1149,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <a
                         href={apkDownloadHref}
                         download="Nepefy-Exchange.apk"
-                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap"
                       >
                         <Download className="w-4 h-4" />
                         <span>Download Android APK{apkVersionLabel}</span>
@@ -1158,7 +1158,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <button
                         type="button"
                         onClick={() => setDownloadModalOpen(true)}
-                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                       >
                         <Download className="w-4 h-4" />
                         <span>Download Android APK</span>
@@ -1201,7 +1201,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* SECTION 6: FAQ & Direct Support Desk */}
-        <section id="faq" className="scroll-mt-20 py-16 lg:py-24 bg-[#0E1015]">
+        <section id="faq" className="scroll-mt-20 py-16 lg:py-24 bg-[#000000]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
               {/* Left 7 Cols: FAQ Accordion */}
@@ -1287,7 +1287,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenAuth('LOGIN')}
-                        className="px-4 py-2 text-xs font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full cursor-pointer"
+                        className="px-4 py-2 text-xs font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full cursor-pointer"
                       >
                         Sign in to support
                       </button>
@@ -1296,7 +1296,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 ) : (
                   <form onSubmit={handleContactSubmit} className="space-y-3.5">
                     {contactError && (
-                      <div className="rounded-lg bg-[#F6465D]/10 px-3 py-2 text-xs text-[#F6465D]">
+                      <div className="rounded-lg bg-[#ff3b3b]/10 px-3 py-2 text-xs text-[#ff3b3b]">
                         {contactError}
                       </div>
                     )}
@@ -1338,7 +1338,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <button
                       type="submit"
                       disabled={contactSubmitting}
-                      className="w-full min-h-[44px] h-11 text-xs font-semibold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 rounded-full inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] h-11 text-xs font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 rounded-full inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>{contactSubmitting ? 'Submitting...' : 'Submit inquiry'}</span>
@@ -1352,7 +1352,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       </main>
 
       {/* Quiet Global Exchange Footer */}
-      <footer className="border-t border-white/[0.06] bg-[#111319]">
+      <footer className="border-t border-white/[0.06] bg-[#000000]">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-5 space-y-3">
             <NepefyLogo size="sm" darkMode />
@@ -1455,7 +1455,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#191B21] text-[#E2E2EA] rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl ring-1 ring-white/[0.06]"
+            className="bg-[#0a0a0a] text-[#E2E2EA] rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl ring-1 ring-white/[0.06]"
           >
             <div className="flex items-start justify-between gap-3 border-b border-white/[0.07] pb-3.5">
               <div className="flex items-center gap-2.5">
@@ -1478,7 +1478,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             {apkAvailable ? (
-              <div className="bg-[#111319] rounded-2xl p-4 space-y-3">
+              <div className="bg-[#000000] rounded-2xl p-4 space-y-3">
                 <div className="text-xs font-semibold text-white">
                   Direct Android Package Ready{apkVersionLabel}
                 </div>
@@ -1489,14 +1489,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <a
                   href={apkDownloadHref}
                   download="Nepefy-Exchange.apk"
-                  className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-semibold rounded-full inline-flex items-center justify-center gap-2"
+                  className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-semibold rounded-full inline-flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Nepefy-Exchange.apk</span>
                 </a>
               </div>
             ) : (
-              <div className="bg-[#111319] rounded-2xl p-4 space-y-2.5">
+              <div className="bg-[#000000] rounded-2xl p-4 space-y-2.5">
                 <div className="text-xs font-semibold text-white">
                   Instant Mobile App Install (Recommended)
                 </div>
@@ -1515,7 +1515,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         setDownloadModalOpen(false);
                       }
                     }}
-                    className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-semibold rounded-full inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-semibold rounded-full inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Download className="w-4 h-4" />
                     <span>Install Nepefy App on This Device</span>
@@ -1525,7 +1525,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             )}
 
             {qrDataUrl && (
-              <div className="flex items-center gap-4 bg-[#111319] rounded-2xl p-3.5">
+              <div className="flex items-center gap-4 bg-[#000000] rounded-2xl p-3.5">
                 <img
                   src={qrDataUrl}
                   alt="Mobile download QR code"

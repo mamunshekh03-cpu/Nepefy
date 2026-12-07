@@ -63,12 +63,12 @@ export const CountrySelect: React.FC<CountrySelectProps> = ({
         aria-expanded={open}
         className={`w-full h-10 px-3 text-sm border rounded-lg flex items-center justify-between gap-2 text-left transition-colors ${
           disabled
-            ? 'bg-[#1D1F26] text-[#9B8F79] border-[#33353B] cursor-default'
+            ? 'bg-[#0d0d0d] text-[#9B8F79] border-[#262626] cursor-default'
             : hasError
-            ? 'bg-[#F6465D]/10 text-[#E2E2EA] border-[#F6465D] hover:border-[#F6465D]'
+            ? 'bg-[#ff3b3b]/10 text-[#E2E2EA] border-[#ff3b3b] hover:border-[#ff3b3b]'
             : open
-            ? 'bg-[#282A30] text-[#E2E2EA] border-[#F0B90B]'
-            : 'bg-[#282A30] text-[#E2E2EA] border-[#33353B] hover:border-[#4A4D55]'
+            ? 'bg-[#171717] text-[#E2E2EA] border-[#F0B90B]'
+            : 'bg-[#171717] text-[#E2E2EA] border-[#262626] hover:border-[#4A4D55]'
         }`}
       >
         <span className="flex items-center gap-2 min-w-0">
@@ -94,8 +94,8 @@ export const CountrySelect: React.FC<CountrySelectProps> = ({
       </button>
 
       {open && !disabled && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#191B21] border border-[#33353B] rounded-lg shadow-2xl z-50 overflow-hidden">
-          <div className="p-2 border-b border-[#33353B] flex items-center gap-2 bg-[#282A30]">
+        <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#0a0a0a] border border-[#262626] rounded-lg shadow-2xl z-50 overflow-hidden">
+          <div className="p-2 border-b border-[#262626] flex items-center gap-2 bg-[#171717]">
             <Search className="w-3.5 h-3.5 text-[#9B8F79] shrink-0" />
             <input
               ref={searchInputRef}
@@ -125,7 +125,7 @@ export const CountrySelect: React.FC<CountrySelectProps> = ({
                   onChange('');
                   setOpen(false);
                 }}
-                className="w-full px-3 py-1.5 text-left text-xs text-[#9B8F79] hover:bg-[#282A30] hover:text-[#E2E2EA] border-b border-[#33353B]"
+                className="w-full px-3 py-1.5 text-left text-xs text-[#9B8F79] hover:bg-[#171717] hover:text-[#E2E2EA] border-b border-[#262626]"
               >
                 Clear selection
               </button>
@@ -146,7 +146,7 @@ export const CountrySelect: React.FC<CountrySelectProps> = ({
                       onChange(item.name);
                       setOpen(false);
                     }}
-                    className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[#282A30] transition-colors ${
+                    className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[#171717] transition-colors ${
                       active ? 'bg-[#F0B90B]/12 text-[#F0B90B] font-semibold' : 'text-[#E2E2EA]'
                     }`}
                   >

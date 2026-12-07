@@ -1374,7 +1374,7 @@ async function startServer() {
     const qrDataUrl = await QRCode.toDataURL(qrPayload, {
       width: 240,
       margin: 2,
-      color: { dark: '#111319', light: '#FFFFFF' },
+      color: { dark: '#000000', light: '#FFFFFF' },
     });
 
     res.json({ sessionId: id, secret, pairCode, qrPayload, qrDataUrl, expiresAt });
@@ -1483,7 +1483,7 @@ async function startServer() {
     const qrDataUrl = await QRCode.toDataURL(qrPayload, {
       width: 240,
       margin: 2,
-      color: { dark: '#111319', light: '#FFFFFF' },
+      color: { dark: '#000000', light: '#FFFFFF' },
     });
 
     res.json({ sessionId: id, secret, pairCode, qrPayload, qrDataUrl, expiresAt });

@@ -36,7 +36,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Hairline KPI Strip */}
-      <div className="border border-[#33353B] rounded-xl bg-[#191B21] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B]">
+      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#262626]">
         <div className="p-4">
           <div className="text-xs text-[#9B8F79]">Pending Verification</div>
           <div className="mt-1 text-xl font-bold font-mono-tabular text-[#F0B90B]">
@@ -56,31 +56,31 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
       </div>
 
       {/* Unified Deposits Table Card */}
-      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-3">
+      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
               {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setDepositStatusFilter(st)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    depositStatusFilter === st ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                    depositStatusFilter === st ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   {st === 'ALL' ? 'All' : st.charAt(0) + st.slice(1).toLowerCase()}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
               {(['ALL', 'Binance', 'Bybit'] as const).map((gw) => (
                 <button
                   key={gw}
                   type="button"
                   onClick={() => setDepositGatewayFilter(gw)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    depositGatewayFilter === gw ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                    depositGatewayFilter === gw ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   {gw === 'ALL' ? 'All Gateways' : gw}
@@ -96,13 +96,13 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
               value={depositSearch}
               onChange={(e) => setDepositSearch(e.target.value)}
               placeholder="Search user or TrxID..."
-              className="w-full h-9 pl-9 pr-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-9 pl-9 pr-3 text-xs bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
         </div>
 
         {/* Mobile: Deposit cards (< md) */}
-        <div className="md:hidden divide-y divide-[#33353B]">
+        <div className="md:hidden divide-y divide-[#262626]">
           {filteredDeposits.length === 0 ? (
             <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">
               No deposits match the current filters.
@@ -120,7 +120,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                       d.status === 'APPROVED'
                         ? 'text-[#3FE397]'
                         : d.status === 'REJECTED'
-                        ? 'text-[#F6465D]'
+                        ? 'text-[#ff3b3b]'
                         : 'text-[#F0B90B]'
                     }`}
                   >
@@ -146,7 +146,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                     <button
                       type="button"
                       onClick={() => setPreviewImg(d.screenshot_data)}
-                      className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-lg border border-[#33353B] bg-[#282A30] text-[#F0B90B] text-xs font-medium whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B] text-xs font-medium whitespace-nowrap"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>Inspect Proof</span>
@@ -182,7 +182,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                             return `Rejected deposit ${d.id}.`;
                           })
                         }
-                        className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D] text-xs font-medium whitespace-nowrap"
+                        className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] text-xs font-medium whitespace-nowrap"
                       >
                         Reject
                       </button>
@@ -197,7 +197,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+              <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                 <th className="py-3 px-4">ID · Submitted</th>
                 <th className="py-3 px-4">User</th>
                 <th className="py-3 px-4">Gateway · TrxID</th>
@@ -207,7 +207,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                 <th className="py-3 px-4 text-right">Decision</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#33353B] text-xs">
+            <tbody className="divide-y divide-[#262626] text-xs">
               {filteredDeposits.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-10 px-4 text-center text-[#9B8F79]">
@@ -216,7 +216,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                 </tr>
               ) : (
                 filteredDeposits.map((d) => (
-                  <tr key={d.id} className="hover:bg-[#33353B]/60">
+                  <tr key={d.id} className="hover:bg-[#262626]/60">
                     <td className="py-3 px-4 font-mono-tabular">
                       <div className="font-medium text-[#E2E2EA]">{d.id}</div>
                       <div className="text-[#9B8F79]">{formatDateTime(d.created_at)}</div>
@@ -252,7 +252,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                           d.status === 'APPROVED'
                             ? 'text-[#3FE397]'
                             : d.status === 'REJECTED'
-                            ? 'text-[#F6465D]'
+                            ? 'text-[#ff3b3b]'
                             : 'text-[#F0B90B]'
                         }
                       >
@@ -288,7 +288,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                                 return `Rejected deposit ${d.id}.`;
                               })
                             }
-                            className="px-3 py-1.5 border border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D] hover:bg-[#F6465D]/20 font-medium rounded-lg whitespace-nowrap"
+                            className="px-3 py-1.5 border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] hover:bg-[#ff3b3b]/20 font-medium rounded-lg whitespace-nowrap"
                           >
                             Reject
                           </button>
@@ -338,7 +338,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Hairline KPI Strip */}
-      <div className="border border-[#33353B] rounded-xl bg-[#191B21] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B]">
+      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#262626]">
         <div className="p-4">
           <div className="text-xs text-[#9B8F79]">Pending Payouts (Escrowed)</div>
           <div className="mt-1 text-xl font-bold font-mono-tabular text-[#F0B90B]">
@@ -358,31 +358,31 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
       </div>
 
       {/* Unified Withdrawals Table Card */}
-      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-3">
+      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
               {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setWithdrawStatusFilter(st)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    withdrawStatusFilter === st ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                    withdrawStatusFilter === st ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   {st === 'ALL' ? 'All' : st.charAt(0) + st.slice(1).toLowerCase()}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
               {(['ALL', 'Binance', 'Bybit'] as const).map((gw) => (
                 <button
                   key={gw}
                   type="button"
                   onClick={() => setWithdrawGatewayFilter(gw)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    withdrawGatewayFilter === gw ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                    withdrawGatewayFilter === gw ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   {gw === 'ALL' ? 'All Gateways' : gw}
@@ -398,13 +398,13 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
               value={withdrawSearch}
               onChange={(e) => setWithdrawSearch(e.target.value)}
               placeholder="Search user or destination..."
-              className="w-full h-9 pl-9 pr-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-9 pl-9 pr-3 text-xs bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
         </div>
 
         {/* Mobile: Withdrawal cards (< md) */}
-        <div className="md:hidden divide-y divide-[#33353B]">
+        <div className="md:hidden divide-y divide-[#262626]">
           {filteredWithdrawals.length === 0 ? (
             <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">
               No withdrawal requests match the current filters.
@@ -422,7 +422,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                       w.status === 'APPROVED'
                         ? 'text-[#3FE397]'
                         : w.status === 'REJECTED'
-                        ? 'text-[#F6465D]'
+                        ? 'text-[#ff3b3b]'
                         : 'text-[#F0B90B]'
                     }`}
                   >
@@ -468,7 +468,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                           return `Approved withdrawal ${w.id} ($${formatUsd(w.amount)}).`;
                         })
                       }
-                      className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#F0B90B] text-[#111319] text-xs font-bold whitespace-nowrap"
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#F0B90B] text-[#000000] text-xs font-bold whitespace-nowrap"
                     >
                       Approve Payout
                     </button>
@@ -483,7 +483,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                           return `Rejected withdrawal ${w.id} and refunded Main Balance.`;
                         })
                       }
-                      className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D] text-xs font-medium whitespace-nowrap"
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] text-xs font-medium whitespace-nowrap"
                     >
                       Reject &amp; Refund
                     </button>
@@ -497,7 +497,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+              <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                 <th className="py-3 px-4">ID · Requested</th>
                 <th className="py-3 px-4">User</th>
                 <th className="py-3 px-4">Gateway · Destination</th>
@@ -507,7 +507,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                 <th className="py-3 px-4 text-right">Decision</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#33353B] text-xs">
+            <tbody className="divide-y divide-[#262626] text-xs">
               {filteredWithdrawals.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-10 px-4 text-center text-[#9B8F79]">
@@ -516,7 +516,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                 </tr>
               ) : (
                 filteredWithdrawals.map((w) => (
-                  <tr key={w.id} className="hover:bg-[#33353B]/60">
+                  <tr key={w.id} className="hover:bg-[#262626]/60">
                     <td className="py-3 px-4 font-mono-tabular">
                       <div className="font-medium text-[#E2E2EA]">{w.id}</div>
                       <div className="text-[#9B8F79]">{formatDateTime(w.created_at)}</div>
@@ -540,7 +540,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                           w.status === 'APPROVED'
                             ? 'text-[#3FE397]'
                             : w.status === 'REJECTED'
-                            ? 'text-[#F6465D]'
+                            ? 'text-[#ff3b3b]'
                             : 'text-[#F0B90B]'
                         }
                       >
@@ -561,7 +561,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                                 return `Approved withdrawal ${w.id} ($${formatUsd(w.amount)}).`;
                               })
                             }
-                            className="px-3 py-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] font-bold rounded-lg whitespace-nowrap"
+                            className="px-3 py-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] font-bold rounded-lg whitespace-nowrap"
                           >
                             Approve Payout
                           </button>
@@ -576,7 +576,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                                 return `Rejected withdrawal ${w.id} and refunded Main Balance.`;
                               })
                             }
-                            className="px-3 py-1.5 border border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D] hover:bg-[#F6465D]/20 font-medium rounded-lg whitespace-nowrap"
+                            className="px-3 py-1.5 border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] hover:bg-[#ff3b3b]/20 font-medium rounded-lg whitespace-nowrap"
                           >
                             Reject &amp; Refund
                           </button>
@@ -658,22 +658,22 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
             return `Transfer ${res.referenceId} completed ($${formatUsd(res.amount)}).`;
           });
         }}
-        className="lg:col-span-4 border border-[#33353B] rounded-xl bg-[#191B21] p-5 flex flex-col justify-between space-y-5"
+        className="lg:col-span-4 border border-[#262626] rounded-xl bg-[#0a0a0a] p-5 flex flex-col justify-between space-y-5"
       >
         <div className="space-y-4">
-          <div className="pb-3.5 border-b border-[#33353B]">
+          <div className="pb-3.5 border-b border-[#262626]">
             <h2 className="text-sm font-semibold text-[#E2E2EA]">Direct Send &amp; Treasury Transfer</h2>
             <p className="text-xs text-[#9B8F79] mt-0.5">
               Send USDT from platform treasury or route peer transfers between accounts.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-1 p-1 bg-[#282A30] rounded-lg">
+          <div className="grid grid-cols-2 gap-1 p-1 bg-[#171717] rounded-lg">
             <button
               type="button"
               onClick={() => setSendMode('TREASURY_SEND')}
               className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
-                sendMode === 'TREASURY_SEND' ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                sendMode === 'TREASURY_SEND' ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
               }`}
             >
               Treasury → User
@@ -682,7 +682,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
               type="button"
               onClick={() => setSendMode('USER_TO_USER')}
               className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
-                sendMode === 'USER_TO_USER' ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                sendMode === 'USER_TO_USER' ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
               }`}
             >
               User → User
@@ -729,7 +729,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
                     className={`h-9 text-xs font-medium rounded-lg border ${
                       sendWalletType === wt
                         ? 'border-[#F0B90B] bg-[#F0B90B]/10 text-[#F0B90B] font-semibold'
-                        : 'border-[#33353B] bg-[#282A30] text-[#D3C5AC] hover:bg-[#33353B]'
+                        : 'border-[#262626] bg-[#171717] text-[#D3C5AC] hover:bg-[#262626]'
                     }`}
                   >
                     {wt === 'MAIN' ? 'Main Balance' : 'Claimable Wallet'}
@@ -748,7 +748,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
               required
               value={sendAmount}
               onChange={(e) => setSendAmount(e.target.value)}
-              className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
 
@@ -759,7 +759,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
               value={sendNote}
               onChange={(e) => setSendNote(e.target.value)}
               placeholder="Settlement, bonus, or OTC transfer"
-              className="w-full h-10 px-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-10 px-3 text-xs bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
         </div>
@@ -767,14 +767,14 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
         <button
           type="submit"
           disabled={!sendToId || (sendMode === 'USER_TO_USER' && !sendFromId)}
-          className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#111319] text-xs font-semibold rounded-lg transition-colors"
+          className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#000000] text-xs font-semibold rounded-lg transition-colors"
         >
           Execute Transfer Now
         </button>
       </form>
 
-      <div className="lg:col-span-8 border border-[#33353B] rounded-xl bg-[#191B21] flex flex-col overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="lg:col-span-8 border border-[#262626] rounded-xl bg-[#0a0a0a] flex flex-col overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-[#E2E2EA]">Send &amp; Internal Transfer Feed</h2>
             <p className="text-xs text-[#9B8F79]">All peer-to-peer sends, treasury disbursements, and manual wallet adjustments.</p>
@@ -786,13 +786,13 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
               value={sendSearch}
               onChange={(e) => setSendSearch(e.target.value)}
               placeholder="Filter user or ref ID..."
-              className="w-full h-8 pl-8 pr-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-8 pl-8 pr-3 text-xs bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
         </div>
 
         {/* Mobile: Transfer cards (< md) */}
-        <div className="md:hidden divide-y divide-[#33353B] flex-1">
+        <div className="md:hidden divide-y divide-[#262626] flex-1">
           {sendTransactions.length === 0 ? (
             <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No transfer records found.</div>
           ) : (
@@ -805,7 +805,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
                   </div>
                   <span
                     className={`shrink-0 font-mono-tabular font-semibold text-sm ${
-                      tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                      tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}
@@ -827,7 +827,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
         <div className="hidden md:block overflow-x-auto flex-1">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+              <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                 <th className="py-2.5 px-4">Ref · Time</th>
                 <th className="py-2.5 px-4">Account</th>
                 <th className="py-2.5 px-4">Type</th>
@@ -835,7 +835,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
                 <th className="py-2.5 px-4 text-right">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#33353B] text-xs">
+            <tbody className="divide-y divide-[#262626] text-xs">
               {sendTransactions.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-10 px-4 text-center text-[#9B8F79]">
@@ -844,7 +844,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
                 </tr>
               ) : (
                 sendTransactions.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-[#282A30]">
+                  <tr key={tx.id} className="hover:bg-[#171717]">
                     <td className="py-2.5 px-4 font-mono-tabular whitespace-nowrap">
                       <div className="font-medium text-[#E2E2EA]">{tx.reference_id}</div>
                       <div className="text-[#9B8F79]">{formatDateTime(tx.created_at)}</div>
@@ -859,7 +859,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
                     <td className="py-2.5 px-4 text-[#D3C5AC]">{tx.description}</td>
                     <td
                       className={`py-2.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                        tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                        tx.amount >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                       }`}
                     >
                       {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}

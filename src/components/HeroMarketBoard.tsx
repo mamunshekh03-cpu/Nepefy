@@ -151,7 +151,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
 
   if (!activePair) {
     return (
-      <div className="rounded-3xl bg-gradient-to-b from-[#191B21] to-[#14161A] p-5 space-y-3">
+      <div className="rounded-3xl bg-gradient-to-b from-[#0a0a0a] to-[#000000] p-5 space-y-3">
         <div className="flex items-center justify-between gap-4">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#E2E2EA]">
             <span className="w-2 h-2 rounded-full bg-[#F0B90B] animate-pulse" aria-hidden="true" />
@@ -174,7 +174,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   const dec = getPriceDecimals(activePair.current_price);
   const changePct = Number(activePair.change_24h_pct || 0);
   const isUp = changePct >= 0;
-  const strokeColor = isUp ? '#3FE397' : '#F6465D';
+  const strokeColor = isUp ? '#3FE397' : '#ff3b3b';
   const fillGradId = `market-board-fill-${uid}`;
   const safeHoverIndex = hoverIndex !== null && hoverIndex < series.length ? hoverIndex : null;
   const latestPoint = chartGeometry.coords[chartGeometry.coords.length - 1];
@@ -185,14 +185,14 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   const hoverMovement =
     safeHoverIndex !== null && safeHoverIndex > 0 ? series[safeHoverIndex] - series[safeHoverIndex - 1] : 0;
   const latestPointerColor =
-    latestMovement > 0 ? '#3FE397' : latestMovement < 0 ? '#F6465D' : strokeColor;
+    latestMovement > 0 ? '#3FE397' : latestMovement < 0 ? '#ff3b3b' : strokeColor;
   const pointerColor =
     safeHoverIndex === null
       ? latestPointerColor
       : hoverMovement > 0
       ? '#3FE397'
       : hoverMovement < 0
-      ? '#F6465D'
+      ? '#ff3b3b'
       : strokeColor;
   const tooltipLeft = hoverPoint ? clamp((hoverPoint.x / chartGeometry.width) * 100, 18, 82) : 0;
   const tooltipTop = hoverPoint ? clamp((hoverPoint.y / chartGeometry.height) * 100, 8, 92) : 0;
@@ -200,7 +200,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   const valueTagTop = activePoint ? clamp((activePoint.y / chartGeometry.height) * 100, 6, 94) : 0;
 
   return (
-    <div className="rounded-3xl bg-gradient-to-b from-[#191B21] to-[#14161A] p-5 space-y-3">
+    <div className="rounded-3xl bg-gradient-to-b from-[#0a0a0a] to-[#000000] p-5 space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#E2E2EA]">
@@ -269,7 +269,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
           </div>
           <div
             className={`inline-flex items-center justify-end gap-1 text-xs font-semibold font-mono-tabular mt-0.5 ${
-              isUp ? 'text-[#3FE397]' : 'text-[#F6465D]'
+              isUp ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
             }`}
           >
             {isUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
@@ -316,7 +316,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
               </linearGradient>
             </defs>
 
-            <g data-testid="market-board-grid" stroke="#33353B" strokeWidth="1" opacity="0.72">
+            <g data-testid="market-board-grid" stroke="#262626" strokeWidth="1" opacity="0.72">
               {chartGeometry.gridRows.map((row, index) => (
                 <line key={`horizontal-${index}`} x1="0" y1={row.y} x2={chartGeometry.width} y2={row.y} />
               ))}
@@ -369,7 +369,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
                   cy={latestPoint.y}
                   r="3.25"
                   fill={latestPointerColor}
-                  stroke="#111319"
+                  stroke="#000000"
                   strokeWidth="1.5"
                 />
               </g>
@@ -389,7 +389,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
 
           {hoverPoint && (
             <div
-              className="pointer-events-none absolute z-20 rounded-lg border border-[#4A4D55] bg-[#1D1F26] px-2.5 py-1.5 shadow-xl shadow-black/40 whitespace-nowrap"
+              className="pointer-events-none absolute z-20 rounded-lg border border-[#4A4D55] bg-[#0d0d0d] px-2.5 py-1.5 shadow-xl shadow-black/40 whitespace-nowrap"
               style={{
                 left: `${tooltipLeft}%`,
                 top: `${tooltipTop}%`,
@@ -406,7 +406,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
           )}
         </div>
 
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-[72px] border-l border-[#33353B] bg-[#111319]/35">
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[72px] border-l border-[#262626] bg-[#000000]/35">
           {chartGeometry.gridRows.map((row, index) => (
             <span
               key={`axis-${index}`}
@@ -422,7 +422,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
               className="absolute right-1 -translate-y-1/2 rounded px-1.5 py-1 text-xs font-bold font-mono-tabular whitespace-nowrap shadow-lg shadow-black/30"
               style={{
                 top: `${valueTagTop}%`,
-                color: '#111319',
+                color: '#000000',
                 backgroundColor: pointerColor,
               }}
             >
@@ -479,7 +479,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
                 </span>
                 <span
                   className={`text-xs font-semibold font-mono-tabular min-w-[54px] text-right ${
-                    up ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                    up ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                   }`}
                 >
                   {up ? '+' : ''}

@@ -31,8 +31,8 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-      <div className="w-full max-w-3xl bg-[#191B21] border border-[#33353B] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
-        <div className="px-6 py-4 border-b border-[#33353B] flex items-center justify-between gap-4 bg-[#1D1F26] shrink-0">
+      <div className="w-full max-w-3xl bg-[#0a0a0a] border border-[#262626] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+        <div className="px-6 py-4 border-b border-[#262626] flex items-center justify-between gap-4 bg-[#0d0d0d] shrink-0">
           <div>
             <h2 className="text-base font-bold text-[#E2E2EA]">Nepefy Legal &amp; Compliance Center</h2>
             <p className="text-xs text-[#9B8F79] mt-0.5">
@@ -42,14 +42,14 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-[#9B8F79] hover:text-[#E2E2EA] rounded-lg hover:bg-[#282A30] transition-colors"
+            className="p-1.5 text-[#9B8F79] hover:text-[#E2E2EA] rounded-lg hover:bg-[#171717] transition-colors"
             aria-label="Close legal center"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="px-6 pt-3 border-b border-[#33353B] flex items-center gap-1 overflow-x-auto shrink-0 bg-[#191B21]">
+        <div className="px-6 pt-3 border-b border-[#262626] flex items-center gap-1 overflow-x-auto shrink-0 bg-[#0a0a0a]">
           {tabs.map((item) => {
             const Icon = item.icon;
             const active = tab === item.key;
@@ -199,11 +199,11 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
           )}
         </div>
 
-        <div className="px-6 py-3.5 border-t border-[#33353B] bg-[#1D1F26] flex items-center justify-end shrink-0">
+        <div className="px-6 py-3.5 border-t border-[#262626] bg-[#0d0d0d] flex items-center justify-end shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-bold rounded-lg transition-colors"
+            className="h-9 px-5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg transition-colors"
           >
             Close
           </button>

@@ -16,7 +16,7 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={install}
-        className="h-9 px-3 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+        className="h-9 px-3 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
         title="Install Nepefy App"
       >
         <Download className="w-3.5 h-3.5 shrink-0" />
@@ -31,7 +31,7 @@ export const PWAInstallButton: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="h-9 px-2.5 border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          className="h-9 px-2.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           title="Install on iPhone / iPad"
         >
           <Smartphone className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
@@ -40,8 +40,8 @@ export const PWAInstallButton: React.FC = () => {
 
         {showIOSGuide && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-            <div className="w-full max-w-sm rounded-xl bg-[#191B21] border border-[#33353B] p-6 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[#33353B] pb-3">
+            <div className="w-full max-w-sm rounded-xl bg-[#0a0a0a] border border-[#262626] p-6 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-[#262626] pb-3">
                 <div className="flex items-center gap-2.5">
                   <NepefyMark size={24} />
                   <h3 className="text-sm font-semibold text-[#E2E2EA]">Install Nepefy on iPhone / iPad</h3>
@@ -69,7 +69,7 @@ export const PWAInstallButton: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="mt-5 w-full h-9 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-bold transition-colors"
+                className="mt-5 w-full h-9 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold transition-colors"
               >
                 Got it
               </button>

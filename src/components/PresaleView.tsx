@@ -140,7 +140,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             className={`border text-xs px-4 py-3 rounded-xl flex items-center justify-between gap-2 ${
               notice.type === 'ok'
                 ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
-                : 'border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D]'
+                : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
             }`}
           >
             <span>{notice.text}</span>
@@ -544,7 +544,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
 
       {/* ============================ DESKTOP (>= 1024px) ============================ */}
       <div className="hidden lg:block space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#33353B]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#262626]">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-[#E2E2EA]">Coin Presale</h1>
           <p className="text-xs text-[#9B8F79] mt-0.5">
@@ -569,7 +569,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
           className={`border text-xs px-4 py-3 rounded-lg ${
             notice.type === 'ok'
               ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
-              : 'border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D]'
+              : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
           }`}
         >
           {notice.text}
@@ -580,7 +580,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-7 space-y-5">
           {rounds.length === 0 ? (
-            <div className="border border-[#33353B] rounded-xl bg-[#191B21] p-10 text-center text-sm text-[#9B8F79]">
+            <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] p-10 text-center text-sm text-[#9B8F79]">
               No active presale rounds right now. New token lot offerings will appear here once launched.
             </div>
           ) : (
@@ -595,9 +595,9 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                 const remaining = r.total_lots - r.sold_lots;
 
                 return (
-                  <div key={r.id} className="border border-[#33353B] rounded-xl bg-[#191B21] p-5 flex flex-col justify-between space-y-4">
+                  <div key={r.id} className="border border-[#262626] rounded-xl bg-[#0a0a0a] p-5 flex flex-col justify-between space-y-4">
                     <div>
-                      <div className="flex items-start justify-between border-b border-[#33353B] pb-4">
+                      <div className="flex items-start justify-between border-b border-[#262626] pb-4">
                         <div className="flex items-center gap-3">
                           <CryptoIcon symbol={r.token_symbol} size="lg" />
                           <div>
@@ -644,7 +644,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                       )}
                     </div>
 
-                    <div className="bg-[#282A30] border border-[#33353B] rounded-lg p-4 space-y-3">
+                    <div className="bg-[#171717] border border-[#262626] rounded-lg p-4 space-y-3">
                       <div className="flex items-center justify-between gap-4">
                         <label className="text-xs font-medium text-[#D3C5AC]">Number of Lots</label>
                         <input
@@ -653,10 +653,10 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                           max={Math.max(1, remaining)}
                           value={lotCounts[r.id] ?? '1'}
                           onChange={(e) => setLotCounts((prev) => ({ ...prev, [r.id]: e.target.value }))}
-                          className="w-28 h-9 px-3 text-sm font-mono-tabular bg-[#1D1F26] border border-[#33353B] focus:border-[#F0B90B] focus:outline-none text-[#E2E2EA] rounded-lg text-right"
+                          className="w-28 h-9 px-3 text-sm font-mono-tabular bg-[#0d0d0d] border border-[#262626] focus:border-[#F0B90B] focus:outline-none text-[#E2E2EA] rounded-lg text-right"
                         />
                       </div>
-                      <div className="text-xs space-y-1 border-t border-[#33353B] pt-2.5">
+                      <div className="text-xs space-y-1 border-t border-[#262626] pt-2.5">
                         <div className="flex justify-between text-[#9B8F79]">
                           <span>Principal ({lots} × ${formatUsd(perLotPrice)})</span>
                           <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(principal)}</span>
@@ -674,7 +674,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                         type="button"
                         disabled={busyId === r.id || r.status !== 'OPEN' || remaining <= 0}
                         onClick={() => handleBuyLots(r)}
-                        className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:bg-[#33353B] disabled:text-[#9B8F79] text-[#111319] text-xs font-bold rounded-lg transition-colors"
+                        className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:bg-[#262626] disabled:text-[#9B8F79] text-[#000000] text-xs font-bold rounded-lg transition-colors"
                       >
                         {busyId === r.id ? 'Processing Lot Purchase...' : `Purchase ${lots} Lot(s) for $${formatUsd(totalCost)}`}
                       </button>
@@ -687,13 +687,13 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         </div>
 
         {/* Right 5 Cols: User's Presale Tickets */}
-        <section className="lg:col-span-5 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between gap-2">
+        <section className="lg:col-span-5 border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-[#E2E2EA]">My Presale Draw Tickets</h2>
             <span className="text-xs font-mono-tabular text-[#9B8F79]">{tickets.length} total</span>
           </div>
           {/* Mobile Card List (< 768px) */}
-          <div className="md:hidden divide-y divide-[#2B3139]">
+          <div className="md:hidden divide-y divide-[#1f1f1f]">
             {tickets.length === 0 ? (
               <div className="py-8 px-4 text-center text-xs text-[#9B8F79]">
                 No presale lots purchased yet.
@@ -741,14 +741,14 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                   <th className="py-2.5 px-3">Ticket / Token</th>
                   <th className="py-2.5 px-3 text-right">Paid</th>
                   <th className="py-2.5 px-3">Result</th>
                   <th className="py-2.5 px-3 text-right">Credit</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#33353B] text-xs">
+              <tbody className="divide-y divide-[#262626] text-xs">
                 {tickets.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-8 px-4 text-center text-[#9B8F79]">
@@ -757,7 +757,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                   </tr>
                 ) : (
                   tickets.map((t) => (
-                    <tr key={t.id} className="hover:bg-[#282A30]">
+                    <tr key={t.id} className="hover:bg-[#171717]">
                       <td className="py-3 px-3">
                         <div className="font-semibold text-[#E2E2EA]">
                           {t.token_symbol} <span className="font-mono-tabular text-[#9B8F79]">({t.lots_count}x)</span>

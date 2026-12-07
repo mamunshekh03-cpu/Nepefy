@@ -42,7 +42,7 @@ export const NepefyMark: React.FC<NepefyMarkProps> = ({
 
         <path
           d="M11 37V11L20 20"
-          stroke={darkMode ? '#E2E2EA' : '#0F172A'}
+          stroke={darkMode ? '#E2E2EA' : '#000000'}
           strokeWidth="6.4"
           strokeLinecap="round"
           strokeLinejoin="round"

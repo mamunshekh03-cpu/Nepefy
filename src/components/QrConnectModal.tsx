@@ -239,8 +239,8 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="w-full sm:max-w-md bg-[#191B21] border border-[#33353B] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl">
-        <div className="px-5 py-4 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between gap-3">
+      <div className="w-full sm:max-w-md bg-[#0a0a0a] border border-[#262626] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl">
+        <div className="px-5 py-4 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#F0B90B]/15 border border-[#F0B90B]/30 text-[#F0B90B] flex items-center justify-center shrink-0">
               <QrCode className="w-4 h-4" />
@@ -253,7 +253,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#282A30] text-[#9B8F79] hover:text-[#E2E2EA] flex items-center justify-center shrink-0"
+            className="w-8 h-8 rounded-full bg-[#171717] text-[#9B8F79] hover:text-[#E2E2EA] flex items-center justify-center shrink-0"
             aria-label="Close QR Connect"
           >
             <X className="w-4 h-4" />
@@ -266,7 +266,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
               className={`rounded-xl border px-3.5 py-3 text-xs flex items-start gap-2.5 ${
                 statusMsg.type === 'ok'
                   ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
-                  : 'border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D]'
+                  : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
               }`}
             >
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
@@ -276,7 +276,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
 
           {scanning ? (
             <div className="space-y-3">
-              <div className="relative mx-auto w-full max-w-[260px] aspect-square overflow-hidden rounded-2xl bg-black border border-[#33353B]">
+              <div className="relative mx-auto w-full max-w-[260px] aspect-square overflow-hidden rounded-2xl bg-black border border-[#262626]">
                 <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   <div className="w-40 h-40 rounded-2xl border-2 border-[#F0B90B]/80 shadow-[0_0_0_9999px_rgba(17,19,25,0.45)]" />
@@ -288,7 +288,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
               <button
                 type="button"
                 onClick={() => setScanning(false)}
-                className="w-full h-11 rounded-xl border border-[#33353B] bg-[#282A30] text-xs font-semibold text-[#E2E2EA]"
+                className="w-full h-11 rounded-xl border border-[#262626] bg-[#171717] text-xs font-semibold text-[#E2E2EA]"
               >
                 Cancel Scan
               </button>
@@ -297,7 +297,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-full h-11 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-sm font-bold"
+              className="w-full h-11 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-sm font-bold"
             >
               Done
             </button>
@@ -319,7 +319,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
                     setPendingPair(null);
                     onClose();
                   }}
-                  className="h-11 rounded-xl border border-[#33353B] bg-[#282A30] text-xs font-semibold text-[#E2E2EA]"
+                  className="h-11 rounded-xl border border-[#262626] bg-[#171717] text-xs font-semibold text-[#E2E2EA]"
                 >
                   Cancel
                 </button>
@@ -327,7 +327,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={() => approveWithPayload(pendingPair)}
-                  className="h-11 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                  className="h-11 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-xs font-bold inline-flex items-center justify-center gap-1.5"
                 >
                   {busy && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                   <span>{busy ? 'Approving...' : 'Approve Login'}</span>
@@ -337,7 +337,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
           ) : (
             <div className="space-y-3.5 text-center">
               {scanError && (
-                <div className="rounded-xl border border-[#F6465D]/30 bg-[#F6465D]/10 px-3.5 py-3 text-xs text-left text-[#F6465D]">
+                <div className="rounded-xl border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 px-3.5 py-3 text-xs text-left text-[#ff3b3b]">
                   {scanError}
                 </div>
               )}
@@ -345,21 +345,21 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
               <button
                 type="button"
                 onClick={startScan}
-                className="w-full h-11 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-sm font-bold inline-flex items-center justify-center gap-2"
+                className="w-full h-11 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-sm font-bold inline-flex items-center justify-center gap-2"
               >
                 <ScanLine className="w-4 h-4" />
                 <span>Scan QR Code</span>
               </button>
 
               <div className="flex items-center gap-3">
-                <span className="h-px flex-1 bg-[#33353B]" />
+                <span className="h-px flex-1 bg-[#262626]" />
                 <span className="text-xs text-[#9B8F79]">or show this code</span>
-                <span className="h-px flex-1 bg-[#33353B]" />
+                <span className="h-px flex-1 bg-[#262626]" />
               </div>
 
               <div className="relative mx-auto w-52 h-52 rounded-2xl bg-white p-3 flex items-center justify-center shadow-lg">
                 {handoffLoading ? (
-                  <RefreshCw className="w-7 h-7 text-[#111319] animate-spin" />
+                  <RefreshCw className="w-7 h-7 text-[#000000] animate-spin" />
                 ) : handoff?.qrDataUrl ? (
                   <img
                     src={handoff.qrDataUrl}
@@ -372,7 +372,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
                   <button
                     type="button"
                     onClick={loadHandoffQr}
-                    className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#111319]/80 text-[#E2E2EA] rounded-2xl text-xs font-bold"
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#000000]/80 text-[#E2E2EA] rounded-2xl text-xs font-bold"
                   >
                     <RefreshCw className="w-5 h-5 text-[#F0B90B]" />
                     <span>QR Expired · Refresh</span>
@@ -382,7 +382,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
 
               {handoff && handoffSecondsLeft > 0 && (
                 <div className="space-y-1.5">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#282A30] border border-[#33353B]">
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#171717] border border-[#262626]">
                     <span className="text-xs text-[#9B8F79]">Connect Code:</span>
                     <span className="text-sm font-bold font-mono-tabular tracking-[0.2em] text-[#F0B90B]">
                       {handoff.pairCode}

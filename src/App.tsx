@@ -753,7 +753,7 @@ export default function App() {
 
   if (booting) {
     return (
-      <div className="min-h-screen bg-[#111319] flex flex-col items-center justify-center gap-4 px-6">
+      <div className="min-h-screen bg-[#000000] flex flex-col items-center justify-center gap-4 px-6">
         <NepefyLogo size="lg" loading />
       </div>
     );
@@ -776,7 +776,7 @@ export default function App() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#111319] flex flex-col items-center justify-center gap-3.5 px-6">
+          <div className="min-h-screen bg-[#000000] flex flex-col items-center justify-center gap-3.5 px-6">
             <NepefyMark size={44} loading />
             <span className="text-xs font-medium text-[#9B8F79]">
               {effectiveGuestView === 'SIGNUP' ? 'Loading sign up...' : 'Loading sign in...'}
@@ -816,16 +816,16 @@ export default function App() {
     menuRef: React.RefObject<HTMLDivElement | null>,
     closeDrawerOnSelect = false
   ) => (
-    <div className="p-3 border-t border-[#33353B] bg-[#1D1F26]">
+    <div className="p-3 border-t border-[#262626] bg-[#0d0d0d]">
       <div className="relative" ref={menuRef}>
         {userMenuOpen && (
           <div
             role="menu"
-            className="absolute bottom-full left-0 right-0 mb-2 bg-[#191B21] border border-[#33353B] rounded-xl shadow-2xl overflow-hidden z-50"
+            className="absolute bottom-full left-0 right-0 mb-2 bg-[#0a0a0a] border border-[#262626] rounded-xl shadow-2xl overflow-hidden z-50"
           >
-            <div className="p-3.5 border-b border-[#33353B]">
+            <div className="p-3.5 border-b border-[#262626]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg border border-[#33353B] bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg border border-[#262626] bg-[#171717] overflow-hidden shrink-0 flex items-center justify-center">
                   {user.avatar_url ? (
                     <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                   ) : (
@@ -866,8 +866,8 @@ export default function App() {
                     }}
                     className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 text-xs font-medium rounded-lg transition-colors ${
                       isActive
-                        ? 'bg-[#282A30] text-[#F0B90B] font-semibold'
-                        : 'text-[#E2E2EA] hover:bg-[#282A30] hover:text-white'
+                        ? 'bg-[#171717] text-[#F0B90B] font-semibold'
+                        : 'text-[#E2E2EA] hover:bg-[#171717] hover:text-white'
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
@@ -881,7 +881,7 @@ export default function App() {
                         className={`text-xs font-semibold px-1.5 py-0.5 rounded shrink-0 ${
                           user.two_fa_enabled
                             ? 'bg-[#3FE397]/15 text-[#3FE397]'
-                            : 'bg-[#282A30] text-[#9B8F79]'
+                            : 'bg-[#171717] text-[#9B8F79]'
                         }`}
                       >
                         {user.two_fa_enabled ? 'ON' : 'OFF'}
@@ -892,7 +892,7 @@ export default function App() {
               })}
             </div>
 
-            <div className="p-1.5 border-t border-[#33353B]">
+            <div className="p-1.5 border-t border-[#262626]">
               <button
                 type="button"
                 role="menuitem"
@@ -900,7 +900,7 @@ export default function App() {
                   if (closeDrawerOnSelect) setMobileNavOpen(false);
                   handleLogout();
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-[#F6465D] hover:bg-[#F6465D]/10 rounded-lg transition-colors"
+                className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-[#ff3b3b] hover:bg-[#ff3b3b]/10 rounded-lg transition-colors"
               >
                 <LogOut className="w-4 h-4 shrink-0" />
                 <span>Logout</span>
@@ -914,10 +914,10 @@ export default function App() {
           onClick={() => setUserMenuOpen((prev) => !prev)}
           aria-expanded={userMenuOpen}
           aria-haspopup="menu"
-          className="w-full text-left px-2.5 py-2 rounded-lg border border-[#33353B] bg-[#191B21] hover:bg-[#282A30] transition-colors flex items-center justify-between gap-2.5"
+          className="w-full text-left px-2.5 py-2 rounded-lg border border-[#262626] bg-[#0a0a0a] hover:bg-[#171717] transition-colors flex items-center justify-between gap-2.5"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg border border-[#33353B] bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg border border-[#262626] bg-[#171717] overflow-hidden shrink-0 flex items-center justify-center">
               {user.avatar_url ? (
                 <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
               ) : (
@@ -960,7 +960,7 @@ export default function App() {
             }, 0);
 
             return (
-              <div key={group.category} className="rounded-xl border border-[#33353B]/70 bg-[#191B21]/60 overflow-hidden">
+              <div key={group.category} className="rounded-xl border border-[#262626]/70 bg-[#0a0a0a]/60 overflow-hidden">
                 <button
                   type="button"
                   onClick={() =>
@@ -971,13 +971,13 @@ export default function App() {
                   }
                   aria-expanded={isOpen}
                   className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                    hasActiveChild ? 'text-[#E2E2EA] bg-[#282A30]/80' : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#282A30]/50'
+                    hasActiveChild ? 'text-[#E2E2EA] bg-[#171717]/80' : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717]/50'
                   }`}
                 >
                   <span className="truncate">{group.category}</span>
                   <span className="flex items-center gap-1.5 shrink-0">
                     {!isOpen && groupBadgeTotal > 0 && (
-                      <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#111319] rounded leading-none">
+                      <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#000000] rounded leading-none">
                         {groupBadgeTotal}
                       </span>
                     )}
@@ -990,7 +990,7 @@ export default function App() {
                 </button>
 
                 {isOpen && (
-                  <div className="p-1.5 space-y-0.5 border-t border-[#33353B]/60 bg-[#1D1F26]/60">
+                  <div className="p-1.5 space-y-0.5 border-t border-[#262626]/60 bg-[#0d0d0d]/60">
                     {group.items.map((item) => {
                       const Icon = item.icon;
                       const isActive = activeTab === 'admin' && adminTab === item.id;
@@ -1015,8 +1015,8 @@ export default function App() {
                           }}
                           className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                             isActive
-                              ? 'bg-[#282A30] text-[#F0B90B] font-semibold border border-[#33353B]'
-                              : 'text-[#9B8F79] hover:bg-[#282A30]/70 hover:text-[#E2E2EA] font-medium border border-transparent'
+                              ? 'bg-[#171717] text-[#F0B90B] font-semibold border border-[#262626]'
+                              : 'text-[#9B8F79] hover:bg-[#171717]/70 hover:text-[#E2E2EA] font-medium border border-transparent'
                           }`}
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
@@ -1027,8 +1027,8 @@ export default function App() {
                             <span
                               className={
                                 isUrgent
-                                  ? 'px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#111319] rounded-md shrink-0'
-                                  : 'px-1.5 py-0.5 text-xs font-semibold font-mono-tabular bg-[#282A30] text-[#D3C5AC] rounded-md shrink-0'
+                                  ? 'px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#000000] rounded-md shrink-0'
+                                  : 'px-1.5 py-0.5 text-xs font-semibold font-mono-tabular bg-[#171717] text-[#D3C5AC] rounded-md shrink-0'
                               }
                             >
                               {badgeCount}
@@ -1061,8 +1061,8 @@ export default function App() {
               }}
               className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm rounded-lg transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#282A30] text-[#F0B90B] font-semibold'
-                  : 'text-[#9B8F79] hover:bg-[#282A30]/70 hover:text-[#E2E2EA] font-medium'
+                  ? 'bg-[#171717] text-[#F0B90B] font-semibold'
+                  : 'text-[#9B8F79] hover:bg-[#171717]/70 hover:text-[#E2E2EA] font-medium'
               }`}
             >
               <span className="flex items-center gap-3 min-w-0">
@@ -1070,7 +1070,7 @@ export default function App() {
                 <span className="truncate">{item.label}</span>
               </span>
               {item.key === 'support' && supportUnreadCount > 0 && (
-                <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#111319] rounded-md shrink-0">
+                <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#000000] rounded-md shrink-0">
                   {supportUnreadCount}
                 </span>
               )}
@@ -1082,14 +1082,14 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#111319] text-[#E2E2EA] flex flex-col">
+    <div className="min-h-screen bg-[#000000] text-[#E2E2EA] flex flex-col">
       {/* Mobile Sidebar Drawer (< 1024px) */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-black/70 backdrop-blur-xs" onClick={() => setMobileNavOpen(false)} />
-          <aside className="relative w-64 max-w-full bg-[#1D1F26] border-r border-[#33353B] flex flex-col justify-between z-10 h-full">
+          <aside className="relative w-64 max-w-full bg-[#0d0d0d] border-r border-[#262626] flex flex-col justify-between z-10 h-full">
             <div className="flex-1 flex flex-col min-h-0">
-              <div className="h-16 px-5 border-b border-[#33353B] flex items-center justify-between shrink-0">
+              <div className="h-16 px-5 border-b border-[#262626] flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2">
                   <NepefyLogo size="sm" />
                   {isAdmin && (
@@ -1114,7 +1114,7 @@ export default function App() {
       )}
 
       {/* Desktop Top Primary Command Bar (>= 1024px) */}
-      <header className="hidden lg:block sticky top-0 z-40 bg-[#1D1F26] border-b border-[#33353B]">
+      <header className="hidden lg:block sticky top-0 z-40 bg-[#0d0d0d] border-b border-[#262626]">
         <div className="max-w-[1560px] mx-auto h-14 px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 min-w-0">
             <button
@@ -1185,7 +1185,7 @@ export default function App() {
               }}
               title="Scan QR to connect Mobile or Desktop"
               aria-label="QR Device Connect"
-              className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] transition-colors shrink-0 cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] transition-colors shrink-0 cursor-pointer"
             >
               <QrCode className="w-4 h-4 text-[#F0B90B]" />
             </button>
@@ -1227,13 +1227,13 @@ export default function App() {
               title="Support"
               className={`relative h-10 w-10 rounded-full transition-colors flex items-center justify-center cursor-pointer ${
                 activeTab === 'support'
-                  ? 'text-[#F0B90B] bg-[#282A30]'
-                  : 'text-[#9B8F79] hover:text-[#F0B90B] hover:bg-[#282A30]'
+                  ? 'text-[#F0B90B] bg-[#171717]'
+                  : 'text-[#9B8F79] hover:text-[#F0B90B] hover:bg-[#171717]'
               }`}
             >
               <Headphones className="w-5 h-5" />
               {supportUnreadCount > 0 && (
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[#1D1F26] bg-[#F0B90B]" />
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[#0d0d0d] bg-[#F0B90B]" />
               )}
             </button>
 
@@ -1246,9 +1246,9 @@ export default function App() {
                 aria-haspopup="menu"
                 aria-label="Open account menu"
                 title="Account menu"
-                className="h-10 w-10 rounded-full hover:bg-[#282A30] transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                className="h-10 w-10 rounded-full hover:bg-[#171717] transition-colors flex items-center justify-center gap-1 cursor-pointer"
               >
-                <span className="w-8 h-8 rounded-full bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
+                <span className="w-8 h-8 rounded-full bg-[#171717] overflow-hidden shrink-0 flex items-center justify-center">
                   {user.avatar_url ? (
                     <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                   ) : (
@@ -1260,11 +1260,11 @@ export default function App() {
               {userMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute top-full right-0 mt-2 w-64 bg-[#191B21] border border-[#33353B] rounded-xl shadow-2xl overflow-hidden z-50"
+                  className="absolute top-full right-0 mt-2 w-64 bg-[#0a0a0a] border border-[#262626] rounded-xl shadow-2xl overflow-hidden z-50"
                 >
-                  <div className="p-3.5 border-b border-[#33353B] bg-[#1D1F26]">
+                  <div className="p-3.5 border-b border-[#262626] bg-[#0d0d0d]">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-lg border border-[#33353B] bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
+                      <div className="w-9 h-9 rounded-lg border border-[#262626] bg-[#171717] overflow-hidden shrink-0 flex items-center justify-center">
                         {user.avatar_url ? (
                           <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                         ) : (
@@ -1306,8 +1306,8 @@ export default function App() {
                           }}
                           className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                             isActive
-                              ? 'bg-[#282A30] text-[#F0B90B] font-semibold'
-                              : 'text-[#E2E2EA] hover:bg-[#282A30] hover:text-white'
+                              ? 'bg-[#171717] text-[#F0B90B] font-semibold'
+                              : 'text-[#E2E2EA] hover:bg-[#171717] hover:text-white'
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
@@ -1321,7 +1321,7 @@ export default function App() {
                               className={`text-xs font-semibold px-1.5 py-0.5 rounded shrink-0 ${
                                 user.two_fa_enabled
                                   ? 'bg-[#3FE397]/15 text-[#3FE397]'
-                                  : 'bg-[#282A30] text-[#9B8F79]'
+                                  : 'bg-[#171717] text-[#9B8F79]'
                               }`}
                             >
                               {user.two_fa_enabled ? 'ON' : 'OFF'}
@@ -1332,12 +1332,12 @@ export default function App() {
                     })}
                   </div>
 
-                  <div className="p-1.5 border-t border-[#33353B]">
+                  <div className="p-1.5 border-t border-[#262626]">
                     <button
                       type="button"
                       role="menuitem"
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-[#F6465D] hover:bg-[#F6465D]/10 rounded-lg transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-[#ff3b3b] hover:bg-[#ff3b3b]/10 rounded-lg transition-colors cursor-pointer"
                     >
                       <LogOut className="w-4 h-4 shrink-0" />
                       <span>Logout</span>
@@ -1350,7 +1350,7 @@ export default function App() {
         </div>
 
         {/* Secondary Live Market Ticker Tape (Desktop) */}
-        <div className="border-t border-[#33353B] bg-[#111319]">
+        <div className="border-t border-[#262626] bg-[#000000]">
           <div className="max-w-[1560px] mx-auto px-6 py-0.5 flex items-center">
             <LiveCoinTicker
               markets={markets}
@@ -1369,7 +1369,7 @@ export default function App() {
       </header>
 
       {/* Mobile Compact Header (< 1024px) */}
-      <header className="lg:hidden sticky top-0 z-30 h-16 border-b border-[#33353B] bg-[#1D1F26]/95 backdrop-blur-md px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
+      <header className="lg:hidden sticky top-0 z-30 h-16 border-b border-[#262626] bg-[#0d0d0d]/95 backdrop-blur-md px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setMobileNavOpen(true)}
@@ -1396,7 +1396,7 @@ export default function App() {
               setQrConnectOpen(true);
             }}
             aria-label="QR Device Connect"
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[#F0B90B] hover:bg-[#282A30] transition-colors shrink-0"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[#F0B90B] hover:bg-[#171717] transition-colors shrink-0"
           >
             <QrCode className="w-5 h-5" />
           </button>
@@ -1440,7 +1440,7 @@ export default function App() {
             className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full shrink-0"
             aria-label="Open profile"
           >
-            <span className="w-8 h-8 rounded-full border border-[#33353B] bg-[#282A30] overflow-hidden flex items-center justify-center">
+            <span className="w-8 h-8 rounded-full border border-[#262626] bg-[#171717] overflow-hidden flex items-center justify-center">
               {user.avatar_url ? (
                 <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
               ) : (
@@ -1496,7 +1496,7 @@ export default function App() {
                 className={`px-3 py-1.5 font-semibold rounded-lg whitespace-nowrap ${
                   p2pAlert.urgent
                     ? 'bg-[#00C77E] hover:bg-[#00A96B] text-white'
-                    : 'bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319]'
+                    : 'bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000]'
                 }`}
               >
                 {p2pAlert.ctaLabel}
@@ -1514,7 +1514,7 @@ export default function App() {
         )}
 
         {supportAlert && (
-          <div className="border-b px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#191B21] border-[#F0B90B]/30 text-[#E2E2EA]">
+          <div className="border-b px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#0a0a0a] border-[#F0B90B]/30 text-[#E2E2EA]">
             <div className="flex items-start gap-2.5 min-w-0">
               <Headphones className="w-4 h-4 shrink-0 mt-0.5 text-[#F0B90B]" />
               <div className="min-w-0">
@@ -1534,7 +1534,7 @@ export default function App() {
                   }
                   setSupportAlert(null);
                 }}
-                className="px-3 py-1.5 font-semibold rounded-lg text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] whitespace-nowrap"
+                className="px-3 py-1.5 font-semibold rounded-lg text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] whitespace-nowrap"
               >
                 Open Support Chat
               </button>
@@ -1552,7 +1552,7 @@ export default function App() {
 
         <div className={isAdmin ? 'flex-1 flex min-w-0' : 'flex-1 flex flex-col min-w-0'}>
           {isAdmin && (
-            <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 border-r border-[#33353B] bg-[#1D1F26]">
+            <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 border-r border-[#262626] bg-[#0d0d0d]">
               <div className="sticky top-[89px] max-h-[calc(100vh-89px)] flex flex-col flex-1 overflow-hidden">
                 {renderSidebarNavigation(false)}
               </div>
@@ -1669,7 +1669,7 @@ export default function App() {
           </Suspense>
         </main>
 
-        <footer className="hidden lg:flex border-t border-[#33353B] px-6 lg:px-10 py-4 bg-[#1D1F26] flex-wrap items-center justify-between gap-3 text-xs text-[#9B8F79]">
+        <footer className="hidden lg:flex border-t border-[#262626] px-6 lg:px-10 py-4 bg-[#0d0d0d] flex-wrap items-center justify-between gap-3 text-xs text-[#9B8F79]">
           <div className="inline-flex items-center gap-2.5">
             <NepefyMark size={24} />
             <span>Nepefy Exchange</span>
@@ -1727,7 +1727,7 @@ export default function App() {
           className={`${
             activeTab === 'p2p'
               ? 'hidden'
-              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#191B21]/95 backdrop-blur-md border-t border-[#33353B] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]'
+              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#0a0a0a]/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]'
           }`}
         >
           {(
@@ -1793,7 +1793,7 @@ export default function App() {
       {isAdmin && (
         <nav
           aria-label="Admin mobile bottom navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#191B21]/95 backdrop-blur-md border-t border-[#33353B] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#0a0a0a]/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
         >
           {(
             [
@@ -1824,7 +1824,7 @@ export default function App() {
                 <div className="relative">
                   <Icon className={`w-5 h-5 ${isActive ? 'text-[#F0B90B]' : 'text-[#848E9C]'}`} />
                   {badgeCount !== undefined && badgeCount > 0 && (
-                    <span className="absolute -top-1 -right-2 px-1 min-w-[14px] h-3.5 rounded-full bg-[#F0B90B] text-[#0B0E11] text-[10px] font-bold font-mono-tabular flex items-center justify-center leading-none">
+                    <span className="absolute -top-1 -right-2 px-1 min-w-[14px] h-3.5 rounded-full bg-[#F0B90B] text-[#000000] text-[10px] font-bold font-mono-tabular flex items-center justify-center leading-none">
                       {badgeCount}
                     </span>
                   )}
@@ -1859,13 +1859,13 @@ export default function App() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full bg-[#191B21] rounded-t-3xl border-t border-[#33353B] px-5 pt-3 pb-7 space-y-5 max-h-[82vh] overflow-y-auto"
+            className="w-full bg-[#0a0a0a] rounded-t-3xl border-t border-[#262626] px-5 pt-3 pb-7 space-y-5 max-h-[82vh] overflow-y-auto"
           >
-            <div className="w-10 h-1.5 bg-[#33353B] rounded-full mx-auto" />
+            <div className="w-10 h-1.5 bg-[#262626] rounded-full mx-auto" />
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-full border border-[#33353B] bg-[#282A30] overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full border border-[#262626] bg-[#171717] overflow-hidden shrink-0 flex items-center justify-center">
                   {user.avatar_url ? (
                     <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                   ) : (
@@ -1883,7 +1883,7 @@ export default function App() {
                   setMobileMoreOpen(false);
                   handleLogout();
                 }}
-                className="min-h-[40px] px-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F6465D] bg-[#F6465D]/12 hover:bg-[#F6465D]/20 border border-[#F6465D]/30 rounded-xl shrink-0"
+                className="min-h-[40px] px-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#ff3b3b] bg-[#ff3b3b]/12 hover:bg-[#ff3b3b]/20 border border-[#ff3b3b]/30 rounded-xl shrink-0"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Logout</span>
@@ -1898,7 +1898,7 @@ export default function App() {
                   { key: 'rewards', label: 'Jackpot', icon: Trophy, tone: 'text-[#FFD87F] bg-[#F0B90B]/15' },
                   { key: 'referrals', label: 'Referrals', icon: Gift, tone: 'text-[#38BDF8] bg-[#38BDF8]/15' },
                   { key: 'support', label: 'Support', icon: Headphones, tone: 'text-[#3FE397] bg-[#3FE397]/15' },
-                  { key: 'profile', label: 'Profile', icon: ShieldCheck, tone: 'text-[#E2E2EA] bg-[#33353B]' },
+                  { key: 'profile', label: 'Profile', icon: ShieldCheck, tone: 'text-[#E2E2EA] bg-[#262626]' },
                 ] as const
               ).map((item) => {
                 const Icon = item.icon;
@@ -1915,7 +1915,7 @@ export default function App() {
                     className={`min-h-[76px] p-3 rounded-2xl border flex flex-col items-center justify-center gap-2 transition-colors relative ${
                       isActive
                         ? 'border-[#F0B90B] bg-[#F0B90B]/10'
-                        : 'border-[#33353B] bg-[#282A30] hover:bg-[#33353B]'
+                        : 'border-[#262626] bg-[#171717] hover:bg-[#262626]'
                     }`}
                   >
                     <span className={`w-9 h-9 rounded-full flex items-center justify-center ${item.tone}`}>
@@ -1923,7 +1923,7 @@ export default function App() {
                     </span>
                     <span className="text-xs font-semibold text-[#E2E2EA]">{item.label}</span>
                     {item.key === 'support' && supportUnreadCount > 0 && (
-                      <span className="absolute top-2 right-2 px-1.5 py-0.5 text-xs font-bold bg-[#F0B90B] text-[#111319] rounded-full leading-none">
+                      <span className="absolute top-2 right-2 px-1.5 py-0.5 text-xs font-bold bg-[#F0B90B] text-[#000000] rounded-full leading-none">
                         {supportUnreadCount}
                       </span>
                     )}
@@ -1932,7 +1932,7 @@ export default function App() {
               })}
             </div>
 
-            <div className="pt-3 border-t border-[#33353B] flex flex-wrap items-center justify-between gap-2 text-xs text-[#9B8F79]">
+            <div className="pt-3 border-t border-[#262626] flex flex-wrap items-center justify-between gap-2 text-xs text-[#9B8F79]">
               <span>Nepefy Exchange</span>
               <div className="flex items-center gap-3">
                 <button

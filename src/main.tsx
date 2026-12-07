@@ -4,6 +4,32 @@ import App from './App.tsx';
 import {ErrorBoundary} from './components/ErrorBoundary.tsx';
 import './index.css';
 
+// Reveal Material Symbols only once the icon font is ready so the raw ligature
+// words never flash at text size while a page loads.
+function revealIconFont() {
+  document.documentElement.classList.add('icon-font-ready');
+}
+if (typeof document !== 'undefined') {
+  const fontSet = document.fonts;
+  if (fontSet?.load) {
+    let timeoutId: number | undefined;
+    const timeout = new Promise<void>((resolve) => {
+      timeoutId = window.setTimeout(resolve, 2500);
+    });
+    Promise.race([
+      fontSet.load('24px "Material Symbols Outlined"').then(() => undefined),
+      timeout,
+    ])
+      .then(revealIconFont)
+      .catch(revealIconFont)
+      .finally(() => {
+        if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      });
+  } else {
+    revealIconFont();
+  }
+}
+
 if (import.meta.env.PROD) {
   registerSW({immediate: true});
 } else if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {

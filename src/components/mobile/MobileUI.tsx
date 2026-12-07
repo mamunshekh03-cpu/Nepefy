@@ -10,22 +10,22 @@ import React from 'react';
  */
 
 export const MColors = {
-  background: '#111319',
-  surface: '#181a20',
-  surfaceCard: '#1d1f26',
-  surfaceElevated: '#282a30',
-  surfaceHighest: '#33353b',
-  surfaceInput: '#161922',
+  background: '#000000',
+  surface: '#0a0a0a',
+  surfaceCard: '#0d0d0d',
+  surfaceElevated: '#171717',
+  surfaceHighest: '#262626',
+  surfaceInput: '#080808',
   primary: '#f0b90b',
   primaryBright: '#ffd87f',
   secondary: '#3fe397',
-  errorBright: '#f6465d',
+  errorBright: '#ff3b3b',
   textPrimary: '#f8fafc',
   textOnSurface: '#e2e2ea',
   textSecondary: '#94a3b8',
   textMuted: '#64748b',
-  border: '#2b303c',
-  borderSubtle: '#1f232d',
+  border: '#1f1f1f',
+  borderSubtle: '#111111',
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -37,9 +37,9 @@ export const MCard: React.FC<{
   className?: string;
 }> = ({ children, highlighted, className = '' }) => (
   <div
-    className={`rounded-lg border border-[#2b303c] bg-[#1d1f26] p-3.5 ${
+    className={`rounded-lg border border-[#1f1f1f] bg-[#0d0d0d] p-3.5 ${
       highlighted
-        ? 'border-l-2 border-l-[#f0b90b] bg-gradient-to-r from-[#f0b90b]/[0.035] to-[#1d1f26]'
+        ? 'border-l-2 border-l-[#f0b90b] bg-gradient-to-r from-[#f0b90b]/[0.035] to-[#0d0d0d]'
         : ''
     } ${className}`}
   >
@@ -62,10 +62,10 @@ export const MButton: React.FC<{
   const bg = {
     gold: 'bg-[#f0b90b]',
     green: 'bg-[#3fe397]',
-    red: 'bg-[#f6465d]',
-    ghost: 'bg-[#282a30]',
+    red: 'bg-[#ff3b3b]',
+    ghost: 'bg-[#171717]',
   }[variant];
-  const text = variant === 'ghost' || variant === 'red' ? 'text-[#f8fafc]' : 'text-[#0b0e11]';
+  const text = variant === 'ghost' || variant === 'red' ? 'text-[#f8fafc]' : 'text-[#000000]';
   return (
     <button
       type={type}
@@ -88,7 +88,7 @@ export const MSegmentedTabs: React.FC<{
   onSelect: (key: string) => void;
   className?: string;
 }> = ({ options, selectedKey, onSelect, className = '' }) => (
-  <div className={`flex flex-row rounded-xl border border-[#1f232d] bg-[#181a20] p-1 ${className}`}>
+  <div className={`flex flex-row rounded-xl border border-[#111111] bg-[#0a0a0a] p-1 ${className}`}>
     {options.map((opt) => {
       const active = opt.key === selectedKey;
       return (
@@ -97,7 +97,7 @@ export const MSegmentedTabs: React.FC<{
           type="button"
           onClick={() => onSelect(opt.key)}
           className={`inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg py-2.5 text-[13px] font-semibold transition-colors ${
-            active ? 'bg-[#282a30] text-[#ffd87f]' : 'text-[#94a3b8]'
+            active ? 'bg-[#171717] text-[#ffd87f]' : 'text-[#94a3b8]'
           }`}
         >
           {opt.label}
@@ -118,8 +118,8 @@ export const MStatusPill: React.FC<{
   const map = {
     gold: 'bg-[#f0b90b]/15 text-[#ffd87f]',
     green: 'bg-[#3fe397]/15 text-[#3fe397]',
-    red: 'bg-[#f6465d]/15 text-[#f6465d]',
-    neutral: 'bg-[#282a30] text-[#94a3b8]',
+    red: 'bg-[#ff3b3b]/15 text-[#ff3b3b]',
+    neutral: 'bg-[#171717] text-[#94a3b8]',
   }[tone];
   return (
     <span className={`inline-flex flex-row items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold ${map}`}>
@@ -234,14 +234,14 @@ export const MAppHeader: React.FC<{
   onBack?: () => void;
   rightActions?: React.ReactNode;
 }> = ({ title, subtitle, onBack, rightActions }) => (
-  <div className="sticky top-0 z-20 flex flex-row items-center justify-between border-b border-[#1f232d] bg-[#111319] px-4 py-3">
+  <div className="sticky top-0 z-20 flex flex-row items-center justify-between border-b border-[#111111] bg-[#000000] px-4 py-3">
     <div className="flex min-w-0 flex-1 flex-row items-center gap-2.5">
       {onBack ? (
         <button
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#1f232d] bg-[#1d1f26] text-[#f8fafc] active:opacity-72"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#111111] bg-[#0d0d0d] text-[#f8fafc] active:opacity-72"
         >
           &larr;
         </button>

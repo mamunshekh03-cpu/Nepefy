@@ -108,10 +108,10 @@ export function SelectDropdown<T extends string | number>({
         <div
           className={`absolute ${
             align === 'right' ? 'right-0' : 'left-0'
-          } top-full mt-1.5 min-w-full bg-[#191B21] border border-[#33353B] rounded-lg shadow-2xl z-50 overflow-hidden`}
+          } top-full mt-1.5 min-w-full bg-[#0a0a0a] border border-[#262626] rounded-lg shadow-2xl z-50 overflow-hidden`}
         >
           {searchable && (
-            <div className="p-2 border-b border-[#33353B] flex items-center gap-2 bg-[#282A30]">
+            <div className="p-2 border-b border-[#262626] flex items-center gap-2 bg-[#171717]">
               <Search className="w-3.5 h-3.5 text-[#9B8F79] shrink-0" />
               <input
                 ref={searchInputRef}
@@ -148,7 +148,7 @@ export function SelectDropdown<T extends string | number>({
                       onChange(opt.value);
                       setOpen(false);
                     }}
-                    className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[#282A30] transition-colors whitespace-nowrap ${
+                    className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[#171717] transition-colors whitespace-nowrap ${
                       active ? 'bg-[#F0B90B]/12 text-[#F0B90B] font-semibold' : 'text-[#E2E2EA]'
                     }`}
                   >

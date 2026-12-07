@@ -27,7 +27,7 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
 
   return (
     <section className="space-y-5">
-      <div className="bg-[#191B21] border border-[#33353B] rounded-xl px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl px-6 py-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-[#F0B90B]/12 border border-[#F0B90B]/30 flex items-center justify-center shrink-0">
             <BookOpen className="w-5 h-5 text-[#F0B90B]" />
@@ -43,15 +43,15 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
         <button
           type="button"
           onClick={onBackToMarket}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E2E2EA] hover:text-[#F0B90B] bg-[#282A30] border border-[#33353B] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E2E2EA] hover:text-[#F0B90B] bg-[#171717] border border-[#262626] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to P2P Market</span>
         </button>
       </div>
 
-      <div className="bg-[#191B21] border border-[#33353B] rounded-xl p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#33353B] pb-4">
+      <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] pb-4">
           <div>
             <h3 className="text-sm font-semibold text-[#E2E2EA]">How P2P Trading Works on Nepefy</h3>
             <p className="text-xs text-[#9B8F79] mt-0.5">
@@ -59,7 +59,7 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
             </p>
           </div>
 
-          <div className="inline-flex items-center p-1 border border-[#33353B] rounded-lg bg-[#1D1F26]">
+          <div className="inline-flex items-center p-1 border border-[#262626] rounded-lg bg-[#0d0d0d]">
             <button
               type="button"
               onClick={() => setGuideSide('BUY')}
@@ -73,7 +73,7 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
               type="button"
               onClick={() => setGuideSide('SELL')}
               className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-                guideSide === 'SELL' ? 'bg-[#EF454A] text-white' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                guideSide === 'SELL' ? 'bg-[#ff3b3b] text-white' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
               }`}
             >
               How to Sell USDT
@@ -83,7 +83,7 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
 
         {guideSide === 'BUY' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="border border-[#33353B] bg-[#282A30]/50 rounded-xl p-4 space-y-1.5">
+            <div className="border border-[#262626] bg-[#171717]/50 rounded-xl p-4 space-y-1.5">
               <div className="text-sm font-semibold text-[#E2E2EA]">01. Select a Verified Advertiser</div>
               <p className="text-xs text-[#D3C5AC] leading-relaxed">
                 Filter offers by fiat amount, currency (e.g., BDT, USD), and payment method (bKash, Nagad, Rocket,
@@ -91,14 +91,14 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
                 payment window before clicking <strong className="text-[#E2E2EA]">Buy USDT</strong>.
               </p>
             </div>
-            <div className="border border-[#33353B] bg-[#282A30]/50 rounded-xl p-4 space-y-1.5">
+            <div className="border border-[#262626] bg-[#171717]/50 rounded-xl p-4 space-y-1.5">
               <div className="text-sm font-semibold text-[#E2E2EA]">02. Open Escrow Order</div>
               <p className="text-xs text-[#D3C5AC] leading-relaxed">
                 Enter the USDT quantity within the advertiser&apos;s Min–Max BDT/fiat limit and select your preferred
                 payment method. The seller&apos;s USDT is locked immediately inside Nepefy Smart Escrow.
               </p>
             </div>
-            <div className="border border-[#33353B] bg-[#282A30]/50 rounded-xl p-4 space-y-1.5">
+            <div className="border border-[#262626] bg-[#171717]/50 rounded-xl p-4 space-y-1.5">
               <div className="text-sm font-semibold text-[#E2E2EA]">03. Send Fiat &amp; Mark as Paid</div>
               <p className="text-xs text-[#D3C5AC] leading-relaxed">
                 Transfer the exact fiat amount to the seller&apos;s displayed payment account before the timer expires
@@ -106,7 +106,7 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
                 Chat, and click <strong className="text-[#E2E2EA]">Mark as Paid</strong>.
               </p>
             </div>
-            <div className="border border-[#33353B] bg-[#282A30]/50 rounded-xl p-4 space-y-1.5">
+            <div className="border border-[#262626] bg-[#171717]/50 rounded-xl p-4 space-y-1.5">
               <div className="text-sm font-semibold text-[#E2E2EA]">04. Receive USDT in Main Balance</div>
               <p className="text-xs text-[#D3C5AC] leading-relaxed">
                 Once the seller verifies receipt in their wallet or bank app, escrowed USDT is released straight into
@@ -116,7 +116,7 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="border border-[#33353B] bg-[#282A30]/50 rounded-xl p-4 space-y-1.5">
+            <div className="border border-[#262626] bg-[#171717]/50 rounded-xl p-4 space-y-1.5">
               <div className="text-sm font-semibold text-[#E2E2EA]">01. Prepare Balance &amp; Payment Account</div>
               <p className="text-xs text-[#D3C5AC] leading-relaxed">
                 Ensure your Main Balance covers the USDT trade amount plus the{' '}
@@ -124,21 +124,21 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
                 Nagad, Rocket, or Bank Wire) under Profile &amp; Security → Payment Methods.
               </p>
             </div>
-            <div className="border border-[#33353B] bg-[#282A30]/50 rounded-xl p-4 space-y-1.5">
+            <div className="border border-[#262626] bg-[#171717]/50 rounded-xl p-4 space-y-1.5">
               <div className="text-sm font-semibold text-[#E2E2EA]">02. Accept a Buy Offer or Post an Ad</div>
               <p className="text-xs text-[#D3C5AC] leading-relaxed">
                 Click <strong className="text-[#E2E2EA]">Sell USDT</strong> on any matching buyer offer, or click <strong className="text-[#E2E2EA]">Post P2P Offer</strong>{' '}
                 to publish your own exchange rate, limits, supported payment channels, and release window.
               </p>
             </div>
-            <div className="border border-[#33353B] bg-[#282A30]/50 rounded-xl p-4 space-y-1.5">
+            <div className="border border-[#262626] bg-[#171717]/50 rounded-xl p-4 space-y-1.5">
               <div className="text-sm font-semibold text-[#E2E2EA]">03. Confirm Fiat Inside Your App</div>
               <p className="text-xs text-[#D3C5AC] leading-relaxed">
                 Your USDT stays locked safely in escrow while the buyer transfers fiat. Never release based solely on an
                 SMS—always verify the settled balance directly inside your banking or mobile wallet app.
               </p>
             </div>
-            <div className="border border-[#33353B] bg-[#282A30]/50 rounded-xl p-4 space-y-1.5">
+            <div className="border border-[#262626] bg-[#171717]/50 rounded-xl p-4 space-y-1.5">
               <div className="text-sm font-semibold text-[#E2E2EA]">04. Release Escrowed USDT</div>
               <p className="text-xs text-[#D3C5AC] leading-relaxed">
                 Once you confirm the full amount from an account matching the buyer&apos;s verified name, click{' '}
@@ -148,7 +148,7 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
           </div>
         )}
 
-        <div className="border border-[#33353B] rounded-xl bg-[#282A30] p-5 space-y-2.5">
+        <div className="border border-[#262626] rounded-xl bg-[#171717] p-5 space-y-2.5">
           <div className="text-xs font-semibold text-[#E2E2EA]">Reading Advertiser Metrics Before You Trade</div>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#D3C5AC]">
             <li className="flex items-start gap-2">
@@ -189,7 +189,7 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
 export const P2PEscrowRulesPage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, p2pFeeUsd = 0.1 }) => {
   return (
     <section className="space-y-5">
-      <div className="bg-[#191B21] border border-[#33353B] rounded-xl px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl px-6 py-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-[#3FE397]/12 border border-[#3FE397]/30 flex items-center justify-center shrink-0">
             <ShieldCheck className="w-5 h-5 text-[#3FE397]" />
@@ -205,7 +205,7 @@ export const P2PEscrowRulesPage: React.FC<HelpPageBaseProps> = ({ onBackToMarket
         <button
           type="button"
           onClick={onBackToMarket}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E2E2EA] hover:text-[#F0B90B] bg-[#282A30] border border-[#33353B] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E2E2EA] hover:text-[#F0B90B] bg-[#171717] border border-[#262626] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to P2P Market</span>
@@ -213,7 +213,7 @@ export const P2PEscrowRulesPage: React.FC<HelpPageBaseProps> = ({ onBackToMarket
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-[#191B21] border border-[#33353B] rounded-xl p-5 space-y-2">
+        <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 space-y-2">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#E2E2EA]">
             <Lock className="w-4 h-4 text-[#F0B90B]" />
             <span>1. 100% Upfront Escrow Lock</span>
@@ -225,7 +225,7 @@ export const P2PEscrowRulesPage: React.FC<HelpPageBaseProps> = ({ onBackToMarket
           </p>
         </div>
 
-        <div className="bg-[#191B21] border border-[#33353B] rounded-xl p-5 space-y-2">
+        <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 space-y-2">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#E2E2EA]">
             <Clock className="w-4 h-4 text-[#F0B90B]" />
             <span>2. Payment Window &amp; Auto-Return</span>
@@ -237,7 +237,7 @@ export const P2PEscrowRulesPage: React.FC<HelpPageBaseProps> = ({ onBackToMarket
           </p>
         </div>
 
-        <div className="bg-[#191B21] border border-[#33353B] rounded-xl p-5 space-y-2">
+        <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 space-y-2">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#E2E2EA]">
             <FileCheck2 className="w-4 h-4 text-[#3FE397]" />
             <span>3. Name-Match &amp; No Third-Party Transfers</span>
@@ -249,7 +249,7 @@ export const P2PEscrowRulesPage: React.FC<HelpPageBaseProps> = ({ onBackToMarket
           </p>
         </div>
 
-        <div className="bg-[#191B21] border border-[#33353B] rounded-xl p-5 space-y-2">
+        <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 space-y-2">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#E2E2EA]">
             <AlertTriangle className="w-4 h-4 text-[#F0B90B]" />
             <span>4. Release Finality &amp; Zero Off-Platform Trades</span>
@@ -261,11 +261,11 @@ export const P2PEscrowRulesPage: React.FC<HelpPageBaseProps> = ({ onBackToMarket
         </div>
       </div>
 
-      <div className="bg-[#191B21] border border-[#33353B] rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#33353B] bg-[#282A30]">
+      <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#262626] bg-[#171717]">
           <h3 className="text-xs font-semibold text-[#E2E2EA]">Escrow Fee &amp; Limits Schedule</h3>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#262626]">
           <div className="p-5">
             <div className="text-xs text-[#9B8F79]">Completed Trade Escrow Fee</div>
             <div className="mt-1 text-lg font-bold font-mono-tabular text-[#E2E2EA]">${formatUsd(p2pFeeUsd)} USDT</div>
@@ -310,7 +310,7 @@ export const P2PAppealsSupportPage: React.FC<P2PAppealsSupportPageProps> = ({
 
   return (
     <section className="space-y-5">
-      <div className="bg-[#191B21] border border-[#33353B] rounded-xl px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl px-6 py-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-[#F0B90B]/12 border border-[#F0B90B]/30 flex items-center justify-center shrink-0">
             <Scale className="w-5 h-5 text-[#F0B90B]" />
@@ -328,7 +328,7 @@ export const P2PAppealsSupportPage: React.FC<P2PAppealsSupportPageProps> = ({
             <button
               type="button"
               onClick={onOpenSupportChat}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap"
             >
               <MessageSquare className="w-3.5 h-3.5" />
               <span>Live Admin Support Chat</span>
@@ -337,7 +337,7 @@ export const P2PAppealsSupportPage: React.FC<P2PAppealsSupportPageProps> = ({
           <button
             type="button"
             onClick={onBackToMarket}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E2E2EA] hover:text-[#F0B90B] bg-[#282A30] border border-[#33353B] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E2E2EA] hover:text-[#F0B90B] bg-[#171717] border border-[#262626] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to P2P Market</span>
@@ -347,21 +347,21 @@ export const P2PAppealsSupportPage: React.FC<P2PAppealsSupportPageProps> = ({
 
       {/* 3-Step Dispute Escalation Process */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-[#191B21] border border-[#33353B] rounded-xl p-5 space-y-1.5">
+        <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 space-y-1.5">
           <div className="text-sm font-semibold text-[#E2E2EA]">01. Upload Proof in Order Chat</div>
           <p className="text-xs text-[#D3C5AC] leading-relaxed">
             Attach a clear screenshot of your bKash/Nagad/Rocket or bank transfer along with the TrxID inside the
             Order Room chat.
           </p>
         </div>
-        <div className="bg-[#191B21] border border-[#33353B] rounded-xl p-5 space-y-1.5">
+        <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 space-y-1.5">
           <div className="text-sm font-semibold text-[#E2E2EA]">02. Raise a Dispute</div>
           <p className="text-xs text-[#D3C5AC] leading-relaxed">
             If the counterparty does not release or disputes receipt, click <strong className="text-[#E2E2EA]">Raise Dispute</strong> in the Order
             Room and enter a concise reason.
           </p>
         </div>
-        <div className="bg-[#191B21] border border-[#33353B] rounded-xl p-5 space-y-1.5">
+        <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 space-y-1.5">
           <div className="text-sm font-semibold text-[#E2E2EA]">03. Escrow Arbitration</div>
           <p className="text-xs text-[#D3C5AC] leading-relaxed">
             Nepefy arbitrators inspect the locked order, timestamps, and chat receipts to award funds (
@@ -372,8 +372,8 @@ export const P2PAppealsSupportPage: React.FC<P2PAppealsSupportPageProps> = ({
       </div>
 
       {/* Active & Disputed Orders Table */}
-      <div className="bg-[#191B21] border border-[#33353B] rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#33353B] flex items-center justify-between gap-3">
+      <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#262626] flex items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-[#E2E2EA]">Your Active &amp; Disputed Orders</h3>
             <p className="text-xs text-[#9B8F79]">
@@ -398,13 +398,13 @@ export const P2PAppealsSupportPage: React.FC<P2PAppealsSupportPageProps> = ({
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#33353B]">
+          <div className="divide-y divide-[#262626]">
             {actionableOrders.map((ord) => {
               const amBuyer = ord.buyer_id === currentUserId;
               return (
                 <div
                   key={ord.id}
-                  className="px-5 py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#282A30]/70 transition-colors"
+                  className="px-5 py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#171717]/70 transition-colors"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -412,7 +412,7 @@ export const P2PAppealsSupportPage: React.FC<P2PAppealsSupportPageProps> = ({
                       <span className="text-[#4A4D55]">|</span>
                       <span
                         className={`font-semibold ${
-                          ord.status === 'DISPUTED' ? 'text-[#F6465D]' : 'text-[#F0B90B]'
+                          ord.status === 'DISPUTED' ? 'text-[#ff3b3b]' : 'text-[#F0B90B]'
                         }`}
                       >
                         {ord.status}
@@ -430,7 +430,7 @@ export const P2PAppealsSupportPage: React.FC<P2PAppealsSupportPageProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenOrderRoom(ord)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] rounded-lg transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-lg transition-colors whitespace-nowrap"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     <span>Open Order Room</span>
@@ -443,7 +443,7 @@ export const P2PAppealsSupportPage: React.FC<P2PAppealsSupportPageProps> = ({
       </div>
 
       {/* Common Appeal Scenarios */}
-      <div className="bg-[#191B21] border border-[#33353B] rounded-xl p-5 space-y-3">
+      <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 space-y-3">
         <h3 className="text-sm font-semibold text-[#E2E2EA]">Common Appeal Scenarios</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#D3C5AC]">
           <div>

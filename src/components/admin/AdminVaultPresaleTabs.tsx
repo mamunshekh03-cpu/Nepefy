@@ -21,7 +21,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Hairline 3-Column Vault Operations Strip */}
-      <div className="border border-[#33353B] rounded-xl bg-[#191B21] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#33353B]">
+      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#262626]">
         <div className="p-5 flex flex-col justify-between space-y-3">
           <div>
             <div className="text-xs font-medium text-[#9B8F79]">Vault Custody TVL</div>
@@ -32,7 +32,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
               {metrics.activeStakingCount} active · ${formatUsd(metrics.totalStakingProfitPaid)} paid
             </p>
           </div>
-          <div className="text-xs text-[#9B8F79] pt-2 border-t border-[#33353B] font-mono-tabular">
+          <div className="text-xs text-[#9B8F79] pt-2 border-t border-[#262626] font-mono-tabular">
             Plans: 6M (18%) · 12M (20%) · 24M (22%) · 36M (25%)
           </div>
         </div>
@@ -50,7 +50,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
               Automatically credits 1 day of APR profit every day at 12:00 AM to users&apos; Profit Balance (locked until 30-day cycle completes).
             </p>
           </div>
-          <div className="pt-2 border-t border-[#33353B] text-xs font-mono-tabular text-[#9B8F79]">
+          <div className="pt-2 border-t border-[#262626] text-xs font-mono-tabular text-[#9B8F79]">
             Runs automatically every 60s · No manual action needed
           </div>
         </div>
@@ -68,24 +68,24 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
               Automatically unlocks each completed 30-day staking cycle and transfers APR profit directly to Claimable Wallet.
             </p>
           </div>
-          <div className="pt-2 border-t border-[#33353B] text-xs font-mono-tabular text-[#9B8F79]">
+          <div className="pt-2 border-t border-[#262626] text-xs font-mono-tabular text-[#9B8F79]">
             Settles automatically at Day 30 · No manual action needed
           </div>
         </div>
       </div>
 
       {/* Unified Staking Positions Table Card */}
-      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-3">
+      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-[#E2E2EA]">Staking Vault Positions</h2>
-          <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
             {(['ALL', 'ACTIVE', 'COMPLETED', 'EMERGENCY_WITHDRAWN'] as const).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setStakingFilter(st)}
                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  stakingFilter === st ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  stakingFilter === st ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                 }`}
               >
                 {st === 'ALL' ? 'All' : st === 'EMERGENCY_WITHDRAWN' ? 'Emergency' : st.charAt(0) + st.slice(1).toLowerCase()}
@@ -95,7 +95,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
         </div>
 
         {/* Mobile: Staking position cards (< md) */}
-        <div className="md:hidden divide-y divide-[#33353B]">
+        <div className="md:hidden divide-y divide-[#262626]">
           {filteredStaking.length === 0 ? (
             <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No staking positions match this filter.</div>
           ) : (
@@ -165,7 +165,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+              <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                 <th className="py-3 px-4">Position ID</th>
                 <th className="py-3 px-4">User</th>
                 <th className="py-3 px-4">Plan · APR</th>
@@ -178,7 +178,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                 <th className="py-3 px-4">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#33353B] text-xs">
+            <tbody className="divide-y divide-[#262626] text-xs">
               {filteredStaking.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-10 px-4 text-center text-[#9B8F79]">
@@ -187,7 +187,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                 </tr>
               ) : (
                 filteredStaking.map((s) => (
-                  <tr key={s.id} className="hover:bg-[#33353B]/60">
+                  <tr key={s.id} className="hover:bg-[#262626]/60">
                     <td className="py-3 px-4 font-mono-tabular font-medium text-[#E2E2EA]">{s.id}</td>
                     <td className="py-3 px-4">
                       <div className="font-medium text-[#E2E2EA]">{s.user_name}</div>
@@ -305,9 +305,9 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             return `Launched new Coin Presale round (${createdSym}).`;
           });
         }}
-        className="border border-[#33353B] rounded-xl bg-[#191B21] p-5 space-y-4"
+        className="border border-[#262626] rounded-xl bg-[#0a0a0a] p-5 space-y-4"
       >
-        <div className="pb-3 border-b border-[#33353B]">
+        <div className="pb-3 border-b border-[#262626]">
           <h2 className="text-sm font-semibold text-[#E2E2EA]">Launch New Coin Presale Round</h2>
           <p className="text-xs text-[#9B8F79] mt-0.5">
             Configure lot allocation, token yield per lot, and projected winning payout ($
@@ -323,7 +323,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
               placeholder="VELOX"
               value={newTokenSym}
               onChange={(e) => setNewTokenSym(e.target.value)}
-              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
           <div className="lg:col-span-2">
@@ -334,7 +334,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
               placeholder="Velox Settlement Network"
               value={newTokenName}
               onChange={(e) => setNewTokenName(e.target.value)}
-              className="w-full h-9 px-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-9 px-3 text-xs bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
           <div>
@@ -345,7 +345,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
               min="1"
               value={newLotPrice}
               onChange={(e) => setNewLotPrice(e.target.value)}
-              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
           <div>
@@ -356,7 +356,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
               min="1"
               value={newTokensPerLot}
               onChange={(e) => setNewTokensPerLot(e.target.value)}
-              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
           <div>
@@ -367,7 +367,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
               min="1"
               value={newWinPayout}
               onChange={(e) => setNewWinPayout(e.target.value)}
-              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
           <div className="flex gap-2">
@@ -379,12 +379,12 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 min="1"
                 value={newTotalLots}
                 onChange={(e) => setNewTotalLots(e.target.value)}
-                className="w-full h-9 px-2.5 text-xs font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-9 px-2.5 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
             <button
               type="submit"
-              className="flex-1 h-9 mt-auto px-3 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-bold rounded-lg whitespace-nowrap"
+              className="flex-1 h-9 mt-auto px-3 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg whitespace-nowrap"
             >
               Launch
             </button>
@@ -393,12 +393,12 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
       </form>
 
       {/* Active & Historical Presale Rounds */}
-      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26]">
+      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d]">
           <h2 className="text-sm font-semibold text-[#E2E2EA]">Active &amp; Historical Presale Rounds</h2>
         </div>
         {/* Mobile: Presale round cards (< md) */}
-        <div className="md:hidden divide-y divide-[#33353B]">
+        <div className="md:hidden divide-y divide-[#262626]">
           {data.presaleRounds.map((r) => (
             <div key={r.id} className="p-4 space-y-3">
               <div className="flex items-start justify-between gap-3">
@@ -442,7 +442,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                     return `Presale round ${r.token_symbol} set to ${next}.`;
                   })
                 }
-                className="inline-flex items-center justify-center min-h-[44px] px-4 border border-[#33353B] bg-[#282A30] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 border border-[#262626] bg-[#171717] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
               >
                 {r.status === 'OPEN' ? 'Close Round' : 'Reopen Round'}
               </button>
@@ -453,7 +453,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+              <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                 <th className="py-3 px-4">Token</th>
                 <th className="py-3 px-4 text-right">Lot Price</th>
                 <th className="py-3 px-4 text-right">Tokens / Lot</th>
@@ -463,9 +463,9 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 <th className="py-3 px-4 text-right">Round Control</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#33353B] text-xs">
+            <tbody className="divide-y divide-[#262626] text-xs">
               {data.presaleRounds.map((r) => (
-                <tr key={r.id} className="hover:bg-[#33353B]/60">
+                <tr key={r.id} className="hover:bg-[#262626]/60">
                   <td className="py-3 px-4">
                     <div className="font-semibold text-[#E2E2EA]">{r.token_symbol}</div>
                     <div className="text-[#9B8F79]">{r.token_name}</div>
@@ -494,7 +494,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                           return `Presale round ${r.token_symbol} set to ${next}.`;
                         })
                       }
-                      className="px-3 py-1.5 border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
+                      className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
                     >
                       {r.status === 'OPEN' ? 'Close Round' : 'Reopen Round'}
                     </button>
@@ -507,17 +507,17 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
       </div>
 
       {/* Presale Draw Tickets Settlement Queue */}
-      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex flex-wrap items-center justify-between gap-3">
+      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-[#E2E2EA]">Presale Draw Tickets — Settle Win / Loss Results</h2>
-          <div className="flex items-center gap-1 p-1 bg-[#282A30] rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
             {(['ALL', 'PENDING', 'WIN', 'LOSS'] as const).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setTicketFilter(st)}
                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  ticketFilter === st ? 'bg-[#33353B] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  ticketFilter === st ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                 }`}
               >
                 {st === 'ALL' ? 'All' : st}
@@ -526,7 +526,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
           </div>
         </div>
         {/* Mobile: Presale ticket cards (< md) */}
-        <div className="md:hidden divide-y divide-[#33353B]">
+        <div className="md:hidden divide-y divide-[#262626]">
           {filteredPresaleTickets.length === 0 ? (
             <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No presale tickets match this filter.</div>
           ) : (
@@ -542,7 +542,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                   <span className="shrink-0 text-xs font-semibold">
                     <span
                       className={
-                        t.result === 'WIN' ? 'text-[#3FE397]' : t.result === 'LOSS' ? 'text-[#F6465D]' : 'text-[#F0B90B]'
+                        t.result === 'WIN' ? 'text-[#3FE397]' : t.result === 'LOSS' ? 'text-[#ff3b3b]' : 'text-[#F0B90B]'
                       }
                     >
                       {t.result}
@@ -607,7 +607,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+              <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                 <th className="py-3 px-4">Ticket / User</th>
                 <th className="py-3 px-4">Token</th>
                 <th className="py-3 px-4 text-right">Lots</th>
@@ -616,7 +616,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 <th className="py-3 px-4 text-right">Admin Settlement</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#33353B] text-xs">
+            <tbody className="divide-y divide-[#262626] text-xs">
               {filteredPresaleTickets.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 px-4 text-center text-[#9B8F79]">
@@ -625,7 +625,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 </tr>
               ) : (
                 filteredPresaleTickets.map((t) => (
-                  <tr key={t.id} className="hover:bg-[#33353B]/60">
+                  <tr key={t.id} className="hover:bg-[#262626]/60">
                     <td className="py-3 px-4">
                       <div className="font-mono-tabular font-medium text-[#E2E2EA]">{t.id}</div>
                       <div className="text-[#9B8F79]">
@@ -643,7 +643,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                           t.result === 'WIN'
                             ? 'text-[#3FE397]'
                             : t.result === 'LOSS'
-                            ? 'text-[#F6465D]'
+                            ? 'text-[#ff3b3b]'
                             : 'text-[#F0B90B]'
                         }
                       >

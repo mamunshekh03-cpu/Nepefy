@@ -49,10 +49,10 @@ export const AdminAuditLogsTab: React.FC<AdminAuditLogsTabProps> = ({ logs }) =>
           <select
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
-            className="h-9 px-3 text-xs bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+            className="h-9 px-3 text-xs bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
           >
             {actionTypes.map((type) => (
-              <option key={type} value={type} className="bg-[#191B21] text-[#E2E2EA]">
+              <option key={type} value={type} className="bg-[#0a0a0a] text-[#E2E2EA]">
                 {type === 'ALL' ? 'All Action Types' : type}
               </option>
             ))}
@@ -65,15 +65,15 @@ export const AdminAuditLogsTab: React.FC<AdminAuditLogsTabProps> = ({ logs }) =>
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search admin, target ID, IP..."
-              className="h-9 pl-8 pr-3 w-56 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className="h-9 pl-8 pr-3 w-56 text-xs bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
             />
           </div>
         </div>
       </div>
 
-      <div className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
         {/* Mobile: audit log cards (< md) */}
-        <div className="md:hidden divide-y divide-[#33353B]">
+        <div className="md:hidden divide-y divide-[#262626]">
           {filtered.length === 0 ? (
             <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">
               No matching audit log entries recorded yet.
@@ -106,7 +106,7 @@ export const AdminAuditLogsTab: React.FC<AdminAuditLogsTabProps> = ({ logs }) =>
         <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+            <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
               <th className="py-3 px-4">Timestamp</th>
               <th className="py-3 px-4">Administrator</th>
               <th className="py-3 px-4">Action</th>
@@ -115,7 +115,7 @@ export const AdminAuditLogsTab: React.FC<AdminAuditLogsTabProps> = ({ logs }) =>
               <th className="py-3 px-4">IP Address</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#33353B] text-xs">
+          <tbody className="divide-y divide-[#262626] text-xs">
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-10 px-4 text-center text-[#9B8F79]">
@@ -124,7 +124,7 @@ export const AdminAuditLogsTab: React.FC<AdminAuditLogsTabProps> = ({ logs }) =>
               </tr>
             ) : (
               filtered.map((entry) => (
-                <tr key={entry.id} className="hover:bg-[#33353B]/60">
+                <tr key={entry.id} className="hover:bg-[#262626]/60">
                   <td className="py-3 px-4 font-mono-tabular text-[#9B8F79] whitespace-nowrap">
                     {formatDateTime(entry.created_at)}
                   </td>

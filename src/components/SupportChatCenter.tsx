@@ -517,7 +517,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Header Strip */}
-      <div className="bg-[#191B21] border border-[#33353B] rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-[#F0B90B]/10 border border-[#F0B90B]/25 flex items-center justify-center shrink-0">
             <Headphones className="w-5 h-5 text-[#F0B90B]" />
@@ -543,13 +543,13 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
 
         <div className="flex flex-wrap items-center gap-2.5">
           {isAdminMode && (
-            <div className="inline-flex items-center p-1 rounded-lg bg-[#282A30] border border-[#33353B]">
+            <div className="inline-flex items-center p-1 rounded-lg bg-[#171717] border border-[#262626]">
               <button
                 type="button"
                 onClick={() => setAdminView('TICKETS')}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                   adminView === 'TICKETS'
-                    ? 'bg-[#33353B] text-[#F0B90B]'
+                    ? 'bg-[#262626] text-[#F0B90B]'
                     : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                 }`}
               >
@@ -560,7 +560,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                 onClick={() => setAdminView('INQUIRIES')}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                   adminView === 'INQUIRIES'
-                    ? 'bg-[#33353B] text-[#F0B90B]'
+                    ? 'bg-[#262626] text-[#F0B90B]'
                     : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                 }`}
               >
@@ -573,7 +573,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
             type="button"
             onClick={() => (isAdminMode && adminView === 'INQUIRIES' ? fetchInquiries() : fetchThreads())}
             disabled={refreshing || loadingInquiries}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#E2E2EA] bg-[#282A30] border border-[#33353B] hover:bg-[#33353B] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#E2E2EA] bg-[#171717] border border-[#262626] hover:bg-[#262626] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing || loadingInquiries ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -588,7 +588,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                 }
                 setShowNewModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{isAdminMode ? 'Message a User' : 'New Support Chat'}</span>
@@ -598,7 +598,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
       </div>
 
       {error && (
-        <div className="border border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D] text-xs px-4 py-2.5 rounded-lg flex items-center justify-between gap-3">
+        <div className="border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] text-xs px-4 py-2.5 rounded-lg flex items-center justify-between gap-3">
           <span>{error}</span>
           <button type="button" onClick={() => setError(null)} className="font-semibold hover:underline">
             Dismiss
@@ -607,9 +607,9 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
       )}
 
       {isAdminMode && adminView === 'INQUIRIES' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden min-h-[580px] lg:h-[640px]">
-          <aside className="lg:col-span-4 lg:order-2 border-t lg:border-t-0 lg:border-l border-[#33353B] flex flex-col bg-[#1D1F26] min-h-[260px] lg:min-h-0">
-            <div className="p-3.5 border-b border-[#33353B] space-y-2.5 bg-[#191B21]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden min-h-[580px] lg:h-[640px]">
+          <aside className="lg:col-span-4 lg:order-2 border-t lg:border-t-0 lg:border-l border-[#262626] flex flex-col bg-[#0d0d0d] min-h-[260px] lg:min-h-0">
+            <div className="p-3.5 border-b border-[#262626] space-y-2.5 bg-[#0a0a0a]">
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -617,11 +617,11 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                   value={inquirySearch}
                   onChange={(e) => setInquirySearch(e.target.value)}
                   placeholder="Search INQ ID, guest name, email..."
-                  className="w-full h-9 pl-8 pr-3 text-xs bg-[#282A30] border border-[#33353B] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                  className="w-full h-9 pl-8 pr-3 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                 />
               </div>
 
-              <div className="flex items-center gap-1 bg-[#282A30] p-1 rounded-lg border border-[#33353B]">
+              <div className="flex items-center gap-1 bg-[#171717] p-1 rounded-lg border border-[#262626]">
                 {(['ALL', 'OPEN', 'RESOLVED'] as const).map((tabKey) => (
                   <button
                     key={tabKey}
@@ -629,7 +629,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                     onClick={() => setInquiryFilter(tabKey)}
                     className={`flex-1 py-1 text-xs font-medium rounded-md transition-colors ${
                       inquiryFilter === tabKey
-                        ? 'bg-[#33353B] text-[#F0B90B] font-semibold'
+                        ? 'bg-[#262626] text-[#F0B90B] font-semibold'
                         : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                     }`}
                   >
@@ -639,7 +639,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto divide-y divide-[#33353B]">
+            <div className="flex-1 overflow-y-auto divide-y divide-[#262626]">
               {loadingInquiries ? (
                 <div className="p-6 text-center text-xs text-[#9B8F79]">Loading guest inquiries...</div>
               ) : filteredInquiries.length === 0 ? (
@@ -659,7 +659,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                       type="button"
                       onClick={() => setSelectedInquiryId(inq.id)}
                       className={`w-full text-left px-4 py-3.5 transition-colors space-y-1 ${
-                        active ? 'bg-[#282A30]' : 'hover:bg-[#191B21]'
+                        active ? 'bg-[#171717]' : 'hover:bg-[#0a0a0a]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -689,10 +689,10 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
             </div>
           </aside>
 
-          <section className="lg:col-span-8 lg:order-1 flex flex-col bg-[#111319] min-h-[420px] lg:min-h-0">
+          <section className="lg:col-span-8 lg:order-1 flex flex-col bg-[#000000] min-h-[420px] lg:min-h-0">
             {!activeInquiry ? (
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-[#282A30] border border-[#33353B] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-[#171717] border border-[#262626] flex items-center justify-center">
                   <Mail className="w-6 h-6 text-[#9B8F79]" />
                 </div>
                 <div>
@@ -705,7 +705,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
             ) : (
               <div className="flex-1 flex flex-col justify-between p-6 overflow-y-auto space-y-5">
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#33353B]">
+                  <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#262626]">
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="text-base font-bold text-[#E2E2EA]">
@@ -742,7 +742,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                           setCopiedInquiryEmail(true);
                           setTimeout(() => setCopiedInquiryEmail(false), 1800);
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#282A30] hover:bg-[#33353B] border border-[#33353B] text-[#E2E2EA] rounded-lg"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#171717] hover:bg-[#262626] border border-[#262626] text-[#E2E2EA] rounded-lg"
                       >
                         {copiedInquiryEmail ? (
                           <Check className="w-3.5 h-3.5 text-[#3FE397]" />
@@ -753,7 +753,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                       </button>
                       <a
                         href={`mailto:${encodeURIComponent(activeInquiry.email)}?subject=${encodeURIComponent(`Re: Nepefy Support Inquiry (${activeInquiry.id})`)}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] rounded-lg"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-lg"
                       >
                         <Mail className="w-3.5 h-3.5" />
                         <span>Reply via Email</span>
@@ -761,7 +761,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-[#33353B] bg-[#191B21] p-4 space-y-2">
+                  <div className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-4 space-y-2">
                     <div className="text-xs font-semibold text-[#9B8F79]">Visitor Message</div>
                     <p className="text-xs sm:text-sm text-[#E2E2EA] leading-relaxed whitespace-pre-wrap">
                       {activeInquiry.message}
@@ -777,12 +777,12 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                       value={inquiryAdminNote}
                       onChange={(e) => setInquiryAdminNote(e.target.value)}
                       placeholder="Record follow-up notes or email response details..."
-                      className="w-full p-3 text-xs bg-[#191B21] border border-[#33353B] text-[#E2E2EA] placeholder-[#9B8F79] rounded-xl focus:outline-none focus:border-[#F0B90B] resize-none"
+                      className="w-full p-3 text-xs bg-[#0a0a0a] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-xl focus:outline-none focus:border-[#F0B90B] resize-none"
                     />
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#33353B] flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-3 border-t border-[#262626] flex flex-wrap items-center justify-between gap-3">
                   <div className="text-xs text-[#9B8F79]">
                     Last updated {formatDateTime(activeInquiry.updated_at)}
                   </div>
@@ -791,7 +791,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                       type="button"
                       disabled={savingInquiry}
                       onClick={() => handleUpdateInquiryStatus(activeInquiry.status)}
-                      className="px-3.5 py-2 text-xs font-medium border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#E2E2EA] rounded-lg"
+                      className="px-3.5 py-2 text-xs font-medium border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] rounded-lg"
                     >
                       Save Note
                     </button>
@@ -803,8 +803,8 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                       }
                       className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-colors ${
                         activeInquiry.status === 'RESOLVED'
-                          ? 'border border-[#33353B] bg-[#282A30] text-[#E2E2EA] hover:bg-[#33353B]'
-                          : 'bg-[#3FE397] hover:bg-[#3FE397]/90 text-[#111319]'
+                          ? 'border border-[#262626] bg-[#171717] text-[#E2E2EA] hover:bg-[#262626]'
+                          : 'bg-[#3FE397] hover:bg-[#3FE397]/90 text-[#000000]'
                       }`}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -821,10 +821,10 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
       ) : (
         <>
       {/* Split 2-Column Chat Workspace: Active Conversation Left (8), Thread Inbox Right (4) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden min-h-[580px] lg:h-[640px]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden min-h-[580px] lg:h-[640px]">
         {/* Right Sidebar: Thread Inbox */}
-        <aside className="lg:col-span-4 lg:order-2 border-t lg:border-t-0 lg:border-l border-[#33353B] flex flex-col bg-[#1D1F26] min-h-[260px] lg:min-h-0">
-          <div className="p-3.5 border-b border-[#33353B] space-y-2.5 bg-[#191B21]">
+        <aside className="lg:col-span-4 lg:order-2 border-t lg:border-t-0 lg:border-l border-[#262626] flex flex-col bg-[#0d0d0d] min-h-[260px] lg:min-h-0">
+          <div className="p-3.5 border-b border-[#262626] space-y-2.5 bg-[#0a0a0a]">
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -836,11 +836,11 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                     ? 'Search Ticket ID (SUP-...), user, UID, subject...'
                     : 'Search by Ticket ID (SUP-...) or subject...'
                 }
-                className="w-full h-9 pl-8 pr-3 text-xs bg-[#282A30] border border-[#33353B] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-9 pl-8 pr-3 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
 
-            <div className="flex items-center gap-1 bg-[#282A30] p-1 rounded-lg border border-[#33353B]">
+            <div className="flex items-center gap-1 bg-[#171717] p-1 rounded-lg border border-[#262626]">
               {(isAdminMode
                 ? (['ALL', 'UNREAD', 'OPEN', 'RESOLVED'] as const)
                 : (['ALL', 'OPEN', 'RESOLVED'] as const)
@@ -851,7 +851,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                   onClick={() => setStatusFilter(tabKey)}
                   className={`flex-1 py-1 text-xs font-medium rounded-md transition-colors ${
                     statusFilter === tabKey
-                      ? 'bg-[#33353B] text-[#F0B90B] font-semibold'
+                      ? 'bg-[#262626] text-[#F0B90B] font-semibold'
                       : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
@@ -867,7 +867,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-[#33353B]">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#262626]">
             {loadingThreads ? (
               <div className="p-6 text-center text-xs text-[#9B8F79]">Loading conversations...</div>
             ) : filteredThreads.length === 0 ? (
@@ -896,10 +896,10 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                     type="button"
                     onClick={() => setSelectedThreadId(t.id)}
                     className={`w-full text-left px-4 py-3.5 transition-colors flex items-start gap-3 ${
-                      active ? 'bg-[#282A30]' : 'hover:bg-[#191B21]'
+                      active ? 'bg-[#171717]' : 'hover:bg-[#0a0a0a]'
                     }`}
                   >
-                    <div className="w-9 h-9 rounded-lg border border-[#33353B] bg-[#282A30] flex items-center justify-center shrink-0 text-xs font-bold text-[#E2E2EA] overflow-hidden">
+                    <div className="w-9 h-9 rounded-lg border border-[#262626] bg-[#171717] flex items-center justify-center shrink-0 text-xs font-bold text-[#E2E2EA] overflow-hidden">
                       {isAdminMode ? (
                         t.user_avatar_url ? (
                           <img src={t.user_avatar_url} alt={t.user_name} className="w-full h-full object-cover" />
@@ -936,7 +936,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
 
                       <div className="flex items-center justify-between gap-2 pt-0.5">
                         <div className="flex items-center gap-1.5 text-xs">
-                          <span className="px-1.5 py-0.5 rounded bg-[#282A30] border border-[#33353B] text-[#D3C5AC] font-medium">
+                          <span className="px-1.5 py-0.5 rounded bg-[#171717] border border-[#262626] text-[#D3C5AC] font-medium">
                             {CATEGORY_LABELS[t.category] || t.category}
                           </span>
                           <span
@@ -948,7 +948,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                           </span>
                         </div>
                         {unread > 0 && (
-                          <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#111319] rounded-md">
+                          <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#000000] rounded-md">
                             {unread}
                           </span>
                         )}
@@ -962,10 +962,10 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
         </aside>
 
         {/* Left Pane: Active Conversation */}
-        <section className="lg:col-span-8 lg:order-1 flex flex-col bg-[#111319] min-h-[420px] lg:min-h-0">
+        <section className="lg:col-span-8 lg:order-1 flex flex-col bg-[#000000] min-h-[420px] lg:min-h-0">
           {!activeThread ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-[#282A30] border border-[#33353B] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-[#171717] border border-[#262626] flex items-center justify-center">
                 <MessageSquare className="w-6 h-6 text-[#9B8F79]" />
               </div>
               <div>
@@ -980,7 +980,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
           ) : (
             <>
               {/* Conversation Header */}
-              <div className="px-5 py-3.5 border-b border-[#33353B] flex flex-wrap items-center justify-between gap-3 bg-[#191B21]">
+              <div className="px-5 py-3.5 border-b border-[#262626] flex flex-wrap items-center justify-between gap-3 bg-[#0a0a0a]">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-sm font-bold text-[#E2E2EA] truncate">{activeThread.subject}</h3>
@@ -992,7 +992,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                         setTimeout(() => setCopiedTicketId(false), 1800);
                       }}
                       title="Copy Ticket ID"
-                      className="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-mono-tabular bg-[#282A30] hover:bg-[#33353B] text-[#D3C5AC] border border-[#33353B] rounded-md transition-colors"
+                      className="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-mono-tabular bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] border border-[#262626] rounded-md transition-colors"
                     >
                       <span className="font-sans text-[#9B8F79]">Ticket ID:</span>
                       <span className="font-semibold text-[#E2E2EA]">{activeThread.id}</span>
@@ -1043,7 +1043,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                   onClick={handleToggleStatus}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                     activeThread.status === 'RESOLVED'
-                      ? 'border-[#33353B] bg-[#282A30] text-[#E2E2EA] hover:bg-[#33353B]'
+                      ? 'border-[#262626] bg-[#171717] text-[#E2E2EA] hover:bg-[#262626]'
                       : 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397] hover:bg-[#3FE397]/20'
                   }`}
                 >
@@ -1055,7 +1055,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
               {/* Message Feed */}
               <div
                 ref={chatScrollRef}
-                className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#111319]"
+                className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#000000]"
               >
                 {loadingMessages ? (
                   <div className="text-center py-10 text-xs text-[#9B8F79]">Loading chat history...</div>
@@ -1068,7 +1068,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                     if (m.sender_role === 'SYSTEM') {
                       return (
                         <div key={m.id} className="flex justify-center my-1">
-                          <div className="px-3 py-1.5 rounded-lg bg-[#191B21] border border-[#33353B] text-xs text-[#9B8F79] text-center max-w-md">
+                          <div className="px-3 py-1.5 rounded-lg bg-[#0a0a0a] border border-[#262626] text-xs text-[#9B8F79] text-center max-w-md">
                             {m.body}
                           </div>
                         </div>
@@ -1091,10 +1091,10 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                         <div
                           className={`max-w-[80%] rounded-xl px-3.5 py-2.5 text-xs space-y-2 ${
                             isMine
-                              ? 'bg-[#F0B90B] text-[#111319] font-medium'
+                              ? 'bg-[#F0B90B] text-[#000000] font-medium'
                               : m.sender_role === 'ADMIN'
-                              ? 'bg-[#191B21] border border-[#F0B90B]/35 text-[#E2E2EA]'
-                              : 'bg-[#282A30] border border-[#33353B] text-[#E2E2EA]'
+                              ? 'bg-[#0a0a0a] border border-[#F0B90B]/35 text-[#E2E2EA]'
+                              : 'bg-[#171717] border border-[#262626] text-[#E2E2EA]'
                           }`}
                         >
                           {m.body && <p className="whitespace-pre-wrap leading-relaxed">{m.body}</p>}
@@ -1102,7 +1102,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                             <button
                               type="button"
                               onClick={() => setPreviewImg(m.attachment_data || null)}
-                              className="block border border-[#33353B] rounded-lg overflow-hidden bg-[#111319]"
+                              className="block border border-[#262626] rounded-lg overflow-hidden bg-[#000000]"
                             >
                               <img
                                 src={m.attachment_data}
@@ -1121,11 +1121,11 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
               {/* Message Composer */}
               <form
                 onSubmit={handleSendMessage}
-                className="p-3.5 border-t border-[#33353B] bg-[#191B21] space-y-2.5"
+                className="p-3.5 border-t border-[#262626] bg-[#0a0a0a] space-y-2.5"
               >
                 {draftImage && (
-                  <div className="flex items-center gap-3 p-2 bg-[#282A30] border border-[#33353B] rounded-lg">
-                    <img src={draftImage} alt="Attachment preview" className="h-12 w-12 object-cover rounded border border-[#33353B]" />
+                  <div className="flex items-center gap-3 p-2 bg-[#171717] border border-[#262626] rounded-lg">
+                    <img src={draftImage} alt="Attachment preview" className="h-12 w-12 object-cover rounded border border-[#262626]" />
                     <span className="text-xs text-[#D3C5AC] flex-1">Screenshot ready to send</span>
                     <button
                       type="button"
@@ -1149,7 +1149,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     title="Attach screenshot"
-                    className="h-10 w-10 shrink-0 inline-flex items-center justify-center border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] text-[#D3C5AC] rounded-lg transition-colors"
+                    className="h-10 w-10 shrink-0 inline-flex items-center justify-center border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg transition-colors"
                   >
                     <ImagePlus className="w-4 h-4" />
                   </button>
@@ -1163,13 +1163,13 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                         ? 'Write a reply to the user...'
                         : 'Type your message to Support Admin...'
                     }
-                    className="flex-1 h-10 px-3.5 text-xs bg-[#282A30] border border-[#33353B] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                    className="flex-1 h-10 px-3.5 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
 
                   <button
                     type="submit"
                     disabled={sending || (!draftText.trim() && !draftImage)}
-                    className="h-10 px-4 inline-flex items-center gap-1.5 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#111319] rounded-lg transition-colors whitespace-nowrap"
+                    className="h-10 px-4 inline-flex items-center gap-1.5 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#000000] rounded-lg transition-colors whitespace-nowrap"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{sending ? 'Sending...' : 'Send'}</span>
@@ -1191,9 +1191,9 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#191B21] border border-[#33353B] rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+            className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#33353B] pb-3">
+            <div className="flex items-center justify-between border-b border-[#262626] pb-3">
               <div>
                 <h3 className="text-base font-semibold text-[#E2E2EA]">
                   {isAdminMode ? 'Start Direct Chat with User' : 'New Support Conversation'}
@@ -1226,7 +1226,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                         ? selectableUsers
                         : [{ value: '', label: 'No registered users found' }]
                     }
-                    buttonClassName="w-full h-9 px-3 text-xs bg-[#282A30] border border-[#33353B] rounded-lg text-[#E2E2EA]"
+                    buttonClassName="w-full h-9 px-3 text-xs bg-[#171717] border border-[#262626] rounded-lg text-[#E2E2EA]"
                     menuClassName="max-h-60 overflow-y-auto"
                   />
                 </div>
@@ -1238,7 +1238,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                   value={newCategory}
                   onChange={(val) => setNewCategory(val)}
                   options={CATEGORY_OPTIONS}
-                  buttonClassName="w-full h-9 px-3 text-xs bg-[#282A30] border border-[#33353B] rounded-lg text-[#E2E2EA]"
+                  buttonClassName="w-full h-9 px-3 text-xs bg-[#171717] border border-[#262626] rounded-lg text-[#E2E2EA]"
                 />
               </div>
 
@@ -1250,7 +1250,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                   value={newSubject}
                   onChange={(e) => setNewSubject(e.target.value)}
                   placeholder="e.g., Deposit TrxID verification or P2P order help"
-                  className="w-full h-9 px-3 text-xs bg-[#282A30] border border-[#33353B] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                  className="w-full h-9 px-3 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                 />
               </div>
 
@@ -1262,7 +1262,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   placeholder="Write your message..."
-                  className="w-full p-3 text-xs bg-[#282A30] border border-[#33353B] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B] resize-none"
+                  className="w-full p-3 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B] resize-none"
                 />
               </div>
 
@@ -1271,14 +1271,14 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                   type="button"
                   disabled={creatingThread}
                   onClick={() => setShowNewModal(false)}
-                  className="px-4 h-9 text-xs font-medium border border-[#33353B] bg-[#282A30] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#33353B]"
+                  className="px-4 h-9 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#262626]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingThread}
-                  className="px-4 h-9 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] rounded-lg"
+                  className="px-4 h-9 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] rounded-lg"
                 >
                   {creatingThread ? 'Starting...' : 'Start Chat'}
                 </button>
@@ -1296,9 +1296,9 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#191B21] border border-[#33353B] rounded-xl max-w-2xl w-full p-4 space-y-3"
+            className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-2xl w-full p-4 space-y-3"
           >
-            <div className="flex items-center justify-between border-b border-[#33353B] pb-2">
+            <div className="flex items-center justify-between border-b border-[#262626] pb-2">
               <span className="text-xs font-semibold text-[#E2E2EA]">Attachment Preview</span>
               <button
                 type="button"
@@ -1311,7 +1311,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
             <img
               src={previewImg}
               alt="Full size attachment"
-              className="w-full max-h-[75vh] object-contain rounded-lg border border-[#33353B] bg-[#111319]"
+              className="w-full max-h-[75vh] object-contain rounded-lg border border-[#262626] bg-[#000000]"
             />
           </div>
         </div>

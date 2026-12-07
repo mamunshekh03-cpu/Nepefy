@@ -53,9 +53,9 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#191B21] border border-[#33353B] rounded-t-2xl sm:rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto"
+            className="bg-[#0a0a0a] border border-[#262626] rounded-t-2xl sm:rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between border-b border-[#33353B] pb-3">
+            <div className="flex items-center justify-between border-b border-[#262626] pb-3">
               <div>
                 <h3 className="text-base font-semibold text-[#E2E2EA]">Adjust User Wallet Balance</h3>
                 <p className="text-xs text-[#9B8F79] mt-0.5 font-mono-tabular">
@@ -100,7 +100,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                     className={`h-9 text-xs font-medium rounded-lg border font-mono-tabular ${
                       adjustWallet === wt
                         ? 'border-[#F0B90B] bg-[#F0B90B]/15 text-[#F0B90B] font-semibold'
-                        : 'border-[#33353B] bg-[#282A30] text-[#D3C5AC] hover:bg-[#33353B]'
+                        : 'border-[#262626] bg-[#171717] text-[#D3C5AC] hover:bg-[#262626]'
                     }`}
                   >
                     {wt === 'MAIN'
@@ -120,8 +120,8 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                       adjustDir === dir
                         ? dir === 'CREDIT'
                           ? 'border-[#3FE397] bg-[#3FE397]/15 text-[#3FE397] font-semibold'
-                          : 'border-[#F6465D] bg-[#F6465D]/15 text-[#F6465D] font-semibold'
-                        : 'border-[#33353B] bg-[#282A30] text-[#D3C5AC] hover:bg-[#33353B]'
+                          : 'border-[#ff3b3b] bg-[#ff3b3b]/15 text-[#ff3b3b] font-semibold'
+                        : 'border-[#262626] bg-[#171717] text-[#D3C5AC] hover:bg-[#262626]'
                     }`}
                   >
                     {dir === 'CREDIT' ? 'Credit (+)' : 'Debit (-)'}
@@ -138,7 +138,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                   required
                   value={adjustAmount}
                   onChange={(e) => setAdjustAmount(e.target.value)}
-                  className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#282A30] text-[#E2E2EA] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                  className="w-full h-10 px-3 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                 />
               </div>
 
@@ -150,7 +150,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                   value={adjustNote}
                   onChange={(e) => setAdjustNote(e.target.value)}
                   placeholder="Manual reconciliation / bonus / fee reversal"
-                  className="w-full h-10 px-3 text-xs bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                  className="w-full h-10 px-3 text-xs bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                 />
               </div>
 
@@ -158,13 +158,13 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                 <button
                   type="button"
                   onClick={() => setAdjustTarget(null)}
-                  className="px-4 h-9 text-xs font-medium border border-[#33353B] bg-[#282A30] rounded-lg text-[#D3C5AC] hover:bg-[#33353B]"
+                  className="px-4 h-9 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:bg-[#262626]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 h-9 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] rounded-lg"
+                  className="px-4 h-9 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-lg"
                 >
                   Apply Adjustment
                 </button>
@@ -182,9 +182,9 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#191B21] border border-[#33353B] rounded-t-2xl sm:rounded-xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto"
+            className="bg-[#0a0a0a] border border-[#262626] rounded-t-2xl sm:rounded-xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between border-b border-[#33353B] pb-3">
+            <div className="flex items-center justify-between border-b border-[#262626] pb-3">
               <h3 className="text-sm font-semibold text-[#E2E2EA]">Submitted Payment Proof</h3>
               <button
                 type="button"
@@ -198,7 +198,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
               src={previewImg}
               alt="User deposit screenshot"
               referrerPolicy="no-referrer"
-              className="w-full max-h-96 object-contain rounded-lg border border-[#33353B] bg-[#111319]"
+              className="w-full max-h-96 object-contain rounded-lg border border-[#262626] bg-[#000000]"
             />
           </div>
         </div>
@@ -212,9 +212,9 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#191B21] border border-[#33353B] rounded-t-2xl sm:rounded-xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+            className="bg-[#0a0a0a] border border-[#262626] rounded-t-2xl sm:rounded-xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
           >
-            <div className="px-5 py-4 border-b border-[#33353B] flex items-center justify-between bg-[#1D1F26]">
+            <div className="px-5 py-4 border-b border-[#262626] flex items-center justify-between bg-[#0d0d0d]">
               <div>
                 <h3 className="text-sm font-semibold text-[#E2E2EA]">
                   Order {inspectP2pOrder.id} · Chat &amp; Payment Proof Audit
@@ -232,7 +232,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#111319] text-xs">
+            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#000000] text-xs">
               {loadingInspectChat ? (
                 <div className="text-center py-8 text-[#9B8F79]">Loading order chat...</div>
               ) : inspectP2pMessages.length === 0 ? (
@@ -245,8 +245,8 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                       m.msg_type === 'RELEASE_REQUEST'
                         ? 'bg-[#F0B90B]/10 border-[#F0B90B]/30'
                         : m.sender_role === 'SYSTEM'
-                        ? 'bg-[#1D1F26] border-[#33353B]'
-                        : 'bg-[#191B21] border-[#33353B]'
+                        ? 'bg-[#0d0d0d] border-[#262626]'
+                        : 'bg-[#0a0a0a] border-[#262626]'
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs text-[#9B8F79] font-mono-tabular">
@@ -260,7 +260,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                       <button
                         type="button"
                         onClick={() => setPreviewImg(m.attachment_data || null)}
-                        className="inline-block border border-[#33353B] rounded-lg overflow-hidden mt-1"
+                        className="inline-block border border-[#262626] rounded-lg overflow-hidden mt-1"
                       >
                         <img src={m.attachment_data} alt="Submitted proof" className="max-h-40 object-contain" />
                       </button>

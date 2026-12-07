@@ -289,15 +289,15 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
   if (loading && !jackpot) {
     return (
       <div className="space-y-5">
-        <div className="h-12 border-b border-[#33353B] flex items-center justify-between">
-          <div className="h-5 w-56 bg-[#191B21] rounded" />
-          <div className="h-8 w-28 bg-[#191B21] rounded-lg" />
+        <div className="h-12 border-b border-[#262626] flex items-center justify-between">
+          <div className="h-5 w-56 bg-[#0a0a0a] rounded" />
+          <div className="h-8 w-28 bg-[#0a0a0a] rounded-lg" />
         </div>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          <div className="xl:col-span-4 h-[520px] border border-[#33353B] rounded-xl bg-[#191B21]" />
+          <div className="xl:col-span-4 h-[520px] border border-[#262626] rounded-xl bg-[#0a0a0a]" />
           <div className="xl:col-span-8 space-y-6">
-            <div className="h-72 border border-[#33353B] rounded-xl bg-[#191B21]" />
-            <div className="h-80 border border-[#33353B] rounded-xl bg-[#191B21]" />
+            <div className="h-72 border border-[#262626] rounded-xl bg-[#0a0a0a]" />
+            <div className="h-80 border border-[#262626] rounded-xl bg-[#0a0a0a]" />
           </div>
         </div>
       </div>
@@ -364,7 +364,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
 
         {/* Load Error or Banner */}
         {loadError && (
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#f6465d]/30 bg-[#f6465d]/10 px-4 py-3 text-xs text-[#f6465d]">
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 px-4 py-3 text-xs text-[#ff3b3b]">
             <span className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{loadError}</span>
@@ -372,7 +372,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             <button
               type="button"
               onClick={() => loadAll(true)}
-              className="shrink-0 rounded-md border border-[#f6465d]/40 bg-[#282a30] px-3 py-1 font-semibold"
+              className="shrink-0 rounded-md border border-[#ff3b3b]/40 bg-[#171717] px-3 py-1 font-semibold"
             >
               Retry
             </button>
@@ -384,7 +384,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             className={`mt-3 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
               banner.type === 'success'
                 ? 'border-[#3fe397]/30 bg-[#3fe397]/10 text-[#3fe397]'
-                : 'border-[#f6465d]/30 bg-[#f6465d]/10 text-[#f6465d]'
+                : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
             }`}
           >
             <span>{banner.text}</span>
@@ -1154,7 +1154,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
       {/* ============================ DESKTOP (>= 1024px) ============================ */}
       <div className="hidden lg:block space-y-5">
       {/* Slim Top Terminal Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#33353B]">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#262626]">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-[#E2E2EA] text-balance">
             Quarterly Grand Jackpot
@@ -1179,7 +1179,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             type="button"
             onClick={() => loadAll(true)}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#33353B] bg-[#191B21] hover:bg-[#282A30] text-xs font-medium text-[#D3C5AC] hover:text-[#E2E2EA] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#262626] bg-[#0a0a0a] hover:bg-[#171717] text-xs font-medium text-[#D3C5AC] hover:text-[#E2E2EA] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-[#9B8F79] ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -1189,7 +1189,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
 
       {/* Error Recovery Surface */}
       {loadError && (
-        <div className="px-4 py-3 rounded-xl border border-[#F6465D]/30 bg-[#F6465D]/10 text-xs text-[#F6465D] flex items-center justify-between gap-3">
+        <div className="px-4 py-3 rounded-xl border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-xs text-[#ff3b3b] flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{loadError}</span>
@@ -1197,7 +1197,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
           <button
             type="button"
             onClick={() => loadAll(true)}
-            className="px-3 py-1 rounded-md bg-[#282A30] border border-[#F6465D]/40 text-[#F6465D] font-semibold hover:bg-[#33353B] transition-colors shrink-0"
+            className="px-3 py-1 rounded-md bg-[#171717] border border-[#ff3b3b]/40 text-[#ff3b3b] font-semibold hover:bg-[#262626] transition-colors shrink-0"
           >
             Retry
           </button>
@@ -1210,14 +1210,14 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
           className={`px-4 py-3 rounded-xl border text-xs flex items-center justify-between gap-3 ${
             banner.type === 'success'
               ? 'bg-[#3FE397]/10 border-[#3FE397]/30 text-[#3FE397]'
-              : 'bg-[#F6465D]/10 border-[#F6465D]/30 text-[#F6465D]'
+              : 'bg-[#ff3b3b]/10 border-[#ff3b3b]/30 text-[#ff3b3b]'
           }`}
         >
           <span className="flex items-center gap-2 leading-relaxed">
             {banner.type === 'success' ? (
               <CheckCircle2 className="w-4 h-4 text-[#3FE397] shrink-0" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-[#F6465D] shrink-0" />
+              <AlertCircle className="w-4 h-4 text-[#ff3b3b] shrink-0" />
             )}
             <span>{banner.text}</span>
           </span>
@@ -1232,8 +1232,8 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
         {/* RIGHT 8 COLUMNS ON DESKTOP: MAIN STAGE */}
         <div className="xl:col-span-8 xl:order-2 space-y-6 min-w-0">
           {/* Vault Overview Card */}
-          <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
-            <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-[#33353B]">
+          <section className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+            <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-[#262626]">
               {/* Left 7/12: Prize Pool Hero & Donut Capital Breakdown */}
               <div className="md:col-span-7 p-6 flex flex-col justify-between gap-5">
                 <div>
@@ -1252,10 +1252,10 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                 </div>
 
                 {/* SVG Radial Donut Gauge + Capital Split */}
-                <div className="flex items-center gap-5 pt-4 border-t border-[#33353B]">
+                <div className="flex items-center gap-5 pt-4 border-t border-[#262626]">
                   <div className="relative w-[88px] h-[88px] shrink-0">
                     <svg viewBox="0 0 88 88" className="w-full h-full -rotate-90">
-                      <circle cx="44" cy="44" r={donutRadius} fill="none" stroke="#282A30" strokeWidth="9" />
+                      <circle cx="44" cy="44" r={donutRadius} fill="none" stroke="#171717" strokeWidth="9" />
                       {seedSharePct > 0 && (
                         <circle
                           cx="44"
@@ -1300,7 +1300,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                         +${formatUsd(ticketContributionUsd)}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#33353B] text-xs text-[#9B8F79]">
+                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#262626] text-xs text-[#9B8F79]">
                       <span>Total Tickets Minted</span>
                       <span className="font-mono-tabular font-semibold text-[#E2E2EA]">
                         {totalActiveTickets} {totalActiveTickets === 1 ? 'ticket' : 'tickets'}
@@ -1311,7 +1311,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
               </div>
 
               {/* Right 5/12: 2x2 Settlement Clock Matrix */}
-              <div className="md:col-span-5 p-6 bg-[#1D1F26] flex flex-col justify-between gap-4">
+              <div className="md:col-span-5 p-6 bg-[#0d0d0d] flex flex-col justify-between gap-4">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-[#E2E2EA] inline-flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-[#F0B90B]" />
@@ -1320,7 +1320,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                   <span className="font-mono-tabular text-[#9B8F79]">{cycleElapsedPct.toFixed(1)}%</span>
                 </div>
 
-                <div className="grid grid-cols-2 border border-[#33353B] rounded-lg bg-[#191B21] divide-x divide-y divide-[#33353B] overflow-hidden">
+                <div className="grid grid-cols-2 border border-[#262626] rounded-lg bg-[#0a0a0a] divide-x divide-y divide-[#262626] overflow-hidden">
                   {[
                     { label: 'Days', value: countdown.days },
                     { label: 'Hours', value: countdown.hours },
@@ -1337,7 +1337,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="h-1.5 w-full bg-[#282A30] rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-[#171717] rounded-full overflow-hidden">
                     <div
                       className="h-full bg-[#F0B90B] transition-all duration-500"
                       style={{ width: `${cycleElapsedPct}%` }}
@@ -1352,7 +1352,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             </div>
 
             {/* Bottom 4-Column Hairline KPI Footer */}
-            <div className="border-t border-[#33353B] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#33353B] bg-[#1D1F26]">
+            <div className="border-t border-[#262626] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#262626] bg-[#0d0d0d]">
               <div className="p-4">
                 <div className="text-xs font-medium text-[#9B8F79]">My Active Tickets</div>
                 <div className="mt-1 text-lg font-bold font-mono-tabular text-[#E2E2EA]">{myActiveTicketCount}</div>
@@ -1389,9 +1389,9 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
           </section>
 
           {/* Main Stage Tabbed Workbench */}
-          <section className="border border-[#33353B] rounded-xl bg-[#191B21] overflow-hidden">
+          <section className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
             {/* Row 1: Full-Width Tab Navigation Bar */}
-            <div className="px-5 pt-3 border-b border-[#33353B] flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
+            <div className="px-5 pt-3 border-b border-[#262626] flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
               {(
                 [
                   ['MY_TICKETS', `My Tickets (${jackpot?.myTickets.length ?? 0})`],
@@ -1418,9 +1418,9 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
 
             {/* Row 2: Dedicated Filter & Search Utility Sub-Bar */}
             {stageTab !== 'RULES' && (
-              <div className="px-5 py-2.5 bg-[#1D1F26] border-b border-[#33353B] flex flex-wrap items-center justify-between gap-3">
+              <div className="px-5 py-2.5 bg-[#0d0d0d] border-b border-[#262626] flex flex-wrap items-center justify-between gap-3">
                 {stageTab === 'MY_TICKETS' ? (
-                  <div className="flex items-center gap-1 p-0.5 bg-[#282A30] rounded-lg">
+                  <div className="flex items-center gap-1 p-0.5 bg-[#171717] rounded-lg">
                     {(['ALL', 'ACTIVE', 'WON', 'LOST'] as const).map((st) => (
                       <button
                         key={st}
@@ -1428,7 +1428,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                         onClick={() => setMyTicketFilter(st)}
                         className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                           myTicketFilter === st
-                            ? 'bg-[#F0B90B] text-[#111319] font-bold'
+                            ? 'bg-[#F0B90B] text-[#000000] font-bold'
                             : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                         }`}
                       >
@@ -1461,7 +1461,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                         ? 'Search participant or UID...'
                         : 'Search quarter, winner, or #number...'
                     }
-                    className="w-full h-11 lg:h-8 pl-8 pr-2.5 text-xs bg-[#282A30] border border-[#33353B] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                    className="w-full h-11 lg:h-8 pl-8 pr-2.5 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                 </div>
               </div>
@@ -1470,7 +1470,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             {/* TAB: MY TICKETS */}
             {stageTab === 'MY_TICKETS' && (
               <>
-                <div className="md:hidden divide-y divide-[#2B3139]">
+                <div className="md:hidden divide-y divide-[#1f1f1f]">
                   {filteredMyTickets.length === 0 ? (
                     <div className="py-10 px-4 text-center text-xs space-y-3">
                       <div className="text-[#9B8F79]">
@@ -1485,7 +1485,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                             setSearchQuery('');
                             setMyTicketFilter('ALL');
                           }}
-                          className="px-3 py-2 rounded-lg border border-[#33353B] bg-[#282A30] text-xs font-semibold text-[#E2E2EA]"
+                          className="px-3 py-2 rounded-lg border border-[#262626] bg-[#171717] text-xs font-semibold text-[#E2E2EA]"
                         >
                           Clear Filters
                         </button>
@@ -1525,7 +1525,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                             </div>
                           </div>
                           {nums.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-tabular text-xs bg-[#1D1F26] rounded-lg p-2.5">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-tabular text-xs bg-[#0d0d0d] rounded-lg p-2.5">
                               {nums.slice(0, 6).map((num) => (
                                 <span
                                   key={num}
@@ -1553,14 +1553,14 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                    <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                       <th className="py-2.5 px-5">Ticket ID · Assigned Numbers</th>
                       <th className="py-2.5 px-4 text-right">Qty</th>
                       <th className="py-2.5 px-4 text-right">Cost</th>
                       <th className="py-2.5 px-5 text-right">Status / Outcome</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#33353B] text-xs">
+                  <tbody className="divide-y divide-[#262626] text-xs">
                     {filteredMyTickets.length === 0 ? (
                       <tr>
                         <td colSpan={4} className="py-12 px-5 text-center">
@@ -1577,7 +1577,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                                   setSearchQuery('');
                                   setMyTicketFilter('ALL');
                                 }}
-                                className="px-3 py-1.5 rounded-lg border border-[#33353B] bg-[#282A30] text-xs font-semibold text-[#E2E2EA] hover:bg-[#33353B] transition-colors"
+                                className="px-3 py-1.5 rounded-lg border border-[#262626] bg-[#171717] text-xs font-semibold text-[#E2E2EA] hover:bg-[#262626] transition-colors"
                               >
                                 Clear Filters
                               </button>
@@ -1597,7 +1597,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                       filteredMyTickets.map((t) => {
                         const nums = t.ticket_numbers || [];
                         return (
-                          <tr key={t.id} className="hover:bg-[#282A30]/70 transition-colors">
+                          <tr key={t.id} className="hover:bg-[#171717]/70 transition-colors">
                             <td className="py-3 px-5">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-mono-tabular font-semibold text-[#E2E2EA]">{t.id}</span>
@@ -1673,7 +1673,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             {/* TAB: LIVE ROUND FEED */}
             {stageTab === 'LIVE_FEED' && (
               <>
-                <div className="md:hidden divide-y divide-[#2B3139]">
+                <div className="md:hidden divide-y divide-[#1f1f1f]">
                   {filteredRecentParticipants.length === 0 ? (
                     <div className="py-10 px-4 text-center text-xs text-[#9B8F79]">
                       {normalizedQuery
@@ -1712,7 +1712,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                    <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                       <th className="py-2.5 px-5">Participant</th>
                       <th className="py-2.5 px-4">Ticket Numbers</th>
                       <th className="py-2.5 px-4 text-right">Qty</th>
@@ -1720,7 +1720,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                       <th className="py-2.5 px-5 text-right">Time</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#33353B] text-xs">
+                  <tbody className="divide-y divide-[#262626] text-xs">
                     {filteredRecentParticipants.length === 0 ? (
                       <tr>
                         <td colSpan={5} className="py-12 px-5 text-center text-[#9B8F79]">
@@ -1731,7 +1731,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                       </tr>
                     ) : (
                       filteredRecentParticipants.map((p) => (
-                        <tr key={p.id} className={p.is_me ? 'bg-[#F0B90B]/8 hover:bg-[#F0B90B]/12' : 'hover:bg-[#282A30]/70'}>
+                        <tr key={p.id} className={p.is_me ? 'bg-[#F0B90B]/8 hover:bg-[#F0B90B]/12' : 'hover:bg-[#171717]/70'}>
                           <td className="py-3 px-5">
                             <div className="font-medium text-[#E2E2EA]">{p.user_name}</div>
                             {p.uid && <div className="text-xs font-mono-tabular text-[#9B8F79]">{p.uid}</div>}
@@ -1771,7 +1771,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             {/* TAB: LEADERBOARD */}
             {stageTab === 'LEADERBOARD' && (
               <>
-                <div className="md:hidden divide-y divide-[#2B3139]">
+                <div className="md:hidden divide-y divide-[#1f1f1f]">
                   {filteredLeaderboard.length === 0 ? (
                     <div className="py-10 px-4 text-center text-xs text-[#9B8F79]">
                       {normalizedQuery
@@ -1801,7 +1801,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                    <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                       <th className="py-2.5 px-5 w-14">Rank</th>
                       <th className="py-2.5 px-4">Participant</th>
                       <th className="py-2.5 px-4 text-right">Tickets</th>
@@ -1809,7 +1809,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                       <th className="py-2.5 px-5 text-right">Pool Share</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#33353B] text-xs">
+                  <tbody className="divide-y divide-[#262626] text-xs">
                     {filteredLeaderboard.length === 0 ? (
                       <tr>
                         <td colSpan={5} className="py-12 px-5 text-center text-[#9B8F79]">
@@ -1822,7 +1822,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                       filteredLeaderboard.map((entry) => (
                         <tr
                           key={`${entry.rank}-${entry.uid}`}
-                          className={entry.is_me ? 'bg-[#F0B90B]/8 hover:bg-[#F0B90B]/12' : 'hover:bg-[#282A30]/70'}
+                          className={entry.is_me ? 'bg-[#F0B90B]/8 hover:bg-[#F0B90B]/12' : 'hover:bg-[#171717]/70'}
                         >
                           <td className="py-3 px-5 font-mono-tabular font-bold text-[#F0B90B]">#{entry.rank}</td>
                           <td className="py-3 px-4">
@@ -1837,7 +1837,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                           </td>
                           <td className="py-3 px-5 text-right">
                             <div className="inline-flex items-center justify-end gap-2.5 min-w-[130px]">
-                              <div className="w-16 h-1.5 bg-[#282A30] rounded-full overflow-hidden">
+                              <div className="w-16 h-1.5 bg-[#171717] rounded-full overflow-hidden">
                                 <div
                                   className="h-full bg-[#F0B90B]"
                                   style={{ width: `${Math.min(100, entry.entry_share_pct)}%` }}
@@ -1860,7 +1860,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             {/* TAB: PAST WINNERS */}
             {stageTab === 'WINNERS' && (
               <>
-                <div className="md:hidden divide-y divide-[#2B3139]">
+                <div className="md:hidden divide-y divide-[#1f1f1f]">
                   {filteredWinners.length === 0 ? (
                     <div className="py-10 px-4 text-center text-xs text-[#9B8F79]">
                       {normalizedQuery ? 'No past draw records match your search.' : 'No completed quarterly draws yet.'}
@@ -1878,7 +1878,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                             <div className="text-xs text-[#9B8F79]">{d.tickets_sold ?? 0} tickets</div>
                           </div>
                         </div>
-                        <div className="bg-[#1D1F26] rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs">
+                        <div className="bg-[#0d0d0d] rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs">
                           <div className="min-w-0">
                             <div className="font-medium text-[#E2E2EA] truncate">{d.winner_name || 'Verified Winner'}</div>
                             {d.winning_ticket_number && (
@@ -1898,7 +1898,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                    <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                       <th className="py-2.5 px-5">Quarter · Round</th>
                       <th className="py-2.5 px-4 text-right">Tickets</th>
                       <th className="py-2.5 px-4 text-right">Final Pool</th>
@@ -1907,7 +1907,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                       <th className="py-2.5 px-5 text-right">Settled</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#33353B] text-xs">
+                  <tbody className="divide-y divide-[#262626] text-xs">
                     {filteredWinners.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="py-12 px-5 text-center text-[#9B8F79]">
@@ -1918,7 +1918,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                       </tr>
                     ) : (
                       filteredWinners.map((d) => (
-                        <tr key={d.id} className="hover:bg-[#282A30]/70">
+                        <tr key={d.id} className="hover:bg-[#171717]/70">
                           <td className="py-3 px-5">
                             <div className="font-semibold text-[#E2E2EA]">{d.quarter_label}</div>
                             <div className="text-xs text-[#9B8F79]">{d.title || 'Quarterly Jackpot'}</div>
@@ -1971,9 +1971,9 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
 
             {/* TAB: RULES & LIVE FORMULAS */}
             {stageTab === 'RULES' && (
-              <div className="divide-y divide-[#33353B]">
-                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#33353B]">
-                  <div className="divide-y divide-[#33353B]">
+              <div className="divide-y divide-[#262626]">
+                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#262626]">
+                  <div className="divide-y divide-[#262626]">
                     <div className="p-5 space-y-1.5">
                       <div className="text-xs font-semibold text-[#F0B90B]">01. Pool Funding Architecture (80 / 20)</div>
                       <h3 className="text-sm font-semibold text-[#E2E2EA]">Guaranteed Base Seed + Ticket Growth</h3>
@@ -1991,7 +1991,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                       </p>
                     </div>
                   </div>
-                  <div className="divide-y divide-[#33353B]">
+                  <div className="divide-y divide-[#262626]">
                     <div className="p-5 space-y-1.5">
                       <div className="text-xs font-semibold text-[#F0B90B]">03. Automated 90-Day Settlement</div>
                       <h3 className="text-sm font-semibold text-[#E2E2EA]">Zero-Delay Claimable Wallet Payout</h3>
@@ -2014,7 +2014,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                   </div>
                 </div>
 
-                <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#1D1F26] text-xs">
+                <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#0d0d0d] text-xs">
                   <div>
                     <div className="text-[#9B8F79] font-medium">Live Prize Pool Formula</div>
                     <div className="mt-1 font-mono-tabular font-semibold text-[#E2E2EA]">
@@ -2043,10 +2043,10 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
         <aside className="xl:col-span-4 xl:order-1 xl:sticky xl:top-20">
           <form
             onSubmit={handleBuyTickets}
-            className="border border-[#33353B] rounded-xl bg-[#191B21] p-5 space-y-5"
+            className="border border-[#262626] rounded-xl bg-[#0a0a0a] p-5 space-y-5"
           >
             {/* Sidebar Header */}
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#33353B]">
+            <div className="flex items-center justify-between pb-3.5 border-b border-[#262626]">
               <div className="flex items-center gap-2">
                 <Ticket className="w-4 h-4 text-[#3FE397]" />
                 <h2 className="text-sm font-bold text-[#E2E2EA]">Ticket Order Desk</h2>
@@ -2085,8 +2085,8 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                     onClick={() => setTicketCount(String(preset))}
                     className={`h-8 text-xs font-mono-tabular font-semibold rounded-md border transition-colors whitespace-nowrap ${
                       parsedCount === preset
-                        ? 'bg-[#F0B90B] border-[#F0B90B] text-[#111319]'
-                        : 'bg-[#282A30] border-[#33353B] text-[#D3C5AC] hover:text-[#E2E2EA] hover:border-[#4A4D55]'
+                        ? 'bg-[#F0B90B] border-[#F0B90B] text-[#000000]'
+                        : 'bg-[#171717] border-[#262626] text-[#D3C5AC] hover:text-[#E2E2EA] hover:border-[#4A4D55]'
                     }`}
                   >
                     {preset}x
@@ -2100,7 +2100,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                   onClick={() => handleStepQuantity(-1)}
                   disabled={parsedCount <= 1}
                   aria-label="Decrease ticket quantity"
-                  className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] disabled:opacity-40 text-[#E2E2EA] shrink-0 transition-colors"
+                  className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-[#262626] bg-[#171717] hover:bg-[#262626] disabled:opacity-40 text-[#E2E2EA] shrink-0 transition-colors"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -2128,7 +2128,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                         setTicketCount('1');
                       }
                     }}
-                    className="w-full h-10 pl-3 pr-14 text-right text-sm font-mono-tabular font-bold border border-[#33353B] rounded-lg bg-[#282A30] text-[#E2E2EA] focus:outline-none focus:border-[#F0B90B]"
+                    className="w-full h-10 pl-3 pr-14 text-right text-sm font-mono-tabular font-bold border border-[#262626] rounded-lg bg-[#171717] text-[#E2E2EA] focus:outline-none focus:border-[#F0B90B]"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#9B8F79] pointer-events-none">
                     Tickets
@@ -2139,7 +2139,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                   onClick={() => handleStepQuantity(1)}
                   disabled={parsedCount >= 100}
                   aria-label="Increase ticket quantity"
-                  className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-[#33353B] bg-[#282A30] hover:bg-[#33353B] disabled:opacity-40 text-[#E2E2EA] shrink-0 transition-colors"
+                  className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-[#262626] bg-[#171717] hover:bg-[#262626] disabled:opacity-40 text-[#E2E2EA] shrink-0 transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -2147,7 +2147,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             </div>
 
             {/* Live Win Probability Simulator Meter */}
-            <div className="p-3.5 rounded-lg bg-[#282A30] border border-[#33353B] space-y-2 text-xs">
+            <div className="p-3.5 rounded-lg bg-[#171717] border border-[#262626] space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-[#9B8F79] font-medium">Win Chance Impact</span>
                 <span className="font-mono-tabular font-bold text-[#E2E2EA]">
@@ -2155,7 +2155,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                   <span className="text-[#3FE397]">{projectedOddsPct.toFixed(2)}%</span>
                 </span>
               </div>
-              <div className="h-2 w-full bg-[#1D1F26] rounded-full overflow-hidden flex">
+              <div className="h-2 w-full bg-[#0d0d0d] rounded-full overflow-hidden flex">
                 <div
                   className="bg-[#F0B90B] h-full transition-all duration-200"
                   style={{ width: `${Math.min(100, currentOddsPct)}%` }}
@@ -2174,7 +2174,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             </div>
 
             {/* Cost Breakdown Ledger */}
-            <div className="divide-y divide-[#33353B] text-xs">
+            <div className="divide-y divide-[#262626] text-xs">
               <div className="py-2 flex items-center justify-between">
                 <span className="text-[#9B8F79]">Order Total</span>
                 <span className="font-mono-tabular font-bold text-[#E2E2EA]">${formatUsd(totalCost)} USDT</span>
@@ -2193,7 +2193,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             <button
               type="submit"
               disabled={!activeDraw || parsedCount < 1 || totalCost > availableMainBalance || submitting}
-              className="w-full h-11 px-4 bg-[#00C77E] hover:bg-[#00A96B] disabled:bg-[#282A30] disabled:text-[#9B8F79] text-white text-sm font-bold rounded-lg transition-colors whitespace-nowrap"
+              className="w-full h-11 px-4 bg-[#00C77E] hover:bg-[#00A96B] disabled:bg-[#171717] disabled:text-[#9B8F79] text-white text-sm font-bold rounded-lg transition-colors whitespace-nowrap"
             >
               {submitting
                 ? 'Minting Tickets...'
@@ -2205,7 +2205,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             </button>
 
             {/* Footer Protocol Specs */}
-            <div className="pt-3 border-t border-[#33353B] space-y-1.5 text-xs text-[#9B8F79]">
+            <div className="pt-3 border-t border-[#262626] space-y-1.5 text-xs text-[#9B8F79]">
               <div className="flex items-center justify-between">
                 <span>Number Assignment</span>
                 <span className="font-mono-tabular font-semibold text-[#D3C5AC]">Unique 6-Digit RNG</span>

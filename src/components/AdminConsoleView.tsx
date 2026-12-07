@@ -657,9 +657,9 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   if (loading && !data) {
     return (
       <div className="space-y-5">
-        <div className="h-9 w-72 bg-[#282A30] rounded-lg animate-pulse" />
-        <div className="h-28 border border-[#33353B] rounded-xl bg-[#191B21] animate-pulse" />
-        <div className="h-80 border border-[#33353B] rounded-xl bg-[#191B21] animate-pulse" />
+        <div className="h-9 w-72 bg-[#171717] rounded-lg animate-pulse" />
+        <div className="h-28 border border-[#262626] rounded-xl bg-[#0a0a0a] animate-pulse" />
+        <div className="h-80 border border-[#262626] rounded-xl bg-[#0a0a0a] animate-pulse" />
       </div>
     );
   }
@@ -667,7 +667,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Compact Admin Context Bar */}
-      <div className="pb-3 border-b border-[#33353B] flex flex-wrap items-center justify-between gap-3">
+      <div className="pb-3 border-b border-[#262626] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <h1 className="text-lg font-bold tracking-tight text-[#E2E2EA]">Master Admin Console</h1>
           <span className="text-[#4A4D55]">/</span>
@@ -678,7 +678,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
             type="button"
             onClick={() => loadOverview()}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#D3C5AC] bg-[#191B21] border border-[#33353B] hover:bg-[#282A30] hover:text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#D3C5AC] bg-[#0a0a0a] border border-[#262626] hover:bg-[#171717] hover:text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh Ledger</span>
@@ -686,7 +686,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
           <button
             type="button"
             onClick={() => setTab('SEND')}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-bold text-[#111319] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-bold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <span>Send Funds</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -706,8 +706,8 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
                 onClick={() => setTab(tabKey)}
                 className={`inline-flex items-center min-h-[44px] px-3.5 text-xs rounded-lg border whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'bg-[#282A30] text-[#F0B90B] font-semibold border-[#33353B]'
-                    : 'text-[#9B8F79] font-medium border-transparent hover:text-[#E2E2EA] hover:bg-[#282A30]/60'
+                    ? 'bg-[#171717] text-[#F0B90B] font-semibold border-[#262626]'
+                    : 'text-[#9B8F79] font-medium border-transparent hover:text-[#E2E2EA] hover:bg-[#171717]/60'
                 }`}
               >
                 {ADMIN_TAB_LABELS[tabKey]}
@@ -724,7 +724,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
               className={`border text-xs px-4 py-3 rounded-xl flex items-center justify-between gap-4 ${
                 notice.type === 'ok'
                   ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
-                  : 'border-[#F6465D]/30 bg-[#F6465D]/10 text-[#F6465D]'
+                  : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
               }`}
             >
               <span>{notice.text}</span>

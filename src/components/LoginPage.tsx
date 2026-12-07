@@ -220,7 +220,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   return (
     <div className="min-h-screen bg-black text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
       {/* Left Institutional Brand Showcase Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:col-span-5 lg:h-screen lg:sticky lg:top-0 bg-[#1D1F26] border-r border-[#33353B] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
+      <aside className="hidden lg:flex lg:col-span-5 lg:h-screen lg:sticky lg:top-0 bg-[#0d0d0d] border-r border-[#262626] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#F0B90B]/10 blur-[110px]"
@@ -248,21 +248,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
 
           <div className="grid grid-cols-3 gap-3 pt-2">
-            <div className="rounded-xl bg-[#191B21] border border-[#33353B] p-3.5">
+            <div className="rounded-xl bg-[#0a0a0a] border border-[#262626] p-3.5">
               <div className="text-lg font-bold font-mono-tabular text-[#F0B90B]">30+</div>
               <div className="text-xs text-[#9B8F79] mt-0.5">USDT Spot Pairs</div>
             </div>
-            <div className="rounded-xl bg-[#191B21] border border-[#33353B] p-3.5">
+            <div className="rounded-xl bg-[#0a0a0a] border border-[#262626] p-3.5">
               <div className="text-lg font-bold font-mono-tabular text-[#3FE397]">25% APR</div>
               <div className="text-xs text-[#9B8F79] mt-0.5">Staking Vaults</div>
             </div>
-            <div className="rounded-xl bg-[#191B21] border border-[#33353B] p-3.5">
+            <div className="rounded-xl bg-[#0a0a0a] border border-[#262626] p-3.5">
               <div className="text-lg font-bold font-mono-tabular text-[#E2E2EA]">TOTP 2FA</div>
               <div className="text-xs text-[#9B8F79] mt-0.5">Hardware Security</div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#33353B] bg-[#191B21] p-4 space-y-2.5 text-xs text-[#D3C5AC]">
+          <div className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-4 space-y-2.5 text-xs text-[#D3C5AC]">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-[#3FE397] shrink-0" />
               <span>Isolated Main Liquidity &amp; Claimable Yield Custody</span>
@@ -296,7 +296,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <button
                 type="button"
                 onClick={onBackHome}
-                className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#9B8F79] hover:text-[#E2E2EA] bg-[#282A30] border border-[#33353B] hover:bg-[#33353B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#9B8F79] hover:text-[#E2E2EA] bg-[#171717] border border-[#262626] hover:bg-[#262626] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Home</span>
@@ -307,7 +307,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
         <main className="flex-1 flex items-center justify-center px-4 pt-2 pb-8 lg:py-10">
           <div className="w-full max-w-[440px]">
-            <div className="auth-form-shell lg:bg-[#191B21] lg:border lg:border-[#33353B] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
+            <div className="auth-form-shell lg:bg-[#0a0a0a] lg:border lg:border-[#262626] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
               <div className="mb-7 text-center lg:mb-6 lg:text-left">
                 <div className="lg:hidden flex justify-center mb-5">
                   <NepefyLogo size="lg" markSize={34} />
@@ -352,7 +352,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setInfoNotice(null);
                     setMode('CLAIM_ADMIN');
                   }}
-                  className="px-2.5 py-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] font-bold rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-2.5 py-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] font-bold rounded-md whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Setup Admin
                 </button>
@@ -370,7 +370,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             )}
 
             {error && (
-              <div className="mb-5 border border-[#F6465D]/40 bg-[#F6465D]/12 text-[#F6465D] text-xs px-3.5 py-2.5 rounded-lg">
+              <div className="mb-5 border border-[#ff3b3b]/40 bg-[#ff3b3b]/12 text-[#ff3b3b] text-xs px-3.5 py-2.5 rounded-lg">
                 {error}
               </div>
             )}
@@ -382,7 +382,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <span>{infoNotice}</span>
                 </div>
                 {codePreview && (
-                  <div className="font-mono-tabular text-xs bg-[#111319] border border-[#3FE397]/30 rounded px-2.5 py-1 inline-block text-[#E2E2EA]">
+                  <div className="font-mono-tabular text-xs bg-[#000000] border border-[#3FE397]/30 rounded px-2.5 py-1 inline-block text-[#E2E2EA]">
                     Recovery Code: <strong className="tracking-widest text-[#F0B90B]">{codePreview}</strong>
                   </div>
                 )}
@@ -391,7 +391,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
             {(mode === 'LOGIN' || mode === 'QR') && (
               <div
-                className={`grid-cols-2 gap-1 p-1 rounded-xl bg-[#1D1F26] border border-[#33353B] mb-5 ${
+                className={`grid-cols-2 gap-1 p-1 rounded-xl bg-[#0d0d0d] border border-[#262626] mb-5 ${
                   mode === 'QR' ? 'grid' : 'hidden lg:grid'
                 }`}
               >
@@ -402,7 +402,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setMode('LOGIN');
                   }}
                   className={`min-h-[38px] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
-                    mode === 'LOGIN' ? 'bg-[#282A30] text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                    mode === 'LOGIN' ? 'bg-[#171717] text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   <Mail className="w-3.5 h-3.5" />
@@ -416,7 +416,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     if (!qrSession || qrExpired) loadQrSession();
                   }}
                   className={`min-h-[38px] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
-                    mode === 'QR' ? 'bg-[#282A30] text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                    mode === 'QR' ? 'bg-[#171717] text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
                   <QrCode className="w-3.5 h-3.5" />
@@ -429,7 +429,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <div className="space-y-4 text-center">
                 <div className="relative mx-auto w-52 h-52 rounded-2xl bg-white p-3 flex items-center justify-center shadow-lg">
                   {qrLoading ? (
-                    <RefreshCw className="w-7 h-7 text-[#111319] animate-spin" />
+                    <RefreshCw className="w-7 h-7 text-[#000000] animate-spin" />
                   ) : qrSession?.qrDataUrl ? (
                     <img
                       src={qrSession.qrDataUrl}
@@ -442,7 +442,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <button
                       type="button"
                       onClick={loadQrSession}
-                      className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#111319]/80 text-[#E2E2EA] rounded-2xl text-xs font-bold"
+                      className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#000000]/80 text-[#E2E2EA] rounded-2xl text-xs font-bold"
                     >
                       <RefreshCw className="w-5 h-5 text-[#F0B90B]" />
                       <span>QR Expired · Tap to Refresh</span>
@@ -452,7 +452,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
                 {qrSession && !qrExpired && (
                   <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#282A30] border border-[#33353B]">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#171717] border border-[#262626]">
                       <span className="text-xs text-[#9B8F79]">Pair Code:</span>
                       <span className="text-sm font-bold font-mono-tabular tracking-[0.2em] text-[#F0B90B]">
                         {qrSession.pairCode}
@@ -477,7 +477,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <span>Generate New QR Code</span>
                 </button>
 
-                <div className="pt-3 border-t border-[#33353B] space-y-2 text-left">
+                <div className="pt-3 border-t border-[#262626] space-y-2 text-left">
                   <div className="text-xs text-[#9B8F79] text-center">
                     Or enter the 6-digit Connect Code from your logged-in device:
                   </div>
@@ -489,7 +489,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       value={claimCodeInput}
                       onChange={(e) => setClaimCodeInput(e.target.value.replace(/\D/g, ''))}
                       placeholder="6-digit code"
-                      className="flex-1 h-10 px-3 text-center text-sm font-mono-tabular tracking-[0.2em] bg-[#282A30] border border-[#33353B] focus:border-[#F0B90B] rounded-lg text-[#E2E2EA] placeholder-[#9B8F79] focus:outline-none"
+                      className="flex-1 h-10 px-3 text-center text-sm font-mono-tabular tracking-[0.2em] bg-[#171717] border border-[#262626] focus:border-[#F0B90B] rounded-lg text-[#E2E2EA] placeholder-[#9B8F79] focus:outline-none"
                     />
                     <button
                       type="button"
@@ -510,7 +510,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                           setClaimBusy(false);
                         }
                       }}
-                      className="h-10 px-4 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#111319] text-xs font-bold whitespace-nowrap"
+                      className="h-10 px-4 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#000000] text-xs font-bold whitespace-nowrap"
                     >
                       {claimBusy ? 'Connecting...' : 'Connect'}
                     </button>
@@ -533,7 +533,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         value={adminName}
                         onChange={(e) => setAdminName(e.target.value)}
                         placeholder="Master Administrator"
-                        className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                        className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                       />
                     </div>
                   </div>
@@ -547,7 +547,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         value={adminEmail}
                         onChange={(e) => setAdminEmail(e.target.value)}
                         placeholder="admin@yourdomain.com"
-                        className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                        className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                       />
                     </div>
                   </div>
@@ -565,7 +565,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         value={adminPassword}
                         onChange={(e) => setAdminPassword(e.target.value)}
                         placeholder="8+ chars (Aa1!)"
-                        className="w-full h-11 lg:h-10 pl-9 pr-10 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                        className="w-full h-11 lg:h-10 pl-9 pr-10 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                       />
                       <button
                         type="button"
@@ -597,7 +597,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       value={totpCode}
                       onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
                       placeholder="000000"
-                      className="w-full h-11 lg:h-10 px-3 text-base font-mono-tabular tracking-[0.28em] text-center bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      className="w-full h-11 lg:h-10 px-3 text-base font-mono-tabular tracking-[0.28em] text-center bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
                     <p className="text-[11px] text-[#9B8F79] mt-2">
                       Sign in completes automatically once all 6 digits are entered.
@@ -616,7 +616,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@domain.com"
-                        className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                        className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                       />
                     </div>
                   </div>
@@ -649,7 +649,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Enter password"
-                        className="w-full h-11 lg:h-10 pl-9 pr-10 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                        className="w-full h-11 lg:h-10 pl-9 pr-10 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                       />
                       <button
                         type="button"
@@ -676,7 +676,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         value={resetEmail}
                         onChange={(e) => setResetEmail(e.target.value)}
                         placeholder="name@domain.com"
-                        className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                        className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                       />
                     </div>
                   </div>
@@ -696,7 +696,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                           value={resetCode}
                           onChange={(e) => setResetCode(e.target.value.replace(/\D/g, ''))}
                           placeholder="000000"
-                          className="w-full h-11 lg:h-10 px-3 text-sm font-mono-tabular tracking-[0.22em] text-center bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                          className="w-full h-11 lg:h-10 px-3 text-sm font-mono-tabular tracking-[0.22em] text-center bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                         />
                       </div>
 
@@ -715,7 +715,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                             value={newPassword}
                             onChange={(e) => setNewPassword(e.target.value)}
                             placeholder="Enter new password"
-                            className="w-full h-11 lg:h-10 pl-9 pr-10 text-sm bg-[#282A30] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#33353B] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                            className="w-full h-11 lg:h-10 pl-9 pr-10 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                           />
                           <button
                             type="button"
@@ -735,7 +735,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-12 lg:h-10.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-sm font-bold rounded-xl lg:rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                className="w-full h-12 lg:h-10.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-sm font-bold rounded-xl lg:rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
               >
                 <span>
                   {loading
@@ -773,7 +773,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="mt-6 text-center text-xs text-[#9B8F79] lg:pt-5 lg:border-t lg:border-[#33353B]">
+              <div className="mt-6 text-center text-xs text-[#9B8F79] lg:pt-5 lg:border-t lg:border-[#262626]">
                 Don&apos;t have an account?{' '}
                 <button
                   type="button"

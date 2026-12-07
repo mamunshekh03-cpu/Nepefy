@@ -810,7 +810,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* REDESIGNED DESKTOP OVERVIEW (>= 1024px): 3-COLUMN (3 / 6 / 3) INSTITUTIONAL COMMAND WORKSPACE */}
       <div className="hidden lg:block space-y-5">
         {/* Top Command Header */}
-        <header className="flex items-center justify-between gap-6 pb-4 border-b border-[#33353B]">
+        <header className="flex items-center justify-between gap-6 pb-4 border-b border-[#262626]">
           <div className="min-w-0">
             <h1 className="text-xl font-bold tracking-tight text-[#E2E2EA]">Portfolio Overview</h1>
             <div className="text-xs text-[#9B8F79] mt-1 flex items-center gap-2 flex-wrap">
@@ -860,14 +860,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('funding')}
-              className="h-9 px-4 text-xs font-medium border border-[#33353B] bg-[#191B21] hover:bg-[#282A30] text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="h-9 px-4 text-xs font-medium border border-[#262626] bg-[#0a0a0a] hover:bg-[#171717] text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               Deposit &amp; Withdraw
             </button>
             <button
               type="button"
               onClick={() => onNavigate('spot')}
-              className="h-9 px-4 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+              className="h-9 px-4 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
             >
               <span>Trade Spot</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -889,7 +889,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           {/* LEFT RAIL (3 COLS): TOTAL EQUITY VAULT + QUICK ACTIONS + CUSTODY BALANCES */}
           <aside className="col-span-3 flex flex-col gap-4">
             {/* Equity Summary + 2x2 Quick Actions */}
-            <section className="rounded-xl bg-[#191B21] border border-[#33353B] p-5 space-y-4">
+            <section className="rounded-xl bg-[#0a0a0a] border border-[#262626] p-5 space-y-4">
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-medium text-[#9B8F79]">Estimated Total Equity</span>
@@ -898,7 +898,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     onClick={() => setHideBalance((v) => !v)}
                     aria-label={hideBalance ? 'Show balances' : 'Hide balances'}
                     title={hideBalance ? 'Show balances' : 'Hide balances'}
-                    className="p-1 rounded-md text-[#9B8F79] hover:text-[#F0B90B] hover:bg-[#282A30] transition-colors cursor-pointer"
+                    className="p-1 rounded-md text-[#9B8F79] hover:text-[#F0B90B] hover:bg-[#171717] transition-colors cursor-pointer"
                   >
                     {hideBalance ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
@@ -924,7 +924,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <span className="text-[#9B8F79]">24H PnL</span>
                   <span
                     className={`inline-flex items-center gap-1 font-semibold font-mono-tabular ${
-                      todayPnl >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                      todayPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {todayPnl >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
@@ -937,32 +937,32 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#33353B]">
+              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#262626]">
                 <button
                   type="button"
                   onClick={() => onNavigate('funding')}
-                  className="h-9 px-3 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-bold transition-colors whitespace-nowrap"
+                  className="h-9 px-3 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold transition-colors whitespace-nowrap"
                 >
                   Deposit
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('funding')}
-                  className="h-9 px-3 rounded-lg bg-[#282A30] hover:bg-[#33353B] border border-[#33353B] text-[#E2E2EA] text-xs font-semibold transition-colors whitespace-nowrap"
+                  className="h-9 px-3 rounded-lg bg-[#171717] hover:bg-[#262626] border border-[#262626] text-[#E2E2EA] text-xs font-semibold transition-colors whitespace-nowrap"
                 >
                   Withdraw
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('p2p')}
-                  className="h-9 px-3 rounded-lg bg-[#282A30] hover:bg-[#33353B] border border-[#33353B] text-[#E2E2EA] text-xs font-semibold transition-colors whitespace-nowrap"
+                  className="h-9 px-3 rounded-lg bg-[#171717] hover:bg-[#262626] border border-[#262626] text-[#E2E2EA] text-xs font-semibold transition-colors whitespace-nowrap"
                 >
                   P2P Escrow
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('spot')}
-                  className="h-9 px-3 rounded-lg bg-[#282A30] hover:bg-[#33353B] border border-[#33353B] text-[#E2E2EA] text-xs font-semibold transition-colors whitespace-nowrap"
+                  className="h-9 px-3 rounded-lg bg-[#171717] hover:bg-[#262626] border border-[#262626] text-[#E2E2EA] text-xs font-semibold transition-colors whitespace-nowrap"
                 >
                   Spot Trade
                 </button>
@@ -970,8 +970,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </section>
 
             {/* Custody Wallets Breakdown */}
-            <section className="rounded-xl border border-[#33353B] bg-[#191B21] overflow-hidden flex-1 flex flex-col">
-              <div className="px-4 py-3 border-b border-[#33353B] flex items-center justify-between gap-2 bg-[#1D1F26]">
+            <section className="rounded-xl border border-[#262626] bg-[#0a0a0a] overflow-hidden flex-1 flex flex-col">
+              <div className="px-4 py-3 border-b border-[#262626] flex items-center justify-between gap-2 bg-[#0d0d0d]">
                 <h2 className="text-xs font-bold text-[#E2E2EA]">Custody Wallets</h2>
                 <button
                   type="button"
@@ -982,7 +982,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </button>
               </div>
 
-              <div className="divide-y divide-[#33353B]">
+              <div className="divide-y divide-[#262626]">
                 {/* Main Balance */}
                 <div className="px-4 py-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
@@ -1041,7 +1041,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       type="button"
                       onClick={handleClaim}
                       disabled={claiming || user.claimable_balance <= 0}
-                      className="h-6 px-2 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:bg-[#282A30] disabled:text-[#9B8F79] text-[#111319] text-xs font-bold rounded transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+                      className="h-6 px-2 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:bg-[#171717] disabled:text-[#9B8F79] text-[#000000] text-xs font-bold rounded transition-colors inline-flex items-center gap-1 whitespace-nowrap"
                     >
                       <ArrowDownToLine className="w-3 h-3" />
                       <span>{claiming ? '...' : 'Claim'}</span>
@@ -1062,8 +1062,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
 
               {/* Allocation Bar Footer */}
-              <div className="px-4 py-3 bg-[#1D1F26] border-t border-[#33353B] space-y-2">
-                <div className="h-1.5 w-full rounded-full bg-[#33353B] overflow-hidden flex">
+              <div className="px-4 py-3 bg-[#0d0d0d] border-t border-[#262626] space-y-2">
+                <div className="h-1.5 w-full rounded-full bg-[#262626] overflow-hidden flex">
                   {allocationItems.map((it) =>
                     it.pct > 0.5 ? (
                       <div
@@ -1094,9 +1094,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           {/* CENTER STAGE (6 COLS): INTERACTIVE EQUITY TRAJECTORY + TABBED HOLDINGS & POSITIONS */}
           <div className="col-span-6 flex flex-col gap-4 min-w-0">
             {/* Equity Trajectory Chart Card */}
-            <section className="rounded-xl bg-[#191B21] border border-[#33353B] p-5 flex flex-col gap-4">
+            <section className="rounded-xl bg-[#0a0a0a] border border-[#262626] p-5 flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div role="tablist" aria-label="Portfolio chart" className="flex items-center gap-1 p-1 bg-[#1D1F26] border border-[#33353B] rounded-lg">
+                <div role="tablist" aria-label="Portfolio chart" className="flex items-center gap-1 p-1 bg-[#0d0d0d] border border-[#262626] rounded-lg">
                   {([
                     { key: 'EQUITY', label: 'Equity Trajectory' },
                     { key: 'VOLUME', label: 'Volume' },
@@ -1112,7 +1112,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       }}
                       className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                         chartView === tab.key
-                          ? 'bg-[#282A30] text-[#F0B90B]'
+                          ? 'bg-[#171717] text-[#F0B90B]'
                           : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                       }`}
                     >
@@ -1121,7 +1121,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   ))}
                 </div>
 
-                <div className="flex items-center gap-1 p-1 bg-[#1D1F26] border border-[#33353B] rounded-lg shrink-0">
+                <div className="flex items-center gap-1 p-1 bg-[#0d0d0d] border border-[#262626] rounded-lg shrink-0">
                   {(['24H', '7D', '30D'] as const).map((range) => (
                     <button
                       key={range}
@@ -1132,7 +1132,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       }}
                       className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                         chartRange === range
-                          ? 'bg-[#F0B90B] text-[#111319] font-bold'
+                          ? 'bg-[#F0B90B] text-[#000000] font-bold'
                           : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                       }`}
                     >
@@ -1145,7 +1145,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 {chartView === 'EQUITY' ? (
                   <>
                     {chartRange} Change{' '}
-                    <strong className={chartSeries.periodDelta >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}>
+                    <strong className={chartSeries.periodDelta >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}>
                       {hideBalance
                         ? '••••'
                         : `${formatSignedUsd(chartSeries.periodDelta)} (${chartSeries.periodDelta >= 0 ? '+' : ''}${chartSeries.periodPct.toFixed(1)}%)`}
@@ -1175,7 +1175,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 const yLow = Math.max(0, chartSeries.minVal - span * 0.08);
                 const yHigh = chartSeries.maxVal + span * 0.1;
                 const yMid = (yLow + yHigh) / 2;
-                const strokeColor = chartSeries.periodDelta >= 0 ? '#3FE397' : '#F6465D';
+                const strokeColor = chartSeries.periodDelta >= 0 ? '#3FE397' : '#ff3b3b';
 
                 const coords = pts.map((p, idx) => {
                   const x =
@@ -1210,7 +1210,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <div className="relative space-y-1.5">
                       {hoveredPt && (
                         <div
-                          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-md bg-[#282A30] border border-[#33353B] text-[#E2E2EA] px-2.5 py-1 text-xs font-mono-tabular shadow-md whitespace-nowrap"
+                          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-md bg-[#171717] border border-[#262626] text-[#E2E2EA] px-2.5 py-1 text-xs font-mono-tabular shadow-md whitespace-nowrap"
                           style={{
                             left: `${Math.min(Math.max((hoveredPt.x / w) * 100, 12), 82)}%`,
                           }}
@@ -1242,7 +1242,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               y1={tk.y}
                               x2={padRight}
                               y2={tk.y}
-                              stroke={i === yTicks.length - 1 ? '#33353B' : '#282A30'}
+                              stroke={i === yTicks.length - 1 ? '#262626' : '#171717'}
                               strokeDasharray={i === yTicks.length - 1 ? undefined : '3 3'}
                               strokeWidth="1"
                             />
@@ -1287,7 +1287,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             cy={activePt.y}
                             r="4"
                             fill={strokeColor}
-                            stroke="#191B21"
+                            stroke="#0a0a0a"
                             strokeWidth="2"
                           />
                         )}
@@ -1355,7 +1355,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               y1={y}
                               x2={w - padRight}
                               y2={y}
-                              stroke="#3A3D45"
+                              stroke="#2e2e2e"
                               strokeDasharray="4 4"
                               strokeWidth="1"
                             />
@@ -1421,12 +1421,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
 
               {/* Performance Strip Footer */}
-              <div className="pt-3.5 border-t border-[#33353B] grid grid-cols-3 gap-4">
+              <div className="pt-3.5 border-t border-[#262626] grid grid-cols-3 gap-4">
                 <div>
                   <div className="text-xs text-[#9B8F79]">Unrealized PnL</div>
                   <div
                     className={`mt-0.5 text-sm font-semibold font-mono-tabular ${
-                      unrealizedPnl >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                      unrealizedPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {hideBalance ? '••••' : formatSignedUsd(unrealizedPnl)}
@@ -1436,7 +1436,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <div className="text-xs text-[#9B8F79]">Realized Today</div>
                   <div
                     className={`mt-0.5 text-sm font-semibold font-mono-tabular ${
-                      cleanRealizedTodayPnl >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                      cleanRealizedTodayPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {hideBalance ? '••••' : formatSignedUsd(cleanRealizedTodayPnl)}
@@ -1452,15 +1452,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </section>
 
             {/* Tabbed Spot Holdings & 5x Margin Positions */}
-            <section className="rounded-xl border border-[#33353B] bg-[#191B21] flex-1 flex flex-col overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-1 p-1 bg-[#111319] border border-[#33353B] rounded-lg">
+            <section className="rounded-xl border border-[#262626] bg-[#0a0a0a] flex-1 flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-1 p-1 bg-[#000000] border border-[#262626] rounded-lg">
                   <button
                     type="button"
                     onClick={() => setHoldingsTab('HOLDINGS')}
                     className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                       holdingsTab === 'HOLDINGS'
-                        ? 'bg-[#282A30] text-[#F0B90B]'
+                        ? 'bg-[#171717] text-[#F0B90B]'
                         : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                     }`}
                   >
@@ -1471,7 +1471,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     onClick={() => setHoldingsTab('POSITIONS')}
                     className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                       holdingsTab === 'POSITIONS'
-                        ? 'bg-[#282A30] text-[#F0B90B]'
+                        ? 'bg-[#171717] text-[#F0B90B]'
                         : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                     }`}
                   >
@@ -1491,7 +1491,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               {holdingsTab === 'HOLDINGS' ? (
                 holdings.length === 0 ? (
                   <div className="px-6 py-10 flex flex-col items-center justify-center text-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#282A30] border border-[#33353B] flex items-center justify-center text-[#F0B90B]">
+                    <div className="w-10 h-10 rounded-full bg-[#171717] border border-[#262626] flex items-center justify-center text-[#F0B90B]">
                       <Coins className="w-5 h-5" />
                     </div>
                     <div className="space-y-1 max-w-xs">
@@ -1503,7 +1503,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate('spot', 'BTC/USDT')}
-                      className="h-9 px-4 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-bold transition-colors whitespace-nowrap"
+                      className="h-9 px-4 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold transition-colors whitespace-nowrap"
                     >
                       Buy First Asset
                     </button>
@@ -1512,7 +1512,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                        <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                           <th className="py-2.5 px-4">Asset</th>
                           <th className="py-2.5 px-3 text-right">Quantity</th>
                           <th className="py-2.5 px-3 text-right">Entry / Mark</th>
@@ -1520,7 +1520,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           <th className="py-2.5 px-4 text-right">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#33353B] text-xs">
+                      <tbody className="divide-y divide-[#262626] text-xs">
                         {holdings.map((h) => {
                           const market = marketByAsset.get(h.asset);
                           const mark = market ? market.current_price : h.avg_entry_price;
@@ -1535,7 +1535,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             <tr
                               key={h.asset}
                               onClick={() => onNavigate('spot', sym)}
-                              className="hover:bg-[#282A30]/70 transition-colors cursor-pointer group"
+                              className="hover:bg-[#171717]/70 transition-colors cursor-pointer group"
                             >
                               <td className="py-3 px-4">
                                 <div className="flex items-center gap-2.5">
@@ -1545,7 +1545,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                                       <span>{h.asset}</span>
                                       <span
                                         className={`text-xs font-mono-tabular font-semibold ${
-                                          changePct >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                                          changePct >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                                         }`}
                                       >
                                         {changePct >= 0 ? '+' : ''}
@@ -1569,7 +1569,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               </td>
                               <td className="py-3 px-3 text-right font-mono-tabular whitespace-nowrap">
                                 <div className="font-bold text-[#E2E2EA]">{maskBalance(`$${formatUsd(val)}`)}</div>
-                                <div className={`text-xs font-semibold ${pnlUsd >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}`}>
+                                <div className={`text-xs font-semibold ${pnlUsd >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
                                   {hideBalance
                                     ? '••••'
                                     : `${formatSignedUsd(pnlUsd)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`}
@@ -1590,7 +1590,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 )
               ) : openPositions.length === 0 ? (
                 <div className="px-6 py-10 flex flex-col items-center justify-center text-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#282A30] border border-[#33353B] flex items-center justify-center text-[#F0B90B]">
+                  <div className="w-10 h-10 rounded-full bg-[#171717] border border-[#262626] flex items-center justify-center text-[#F0B90B]">
                     <TrendingUp className="w-5 h-5" />
                   </div>
                   <div className="space-y-1 max-w-xs">
@@ -1602,7 +1602,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate('spot', 'BTC/USDT')}
-                    className="h-9 px-4 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#111319] text-xs font-bold transition-colors whitespace-nowrap"
+                    className="h-9 px-4 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold transition-colors whitespace-nowrap"
                   >
                     Open Margin Terminal
                   </button>
@@ -1611,14 +1611,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#33353B] text-xs font-medium text-[#9B8F79] bg-[#282A30]">
+                      <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                         <th className="py-2.5 px-4">Pair &amp; Side</th>
                         <th className="py-2.5 px-3 text-right">Margin</th>
                         <th className="py-2.5 px-3 text-right">Entry / Mark</th>
                         <th className="py-2.5 px-4 text-right">Live PnL</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#33353B] text-xs">
+                    <tbody className="divide-y divide-[#262626] text-xs">
                       {openPositions.map((pos) => {
                         const mark = priceBySymbol.get(pos.symbol) ?? pos.entry_price;
                         const pnl = computePositionPnl(pos);
@@ -1628,7 +1628,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           <tr
                             key={pos.id}
                             onClick={() => onNavigate('spot', pos.symbol)}
-                            className="hover:bg-[#282A30]/70 transition-colors cursor-pointer"
+                            className="hover:bg-[#171717]/70 transition-colors cursor-pointer"
                           >
                             <td className="py-3 px-4">
                               <div className="flex items-center gap-2.5">
@@ -1637,7 +1637,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                                   <div className="font-bold text-[#E2E2EA]">{pos.symbol}</div>
                                   <div
                                     className={`text-xs font-semibold ${
-                                      pos.side === 'LONG' ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                                      pos.side === 'LONG' ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                                     }`}
                                   >
                                     {pos.side} 5x
@@ -1655,10 +1655,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               </div>
                             </td>
                             <td className="py-3 px-4 text-right font-mono-tabular">
-                              <div className={`font-bold ${pnl >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}`}>
+                              <div className={`font-bold ${pnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
                                 {hideBalance ? '••••' : formatSignedUsd(pnl)}
                               </div>
-                              <div className={`text-xs ${pnl >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}`}>
+                              <div className={`text-xs ${pnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
                                 {hideBalance ? '••••' : `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%`}
                               </div>
                             </td>
@@ -1675,10 +1675,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           {/* RIGHT RAIL (3 COLS): LIVE MARKET RADAR + ECOSYSTEM LAUNCHER */}
           <aside className="col-span-3 flex flex-col gap-4">
             {/* Live Market Radar */}
-            <section className="rounded-xl border border-[#33353B] bg-[#191B21] overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26] flex items-center justify-between gap-2">
+            <section className="rounded-xl border border-[#262626] bg-[#0a0a0a] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between gap-2">
                 <h2 className="text-xs font-bold text-[#E2E2EA]">Market Radar</h2>
-                <div className="flex items-center gap-0.5 p-0.5 bg-[#111319] border border-[#33353B] rounded-md">
+                <div className="flex items-center gap-0.5 p-0.5 bg-[#000000] border border-[#262626] rounded-md">
                   {(
                     [
                       ['TOP', 'Top'],
@@ -1692,7 +1692,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       onClick={() => setMarketWatchFilter(key)}
                       className={`px-2 py-0.5 text-xs font-semibold rounded transition-colors whitespace-nowrap ${
                         marketWatchFilter === key
-                          ? 'bg-[#282A30] text-[#F0B90B]'
+                          ? 'bg-[#171717] text-[#F0B90B]'
                           : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                       }`}
                     >
@@ -1702,7 +1702,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </div>
               </div>
 
-              <div className="divide-y divide-[#33353B]">
+              <div className="divide-y divide-[#262626]">
                 {desktopWatchMarkets.map((m) => {
                   const pDec = getPriceDecimals(m.current_price);
                   return (
@@ -1710,7 +1710,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       key={m.symbol}
                       type="button"
                       onClick={() => onNavigate('spot', m.symbol)}
-                      className="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#282A30] transition-colors"
+                      className="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#171717] transition-colors"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <CryptoIcon symbol={m.base_asset} size="xs" />
@@ -1726,7 +1726,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         <div className="text-xs font-bold text-[#E2E2EA]">${formatUsd(m.current_price, pDec)}</div>
                         <div
                           className={`text-xs font-semibold ${
-                            m.change_24h_pct >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'
+                            m.change_24h_pct >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                           }`}
                         >
                           {m.change_24h_pct >= 0 ? '+' : ''}
@@ -1740,11 +1740,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </section>
 
             {/* Ecosystem Launcher */}
-            <section className="rounded-xl border border-[#33353B] bg-[#191B21] overflow-hidden flex-1 flex flex-col">
-              <div className="px-4 py-3 border-b border-[#33353B] bg-[#1D1F26]">
+            <section className="rounded-xl border border-[#262626] bg-[#0a0a0a] overflow-hidden flex-1 flex flex-col">
+              <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d]">
                 <h2 className="text-xs font-bold text-[#E2E2EA]">Stake &amp; Ecosystem</h2>
               </div>
-              <div className="divide-y divide-[#33353B] flex-1 flex flex-col justify-between">
+              <div className="divide-y divide-[#262626] flex-1 flex flex-col justify-between">
                 {(
                   [
                     { title: 'Spot Trading', sub: 'Live 25+ pairs & 5x', icon: TrendingUp, tab: 'spot' },
@@ -1760,7 +1760,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       key={item.title}
                       type="button"
                       onClick={() => onNavigate(item.tab)}
-                      className="w-full px-4 py-3 text-left hover:bg-[#282A30] transition-colors flex items-center justify-between gap-2.5 group"
+                      className="w-full px-4 py-3 text-left hover:bg-[#171717] transition-colors flex items-center justify-between gap-2.5 group"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Icon className="w-4 h-4 text-[#F0B90B] shrink-0" />
