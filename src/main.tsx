@@ -32,6 +32,17 @@ if (typeof document !== 'undefined') {
 
 if (import.meta.env.PROD) {
   registerSW({immediate: true});
+  // A new service worker claims this page after an update. Reload once so the
+  // freshly precached HTML/CSS is used instead of the previous build.
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+  }
 } else if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   navigator.serviceWorker
     .getRegistrations()
