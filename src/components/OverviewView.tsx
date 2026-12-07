@@ -587,22 +587,36 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <div className="relative flex items-baseline gap-1.5 mb-2">
-            <span className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-on-surface font-mono-tabular">
-              {maskBalance(`$${formatUsd(totalEquity)}`)}
-            </span>
-            <span className="text-[12px] leading-[16px] text-on-surface-variant font-medium">USDT</span>
+          <div className="relative flex items-end justify-between gap-2 mb-2">
+            <div className="flex items-baseline gap-1.5 min-w-0">
+              <span className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-on-surface font-mono-tabular">
+                {maskBalance(`$${formatUsd(totalEquity)}`)}
+              </span>
+              <span className="text-[12px] leading-[16px] text-on-surface-variant font-medium">USDT</span>
+            </div>
+
+            <div className="flex flex-col items-end shrink-0 pb-0.5">
+              <span className="text-[10px] leading-[12px] text-on-surface-variant">Today&apos;s PnL</span>
+              <span
+                className={`text-[13px] leading-[18px] font-semibold font-mono-tabular ${
+                  todayPnl >= 0 ? 'text-secondary' : 'text-error'
+                } bg-amber-500/10`}
+              >
+                {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
+              </span>
+            </div>
           </div>
 
           <div className="relative flex items-center justify-between pt-1">
             <div className="flex items-center gap-1">
-              <span className="text-[12px] leading-[16px] text-on-surface-variant">Today&apos;s PnL:</span>
-              <span
-                className={`text-[12px] leading-[16px] font-semibold font-mono-tabular ${
-                  todayPnl >= 0 ? 'text-secondary' : 'text-error'
-                }`}
-              >
-                {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
+              <span className="text-[12px] leading-[16px] text-on-surface-variant">BDT Value:</span>
+              <span className="text-[12px] leading-[16px] font-semibold font-mono-tabular text-on-surface">
+                {hideBalance
+                  ? '••••'
+                  : `৳ ${bdtEquivalent.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}`}
               </span>
             </div>
 
