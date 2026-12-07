@@ -48,7 +48,7 @@ interface OverviewViewProps {
 
 type EquityRange = '24H' | '7D' | '30D';
 type HoldingsTab = 'HOLDINGS' | 'POSITIONS';
-type MarketWatchFilter = 'TOP' | 'GAINERS' | 'LOSERS';
+type MarketWatchFilter = 'TOP' | 'GAINERS' | 'LOSERS' | 'VOL';
 
 const formatCompactVolume = (val?: number): string => {
   const n = Number(val || 0);
@@ -106,7 +106,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const [hoverPointIdx, setHoverPointIdx] = useState<number | null>(null);
   const [hideBalance, setHideBalance] = useState(false);
   const [usdtBdtRate, setUsdtBdtRate] = useState<number>(() => getCurrencyMeta('BDT').referenceRatePerUsdt);
-  const [mobileMarketTab, setMobileMarketTab] = useState<'HOT' | 'GAINERS' | 'VOL'>('HOT');
+  const [mobileMarketTab, setMobileMarketTab] = useState<'HOT' | 'GAINERS' | 'LOSERS' | 'VOL'>('HOT');
   const [showAllMobileMarkets, setShowAllMobileMarkets] = useState(false);
   const [holdingsTab, setHoldingsTab] = useState<HoldingsTab>('HOLDINGS');
   const [marketWatchFilter, setMarketWatchFilter] = useState<MarketWatchFilter>('TOP');
@@ -530,18 +530,22 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       list.sort((a, b) => b.change_24h_pct - a.change_24h_pct);
     } else if (marketWatchFilter === 'LOSERS') {
       list.sort((a, b) => a.change_24h_pct - b.change_24h_pct);
+    } else if (marketWatchFilter === 'VOL') {
+      list.sort((a, b) => Number(b.turnover_24h || 0) - Number(a.turnover_24h || 0));
     }
-    return list.slice(0, 5);
+    return list.slice(0, 10);
   }, [markets, marketWatchFilter]);
 
   const mobileMarkets = useMemo(() => {
     const list = [...markets];
     if (mobileMarketTab === 'GAINERS') {
       list.sort((a, b) => b.change_24h_pct - a.change_24h_pct);
+    } else if (mobileMarketTab === 'LOSERS') {
+      list.sort((a, b) => a.change_24h_pct - b.change_24h_pct);
     } else if (mobileMarketTab === 'VOL') {
       list.sort((a, b) => Number(b.turnover_24h || 0) - Number(a.turnover_24h || 0));
     }
-    return showAllMobileMarkets ? list : list.slice(0, 4);
+    return showAllMobileMarkets ? list : list.slice(0, 10);
   }, [markets, mobileMarketTab, showAllMobileMarkets]);
 
   const maskBalance = (text: string) => (hideBalance ? '••••••' : text);
@@ -550,13 +554,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     <>
       {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
       <div className="lg:hidden flex flex-col w-full gap-4">
-        {/* Portfolio Balance Card */}
-        <section className="relative overflow-hidden rounded-xl bg-surface-container p-4 shadow-sm">
-          <div
-            className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/5 blur-2xl"
-            aria-hidden="true"
-          />
-
+        {/* Portfolio Balance (flat, no card) */}
+        <section className="flex flex-col px-0 py-1">
           <div className="relative flex items-center justify-between mb-1">
             <div className="flex items-center gap-1 min-w-0">
               <span className="text-[11px] leading-[14px] font-medium text-on-surface-variant uppercase tracking-wider truncate">
@@ -575,10 +574,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
 
             <div
-              className={`flex items-center gap-0.5 px-2 py-0.5 rounded-full shrink-0 ${
-                todayPnlPct >= 0
-                  ? 'bg-secondary-container/15 text-secondary'
-                  : 'bg-error-container/30 text-error'
+              className={`flex items-center gap-0.5 shrink-0 ${
+                todayPnlPct >= 0 ? 'text-secondary' : 'text-error'
               }`}
             >
               <span className="material-symbols-outlined text-[13px]">
@@ -645,14 +642,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               key={act.label}
               type="button"
               onClick={() => onNavigate(act.tab, act.arg)}
-              className="flex flex-col items-center gap-1.5 group focus:outline-none"
+              className="flex flex-col items-center gap-2 group focus:outline-none"
             >
               <div
-                className={`relative w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center ${act.iconClass} shadow-sm group-hover:scale-105 transition-transform active:scale-95`}
+                className={`relative flex items-center justify-center ${act.iconClass} group-hover:scale-105 transition-transform active:scale-95`}
               >
-                <span className="material-symbols-outlined text-[22px]">{act.icon}</span>
+                <span className="material-symbols-outlined text-[32px] leading-none">{act.icon}</span>
                 {act.dot && (
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary animate-pulse" />
+                  <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-primary animate-pulse" />
                 )}
               </div>
               <span className="text-[11px] leading-[14px] text-on-surface font-medium">{act.label}</span>
@@ -671,23 +668,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               onNavigate('rewards');
             }
           }}
-          className="relative overflow-hidden rounded-xl bg-surface-container p-3 shadow-sm cursor-pointer active:scale-[0.99] transition-transform"
+          className="relative overflow-hidden py-1 cursor-pointer active:opacity-80 transition-opacity"
         >
-          <div
-            className="absolute inset-0 bg-gradient-to-r from-primary-container/15 via-transparent to-transparent pointer-events-none"
-            aria-hidden="true"
-          />
           <div className="relative z-10 flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-lg bg-surface-high flex items-center justify-center shrink-0 text-primary">
-                <span className="material-symbols-outlined text-[24px]">workspace_premium</span>
+              <div className="flex items-center justify-center shrink-0 text-primary">
+                <span className="material-symbols-outlined text-[30px] leading-none">workspace_premium</span>
               </div>
               <div className="min-w-0 flex flex-col">
                 <div className="flex items-center gap-1.5">
                   <span className="text-[16px] leading-[22px] text-on-surface font-bold truncate">
                     Lucky Jackpot Draw
                   </span>
-                  <span className="px-1.5 py-0.5 rounded bg-primary/20 text-primary text-[10px] leading-none uppercase font-bold tracking-wider shrink-0">
+                  <span className="text-primary text-[10px] leading-none uppercase font-bold tracking-wider shrink-0">
                     Live
                   </span>
                 </div>
@@ -707,11 +700,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         {/* Market Watchlist Header & Tabs */}
         <section className="flex flex-col gap-2 pt-1">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1 bg-surface-container p-0.5 rounded-lg">
+            <div className="flex items-center gap-4 overflow-x-auto no-scrollbar min-w-0">
               {(
                 [
                   { key: 'HOT', label: 'Hot' },
                   { key: 'GAINERS', label: 'Gainers' },
+                  { key: 'LOSERS', label: 'Losers' },
                   { key: 'VOL', label: '24h Vol' },
                 ] as const
               ).map((tab) => {
@@ -721,23 +715,26 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     key={tab.key}
                     type="button"
                     onClick={() => setMobileMarketTab(tab.key)}
-                    className={`px-3 py-1 rounded-md text-[11px] leading-[14px] transition-all ${
+                    className={`relative shrink-0 pb-1 text-[12px] leading-[16px] transition-colors ${
                       active
-                        ? 'font-semibold bg-surface-variant text-primary'
+                        ? 'font-semibold text-primary'
                         : 'font-medium text-on-surface-variant hover:text-on-surface'
                     }`}
                   >
                     {tab.label}
+                    {active && (
+                      <span className="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-primary" />
+                    )}
                   </button>
                 );
               })}
             </div>
 
-            {markets.length > 4 && (
+            {markets.length > 10 && (
               <button
                 type="button"
                 onClick={() => setShowAllMobileMarkets((v) => !v)}
-                className="text-on-surface-variant hover:text-primary flex items-center gap-0.5 transition-colors"
+                className="text-on-surface-variant hover:text-primary flex items-center gap-0.5 transition-colors shrink-0"
               >
                 <span className="text-[11px] leading-[14px] font-medium">
                   {showAllMobileMarkets ? 'Show Less' : 'View All'}
@@ -753,8 +750,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             )}
           </div>
 
-          {/* Watchlist Cards */}
-          <div className="flex flex-col gap-1.5">
+          {/* Watchlist Rows (flat) */}
+          <div className="flex flex-col">
             {mobileMarkets.map((m) => {
               const pDec = getPriceDecimals(m.current_price);
               const isUp = m.change_24h_pct >= 0;
@@ -763,7 +760,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   key={`mob-mkt-${m.symbol}`}
                   type="button"
                   onClick={() => onNavigate('spot', m.symbol)}
-                  className="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container hover:bg-surface-high transition-colors text-left active:scale-[0.99]"
+                  className="w-full flex items-center justify-between py-3 border-b border-white/[0.06] last:border-b-0 transition-opacity text-left active:opacity-80"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <CryptoIcon symbol={m.base_asset} className="w-9 h-9 shrink-0" />
@@ -790,10 +787,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       </span>
                     </div>
                     <div
-                      className={`min-w-[70px] text-center px-2 py-1.5 rounded-lg text-[11px] leading-[14px] font-semibold font-mono-tabular ${
-                        isUp
-                          ? 'bg-secondary-container/15 text-secondary'
-                          : 'bg-error-container/30 text-error'
+                      className={`min-w-[70px] text-right text-[12px] leading-[16px] font-semibold font-mono-tabular ${
+                        isUp ? 'text-secondary' : 'text-error'
                       }`}
                     >
                       {isUp ? '+' : ''}
@@ -1681,9 +1676,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <div className="flex items-center gap-0.5 p-0.5 bg-[#000000] border border-[#262626] rounded-md">
                   {(
                     [
-                      ['TOP', 'Top'],
-                      ['GAINERS', 'Gain'],
-                      ['LOSERS', 'Lose'],
+                      ['TOP', 'Hot'],
+                      ['GAINERS', 'Gainers'],
+                      ['LOSERS', 'Losers'],
+                      ['VOL', '24h Vol'],
                     ] as [MarketWatchFilter, string][]
                   ).map(([key, label]) => (
                     <button
