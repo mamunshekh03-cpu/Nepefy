@@ -146,11 +146,20 @@ export const HomePage: React.FC<HomePageProps> = ({
   const apkDownloadHref = apkUrl || '/downloads/nepefy.apk';
 
   useEffect(() => {
+    const rootEl = document.getElementById('root');
     const onScroll = () => {
-      setScrolled(window.scrollY > 24);
+      // On mobile the page scrolls inside #root (html/body are locked), on
+      // desktop the window scrolls — track whichever actually moved.
+      const rootTop = rootEl?.scrollTop ?? 0;
+      setScrolled(Math.max(rootTop, window.scrollY) > 24);
     };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    rootEl?.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      rootEl?.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   useEffect(() => {

@@ -245,6 +245,19 @@ export default function App() {
     activeTabRef.current = activeTab;
   }, [activeTab]);
 
+  // Mobile scrolls inside #root (html/body are locked there); whenever the
+  // visible tab/view changes, bring that container (and the window on
+  // desktop) back to the top so a new page never opens mid-scroll.
+  const didMountScrollSyncRef = useRef(false);
+  useEffect(() => {
+    if (!didMountScrollSyncRef.current) {
+      didMountScrollSyncRef.current = true;
+      return;
+    }
+    document.getElementById('root')?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+  }, [activeTab, guestView]);
+
   useEffect(() => {
     adminTabRef.current = adminTab;
     const group = ADMIN_NAV_GROUPS.find((g) => g.items.some((item) => item.id === adminTab));
