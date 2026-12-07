@@ -1083,80 +1083,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       {/* MOBILE SPOT TRADING (BINANCE STYLE, < 1024px) */}
       {pair && (
         <div className="lg:hidden flex flex-col w-full gap-2 px-3.5 pb-4 bg-surface text-on-surface">
-          {/* 1. Top Mode Bar */}
-          <div className="h-11 flex items-center justify-between border-b border-surface-high/60 -mx-3.5 px-3.5">
-            <nav className="flex items-center gap-5 overflow-x-auto no-scrollbar">
-              <button
-                type="button"
-                onClick={() => {
-                  setTradeMode('SPOT');
-                  setOrderType('MARKET');
-                }}
-                className={`text-[14px] leading-[20px] font-semibold transition-colors py-2.5 whitespace-nowrap relative ${
-                  tradeMode === 'SPOT' && orderType === 'MARKET'
-                    ? 'text-[#F0B90B]'
-                    : 'text-outline hover:text-on-surface'
-                }`}
-              >
-                Convert
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTradeMode('SPOT');
-                  if (orderType === 'MARKET') setOrderType('LIMIT');
-                }}
-                className={`text-[14px] leading-[20px] font-bold relative py-2.5 whitespace-nowrap ${
-                  tradeMode === 'SPOT' && orderType !== 'MARKET'
-                    ? 'text-[#F0B90B]'
-                    : 'text-outline hover:text-on-surface'
-                }`}
-              >
-                Spot
-                {tradeMode === 'SPOT' && orderType !== 'MARKET' && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#F0B90B] rounded-full" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setTradeMode('POSITION')}
-                className={`text-[14px] leading-[20px] font-semibold relative py-2.5 whitespace-nowrap ${
-                  tradeMode === 'POSITION' ? 'text-[#F0B90B]' : 'text-outline hover:text-on-surface'
-                }`}
-              >
-                Margin
-                {tradeMode === 'POSITION' && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#F0B90B] rounded-full" />
-                )}
-              </button>
-            </nav>
-
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                aria-label="Favorite"
-                onClick={() => toggleFavorite(pair.symbol)}
-                className="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-[#F0B90B] rounded-full"
-              >
-                <span
-                  className={`material-symbols-outlined text-[18px] ${isFavorite ? 'text-[#F0B90B]' : ''}`}
-                  style={isFavorite ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                >
-                  star
-                </span>
-              </button>
-              <button
-                type="button"
-                aria-label="Share pair"
-                onClick={() => sharePair(pair.symbol)}
-                className="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-full"
-              >
-                <span className="material-symbols-outlined text-[18px]">share</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 2. Pair Header */}
+          {/* 1. Pair Header */}
           <section className="bg-surface-low rounded-xl px-3 py-2 shadow-sm">
             <div className="flex items-center justify-between">
               <button
@@ -1228,7 +1155,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             </div>
           </section>
 
-          {/* 3. Compact Binance-Style Live Candlestick & MA Chart */}
+          {/* 2. Compact Binance-Style Live Candlestick & MA Chart */}
           {mobileChartExpanded && (
             <section className="bg-[#000000] border border-[#0f0f0f] rounded-xl p-2 shadow-sm flex flex-col gap-1.5">
               <div className="flex items-center justify-between px-0.5 border-b border-[#0f0f0f] pb-1">
@@ -1423,7 +1350,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             </section>
           )}
 
-          {/* 4. Main Split Layout (7 cols Trade Form | 5 cols Order Book) */}
+          {/* 3. Main Split Layout (7 cols Trade Form | 5 cols Order Book) */}
           <section className="grid grid-cols-12 gap-2.5 items-stretch">
             {/* LEFT COLUMN: Trade Order Form */}
             <form
@@ -1699,7 +1626,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             </div>
           </section>
 
-          {/* 5. Bottom Section: Open Orders, Funds, Order History */}
+          {/* 4. Bottom Section: Open Orders, Funds, Order History */}
           <section className="bg-surface-low rounded-xl p-3 flex flex-col gap-2 shadow-sm">
             <div className="flex items-center justify-between border-b border-surface-high/60 pb-1">
               <div className="flex items-center gap-4">
