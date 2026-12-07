@@ -574,9 +574,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
 
             <div
-              className={`flex items-center gap-0.5 shrink-0 ${
-                todayPnlPct >= 0 ? 'text-secondary' : 'text-error'
-              }`}
+              className={`flex items-center gap-0.5 shrink-0`}
             >
               <span className="material-symbols-outlined text-[13px]">
                 {todayPnlPct >= 0 ? 'arrow_drop_up' : 'arrow_drop_down'}
@@ -598,9 +596,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="flex flex-col items-end shrink-0 pb-0.5">
               <span className="text-[10px] leading-[12px] text-on-surface-variant">Today&apos;s PnL</span>
               <span
-                className={`text-[13px] leading-[18px] font-semibold font-mono-tabular ${
-                  todayPnl >= 0 ? 'text-secondary' : 'text-error'
-                } bg-amber-500/10`}
+                className={`text-[13px] leading-[18px] font-semibold font-mono-tabular`}
               >
                 {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
               </span>

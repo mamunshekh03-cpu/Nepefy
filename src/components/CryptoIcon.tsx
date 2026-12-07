@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 interface CryptoIconProps {
   symbol: string;
@@ -51,6 +51,7 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
   const sym = symbol.split('/')[0].toUpperCase();
   const box = className || SIZE_CLASSES[size];
   const [imgFailed, setImgFailed] = useState(false);
+  const solGradId = useId();
 
   if (sym === 'BTC') {
     return (
@@ -84,15 +85,15 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
     return (
       <svg viewBox="0 0 32 32" className={`${box} shrink-0`} aria-label="Solana (SOL)">
         <defs>
-          <linearGradient id="nepefy-sol-grad" x1="6" y1="26" x2="26" y2="6" gradientUnits="userSpaceOnUse">
+          <linearGradient id={solGradId} x1="6" y1="25" x2="26" y2="7" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#9945FF" />
-            <stop offset="52%" stopColor="#26C6DA" />
-            <stop offset="100%" stopColor="#14F195" />
+            <stop offset="50%" stopColor="#03E1FF" />
+            <stop offset="100%" stopColor="#00FFA3" />
           </linearGradient>
         </defs>
-        <circle cx="16" cy="16" r="16" fill="#000000" />
+        <circle cx="16" cy="16" r="15.5" fill="#0B0E11" stroke="#2B3139" strokeWidth="1" />
         <path
-          fill="url(#nepefy-sol-grad)"
+          fill={`url(#${solGradId})`}
           d="M9.6 20.6c.2-.2.4-.3.7-.3h13.5c.4 0 .7.5.4.8l-2.2 2.2c-.2.2-.4.3-.7.3H7.8c-.4 0-.7-.5-.4-.8l2.2-2.2zm0-11.2c.2-.2.4-.3.7-.3h13.5c.4 0 .7.5.4.8L22 12.1c-.2.2-.4.3-.7.3H7.8c-.4 0-.7-.5-.4-.8l2.2-2.2zm12.4 5.4c-.2-.2-.4-.3-.7-.3H7.8c-.4 0-.7.5-.4.8l2.2 2.2c.2.2.4.3.7.3h13.5c.4 0 .7-.5.4-.8L22 14.8z"
         />
       </svg>
