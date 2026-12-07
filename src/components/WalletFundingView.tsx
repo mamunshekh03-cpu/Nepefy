@@ -633,7 +633,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   <div className="mb-1">
                     <div className="flex items-baseline gap-2">
                       <span className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-on-surface tabular-nums font-mono-tabular">
-                        {hideBalance ? '••••••••' : formatUsd(totalWalletEquity)}
+                        {hideBalance ? '••••••••' : `$${formatUsd(totalWalletEquity)}`}
                       </span>
                       <span className="text-[16px] leading-[22px] font-semibold text-on-surface-variant">USDT</span>
                     </div>
@@ -646,17 +646,17 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4 mt-4">
+                  <div className="grid grid-cols-3 gap-3 mt-4">
                     <button
                       type="button"
                       onClick={() => {
                         switchMode('DEPOSIT');
                         setMobileWalletTab('DEPOSIT');
                       }}
-                      className="h-16 rounded-xl bg-primary-container text-on-primary-fixed text-[15px] leading-[24px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:opacity-95"
+                      className="h-[54px] px-1 rounded-xl bg-primary-container text-on-primary-fixed text-[clamp(11.5px,3.4vw,14px)] leading-[20px] font-semibold flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition-all duration-150 hover:opacity-95"
                     >
-                      <span className="material-symbols-outlined text-[22px]">arrow_downward</span>
-                      <span>Deposit</span>
+                      <span className="material-symbols-outlined text-[clamp(17px,4.8vw,20px)] shrink-0">arrow_downward</span>
+                      <span className="shrink-0">Deposit</span>
                     </button>
                     <button
                       type="button"
@@ -664,10 +664,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         switchMode('WITHDRAW');
                         setMobileWalletTab('WITHDRAW');
                       }}
-                      className="h-16 rounded-xl bg-surface-high border border-outline-variant/50 text-on-surface text-[15px] leading-[24px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:bg-surface-bright"
+                      className="h-[54px] px-1 rounded-xl bg-surface-high border border-outline-variant/50 text-on-surface text-[clamp(11.5px,3.4vw,14px)] leading-[20px] font-semibold flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition-all duration-150 hover:bg-surface-bright"
                     >
-                      <span className="material-symbols-outlined text-[22px]">arrow_upward</span>
-                      <span>Withdraw</span>
+                      <span className="material-symbols-outlined text-[clamp(17px,4.8vw,20px)] shrink-0">arrow_upward</span>
+                      <span className="shrink-0">Withdraw</span>
                     </button>
                     <button
                       type="button"
@@ -675,10 +675,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         switchMode('SEND');
                         setMobileWalletTab('SEND');
                       }}
-                      className="h-16 rounded-xl bg-surface-high border border-outline-variant/50 text-on-surface text-[15px] leading-[24px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:bg-surface-bright"
+                      className="h-[54px] px-1 rounded-xl bg-surface-high border border-outline-variant/50 text-on-surface text-[clamp(11.5px,3.4vw,14px)] leading-[20px] font-semibold flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition-all duration-150 hover:bg-surface-bright"
                     >
-                      <span className="material-symbols-outlined text-[22px]">send</span>
-                      <span>Send</span>
+                      <span className="material-symbols-outlined text-[clamp(17px,4.8vw,20px)] shrink-0">send</span>
+                      <span className="shrink-0">Send</span>
                     </button>
                   </div>
                 </section>

@@ -1119,7 +1119,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
       {/* MOBILE SPOT TRADING (BINANCE STYLE, < 1024px) */}
       {pair && (
-        <div className="lg:hidden flex flex-col w-full gap-2 px-2.5 pb-4 bg-surface text-on-surface">
+        <div className="lg:hidden flex flex-col w-full gap-2 px-2.5 pb-4 bg-surface text-on-surface overflow-x-hidden">
           {/* 1. Pair Header */}
           <section className="bg-surface-low rounded-xl px-3 py-2 shadow-sm">
             <div className="flex items-center justify-between">
@@ -1388,11 +1388,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
           )}
 
           {/* 3. Main Split Layout (7 cols Trade Form | 5 cols Order Book) */}
-          <section className="grid grid-cols-12 gap-2.5 items-stretch">
+          <section className="grid grid-cols-12 gap-2 items-stretch min-w-0">
             {/* LEFT COLUMN: Trade Order Form */}
             <form
               onSubmit={handleSubmitOrder}
-              className="col-span-7 bg-surface-low rounded-xl p-2 flex flex-col gap-2 shadow-sm"
+              className="col-span-7 min-w-0 overflow-hidden bg-surface-low rounded-xl p-2 flex flex-col gap-2 shadow-sm"
             >
               {/* Buy / Sell Segmented Toggle */}
               <div className="grid grid-cols-2 gap-1 bg-surface-lowest p-1 rounded-lg">
@@ -1570,7 +1570,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             </form>
 
             {/* RIGHT COLUMN: Live Order Book */}
-            <div className="col-span-5 bg-surface-low rounded-xl p-2 flex flex-col justify-between shadow-sm">
+            <div className="col-span-5 min-w-0 overflow-hidden bg-surface-low rounded-xl p-2 flex flex-col justify-between shadow-sm">
               <div className="flex items-center justify-between text-outline text-[10px] mb-1 px-0.5">
                 <span>Price (USDT)</span>
                 <span className="text-right">Amount ({pair.base_asset})</span>
@@ -1603,7 +1603,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               <div className="my-1.5 py-1.5 px-1.5 bg-surface-container rounded flex flex-col justify-center">
                 <div className="flex items-center gap-0.5">
                   <span
-                    className={`text-[15px] font-bold tabular-nums font-mono-tabular leading-tight ${
+                    className={`text-[13px] font-bold tabular-nums font-mono-tabular leading-tight truncate ${
                       pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#ff3b3b]'
                     }`}
                   >
