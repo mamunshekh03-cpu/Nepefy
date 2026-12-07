@@ -296,21 +296,43 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   useEffect(() => {
     if (!pair?.symbol) return;
     let cancelled = false;
-    const fetchCandles = async () => {
-      if (typeof document !== 'undefined' && document.hidden) return;
+    const cacheKey = `nepefy_klines_${pair.symbol}_${timeframe}`;
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setLiveKlines(parsed);
+        } else {
+          setLiveKlines([]);
+        }
+      } else {
+        setLiveKlines([]);
+      }
+    } catch {
+      setLiveKlines([]);
+    }
+
+    const fetchCandles = async (isInitial = false) => {
+      if (!isInitial && typeof document !== 'undefined' && document.hidden) return;
       try {
         const res = await apiFetch<{ candles: Candle[] }>(
           `/api/markets/klines?symbol=${encodeURIComponent(pair.symbol)}&interval=${timeframe}&limit=120`
         );
         if (!cancelled && Array.isArray(res.candles) && res.candles.length > 0) {
           setLiveKlines(res.candles);
+          try {
+            sessionStorage.setItem(cacheKey, JSON.stringify(res.candles));
+          } catch {
+            // ignore storage quota errors
+          }
         }
       } catch {
         // retain previous candles on transient failure
       }
     };
-    fetchCandles();
-    const timer = setInterval(fetchCandles, 4000);
+    fetchCandles(true);
+    const timer = setInterval(() => fetchCandles(false), 4000);
     return () => {
       cancelled = true;
       clearInterval(timer);
@@ -519,9 +541,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       return cloned;
     }
 
-    // No Binance klines yet (cold start / regional outage): bucket the live tick
-    // history by the selected timeframe instead of showing seconds-wide candles.
-    return buildCandlesFromTicks(pair.history || [], timeframe, 120);
+    // Avoid flashing a single deformed candle while live klines load on initial login
+    const tickCandles = buildCandlesFromTicks(pair.history || [], timeframe, 120);
+    return tickCandles.length >= 5 || pair.target_price ? tickCandles : [];
   }, [liveKlines, pair, timeframe]);
 
   const maxPanOffset = Math.max(0, allCandles.length - zoomBars);
@@ -1082,7 +1104,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
       {/* MOBILE SPOT TRADING (BINANCE STYLE, < 1024px) */}
       {pair && (
-        <div className="lg:hidden flex flex-col w-full gap-2 px-3.5 pb-4 bg-surface text-on-surface">
+        <div className="lg:hidden flex flex-col w-full gap-2 px-1.5 pb-4 bg-surface text-on-surface">
           {/* 1. Pair Header */}
           <section className="bg-surface-low rounded-xl px-3 py-2 shadow-sm">
             <div className="flex items-center justify-between">

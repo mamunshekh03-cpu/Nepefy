@@ -1564,7 +1564,7 @@ export default function App() {
                 !isAdmin && activeTab === 'p2p' ? 'pb-0 lg:pb-8' : 'pb-24 lg:pb-8'
               } ${
                 !isAdmin && activeTab === 'spot'
-                  ? 'px-3.5 sm:px-4 lg:px-6 pt-3.5 lg:py-4 max-w-[1560px]'
+                  ? 'px-0 lg:px-6 pt-1 lg:py-4 max-w-[1560px]'
                   : isAdmin || activeTab === 'admin'
                   ? 'px-4 sm:px-6 lg:px-8 pt-4 lg:py-6 max-w-[1560px]'
                   : 'px-3.5 sm:px-6 lg:px-8 pt-3.5 lg:py-6 max-w-[1520px]'
