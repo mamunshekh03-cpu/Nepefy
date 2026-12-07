@@ -613,10 +613,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <span className="text-[12px] leading-[16px] font-semibold font-mono-tabular text-on-surface">
                 {hideBalance
                   ? '••••'
-                  : `৳ ${bdtEquivalent.toLocaleString('en-US', {
+                  : `≈ ${bdtEquivalent.toLocaleString('en-US', {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
-                    })}`}
+                    })} BDT`}
               </span>
             </div>
 
