@@ -31,6 +31,7 @@ import {
   Wallet as WalletIcon,
   Compass,
   CandlestickChart,
+  ChartLine,
   QrCode,
 } from 'lucide-react';
 import { apiFetch, formatUsd, getStoredToken, setStoredToken } from './lib/api';
@@ -201,7 +202,7 @@ export default function App() {
   const [fundingModeNonce, setFundingModeNonce] = useState(0);
   const [spotSelectedSymbol, setSpotSelectedSymbol] = useState<string>('BTC/USDT');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [openPairSheetNonce, setOpenPairSheetNonce] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [p2pSignal, setP2pSignal] = useState<P2PLiveSignal | null>(null);
   const [supportSignal, setSupportSignal] = useState<SupportLiveSignal | null>(null);
@@ -735,7 +736,7 @@ export default function App() {
           isPoppingHistoryRef.current = true;
           activeTabHistoryRef.current = nextTab;
           setMobileNavOpen(false);
-          setMobileMoreOpen(false);
+          setOpenPairSheetNonce(0);
           setUserMenuOpen(false);
           setActiveTab(nextTab);
           window.scrollTo({ top: 0 });
@@ -749,7 +750,7 @@ export default function App() {
       isPoppingHistoryRef.current = true;
       activeTabHistoryRef.current = homeTab;
       setMobileNavOpen(false);
-      setMobileMoreOpen(false);
+      setOpenPairSheetNonce(0);
       setUserMenuOpen(false);
       setActiveTab(homeTab);
       window.history.replaceState({ nepefyTab: homeTab, nepefySession: true }, '', `/#${homeTab}`);
@@ -1687,6 +1688,7 @@ export default function App() {
                 user={user}
                 markets={markets}
                 initialSymbol={spotSelectedSymbol}
+                openPairSheetNonce={openPairSheetNonce}
                 onRefresh={refreshProfile}
                 onMainBalanceChange={updateMainBalance}
                 spotMakerFeePct={publicSettings?.spotMakerFeePct}
@@ -1792,20 +1794,26 @@ export default function App() {
           {(
             [
               { key: 'overview', label: 'Home', icon: Home },
+              { key: 'market', label: 'Market', icon: ChartLine },
               { key: 'spot', label: 'Trade', icon: CandlestickChart },
               { key: 'staking', label: 'Stake', icon: Layers },
               { key: 'funding', label: 'Wallet', icon: WalletIcon },
             ] as const
           ).map((item) => {
             const Icon = item.icon;
-            const isActive = activeTab === item.key && !mobileMoreOpen;
+            const isActive = item.key !== 'market' && activeTab === item.key;
             return (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => {
-                  setMobileMoreOpen(false);
-                  setActiveTab(item.key);
+                  if (item.key === 'market') {
+                    setActiveTab('spot');
+                    setOpenPairSheetNonce((n) => n + 1);
+                  } else {
+                    if (item.key === 'spot') setOpenPairSheetNonce(0);
+                    setActiveTab(item.key);
+                  }
                 }}
                 className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
                   isActive ? 'text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
@@ -1820,32 +1828,6 @@ export default function App() {
             );
           })}
 
-          <button
-            type="button"
-            onClick={() => setMobileMoreOpen((prev) => !prev)}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
-              mobileMoreOpen || ['p2p', 'presale', 'rewards', 'referrals', 'support', 'profile'].includes(activeTab)
-                ? 'text-[#F0B90B] font-semibold'
-                : 'text-[#9B8F79] hover:text-[#E2E2EA]'
-            }`}
-          >
-            {(mobileMoreOpen || ['p2p', 'presale', 'rewards', 'referrals', 'support', 'profile'].includes(activeTab)) && (
-              <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
-            )}
-            <div className="relative">
-              <Compass
-                className={`w-5 h-5 ${
-                  mobileMoreOpen || ['p2p', 'presale', 'rewards', 'referrals', 'support', 'profile'].includes(activeTab)
-                    ? 'text-[#F0B90B]'
-                    : 'text-[#9B8F79]'
-                }`}
-              />
-              {supportUnreadCount > 0 && (
-                <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[#F0B90B]" />
-              )}
-            </div>
-            <span className="text-xs tracking-tight leading-none">More</span>
-          </button>
         </nav>
       )}
 
@@ -1911,127 +1893,7 @@ export default function App() {
         </nav>
       )}
 
-      {!isAdmin && mobileMoreOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end"
-          onClick={() => setMobileMoreOpen(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full bg-[#0a0a0a] rounded-t-3xl border-t border-[#262626] px-5 pt-3 pb-7 space-y-5 max-h-[82vh] overflow-y-auto"
-          >
-            <div className="w-10 h-1.5 bg-[#262626] rounded-full mx-auto" />
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-full border border-[#262626] bg-[#171717] overflow-hidden shrink-0 flex items-center justify-center">
-                  {user.avatar_url ? (
-                    <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-[#E2E2EA] truncate">{user.full_name}</div>
-                  <div className="text-xs font-mono-tabular text-[#9B8F79]">UID: {user.uid || user.id}</div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMoreOpen(false);
-                  handleLogout();
-                }}
-                className="min-h-[40px] px-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#ff3b3b] bg-[#ff3b3b]/12 hover:bg-[#ff3b3b]/20 border border-[#ff3b3b]/30 rounded-xl shrink-0"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Logout</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2.5">
-              {(
-                [
-                  { key: 'p2p', label: 'P2P', icon: Users, tone: 'text-[#3FE397] bg-[#3FE397]/15' },
-                  { key: 'presale', label: 'Presale', icon: Sparkles, tone: 'text-[#F0B90B] bg-[#F0B90B]/15' },
-                  { key: 'rewards', label: 'Jackpot', icon: Trophy, tone: 'text-[#FFD87F] bg-[#F0B90B]/15' },
-                  { key: 'referrals', label: 'Referrals', icon: Gift, tone: 'text-[#38BDF8] bg-[#38BDF8]/15' },
-                  { key: 'support', label: 'Support', icon: Headphones, tone: 'text-[#3FE397] bg-[#3FE397]/15' },
-                  { key: 'profile', label: 'Profile', icon: ShieldCheck, tone: 'text-[#E2E2EA] bg-[#262626]' },
-                ] as const
-              ).map((item) => {
-                const Icon = item.icon;
-                const isActive = activeTab === item.key;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => {
-                      if (item.key === 'profile') setProfileSubTab('PERSONAL');
-                      setActiveTab(item.key);
-                      setMobileMoreOpen(false);
-                    }}
-                    className={`min-h-[76px] p-3 rounded-2xl border flex flex-col items-center justify-center gap-2 transition-colors relative ${
-                      isActive
-                        ? 'border-[#F0B90B] bg-[#F0B90B]/10'
-                        : 'border-[#262626] bg-[#171717] hover:bg-[#262626]'
-                    }`}
-                  >
-                    <span className={`w-9 h-9 rounded-full flex items-center justify-center ${item.tone}`}>
-                      <Icon className="w-4 h-4" />
-                    </span>
-                    <span className="text-xs font-semibold text-[#E2E2EA]">{item.label}</span>
-                    {item.key === 'support' && supportUnreadCount > 0 && (
-                      <span className="absolute top-2 right-2 px-1.5 py-0.5 text-xs font-bold bg-[#F0B90B] text-[#000000] rounded-full leading-none">
-                        {supportUnreadCount}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="pt-3 border-t border-[#262626] flex flex-wrap items-center justify-between gap-2 text-xs text-[#9B8F79]">
-              <span>Nepefy Exchange</span>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMoreOpen(false);
-                    setLegalTab('TERMS');
-                    setLegalOpen(true);
-                  }}
-                  className="hover:text-[#E2E2EA]"
-                >
-                  Terms
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMoreOpen(false);
-                    setLegalTab('PRIVACY');
-                    setLegalOpen(true);
-                  }}
-                  className="hover:text-[#E2E2EA]"
-                >
-                  Privacy
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMoreOpen(false);
-                    setLegalTab('RISK');
-                    setLegalOpen(true);
-                  }}
-                  className="hover:text-[#E2E2EA]"
-                >
-                  Risk
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      
 
       <QrConnectModal
         open={qrConnectOpen}

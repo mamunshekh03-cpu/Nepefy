@@ -32,6 +32,7 @@ interface SpotTradingViewProps {
   spotMakerFeePct?: number;
   spotTakerFeePct?: number;
   initialSymbol?: string;
+  openPairSheetNonce?: number;
 }
 
 type TradeMode = 'SPOT' | 'POSITION';
@@ -148,6 +149,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   spotMakerFeePct = 0.02,
   spotTakerFeePct = 0.03,
   initialSymbol,
+  openPairSheetNonce,
 }) => {
   const makerPct = Number.isFinite(Number(spotMakerFeePct)) ? Number(spotMakerFeePct) : 0.02;
   const takerPct = Number.isFinite(Number(spotTakerFeePct)) ? Number(spotTakerFeePct) : 0.03;
@@ -185,6 +187,15 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       setSelectedSymbol(initialSymbol);
     }
   }, [initialSymbol, markets.length]);
+
+  // The mobile Market tab bumps this nonce to ask for the pair sheet,
+  // including while this view is already mounted. The Trade tab resets it
+  // to 0, so returning to Trade never reopens the sheet on its own.
+  useEffect(() => {
+    if (openPairSheetNonce && openPairSheetNonce > 0) {
+      setMobilePairSheetOpen(true);
+    }
+  }, [openPairSheetNonce]);
 
   // Chart state
   const [chartViewTab, setChartViewTab] = useState<ChartViewTab>('CHART');
