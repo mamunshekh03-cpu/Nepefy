@@ -348,6 +348,20 @@ export default function App() {
     apiFetch<{ settings: PlatformSettings }>('/api/public/settings')
       .then((res) => setPublicSettings(res.settings))
       .catch(() => {});
+    // Prefetch default spot klines so Trade chart renders all 120 live candles immediately on open
+    for (const sym of ['BTC/USDT', 'ETH/USDT', 'SOL/USDT']) {
+      apiFetch<{ candles?: unknown[] }>(`/api/markets/klines?symbol=${encodeURIComponent(sym)}&interval=15m&limit=120`)
+        .then((res) => {
+          if (Array.isArray(res?.candles) && res.candles.length > 0) {
+            try {
+              sessionStorage.setItem(`nepefy_klines_${sym}_15m`, JSON.stringify(res.candles));
+            } catch {
+              // ignore quota errors
+            }
+          }
+        })
+        .catch(() => {});
+    }
   }, [applyMarketSnapshot, refreshProfile]);
 
   // Live WebSocket subscription for spot prices & real-time P2P Escrow/Chat events

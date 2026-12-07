@@ -229,7 +229,19 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const [bottomTab, setBottomTab] = useState<BottomDockTab>('OPEN_ORDERS');
   const [trades, setTrades] = useState<SpotTrade[]>([]);
   const [holdings, setHoldings] = useState<CoinHolding[]>([]);
-  const [liveKlines, setLiveKlines] = useState<Candle[]>([]);
+  const [liveKlines, setLiveKlines] = useState<Candle[]>(() => {
+    try {
+      const sym = initialSymbol || 'BTC/USDT';
+      const cached = sessionStorage.getItem(`nepefy_klines_${sym}_15m`);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [];
+  });
   const [liveBookData, setLiveBookData] = useState<{
     asks: { price: number; qty: number; total: number }[];
     bids: { price: number; qty: number; total: number }[];

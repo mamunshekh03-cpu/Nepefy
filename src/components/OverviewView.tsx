@@ -609,7 +609,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           <div className="relative flex items-center justify-between pt-1">
             <div className="flex items-center gap-1">
-              <span className="text-[12px] leading-[16px] text-on-surface-variant">BDT Value:</span>
               <span className="text-[12px] leading-[16px] font-semibold font-mono-tabular text-on-surface">
                 {hideBalance
                   ? '••••'
