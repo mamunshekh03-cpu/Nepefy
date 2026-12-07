@@ -155,7 +155,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const takerRate = takerPct / 100;
   const [selectedSymbol, setSelectedSymbol] = useState(initialSymbol || 'BTC/USDT');
   const [mobilePairSheetOpen, setMobilePairSheetOpen] = useState(false);
-  const [mobileMarketCat, setMobileMarketCat] = useState<'Favorites' | 'Spot' | 'Futures' | 'New' | 'Zones'>('Spot');
+  const [mobileFavoritesOnly, setMobileFavoritesOnly] = useState(false);
   const [mobileMarketPill, setMobileMarketPill] = useState<'All' | 'USDT' | 'BTC' | 'BNB' | 'Meme' | 'AI' | 'Layer 1'>('All');
   const [mobileMarketSortKey, setMobileMarketSortKey] = useState<'vol' | 'price' | 'chg' | null>(null);
   const [mobileMarketSortAsc, setMobileMarketSortAsc] = useState(false);
@@ -5435,49 +5435,23 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               <button
                 type="button"
                 aria-label="Favorites Filter"
-                onClick={() =>
-                  setMobileMarketCat((prev) => (prev === 'Favorites' ? 'Spot' : 'Favorites'))
-                }
+                onClick={() => setMobileFavoritesOnly((prev) => !prev)}
                 className={`w-10 h-10 shrink-0 rounded-full bg-surface-high border border-outline-variant/40 flex items-center justify-center active:scale-95 transition-all ${
-                  mobileMarketCat === 'Favorites'
+                  mobileFavoritesOnly
                     ? 'text-primary-container border-primary-container/60'
                     : 'text-on-surface-variant hover:text-primary-container'
                 }`}
               >
                 <span
                   className="material-symbols-outlined text-[20px]"
-                  style={mobileMarketCat === 'Favorites' ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                  style={mobileFavoritesOnly ? { fontVariationSettings: "'FILL' 1" } : undefined}
                 >
                   star
                 </span>
               </button>
             </div>
 
-            {/* 2. Primary Category Tabs */}
-            <nav
-              aria-label="Market Categories"
-              className="px-4 flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-outline-variant/30"
-            >
-              {(['Favorites', 'Spot', 'Futures', 'New', 'Zones'] as const).map((cat) => {
-                const active = mobileMarketCat === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setMobileMarketCat(cat)}
-                    className={`pb-2.5 text-[14px] leading-[20px] whitespace-nowrap border-b-2 transition-colors ${
-                      active
-                        ? 'text-on-surface font-bold border-primary-container'
-                        : 'text-on-surface-variant hover:text-on-surface font-semibold border-transparent'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
-            </nav>
-
-            {/* 3. Sub-filter Pills */}
+            {/* 2. Sub-filter Pills */}
             <div className="px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar bg-surface">
               {(['All', 'USDT', 'BTC', 'BNB', 'Meme', 'AI', 'Layer 1'] as const).map((pill) => {
                 const active = mobileMarketPill === pill;
@@ -5498,7 +5472,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               })}
             </div>
 
-            {/* 4. Market List Header */}
+            {/* 3. Market List Header */}
             <div className="px-4 py-2 grid grid-cols-12 items-center bg-surface-lowest/60 border-y border-outline-variant/20">
               {(
                 [
@@ -5529,7 +5503,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             </div>
           </header>
 
-          {/* 5. Crypto Pair Rows */}
+          {/* 4. Crypto Pair Rows */}
           <div className="flex-1 overflow-y-auto divide-y divide-outline-variant/15 pb-6">
             {(() => {
               const q = pairSearch.trim().toLowerCase();
@@ -5537,7 +5511,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               const aiSet = new Set(['FET', 'RNDR', 'RENDER', 'TAO', 'AGIX', 'WLD', 'NEAR']);
 
               let list = markets.filter((m) => {
-                if (mobileMarketCat === 'Favorites' && !favoriteSymbols.includes(m.symbol)) return false;
+                if (mobileFavoritesOnly && !favoriteSymbols.includes(m.symbol)) return false;
                 if (q) {
                   const hay = `${m.symbol} ${m.base_asset} ${m.name}`.toLowerCase();
                   if (!hay.includes(q)) return false;
@@ -5593,8 +5567,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     type="button"
                     onClick={() => {
                       setSelectedSymbol(m.symbol);
-                      if (mobileMarketCat === 'Futures') setTradeMode('POSITION');
-                      else if (mobileMarketCat === 'Spot') setTradeMode('SPOT');
                       setMobilePairSheetOpen(false);
                     }}
                     className={`w-full px-4 min-h-[64px] py-2.5 grid grid-cols-12 items-center text-left hover:bg-surface-low active:bg-surface-container transition-colors ${
