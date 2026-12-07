@@ -79,6 +79,8 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     font-synthesis: none;
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
   }
 
   body {
@@ -86,6 +88,8 @@
     font-size: 0.875rem;
     background-color: #000000;
     color: #E2E2EA;
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
   }
 
   ::-webkit-scrollbar {

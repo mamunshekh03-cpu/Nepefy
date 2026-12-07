@@ -1116,7 +1116,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
       {/* MOBILE SPOT TRADING (BINANCE STYLE, < 1024px) */}
       {pair && (
-        <div className="lg:hidden flex flex-col w-full gap-2 px-1.5 pb-4 bg-surface text-on-surface">
+        <div className="lg:hidden flex flex-col w-full gap-2 px-2.5 pb-4 bg-surface text-on-surface">
           {/* 1. Pair Header */}
           <section className="bg-surface-low rounded-xl px-3 py-2 shadow-sm">
             <div className="flex items-center justify-between">
