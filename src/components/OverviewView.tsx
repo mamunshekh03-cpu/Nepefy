@@ -609,7 +609,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           <div className="relative flex items-center justify-between pt-1">
             <div className="flex items-center gap-1">
-              <span className="text-[12px] leading-[16px] text-on-surface-variant">BDT Value:</span>
+              <span className="text-[12px] leading-[16px] text-on-surface-variant">Total Portfolio Value</span>
               <span className="text-[12px] leading-[16px] font-semibold font-mono-tabular text-on-surface">
                 {hideBalance
                   ? '••••'
@@ -682,19 +682,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               onNavigate('rewards');
             }
           }}
-          className="relative overflow-hidden py-1 cursor-pointer active:opacity-80 transition-opacity"
+          className="relative overflow-hidden rounded-xl bg-gradient-to-r from-[#F0B90B]/12 via-surface-container to-surface-container border border-[#F0B90B]/25 px-3.5 py-2.5 shadow-sm cursor-pointer active:scale-[0.99] transition-all"
         >
           <div className="relative z-10 flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex items-center justify-center shrink-0 text-primary">
-                <span className="material-symbols-outlined text-[30px] leading-none">workspace_premium</span>
+              <div className="w-10 h-10 rounded-lg bg-[#F0B90B]/15 border border-[#F0B90B]/25 flex items-center justify-center shrink-0 text-primary">
+                <span className="material-symbols-outlined text-[24px] leading-none">workspace_premium</span>
               </div>
               <div className="min-w-0 flex flex-col">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[16px] leading-[22px] text-on-surface font-bold truncate">
+                  <span className="text-[15px] leading-[20px] text-on-surface font-bold truncate">
                     Lucky Jackpot Draw
                   </span>
-                  <span className="text-primary text-[10px] leading-none uppercase font-bold tracking-wider shrink-0">
+                  <span className="px-1.5 py-0.5 rounded bg-[#F0B90B]/20 text-primary text-[10px] leading-none uppercase font-bold tracking-wider shrink-0">
                     Live
                   </span>
                 </div>
