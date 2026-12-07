@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useHistoryOverlay } from '../hooks/useHistoryOverlay';
 import {
   AlertCircle,
   Calendar,
@@ -120,6 +121,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+  useHistoryOverlay(purchaseReceipt !== null, () => setPurchaseReceipt(null), 'jackpot-receipt');
 
   useEffect(() => {
     const target = jackpot?.activeDraw?.draw_at;

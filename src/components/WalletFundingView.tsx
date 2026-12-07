@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useHistoryOverlay } from '../hooks/useHistoryOverlay';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -147,6 +148,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [mobileWalletTab, setMobileWalletTab] = useState<
     'HOME' | 'DEPOSIT' | 'WITHDRAW' | 'SEND'
   >(initialMode || 'HOME');
+  useHistoryOverlay(mobileWalletTab !== 'HOME', () => setMobileWalletTab('HOME'), 'wallet-subview');
 
   // Deposit state
   const [depAmount, setDepAmount] = useState('500');
@@ -644,16 +646,16 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3 mt-4">
+                  <div className="grid grid-cols-3 gap-4 mt-4">
                     <button
                       type="button"
                       onClick={() => {
                         switchMode('DEPOSIT');
                         setMobileWalletTab('DEPOSIT');
                       }}
-                      className="h-12 rounded-lg bg-primary-container text-on-primary-fixed text-[14px] leading-[20px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:opacity-95"
+                      className="h-16 rounded-xl bg-primary-container text-on-primary-fixed text-[15px] leading-[24px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:opacity-95"
                     >
-                      <span className="material-symbols-outlined text-[18px]">arrow_downward</span>
+                      <span className="material-symbols-outlined text-[22px]">arrow_downward</span>
                       <span>Deposit</span>
                     </button>
                     <button
@@ -662,9 +664,9 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         switchMode('WITHDRAW');
                         setMobileWalletTab('WITHDRAW');
                       }}
-                      className="h-12 rounded-lg bg-surface-high border border-outline-variant/50 text-on-surface text-[14px] leading-[20px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:bg-surface-bright"
+                      className="h-16 rounded-xl bg-surface-high border border-outline-variant/50 text-on-surface text-[15px] leading-[24px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:bg-surface-bright"
                     >
-                      <span className="material-symbols-outlined text-[18px]">arrow_upward</span>
+                      <span className="material-symbols-outlined text-[22px]">arrow_upward</span>
                       <span>Withdraw</span>
                     </button>
                     <button
@@ -673,9 +675,9 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         switchMode('SEND');
                         setMobileWalletTab('SEND');
                       }}
-                      className="h-12 rounded-lg bg-surface-high border border-outline-variant/50 text-on-surface text-[14px] leading-[20px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:bg-surface-bright"
+                      className="h-16 rounded-xl bg-surface-high border border-outline-variant/50 text-on-surface text-[15px] leading-[24px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 hover:bg-surface-bright"
                     >
-                      <span className="material-symbols-outlined text-[18px]">send</span>
+                      <span className="material-symbols-outlined text-[22px]">send</span>
                       <span>Send</span>
                     </button>
                   </div>
@@ -1157,7 +1159,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                                 : 'bg-surface-high text-on-surface hover:bg-primary-container hover:text-on-primary-container'
                             }`}
                           >
-                            $${preset}
+                            {'$' + preset}
                           </button>
                         );
                       })}
@@ -1405,7 +1407,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                                 : 'bg-surface-high text-on-surface hover:bg-primary-container hover:text-on-primary-container'
                             }`}
                           >
-                            $${preset}
+                            {'$' + preset}
                           </button>
                         );
                       })}
@@ -1695,7 +1697,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                               : 'bg-surface-high hover:bg-surface-bright text-on-surface'
                           }`}
                         >
-                          $${preset}
+                          {'$' + preset}
                         </button>
                       );
                     })}

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useHistoryOverlay } from '../hooks/useHistoryOverlay';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -161,6 +162,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const [mobileHideOtherPairs, setMobileHideOtherPairs] = useState(false);
   const [mobileChartExpanded, setMobileChartExpanded] = useState(true);
   const [mobileFullChartOpen, setMobileFullChartOpen] = useState(false);
+  useHistoryOverlay(mobileFullChartOpen, () => setMobileFullChartOpen(false), 'spot-full-chart');
+  useHistoryOverlay(mobilePairSheetOpen, () => setMobilePairSheetOpen(false), 'spot-pair-sheet');
   const [mobChartPeekTab, setMobChartPeekTab] = useState<'BOOK' | 'TRADES' | 'INFO'>('BOOK');
   const [pairMenuOpen, setPairMenuOpen] = useState(false);
   const [pairSearch, setPairSearch] = useState('');

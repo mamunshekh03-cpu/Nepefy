@@ -185,6 +185,7 @@ export default function App() {
   }, [user?.id]);
   const [activeTab, setActiveTab] = useState<NavKey>('overview');
   const activeTabHistoryRef = useRef<NavKey | null>(null);
+  const isPoppingHistoryRef = useRef(false);
   const guestViewRef = useRef<'HOME' | 'LOGIN' | 'SIGNUP'>(guestView);
   guestViewRef.current = guestView;
   const [adminTab, setAdminTab] = useState<AdminTab>('DASHBOARD');
@@ -654,64 +655,93 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, [user]);
 
-  // Authenticated sessions always live at "/" so the Android shell treats the
-  // WebView as the app (tab back navigation) rather than the sign-in entry.
+  // Authenticated sessions stay rooted at "/" with hash-based tab history so
+  // mobile hardware Back / Forward walks cleanly through visited pages.
   useEffect(() => {
     if (typeof window === 'undefined' || !user) return;
     if (window.location.pathname !== '/') {
-      window.history.replaceState(window.history.state, '', '/');
+      window.history.replaceState(window.history.state, '', `/#${activeTabRef.current}`);
     }
   }, [user?.id]);
 
-  // Authenticated app: every tab change creates a history entry so the
-  // Android back button returns to the previous tab.
+  // Authenticated app: every tab change pushes a clean history entry (unless
+  // triggered by browser Back/Forward popstate) so Back & Forward work in order.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (!user) {
       activeTabHistoryRef.current = null;
+      isPoppingHistoryRef.current = false;
       return;
     }
-    const state = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
+    const targetHash = `#${activeTab}`;
+    if (isPoppingHistoryRef.current) {
+      isPoppingHistoryRef.current = false;
+      activeTabHistoryRef.current = activeTab;
+      return;
+    }
     if (activeTabHistoryRef.current === null) {
       activeTabHistoryRef.current = activeTab;
-      window.history.replaceState({ ...state, nepefyTab: activeTab }, '');
+      window.history.replaceState({ nepefyTab: activeTab, nepefySession: true }, '', `/${targetHash}`);
       return;
     }
     if (activeTabHistoryRef.current !== activeTab) {
       activeTabHistoryRef.current = activeTab;
-      window.history.pushState({ ...state, nepefyTab: activeTab }, '');
+      window.history.pushState({ nepefyTab: activeTab, nepefySession: true }, '', `/${targetHash}`);
     }
-  }, [activeTab, user]);
+  }, [activeTab, user?.id]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !user) return;
+    const validTabs = new Set<NavKey>([
+      'overview',
+      'funding',
+      'p2p',
+      'spot',
+      'staking',
+      'presale',
+      'rewards',
+      'referrals',
+      'support',
+      'profile',
+      'admin',
+    ]);
+    const homeTab: NavKey = user.role === 'ADMIN' ? 'admin' : 'overview';
+
     const onPopState = (event: PopStateEvent) => {
-      const state = event.state as { nepefyTab?: NavKey } | null;
-      const nextTab = state?.nepefyTab;
-      if (nextTab && nextTab !== activeTabRef.current) {
-        activeTabHistoryRef.current = nextTab;
-        setMobileNavOpen(false);
-        setMobileMoreOpen(false);
-        setUserMenuOpen(false);
-        setActiveTab(nextTab);
-        window.scrollTo({ top: 0 });
+      const state = event.state as { nepefyTab?: NavKey; nepefyOverlay?: string } | null;
+      const hashTab = window.location.hash.replace('#', '') as NavKey;
+      const candidate = state?.nepefyTab || (validTabs.has(hashTab) ? hashTab : undefined);
+      const nextTab =
+        candidate && validTabs.has(candidate) && (user.role === 'ADMIN' || candidate !== 'admin')
+          ? candidate
+          : undefined;
+
+      if (nextTab) {
+        if (nextTab !== activeTabRef.current) {
+          isPoppingHistoryRef.current = true;
+          activeTabHistoryRef.current = nextTab;
+          setMobileNavOpen(false);
+          setMobileMoreOpen(false);
+          setUserMenuOpen(false);
+          setActiveTab(nextTab);
+          window.scrollTo({ top: 0 });
+        }
         return;
       }
-      // Keep an unrecognised history entry anchored to the current tab so
-      // the app never falls back to a stale guest screen.
-      if (!nextTab) {
-        window.history.replaceState(
-          {
-            ...(window.history.state && typeof window.history.state === 'object' ? window.history.state : {}),
-            nepefyTab: activeTabHistoryRef.current || activeTabRef.current,
-          },
-          ''
-        );
-      }
+
+      // If user popped past the first authenticated entry into a stale guest/login
+      // entry, re-anchor on homeTab so Back never jumps to the wrong place.
+      isPoppingHistoryRef.current = true;
+      activeTabHistoryRef.current = homeTab;
+      setMobileNavOpen(false);
+      setMobileMoreOpen(false);
+      setUserMenuOpen(false);
+      setActiveTab(homeTab);
+      window.history.replaceState({ nepefyTab: homeTab, nepefySession: true }, '', `/#${homeTab}`);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [user]);
+  }, [user?.id, user?.role]);
 
   const handleAuthenticated = async (loggedInUser: UserProfile) => {
     setUser(loggedInUser);

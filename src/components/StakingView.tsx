@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useHistoryOverlay } from '../hooks/useHistoryOverlay';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -97,6 +98,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   const [penaltyRate, setPenaltyRate] = useState(EMERGENCY_PENALTY_RATE);
   const [withdrawProfitSheetOpen, setWithdrawProfitSheetOpen] = useState(false);
   const [investmentReviewOpen, setInvestmentReviewOpen] = useState(false);
+  useHistoryOverlay(withdrawProfitSheetOpen, () => setWithdrawProfitSheetOpen(false), 'staking-withdraw-profit');
+  useHistoryOverlay(investmentReviewOpen, () => setInvestmentReviewOpen(false), 'staking-review');
   const [subTermsAccepted, setSubTermsAccepted] = useState(true);
   const [investmentSuccessReceipt, setInvestmentSuccessReceipt] = useState<{
     refId: string;
