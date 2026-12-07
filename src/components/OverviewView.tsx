@@ -621,9 +621,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="grid grid-cols-4 gap-y-3 gap-x-1 px-1">
           {(
             [
-              { label: 'Deposit', icon: 'download', tab: 'funding', arg: 'DEPOSIT', iconClass: 'text-primary', boxed: true },
-              { label: 'Send', icon: 'send', tab: 'funding', arg: 'SEND', iconClass: 'text-primary', boxed: true },
-              { label: 'Withdraw', icon: 'upload', tab: 'funding', arg: 'WITHDRAW', iconClass: 'text-on-surface', boxed: true },
+              { label: 'Deposit', icon: 'download', tab: 'funding', arg: 'DEPOSIT', iconClass: 'text-primary' },
+              { label: 'Send', icon: 'send', tab: 'funding', arg: 'SEND', iconClass: 'text-primary' },
+              { label: 'Withdraw', icon: 'upload', tab: 'funding', arg: 'WITHDRAW', iconClass: 'text-on-surface' },
               { label: 'P2P', icon: 'swap_horiz', tab: 'p2p', iconClass: 'text-on-surface' },
               { label: 'Spot', icon: 'candlestick_chart', tab: 'spot', iconClass: 'text-on-surface' },
               { label: 'Earn', icon: 'savings', tab: 'staking', iconClass: 'text-secondary' },
@@ -636,7 +636,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               arg?: string;
               iconClass: string;
               dot?: boolean;
-              boxed?: boolean;
             }>
           ).map((act) => (
             <button
@@ -646,13 +645,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               className="flex flex-col items-center gap-2 group focus:outline-none"
             >
               <div
-                className={`relative w-[52px] h-[52px] rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105 active:scale-95 ${
-                  act.boxed ? 'bg-white/[0.07] ring-1 ring-white/10' : ''
-                } ${act.iconClass}`}
+                className={`relative flex items-center justify-center ${act.iconClass} group-hover:scale-105 transition-transform active:scale-95`}
               >
                 <span className="material-symbols-outlined text-[32px] leading-none">{act.icon}</span>
                 {act.dot && (
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary animate-pulse" />
+                  <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-primary animate-pulse" />
                 )}
               </div>
               <span className="text-[11px] leading-[14px] text-on-surface font-medium">{act.label}</span>
