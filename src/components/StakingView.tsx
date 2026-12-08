@@ -88,6 +88,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   const [mobileSection, setMobileSection] = useState<
     'OVERVIEW' | 'NEW_PLAN' | 'ACTIVE_PLAN' | 'DAILY_PROFIT'
   >('OVERVIEW');
+  const [mobilePlanFilter, setMobilePlanFilter] = useState<'ACTIVE' | 'MATURITY' | 'COMPLETED'>('ACTIVE');
   const [statusFilter, setStatusFilter] = useState<PositionFilter>('ACTIVE');
   const [searchQuery, setSearchQuery] = useState('');
   const [busy, setBusy] = useState(false);
@@ -241,6 +242,22 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   }, [dailyLogs]);
 
   const activePlans = useMemo(() => positions.filter((p) => p.status === 'ACTIVE'), [positions]);
+
+  const mobilePlanList = useMemo(() => {
+    if (mobilePlanFilter === 'COMPLETED') {
+      return positions.filter(
+        (p) => p.status === 'COMPLETED' || p.status === 'EMERGENCY_WITHDRAWN'
+      );
+    }
+    const active = positions.filter((p) => p.status === 'ACTIVE');
+    if (mobilePlanFilter === 'MATURITY') {
+      return active.filter((p) => {
+        const monthsPaid = p.months_paid ?? Math.min(p.duration_months, (p.quarters_paid || 0) * 3);
+        return p.duration_months - monthsPaid <= 1;
+      });
+    }
+    return active;
+  }, [positions, mobilePlanFilter]);
 
   const totalProfitAllTime = Number(
     (portfolioMetrics.totalProfitPaid + portfolioMetrics.totalProfitBalance).toFixed(2)
@@ -831,7 +848,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
           </span>
         </div>
 
-        {mobileSection !== 'NEW_PLAN' && (
+        {mobileSection !== 'NEW_PLAN' && mobileSection !== 'ACTIVE_PLAN' && (
         <section className="relative overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-low p-4 shadow-xl">
           <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-primary-container/10 blur-2xl" />
           <div className="relative z-10 space-y-3">
@@ -1271,36 +1288,126 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
 
       {/* Mobile Active Plan (< 1024px) */}
       {mobileSection === 'ACTIVE_PLAN' && (
-        <div className="lg:hidden space-y-4">
-          <div className="flex items-center justify-between px-0.5">
-            <h2 className="text-[15px] leading-[20px] font-semibold text-on-surface">Active Plans</h2>
-            <span className="text-[11px] leading-[14px] font-semibold text-secondary">
-              {activePlans.length} Active
-            </span>
+        <div className="lg:hidden space-y-5">
+          {/* Total active investment summary */}
+          <section className="relative overflow-hidden rounded-xl border border-outline-variant/40 bg-surface-low p-4">
+            <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-primary-container/10 blur-2xl" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] leading-[16px] text-on-surface-variant">
+                  Total Active Investment
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-surface-high px-2 py-0.5 text-[11px] leading-[14px] font-medium text-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary-container" />
+                  {activePlans.length} Active
+                </span>
+              </div>
+              <div className="mt-1 font-mono-tabular text-[32px] leading-[40px] font-bold tracking-[-0.02em] tabular-nums text-on-surface">
+                ${formatUsd(portfolioMetrics.activePrincipal)}
+              </div>
+              <div className="mt-4 flex items-center justify-between border-t border-outline-variant/30 pt-3">
+                <div>
+                  <span className="block text-[11px] leading-[14px] text-on-surface-variant">
+                    Total Earned Profit
+                  </span>
+                  <span className="mt-0.5 block font-mono-tabular text-[18px] leading-[24px] font-semibold tabular-nums text-secondary">
+                    +${formatUsd(totalProfitAllTime)}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="block text-[11px] leading-[14px] text-on-surface-variant">
+                    Avg. Daily Yield
+                  </span>
+                  <span className="mt-0.5 block font-mono-tabular text-[16px] leading-[22px] font-semibold tabular-nums text-on-surface">
+                    +${formatDailyRate(portfolioMetrics.dailyRateTotal)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Filter tabs */}
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+            {(
+              [
+                { key: 'ACTIVE', label: 'Active Plans' },
+                { key: 'MATURITY', label: 'Maturity' },
+                { key: 'COMPLETED', label: 'Completed' },
+              ] as const
+            ).map((filter) => {
+              const active = mobilePlanFilter === filter.key;
+              return (
+                <button
+                  key={filter.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setMobilePlanFilter(filter.key)}
+                  className={`h-8 shrink-0 whitespace-nowrap rounded-full border px-4 text-[12px] leading-[16px] font-medium transition-all active:scale-95 ${
+                    active
+                      ? 'border-primary-container/60 bg-surface-high text-primary-container'
+                      : 'border-outline-variant/30 bg-surface-low text-on-surface-variant hover:bg-surface-high hover:text-on-surface'
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
           </div>
 
-          {activePlans.length === 0 ? (
-            <div className="space-y-3 rounded-xl border border-outline-variant/60 bg-surface-low p-6 text-center">
+          {/* Plan cards */}
+          {mobilePlanList.length === 0 ? (
+            <div className="space-y-3 rounded-xl border border-outline-variant/40 bg-surface-container p-6 text-center">
               <span className="material-symbols-outlined text-3xl text-on-surface-variant">savings</span>
               <div>
-                <p className="text-[14px] font-semibold text-on-surface">No active plans yet</p>
+                <p className="text-[14px] font-semibold text-on-surface">
+                  {mobilePlanFilter === 'COMPLETED'
+                    ? 'No completed plans yet'
+                    : mobilePlanFilter === 'MATURITY'
+                      ? 'No plans maturing soon'
+                      : 'No active plans yet'}
+                </p>
                 <p className="mt-1 text-[12px] text-on-surface-variant">
-                  Start an investment plan to earn daily profits automatically.
+                  {mobilePlanFilter === 'COMPLETED'
+                    ? 'Matured and early-exited vaults will appear here.'
+                    : mobilePlanFilter === 'MATURITY'
+                      ? 'Vaults with one month or less remaining show up here.'
+                      : 'Start an investment plan to earn daily profits automatically.'}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setMobileSection('NEW_PLAN')}
-                className="h-10 w-full rounded-lg bg-primary-container text-[12px] font-bold text-on-primary-fixed active:scale-95 transition-all"
-              >
-                Open a Plan
-              </button>
+              {mobilePlanFilter !== 'COMPLETED' && (
+                <button
+                  type="button"
+                  onClick={() => setMobileSection('NEW_PLAN')}
+                  className="h-10 w-full rounded-lg bg-primary-container text-[12px] font-bold text-on-primary-fixed active:scale-95 transition-all"
+                >
+                  Open a Plan
+                </button>
+              )}
             </div>
           ) : (
-            activePlans.map((pos) => {
+            mobilePlanList.map((pos) => {
+              const isActive = pos.status === 'ACTIVE';
+              const isCompleted = pos.status === 'COMPLETED';
+              const startMs = new Date(pos.created_at).getTime();
+              const maturityMs = Number.isNaN(startMs)
+                ? NaN
+                : new Date(
+                    new Date(startMs).setMonth(new Date(startMs).getMonth() + Math.max(1, pos.duration_months))
+                  ).getTime();
+              const elapsedPct =
+                Number.isNaN(startMs) || Number.isNaN(maturityMs) || maturityMs <= startMs
+                  ? 0
+                  : Math.min(
+                      100,
+                      Math.max(0, Math.round(((Date.now() - startMs) / (maturityMs - startMs)) * 100))
+                    );
+              const pctComplete = isCompleted ? 100 : elapsedPct;
               const profitEarned = Number(
                 (Number(pos.total_profit_paid || 0) + Number(pos.accrued_profit || 0)).toFixed(2)
               );
+              const dailyUnit =
+                pos.daily_profit ??
+                (Number(pos.principal_amount || 0) * (Number(pos.annual_roi_pct || 0) / 100)) / 360;
               const claimableAmt = Number(pos.claimable_profit || 0);
               const daysLeft = Number(pos.days_until_next_payout || 0);
               const maturityDate = new Date(pos.created_at);
@@ -1308,106 +1415,146 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
               const maturityLabel = Number.isNaN(maturityDate.getTime())
                 ? '—'
                 : maturityDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+              const vaultName =
+                pos.duration_months >= 24
+                  ? 'Wealth Vault'
+                  : pos.duration_months <= 6
+                    ? 'Starter Vault'
+                    : 'Growth Vault';
               const isBusyClaim = claimingId === pos.id;
 
               return (
                 <article
                   key={`mob-active-${pos.id}`}
-                  className="space-y-3 rounded-xl border border-outline-variant/60 bg-surface-low p-4"
+                  className="space-y-3 rounded-xl border border-outline-variant/40 bg-surface-container p-4"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary-container/25 bg-primary-container/15 text-primary-container">
-                        <span className="material-symbols-outlined text-[18px]">savings</span>
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="truncate text-[14px] leading-[20px] font-semibold text-on-surface">
-                          {pos.duration_months}-Month Growth Vault
-                        </h3>
-                        <p className="text-[11px] leading-[14px] text-on-surface-variant">
-                          {pos.package_code} · {pos.annual_roi_pct}% APR
-                        </p>
-                      </div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] leading-[20px] font-semibold text-on-surface">
+                        {pos.duration_months}-Month {vaultName}
+                      </h3>
+                      <p className="mt-0.5 truncate font-mono-tabular text-[11px] leading-[14px] tabular-nums text-on-surface-variant">
+                        ID: #{pos.id.slice(0, 8).toUpperCase()}
+                      </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-secondary/15 px-2 py-0.5 text-[10px] leading-[14px] font-semibold text-secondary">
-                      Active
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] leading-[14px] font-medium ${
+                        isActive
+                          ? 'bg-secondary/15 text-secondary'
+                          : isCompleted
+                            ? 'bg-secondary/15 text-secondary'
+                            : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
+                      }`}
+                    >
+                      {isActive ? 'Active' : isCompleted ? 'Completed' : 'Exited'}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 rounded-lg border border-outline-variant/30 bg-surface-container p-3 text-[11px] leading-[14px]">
+                  <div className="grid grid-cols-2 gap-3 rounded-lg border border-outline-variant/20 bg-surface-low p-3">
                     <div>
-                      <p className="text-on-surface-variant">Investment Amount</p>
-                      <p className="mt-0.5 font-mono-tabular text-[13px] leading-[18px] font-bold tabular-nums text-on-surface">
+                      <span className="block text-[11px] leading-[14px] text-on-surface-variant">
+                        Investment
+                      </span>
+                      <span className="mt-0.5 block font-mono-tabular text-[14px] leading-[20px] font-semibold tabular-nums text-on-surface">
                         ${formatUsd(pos.principal_amount)}
-                      </p>
+                      </span>
                     </div>
                     <div>
-                      <p className="text-on-surface-variant">Profit Earned</p>
-                      <p className="mt-0.5 font-mono-tabular text-[13px] leading-[18px] font-bold tabular-nums text-secondary">
+                      <span className="block text-[11px] leading-[14px] text-on-surface-variant">
+                        Profit Earned
+                      </span>
+                      <span className="mt-0.5 block font-mono-tabular text-[14px] leading-[20px] font-semibold tabular-nums text-secondary">
                         +${formatUsd(profitEarned)}
-                      </p>
+                      </span>
                     </div>
                     <div>
-                      <p className="text-on-surface-variant">Maturity Date</p>
-                      <p className="mt-0.5 text-[12px] leading-[16px] font-semibold text-on-surface">
+                      <span className="block text-[11px] leading-[14px] text-on-surface-variant">
+                        Daily Profit
+                      </span>
+                      <span className="mt-0.5 block font-mono-tabular text-[13px] leading-[18px] font-medium tabular-nums text-secondary">
+                        +${formatDailyRate(Number(dailyUnit))}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] leading-[14px] text-on-surface-variant">
+                        Maturity Date
+                      </span>
+                      <span className="mt-0.5 block text-[13px] leading-[18px] tabular-nums text-on-surface">
                         {maturityLabel}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-on-surface-variant">Next Payout</p>
-                      <p className="mt-0.5 text-[12px] leading-[16px] font-semibold text-on-surface">
-                        {daysLeft > 0 ? `in ${daysLeft} day${daysLeft === 1 ? '' : 's'}` : 'Ready'}
-                      </p>
+                      </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={isBusyClaim}
-                      onClick={() => {
-                        if (claimableAmt > 0) {
-                          handleClaimMonthlyProfit(pos);
-                        } else {
-                          setNotice({
-                            type: 'ok',
-                            text:
-                              daysLeft > 0
-                                ? `Profit for this vault unlocks in ${daysLeft} day${
-                                    daysLeft === 1 ? '' : 's'
-                                  }. Daily profit keeps accruing in your Profit Balance until the 30-day unlock.`
-                                : 'Profit for this vault is locked until the next 30-day unlock.',
-                          });
-                        }
-                      }}
-                      className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary-container text-[12px] font-bold text-on-primary-fixed hover:bg-primary disabled:opacity-50 active:scale-95 transition-all"
-                    >
-                      {isBusyClaim
-                        ? 'Withdrawing...'
-                        : claimableAmt > 0
-                          ? `Withdraw Profit (+$${formatUsd(claimableAmt)})`
-                          : 'Withdraw Profit'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEmergencyTarget(pos)}
-                      className="flex h-10 shrink-0 items-center justify-center rounded-lg border border-[#ff3b3b]/35 bg-[#ff3b3b]/10 px-3 text-[11px] font-semibold text-[#ff3b3b] active:scale-95 transition-all"
-                    >
-                      Emergency Exit
-                    </button>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] leading-[14px] text-on-surface-variant">
+                        Term Progress
+                      </span>
+                      <span className="font-mono-tabular text-[12px] leading-[16px] font-medium tabular-nums text-primary">
+                        {pctComplete}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-surface-highest">
+                      <div
+                        className="h-full rounded-full bg-primary-container transition-[width] duration-500"
+                        style={{ width: `${pctComplete}%` }}
+                      />
+                    </div>
                   </div>
+
+                  {isActive ? (
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={isBusyClaim}
+                        onClick={() => {
+                          if (claimableAmt > 0) {
+                            handleClaimMonthlyProfit(pos);
+                          } else {
+                            setNotice({
+                              type: 'ok',
+                              text:
+                                daysLeft > 0
+                                  ? `Profit for this vault unlocks in ${daysLeft} day${
+                                      daysLeft === 1 ? '' : 's'
+                                    }. Daily profit keeps accruing in your Profit Balance until the 30-day unlock.`
+                                  : 'Profit for this vault is locked until the next 30-day unlock.',
+                            });
+                          }
+                        }}
+                        className="h-11 rounded-lg bg-primary-container text-[13px] leading-[18px] font-semibold text-on-primary-fixed hover:bg-primary disabled:opacity-50 active:scale-95 transition-all"
+                      >
+                        {isBusyClaim ? 'Withdrawing...' : 'Withdraw Profit'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEmergencyTarget(pos)}
+                        className="h-11 rounded-lg border border-error/40 bg-surface-high/60 text-[13px] leading-[18px] font-semibold text-error hover:bg-error-container/30 active:scale-95 transition-all"
+                      >
+                        Emergency Exit
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="pt-1 text-[11px] leading-[14px] text-on-surface-variant">
+                      {isCompleted
+                        ? 'Principal returned · Vault matured'
+                        : 'Principal returned after early exit'}
+                    </p>
+                  )}
                 </article>
               );
             })
           )}
 
-          <button
-            type="button"
-            onClick={() => setMobileSection('NEW_PLAN')}
-            className="flex h-11 w-full items-center justify-center rounded-lg border border-outline-variant/60 bg-surface-low text-[13px] font-semibold text-on-surface active:scale-95 transition-all"
-          >
-            + Start New Plan
-          </button>
+          {mobilePlanFilter !== 'COMPLETED' && (
+            <button
+              type="button"
+              onClick={() => setMobileSection('NEW_PLAN')}
+              className="flex h-11 w-full items-center justify-center rounded-lg border border-outline-variant/60 bg-surface-low text-[13px] font-semibold text-on-surface active:scale-95 transition-all"
+            >
+              + Start New Plan
+            </button>
+          )}
         </div>
       )}
 
