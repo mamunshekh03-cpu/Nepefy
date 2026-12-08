@@ -254,6 +254,18 @@ html:not(.icon-font-ready) .material-symbols-outlined {
   height: 0;
 }
 
+/* Same for the window scroller (desktop / wide viewports scroll on html). */
+html.root-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.root-no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 @keyframes nepefyMarkPulse {
   0% {
     transform: scale(0.96);

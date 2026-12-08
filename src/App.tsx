@@ -248,12 +248,18 @@ export default function App() {
     activeTabRef.current = activeTab;
   }, [activeTab]);
 
-  // Market + Home pages: remove the mobile #root vertical scrollbar so its
-  // track space is given back to the page (fits to the screen edges).
+  // Market + Home pages: remove the vertical scrollbar so its track space
+  // is given back to the page (fits to the screen edges). Logged-in users
+  // land on these tabs after the LOGIN guest view, so the guest-view check
+  // must only apply while logged out (otherwise Home keeps its scrollbar).
   useEffect(() => {
-    const hideRootScrollbar =
-      activeTab === 'market' || (activeTab === 'overview' && (!user || guestView === 'HOME'));
-    document.getElementById('root')?.classList.toggle('root-no-scrollbar', hideRootScrollbar);
+    const hideRootScrollbar = user
+      ? activeTab === 'market' || activeTab === 'overview'
+      : guestView === 'HOME';
+    const root = document.getElementById('root');
+    root?.classList.toggle('root-no-scrollbar', hideRootScrollbar);
+    if (root) root.style.scrollbarWidth = hideRootScrollbar ? 'none' : '';
+    document.documentElement.classList.toggle('root-no-scrollbar', hideRootScrollbar);
   }, [activeTab, user, guestView]);
 
   // Mobile scrolls inside #root (html/body are locked there); whenever the
@@ -1824,7 +1830,7 @@ export default function App() {
             ] as const
           ).map((item) => {
             const Icon = item.icon;
-            const isActive = item.key !== 'market' && activeTab === item.key;
+            const isActive = activeTab === item.key;
             return (
               <button
                 key={item.key}
