@@ -36,7 +36,7 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
   useEffect(() => {
     if (!hasMarkets) return;
 
-    const speedPxPerSec = large ? 60 : SPEED_PX_PER_SEC;
+    const speedPxPerSec = large ? 30 : SPEED_PX_PER_SEC;
     let rafId = 0;
     let lastTime = performance.now();
 
