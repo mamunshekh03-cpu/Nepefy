@@ -5,6 +5,9 @@ import { CryptoIcon } from './CryptoIcon';
 interface LiveCoinTickerProps {
   markets: MarketPair[];
   onSelectCoin?: (symbol: string) => void;
+  /** Larger pill chips with the selected coin highlighted (Market page). Homepage keeps the compact strip. */
+  large?: boolean;
+  selectedSymbol?: string;
 }
 
 function formatTickerPrice(price: number): string {
@@ -23,7 +26,7 @@ function formatTickerPrice(price: number): string {
 
 const SPEED_PX_PER_SEC = 32; // Calm, readable right-to-left speed
 
-export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelectCoin }) => {
+export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelectCoin, large = false, selectedSymbol }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const firstCopyRef = useRef<HTMLDivElement | null>(null);
   const offsetRef = useRef(0);
@@ -33,6 +36,7 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
   useEffect(() => {
     if (!hasMarkets) return;
 
+    const speedPxPerSec = large ? 60 : SPEED_PX_PER_SEC;
     let rafId = 0;
     let lastTime = performance.now();
 
@@ -46,7 +50,7 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
         const loopWidth = firstCopy.offsetWidth;
         if (loopWidth > 0) {
           if (!pausedRef.current) {
-            offsetRef.current += dt * SPEED_PX_PER_SEC;
+            offsetRef.current += dt * speedPxPerSec;
             if (offsetRef.current >= loopWidth) {
               offsetRef.current -= loopWidth;
             }
@@ -62,7 +66,7 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [hasMarkets]);
+  }, [hasMarkets, large]);
 
   if (!hasMarkets) {
     return (
@@ -76,16 +80,26 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
     <div ref={refProp} className="flex items-center shrink-0" key={trackKey}>
       {markets.map((pair) => {
         const up = Number(pair.change_24h_pct || 0) >= 0;
+        const isSelected = large && selectedSymbol === pair.symbol;
         return (
           <button
             key={`${trackKey}-${pair.symbol}`}
             type="button"
             onClick={() => onSelectCoin?.(pair.symbol)}
             title={`Trade ${pair.symbol} on Spot Market`}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs hover:bg-[#171717] rounded-md transition-colors whitespace-nowrap shrink-0"
+            aria-pressed={large ? isSelected : undefined}
+            className={
+              large
+                ? `inline-flex items-center gap-2 mx-1 px-3.5 py-2 text-sm rounded-full border transition-colors whitespace-nowrap shrink-0 ${
+                    isSelected
+                      ? 'bg-[#F0B90B]/10 border-[#F0B90B]/35'
+                      : 'bg-white/[0.03] border-white/[0.06] hover:bg-white/[0.06]'
+                  }`
+                : 'inline-flex items-center gap-2 px-3.5 py-1.5 text-xs hover:bg-[#171717] rounded-md transition-colors whitespace-nowrap shrink-0'
+            }
           >
-            <CryptoIcon symbol={pair.base_asset} size="xs" />
-            <span className="font-semibold text-[#E2E2EA]">{pair.base_asset}</span>
+            <CryptoIcon symbol={pair.base_asset} size={large ? 'sm' : 'xs'} />
+            <span className={`font-semibold ${isSelected ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'}`}>{pair.base_asset}</span>
             <span className="font-mono-tabular font-medium text-[#D3C5AC]">
               ${formatTickerPrice(pair.current_price)}
             </span>
@@ -97,9 +111,11 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
               {up ? '+' : ''}
               {Number(pair.change_24h_pct || 0).toFixed(2)}%
             </span>
-            <span className="ml-1.5 text-[#262626] select-none" aria-hidden="true">
-              |
-            </span>
+            {!large ? (
+              <span className="ml-1.5 text-[#262626] select-none" aria-hidden="true">
+                |
+              </span>
+            ) : null}
           </button>
         );
       })}
@@ -114,12 +130,18 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
       onMouseLeave={() => {
         pausedRef.current = false;
       }}
-      className="relative flex-1 min-w-0 h-9 overflow-hidden flex items-center"
+      onTouchStart={() => {
+        pausedRef.current = true;
+      }}
+      onTouchEnd={() => {
+        pausedRef.current = false;
+      }}
+      className={`relative flex-1 min-w-0 ${large ? 'h-11' : 'h-9'} overflow-hidden flex items-center`}
       aria-label="Live cryptocurrency market prices"
     >
       {/* Subtle Left & Right Edge Fades */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#0a0a0a] to-transparent z-10" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0a0a0a] to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-[#0a0a0a]/90 to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#0a0a0a]/90 to-transparent z-10" />
 
       <div ref={trackRef} className="flex items-center w-max shrink-0 will-change-transform">
         {renderTrackItems('track-a', firstCopyRef)}

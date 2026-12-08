@@ -3,6 +3,7 @@ import { Search, TrendingDown, TrendingUp } from 'lucide-react';
 import { formatUsd, getPriceDecimals } from '../lib/api';
 import type { MarketPair } from '../types';
 import { CryptoIcon } from './CryptoIcon';
+import { LiveCoinTicker } from './LiveCoinTicker';
 
 interface HeroMarketBoardProps {
   markets: MarketPair[];
@@ -276,35 +277,33 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
         ) : null}
       </div>
 
-      {/* Coin Switcher Tabs */}
-      <div
-        className={
-          showAllCoins
-            ? 'flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-            : 'flex items-center gap-1.5 flex-wrap'
-        }
-      >
-        {boardPairs.map((pair) => {
-          const isSelected = pair.symbol === activePair.symbol;
-          return (
-            <button
-              key={pair.symbol}
-              type="button"
-              onClick={() => onSelectSymbol(pair.symbol)}
-              className={`inline-flex items-center gap-1.5 rounded-full font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                showAllCoins ? 'px-3.5 py-2 text-sm' : 'px-3 py-1.5 text-xs'
-              } ${
-                isSelected
-                  ? 'bg-[#F0B90B]/10 text-[#F0B90B]'
-                  : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-white/[0.04]'
-              }`}
-            >
-              <CryptoIcon symbol={pair.symbol} size="xs" />
-              <span>{pair.base_asset}</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Live coin ticker (Market page: moves right → left) / Coin Switcher Tabs (homepage hero) */}
+      {showAllCoins ? (
+        <div data-testid="market-live-ticker" className="min-w-0">
+          <LiveCoinTicker markets={markets} onSelectCoin={onSelectSymbol} selectedSymbol={activePair.symbol} large />
+        </div>
+      ) : (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {boardPairs.map((pair) => {
+            const isSelected = pair.symbol === activePair.symbol;
+            return (
+              <button
+                key={pair.symbol}
+                type="button"
+                onClick={() => onSelectSymbol(pair.symbol)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  isSelected
+                    ? 'bg-[#F0B90B]/10 text-[#F0B90B]'
+                    : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-white/[0.04]'
+                }`}
+              >
+                <CryptoIcon symbol={pair.symbol} size="xs" />
+                <span>{pair.base_asset}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Active Coin Price Header */}
       <div className="flex items-center justify-between gap-4 pt-1">
