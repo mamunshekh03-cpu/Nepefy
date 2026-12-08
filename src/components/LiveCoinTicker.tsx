@@ -5,7 +5,7 @@ import { CryptoIcon } from './CryptoIcon';
 interface LiveCoinTickerProps {
   markets: MarketPair[];
   onSelectCoin?: (symbol: string) => void;
-  /** Larger pill chips with the selected coin highlighted (Market page). Homepage keeps the compact strip. */
+  /** Boxless, larger-text moving ticker for the Market page; the selected coin's symbol is gold. Homepage keeps the compact strip. */
   large?: boolean;
   selectedSymbol?: string;
 }
@@ -36,7 +36,7 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
   useEffect(() => {
     if (!hasMarkets) return;
 
-    const speedPxPerSec = large ? 30 : SPEED_PX_PER_SEC;
+    const speedPxPerSec = large ? 15 : SPEED_PX_PER_SEC;
     let rafId = 0;
     let lastTime = performance.now();
 
@@ -90,11 +90,7 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
             aria-pressed={large ? isSelected : undefined}
             className={
               large
-                ? `inline-flex items-center gap-2 mx-1 px-3.5 py-2 text-sm rounded-full border transition-colors whitespace-nowrap shrink-0 ${
-                    isSelected
-                      ? 'bg-[#F0B90B]/10 border-[#F0B90B]/35'
-                      : 'bg-white/[0.03] border-white/[0.06] hover:bg-white/[0.06]'
-                  }`
+                ? 'inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-md transition-colors whitespace-nowrap shrink-0 hover:bg-white/[0.05]'
                 : 'inline-flex items-center gap-2 px-3.5 py-1.5 text-xs hover:bg-[#171717] rounded-md transition-colors whitespace-nowrap shrink-0'
             }
           >
@@ -111,11 +107,9 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
               {up ? '+' : ''}
               {Number(pair.change_24h_pct || 0).toFixed(2)}%
             </span>
-            {!large ? (
-              <span className="ml-1.5 text-[#262626] select-none" aria-hidden="true">
-                |
-              </span>
-            ) : null}
+            <span className="ml-1.5 text-[#262626] select-none" aria-hidden="true">
+              |
+            </span>
           </button>
         );
       })}
@@ -136,7 +130,7 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
       onTouchEnd={() => {
         pausedRef.current = false;
       }}
-      className={`relative flex-1 min-w-0 ${large ? 'h-11' : 'h-9'} overflow-hidden flex items-center`}
+      className="relative flex-1 min-w-0 h-9 overflow-hidden flex items-center"
       aria-label="Live cryptocurrency market prices"
     >
       {/* Subtle Left & Right Edge Fades */}
