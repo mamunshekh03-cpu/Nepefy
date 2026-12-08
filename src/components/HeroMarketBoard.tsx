@@ -239,7 +239,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
     <div
       className={
         showAllCoins
-          ? '-mx-[6px] rounded-2xl bg-gradient-to-b from-[#0a0a0a] to-[#000000] px-2 py-4 space-y-3 sm:mx-0 sm:rounded-3xl sm:p-5'
+          ? '-mx-[10px] rounded-2xl bg-gradient-to-b from-[#0a0a0a] to-[#000000] px-2 py-4 space-y-3 sm:mx-0 sm:rounded-3xl sm:p-5'
           : 'rounded-3xl bg-gradient-to-b from-[#0a0a0a] to-[#000000] p-5 space-y-3'
       }
     >
