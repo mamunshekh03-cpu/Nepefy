@@ -248,11 +248,13 @@ export default function App() {
     activeTabRef.current = activeTab;
   }, [activeTab]);
 
-  // Market page: remove the mobile #root vertical scrollbar so its track
-  // space is given back to the page (fits to the 1mm side gaps).
+  // Market + Home pages: remove the mobile #root vertical scrollbar so its
+  // track space is given back to the page (fits to the screen edges).
   useEffect(() => {
-    document.getElementById('root')?.classList.toggle('market-no-scrollbar', activeTab === 'market');
-  }, [activeTab]);
+    const hideRootScrollbar =
+      activeTab === 'market' || (activeTab === 'overview' && (!user || guestView === 'HOME'));
+    document.getElementById('root')?.classList.toggle('root-no-scrollbar', hideRootScrollbar);
+  }, [activeTab, user, guestView]);
 
   // Mobile scrolls inside #root (html/body are locked there); whenever the
   // visible tab/view changes, bring that container (and the window on
