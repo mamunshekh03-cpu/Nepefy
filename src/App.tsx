@@ -248,6 +248,12 @@ export default function App() {
     activeTabRef.current = activeTab;
   }, [activeTab]);
 
+  // Market page: remove the mobile #root vertical scrollbar so its track
+  // space is given back to the page (fits to the 1mm side gaps).
+  useEffect(() => {
+    document.getElementById('root')?.classList.toggle('market-no-scrollbar', activeTab === 'market');
+  }, [activeTab]);
+
   // Mobile scrolls inside #root (html/body are locked there); whenever the
   // visible tab/view changes, bring that container (and the window on
   // desktop) back to the top so a new page never opens mid-scroll.
