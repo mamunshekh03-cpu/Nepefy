@@ -415,15 +415,42 @@ export interface StakingPosition {
   annual_roi_pct: number;
   principal_amount: number;
   total_profit_paid: number;
+  total_profit_withdrawn?: number;
   months_paid: number;
   quarters_paid: number;
   total_quarters: number;
   monthly_draw_entries: number;
   next_payout_at: string;
-  status: 'ACTIVE' | 'COMPLETED' | 'EMERGENCY_WITHDRAWN';
+  status:
+    | 'ACTIVE'
+    | 'LOCKED'
+    | 'MATURED'
+    | 'COMPLETED'
+    | 'EMERGENCY_WITHDRAWN'
+    | 'EXIT_REQUESTED'
+    | 'EXIT_NOT_ELIGIBLE'
+    | 'EXIT_APPROVED'
+    | 'EXIT_REJECTED'
+    | 'EXIT_SETTLED';
   penalty_amount?: number;
   emergency_payout_at?: string | null;
   created_at: string;
+  min_lockin_months?: number;
+  lockin_end_at?: string | null;
+  last_profit_credit_month?: number;
+  principal_returned?: number;
+  matured_at?: string | null;
+  maturity_date?: string;
+  exit_requested_at?: string | null;
+  exit_settled_at?: string | null;
+  exit_eligibility?: 'LOCKIN_BLOCKED' | 'NEGATIVE' | 'ZERO' | 'ELIGIBLE' | null;
+  exit_message?: string;
+  exit_final_refund?: number;
+  exit_penalty_amount?: number;
+  exit_balance_after_penalty?: number;
+  exit_recovered_profit?: number;
+  exit_penalty_rate?: number;
+  lockin_complete?: boolean;
   monthly_profit?: number;
   daily_profit?: number;
   accrued_days?: number;
@@ -438,6 +465,42 @@ export interface StakingPosition {
   emergency_penalty_rate?: number;
   emergency_penalty_amount?: number;
   emergency_net_principal?: number;
+}
+
+export interface StakingExitSettlement {
+  principal: number;
+  penaltyRate: number;
+  penaltyAmount: number;
+  balanceAfterPenalty: number;
+  totalProfitWithdrawn: number;
+  finalRefund: number;
+  lockInMonths: number;
+  lockInComplete: boolean;
+  lockInEndsAt: string | null;
+  eligibility: 'LOCKIN_BLOCKED' | 'NEGATIVE' | 'ZERO' | 'ELIGIBLE';
+  message: string;
+}
+
+export interface StakingExitRequest {
+  id: string;
+  position_id: string;
+  user_id: string;
+  user_name?: string;
+  user_email?: string;
+  package_code: string;
+  principal: number;
+  penalty_amount: number;
+  balance_after_penalty: number;
+  total_profit_withdrawn: number;
+  final_refund: number;
+  eligibility: 'LOCKIN_BLOCKED' | 'NEGATIVE' | 'ZERO' | 'ELIGIBLE';
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SETTLED' | 'BLOCKED';
+  reason?: string | null;
+  requested_at: string;
+  reviewed_at?: string | null;
+  reviewed_by?: string | null;
+  settled_at?: string | null;
+  admin_note?: string | null;
 }
 
 export interface StakingDailyLog {
@@ -455,6 +518,9 @@ export interface StakingProfitSummary {
   totalProfitBalance: number;
   unlockedWithdrawableProfit: number;
   lockedDailyProfit: number;
+  pendingAccrualProfit?: number;
+  totalProfitWithdrawn?: number;
+  totalProfitCredited?: number;
   dailyRateTotal: number;
   monthlyRateTotal: number;
 }

@@ -14,6 +14,7 @@ import type {
   PresaleTicket,
   ReferralItem,
   SpotTrade,
+  StakingExitRequest,
   StakingPosition,
   UserProfile,
   WithdrawRequest,
@@ -38,6 +39,7 @@ export interface AdminOverviewData {
   trades: SpotTrade[];
   spotHoldings?: AdminCoinHolding[];
   staking: StakingPosition[];
+  stakingExitRequests?: StakingExitRequest[];
   presaleRounds: PresaleRound[];
   presaleTickets: PresaleTicket[];
   luckyDraws: LuckyDraw[];
@@ -69,6 +71,15 @@ export type AdminTab =
 
 export type UserFilter = 'ALL' | 'ACTIVE' | 'INACTIVE' | 'VERIFIED' | 'UNVERIFIED';
 
+export type StakingFilter =
+  | 'ALL'
+  | 'ACTIVE'
+  | 'MATURED'
+  | 'EXIT_REQUESTED'
+  | 'EXIT_SETTLED'
+  | 'COMPLETED'
+  | 'EMERGENCY_WITHDRAWN';
+
 export interface AdminMetrics {
   totalMain: number;
   totalClaimable: number;
@@ -90,6 +101,14 @@ export interface AdminMetrics {
   activeStakingCount: number;
   totalStakedPrincipal: number;
   totalStakingProfitPaid: number;
+  maturedStakingCount?: number;
+  maturedPrincipal?: number;
+  totalProfitWithdrawn?: number;
+  pendingExitRequests?: number;
+  blockedExitRequests?: number;
+  settledExitRefunds?: number;
+  earlyExitPenalties?: number;
+  recoveredProfit?: number;
   pendingPresaleTickets: number;
   pendingReferrals: number;
   totalPendingQueue: number;

@@ -1,23 +1,93 @@
 import React from 'react';
 import { apiFetch, formatDateTime, formatUsd } from '../../lib/api';
-import type { PresaleTicket, StakingPosition } from '../../types';
-import type { AdminMetrics, AdminOverviewData, RunActionFn } from './adminTypes';
+import type { PresaleTicket, StakingExitRequest, StakingPosition } from '../../types';
+import type { AdminMetrics, AdminOverviewData, RunActionFn, StakingFilter } from './adminTypes';
 
 interface AdminStakingTabProps {
+  data: AdminOverviewData;
   metrics: AdminMetrics;
-  stakingFilter: 'ALL' | 'ACTIVE' | 'COMPLETED' | 'EMERGENCY_WITHDRAWN';
-  setStakingFilter: (v: 'ALL' | 'ACTIVE' | 'COMPLETED' | 'EMERGENCY_WITHDRAWN') => void;
+  stakingFilter: StakingFilter;
+  setStakingFilter: (v: StakingFilter) => void;
   filteredStaking: StakingPosition[];
   runAction: RunActionFn;
 }
 
+const STAKING_FILTERS: { key: StakingFilter; label: string }[] = [
+  { key: 'ALL', label: 'All' },
+  { key: 'ACTIVE', label: 'Active' },
+  { key: 'MATURED', label: 'Matured' },
+  { key: 'EXIT_REQUESTED', label: 'Exit Pending' },
+  { key: 'EXIT_SETTLED', label: 'Exited' },
+];
+
+function stakingStatusLabel(status: StakingPosition['status']): string {
+  switch (status) {
+    case 'ACTIVE':
+      return 'ACTIVE';
+    case 'MATURED':
+    case 'COMPLETED':
+      return 'MATURED';
+    case 'EXIT_REQUESTED':
+      return 'EXIT REQUESTED';
+    case 'EXIT_SETTLED':
+      return 'EXITED';
+    case 'EXIT_APPROVED':
+      return 'EXIT APPROVED';
+    case 'EXIT_REJECTED':
+      return 'EXIT REJECTED';
+    case 'EXIT_NOT_ELIGIBLE':
+      return 'NOT ELIGIBLE';
+    case 'EMERGENCY_WITHDRAWN':
+      return 'EMERGENCY EXIT';
+    case 'LOCKED':
+      return 'LOCKED';
+    default:
+      return String(status);
+  }
+}
+
+function exitStatusTone(status: StakingExitRequest['status']): string {
+  switch (status) {
+    case 'PENDING':
+      return 'text-[#F0B90B] border-[#F0B90B]/40 bg-[#F0B90B]/10';
+    case 'SETTLED':
+    case 'APPROVED':
+      return 'text-[#3FE397] border-[#3FE397]/40 bg-[#3FE397]/10';
+    case 'BLOCKED':
+    case 'REJECTED':
+      return 'text-[#FF6B6B] border-[#FF6B6B]/40 bg-[#FF6B6B]/10';
+    default:
+      return 'text-[#9B8F79] border-[#262626] bg-[#171717]';
+  }
+}
+
 export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
+  data,
   metrics,
   stakingFilter,
   setStakingFilter,
   filteredStaking,
   runAction,
 }) => {
+  const exitRequests = data.stakingExitRequests || [];
+  const pendingExits = exitRequests.filter((r) => r.status === 'PENDING');
+  const blockedExits = exitRequests.filter((r) => r.status === 'BLOCKED');
+
+  const approveExit = (requestId: string) =>
+    runAction(async () => {
+      const result = await apiFetch(`/api/admin/staking/exit-requests/${requestId}/approve`, { method: 'POST' });
+      return result?.message || 'Emergency Exit approved.';
+    });
+
+  const rejectExit = (requestId: string) =>
+    runAction(async () => {
+      const result = await apiFetch(`/api/admin/staking/exit-requests/${requestId}/reject`, {
+        method: 'POST',
+        body: JSON.stringify({ note: 'Rejected by admin' }),
+      });
+      return result?.message || 'Emergency Exit request rejected.';
+    });
+
   return (
     <div className="space-y-5">
       {/* Hairline 3-Column Vault Operations Strip */}
@@ -29,7 +99,8 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
               ${formatUsd(metrics.totalStakedPrincipal)}
             </div>
             <p className="mt-1 text-xs text-[#9B8F79] font-mono-tabular">
-              {metrics.activeStakingCount} active · ${formatUsd(metrics.totalStakingProfitPaid)} paid
+              {metrics.activeStakingCount} active · {metrics.maturedStakingCount || 0} matured · $
+              {formatUsd(metrics.totalStakingProfitPaid)} profit paid
             </p>
           </div>
           <div className="text-xs text-[#9B8F79] pt-2 border-t border-[#262626] font-mono-tabular">
@@ -45,33 +116,130 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                 Automated
               </span>
             </div>
-            <h3 className="mt-1 text-sm font-semibold text-[#E2E2EA]">Auto Daily Profit Accrual</h3>
+            <h3 className="mt-1 text-sm font-semibold text-[#E2E2EA]">Monthly Profit Credit Engine</h3>
             <p className="mt-1 text-xs text-[#9B8F79]">
-              Automatically credits 1 day of APR profit every day at 12:00 AM to users&apos; Profit Balance (locked until 30-day cycle completes).
+              Automatically credits one month of APR profit to the user&apos;s Profit Wallet on every monthly anniversary. Each credit is ledger-keyed, so it can never be paid twice.
             </p>
           </div>
           <div className="pt-2 border-t border-[#262626] text-xs font-mono-tabular text-[#9B8F79]">
-            Runs automatically every 60s · No manual action needed
+            Runs automatically every 60s · ${formatUsd(metrics.totalProfitWithdrawn || 0)} withdrawn by users
           </div>
         </div>
 
         <div className="p-5 flex flex-col justify-between space-y-3">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#F0B90B]">Monthly Yield Distribution</span>
-              <span className="px-2 py-0.5 text-xs font-semibold bg-[#3FE397]/12 text-[#3FE397] border border-[#3FE397]/30 rounded">
-                Automated
+              <span className="text-xs font-medium text-[#F0B90B]">Emergency Exit Control</span>
+              <span className="px-2 py-0.5 text-xs font-semibold bg-[#F0B90B]/12 text-[#F0B90B] border border-[#F0B90B]/30 rounded">
+                {metrics.pendingExitRequests || 0} pending
               </span>
             </div>
-            <h3 className="mt-1 text-sm font-semibold text-[#E2E2EA]">Auto 30-Day Cycle Unlock</h3>
+            <h3 className="mt-1 text-sm font-semibold text-[#E2E2EA]">Lock-in &amp; 5% Penalty</h3>
             <p className="mt-1 text-xs text-[#9B8F79]">
-              Automatically unlocks each completed 30-day staking cycle and transfers APR profit directly to Claimable Wallet.
+              Exits unlock only after the plan lock-in. Settlement: principal − 5% penalty − withdrawn profit. Negative balances are blocked; zero refunds settle automatically.
             </p>
           </div>
           <div className="pt-2 border-t border-[#262626] text-xs font-mono-tabular text-[#9B8F79]">
-            Settles automatically at Day 30 · No manual action needed
+            {metrics.blockedExitRequests || 0} blocked · ${formatUsd(metrics.earlyExitPenalties || 0)} penalties · ${formatUsd(metrics.settledExitRefunds || 0)} refunded
           </div>
         </div>
+      </div>
+
+      {/* Emergency Exit Requests */}
+      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[#E2E2EA]">Emergency Exit Requests</h2>
+            <p className="text-xs text-[#9B8F79] mt-0.5">
+              {pendingExits.length} pending · {blockedExits.length} blocked · server-validated 5% penalty settlement
+            </p>
+          </div>
+          <span className="text-xs font-mono-tabular text-[#9B8F79]">
+            ${formatUsd(metrics.recoveredProfit || 0)} profit recovered
+          </span>
+        </div>
+        {exitRequests.length === 0 ? (
+          <div className="py-8 px-4 text-center text-[#9B8F79] text-xs">No Emergency Exit requests yet.</div>
+        ) : (
+          <div className="divide-y divide-[#262626]">
+            {exitRequests.slice(0, 40).map((r) => (
+              <div key={r.id} className="p-4 space-y-2.5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono-tabular text-xs text-[#E2E2EA]">{r.id}</span>
+                      <span className={`px-2 py-0.5 text-[10px] font-semibold border rounded ${exitStatusTone(r.status)}`}>
+                        {r.status}
+                      </span>
+                      <span className="px-2 py-0.5 text-[10px] font-semibold border rounded border-[#262626] text-[#9B8F79]">
+                        {r.eligibility}
+                      </span>
+                    </div>
+                    <div className="text-xs text-[#E2E2EA] mt-1">
+                      {r.user_name || r.user_id} · <span className="text-[#9B8F79] font-mono-tabular">{r.user_email}</span>
+                    </div>
+                    <div className="text-[11px] text-[#9B8F79] font-mono-tabular">
+                      Position {r.position_id} · {r.package_code} · {formatDateTime(r.requested_at)}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {r.status === 'PENDING' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => approveExit(r.id)}
+                          className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#3FE397] text-black hover:bg-[#34c984] transition-colors"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => rejectExit(r.id)}
+                          className="px-3 py-1.5 text-xs font-semibold rounded-md border border-[#FF6B6B]/40 text-[#FF6B6B] hover:bg-[#FF6B6B]/10 transition-colors"
+                        >
+                          Reject
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-xs font-mono-tabular text-[#9B8F79]">
+                        {r.reviewed_at ? formatDateTime(r.reviewed_at) : '—'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
+                  <div className="rounded-md border border-[#262626] px-2 py-1.5">
+                    <div className="text-[#9B8F79]">Principal</div>
+                    <div className="font-mono-tabular text-[#E2E2EA]">${formatUsd(r.principal)}</div>
+                  </div>
+                  <div className="rounded-md border border-[#262626] px-2 py-1.5">
+                    <div className="text-[#9B8F79]">5% Penalty</div>
+                    <div className="font-mono-tabular text-[#FFB020]">−${formatUsd(r.penalty_amount)}</div>
+                  </div>
+                  <div className="rounded-md border border-[#262626] px-2 py-1.5">
+                    <div className="text-[#9B8F79]">After Penalty</div>
+                    <div className="font-mono-tabular text-[#E2E2EA]">${formatUsd(r.balance_after_penalty)}</div>
+                  </div>
+                  <div className="rounded-md border border-[#262626] px-2 py-1.5">
+                    <div className="text-[#9B8F79]">Profit Recovered</div>
+                    <div className="font-mono-tabular text-[#FF6B6B]">−${formatUsd(r.total_profit_withdrawn)}</div>
+                  </div>
+                  <div className="rounded-md border border-[#262626] px-2 py-1.5">
+                    <div className="text-[#9B8F79]">Final Refund</div>
+                    <div
+                      className={`font-mono-tabular font-semibold ${
+                        r.final_refund < 0 ? 'text-[#FF6B6B]' : r.final_refund === 0 ? 'text-[#9B8F79]' : 'text-[#3FE397]'
+                      }`}
+                    >
+                      ${formatUsd(r.final_refund)}
+                    </div>
+                  </div>
+                </div>
+                {r.reason ? <div className="text-[11px] text-[#9B8F79] leading-relaxed">{r.reason}</div> : null}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Unified Staking Positions Table Card */}
@@ -79,16 +247,16 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
         <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-[#E2E2EA]">Staking Vault Positions</h2>
           <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
-            {(['ALL', 'ACTIVE', 'COMPLETED', 'EMERGENCY_WITHDRAWN'] as const).map((st) => (
+            {STAKING_FILTERS.map(({ key, label }) => (
               <button
-                key={st}
+                key={key}
                 type="button"
-                onClick={() => setStakingFilter(st)}
+                onClick={() => setStakingFilter(key)}
                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  stakingFilter === st ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  stakingFilter === key ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                 }`}
               >
-                {st === 'ALL' ? 'All' : st === 'EMERGENCY_WITHDRAWN' ? 'Emergency' : st.charAt(0) + st.slice(1).toLowerCase()}
+                {label}
               </button>
             ))}
           </div>
@@ -108,10 +276,24 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                     <div className="text-xs text-[#9B8F79] font-mono-tabular truncate">{s.user_email}</div>
                   </div>
                   <span className="shrink-0 text-xs font-semibold text-right">
-                    {s.status === 'EMERGENCY_WITHDRAWN' ? (
-                      <span className="text-[#F0B90B] font-mono-tabular">Emergency (-${formatUsd(s.penalty_amount || 0)})</span>
+                    {s.status === 'EMERGENCY_WITHDRAWN' || s.status === 'EXIT_SETTLED' ? (
+                      <span className="text-[#F0B90B] font-mono-tabular">
+                        {stakingStatusLabel(s.status)} (-${formatUsd(s.exit_penalty_amount || s.penalty_amount || 0)})
+                      </span>
                     ) : (
-                      <span className={s.status === 'ACTIVE' ? 'text-[#F0B90B]' : 'text-[#3FE397]'}>{s.status}</span>
+                      <span
+                        className={
+                          s.status === 'ACTIVE'
+                            ? 'text-[#F0B90B]'
+                            : s.status === 'EXIT_REQUESTED'
+                              ? 'text-[#FFB020]'
+                              : s.status === 'MATURED' || s.status === 'COMPLETED'
+                                ? 'text-[#3FE397]'
+                                : 'text-[#9B8F79]'
+                        }
+                      >
+                        {stakingStatusLabel(s.status)}
+                      </span>
                     )}
                   </span>
                 </div>
@@ -145,6 +327,10 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#9B8F79]">Profit Paid</span>
                     <span className="font-mono-tabular font-semibold text-[#3FE397]">+${formatUsd(s.total_profit_paid)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Withdrawn</span>
+                    <span className="font-mono-tabular text-[#D3C5AC]">${formatUsd(s.total_profit_withdrawn || 0)}</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 text-xs">
@@ -214,6 +400,9 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                     </td>
                     <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#3FE397]">
                       +${formatUsd(s.total_profit_paid)}
+                      <div className="text-[10px] font-normal text-[#9B8F79]">
+                        ${formatUsd(s.total_profit_withdrawn || 0)} withdrawn
+                      </div>
                     </td>
                     <td className="py-3 px-4 font-mono-tabular text-[#9B8F79] whitespace-nowrap">
                       {s.status === 'ACTIVE' ? (
@@ -223,12 +412,24 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                       )}
                     </td>
                     <td className="py-3 px-4 font-medium">
-                      {s.status === 'EMERGENCY_WITHDRAWN' ? (
+                      {s.status === 'EMERGENCY_WITHDRAWN' || s.status === 'EXIT_SETTLED' ? (
                         <span className="text-[#F0B90B] font-semibold font-mono-tabular">
-                          Emergency (-${formatUsd(s.penalty_amount || 0)})
+                          {stakingStatusLabel(s.status)} (-${formatUsd(s.exit_penalty_amount || s.penalty_amount || 0)})
                         </span>
                       ) : (
-                        <span className={s.status === 'ACTIVE' ? 'text-[#F0B90B]' : 'text-[#3FE397]'}>{s.status}</span>
+                        <span
+                          className={
+                            s.status === 'ACTIVE'
+                              ? 'text-[#F0B90B]'
+                              : s.status === 'EXIT_REQUESTED'
+                                ? 'text-[#FFB020]'
+                                : s.status === 'MATURED' || s.status === 'COMPLETED'
+                                  ? 'text-[#3FE397]'
+                                  : 'text-[#9B8F79]'
+                          }
+                        >
+                          {stakingStatusLabel(s.status)}
+                        </span>
                       )}
                     </td>
                   </tr>

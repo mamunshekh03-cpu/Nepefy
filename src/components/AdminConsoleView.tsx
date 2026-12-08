@@ -18,6 +18,7 @@ import type {
   AdminCoinHolding,
   JackpotStats,
   SpotStats,
+  StakingFilter,
   UserFilter,
 } from './admin/adminTypes';
 import { AdminDashboardTab } from './admin/AdminDashboardTab';
@@ -140,7 +141,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   const [tradeSearch, setTradeSearch] = useState('');
 
   // Staking Vault filters
-  const [stakingFilter, setStakingFilter] = useState<'ALL' | 'ACTIVE' | 'COMPLETED' | 'EMERGENCY_WITHDRAWN'>('ALL');
+  const [stakingFilter, setStakingFilter] = useState<StakingFilter>('ALL');
 
   // Coin Presale form & filters
   const [newTokenSym, setNewTokenSym] = useState('');
@@ -245,6 +246,11 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
     const activeStaking = data.staking.filter((s) => s.status === 'ACTIVE');
     const totalStakedPrincipal = activeStaking.reduce((s, p) => s + p.principal_amount, 0);
     const totalStakingProfitPaid = data.staking.reduce((s, p) => s + p.total_profit_paid, 0);
+    const maturedStaking = data.staking.filter((s) => s.status === 'MATURED' || s.status === 'COMPLETED');
+    const exitRequests = data.stakingExitRequests || [];
+    const settledExits = data.staking.filter(
+      (s) => s.status === 'EXIT_SETTLED' || s.status === 'EMERGENCY_WITHDRAWN'
+    );
 
     const pendingPresaleTickets = data.presaleTickets.filter((t) => t.result === 'PENDING').length;
     const pendingReferrals = data.referrals.filter((r) => r.status === 'PENDING_DEPOSIT').length;
@@ -273,6 +279,14 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
       activeStakingCount: activeStaking.length,
       totalStakedPrincipal,
       totalStakingProfitPaid,
+      maturedStakingCount: maturedStaking.length,
+      maturedPrincipal: maturedStaking.reduce((s, p) => s + p.principal_amount, 0),
+      totalProfitWithdrawn: data.staking.reduce((s, p) => s + Number(p.total_profit_withdrawn || 0), 0),
+      pendingExitRequests: exitRequests.filter((r) => r.status === 'PENDING').length,
+      blockedExitRequests: exitRequests.filter((r) => r.status === 'BLOCKED').length,
+      settledExitRefunds: settledExits.reduce((s, p) => s + Number(p.exit_final_refund || 0), 0),
+      earlyExitPenalties: settledExits.reduce((s, p) => s + Number(p.exit_penalty_amount || p.penalty_amount || 0), 0),
+      recoveredProfit: settledExits.reduce((s, p) => s + Number(p.exit_recovered_profit || 0), 0),
       pendingPresaleTickets,
       pendingReferrals,
       totalPendingQueue,
@@ -473,6 +487,12 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   const filteredStaking = useMemo(() => {
     if (!data) return [];
     if (stakingFilter === 'ALL') return data.staking;
+    if (stakingFilter === 'MATURED') {
+      return data.staking.filter((s) => s.status === 'MATURED' || s.status === 'COMPLETED');
+    }
+    if (stakingFilter === 'EXIT_SETTLED') {
+      return data.staking.filter((s) => s.status === 'EXIT_SETTLED' || s.status === 'EMERGENCY_WITHDRAWN');
+    }
     return data.staking.filter((s) => s.status === stakingFilter);
   }, [data, stakingFilter]);
 
@@ -868,6 +888,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
 
           {tab === 'STAKING' && data && metrics && (
             <AdminStakingTab
+              data={data}
               metrics={metrics}
               stakingFilter={stakingFilter}
               setStakingFilter={setStakingFilter}

@@ -18,8 +18,8 @@ import {
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
 import type {
-  PlatformSettings,
   StakingDailyLog,
+  StakingExitSettlement,
   StakingPosition,
   StakingProfitSummary,
   UserProfile,
@@ -66,7 +66,7 @@ const PACKAGES = [
   },
 ];
 
-const EMERGENCY_PENALTY_RATE = 0.005;
+const EXIT_PENALTY_RATE = 0.05;
 
 type PositionFilter = 'ALL' | 'ACTIVE' | 'COMPLETED' | 'EMERGENCY_WITHDRAWN';
 type LedgerTab = 'POSITIONS' | 'DAILY_LOGS';
@@ -80,6 +80,9 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   const [positions, setPositions] = useState<StakingPosition[]>([]);
   const [dailyLogs, setDailyLogs] = useState<StakingDailyLog[]>([]);
   const [profitSummary, setProfitSummary] = useState<StakingProfitSummary | null>(null);
+  const [profitLedger, setProfitLedger] = useState<
+    { id: string; entry_type: string; amount: number; balance_after: number; description: string; created_at: string }[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [selectedPkg, setSelectedPkg] = useState<'6M' | '12M' | '24M' | '36M'>('12M');
   const [amount, setAmount] = useState('1000');
@@ -96,9 +99,14 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   const [claimingAll, setClaimingAll] = useState(false);
   const [emergencyTarget, setEmergencyTarget] = useState<StakingPosition | null>(null);
   const [emergencyBusy, setEmergencyBusy] = useState(false);
+  const [exitPreview, setExitPreview] = useState<{
+    settlement: StakingExitSettlement;
+    pending_request?: { id: string; status: string } | null;
+  } | null>(null);
+  const [exitPreviewLoading, setExitPreviewLoading] = useState(false);
   const [movingClaimable, setMovingClaimable] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const [penaltyRate, setPenaltyRate] = useState(EMERGENCY_PENALTY_RATE);
+  const [penaltyRate, setPenaltyRate] = useState(EXIT_PENALTY_RATE);
   const [withdrawProfitSheetOpen, setWithdrawProfitSheetOpen] = useState(false);
   const [investmentReviewOpen, setInvestmentReviewOpen] = useState(false);
   useHistoryOverlay(withdrawProfitSheetOpen, () => setWithdrawProfitSheetOpen(false), 'staking-withdraw-profit');
@@ -114,20 +122,23 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
 
   const loadPositions = async () => {
     try {
-      const [posRes, setRes] = await Promise.all([
-        apiFetch<{
-          positions: StakingPosition[];
-          dailyLogs?: StakingDailyLog[];
-          profitSummary?: StakingProfitSummary;
-        }>('/api/staking/positions'),
-        apiFetch<{ settings: PlatformSettings }>('/api/public/settings').catch(() => ({ settings: null as any })),
-      ]);
+      const posRes = await apiFetch<{
+        positions: StakingPosition[];
+        dailyLogs?: StakingDailyLog[];
+        profitSummary?: StakingProfitSummary;
+        profitLedger?: {
+          id: string;
+          entry_type: string;
+          amount: number;
+          balance_after: number;
+          description: string;
+          created_at: string;
+        }[];
+      }>('/api/staking/positions');
       setPositions(Array.isArray(posRes.positions) ? posRes.positions : []);
       setDailyLogs(Array.isArray(posRes.dailyLogs) ? posRes.dailyLogs : []);
       if (posRes.profitSummary) setProfitSummary(posRes.profitSummary);
-      if (setRes?.settings && typeof setRes.settings.stakingEmergencyPenaltyRate === 'number') {
-        setPenaltyRate(setRes.settings.stakingEmergencyPenaltyRate);
-      }
+      setProfitLedger(Array.isArray(posRes.profitLedger) ? posRes.profitLedger : []);
     } finally {
       setLoading(false);
     }
@@ -246,10 +257,15 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   const mobilePlanList = useMemo(() => {
     if (mobilePlanFilter === 'COMPLETED') {
       return positions.filter(
-        (p) => p.status === 'COMPLETED' || p.status === 'EMERGENCY_WITHDRAWN'
+        (p) =>
+          p.status === 'COMPLETED' ||
+          p.status === 'MATURED' ||
+          p.status === 'EMERGENCY_WITHDRAWN' ||
+          p.status === 'EXIT_SETTLED' ||
+          p.status === 'EXIT_REJECTED'
       );
     }
-    const active = positions.filter((p) => p.status === 'ACTIVE');
+    const active = positions.filter((p) => p.status === 'ACTIVE' || p.status === 'EXIT_REQUESTED');
     if (mobilePlanFilter === 'MATURITY') {
       return active.filter((p) => {
         const monthsPaid = p.months_paid ?? Math.min(p.duration_months, (p.quarters_paid || 0) * 3);
@@ -260,7 +276,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   }, [positions, mobilePlanFilter]);
 
   const totalProfitAllTime = Number(
-    (portfolioMetrics.totalProfitPaid + portfolioMetrics.totalProfitBalance).toFixed(2)
+    (portfolioMetrics.totalProfitPaid + portfolioMetrics.lockedDailyProfit).toFixed(2)
   );
 
   const projectedTermProfit = useMemo(
@@ -461,29 +477,52 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
     }
   };
 
+  const openEmergencyExit = async (pos: StakingPosition) => {
+    setEmergencyTarget(pos);
+    setExitPreview(null);
+    setExitPreviewLoading(true);
+    try {
+      const res = await apiFetch<{
+        settlement: StakingExitSettlement;
+        pending_request?: { id: string; status: string } | null;
+      }>(`/api/staking/positions/${pos.id}/exit-preview`);
+      setExitPreview({ settlement: res.settlement, pending_request: res.pending_request });
+    } catch (err: any) {
+      setNotice({ type: 'err', text: err.message || 'Unable to load the Emergency Exit preview.' });
+    } finally {
+      setExitPreviewLoading(false);
+    }
+  };
+
   const handleConfirmEmergencyPayout = async () => {
     if (!emergencyTarget) return;
     setNotice(null);
     setEmergencyBusy(true);
     try {
       const res = await apiFetch<{
-        penaltyAmount: number;
-        netPrincipalReturned: number;
-        unlockedProfitPaid: number;
-        totalPayout: number;
-      }>(`/api/staking/positions/${emergencyTarget.id}/emergency-payout`, {
+        outcome: 'PENDING_APPROVAL' | 'ZERO_REFUND_SETTLED' | 'BLOCKED';
+        requestId: string;
+        message: string;
+        settlement: StakingExitSettlement;
+      }>(`/api/staking/positions/${emergencyTarget.id}/exit-request`, {
         method: 'POST',
       });
       setNotice({
         type: 'ok',
-        text: `Emergency payout completed for ${emergencyTarget.id}. Credited $${formatUsd(res.totalPayout)} USDT to Main Balance after ${penaltyPctLabel} penalty (-$${formatUsd(res.penaltyAmount)})${
-          res.unlockedProfitPaid > 0 ? ` including +$${formatUsd(res.unlockedProfitPaid)} unlocked profit.` : '.'
-        }`,
+        text:
+          res.outcome === 'ZERO_REFUND_SETTLED'
+            ? 'Zero-refund settlement recorded. No payment was processed and no further action is required.'
+            : res.message ||
+              'Emergency Exit request submitted. Your refund will be processed after admin approval.',
       });
       setEmergencyTarget(null);
+      setExitPreview(null);
       await Promise.all([loadPositions(), onRefresh()]);
     } catch (err: any) {
-      setNotice({ type: 'err', text: err.message || 'Unable to process emergency payout.' });
+      const settlement = (err as any)?.payload?.settlement as StakingExitSettlement | undefined;
+      if (settlement) setExitPreview({ settlement });
+      setNotice({ type: 'err', text: err.message || 'Unable to submit the Emergency Exit request.' });
+      await Promise.all([loadPositions(), onRefresh()]);
     } finally {
       setEmergencyBusy(false);
     }
@@ -506,12 +545,40 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
     }
   };
 
-  const modalPrincipal = Number(emergencyTarget?.principal_amount || 0);
-  const modalPenalty = Number((emergencyTarget?.emergency_penalty_amount ?? modalPrincipal * penaltyRate).toFixed(2));
-  const modalNetPrincipal = Number((emergencyTarget?.emergency_net_principal ?? modalPrincipal - modalPenalty).toFixed(2));
-  const modalUnlockedProfit = Number(emergencyTarget?.claimable_profit || 0);
-  const modalLockedDaily = Number(emergencyTarget?.locked_daily_profit || 0);
-  const modalTotalPayout = Number((modalNetPrincipal + modalUnlockedProfit).toFixed(2));
+  const modalSettlement: StakingExitSettlement =
+    exitPreview?.settlement ??
+    (() => {
+      const principal = Number(emergencyTarget?.principal_amount || 0);
+      const withdrawn = Number(emergencyTarget?.total_profit_withdrawn || 0);
+      const penalty = Number((principal * EXIT_PENALTY_RATE).toFixed(2));
+      const afterPenalty = Number((principal - penalty).toFixed(2));
+      const finalRefund = Number((afterPenalty - withdrawn).toFixed(2));
+      return {
+        principal,
+        penaltyRate: EXIT_PENALTY_RATE,
+        penaltyAmount: penalty,
+        balanceAfterPenalty: afterPenalty,
+        totalProfitWithdrawn: withdrawn,
+        finalRefund,
+        lockInMonths: Number(emergencyTarget?.min_lockin_months || 0),
+        lockInComplete: Boolean(emergencyTarget?.lockin_complete),
+        lockInEndsAt: emergencyTarget?.lockin_end_at || null,
+        eligibility:
+          emergencyTarget?.exit_eligibility ??
+          (!emergencyTarget?.lockin_complete ? 'LOCKIN_BLOCKED' : finalRefund < 0 ? 'NEGATIVE' : finalRefund === 0 ? 'ZERO' : 'ELIGIBLE'),
+        message: emergencyTarget?.exit_message || '',
+      } as StakingExitSettlement;
+    })();
+  const modalExitEligible = modalSettlement.eligibility === 'ELIGIBLE';
+  const modalExitZero = modalSettlement.eligibility === 'ZERO';
+  const modalExitBlocked = !modalExitEligible && !modalExitZero;
+  const modalLockInEndLabel = modalSettlement.lockInEndsAt
+    ? new Date(modalSettlement.lockInEndsAt).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : '—';
 
   return (
     <div className="space-y-4">
@@ -1316,10 +1383,10 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                 </div>
                 <div className="text-right">
                   <span className="block text-[11px] leading-[14px] text-on-surface-variant">
-                    Avg. Daily Yield
+                    Avg. Monthly Profit
                   </span>
                   <span className="mt-0.5 block font-mono-tabular text-[16px] leading-[22px] font-semibold tabular-nums text-on-surface">
-                    +${formatDailyRate(portfolioMetrics.dailyRateTotal)}
+                    +${formatUsd(portfolioMetrics.monthlyRateTotal)}
                   </span>
                 </div>
               </div>
@@ -1387,7 +1454,10 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
           ) : (
             mobilePlanList.map((pos) => {
               const isActive = pos.status === 'ACTIVE';
-              const isCompleted = pos.status === 'COMPLETED';
+              const isCompleted = pos.status === 'MATURED' || pos.status === 'COMPLETED';
+              const isExited =
+                pos.status === 'EMERGENCY_WITHDRAWN' || pos.status === 'EXIT_SETTLED' || pos.status === 'EXIT_REJECTED';
+              const isExitPending = pos.status === 'EXIT_REQUESTED';
               const startMs = new Date(pos.created_at).getTime();
               const maturityMs = Number.isNaN(startMs)
                 ? NaN
@@ -1405,9 +1475,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
               const profitEarned = Number(
                 (Number(pos.total_profit_paid || 0) + Number(pos.accrued_profit || 0)).toFixed(2)
               );
-              const dailyUnit =
-                pos.daily_profit ??
-                (Number(pos.principal_amount || 0) * (Number(pos.annual_roi_pct || 0) / 100)) / 360;
               const claimableAmt = Number(pos.claimable_profit || 0);
               const daysLeft = Number(pos.days_until_next_payout || 0);
               const maturityDate = new Date(pos.created_at);
@@ -1441,12 +1508,14 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                       className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] leading-[14px] font-medium ${
                         isActive
                           ? 'bg-secondary/15 text-secondary'
-                          : isCompleted
-                            ? 'bg-secondary/15 text-secondary'
-                            : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
+                          : isExitPending
+                            ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                            : isCompleted
+                              ? 'bg-secondary/15 text-secondary'
+                              : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
                       }`}
                     >
-                      {isActive ? 'Active' : isCompleted ? 'Completed' : 'Exited'}
+                      {isActive ? 'Active' : isExitPending ? 'Exit Pending' : isCompleted ? 'Matured' : 'Exited'}
                     </span>
                   </div>
 
@@ -1469,10 +1538,10 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                     </div>
                     <div>
                       <span className="block text-[11px] leading-[14px] text-on-surface-variant">
-                        Daily Profit
+                        Monthly Profit
                       </span>
                       <span className="mt-0.5 block font-mono-tabular text-[13px] leading-[18px] font-medium tabular-nums text-secondary">
-                        +${formatDailyRate(Number(dailyUnit))}
+                        +${formatUsd(Number(pos.monthly_profit || (Number(pos.principal_amount || 0) * Number(pos.annual_roi_pct || 0)) / 1200))}
                       </span>
                     </div>
                     <div>
@@ -1481,6 +1550,26 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                       </span>
                       <span className="mt-0.5 block text-[13px] leading-[18px] tabular-nums text-on-surface">
                         {maturityLabel}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] leading-[14px] text-on-surface-variant">
+                        Profit Withdrawn
+                      </span>
+                      <span className="mt-0.5 block font-mono-tabular text-[13px] leading-[18px] font-medium tabular-nums text-on-surface">
+                        ${formatUsd(Number(pos.total_profit_withdrawn || 0))}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] leading-[14px] text-on-surface-variant">
+                        Lock-in
+                      </span>
+                      <span className="mt-0.5 block text-[13px] leading-[18px] tabular-nums text-on-surface">
+                        {pos.lockin_complete
+                          ? 'Complete'
+                          : pos.lockin_end_at
+                            ? `Until ${new Date(pos.lockin_end_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                            : `${pos.min_lockin_months || 0} months`}
                       </span>
                     </div>
                   </div>
@@ -1515,10 +1604,10 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                               type: 'ok',
                               text:
                                 daysLeft > 0
-                                  ? `Profit for this vault unlocks in ${daysLeft} day${
+                                  ? `Your next monthly profit credit unlocks in ${daysLeft} day${
                                       daysLeft === 1 ? '' : 's'
-                                    }. Daily profit keeps accruing in your Profit Balance until the 30-day unlock.`
-                                  : 'Profit for this vault is locked until the next 30-day unlock.',
+                                    }. Profit is credited to your Profit Wallet on each monthly anniversary.`
+                                  : 'No profit is available to withdraw yet. Profit is credited monthly.',
                             });
                           }
                         }}
@@ -1528,17 +1617,23 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                       </button>
                       <button
                         type="button"
-                        onClick={() => setEmergencyTarget(pos)}
+                        onClick={() => openEmergencyExit(pos)}
                         className="h-11 rounded-lg border border-error/40 bg-surface-high/60 text-[13px] leading-[18px] font-semibold text-error hover:bg-error-container/30 active:scale-95 transition-all"
                       >
                         Emergency Exit
                       </button>
                     </div>
+                  ) : isExitPending ? (
+                    <p className="rounded-lg border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-3 py-2.5 text-[11px] leading-[15px] text-[#F0B90B]">
+                      Emergency Exit request pending admin approval. Your settlement will be credited after review.
+                    </p>
                   ) : (
                     <p className="pt-1 text-[11px] leading-[14px] text-on-surface-variant">
                       {isCompleted
-                        ? 'Principal returned · Vault matured'
-                        : 'Principal returned after early exit'}
+                        ? 'Principal returned · Investment matured with no penalty'
+                        : isExited
+                          ? `Closed via Emergency Exit · Final refund $${formatUsd(Number(pos.exit_final_refund || 0))}`
+                          : 'Principal returned after early exit'}
                     </p>
                   )}
                 </article>
@@ -2131,7 +2226,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                           )}
                           <button
                             type="button"
-                            onClick={() => setEmergencyTarget(pos)}
+                            onClick={() => openEmergencyExit(pos)}
                             className="min-h-[40px] rounded-md border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 px-3 py-2 text-xs font-semibold text-[#ff3b3b]"
                           >
                             Emergency Payout
@@ -2326,7 +2421,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                                 )}
                                 <button
                                   type="button"
-                                  onClick={() => setEmergencyTarget(pos)}
+                                  onClick={() => openEmergencyExit(pos)}
                                   className="px-3 py-1.5 border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 hover:bg-[#ff3b3b]/20 text-[#ff3b3b] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
                                 >
                                   Emergency Payout
@@ -2861,7 +2956,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                   <ShieldAlert className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#E2E2EA]">Emergency Vault Payout</h3>
+                  <h3 className="text-sm font-bold text-[#E2E2EA]">Emergency Exit</h3>
                   <p className="text-xs text-[#9B8F79] font-mono-tabular">
                     {emergencyTarget.id} · {emergencyTarget.package_code} ({emergencyTarget.annual_roi_pct}% APR) · Subscribed{' '}
                     {formatDateTime(emergencyTarget.created_at)}
@@ -2878,75 +2973,141 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
             </div>
 
             <div className="p-5 space-y-4 text-xs">
-              <div className="flex items-start gap-2.5 p-3 rounded-lg bg-[#F0B90B]/10 border border-[#F0B90B]/30 text-[#E2E2EA]">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#F0B90B]" />
-                <span>
-                  Withdrawing principal before term maturity closes the vault permanently and deducts a{' '}
-                  <strong>{penaltyPctLabel} emergency exit penalty</strong> from your locked principal.
-                  {modalLockedDaily > 0
-                    ? ` Mid-month locked daily profit (+$${formatUsd(modalLockedDaily)}) is forfeited if exited before Day 30.`
-                    : ''}
-                </span>
-              </div>
-
-              <div className="border border-[#262626] rounded-lg bg-[#171717] p-4 space-y-2.5">
-                <div className="flex justify-between">
-                  <span className="text-[#9B8F79]">Locked Principal</span>
-                  <span className="font-mono-tabular font-semibold text-[#E2E2EA]">
-                    ${formatUsd(modalPrincipal)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#9B8F79]">Emergency Penalty ({penaltyPctLabel})</span>
-                  <span className="font-mono-tabular font-semibold text-[#ff3b3b]">
-                    -${formatUsd(modalPenalty)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#9B8F79]">Net Principal Returned</span>
-                  <span className="font-mono-tabular font-semibold text-[#E2E2EA]">
-                    ${formatUsd(modalNetPrincipal)}
-                  </span>
-                </div>
-                {modalUnlockedProfit > 0 && (
-                  <div className="flex justify-between">
-                    <span className="text-[#9B8F79]">
-                      Unlocked Monthly Profit ({emergencyTarget.claimable_months} mo)
-                    </span>
-                    <span className="font-mono-tabular font-semibold text-[#3FE397]">
-                      +${formatUsd(modalUnlockedProfit)}
+              {exitPreviewLoading ? (
+                <div className="py-8 text-center text-[#9B8F79]">Loading Emergency Exit preview…</div>
+              ) : (
+                <>
+                  <div
+                    className={`flex items-start gap-2.5 p-3 rounded-lg border ${
+                      modalExitEligible
+                        ? 'bg-[#3FE397]/10 border-[#3FE397]/30 text-[#E2E2EA]'
+                        : modalExitZero
+                          ? 'bg-[#F0B90B]/10 border-[#F0B90B]/30 text-[#E2E2EA]'
+                          : 'bg-[#ff3b3b]/10 border-[#ff3b3b]/30 text-[#E2E2EA]'
+                    }`}
+                  >
+                    {modalExitEligible ? (
+                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#3FE397]" />
+                    ) : (
+                      <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${modalExitZero ? 'text-[#F0B90B]' : 'text-[#ff3b3b]'}`} />
+                    )}
+                    <span className="leading-relaxed">
+                      {modalExitBlocked ? (
+                        <>
+                          <strong className="block text-[#ff3b3b] mb-1">You are not eligible at the moment.</strong>
+                          {modalSettlement.message.replace(/^You are not eligible at the moment\.?\s*/, '')}
+                        </>
+                      ) : (
+                        modalSettlement.message
+                      )}
                     </span>
                   </div>
-                )}
-                <div className="flex justify-between items-center border-t border-[#262626] pt-2.5 text-sm">
-                  <span className="font-semibold text-[#E2E2EA] flex items-center gap-1.5">
-                    <Wallet className="w-4 h-4 text-[#F0B90B]" />
-                    Credited to Main Balance
-                  </span>
-                  <span className="font-mono-tabular font-bold text-[#F0B90B]">
-                    ${formatUsd(modalTotalPayout)}
-                  </span>
-                </div>
-              </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-1">
-                <button
-                  type="button"
-                  disabled={emergencyBusy}
-                  onClick={() => setEmergencyTarget(null)}
-                  className="px-4 py-2 text-xs font-medium text-[#D3C5AC] bg-[#171717] border border-[#262626] hover:bg-[#262626] hover:text-[#E2E2EA] rounded-lg"
-                >
-                  Keep Staking
-                </button>
-                <button
-                  type="button"
-                  disabled={emergencyBusy}
-                  onClick={handleConfirmEmergencyPayout}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#ff3b3b] hover:bg-[#d92d2d] disabled:opacity-60 rounded-lg"
-                >
-                  {emergencyBusy ? 'Processing...' : `Confirm Emergency Payout ($${formatUsd(modalTotalPayout)})`}
-                </button>
-              </div>
+                  <div className="border border-[#262626] rounded-lg bg-[#171717] p-4 space-y-2.5">
+                    <div className="flex justify-between">
+                      <span className="text-[#9B8F79]">Original Principal</span>
+                      <span className="font-mono-tabular font-semibold text-[#E2E2EA]">
+                        ${formatUsd(modalSettlement.principal)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#9B8F79]">Early Exit Penalty (5% of principal)</span>
+                      <span className="font-mono-tabular font-semibold text-[#ff3b3b]">
+                        -${formatUsd(modalSettlement.penaltyAmount)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#9B8F79]">Balance After Penalty</span>
+                      <span className="font-mono-tabular font-semibold text-[#E2E2EA]">
+                        ${formatUsd(modalSettlement.balanceAfterPenalty)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#9B8F79]">Withdrawn Profit Recovered</span>
+                      <span className="font-mono-tabular font-semibold text-[#ff3b3b]">
+                        -${formatUsd(modalSettlement.totalProfitWithdrawn)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center border-t border-[#262626] pt-2.5 text-sm">
+                      <span className="font-semibold text-[#E2E2EA] flex items-center gap-1.5">
+                        <Wallet className="w-4 h-4 text-[#F0B90B]" />
+                        Final Refund
+                      </span>
+                      <span
+                        className={`font-mono-tabular font-bold ${
+                          modalSettlement.finalRefund < 0
+                            ? 'text-[#ff3b3b]'
+                            : modalSettlement.finalRefund === 0
+                              ? 'text-[#9B8F79]'
+                              : 'text-[#3FE397]'
+                        }`}
+                      >
+                        ${formatUsd(modalSettlement.finalRefund)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 text-[11px] text-[#9B8F79]">
+                    <span>
+                      Lock-in: {modalSettlement.lockInMonths} month{modalSettlement.lockInMonths === 1 ? '' : 's'}
+                    </span>
+                    <span className="font-mono-tabular">
+                      {modalSettlement.lockInComplete ? 'Lock-in complete' : `Unlocks ${modalLockInEndLabel}`}
+                    </span>
+                  </div>
+
+                  {exitPreview?.pending_request ? (
+                    <div className="rounded-lg border border-[#F0B90B]/30 bg-[#F0B90B]/10 p-3 text-[#E2E2EA]">
+                      An Emergency Exit request ({exitPreview.pending_request.id}) is already pending admin review.
+                    </div>
+                  ) : modalExitBlocked ? (
+                    <div className="rounded-lg border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 p-3 font-semibold text-[#ff3b3b] text-center tracking-wide">
+                      EXIT NOT ELIGIBLE
+                    </div>
+                  ) : modalExitZero ? (
+                    <div className="rounded-lg border border-[#262626] bg-[#171717] p-3 text-[#9B8F79]">
+                      This will be recorded as a zero-refund settlement. No payment will be processed and the investment will be closed.
+                    </div>
+                  ) : (
+                    <div className="rounded-lg border border-[#3FE397]/30 bg-[#3FE397]/10 p-3 text-[#D3C5AC]">
+                      Confirming will submit an Emergency Exit request. The ${formatUsd(modalSettlement.finalRefund)} refund is credited
+                      to your Main Balance after admin approval.
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-end gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      disabled={emergencyBusy}
+                      onClick={() => setEmergencyTarget(null)}
+                      className="px-4 py-2 text-xs font-medium text-[#D3C5AC] bg-[#171717] border border-[#262626] hover:bg-[#262626] hover:text-[#E2E2EA] rounded-lg"
+                    >
+                      Keep Staking
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        emergencyBusy ||
+                        exitPreviewLoading ||
+                        modalExitBlocked ||
+                        Boolean(exitPreview?.pending_request)
+                      }
+                      onClick={handleConfirmEmergencyPayout}
+                      className={`px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed rounded-lg ${
+                        modalExitEligible ? 'bg-[#ff3b3b] hover:bg-[#d92d2d]' : 'bg-[#9B8F79]/60 hover:bg-[#9B8F79]/70'
+                      }`}
+                    >
+                      {emergencyBusy
+                        ? 'Submitting…'
+                        : modalExitZero
+                          ? 'Record Zero-Refund Settlement'
+                          : modalExitEligible
+                            ? `Confirm & Request Exit ($${formatUsd(modalSettlement.finalRefund)})`
+                            : 'Not Eligible'}
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

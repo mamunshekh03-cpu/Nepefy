@@ -7,6 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import type Database from 'better-sqlite3';
+import { PLAN_TERMS, computeLockInEndDate } from './investmentMath.ts';
 
 // Ensure PostgreSQL BIGINT (OID 20, e.g. COUNT/SUM) and NUMERIC (OID 1700) parse as JS numbers
 pg.types.setTypeParser(20, (val: string) => Number(val));
@@ -1161,8 +1162,128 @@ export async function initDatabase(): Promise<void> {
   await ensureColumn('staking_positions', 'accrued_days', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('staking_positions', 'accrued_profit', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
   await ensureColumn('staking_positions', 'next_daily_accrual_at', 'TEXT');
+  // Investment / emergency-exit lifecycle columns
+  await ensureColumn('staking_positions', 'min_lockin_months', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('staking_positions', 'lockin_end_at', 'TEXT');
+  await ensureColumn('staking_positions', 'total_profit_withdrawn', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
+  await ensureColumn('staking_positions', 'last_profit_credit_month', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('staking_positions', 'principal_returned', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
+  await ensureColumn('staking_positions', 'matured_at', 'TEXT');
+  await ensureColumn('staking_positions', 'exit_requested_at', 'TEXT');
+  await ensureColumn('staking_positions', 'exit_settled_at', 'TEXT');
+  await ensureColumn('staking_positions', 'exit_eligibility', 'TEXT');
+  await ensureColumn('staking_positions', 'exit_final_refund', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
+  await ensureColumn('staking_positions', 'exit_penalty_amount', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
+  await ensureColumn('staking_positions', 'exit_recovered_profit', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
   const leastExpr = isPostgres ? 'LEAST(duration_months, quarters_paid * 3)' : 'MIN(duration_months, quarters_paid * 3)';
   await db.exec(`UPDATE staking_positions SET months_paid = ${leastExpr} WHERE months_paid = 0 AND quarters_paid > 0`);
+
+  // Immutable profit-wallet ledger. reference_id is the idempotency key so a
+  // monthly credit or withdrawal can never be applied twice.
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS profit_wallet_ledger (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      position_id TEXT,
+      entry_type TEXT NOT NULL,
+      amount DOUBLE PRECISION NOT NULL,
+      balance_after DOUBLE PRECISION NOT NULL,
+      reference_id TEXT,
+      description TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_profit_wallet_ledger_ref ON profit_wallet_ledger(reference_id);
+    CREATE INDEX IF NOT EXISTS idx_profit_wallet_ledger_user ON profit_wallet_ledger(user_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS staking_exit_requests (
+      id TEXT PRIMARY KEY,
+      position_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      package_code TEXT NOT NULL,
+      principal DOUBLE PRECISION NOT NULL,
+      penalty_amount DOUBLE PRECISION NOT NULL,
+      balance_after_penalty DOUBLE PRECISION NOT NULL,
+      total_profit_withdrawn DOUBLE PRECISION NOT NULL,
+      final_refund DOUBLE PRECISION NOT NULL,
+      eligibility TEXT NOT NULL,
+      status TEXT NOT NULL,
+      reason TEXT,
+      requested_at TEXT NOT NULL,
+      reviewed_at TEXT,
+      reviewed_by TEXT,
+      settled_at TEXT,
+      admin_note TEXT,
+      FOREIGN KEY (position_id) REFERENCES staking_positions(id),
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_staking_exit_requests_position ON staking_exit_requests(position_id, requested_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_staking_exit_requests_status ON staking_exit_requests(status, requested_at DESC);
+  `);
+
+  // One-time backfill for positions created before the lock-in model existed.
+  // Guarded by lockin_end_at so it never touches positions created afterwards.
+  const legacyPositions = (await db
+    .prepare("SELECT id, user_id, package_code, duration_months, months_paid, total_profit_paid, created_at FROM staking_positions WHERE lockin_end_at IS NULL OR LENGTH(TRIM(COALESCE(lockin_end_at, ''))) = 0")
+    .all()) as {
+    id: string;
+    user_id: string;
+    package_code: string;
+    duration_months: number;
+    months_paid: number;
+    total_profit_paid: number;
+    created_at: string;
+  }[];
+  for (const pos of legacyPositions) {
+    const term = PLAN_TERMS[pos.package_code as keyof typeof PLAN_TERMS];
+    const minLockInMonths = term?.minLockInMonths ?? 3;
+    const createdMs = Date.parse(pos.created_at);
+    const safeCreatedMs = Number.isFinite(createdMs) ? createdMs : Date.now();
+    const lockinEnd = computeLockInEndDate(safeCreatedMs, minLockInMonths).toISOString();
+    await db
+      .prepare(`
+        UPDATE staking_positions
+        SET min_lockin_months = ?, lockin_end_at = ?, last_profit_credit_month = ?,
+            total_profit_withdrawn = CASE WHEN total_profit_withdrawn > 0 THEN total_profit_withdrawn ELSE ? END
+        WHERE id = ?
+      `)
+      .run(
+        minLockInMonths,
+        lockinEnd,
+        Math.max(0, Number(pos.months_paid || 0)),
+        Math.max(0, Number(pos.total_profit_paid || 0)),
+        pos.id
+      );
+  }
+
+  // Seed an opening entry for any pre-existing profit wallet balance so the
+  // ledger is the single source of truth from now on.
+  const legacyProfitUsers = (await db
+    .prepare("SELECT id, profit_balance FROM users WHERE profit_balance > 0")
+    .all()) as { id: string; profit_balance: number }[];
+  for (const u of legacyProfitUsers) {
+    const reference = `PROFIT_OPENING:${u.id}`;
+    const existing = await db
+      .prepare('SELECT id FROM profit_wallet_ledger WHERE reference_id = ?')
+      .get(reference);
+    if (!existing) {
+      await db
+        .prepare(`
+          INSERT INTO profit_wallet_ledger
+            (id, user_id, position_id, entry_type, amount, balance_after, reference_id, description, created_at)
+          VALUES (?, ?, NULL, 'OPENING_BALANCE', ?, ?, ?, ?, ?)
+        `)
+        .run(
+          generateId('PWL'),
+          u.id,
+          Number(u.profit_balance || 0),
+          Number(u.profit_balance || 0),
+          reference,
+          'Opening Profit Wallet balance migrated from the legacy accrual model',
+          new Date().toISOString()
+        );
+    }
+  }
 
   await ensureColumn('lucky_draws', 'title', "TEXT NOT NULL DEFAULT 'Quarterly Jackpot'");
   await ensureColumn('lucky_draws', 'ticket_price', 'DOUBLE PRECISION NOT NULL DEFAULT 1.00');

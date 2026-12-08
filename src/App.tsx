@@ -44,6 +44,7 @@ import { QrConnectModal, type QrPairParams } from './components/QrConnectModal';
 import { LegalDocsModal, type LegalDocTab } from './components/LegalDocsModal';
 import { NepefyLogo, NepefyMark } from './components/NepefyLogo';
 import { LiveCoinTicker } from './components/LiveCoinTicker';
+import { HeroMarketBoard } from './components/HeroMarketBoard';
 import { NotificationBell } from './components/NotificationBell';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -71,7 +72,7 @@ const ProfileView = lazy(() => import('./components/ProfileView').then((m) => ({
 const AdminConsoleView = lazy(() => import('./components/AdminConsoleView').then((m) => ({ default: m.AdminConsoleView })));
 const SupportChatCenter = lazy(() => import('./components/SupportChatCenter').then((m) => ({ default: m.SupportChatCenter })));
 
-type NavKey = 'overview' | 'funding' | 'p2p' | 'spot' | 'staking' | 'presale' | 'rewards' | 'referrals' | 'support' | 'profile' | 'admin';
+type NavKey = 'overview' | 'funding' | 'p2p' | 'spot' | 'market' | 'staking' | 'presale' | 'rewards' | 'referrals' | 'support' | 'profile' | 'admin';
 
 const NAV_ITEMS: { key: NavKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -201,6 +202,7 @@ export default function App() {
   const [fundingInitialMode, setFundingInitialMode] = useState<'DEPOSIT' | 'WITHDRAW' | 'SEND' | null>(null);
   const [fundingModeNonce, setFundingModeNonce] = useState(0);
   const [spotSelectedSymbol, setSpotSelectedSymbol] = useState<string>('BTC/USDT');
+  const [marketSelectedSymbol, setMarketSelectedSymbol] = useState<string>('BTC/USDT');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [openPairSheetNonce, setOpenPairSheetNonce] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -1695,6 +1697,15 @@ export default function App() {
                 spotTakerFeePct={publicSettings?.spotTakerFeePct}
               />
             )}
+            {!isAdmin && activeTab === 'market' && (
+              <HeroMarketBoard
+                markets={markets}
+                marketFeedLive={true}
+                selectedSymbol={marketSelectedSymbol}
+                onSelectSymbol={setMarketSelectedSymbol}
+                onTradeClick={() => setActiveTab('spot')}
+              />
+            )}
             {!isAdmin && activeTab === 'staking' && <StakingView user={user} onRefresh={refreshProfile} />}
             {!isAdmin && activeTab === 'presale' && <PresaleView user={user} onRefresh={refreshProfile} />}
             {!isAdmin && activeTab === 'rewards' && <JackpotView user={user} onRefreshUser={refreshProfile} />}
@@ -1808,7 +1819,7 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   if (item.key === 'market') {
-                    setActiveTab('spot');
+                    setActiveTab('market');
                     setOpenPairSheetNonce((n) => n + 1);
                   } else {
                     if (item.key === 'spot') setOpenPairSheetNonce(0);

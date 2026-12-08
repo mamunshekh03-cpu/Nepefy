@@ -28,6 +28,21 @@ import {
   type MarketPairRow,
 } from './server/marketEngine.ts';
 import { COUNTRIES } from './src/lib/countries.ts';
+import {
+  EXIT_PENALTY_RATE,
+  PLAN_TERMS,
+  addMonthsUtc,
+  computeEmergencySettlement,
+  computeLockInEndDate,
+  computeMaturityDate,
+  computeMonthlyProfit,
+  countCompletedMonths,
+  fromCents,
+  monthlyCreditKey,
+  roundMoney,
+  toCents,
+  type ExitEligibility,
+} from './server/investmentMath.ts';
 
 const PORT = process.env.NODE_ENV === 'production' ? Number(process.env.PORT || 3000) : 3000;
 
@@ -291,12 +306,14 @@ const REFERRAL_MILESTONE_TIERS = [
   { tierCode: 'TIER_100', title: 'Diamond Ambassador', targetCount: 100, bonusUsd: 500.0 },
 ] as const;
 
-const STAKING_EMERGENCY_PENALTY_RATE = 0.005; // Default fallback; live value read from platform_settings
-const STAKING_PACKAGES: Record<string, { durationMonths: number; annualRoiPct: number; totalQuarters: number }> = {
-  '6M': { durationMonths: 6, annualRoiPct: 18, totalQuarters: 2 },
-  '12M': { durationMonths: 12, annualRoiPct: 20, totalQuarters: 4 },
-  '24M': { durationMonths: 24, annualRoiPct: 22, totalQuarters: 8 },
-  '36M': { durationMonths: 36, annualRoiPct: 25, totalQuarters: 12 },
+const STAKING_PACKAGES: Record<
+  string,
+  { durationMonths: number; annualRoiPct: number; totalQuarters: number; minLockInMonths: number }
+> = {
+  '6M': { durationMonths: 6, annualRoiPct: 18, totalQuarters: 2, minLockInMonths: PLAN_TERMS['6M'].minLockInMonths },
+  '12M': { durationMonths: 12, annualRoiPct: 20, totalQuarters: 4, minLockInMonths: PLAN_TERMS['12M'].minLockInMonths },
+  '24M': { durationMonths: 24, annualRoiPct: 22, totalQuarters: 8, minLockInMonths: PLAN_TERMS['24M'].minLockInMonths },
+  '36M': { durationMonths: 36, annualRoiPct: 25, totalQuarters: 12, minLockInMonths: PLAN_TERMS['36M'].minLockInMonths },
 };
 
 function isStrongPasswordValue(password: string): boolean {
@@ -4075,249 +4092,330 @@ async function startServer() {
     return d.getTime();
   };
 
-  function computePositionProfitSnapshot(pos: any, nowMs: number = Date.now()) {
-    const monthsPaid = Number(pos.months_paid || 0);
-    const durationMonths = Number(pos.duration_months || 0);
-    const totalTermDays = Math.max(0, durationMonths * 30);
-    const remainingMonths = Math.max(0, durationMonths - monthsPaid);
-    const principal = Number(pos.principal_amount || 0);
-    const monthlyProfitExact = (principal * (Number(pos.annual_roi_pct) / 100)) / 12;
-    const monthlyProfit = Number(monthlyProfitExact.toFixed(2));
-    const dailyProfitExact = monthlyProfitExact / 30;
-    const dailyProfit = Number(dailyProfitExact.toFixed(4));
-    const accruedDays = Math.min(totalTermDays, Math.max(Number(pos.accrued_days || 0), monthsPaid * 30));
-    const totalLifetimeEarned = Number(((accruedDays / 30) * monthlyProfitExact).toFixed(2));
-    const totalProfitPaid = Number(pos.total_profit_paid || 0);
-    const accruedProfit =
-      pos.status === 'ACTIVE'
-        ? Math.max(0, Number((totalLifetimeEarned - totalProfitPaid).toFixed(2)))
-        : 0;
-
-    const nextPayoutMs = Date.parse(pos.next_payout_at);
-    const claimableMonths =
-      pos.status === 'ACTIVE' && remainingMonths > 0 && Number.isFinite(nextPayoutMs) && nowMs >= nextPayoutMs
-        ? Math.min(remainingMonths, 1 + Math.floor((nowMs - nextPayoutMs) / THIRTY_DAYS_MS))
-        : 0;
-    const rawClaimableProfit = Number((monthlyProfitExact * claimableMonths).toFixed(2));
-    const claimableProfit =
-      claimableMonths > 0
-        ? Math.max(rawClaimableProfit, Math.min(accruedProfit, rawClaimableProfit))
-        : 0;
-    const lockedDailyProfit =
-      pos.status === 'ACTIVE'
-        ? Math.max(0, Number((accruedProfit - claimableProfit).toFixed(2)))
-        : 0;
-    const daysUntilNextPayout =
-      pos.status === 'ACTIVE' && Number.isFinite(nextPayoutMs) && nowMs < nextPayoutMs
-        ? Math.max(1, Math.ceil((nextPayoutMs - nowMs) / ONE_DAY_MS))
-        : 0;
-    const cycleDay =
-      pos.status !== 'ACTIVE'
-        ? 0
-        : claimableMonths > 0
-        ? 30
-        : Math.min(29, Math.max(0, accruedDays - monthsPaid * 30));
-
-    return {
-      monthsPaid,
-      durationMonths,
-      totalTermDays,
-      remainingMonths,
-      principal,
-      monthlyProfitExact,
-      monthlyProfit,
-      dailyProfitExact,
-      dailyProfit,
-      accruedDays,
-      accruedProfit,
-      claimableMonths,
-      claimableProfit,
-      lockedDailyProfit,
-      daysUntilNextPayout,
-      cycleDay,
-    };
+  function getPositionStartMs(pos: any): number {
+    const ms = Date.parse(pos.created_at);
+    return Number.isFinite(ms) ? ms : Date.now();
   }
 
-  function enrichStakingPosition(pos: any, penaltyRate: number = STAKING_EMERGENCY_PENALTY_RATE) {
-    const snap = computePositionProfitSnapshot(pos);
-    const effectivePenaltyRate =
-      typeof penaltyRate === 'number' && Number.isFinite(penaltyRate) && penaltyRate >= 0
-        ? penaltyRate
-        : STAKING_EMERGENCY_PENALTY_RATE;
-    const emergencyPenaltyAmount = Number((snap.principal * effectivePenaltyRate).toFixed(2));
-    const emergencyNetPrincipal = Number((snap.principal - emergencyPenaltyAmount).toFixed(2));
+  function getPositionMinLockInMonths(pos: any): number {
+    const stored = Number(pos.min_lockin_months || 0);
+    if (stored > 0) return stored;
+    return STAKING_PACKAGES[pos.package_code]?.minLockInMonths ?? 3;
+  }
 
-    return {
-      ...pos,
-      months_paid: snap.monthsPaid,
-      monthly_profit: snap.monthlyProfit,
-      daily_profit: snap.dailyProfit,
-      accrued_days: snap.accruedDays,
-      accrued_profit: snap.accruedProfit,
-      locked_daily_profit: snap.lockedDailyProfit,
-      claimable_months: snap.claimableMonths,
-      claimable_profit: snap.claimableProfit,
-      can_claim: snap.claimableMonths > 0,
-      days_until_next_payout: snap.daysUntilNextPayout,
-      cycle_day: snap.cycleDay,
-      emergency_penalty_rate: effectivePenaltyRate,
-      emergency_penalty_amount: emergencyPenaltyAmount,
-      emergency_net_principal: emergencyNetPrincipal,
-    };
+  function getPositionLockInEndMs(pos: any): number {
+    const stored = Date.parse(pos.lockin_end_at);
+    if (Number.isFinite(stored)) return stored;
+    return computeLockInEndDate(getPositionStartMs(pos), getPositionMinLockInMonths(pos)).getTime();
+  }
+
+  async function getProfitWalletBalance(userId: string): Promise<number> {
+    const row = (await db
+      .prepare('SELECT COALESCE(SUM(amount), 0) AS balance FROM profit_wallet_ledger WHERE user_id = ?')
+      .get(userId)) as { balance?: number } | undefined;
+    return roundMoney(Number(row?.balance || 0));
   }
 
   async function recomputeUserProfitBalance(userId: string) {
-    const agg = (await db
-      .prepare("SELECT COALESCE(SUM(accrued_profit), 0) as total_profit FROM staking_positions WHERE user_id = ? AND status = 'ACTIVE'")
-      .get(userId)) as { total_profit?: number } | undefined;
-    const nextProfitBalance = Number(Number(agg?.total_profit || 0).toFixed(2));
-    await db.prepare('UPDATE users SET profit_balance = ? WHERE id = ?').run(nextProfitBalance, userId);
-    return nextProfitBalance;
+    const balance = await getProfitWalletBalance(userId);
+    await db.prepare('UPDATE users SET profit_balance = ? WHERE id = ?').run(balance, userId);
+    return balance;
+  }
+
+  /**
+   * Append an immutable profit-wallet entry. `referenceId` is a unique
+   * idempotency key, so replaying the same operation is a no-op.
+   */
+  async function insertProfitLedgerEntry(params: {
+    userId: string;
+    positionId: string | null;
+    entryType: string;
+    amount: number;
+    referenceId: string;
+    description: string;
+  }): Promise<{ applied: boolean; balance: number }> {
+    const existing = await db
+      .prepare('SELECT id FROM profit_wallet_ledger WHERE reference_id = ?')
+      .get(params.referenceId);
+    if (existing) {
+      return { applied: false, balance: await getProfitWalletBalance(params.userId) };
+    }
+    const amount = roundMoney(params.amount);
+    const current = await getProfitWalletBalance(params.userId);
+    const next = roundMoney(current + amount);
+    if (next < 0) {
+      throw new Error('Insufficient Profit Wallet balance');
+    }
+    await db
+      .prepare(`
+        INSERT INTO profit_wallet_ledger
+          (id, user_id, position_id, entry_type, amount, balance_after, reference_id, description, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `)
+      .run(
+        generateId('PWL'),
+        params.userId,
+        params.positionId,
+        params.entryType,
+        amount,
+        next,
+        params.referenceId,
+        params.description,
+        new Date().toISOString()
+      );
+    await db.prepare('UPDATE users SET profit_balance = ? WHERE id = ?').run(next, params.userId);
+    return { applied: true, balance: next };
+  }
+
+  function enrichStakingPosition(pos: any, _penaltyRate?: number) {
+    const nowMs = Date.now();
+    const startMs = getPositionStartMs(pos);
+    const durationMonths = Number(pos.duration_months || 0);
+    const principal = Number(pos.principal_amount || 0);
+    const annualRoiPct = Number(pos.annual_roi_pct || 0);
+    const monthlyProfit = computeMonthlyProfit(principal, annualRoiPct);
+    const creditedMonths = Math.min(
+      durationMonths,
+      Math.max(Number(pos.months_paid || 0), Number(pos.last_profit_credit_month || 0))
+    );
+    const totalCredited = roundMoney(Number(pos.total_profit_paid || 0));
+    const totalWithdrawn = roundMoney(Number(pos.total_profit_withdrawn || 0));
+    const availableProfit = roundMoney(Math.max(0, totalCredited - totalWithdrawn));
+    const accruedProfit = Math.max(0, roundMoney(Number(pos.accrued_profit || 0)));
+    const maturityDate = computeMaturityDate(startMs, durationMonths);
+    const lockInEndMs = getPositionLockInEndMs(pos);
+    const nextAnniversary = addMonthsUtc(
+      new Date(startMs),
+      Math.min(Math.max(1, durationMonths), creditedMonths + 1)
+    );
+    const daysUntilNextPayout =
+      creditedMonths >= durationMonths || pos.status !== 'ACTIVE'
+        ? 0
+        : Math.max(1, Math.ceil((nextAnniversary.getTime() - nowMs) / ONE_DAY_MS));
+    const elapsedDays = Math.max(0, Math.floor((nowMs - startMs) / ONE_DAY_MS));
+    const cycleDay =
+      pos.status === 'ACTIVE' && creditedMonths < durationMonths
+        ? Math.min(29, Math.max(0, elapsedDays - creditedMonths * 30))
+        : 0;
+
+    const settlement = computeEmergencySettlement({
+      principal,
+      totalProfitWithdrawn: totalWithdrawn,
+      startMs,
+      nowMs,
+      minLockInMonths: getPositionMinLockInMonths(pos),
+      penaltyRate: EXIT_PENALTY_RATE,
+    });
+
+    return {
+      ...pos,
+      min_lockin_months: getPositionMinLockInMonths(pos),
+      lockin_end_at: new Date(lockInEndMs).toISOString(),
+      months_paid: creditedMonths,
+      last_profit_credit_month: creditedMonths,
+      monthly_profit: monthlyProfit,
+      daily_profit: roundMoney(monthlyProfit / 30),
+      accrued_days: Number(pos.accrued_days || 0),
+      accrued_profit: accruedProfit,
+      total_profit_paid: totalCredited,
+      total_profit_withdrawn: totalWithdrawn,
+      principal_returned: roundMoney(Number(pos.principal_returned || 0)),
+      maturity_date: maturityDate.toISOString(),
+      locked_daily_profit: accruedProfit,
+      claimable_months: creditedMonths,
+      claimable_profit: availableProfit,
+      can_claim: availableProfit > 0,
+      days_until_next_payout: daysUntilNextPayout,
+      cycle_day: cycleDay,
+      lockin_complete: settlement.lockInComplete,
+      exit_eligibility: settlement.eligibility,
+      exit_message: settlement.message,
+      exit_final_refund: settlement.finalRefund,
+      exit_penalty_amount: settlement.penaltyAmount,
+      exit_balance_after_penalty: settlement.balanceAfterPenalty,
+      exit_recovered_profit: settlement.totalProfitWithdrawn,
+      exit_penalty_rate: EXIT_PENALTY_RATE,
+      // Legacy field names kept for older UI code paths.
+      emergency_penalty_rate: EXIT_PENALTY_RATE,
+      emergency_penalty_amount: settlement.penaltyAmount,
+      emergency_net_principal: settlement.finalRefund,
+    };
   }
 
   async function syncStakingDailyProfits(targetUserId?: string) {
     const nowMs = Date.now();
     const nowIso = new Date(nowMs).toISOString();
-    const notificationsToSend: { userId: string; pkg: string; amount: number; unlocked?: boolean; cycleDay?: number; roiPct?: number }[] = [];
+    const notificationsToSend: {
+      userId: string;
+      pkg: string;
+      kind: 'credit' | 'maturity';
+      amount: number;
+      month?: number;
+    }[] = [];
 
     await db.transaction(async () => {
-      const activePositions = targetUserId
-        ? ((await db
+      const activePositions = (targetUserId
+        ? await db
             .prepare("SELECT * FROM staking_positions WHERE user_id = ? AND status = 'ACTIVE'")
-            .all(targetUserId)) as any[])
-        : ((await db
-            .prepare("SELECT * FROM staking_positions WHERE status = 'ACTIVE'")
-            .all()) as any[]);
-
-      const touchedUserIds = new Set<string>();
-      if (targetUserId) touchedUserIds.add(targetUserId);
+            .all(targetUserId)
+        : await db.prepare("SELECT * FROM staking_positions WHERE status = 'ACTIVE'").all()) as any[];
 
       for (const pos of activePositions) {
+        const startMs = getPositionStartMs(pos);
         const durationMonths = Number(pos.duration_months || 0);
         const totalTermDays = Math.max(0, durationMonths * 30);
-        const monthsPaid = Number(pos.months_paid || 0);
-        const currentAccruedDays = Math.min(totalTermDays, Math.max(Number(pos.accrued_days || 0), monthsPaid * 30));
-        const createdMs = Date.parse(pos.created_at) || nowMs;
-        const baseNextDailyMs = pos.next_daily_accrual_at
-          ? Date.parse(pos.next_daily_accrual_at)
-          : getNextMidnightMs(createdMs);
-        const monthlyProfitExact = (Number(pos.principal_amount || 0) * (Number(pos.annual_roi_pct) / 100)) / 12;
+        const principal = Number(pos.principal_amount || 0);
+        const monthlyProfit = computeMonthlyProfit(principal, Number(pos.annual_roi_pct || 0));
+        const dueMonths = countCompletedMonths(startMs, nowMs, durationMonths);
 
-        let newAccruedDays = currentAccruedDays;
-        let nextDailyIso = Number.isFinite(baseNextDailyMs)
-          ? new Date(baseNextDailyMs).toISOString()
-          : new Date(getNextMidnightMs(nowMs)).toISOString();
-        let daysToAdd = 0;
+        let creditedMonths = Math.max(
+          Number(pos.months_paid || 0),
+          Number(pos.last_profit_credit_month || 0)
+        );
+        let totalCredited = roundMoney(Number(pos.total_profit_paid || 0));
 
-        if (Number.isFinite(baseNextDailyMs) && nowMs >= baseNextDailyMs && currentAccruedDays < totalTermDays) {
-          daysToAdd = Math.min(
-            totalTermDays - currentAccruedDays,
-            1 + Math.floor((nowMs - baseNextDailyMs) / ONE_DAY_MS)
-          );
-          if (daysToAdd > 0) {
-            newAccruedDays = currentAccruedDays + daysToAdd;
-            nextDailyIso = new Date(getNextMidnightMs(baseNextDailyMs + (daysToAdd - 1) * ONE_DAY_MS)).toISOString();
-            let batchCredited = 0;
+        // 1. Credit each completed monthly cycle exactly once.
+        for (let month = creditedMonths + 1; month <= dueMonths; month++) {
+          const entry = await insertProfitLedgerEntry({
+            userId: pos.user_id,
+            positionId: pos.id,
+            entryType: 'MONTHLY_CREDIT',
+            amount: monthlyProfit,
+            referenceId: monthlyCreditKey(pos.id, month),
+            description: `Monthly profit credit ${month}/${durationMonths} (${pos.package_code} @ ${pos.annual_roi_pct}% APR)`,
+          });
+          if (entry.applied) {
+            totalCredited = roundMoney(totalCredited + monthlyProfit);
+            notificationsToSend.push({
+              userId: pos.user_id,
+              pkg: pos.package_code,
+              kind: 'credit',
+              amount: monthlyProfit,
+              month,
+            });
+          }
+          creditedMonths = month;
+        }
 
-            for (let step = 1; step <= daysToAdd; step++) {
-              const dayNum = currentAccruedDays + step;
-              const prevEarned = Number((((dayNum - 1) / 30) * monthlyProfitExact).toFixed(2));
-              const nextEarned = Number(((dayNum / 30) * monthlyProfitExact).toFixed(2));
-              const delta = Number((nextEarned - prevEarned).toFixed(2));
-              const accruedForPosition = Math.max(0, Number((nextEarned - Number(pos.total_profit_paid || 0)).toFixed(2)));
-              const creditedAt = new Date(baseNextDailyMs + (step - 1) * ONE_DAY_MS).toISOString();
-
-              if (delta > 0) {
-                batchCredited = Number((batchCredited + delta).toFixed(2));
-                const existingLog = await db
-                  .prepare('SELECT id FROM staking_daily_logs WHERE position_id = ? AND day_number = ?')
-                  .get(pos.id, dayNum);
-                if (!existingLog) {
-                  await db.prepare(`
-                    INSERT INTO staking_daily_logs (id, user_id, position_id, package_code, day_number, daily_amount, total_accrued, credited_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                  `).run(
-                    generateId('SDL'),
-                    pos.user_id,
-                    pos.id,
-                    pos.package_code,
-                    dayNum,
-                    delta,
-                    accruedForPosition,
-                    creditedAt
-                  );
-                }
-              }
-            }
-
-            if (batchCredited > 0) {
-              const cycleDayNow = newAccruedDays % 30 === 0 ? 30 : newAccruedDays % 30;
-              notificationsToSend.push({
-                userId: pos.user_id,
-                pkg: pos.package_code,
-                amount: batchCredited,
-                unlocked: false,
-                cycleDay: cycleDayNow,
-                roiPct: Number(pos.annual_roi_pct),
-              });
-            }
-
-            if (Math.floor(newAccruedDays / 30) > Math.floor(currentAccruedDays / 30)) {
-              notificationsToSend.push({
-                userId: pos.user_id,
-                pkg: pos.package_code,
-                amount: Number(monthlyProfitExact.toFixed(2)),
-                unlocked: true,
-              });
-            }
+        // 2. Keep the daily accrual ledger used by charts / "today's profit".
+        const currentAccruedDays = Math.min(
+          totalTermDays,
+          Math.max(Number(pos.accrued_days || 0), creditedMonths * 30)
+        );
+        const elapsedDays = Math.min(
+          totalTermDays,
+          Math.max(currentAccruedDays, Math.floor((nowMs - startMs) / ONE_DAY_MS))
+        );
+        const logLimit = Math.min(elapsedDays, currentAccruedDays + 400);
+        for (let day = currentAccruedDays + 1; day <= logLimit; day++) {
+          const prevEarned = roundMoney((monthlyProfit * (day - 1)) / 30);
+          const nextEarned = roundMoney((monthlyProfit * day) / 30);
+          const delta = roundMoney(nextEarned - prevEarned);
+          if (delta <= 0) continue;
+          const existingLog = await db
+            .prepare('SELECT id FROM staking_daily_logs WHERE position_id = ? AND day_number = ?')
+            .get(pos.id, day);
+          if (!existingLog) {
+            await db
+              .prepare(`
+                INSERT INTO staking_daily_logs
+                  (id, user_id, position_id, package_code, day_number, daily_amount, total_accrued, credited_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+              `)
+              .run(
+                generateId('SDL'),
+                pos.user_id,
+                pos.id,
+                pos.package_code,
+                day,
+                delta,
+                nextEarned,
+                new Date(startMs + day * ONE_DAY_MS).toISOString()
+              );
           }
         }
 
-        const totalLifetimeEarned = Number(((newAccruedDays / 30) * monthlyProfitExact).toFixed(2));
-        const newAccruedProfit = Math.max(0, Number((totalLifetimeEarned - Number(pos.total_profit_paid || 0)).toFixed(2)));
+        const lifetimeEarned = roundMoney((monthlyProfit * elapsedDays) / 30);
+        const accruedProfit = Math.max(0, roundMoney(lifetimeEarned - totalCredited));
+        const nextAnniversary = addMonthsUtc(
+          new Date(startMs),
+          Math.min(Math.max(1, durationMonths), creditedMonths + 1)
+        );
 
-        if (
-          daysToAdd > 0 ||
-          !pos.next_daily_accrual_at ||
-          newAccruedDays !== Number(pos.accrued_days || 0) ||
-          Math.abs(newAccruedProfit - Number(pos.accrued_profit || 0)) >= 0.01
-        ) {
-          await db.prepare(`
+        await db
+          .prepare(`
             UPDATE staking_positions
-            SET accrued_days = ?, accrued_profit = ?, next_daily_accrual_at = ?
-            WHERE id = ?
-          `).run(newAccruedDays, newAccruedProfit, nextDailyIso, pos.id);
-          touchedUserIds.add(pos.user_id);
-        } else {
-          touchedUserIds.add(pos.user_id);
-        }
-      }
+            SET total_profit_paid = ?, months_paid = ?, last_profit_credit_month = ?,
+                accrued_days = ?, accrued_profit = ?, next_daily_accrual_at = ?, next_payout_at = ?
+            WHERE id = ? AND status = 'ACTIVE'
+          `)
+          .run(
+            totalCredited,
+            creditedMonths,
+            creditedMonths,
+            elapsedDays,
+            accruedProfit,
+            new Date(getNextMidnightMs(nowMs)).toISOString(),
+            nextAnniversary.toISOString(),
+            pos.id
+          );
 
-      for (const uid of touchedUserIds) {
-        await recomputeUserProfitBalance(uid);
+        // 3. Maturity settlement: return principal once, with no exit penalty.
+        const maturityMs = computeMaturityDate(startMs, durationMonths).getTime();
+        if (nowMs >= maturityMs) {
+          const mat = await db
+            .prepare(`
+              UPDATE staking_positions
+              SET status = 'MATURED', matured_at = ?, principal_returned = ?,
+                  accrued_profit = 0, accrued_days = ?, next_daily_accrual_at = NULL
+              WHERE id = ? AND status = 'ACTIVE'
+            `)
+            .run(nowIso, principal, totalTermDays, pos.id);
+          if (mat.changes > 0) {
+            const user = (await db
+              .prepare('SELECT main_balance FROM users WHERE id = ?')
+              .get(pos.user_id)) as { main_balance?: number } | undefined;
+            const nextMain = roundMoney(Number(user?.main_balance || 0) + principal);
+            await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMain, pos.user_id);
+            await appendLedger(
+              pos.user_id,
+              'MAIN',
+              'STAKING_PRINCIPAL_RELEASE',
+              principal,
+              nextMain,
+              pos.id,
+              `Principal returned on maturity (${pos.package_code} · ${durationMonths} months)`
+            );
+            notificationsToSend.push({
+              userId: pos.user_id,
+              pkg: pos.package_code,
+              kind: 'maturity',
+              amount: principal,
+            });
+          }
+        }
       }
     })();
 
     for (const item of notificationsToSend) {
-      if (item.unlocked) {
+      if (item.kind === 'maturity') {
         await createUserNotification({
           userId: item.userId,
           category: 'STAKING',
-          title: `Monthly Staking Profit Unlocked (${item.pkg})`,
-          message: `+$${item.amount.toFixed(2)} USDT from your daily Profit Balance completed its 30-day cycle and is now unlocked to withdraw.`,
+          title: `Investment Matured (${item.pkg})`,
+          message: `+$${item.amount.toFixed(2)} USDT principal returned to your Main Balance. No early-exit penalty was applied.`,
           linkTab: 'staking',
         }).catch(() => {});
       } else {
         await createUserNotification({
           userId: item.userId,
           category: 'STAKING',
-          title: `Daily Staking Profit Added (${item.pkg})`,
-          message: `+$${item.amount.toFixed(2)} USDT added to Profit Balance (${item.roiPct}% APR · Cycle Day ${item.cycleDay}/30). Unlocks for withdrawal on Day 30.`,
+          title: `Monthly Profit Credited (${item.pkg})`,
+          message: `+$${item.amount.toFixed(2)} USDT monthly profit credited to your Profit Wallet (month ${item.month}). Withdraw it anytime.`,
           linkTab: 'staking',
         }).catch(() => {});
       }
     }
-    void nowIso;
   }
 
   app.get('/api/staking/positions', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
@@ -4333,14 +4431,15 @@ async function startServer() {
       .all(userId)) as any[];
 
     const activeEnriched = enriched.filter((p) => p.status === 'ACTIVE');
-    const totalProfitBalance = Number(
+    const walletBalance = await getProfitWalletBalance(userId);
+    const pendingAccrual = Number(
       activeEnriched.reduce((sum, p) => sum + Number(p.accrued_profit || 0), 0).toFixed(2)
     );
-    const unlockedWithdrawableProfit = Number(
-      activeEnriched.reduce((sum, p) => sum + Number(p.claimable_profit || 0), 0).toFixed(2)
+    const totalProfitWithdrawn = Number(
+      enriched.reduce((sum, p) => sum + Number(p.total_profit_withdrawn || 0), 0).toFixed(2)
     );
-    const lockedDailyProfit = Number(
-      Math.max(0, totalProfitBalance - unlockedWithdrawableProfit).toFixed(2)
+    const totalProfitCredited = Number(
+      enriched.reduce((sum, p) => sum + Number(p.total_profit_paid || 0), 0).toFixed(2)
     );
     const dailyRateTotal = Number(
       activeEnriched.reduce((sum, p) => sum + Number(p.daily_profit || 0), 0).toFixed(4)
@@ -4348,14 +4447,21 @@ async function startServer() {
     const monthlyRateTotal = Number(
       activeEnriched.reduce((sum, p) => sum + Number(p.monthly_profit || 0), 0).toFixed(2)
     );
+    const profitLedger = (await db
+      .prepare('SELECT * FROM profit_wallet_ledger WHERE user_id = ? ORDER BY created_at DESC LIMIT 60')
+      .all(userId)) as any[];
 
     res.json({
       positions: enriched,
       dailyLogs,
+      profitLedger,
       profitSummary: {
-        totalProfitBalance,
-        unlockedWithdrawableProfit,
-        lockedDailyProfit,
+        totalProfitBalance: walletBalance,
+        unlockedWithdrawableProfit: walletBalance,
+        lockedDailyProfit: pendingAccrual,
+        pendingAccrualProfit: pendingAccrual,
+        totalProfitWithdrawn,
+        totalProfitCredited,
         dailyRateTotal,
         monthlyRateTotal,
       },
@@ -4389,12 +4495,26 @@ async function startServer() {
         const id = generateId('STK');
         const now = new Date();
         const nextDaily = new Date(getNextMidnightMs(now.getTime())).toISOString();
-        const nextPayout = new Date(now.getTime() + THIRTY_DAYS_MS).toISOString();
+        const nextPayout = computeLockInEndDate(now.getTime(), 1).toISOString();
+        const lockinEnd = computeLockInEndDate(now.getTime(), pkg.minLockInMonths).toISOString();
 
         await db.prepare(`
-          INSERT INTO staking_positions (id, user_id, package_code, duration_months, annual_roi_pct, principal_amount, total_profit_paid, months_paid, quarters_paid, total_quarters, monthly_draw_entries, next_payout_at, status, penalty_amount, accrued_days, accrued_profit, next_daily_accrual_at, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0, ?, 1, ?, 'ACTIVE', 0, 0, 0, ?, ?)
-        `).run(id, userId, package_code, pkg.durationMonths, pkg.annualRoiPct, amt, pkg.totalQuarters, nextPayout, nextDaily, now.toISOString());
+          INSERT INTO staking_positions (id, user_id, package_code, duration_months, annual_roi_pct, principal_amount, total_profit_paid, months_paid, quarters_paid, total_quarters, monthly_draw_entries, next_payout_at, status, penalty_amount, accrued_days, accrued_profit, next_daily_accrual_at, min_lockin_months, lockin_end_at, total_profit_withdrawn, last_profit_credit_month, principal_returned, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0, ?, 1, ?, 'ACTIVE', 0, 0, 0, ?, ?, ?, 0, 0, 0, ?)
+        `).run(
+          id,
+          userId,
+          package_code,
+          pkg.durationMonths,
+          pkg.annualRoiPct,
+          amt,
+          pkg.totalQuarters,
+          nextPayout,
+          nextDaily,
+          pkg.minLockInMonths,
+          lockinEnd,
+          now.toISOString()
+        );
 
         await appendLedger(
           userId,
@@ -4426,142 +4546,234 @@ async function startServer() {
     }
   }));
 
+  async function getOwnedPosition(userId: string, positionId: string) {
+    const pos = (await db
+      .prepare('SELECT * FROM staking_positions WHERE id = ? AND user_id = ?')
+      .get(positionId, userId)) as any;
+    if (!pos) throw new Error('Investment not found');
+    return pos;
+  }
+
+  function buildExitSettlement(pos: any) {
+    return computeEmergencySettlement({
+      principal: Number(pos.principal_amount || 0),
+      totalProfitWithdrawn: Number(pos.total_profit_withdrawn || 0),
+      startMs: getPositionStartMs(pos),
+      nowMs: Date.now(),
+      minLockInMonths: getPositionMinLockInMonths(pos),
+      penaltyRate: EXIT_PENALTY_RATE,
+    });
+  }
+
+  async function submitExitRequest(userId: string, positionId: string, source: string) {
+    return db.transaction(async () => {
+      const pos = await getOwnedPosition(userId, positionId);
+      if (pos.status === 'EXIT_REQUESTED') {
+        throw new Error('An Emergency Exit request for this investment is already pending admin approval.');
+      }
+      if (pos.status !== 'ACTIVE') {
+        throw new Error('Only active investments are eligible for an Emergency Exit request.');
+      }
+
+      const settlement = buildExitSettlement(pos);
+      const nowIso = new Date().toISOString();
+      const requestId = generateId('EXR');
+      const reason = settlement.message;
+
+      if (settlement.eligibility === 'LOCKIN_BLOCKED' || settlement.eligibility === 'NEGATIVE') {
+        await db
+          .prepare(`
+            INSERT INTO staking_exit_requests
+              (id, position_id, user_id, package_code, principal, penalty_amount, balance_after_penalty,
+               total_profit_withdrawn, final_refund, eligibility, status, reason, requested_at, admin_note)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'BLOCKED', ?, ?, ?)
+          `)
+          .run(
+            requestId,
+            pos.id,
+            userId,
+            pos.package_code,
+            settlement.principal,
+            settlement.penaltyAmount,
+            settlement.balanceAfterPenalty,
+            settlement.totalProfitWithdrawn,
+            settlement.finalRefund,
+            settlement.eligibility,
+            reason,
+            nowIso,
+            `Blocked ${source} request`
+          );
+
+        await db
+          .prepare(`
+            UPDATE staking_positions
+            SET exit_eligibility = ?, exit_final_refund = ?, exit_penalty_amount = ?, exit_recovered_profit = ?
+            WHERE id = ?
+          `)
+          .run(
+            settlement.eligibility,
+            settlement.finalRefund,
+            settlement.penaltyAmount,
+            settlement.totalProfitWithdrawn,
+            pos.id
+          );
+
+        return {
+          outcome: 'BLOCKED' as const,
+          requestId,
+          settlement,
+          message: settlement.message,
+        };
+      }
+
+      const isZero = settlement.eligibility === 'ZERO';
+      const nextStatus = isZero ? 'EXIT_SETTLED' : 'EXIT_REQUESTED';
+      const transition = await db
+        .prepare(`
+          UPDATE staking_positions
+          SET status = ?, exit_requested_at = ?, exit_settled_at = ?,
+              exit_eligibility = ?, exit_final_refund = ?, exit_penalty_amount = ?, exit_recovered_profit = ?
+          WHERE id = ? AND status = 'ACTIVE'
+        `)
+        .run(
+          nextStatus,
+          nowIso,
+          isZero ? nowIso : null,
+          settlement.eligibility,
+          settlement.finalRefund,
+          settlement.penaltyAmount,
+          settlement.totalProfitWithdrawn,
+          pos.id
+        );
+      if (transition.changes !== 1) {
+        throw new Error('An Emergency Exit request for this investment already exists.');
+      }
+
+      await db
+        .prepare(`
+          INSERT INTO staking_exit_requests
+            (id, position_id, user_id, package_code, principal, penalty_amount, balance_after_penalty,
+             total_profit_withdrawn, final_refund, eligibility, status, reason, requested_at, settled_at, admin_note)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)
+        .run(
+          requestId,
+          pos.id,
+          userId,
+          pos.package_code,
+          settlement.principal,
+          settlement.penaltyAmount,
+          settlement.balanceAfterPenalty,
+          settlement.totalProfitWithdrawn,
+          settlement.finalRefund,
+          settlement.eligibility,
+          isZero ? 'SETTLED' : 'PENDING',
+          reason,
+          nowIso,
+          isZero ? nowIso : null,
+          isZero ? 'Zero-refund settlement recorded automatically (no payment processed)' : null
+        );
+
+      return {
+        outcome: isZero ? ('ZERO_REFUND_SETTLED' as const) : ('PENDING_APPROVAL' as const),
+        requestId,
+        settlement,
+        message: isZero
+          ? 'Zero-refund settlement recorded. No payment was processed and no further action is required.'
+          : 'Emergency Exit request submitted. Your refund will be processed after admin approval.',
+      };
+    })();
+  }
+
   app.post('/api/staking/positions/:id/claim-profit', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const userId = req.auth!.userId;
     const rawDest = String(req.body?.destination || 'MAIN').toUpperCase();
     const targetWallet: 'MAIN' | 'CLAIMABLE' = rawDest === 'CLAIMABLE' ? 'CLAIMABLE' : 'MAIN';
-    const settings = await getPlatformSettings();
 
     await syncStakingDailyProfits(userId);
 
     try {
       const result = await db.transaction(async () => {
-        const pos = (await db.prepare('SELECT * FROM staking_positions WHERE id = ?').get(req.params.id)) as any;
-        if (!pos || pos.user_id !== userId) {
-          throw new Error('Staking position not found');
-        }
+        const pos = await getOwnedPosition(userId, req.params.id);
         if (pos.status !== 'ACTIVE') {
-          throw new Error('This staking position is no longer active');
+          throw new Error('This investment is no longer active.');
         }
 
-        const monthsPaid = Number(pos.months_paid || 0);
-        const durationMonths = Number(pos.duration_months);
-        const remainingMonths = Math.max(0, durationMonths - monthsPaid);
-        if (remainingMonths <= 0) {
-          throw new Error('All monthly profits for this vault have already been claimed');
-        }
+        const credited = roundMoney(Number(pos.total_profit_paid || 0));
+        const withdrawn = roundMoney(Number(pos.total_profit_withdrawn || 0));
+        const positionAvailable = roundMoney(Math.max(0, credited - withdrawn));
+        const walletBalance = await getProfitWalletBalance(userId);
+        const amount = roundMoney(Math.min(positionAvailable, walletBalance));
 
-        const nextPayoutMs = Date.parse(pos.next_payout_at);
-        const nowMs = Date.now();
-        if (!Number.isFinite(nextPayoutMs) || nowMs < nextPayoutMs) {
-          const daysLeft = Number.isFinite(nextPayoutMs) ? Math.max(1, Math.ceil((nextPayoutMs - nowMs) / ONE_DAY_MS)) : 30;
-          const lockedAccrued = Number(pos.accrued_profit || 0);
+        if (amount <= 0) {
+          const nextAnniversary = addMonthsUtc(
+            new Date(getPositionStartMs(pos)),
+            Math.max(1, Number(pos.months_paid || 0) + 1)
+          );
+          const daysLeft = Math.max(
+            1,
+            Math.ceil((nextAnniversary.getTime() - Date.now()) / ONE_DAY_MS)
+          );
           throw new Error(
-            `Daily Profit Balance ($${lockedAccrued.toFixed(2)}) is locked until the 30-day monthly cycle finishes (${daysLeft} day${daysLeft === 1 ? '' : 's'} remaining).`
+            `No withdrawable profit yet. Your next monthly profit credit unlocks in ${daysLeft} day${
+              daysLeft === 1 ? '' : 's'
+            }.`
           );
         }
 
-        const monthsDue = Math.min(remainingMonths, 1 + Math.floor((nowMs - nextPayoutMs) / THIRTY_DAYS_MS));
-        const monthlyProfitExact = (Number(pos.principal_amount) * (Number(pos.annual_roi_pct) / 100)) / 12;
-        const profitPayout = Number((monthlyProfitExact * monthsDue).toFixed(2));
-        const nextMonthsPaid = monthsPaid + monthsDue;
-        const nextQuartersPaid = Math.min(Number(pos.total_quarters || 0), Math.floor(nextMonthsPaid / 3));
-        const isCompleted = nextMonthsPaid >= durationMonths;
+        await insertProfitLedgerEntry({
+          userId,
+          positionId: pos.id,
+          entryType: 'PROFIT_WITHDRAWAL',
+          amount: -amount,
+          referenceId: `PROFIT_WITHDRAWAL:${pos.id}:${generateId('W')}`,
+          description: `Profit withdrawal from ${pos.package_code} investment`,
+        });
+
+        await db
+          .prepare('UPDATE staking_positions SET total_profit_withdrawn = ? WHERE id = ?')
+          .run(roundMoney(withdrawn + amount), pos.id);
 
         const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(userId)) as any;
-        const principalReturned = isCompleted ? Number(pos.principal_amount) : 0;
-        const totalCredited = Number((profitPayout + principalReturned).toFixed(2));
-
-        let nextMainBalance = Number(user.main_balance || 0);
-        let nextClaimableBalance = Number(user.claimable_balance || 0);
+        let nextMain = roundMoney(Number(user.main_balance || 0));
+        let nextClaimable = roundMoney(Number(user.claimable_balance || 0));
 
         if (targetWallet === 'MAIN') {
-          nextMainBalance = Number((nextMainBalance + totalCredited).toFixed(2));
-          await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMainBalance, userId);
-        } else {
-          if (principalReturned > 0) {
-            nextMainBalance = Number((nextMainBalance + principalReturned).toFixed(2));
-            await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMainBalance, userId);
-          }
-          nextClaimableBalance = Number((nextClaimableBalance + profitPayout).toFixed(2));
-          await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(nextClaimableBalance, userId);
-        }
-
-        const nextTotalProfitPaid = Number((Number(pos.total_profit_paid || 0) + profitPayout).toFixed(2));
-        const nextAccruedDays = Math.min(durationMonths * 30, Math.max(Number(pos.accrued_days || 0), nextMonthsPaid * 30));
-        const totalEarnedAfter = Number(((nextAccruedDays / 30) * monthlyProfitExact).toFixed(2));
-        const remainingAccruedProfit = isCompleted
-          ? 0
-          : Math.max(0, Number((totalEarnedAfter - nextTotalProfitPaid).toFixed(2)));
-
-        if (isCompleted) {
-          await db.prepare(`
-            UPDATE staking_positions
-            SET total_profit_paid = ?, months_paid = ?, quarters_paid = ?, accrued_days = ?, accrued_profit = 0, status = 'COMPLETED'
-            WHERE id = ?
-          `).run(nextTotalProfitPaid, nextMonthsPaid, nextQuartersPaid, nextAccruedDays, pos.id);
-
-          if (targetWallet === 'MAIN') {
-            await appendLedger(
-              userId,
-              'MAIN',
-              'STAKING_PAYOUT',
-              totalCredited,
-              nextMainBalance,
-              pos.id,
-              `Final Monthly Profit ($${profitPayout.toFixed(2)}) + Principal Release ($${principalReturned.toFixed(2)}) (${pos.package_code})`
-            );
-          } else {
-            if (principalReturned > 0) {
-              await appendLedger(
-                userId,
-                'MAIN',
-                'STAKING_PAYOUT',
-                principalReturned,
-                nextMainBalance,
-                pos.id,
-                `Principal Release ($${principalReturned.toFixed(2)}) on Vault Maturity (${pos.package_code})`
-              );
-            }
-            await appendLedger(
-              userId,
-              'CLAIMABLE',
-              'STAKING_PAYOUT',
-              profitPayout,
-              nextClaimableBalance,
-              pos.id,
-              `Final Monthly Profit (${monthsDue} mo · $${profitPayout.toFixed(2)}) (${pos.package_code})`
-            );
-          }
-        } else {
-          const nextPayoutIso = new Date(nextPayoutMs + monthsDue * THIRTY_DAYS_MS).toISOString();
-          await db.prepare(`
-            UPDATE staking_positions
-            SET total_profit_paid = ?, months_paid = ?, quarters_paid = ?, accrued_days = ?, accrued_profit = ?, next_payout_at = ?
-            WHERE id = ?
-          `).run(nextTotalProfitPaid, nextMonthsPaid, nextQuartersPaid, nextAccruedDays, remainingAccruedProfit, nextPayoutIso, pos.id);
-
+          nextMain = roundMoney(nextMain + amount);
+          await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMain, userId);
           await appendLedger(
             userId,
-            targetWallet,
-            'STAKING_PAYOUT',
-            profitPayout,
-            targetWallet === 'MAIN' ? nextMainBalance : nextClaimableBalance,
+            'MAIN',
+            'PROFIT_WITHDRAWAL',
+            amount,
+            nextMain,
             pos.id,
-            `Monthly Staking Profit Withdrawal (${monthsDue} mo · ${pos.package_code} @ ${pos.annual_roi_pct}% APR)`
+            `Profit withdrawal (${pos.package_code} · ${pos.annual_roi_pct}% APR)`
+          );
+        } else {
+          nextClaimable = roundMoney(nextClaimable + amount);
+          await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(nextClaimable, userId);
+          await appendLedger(
+            userId,
+            'CLAIMABLE',
+            'PROFIT_WITHDRAWAL',
+            amount,
+            nextClaimable,
+            pos.id,
+            `Profit withdrawal (${pos.package_code} · ${pos.annual_roi_pct}% APR)`
           );
         }
 
-        await recomputeUserProfitBalance(userId);
         const updatedPos = await db.prepare('SELECT * FROM staking_positions WHERE id = ?').get(pos.id);
         const updatedUser = await db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
         return {
-          position: enrichStakingPosition(updatedPos, settings.stakingEmergencyPenaltyRate),
-          creditedAmount: profitPayout,
-          principalReturned,
-          totalCredited,
-          monthsClaimed: monthsDue,
+          position: enrichStakingPosition(updatedPos),
+          creditedAmount: amount,
+          principalReturned: 0,
+          totalCredited: amount,
+          monthsClaimed: Number(pos.months_paid || 0),
           destination: targetWallet,
+          profitBalanceRemaining: await recomputeUserProfitBalance(userId),
           user: await sanitizeUser(updatedUser),
         };
       })();
@@ -4569,14 +4781,16 @@ async function startServer() {
       createUserNotification({
         userId,
         category: 'STAKING',
-        title: `Monthly Profit Withdrawn (${result.position.package_code})`,
-        message: `+$${result.totalCredited.toFixed(2)} USDT (${result.monthsClaimed} mo profit${result.principalReturned > 0 ? ` + $${result.principalReturned.toFixed(2)} principal` : ''}) credited to your ${result.destination === 'CLAIMABLE' ? 'Claimable Wallet' : 'Main Balance'}.`,
+        title: `Profit Withdrawn (${result.position.package_code})`,
+        message: `+$${result.totalCredited.toFixed(2)} USDT profit credited to your ${
+          result.destination === 'CLAIMABLE' ? 'Claimable Wallet' : 'Main Balance'
+        }.`,
         linkTab: 'staking',
       }).catch(() => {});
 
       res.json(result);
     } catch (err: any) {
-      res.status(400).json({ error: err.message || 'Unable to claim monthly staking profit' });
+      res.status(400).json({ error: err.message || 'Unable to withdraw profit' });
     }
   }));
 
@@ -4589,227 +4803,81 @@ async function startServer() {
 
     try {
       const result = await db.transaction(async () => {
+        const walletBalance = await getProfitWalletBalance(userId);
+        if (walletBalance <= 0) {
+          throw new Error('Your Profit Wallet is empty. Monthly profit is credited after each completed cycle.');
+        }
+
         const activePositions = (await db
-          .prepare("SELECT * FROM staking_positions WHERE user_id = ? AND status = 'ACTIVE'")
+          .prepare("SELECT * FROM staking_positions WHERE user_id = ? AND status = 'ACTIVE' ORDER BY created_at ASC")
           .all(userId)) as any[];
-        const nowMs = Date.now();
 
-        let totalProfitCredited = 0;
-        let totalPrincipalReturned = 0;
+        let remaining = walletBalance;
         let vaultsProcessed = 0;
-
-        const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(userId)) as any;
-        let runningMain = Number(user.main_balance || 0);
-        let runningClaimable = Number(user.claimable_balance || 0);
-
         for (const pos of activePositions) {
-          const monthsPaid = Number(pos.months_paid || 0);
-          const durationMonths = Number(pos.duration_months || 0);
-          const remainingMonths = Math.max(0, durationMonths - monthsPaid);
-          const nextPayoutMs = Date.parse(pos.next_payout_at);
-          if (remainingMonths <= 0 || !Number.isFinite(nextPayoutMs) || nowMs < nextPayoutMs) continue;
-
-          const monthsDue = Math.min(remainingMonths, 1 + Math.floor((nowMs - nextPayoutMs) / THIRTY_DAYS_MS));
-          const monthlyProfitExact = (Number(pos.principal_amount) * (Number(pos.annual_roi_pct) / 100)) / 12;
-          const profitPayout = Number((monthlyProfitExact * monthsDue).toFixed(2));
-          const nextMonthsPaid = monthsPaid + monthsDue;
-          const nextQuartersPaid = Math.min(Number(pos.total_quarters || 0), Math.floor(nextMonthsPaid / 3));
-          const isCompleted = nextMonthsPaid >= durationMonths;
-          const principalReturned = isCompleted ? Number(pos.principal_amount) : 0;
-          const totalForVault = Number((profitPayout + principalReturned).toFixed(2));
-
-          totalProfitCredited = Number((totalProfitCredited + profitPayout).toFixed(2));
-          totalPrincipalReturned = Number((totalPrincipalReturned + principalReturned).toFixed(2));
+          if (remaining <= 0) break;
+          const available = roundMoney(
+            Math.max(
+              0,
+              Number(pos.total_profit_paid || 0) - Number(pos.total_profit_withdrawn || 0)
+            )
+          );
+          if (available <= 0) continue;
+          const take = roundMoney(Math.min(remaining, available));
+          await db
+            .prepare('UPDATE staking_positions SET total_profit_withdrawn = ? WHERE id = ?')
+            .run(roundMoney(Number(pos.total_profit_withdrawn || 0) + take), pos.id);
+          remaining = roundMoney(remaining - take);
           vaultsProcessed++;
-
-          const nextTotalProfitPaid = Number((Number(pos.total_profit_paid || 0) + profitPayout).toFixed(2));
-          const nextAccruedDays = Math.min(durationMonths * 30, Math.max(Number(pos.accrued_days || 0), nextMonthsPaid * 30));
-          const totalEarnedAfter = Number(((nextAccruedDays / 30) * monthlyProfitExact).toFixed(2));
-          const remainingAccruedProfit = isCompleted
-            ? 0
-            : Math.max(0, Number((totalEarnedAfter - nextTotalProfitPaid).toFixed(2)));
-
-          if (isCompleted) {
-            await db.prepare(`
-              UPDATE staking_positions
-              SET total_profit_paid = ?, months_paid = ?, quarters_paid = ?, accrued_days = ?, accrued_profit = 0, status = 'COMPLETED'
-              WHERE id = ?
-            `).run(nextTotalProfitPaid, nextMonthsPaid, nextQuartersPaid, nextAccruedDays, pos.id);
-          } else {
-            const nextPayoutIso = new Date(nextPayoutMs + monthsDue * THIRTY_DAYS_MS).toISOString();
-            await db.prepare(`
-              UPDATE staking_positions
-              SET total_profit_paid = ?, months_paid = ?, quarters_paid = ?, accrued_days = ?, accrued_profit = ?, next_payout_at = ?
-              WHERE id = ?
-            `).run(nextTotalProfitPaid, nextMonthsPaid, nextQuartersPaid, nextAccruedDays, remainingAccruedProfit, nextPayoutIso, pos.id);
-          }
-
-          if (targetWallet === 'MAIN') {
-            runningMain = Number((runningMain + totalForVault).toFixed(2));
-            await appendLedger(
-              userId,
-              'MAIN',
-              'STAKING_PAYOUT',
-              totalForVault,
-              runningMain,
-              pos.id,
-              isCompleted
-                ? `Final Monthly Profit ($${profitPayout.toFixed(2)}) + Principal Release ($${principalReturned.toFixed(2)}) (${pos.package_code})`
-                : `Monthly Staking Profit Withdrawal (${monthsDue} mo · ${pos.package_code} @ ${pos.annual_roi_pct}% APR)`
-            );
-          } else {
-            if (principalReturned > 0) {
-              runningMain = Number((runningMain + principalReturned).toFixed(2));
-              await appendLedger(
-                userId,
-                'MAIN',
-                'STAKING_PAYOUT',
-                principalReturned,
-                runningMain,
-                pos.id,
-                `Principal Release ($${principalReturned.toFixed(2)}) on Vault Maturity (${pos.package_code})`
-              );
-            }
-            runningClaimable = Number((runningClaimable + profitPayout).toFixed(2));
-            await appendLedger(
-              userId,
-              'CLAIMABLE',
-              'STAKING_PAYOUT',
-              profitPayout,
-              runningClaimable,
-              pos.id,
-              `Monthly Staking Profit Withdrawal (${monthsDue} mo · ${pos.package_code} @ ${pos.annual_roi_pct}% APR)`
-            );
-          }
         }
 
-        if (vaultsProcessed === 0) {
-          throw new Error('No unlocked monthly profit ready yet. Daily profits unlock after each 30-day cycle.');
-        }
-
-        await db.prepare('UPDATE users SET main_balance = ?, claimable_balance = ? WHERE id = ?').run(runningMain, runningClaimable, userId);
-
-        const nextProfitBalance = await recomputeUserProfitBalance(userId);
-        const updatedUser = await db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
-        return {
-          vaultsProcessed,
-          creditedAmount: totalProfitCredited,
-          principalReturned: totalPrincipalReturned,
-          totalCredited: Number((totalProfitCredited + totalPrincipalReturned).toFixed(2)),
-          destination: targetWallet,
-          profitBalanceRemaining: nextProfitBalance,
-          user: await sanitizeUser(updatedUser),
-        };
-      })();
-
-      createUserNotification({
-        userId,
-        category: 'STAKING',
-        title: `Unlocked Staking Profits Withdrawn`,
-        message: `+$${result.totalCredited.toFixed(2)} USDT from ${result.vaultsProcessed} vault(s) credited to your ${result.destination === 'CLAIMABLE' ? 'Claimable Wallet' : 'Main Balance'}.`,
-        linkTab: 'staking',
-      }).catch(() => {});
-
-      res.json(result);
-    } catch (err: any) {
-      res.status(400).json({ error: err.message || 'Unable to withdraw unlocked monthly profit' });
-    }
-  }));
-
-  app.post('/api/staking/positions/:id/emergency-payout', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
-    const userId = req.auth!.userId;
-    const settings = await getPlatformSettings();
-    await syncStakingDailyProfits(userId);
-    try {
-      const result = await db.transaction(async () => {
-        const pos = (await db.prepare('SELECT * FROM staking_positions WHERE id = ?').get(req.params.id)) as any;
-        if (!pos || pos.user_id !== userId) {
-          throw new Error('Staking position not found');
-        }
-        if (pos.status !== 'ACTIVE') {
-          throw new Error('Only active staking vaults are eligible for emergency payout');
-        }
-
-        const principal = Number(pos.principal_amount || 0);
-        const penaltyRate =
-          typeof settings.stakingEmergencyPenaltyRate === 'number' &&
-          Number.isFinite(settings.stakingEmergencyPenaltyRate) &&
-          settings.stakingEmergencyPenaltyRate >= 0
-            ? settings.stakingEmergencyPenaltyRate
-            : STAKING_EMERGENCY_PENALTY_RATE;
-        const penaltyAmount = Number((principal * penaltyRate).toFixed(2));
-        const netPrincipalReturned = Number((principal - penaltyAmount).toFixed(2));
-
-        // Settle any already-unlocked full monthly profit cycles cleanly
-        const monthsPaid = Number(pos.months_paid || 0);
-        const durationMonths = Number(pos.duration_months || 0);
-        const remainingMonths = Math.max(0, durationMonths - monthsPaid);
-        const nextPayoutMs = Date.parse(pos.next_payout_at);
-        const nowMs = Date.now();
-        const unlockedMonths =
-          remainingMonths > 0 && Number.isFinite(nextPayoutMs) && nowMs >= nextPayoutMs
-            ? Math.min(remainingMonths, 1 + Math.floor((nowMs - nextPayoutMs) / THIRTY_DAYS_MS))
-            : 0;
-        const monthlyProfit = (principal * (Number(pos.annual_roi_pct) / 100)) / 12;
-        const unlockedProfit = Number((monthlyProfit * unlockedMonths).toFixed(2));
-
-        const totalPayout = Number((netPrincipalReturned + unlockedProfit).toFixed(2));
-        const nowIso = new Date().toISOString();
+        const amount = walletBalance;
+        await insertProfitLedgerEntry({
+          userId,
+          positionId: null,
+          entryType: 'PROFIT_WITHDRAWAL',
+          amount: -amount,
+          referenceId: `PROFIT_WITHDRAWAL:ALL:${generateId('W')}`,
+          description: `Profit withdrawal across ${vaultsProcessed} active investment(s)`,
+        });
 
         const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(userId)) as any;
-        let runningMain = Number((Number(user.main_balance || 0) + netPrincipalReturned).toFixed(2));
-
-        const nextMonthsPaid = monthsPaid + unlockedMonths;
-        const nextQuartersPaid = Math.min(Number(pos.total_quarters || 0), Math.floor(nextMonthsPaid / 3));
-
-        await db.prepare(`
-          UPDATE staking_positions
-          SET status = 'EMERGENCY_WITHDRAWN',
-              penalty_amount = ?,
-              emergency_payout_at = ?,
-              total_profit_paid = total_profit_paid + ?,
-              months_paid = ?,
-              quarters_paid = ?,
-              accrued_profit = 0
-          WHERE id = ?
-        `).run(penaltyAmount, nowIso, unlockedProfit, nextMonthsPaid, nextQuartersPaid, pos.id);
-
-        await appendLedger(
-          userId,
-          'MAIN',
-          'STAKING_EMERGENCY_PAYOUT',
-          netPrincipalReturned,
-          runningMain,
-          pos.id,
-          `Emergency Staking Payout (${pos.package_code} · Principal $${principal.toFixed(2)} - ${(penaltyRate * 100).toFixed(2)}% penalty $${penaltyAmount.toFixed(2)})`
-        );
-
-        if (unlockedProfit > 0) {
-          runningMain = Number((runningMain + unlockedProfit).toFixed(2));
+        let nextMain = roundMoney(Number(user.main_balance || 0));
+        let nextClaimable = roundMoney(Number(user.claimable_balance || 0));
+        if (targetWallet === 'MAIN') {
+          nextMain = roundMoney(nextMain + amount);
+          await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMain, userId);
           await appendLedger(
             userId,
             'MAIN',
-            'STAKING_PAYOUT',
-            unlockedProfit,
-            runningMain,
-            pos.id,
-            `Unlocked Monthly Profit (${unlockedMonths} mo) settled on Emergency Exit (${pos.package_code})`
+            'PROFIT_WITHDRAWAL',
+            amount,
+            nextMain,
+            'PROFIT_WALLET',
+            'Profit Wallet withdrawal'
+          );
+        } else {
+          nextClaimable = roundMoney(nextClaimable + amount);
+          await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(nextClaimable, userId);
+          await appendLedger(
+            userId,
+            'CLAIMABLE',
+            'PROFIT_WITHDRAWAL',
+            amount,
+            nextClaimable,
+            'PROFIT_WALLET',
+            'Profit Wallet withdrawal'
           );
         }
 
-        await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(runningMain, userId);
-        await recomputeUserProfitBalance(userId);
-
-        const updatedPos = await db.prepare('SELECT * FROM staking_positions WHERE id = ?').get(pos.id);
         const updatedUser = await db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
         return {
-          position: enrichStakingPosition(updatedPos, penaltyRate),
-          penaltyRate,
-          penaltyAmount,
-          netPrincipalReturned,
-          unlockedMonths,
-          unlockedProfitPaid: unlockedProfit,
-          totalPayout,
+          vaultsProcessed,
+          creditedAmount: amount,
+          principalReturned: 0,
+          totalCredited: amount,
+          destination: targetWallet,
+          profitBalanceRemaining: await recomputeUserProfitBalance(userId),
           user: await sanitizeUser(updatedUser),
         };
       })();
@@ -4817,18 +4885,99 @@ async function startServer() {
       createUserNotification({
         userId,
         category: 'STAKING',
-        title: `Emergency Vault Exit (${result.position.package_code})`,
-        message: `+$${result.totalPayout.toFixed(2)} USDT credited to Main Balance ($${result.netPrincipalReturned.toFixed(2)} net principal after $${result.penaltyAmount.toFixed(2)} fee${result.unlockedProfitPaid > 0 ? ` + $${result.unlockedProfitPaid.toFixed(2)} unlocked profit` : ''}).`,
+        title: 'Profit Wallet Withdrawn',
+        message: `+$${result.totalCredited.toFixed(2)} USDT credited to your ${
+          result.destination === 'CLAIMABLE' ? 'Claimable Wallet' : 'Main Balance'
+        }.`,
         linkTab: 'staking',
       }).catch(() => {});
 
       res.json(result);
     } catch (err: any) {
-      res.status(400).json({ error: err.message || 'Unable to process emergency payout' });
+      res.status(400).json({ error: err.message || 'Unable to withdraw profit' });
     }
   }));
 
-  // ---------------------------------------------------------------------------
+  app.get('/api/staking/positions/:id/exit-preview', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    await syncStakingDailyProfits(userId);
+    try {
+      const pos = await getOwnedPosition(userId, req.params.id);
+      const settlement = buildExitSettlement(pos);
+      const pendingRequest = (await db
+        .prepare(
+          "SELECT * FROM staking_exit_requests WHERE position_id = ? AND status IN ('PENDING','APPROVED') ORDER BY requested_at DESC LIMIT 1"
+        )
+        .get(pos.id)) as any;
+      res.json({
+        position: enrichStakingPosition(pos),
+        settlement,
+        eligibility: settlement.eligibility,
+        message: settlement.message,
+        lockin_end_at: settlement.lockInEndsAt,
+        pending_request: pendingRequest || null,
+      });
+    } catch (err: any) {
+      res.status(404).json({ error: err.message || 'Investment not found' });
+    }
+  }));
+
+  app.post('/api/staking/positions/:id/exit-request', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    await syncStakingDailyProfits(userId);
+    try {
+      const result = await submitExitRequest(userId, req.params.id, 'user');
+      if (result.outcome === 'BLOCKED') {
+        res.status(400).json({
+          error: result.message,
+          outcome: result.outcome,
+          requestId: result.requestId,
+          settlement: result.settlement,
+        });
+        return;
+      }
+      const pos = (await db.prepare('SELECT * FROM staking_positions WHERE id = ?').get(req.params.id)) as any;
+      res.json({
+        outcome: result.outcome,
+        requestId: result.requestId,
+        message: result.message,
+        settlement: result.settlement,
+        position: pos ? enrichStakingPosition(pos) : null,
+      });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Unable to submit Emergency Exit request' });
+    }
+  }));
+
+  // Backwards-compatible alias: older clients call emergency-payout, which now
+  // submits the same request instead of paying out immediately.
+  app.post('/api/staking/positions/:id/emergency-payout', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    await syncStakingDailyProfits(userId);
+    try {
+      const result = await submitExitRequest(userId, req.params.id, 'legacy');
+      if (result.outcome === 'BLOCKED') {
+        res.status(400).json({
+          error: result.message,
+          outcome: result.outcome,
+          requestId: result.requestId,
+          settlement: result.settlement,
+        });
+        return;
+      }
+      const pos = (await db.prepare('SELECT * FROM staking_positions WHERE id = ?').get(req.params.id)) as any;
+      res.json({
+        outcome: result.outcome,
+        requestId: result.requestId,
+        message: result.message,
+        settlement: result.settlement,
+        position: pos ? enrichStakingPosition(pos) : null,
+      });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Unable to submit Emergency Exit request' });
+    }
+  }));
+
   // 6. COIN PRESALE (IPO LOT SYSTEM)
   // ---------------------------------------------------------------------------
 
@@ -5776,13 +5925,30 @@ async function startServer() {
           COUNT(*) as total_positions,
           COALESCE(SUM(CASE WHEN status = 'ACTIVE' THEN 1 ELSE 0 END), 0) as active_count,
           COALESCE(SUM(CASE WHEN status = 'ACTIVE' THEN principal_amount ELSE 0 END), 0) as active_principal_usd,
-          COALESCE(SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END), 0) as completed_count,
-          COALESCE(SUM(CASE WHEN status = 'COMPLETED' THEN principal_amount ELSE 0 END), 0) as completed_principal_usd,
-          COALESCE(SUM(CASE WHEN status = 'EMERGENCY_WITHDRAWN' THEN 1 ELSE 0 END), 0) as emergency_count,
-          COALESCE(SUM(CASE WHEN status = 'EMERGENCY_WITHDRAWN' THEN principal_amount ELSE 0 END), 0) as emergency_principal_usd,
-          COALESCE(SUM(CASE WHEN status = 'EMERGENCY_WITHDRAWN' THEN penalty_amount ELSE 0 END), 0) as emergency_penalties_usd,
-          COALESCE(SUM(total_profit_paid), 0) as total_roi_paid_usd
+          COALESCE(SUM(CASE WHEN status IN ('MATURED', 'COMPLETED') THEN 1 ELSE 0 END), 0) as completed_count,
+          COALESCE(SUM(CASE WHEN status IN ('MATURED', 'COMPLETED') THEN principal_amount ELSE 0 END), 0) as completed_principal_usd,
+          COALESCE(SUM(CASE WHEN status IN ('EXIT_SETTLED', 'EMERGENCY_WITHDRAWN') THEN 1 ELSE 0 END), 0) as emergency_count,
+          COALESCE(SUM(CASE WHEN status IN ('EXIT_SETTLED', 'EMERGENCY_WITHDRAWN') THEN principal_amount ELSE 0 END), 0) as emergency_principal_usd,
+          COALESCE(SUM(CASE WHEN status IN ('EXIT_SETTLED', 'EMERGENCY_WITHDRAWN') THEN penalty_amount ELSE 0 END), 0) as emergency_penalties_usd,
+          COALESCE(SUM(CASE WHEN status = 'EXIT_REQUESTED' THEN 1 ELSE 0 END), 0) as exit_requested_count,
+          COALESCE(SUM(total_profit_paid), 0) as total_roi_paid_usd,
+          COALESCE(SUM(total_profit_withdrawn), 0) as total_profit_withdrawn_usd,
+          COALESCE(SUM(principal_amount), 0) as total_principal_usd
         FROM staking_positions
+      `)
+      .get()) as any;
+
+    const exitAgg = (await db
+      .prepare(`
+        SELECT
+          COUNT(*) as total_requests,
+          COALESCE(SUM(CASE WHEN status IN ('PENDING', 'APPROVED', 'SETTLED') THEN 1 ELSE 0 END), 0) as eligible_count,
+          COALESCE(SUM(CASE WHEN status = 'BLOCKED' THEN 1 ELSE 0 END), 0) as blocked_count,
+          COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0) as pending_count,
+          COALESCE(SUM(CASE WHEN status = 'SETTLED' THEN final_refund ELSE 0 END), 0) as refunds_processed_usd,
+          COALESCE(SUM(CASE WHEN status = 'SETTLED' THEN penalty_amount ELSE 0 END), 0) as penalties_usd,
+          COALESCE(SUM(CASE WHEN status = 'SETTLED' THEN total_profit_withdrawn ELSE 0 END), 0) as recovered_profit_usd
+        FROM staking_exit_requests
       `)
       .get()) as any;
 
@@ -5963,10 +6129,23 @@ async function startServer() {
         activePrincipalUsd: Number(stakingAgg.active_principal_usd || 0),
         completedCount: Number(stakingAgg.completed_count || 0),
         completedPrincipalUsd: Number(stakingAgg.completed_principal_usd || 0),
+        maturedCount: Number(stakingAgg.completed_count || 0),
+        maturedPrincipalUsd: Number(stakingAgg.completed_principal_usd || 0),
         emergencyCount: Number(stakingAgg.emergency_count || 0),
         emergencyPrincipalUsd: Number(stakingAgg.emergency_principal_usd || 0),
         emergencyPenaltiesUsd,
         roiPaidUsd: Number(stakingAgg.total_roi_paid_usd || 0),
+        totalOriginalInvestmentUsd: Number(stakingAgg.total_principal_usd || 0),
+        totalMonthlyProfitPaidUsd: Number(stakingAgg.total_roi_paid_usd || 0),
+        totalProfitWithdrawnUsd: Number(stakingAgg.total_profit_withdrawn_usd || 0),
+        exitRequestedCount: Number(stakingAgg.exit_requested_count || 0),
+        totalExitRequests: Number(exitAgg.total_requests || 0),
+        eligibleExitRequests: Number(exitAgg.eligible_count || 0),
+        blockedExitRequests: Number(exitAgg.blocked_count || 0),
+        pendingExitRequests: Number(exitAgg.pending_count || 0),
+        totalExitRefundsUsd: Number(exitAgg.refunds_processed_usd || 0),
+        totalEarlyExitPenaltiesUsd: Number(exitAgg.penalties_usd || 0),
+        totalExitRecoveredProfitUsd: Number(exitAgg.recovered_profit_usd || 0),
         accruedProfitLiabilityUsd: Number(userLiabilities.profit_usd || 0),
         monthlyDrawPaidUsd: Number(monthlyStakingDrawAgg.draw_bonus_paid || 0),
         totalCostUsd: totalStakingCostUsd,
@@ -6039,6 +6218,16 @@ async function startServer() {
       .prepare('SELECT * FROM admin_audit_logs ORDER BY created_at DESC LIMIT 200')
       .all();
 
+    const stakingExitRequests = await db
+      .prepare(`
+        SELECT r.*, u.full_name as user_name, u.email as user_email
+        FROM staking_exit_requests r
+        JOIN users u ON r.user_id = u.id
+        ORDER BY CASE WHEN r.status = 'PENDING' THEN 0 ELSE 1 END, r.requested_at DESC
+        LIMIT 300
+      `)
+      .all();
+
     res.json({
       users,
       deposits,
@@ -6049,6 +6238,7 @@ async function startServer() {
       trades,
       spotHoldings,
       staking,
+      stakingExitRequests,
       presaleRounds,
       presaleTickets,
       luckyDraws,
@@ -7042,212 +7232,43 @@ async function startServer() {
   }));
 
   async function executeAdminMonthlyStakingPayout() {
-    const notificationsToSend: { userId: string; pkg: string; amount: number; completed: boolean; totalCredit: number }[] = [];
-
-    const summary = await db.transaction(async () => {
-      const activePositions = (await db
-        .prepare("SELECT * FROM staking_positions WHERE status = 'ACTIVE'")
-        .all()) as any[];
-
-      let totalPaid = 0;
-      let positionsProcessed = 0;
-      const now = new Date();
-      const nextMonth = new Date(now.getTime() + THIRTY_DAYS_MS).toISOString();
-      const touchedUserIds = new Set<string>();
-
-      for (const pos of activePositions) {
-        const monthlyProfitExact = (pos.principal_amount * (pos.annual_roi_pct / 100)) / 12;
-        const monthlyProfit = Number(monthlyProfitExact.toFixed(2));
-        const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(pos.user_id)) as any;
-        const nextClaimable = Number((user.claimable_balance + monthlyProfit).toFixed(2));
-
-        await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(nextClaimable, user.id);
-
-        const nextMonthsPaid = Number(pos.months_paid || 0) + 1;
-        const nextQuartersPaid = Math.min(Number(pos.total_quarters || 0), Math.floor(nextMonthsPaid / 3));
-        const isCompleted = nextMonthsPaid >= Number(pos.duration_months);
-        const nextTotalProfitPaid = Number((Number(pos.total_profit_paid || 0) + monthlyProfit).toFixed(2));
-        const nextAccruedDays = Math.min(Number(pos.duration_months) * 30, Math.max(Number(pos.accrued_days || 0), nextMonthsPaid * 30));
-        const totalEarned = Number(((nextAccruedDays / 30) * monthlyProfitExact).toFixed(2));
-        const remainingAccrued = isCompleted ? 0 : Math.max(0, Number((totalEarned - nextTotalProfitPaid).toFixed(2)));
-
-        if (isCompleted) {
-          const withPrincipal = Number((nextClaimable + pos.principal_amount).toFixed(2));
-          await db.prepare('UPDATE users SET claimable_balance = ? WHERE id = ?').run(withPrincipal, user.id);
-          await db.prepare(`
-            UPDATE staking_positions
-            SET total_profit_paid = ?, months_paid = ?, quarters_paid = ?, accrued_days = ?, accrued_profit = 0, status = 'COMPLETED'
-            WHERE id = ?
-          `).run(nextTotalProfitPaid, nextMonthsPaid, nextQuartersPaid, nextAccruedDays, pos.id);
-          await appendLedger(
-            user.id,
-            'CLAIMABLE',
-            'STAKING_PAYOUT',
-            monthlyProfit + pos.principal_amount,
-            withPrincipal,
-            pos.id,
-            `Final Monthly Staking Payout + Principal Release (${pos.package_code})`
-          );
-          notificationsToSend.push({
-            userId: user.id,
-            pkg: pos.package_code,
-            amount: monthlyProfit,
-            completed: true,
-            totalCredit: Number((monthlyProfit + pos.principal_amount).toFixed(2)),
-          });
-        } else {
-          await db.prepare(`
-            UPDATE staking_positions
-            SET total_profit_paid = ?, months_paid = ?, quarters_paid = ?, accrued_days = ?, accrued_profit = ?, next_payout_at = ?
-            WHERE id = ?
-          `).run(nextTotalProfitPaid, nextMonthsPaid, nextQuartersPaid, nextAccruedDays, remainingAccrued, nextMonth, pos.id);
-          await appendLedger(
-            user.id,
-            'CLAIMABLE',
-            'STAKING_PAYOUT',
-            monthlyProfit,
-            nextClaimable,
-            pos.id,
-            `Monthly Profit Payout (${pos.package_code} @ ${pos.annual_roi_pct}% APR)`
-          );
-          notificationsToSend.push({
-            userId: user.id,
-            pkg: pos.package_code,
-            amount: monthlyProfit,
-            completed: false,
-            totalCredit: monthlyProfit,
-          });
-        }
-
-        touchedUserIds.add(user.id);
-        totalPaid = Number((totalPaid + monthlyProfit).toFixed(2));
-        positionsProcessed++;
-      }
-
-      for (const uid of touchedUserIds) {
-        await recomputeUserProfitBalance(uid);
-      }
-
-      return { positionsProcessed, totalPaid };
-    })();
-
-    for (const item of notificationsToSend) {
-      await createUserNotification({
-        userId: item.userId,
-        category: 'STAKING',
-        title: item.completed
-          ? `Staking Vault Matured (${item.pkg})`
-          : `Monthly Staking Payout Credited (${item.pkg})`,
-        message: item.completed
-          ? `+$${item.totalCredit.toFixed(2)} USDT (final monthly profit + principal) credited to your Claimable Wallet.`
-          : `+$${item.amount.toFixed(2)} USDT monthly staking profit credited to your Claimable Wallet.`,
-        linkTab: 'staking',
-      }).catch(() => {});
-    }
-
-    return summary;
+    // The automated engine credits each completed monthly cycle exactly once.
+    // Manual triggers simply run the same idempotent engine.
+    await syncStakingDailyProfits();
+    const agg = (await db
+      .prepare(`
+        SELECT
+          COUNT(*) as active_count,
+          COALESCE(SUM(total_profit_paid), 0) as total_credited,
+          COALESCE(SUM(total_profit_withdrawn), 0) as total_withdrawn
+        FROM staking_positions
+        WHERE status = 'ACTIVE'
+      `)
+      .get()) as any;
+    return {
+      positionsProcessed: Number(agg.active_count || 0),
+      totalPaid: Number(agg.total_credited || 0),
+      totalWithdrawn: Number(agg.total_withdrawn || 0),
+      mode: 'MONTHLY_ENGINE',
+    };
   }
 
   app.post('/api/admin/staking/run-daily-accrual', requireAdmin, ah(async (_req, res) => {
-    const notificationsToSend: {
-      userId: string;
-      pkg: string;
-      dailyDelta: number;
-      cycleDay: number;
-      roiPct: number;
-      unlockedMonthly: number | null;
-    }[] = [];
-
-    const result = await db.transaction(async () => {
-      const activePositions = (await db
-        .prepare("SELECT * FROM staking_positions WHERE status = 'ACTIVE'")
-        .all()) as any[];
-
-      let totalDailyCredited = 0;
-      let positionsAccrued = 0;
-      const nowIso = new Date().toISOString();
-      const touchedUserIds = new Set<string>();
-
-      for (const pos of activePositions) {
-        const durationMonths = Number(pos.duration_months || 0);
-        const totalTermDays = durationMonths * 30;
-        const currentDays = Math.min(totalTermDays, Math.max(Number(pos.accrued_days || 0), Number(pos.months_paid || 0) * 30));
-        if (currentDays >= totalTermDays) continue;
-
-        const nextDay = currentDays + 1;
-        const monthlyProfitExact = (Number(pos.principal_amount || 0) * (Number(pos.annual_roi_pct) / 100)) / 12;
-        const prevEarned = Number(((currentDays / 30) * monthlyProfitExact).toFixed(2));
-        const nextEarned = Number(((nextDay / 30) * monthlyProfitExact).toFixed(2));
-        const dailyDelta = Number((nextEarned - prevEarned).toFixed(2));
-        const newAccruedProfit = Math.max(0, Number((nextEarned - Number(pos.total_profit_paid || 0)).toFixed(2)));
-
-        const currentNextPayoutMs = Date.parse(pos.next_payout_at);
-        const shiftedNextPayoutIso = Number.isFinite(currentNextPayoutMs)
-          ? new Date(currentNextPayoutMs - ONE_DAY_MS).toISOString()
-          : pos.next_payout_at;
-
-        const shiftedNextDailyIso = new Date(Date.now() + ONE_DAY_MS).toISOString();
-        await db.prepare(`
-          UPDATE staking_positions
-          SET accrued_days = ?, accrued_profit = ?, next_payout_at = ?, next_daily_accrual_at = ?
-          WHERE id = ?
-        `).run(nextDay, newAccruedProfit, shiftedNextPayoutIso, shiftedNextDailyIso, pos.id);
-
-        if (dailyDelta > 0) {
-          const existingLog = await db
-            .prepare('SELECT id FROM staking_daily_logs WHERE position_id = ? AND day_number = ?')
-            .get(pos.id, nextDay);
-          if (!existingLog) {
-            await db.prepare(`
-              INSERT INTO staking_daily_logs (id, user_id, position_id, package_code, day_number, daily_amount, total_accrued, credited_at)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            `).run(generateId('SDL'), pos.user_id, pos.id, pos.package_code, nextDay, dailyDelta, newAccruedProfit, nowIso);
-          }
-
-          const cycleDay = nextDay % 30 === 0 ? 30 : nextDay % 30;
-          notificationsToSend.push({
-            userId: pos.user_id,
-            pkg: pos.package_code,
-            dailyDelta,
-            cycleDay,
-            roiPct: Number(pos.annual_roi_pct),
-            unlockedMonthly: nextDay % 30 === 0 ? Number(monthlyProfitExact.toFixed(2)) : null,
-          });
-        }
-
-        touchedUserIds.add(pos.user_id);
-        totalDailyCredited = Number((totalDailyCredited + dailyDelta).toFixed(2));
-        positionsAccrued++;
-      }
-
-      for (const uid of touchedUserIds) {
-        await recomputeUserProfitBalance(uid);
-      }
-
-      return { positionsAccrued, totalDailyCredited };
-    })();
-
-    for (const item of notificationsToSend) {
-      await createUserNotification({
-        userId: item.userId,
-        category: 'STAKING',
-        title: `Daily Staking Profit Added (${item.pkg})`,
-        message: `+$${item.dailyDelta.toFixed(2)} USDT added to Profit Balance (${item.roiPct}% APR · Cycle Day ${item.cycleDay}/30). Unlocks for withdrawal on Day 30.`,
-        linkTab: 'staking',
-      }).catch(() => {});
-
-      if (item.unlockedMonthly !== null) {
-        await createUserNotification({
-          userId: item.userId,
-          category: 'STAKING',
-          title: `Monthly Staking Profit Unlocked (${item.pkg})`,
-          message: `+$${item.unlockedMonthly.toFixed(2)} USDT completed its 30-day cycle and is now unlocked to withdraw from Profit Balance.`,
-          linkTab: 'staking',
-        }).catch(() => {});
-      }
-    }
-
-    res.json(result);
+    await syncStakingDailyProfits();
+    const agg = (await db
+      .prepare(`
+        SELECT
+          COUNT(*) as active_count,
+          COALESCE(SUM(accrued_profit), 0) as pending_accrual
+        FROM staking_positions
+        WHERE status = 'ACTIVE'
+      `)
+      .get()) as any;
+    res.json({
+      positionsAccrued: Number(agg.active_count || 0),
+      totalDailyCredited: Number(agg.pending_accrual || 0),
+      mode: 'ACCRUAL_ENGINE',
+    });
   }));
 
   app.post('/api/admin/staking/run-monthly-payout', requireAdmin, ah(async (_req, res) => {
@@ -7256,6 +7277,226 @@ async function startServer() {
 
   app.post('/api/admin/staking/run-quarterly-payout', requireAdmin, ah(async (_req, res) => {
     res.json(await executeAdminMonthlyStakingPayout());
+  }));
+
+  app.get('/api/admin/staking/exit-requests', requireAdmin, ah(async (_req, res) => {
+    const requests = await db
+      .prepare(`
+        SELECT r.*, u.full_name as user_name, u.email as user_email
+        FROM staking_exit_requests r
+        JOIN users u ON r.user_id = u.id
+        ORDER BY CASE WHEN r.status = 'PENDING' THEN 0 ELSE 1 END, r.requested_at DESC
+        LIMIT 500
+      `)
+      .all();
+    res.json({ requests });
+  }));
+
+  app.post('/api/admin/staking/exit-requests/:id/approve', requireAdmin, ah(async (req: AuthenticatedRequest, res) => {
+    const adminId = req.auth?.userId || 'ADMIN';
+    const nowIso = new Date().toISOString();
+
+    try {
+      const result = await db.transaction(async () => {
+        const request = (await db
+          .prepare('SELECT * FROM staking_exit_requests WHERE id = ?')
+          .get(req.params.id)) as any;
+        if (!request) throw new Error('Emergency Exit request not found');
+        if (request.status !== 'PENDING') {
+          throw new Error(`Emergency Exit request is already ${request.status}.`);
+        }
+
+        const pos = (await db
+          .prepare('SELECT * FROM staking_positions WHERE id = ?')
+          .get(request.position_id)) as any;
+        if (!pos) throw new Error('Investment not found');
+        if (pos.status !== 'EXIT_REQUESTED') {
+          throw new Error(`Investment status is ${pos.status}; only EXIT_REQUESTED investments can be approved.`);
+        }
+
+        // Recompute server-side; never trust the stored request values.
+        const settlement = buildExitSettlement(pos);
+        if (!settlement.lockInComplete || settlement.eligibility === 'NEGATIVE') {
+          await db
+            .prepare(`
+              UPDATE staking_exit_requests
+              SET status = 'BLOCKED', eligibility = ?, reason = ?, reviewed_at = ?, reviewed_by = ?,
+                  admin_note = ?
+              WHERE id = ? AND status = 'PENDING'
+            `)
+            .run(
+              settlement.eligibility,
+              settlement.message,
+              nowIso,
+              adminId,
+              'Blocked during approval validation',
+              request.id
+            );
+          await db
+            .prepare(`
+              UPDATE staking_positions
+              SET status = 'ACTIVE', exit_requested_at = NULL, exit_eligibility = ?
+              WHERE id = ? AND status = 'EXIT_REQUESTED'
+            `)
+            .run(settlement.eligibility, pos.id);
+          return {
+            outcome: 'BLOCKED' as const,
+            message: settlement.message,
+            settlement,
+            requestId: request.id,
+          };
+        }
+
+        const isZero = settlement.eligibility === 'ZERO';
+        const reviewed = await db
+          .prepare(`
+            UPDATE staking_exit_requests
+            SET status = 'SETTLED', final_refund = ?, penalty_amount = ?, total_profit_withdrawn = ?,
+                reviewed_at = ?, settled_at = ?, reviewed_by = ?, admin_note = ?
+            WHERE id = ? AND status = 'PENDING'
+          `)
+          .run(
+            settlement.finalRefund,
+            settlement.penaltyAmount,
+            settlement.totalProfitWithdrawn,
+            nowIso,
+            nowIso,
+            adminId,
+            isZero ? 'Zero-refund settlement approved (no payment)' : 'Emergency Exit approved',
+            request.id
+          );
+        if (reviewed.changes !== 1) {
+          throw new Error('This Emergency Exit request was already processed.');
+        }
+
+        const settled = await db
+          .prepare(`
+            UPDATE staking_positions
+            SET status = 'EXIT_SETTLED', exit_settled_at = ?, exit_final_refund = ?,
+                exit_penalty_amount = ?, exit_recovered_profit = ?, exit_eligibility = ?,
+                principal_returned = ?
+            WHERE id = ? AND status = 'EXIT_REQUESTED'
+          `)
+          .run(
+            nowIso,
+            settlement.finalRefund,
+            settlement.penaltyAmount,
+            settlement.totalProfitWithdrawn,
+            settlement.eligibility,
+            settlement.finalRefund,
+            pos.id
+          );
+        if (settled.changes !== 1) {
+          throw new Error('This investment was already settled.');
+        }
+
+        if (settlement.finalRefund > 0) {
+          const user = (await db
+            .prepare('SELECT main_balance FROM users WHERE id = ?')
+            .get(pos.user_id)) as { main_balance?: number } | undefined;
+          const nextMain = roundMoney(Number(user?.main_balance || 0) + settlement.finalRefund);
+          await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMain, pos.user_id);
+          await appendLedger(
+            pos.user_id,
+            'MAIN',
+            'STAKING_EXIT_REFUND',
+            settlement.finalRefund,
+            nextMain,
+            pos.id,
+            `Emergency Exit refund (${pos.package_code} · principal $${settlement.principal.toFixed(
+              2
+            )} − 5% penalty $${settlement.penaltyAmount.toFixed(2)} − recovered profit $${settlement.totalProfitWithdrawn.toFixed(
+              2
+            )})`
+          );
+        }
+
+        return {
+          outcome: isZero ? ('ZERO_REFUND_SETTLED' as const) : ('SETTLED' as const),
+          message: isZero
+            ? 'Zero-refund settlement approved. No payment was processed.'
+            : `Emergency Exit settled. $${settlement.finalRefund.toFixed(2)} refunded to the user's Main Balance.`,
+          settlement,
+          requestId: request.id,
+        };
+      })();
+
+      await recordAdminAuditLog({
+        req,
+        actionType: result.outcome === 'BLOCKED' ? 'STAKING_EXIT_BLOCKED' : 'STAKING_EXIT_APPROVED',
+        targetType: 'STAKING_EXIT',
+        targetId: result.requestId,
+        summary: `${result.outcome}: ${result.message} (refund $${result.settlement.finalRefund.toFixed(
+          2
+        )}, penalty $${result.settlement.penaltyAmount.toFixed(2)}, recovered $${result.settlement.totalProfitWithdrawn.toFixed(
+          2
+        )})`,
+      });
+
+      if (result.outcome === 'BLOCKED') {
+        res.status(400).json({
+          error: result.message,
+          outcome: result.outcome,
+          requestId: result.requestId,
+          settlement: result.settlement,
+        });
+        return;
+      }
+      res.json(result);
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Unable to approve Emergency Exit request' });
+    }
+  }));
+
+  app.post('/api/admin/staking/exit-requests/:id/reject', requireAdmin, ah(async (req: AuthenticatedRequest, res) => {
+    const adminId = req.auth?.userId || 'ADMIN';
+    const nowIso = new Date().toISOString();
+    const note = String(req.body?.note || 'Rejected by admin').slice(0, 300);
+
+    try {
+      const result = await db.transaction(async () => {
+        const request = (await db
+          .prepare('SELECT * FROM staking_exit_requests WHERE id = ?')
+          .get(req.params.id)) as any;
+        if (!request) throw new Error('Emergency Exit request not found');
+        if (request.status !== 'PENDING') {
+          throw new Error(`Emergency Exit request is already ${request.status}.`);
+        }
+
+        const updated = await db
+          .prepare(`
+            UPDATE staking_exit_requests
+            SET status = 'REJECTED', reviewed_at = ?, reviewed_by = ?, admin_note = ?
+            WHERE id = ? AND status = 'PENDING'
+          `)
+          .run(nowIso, adminId, note, request.id);
+        if (updated.changes !== 1) {
+          throw new Error('This Emergency Exit request was already processed.');
+        }
+
+        await db
+          .prepare(`
+            UPDATE staking_positions
+            SET status = 'ACTIVE', exit_requested_at = NULL, exit_eligibility = NULL
+            WHERE id = ? AND status = 'EXIT_REQUESTED'
+          `)
+          .run(request.position_id);
+
+        return { outcome: 'REJECTED' as const, requestId: request.id, message: 'Emergency Exit request rejected.' };
+      })();
+
+      await recordAdminAuditLog({
+        req,
+        actionType: 'STAKING_EXIT_REJECTED',
+        targetType: 'STAKING_EXIT',
+        targetId: result.requestId,
+        summary: `Rejected Emergency Exit request: ${note}`,
+      });
+
+      res.json(result);
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Unable to reject Emergency Exit request' });
+    }
   }));
 
   app.post('/api/admin/presale/rounds', requireAdmin, ah(async (req, res) => {
