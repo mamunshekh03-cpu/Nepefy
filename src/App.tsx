@@ -1700,10 +1700,14 @@ export default function App() {
             {!isAdmin && activeTab === 'market' && (
               <HeroMarketBoard
                 markets={markets}
-                marketFeedLive={true}
+                marketFeedLive={marketFeedLive}
                 selectedSymbol={marketSelectedSymbol}
                 onSelectSymbol={setMarketSelectedSymbol}
-                onTradeClick={() => setActiveTab('spot')}
+                onTradeClick={() => {
+                  setSpotSelectedSymbol(marketSelectedSymbol);
+                  setActiveTab('spot');
+                }}
+                showAllCoins
               />
             )}
             {!isAdmin && activeTab === 'staking' && <StakingView user={user} onRefresh={refreshProfile} />}

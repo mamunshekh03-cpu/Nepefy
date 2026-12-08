@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { TrendingDown, TrendingUp } from 'lucide-react';
+import { Search, TrendingDown, TrendingUp } from 'lucide-react';
 import { formatUsd, getPriceDecimals } from '../lib/api';
 import type { MarketPair } from '../types';
 import { CryptoIcon } from './CryptoIcon';
@@ -10,7 +10,18 @@ interface HeroMarketBoardProps {
   selectedSymbol: string;
   onSelectSymbol: (symbol: string) => void;
   onTradeClick: () => void;
+  /** Market page: show every coin pair with search + sort instead of only the featured 4. */
+  showAllCoins?: boolean;
 }
+
+type MarketSort = 'DEFAULT' | 'GAINERS' | 'LOSERS' | 'VOLUME';
+
+const MARKET_SORTS: { key: MarketSort; label: string }[] = [
+  { key: 'DEFAULT', label: 'All' },
+  { key: 'GAINERS', label: 'Gainers' },
+  { key: 'LOSERS', label: 'Losers' },
+  { key: 'VOLUME', label: 'Volume' },
+];
 
 const FEATURED_SYMBOLS = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT'] as const;
 
@@ -30,17 +41,41 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   selectedSymbol,
   onSelectSymbol,
   onTradeClick,
+  showAllCoins = false,
 }) => {
   const uid = useId().replace(/:/g, '');
   const historyRef = useRef<Record<string, number[]>>({});
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const [marketQuery, setMarketQuery] = useState('');
+  const [marketSort, setMarketSort] = useState<MarketSort>('DEFAULT');
 
   const boardPairs = useMemo(() => {
+    if (showAllCoins) return markets;
     const featured = FEATURED_SYMBOLS.map((sym) => markets.find((m) => m.symbol === sym)).filter(
       (m): m is MarketPair => Boolean(m)
     );
     return featured.length > 0 ? featured : markets.slice(0, 4);
-  }, [markets]);
+  }, [markets, showAllCoins]);
+
+  const filteredAllCoins = useMemo(() => {
+    const q = marketQuery.trim().toLowerCase();
+    let list = markets.filter((pair) => {
+      if (!q) return true;
+      return (
+        pair.symbol.toLowerCase().includes(q) ||
+        pair.base_asset.toLowerCase().includes(q) ||
+        pair.name.toLowerCase().includes(q)
+      );
+    });
+    if (marketSort === 'GAINERS') {
+      list = [...list].sort((a, b) => Number(b.change_24h_pct || 0) - Number(a.change_24h_pct || 0));
+    } else if (marketSort === 'LOSERS') {
+      list = [...list].sort((a, b) => Number(a.change_24h_pct || 0) - Number(b.change_24h_pct || 0));
+    } else if (marketSort === 'VOLUME') {
+      list = [...list].sort((a, b) => Number(b.turnover_24h || 0) - Number(a.turnover_24h || 0));
+    }
+    return list;
+  }, [markets, marketQuery, marketSort]);
 
   const activePair = useMemo(() => {
     return (
@@ -219,17 +254,30 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
           >
             {marketFeedLive ? 'LIVE' : 'SYNCING'}
           </span>
+          {showAllCoins ? (
+            <span className="rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2 py-0.5 text-[10px] font-semibold text-[#F0B90B]">
+              {markets.length} coins
+            </span>
+          ) : null}
         </div>
-        <a
-          href="#markets"
-          className="text-xs font-medium text-[#9B8F79] hover:text-white transition-colors"
-        >
-          All markets
-        </a>
+        {!showAllCoins ? (
+          <a
+            href="#markets"
+            className="text-xs font-medium text-[#9B8F79] hover:text-white transition-colors"
+          >
+            All markets
+          </a>
+        ) : null}
       </div>
 
       {/* Coin Switcher Tabs */}
-      <div className="flex items-center gap-1.5 flex-wrap">
+      <div
+        className={
+          showAllCoins
+            ? 'flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+            : 'flex items-center gap-1.5 flex-wrap'
+        }
+      >
         {boardPairs.map((pair) => {
           const isSelected = pair.symbol === activePair.symbol;
           return (
@@ -454,7 +502,113 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
         </div>
       </div>
 
-      {/* Mini Watchlist Rows */}
+      {/* All Coins List (Market page) / Mini Watchlist Rows (homepage hero) */}
+      {showAllCoins ? (
+        <div data-testid="market-all-coins-list" className="space-y-3 pt-1">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-sm font-bold text-white">
+              All Coins <span className="font-mono-tabular text-xs font-semibold text-[#F0B90B]">({filteredAllCoins.length})</span>
+            </h3>
+            <span className="text-[11px] text-[#9B8F79]">Tap a coin to view its chart</span>
+          </div>
+
+          <div className="relative">
+            <Search className="w-4 h-4 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={marketQuery}
+              onChange={(e) => setMarketQuery(e.target.value)}
+              placeholder="Search coin, pair or name…"
+              aria-label="Search all coins"
+              className="h-10 w-full rounded-lg border border-[#262626] bg-[#171717] pl-9 pr-3 text-xs text-[#E2E2EA] placeholder-[#9B8F79] focus:border-[#F0B90B] focus:outline-none"
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Sort markets">
+            {MARKET_SORTS.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={marketSort === key}
+                onClick={() => setMarketSort(key)}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  marketSort === key
+                    ? 'bg-[#F0B90B]/10 text-[#F0B90B]'
+                    : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-white/[0.04]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="hidden sm:grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#9B8F79]">
+            <span>Coin</span>
+            <span className="text-right min-w-[110px]">Price</span>
+            <span className="text-right min-w-[72px]">24h %</span>
+            <span className="text-right min-w-[84px]">24h Volume</span>
+          </div>
+
+          {filteredAllCoins.length === 0 ? (
+            <div className="py-8 text-center text-xs text-[#9B8F79]">
+              {markets.length === 0 ? 'No markets available yet.' : `No coin matches “${marketQuery.trim()}”.`}
+            </div>
+          ) : (
+            <div className="divide-y divide-white/[0.06] max-h-[560px] overflow-y-auto rounded-xl border border-white/[0.06] [scrollbar-width:thin]">
+              {filteredAllCoins.map((pair) => {
+                const pDec = getPriceDecimals(pair.current_price);
+                const chg = Number(pair.change_24h_pct || 0);
+                const up = chg >= 0;
+                const isSelected = pair.symbol === activePair.symbol;
+                return (
+                  <button
+                    key={pair.symbol}
+                    type="button"
+                    data-testid="market-all-coin-row"
+                    aria-pressed={isSelected}
+                    onClick={() => onSelectSymbol(pair.symbol)}
+                    className={`w-full px-3 py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                      isSelected ? 'bg-[#F0B90B]/[0.08]' : 'hover:bg-white/[0.03]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <CryptoIcon symbol={pair.symbol} size="md" />
+                      <div className="min-w-0">
+                        <div className="flex items-baseline gap-1.5 min-w-0">
+                          <span className="text-xs sm:text-sm font-bold text-[#E2E2EA] whitespace-nowrap">{pair.base_asset}</span>
+                          <span className="text-[11px] text-[#9B8F79] whitespace-nowrap">/USDT</span>
+                          {isSelected ? (
+                            <span className="hidden sm:inline-flex shrink-0 rounded-full bg-[#F0B90B]/15 px-1.5 py-0.5 text-[9px] font-bold text-[#F0B90B]">VIEWING</span>
+                          ) : null}
+                        </div>
+                        <div className="text-[11px] text-[#9B8F79] truncate">{pair.name}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                      <span className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#E2E2EA] text-right sm:min-w-[110px]">
+                        ${formatUsd(pair.current_price, pDec)}
+                      </span>
+                      <span
+                        className={`inline-flex items-center justify-end gap-1 text-xs font-semibold font-mono-tabular sm:min-w-[72px] text-right ${
+                          up ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                        }`}
+                      >
+                        {up ? <TrendingUp className="w-3.5 h-3.5 shrink-0" /> : <TrendingDown className="w-3.5 h-3.5 shrink-0" />}
+                        {up ? '+' : ''}
+                        {chg.toFixed(2)}%
+                      </span>
+                      <span className="hidden sm:block text-xs font-mono-tabular text-[#9B8F79] text-right min-w-[84px]">
+                        {formatCompactTurnover(pair.turnover_24h)}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
       <div className="divide-y divide-white/[0.06]">
         {watchlistPairs.map((pair) => {
           const pDec = getPriceDecimals(pair.current_price);
@@ -490,6 +644,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
           );
         })}
       </div>
+      )}
 
       {/* Footer Note */}
       <div className="pt-2 flex items-center justify-between gap-3 text-xs text-[#9B8F79] border-t border-white/[0.07]">
