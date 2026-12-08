@@ -126,7 +126,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
 
   const chartGeometry = useMemo(() => {
     const width = 460;
-    const height = 80;
+    const height = showAllCoins ? 144 : 80;
     const padTop = 10;
     const padBottom = 8;
     const plotHeight = height - padTop - padBottom;
@@ -162,14 +162,15 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
       .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
       .join(' ');
     const areaPath = `${linePath} L ${width} ${height - padBottom} L 0 ${height - padBottom} Z`;
-    const gridRows = Array.from({ length: 4 }, (_, index) => ({
-      y: padTop + (plotHeight / 3) * index,
-      value: max - (range / 3) * index,
+    const gridLineCount = showAllCoins ? 5 : 4;
+    const gridRows = Array.from({ length: gridLineCount }, (_, index) => ({
+      y: padTop + (plotHeight / (gridLineCount - 1)) * index,
+      value: max - (range / (gridLineCount - 1)) * index,
     }));
     const verticalGrid = Array.from({ length: 7 }, (_, index) => (index / 6) * width);
 
     return { width, height, padTop, padBottom, linePath, areaPath, coords, gridRows, verticalGrid };
-  }, [series, activePair?.current_price]);
+  }, [series, activePair?.current_price, showAllCoins]);
 
   const handleChartPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
     if (series.length < 2) return;
@@ -337,7 +338,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
       </div>
 
       {/* Grid graph with live value pointer and hover crosshair */}
-      <div className="relative h-20 pr-[72px] select-none">
+      <div className={`relative ${showAllCoins ? 'h-36' : 'h-20'} pr-[72px] select-none`}>
         <div className="relative h-full">
           <svg
             viewBox={`0 0 ${chartGeometry.width} ${chartGeometry.height}`}
