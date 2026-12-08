@@ -145,6 +145,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   const penaltyPctLabel = `${Number((penaltyRate * 100).toFixed(2))}%`;
   const activePkg = PACKAGES.find((p) => p.code === selectedPkg)!;
   const principalNum = Math.max(0, Number(amount || 0));
+  const maxStakeAmount = Math.max(0, Math.floor(user.main_balance * 100) / 100);
   const monthlyPayoutExact = (principalNum * (activePkg.roi / 100)) / 12;
   const monthlyPayout = Number(monthlyPayoutExact.toFixed(2));
   const dailyPayout = monthlyPayoutExact / 30;
@@ -830,6 +831,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
           </span>
         </div>
 
+        {mobileSection !== 'NEW_PLAN' && (
         <section className="relative overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-low p-4 shadow-xl">
           <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-primary-container/10 blur-2xl" />
           <div className="relative z-10 space-y-3">
@@ -875,6 +877,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
             </div>
           </div>
         </section>
+        )}
 
         {/* Mobile 4-tab switcher (< 1024px) */}
         <div
@@ -1085,146 +1088,184 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (principalNum < 50) return;
+            if (principalNum < activePkg.minUsd) return;
             setNotice(null);
             setInvestmentReviewOpen(true);
           }}
           className="lg:hidden space-y-5"
         >
-          <div className="flex items-center justify-between px-0.5">
-            <h2 className="text-[15px] leading-[20px] font-semibold text-on-surface">Open New Plan</h2>
-            <span className="text-[11px] leading-[14px] font-medium text-primary-container">4 Tiers Available</span>
-          </div>
-
-          <section className="space-y-4 rounded-xl border border-outline-variant/60 bg-surface-low p-4">
-            <div>
-              <p className="mb-2 text-[11px] leading-[14px] font-medium text-on-surface-variant">Select Plan Duration</p>
-              <div className="grid grid-cols-2 gap-2">
-                {PACKAGES.map((pkg) => {
-                  const active = pkg.code === selectedPkg;
-                  return (
-                    <button
-                      key={pkg.code}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setSelectedPkg(pkg.code)}
-                      className={`rounded-lg border p-3 text-left transition-all active:scale-95 ${
-                        active
-                          ? 'border-primary-container bg-primary-container/10'
-                          : 'border-outline-variant/60 bg-surface-container hover:bg-surface-high'
-                      }`}
-                    >
-                      <p
-                        className={`text-[14px] leading-[20px] font-bold ${
-                          active ? 'text-primary-container' : 'text-on-surface'
-                        }`}
-                      >
-                        {pkg.code}
-                      </p>
-                      <p className="mt-0.5 text-[11px] leading-[14px] font-semibold text-secondary">
-                        {pkg.roi}% APY
-                      </p>
-                    </button>
-                  );
-                })}
+          {/* Available wallet balance */}
+          <section className="flex items-center justify-between rounded-xl border border-outline-variant/40 bg-surface-container p-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5 text-on-surface-variant">
+                <span className="material-symbols-outlined text-[18px] text-primary-container">
+                  account_balance_wallet
+                </span>
+                <span className="text-[12px] leading-[16px]">Available Wallet Balance</span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="font-mono-tabular text-[24px] leading-[30px] font-bold tabular-nums text-on-surface">
+                  ${formatUsd(user.main_balance)}
+                </span>
+                <span className="rounded-full bg-surface-high px-2 py-0.5 text-[11px] leading-[14px] text-on-surface-variant">
+                  USDT
+                </span>
               </div>
             </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container/15 text-primary-container">
+              <span className="material-symbols-outlined">savings</span>
+            </div>
+          </section>
 
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label
-                  htmlFor="stake-mobile-amount"
-                  className="text-[12px] leading-[16px] font-medium text-on-surface-variant"
-                >
-                  Investment Amount (USD)
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setAmount(String(Math.max(0, Math.floor(user.main_balance * 100) / 100)))}
-                  className="text-[11px] leading-[14px] font-semibold text-primary-container"
-                >
-                  MAX ${formatUsd(user.main_balance)}
-                </button>
-              </div>
-              <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[16px] font-semibold text-on-surface-variant">
-                  $
-                </span>
+          {/* Plan grid */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between px-0.5">
+              <h2 className="text-[15px] leading-[20px] font-semibold text-on-surface">Choose Investment Plan</h2>
+              <span className="text-[11px] leading-[14px] text-on-surface-variant">Fixed APY</span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 pt-1.5">
+              {PACKAGES.map((pkg) => {
+                const active = pkg.code === selectedPkg;
+                return (
+                  <button
+                    key={pkg.code}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedPkg(pkg.code)}
+                    className={`relative flex flex-col justify-between gap-2 rounded-xl border p-4 text-left transition-all active:scale-95 ${
+                      active
+                        ? 'border-primary-container bg-surface-high'
+                        : 'border-outline-variant/40 bg-surface-container hover:bg-surface-high'
+                    }`}
+                  >
+                    {pkg.code === '12M' && (
+                      <span className="absolute -top-2.5 left-3 rounded-full bg-primary-container px-2 py-0.5 text-[10px] leading-[14px] font-semibold text-on-primary-fixed">
+                        Popular
+                      </span>
+                    )}
+                    <div className="flex w-full items-center justify-between">
+                      <span className="text-[14px] leading-[20px] font-semibold text-on-surface">
+                        {pkg.months} Months
+                      </span>
+                      <span
+                        className={`flex h-4 w-4 items-center justify-center rounded-full border ${
+                          active ? 'border-primary-container bg-primary-container' : 'border-outline-variant'
+                        }`}
+                      >
+                        {active && <span className="h-1.5 w-1.5 rounded-full bg-on-primary-fixed" />}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="font-mono-tabular text-[20px] leading-[26px] font-bold tabular-nums text-primary-container">
+                        {pkg.roi}%
+                      </span>
+                      <span className="ml-1 text-[11px] leading-[14px] text-on-surface-variant">APY</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Amount */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between px-0.5">
+              <label htmlFor="stake-mobile-amount" className="text-[15px] leading-[20px] font-semibold text-on-surface">
+                Enter Amount
+              </label>
+              <span className="text-[11px] leading-[14px] text-on-surface-variant">
+                Min: ${activePkg.minUsd} USDT
+              </span>
+            </div>
+            <div className="flex h-12 items-center justify-between rounded-lg border border-outline-variant/50 bg-surface-low px-3 transition-colors focus-within:border-primary-container">
+              <div className="flex flex-1 items-center gap-1.5">
+                <span className="text-[16px] leading-[22px] font-semibold text-on-surface-variant">$</span>
                 <input
                   id="stake-mobile-amount"
                   aria-label="Investment amount in USDT"
                   type="number"
-                  min="50"
+                  min={activePkg.minUsd}
                   step="any"
                   required
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="h-12 w-full rounded-lg border border-outline-variant/60 bg-surface-container pl-8 pr-16 text-[16px] font-bold font-mono-tabular text-on-surface focus:border-primary-container focus:outline-none"
+                  className="w-full border-0 bg-transparent p-0 text-[16px] leading-[22px] font-semibold font-mono-tabular text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-0"
                 />
-                <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-on-surface-variant">
-                  USDT
-                </span>
               </div>
-              <div className="mt-2 grid grid-cols-4 gap-1.5">
-                {[50, 100, 500, 1000].map((preset) => {
-                  const isSelected = Number(amount) === preset;
-                  return (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setAmount(String(preset))}
-                      className={`h-8 rounded-md border text-[11px] font-semibold transition-all active:scale-95 ${
-                        isSelected
-                          ? 'border-primary-container bg-primary-container/10 text-primary-container'
-                          : 'border-outline-variant/50 bg-surface-container text-on-surface-variant hover:text-on-surface'
-                      }`}
-                    >
-                      ${preset.toLocaleString()}
-                    </button>
-                  );
-                })}
-              </div>
+              <span className="shrink-0 pl-2 text-[12px] leading-[16px] text-on-surface-variant">USDT</span>
             </div>
+            <div className="grid grid-cols-4 gap-2">
+              {[100, 500, 1000].map((preset) => {
+                const isSelected = Number(amount) === preset;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setAmount(String(preset))}
+                    className={`h-8 rounded-full border text-[11px] leading-[14px] font-medium transition-all active:scale-95 ${
+                      isSelected
+                        ? 'border-primary-container bg-surface-high text-primary-container'
+                        : 'border-outline-variant/40 bg-surface-container text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    ${preset.toLocaleString()}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setAmount(String(maxStakeAmount))}
+                className={`h-8 rounded-full border text-[11px] leading-[14px] font-medium transition-all active:scale-95 ${
+                  Number(amount) === maxStakeAmount
+                    ? 'border-primary-container bg-surface-high text-primary-container'
+                    : 'border-outline-variant/40 bg-surface-container text-primary-container hover:bg-surface-high'
+                }`}
+              >
+                MAX
+              </button>
+            </div>
+          </section>
 
-            <div className="space-y-2 rounded-lg border border-outline-variant/40 bg-surface-container p-3">
-              <div className="flex items-center justify-between text-[12px] leading-[16px]">
-                <span className="text-on-surface-variant">Estimated Daily Profit</span>
-                <span className="font-semibold text-secondary tabular-nums font-mono-tabular">
-                  +${formatDailyRate(dailyPayout)} / day
+          {/* Return summary */}
+          <section className="space-y-3 rounded-xl border border-outline-variant/40 bg-surface-container p-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[14px] leading-[20px] font-semibold text-on-surface">Return Summary</h2>
+              <span className="rounded-full bg-primary-container/15 px-2 py-0.5 text-[10px] leading-[14px] font-semibold text-primary-container">
+                {activePkg.code} • {activePkg.roi}% APY
+              </span>
+            </div>
+            <div className="space-y-2 border-t border-outline-variant/30 pt-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] leading-[16px] text-on-surface-variant">Daily Profit</span>
+                <span className="font-mono-tabular text-[14px] leading-[20px] font-semibold tabular-nums text-secondary">
+                  +${formatDailyRate(dailyPayout)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[12px] leading-[16px]">
-                <span className="text-on-surface-variant">Total Return at Maturity</span>
-                <span className="font-semibold text-on-surface tabular-nums font-mono-tabular">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] leading-[16px] text-on-surface-variant">Monthly Profit</span>
+                <span className="font-mono-tabular text-[14px] leading-[20px] font-semibold tabular-nums text-secondary">
+                  +${formatUsd(monthlyPayout)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between border-t border-outline-variant/30 pt-2.5">
+                <span className="text-[14px] leading-[20px] font-semibold text-on-surface">
+                  Total Maturity Payout
+                </span>
+                <span className="font-mono-tabular text-[18px] leading-[24px] font-bold tabular-nums text-secondary">
                   ${formatUsd(maturityTotal)}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-t border-outline-variant/40 pt-2 text-[11px] leading-[14px] text-on-surface-variant">
-                <span>
-                  {activePkg.months} months · {activePkg.roi}% APR
-                </span>
-                <span>
-                  {(() => {
-                    const d = new Date();
-                    d.setMonth(d.getMonth() + activePkg.months);
-                    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                  })()}
-                </span>
-              </div>
             </div>
-
-            <button
-              type="submit"
-              disabled={busy || principalNum < 50}
-              className="flex h-12 w-full items-center justify-center rounded-lg bg-primary-container text-[14px] leading-[20px] font-bold text-on-primary-fixed shadow-md hover:bg-primary disabled:opacity-50 active:scale-95 transition-all"
-            >
-              {busy ? 'Opening Plan...' : 'Open Plan Now'}
-            </button>
-            <p className="flex items-center justify-center gap-1.5 text-[11px] leading-[14px] text-on-surface-variant">
-              <span className="material-symbols-outlined text-[15px] text-secondary">lock</span>
-              Principal protected · Withdraw anytime
-            </p>
           </section>
+
+          <button
+            type="submit"
+            disabled={busy || principalNum < activePkg.minUsd}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-container text-[14px] leading-[20px] font-semibold text-on-primary-fixed shadow-md hover:brightness-105 disabled:opacity-50 active:scale-95 transition-all"
+          >
+            <span>{busy ? 'Opening Plan...' : 'Open Plan Now'}</span>
+            {!busy && <span className="material-symbols-outlined text-[20px]">arrow_forward</span>}
+          </button>
         </form>
       )}
 
