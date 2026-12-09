@@ -1736,6 +1736,11 @@ export default function App() {
                 user={user}
                 onRefresh={refreshProfile}
                 onBack={() => setActiveTab('overview')}
+                onNavigateFunding={(mode) => {
+                  setFundingInitialMode(mode ?? null);
+                  setFundingModeNonce((n) => n + 1);
+                  setActiveTab('funding');
+                }}
               />
             )}
             {!isAdmin && activeTab === 'presale' && <PresaleView user={user} onRefresh={refreshProfile} />}
