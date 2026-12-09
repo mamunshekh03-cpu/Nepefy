@@ -2694,7 +2694,8 @@ async function startServer() {
     }
   }));
 
-  // Send box-এ টাইপ করার সাথে matched recipient suggestion (নিজের account বাদে)।
+  // Send box-এ টাইপ করার সাথে matched recipient suggestion (নিজের account ও
+  // কোনো ADMIN / Master Administrator account কখনোই suggestion-এ আসবে না)।
   app.get('/api/transfers/recipient-suggestions', requireAuth, ah(async (req, res) => {
     const query = String(req.query.q || '').trim().toLowerCase().slice(0, 64);
     if (query.length < 3) {
@@ -2706,7 +2707,7 @@ async function startServer() {
     const rows = (await db
       .prepare(
         `SELECT id, full_name, email, uid FROM users
-         WHERE id <> ? AND (LOWER(email) LIKE ? ESCAPE '\\' OR LOWER(full_name) LIKE ? ESCAPE '\\' OR LOWER(uid) LIKE ? ESCAPE '\\' OR LOWER(id) LIKE ? ESCAPE '\\')
+         WHERE id <> ? AND LOWER(COALESCE(role, '')) <> 'admin' AND (LOWER(email) LIKE ? ESCAPE '\\' OR LOWER(full_name) LIKE ? ESCAPE '\\' OR LOWER(uid) LIKE ? ESCAPE '\\' OR LOWER(id) LIKE ? ESCAPE '\\')
          ORDER BY email ASC LIMIT 5`
       )
       .all(req.auth!.userId, like, like, like, like)) as any[];
