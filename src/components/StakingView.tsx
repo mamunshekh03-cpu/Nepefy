@@ -1078,7 +1078,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               <h2 className="font-display text-[18px] leading-[24px] font-semibold text-[#f2f3f7]">
                 Profit &amp; Earnings
               </h2>
-              <div className="space-y-4 rounded-xl border border-[#262626] bg-black p-4">
+              <div className="space-y-4 rounded-xl border border-[#262626] bg-black p-5">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-[11px] leading-[14px] text-[#a9a49a]">7-Day Yield Performance</p>
@@ -1086,33 +1086,62 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                       +${formatUsd(last7Total)}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#3fe397]/15 px-2.5 py-1 text-[11px] leading-[14px] font-semibold tabular-nums text-[#3fe397]">
+                  <span className="shrink-0 rounded-full bg-[#3fe397]/15 px-3 py-1.5 text-[12px] leading-[16px] font-bold tabular-nums text-[#3fe397]">
                     +{sevenDayPct.toFixed(2)}%
                   </span>
                 </div>
 
-                <div className="flex h-24 w-full items-end justify-between gap-2 pt-1">
-                  {yieldSeries.map((day, idx) => {
-                    const barHeight =
-                      maxYieldBar > 0 ? Math.max(8, Math.round((day.total / maxYieldBar) * 84)) : 8;
-                    const isLatest = idx === yieldSeries.length - 1;
-                    return (
-                      <div
-                        key={`overview-bar-${day.key}`}
-                        className={`flex-1 rounded-t-md ${
-                          isLatest
-                            ? 'bg-[#3fe397] shadow-[0_0_14px_rgba(63,227,151,0.35)]'
-                            : day.total > 0 && idx >= 4
-                              ? 'bg-[#3fe397]/65'
-                              : day.total > 0
-                                ? 'bg-[#f0b90b]/60'
-                                : 'bg-[#171717]'
-                        }`}
-                        style={{ height: `${barHeight}px` }}
-                        title={`${day.dateLabel} · +$${formatDailyRate(day.total)}`}
-                      />
-                    );
-                  })}
+                <div className="relative pt-1">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 top-1 flex flex-col justify-between">
+                    <span className="border-t border-dashed border-[#262626]" />
+                    <span className="border-t border-dashed border-[#262626]" />
+                  </div>
+                  <div className="relative flex h-32 w-full items-end gap-1.5">
+                    {yieldSeries.map((day, idx) => {
+                      const barHeight =
+                        maxYieldBar > 0 ? Math.max(8, Math.round((day.total / maxYieldBar) * 96)) : 8;
+                      const isLast = idx === yieldSeries.length - 1;
+                      return (
+                        <div
+                          key={`overview-bar-${day.key}`}
+                          className="flex h-full flex-1 flex-col items-center justify-end gap-1"
+                          title={`${day.dateLabel} · +$${formatDailyRate(day.total)}`}
+                        >
+                          {day.total > 0 && (
+                            <span
+                              className={
+                                isLast
+                                  ? 'whitespace-nowrap rounded-md bg-[#f0b90b] px-1.5 py-0.5 text-[10px] leading-[14px] font-bold tabular-nums text-[#111319]'
+                                  : 'whitespace-nowrap text-[10px] leading-[14px] font-bold tabular-nums text-[#3fe397]'
+                              }
+                            >
+                              +${formatDailyRate(day.total)}
+                            </span>
+                          )}
+                          <div
+                            className={`w-[70%] rounded-t-md transition-all ${
+                              isLast
+                                ? 'bg-[#f0b90b] shadow-[0_0_12px_rgba(240,185,11,0.35)]'
+                                : day.total > 0
+                                  ? 'bg-[#3fe397]/75'
+                                  : 'bg-[#171717]'
+                            }`}
+                            style={{ height: `${barHeight}px` }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="grid grid-cols-7 gap-1.5 px-0.5 text-center text-[10px] leading-[14px] tabular-nums text-[#a9a49a]">
+                  {yieldSeries.map((day, idx) => (
+                    <span
+                      key={`overview-date-${day.key}`}
+                      className={idx === yieldSeries.length - 1 ? 'font-semibold text-[#f2f3f7]' : undefined}
+                    >
+                      {idx === yieldSeries.length - 1 ? 'Today' : day.dateLabel}
+                    </span>
+                  ))}
                 </div>
 
                 <div className="space-y-3 pt-1">
