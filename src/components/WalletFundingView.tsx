@@ -1833,19 +1833,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         Recipient Details
                       </span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setNotice({
-                          type: 'ok',
-                          text: 'Contacts is coming soon. Paste the recipient Pay ID, email, UID or phone instead.',
-                        })
-                      }
-                      className="flex shrink-0 items-center gap-1 text-[11px] leading-[14px] font-semibold text-[#f0b90b] hover:underline"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">contacts</span>
-                      <span>Contacts</span>
-                    </button>
                   </div>
                   <label
                     htmlFor="mob-send-recipient"
