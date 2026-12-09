@@ -955,16 +955,16 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
 
         {/* 4-tab switcher */}
         <div
-          className="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-xl border border-[#262626] bg-black p-1"
+          className="no-scrollbar flex items-center gap-0.5 overflow-x-auto rounded-xl border border-[#262626] bg-black p-1"
           role="tablist"
           aria-label="Investment Plan Views"
         >
           {(
             [
-              { key: 'OVERVIEW', label: 'Overview', ledger: null },
-              { key: 'NEW_PLAN', label: 'Open Plan', ledger: null },
-              { key: 'ACTIVE_PLAN', label: 'Active Plan', ledger: 'POSITIONS' },
-              { key: 'DAILY_PROFIT', label: 'Daily Profit', ledger: 'DAILY_LOGS' },
+              { key: 'OVERVIEW', label: 'Overview', icon: 'grid_view', ledger: null },
+              { key: 'NEW_PLAN', label: 'Open Plan', icon: 'add_circle', ledger: null },
+              { key: 'ACTIVE_PLAN', label: 'Active Plan', icon: 'savings', ledger: 'POSITIONS' },
+              { key: 'DAILY_PROFIT', label: 'Daily Profit', icon: 'bolt', ledger: 'DAILY_LOGS' },
             ] as const
           ).map((tab) => {
             const active = mobileSection === tab.key;
@@ -978,12 +978,15 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                   setMobileSection(tab.key);
                   if (tab.ledger) setLedgerTab(tab.ledger);
                 }}
-                className={`min-w-fit flex-1 whitespace-nowrap rounded-lg px-2 py-2 text-[11px] leading-[14px] font-semibold transition-all ${
+                className={`flex min-w-fit flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1 py-2.5 text-[12px] leading-[16px] font-semibold transition-all ${
                   active
                     ? 'bg-[#f0b90b] text-[#111319] shadow-sm'
                     : 'text-[#d3c5ac] hover:text-[#f2f3f7]'
                 }`}
               >
+                <span aria-hidden="true" className="material-symbols-outlined shrink-0 text-[14px]">
+                  {tab.icon}
+                </span>
                 {tab.label}
               </button>
             );
