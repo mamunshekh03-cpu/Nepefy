@@ -1769,24 +1769,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <span className="material-symbols-outlined text-[16px]">bolt</span>
                     <span>Pay ID / Email</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSendMethodTab('onchain');
-                      setNotice({
-                        type: 'ok',
-                        text: 'Crypto Address transfers are coming soon. Use Pay ID, Email, UID or Phone for instant internal transfers.',
-                      });
-                    }}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] leading-[16px] transition-all duration-200 ${
-                      sendMethodTab === 'onchain'
-                        ? 'bg-surface-low font-semibold text-[#f0b90b] shadow-sm'
-                        : 'font-medium text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[16px]">toll</span>
-                    <span>Crypto Address</span>
-                  </button>
                 </div>
 
                 {/* Recipient */}
