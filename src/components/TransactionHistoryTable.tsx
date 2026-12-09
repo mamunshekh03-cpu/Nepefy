@@ -242,7 +242,7 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
             const isNegativeState = status === 'REJECTED' || status === 'FAILED';
             const isPending = status === 'PENDING';
             const feeInfo = getTradeFee(item);
-            const isInflow = item.amount >= 0 && !isNegativeState;
+            const isInflow = item.amount > 0 && !isNegativeState;
             const amountColor = isNegativeState
               ? 'text-[#ff3b3b]'
               : item.amount > 0
@@ -278,6 +278,8 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
                         ? 'bg-[#F0B90B]/12 text-[#F0B90B]'
                         : isInflow
                         ? 'bg-[#3FE397]/12 text-[#3FE397]'
+                        : item.amount < 0
+                        ? 'bg-[#ff3b3b]/12 text-[#ff3b3b]'
                         : 'bg-[#171717] text-[#D3C5AC]'
                     }`}
                   >

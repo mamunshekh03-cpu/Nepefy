@@ -1096,7 +1096,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     const status = entry.status || 'SUCCESS';
                     const isPending = status === 'PENDING';
                     const isNegative = status === 'REJECTED' || status === 'FAILED';
-                    const isInflow = entry.amount >= 0 && !isNegative;
+                    const isInflow = entry.amount > 0 && !isNegative;
+                    const isOutflow = entry.amount < 0 || isNegative;
                     const amountText =
                       entry.amount > 0
                         ? isNegative
@@ -1112,7 +1113,9 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
                               isInflow
                                 ? 'bg-secondary/15 text-secondary'
-                                : 'bg-[#0a0a0a] text-on-surface-variant'
+                                : isOutflow
+                                  ? 'bg-[#ff3b3b]/12 text-[#ff3b3b]'
+                                  : 'bg-[#0a0a0a] text-on-surface-variant'
                             }`}
                           >
                             <span className="material-symbols-outlined text-[18px]">
@@ -1132,7 +1135,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         <div className="text-right shrink-0">
                           <div
                             className={`text-[16px] leading-[22px] font-semibold tabular-nums font-mono-tabular ${
-                              isInflow ? 'text-secondary' : isNegative ? 'text-error' : 'text-on-surface'
+                              isInflow ? 'text-secondary' : isOutflow ? 'text-error' : 'text-on-surface-variant'
                             }`}
                           >
                             {hideBalance ? '••••' : amountText}
