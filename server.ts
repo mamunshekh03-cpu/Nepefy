@@ -2694,6 +2694,32 @@ async function startServer() {
     }
   }));
 
+  // Send box-এ টাইপ করার সাথে matched recipient suggestion (নিজের account বাদে)।
+  app.get('/api/transfers/recipient-suggestions', requireAuth, ah(async (req, res) => {
+    const query = String(req.query.q || '').trim().toLowerCase().slice(0, 64);
+    if (query.length < 3) {
+      res.json({ suggestions: [] });
+      return;
+    }
+    const escaped = query.replace(/[%_\\]/g, '\\$&');
+    const like = `%${escaped}%`;
+    const rows = (await db
+      .prepare(
+        `SELECT id, full_name, email, uid FROM users
+         WHERE id <> ? AND (LOWER(email) LIKE ? ESCAPE '\\' OR LOWER(full_name) LIKE ? ESCAPE '\\' OR LOWER(uid) LIKE ? ESCAPE '\\' OR LOWER(id) LIKE ? ESCAPE '\\')
+         ORDER BY email ASC LIMIT 5`
+      )
+      .all(req.auth!.userId, like, like, like, like)) as any[];
+    res.json({
+      suggestions: rows.map((row) => ({
+        id: row.id,
+        full_name: row.full_name,
+        email: row.email,
+        uid: row.uid || '',
+      })),
+    });
+  }));
+
   app.get('/api/p2p/offers', requireAuth, ah(async (_req, res) => {
     const offers = await db
       .prepare(`

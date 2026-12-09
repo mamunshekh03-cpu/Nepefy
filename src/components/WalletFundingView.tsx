@@ -212,6 +212,13 @@ export function parseScannedRecipient(
 // Recent Transfers chip: ledger-এর SEND_OUT description ("Sent to নাম (id)") থেকে।
 export const RECENT_AVATAR_COLORS = ['#6f622f', '#256d4e', '#7c4a63', '#3a5a78', '#6e5636'];
 
+export interface RecipientSuggestion {
+  id: string;
+  full_name: string;
+  email: string;
+  uid?: string;
+}
+
 export function parseRecentRecipient(
   description: string | null | undefined
 ): { name: string; identifier: string } | null {
@@ -325,6 +332,51 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
     }
     return list;
   }, [ledger]);
+  const [recipientSuggestions, setRecipientSuggestions] = useState<RecipientSuggestion[]>([]);
+  const [recipientFocused, setRecipientFocused] = useState(false);
+  const [suggestionsDismissedFor, setSuggestionsDismissedFor] = useState('');
+
+  // টাইপ করার সাথে সাথে matched email/name/UID suggestion লোড (250ms debounce)।
+  useEffect(() => {
+    if (sendMethodTab !== 'internal') {
+      setRecipientSuggestions([]);
+      return;
+    }
+    const q = sendRecipient.trim();
+    if (q.length < 3) {
+      setRecipientSuggestions([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      apiFetch<{ suggestions: RecipientSuggestion[] }>(
+        `/api/transfers/recipient-suggestions?q=${encodeURIComponent(q)}`
+      )
+        .then((res) => {
+          if (!cancelled) setRecipientSuggestions(res.suggestions || []);
+        })
+        .catch(() => {
+          if (!cancelled) setRecipientSuggestions([]);
+        });
+    }, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [sendRecipient, sendMethodTab]);
+
+  const showRecipientSuggestions =
+    sendMethodTab === 'internal' &&
+    recipientFocused &&
+    sendRecipient.trim().length >= 3 &&
+    sendRecipient.trim().toLowerCase() !== suggestionsDismissedFor &&
+    recipientSuggestions.length > 0;
+
+  const selectRecipientSuggestion = (suggestion: RecipientSuggestion) => {
+    setSendRecipient(suggestion.email);
+    setSuggestionsDismissedFor(suggestion.email.trim().toLowerCase());
+    setRecipientSuggestions([]);
+  };
 
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -590,20 +642,12 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
     setPendingAction('SEND');
   };
 
-  const pasteSendRecipient = async () => {
-    try {
-      const clip = await navigator.clipboard.readText();
-      if (clip) setSendRecipient(clip.trim());
-    } catch {
-      setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
-    }
-  };
-
   const handleScannedRecipient = (raw: string) => {
     const recipient = parseScannedRecipient(raw, sendMethodTab);
     setSendQrScannerOpen(false);
     if (recipient) {
       setSendRecipient(recipient);
+      setSuggestionsDismissedFor(recipient.trim().toLowerCase());
       setNotice({ type: 'ok', text: `Recipient filled from QR code: ${recipient}` });
     } else {
       setNotice({
@@ -1812,21 +1856,19 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       required
                       value={sendRecipient}
                       onChange={(e) => setSendRecipient(e.target.value)}
+                      onFocus={() => setRecipientFocused(true)}
+                      onBlur={() => {
+                        setRecipientFocused(false);
+                        setRecipientSuggestions([]);
+                      }}
                       placeholder={
                         sendMethodTab === 'internal'
                           ? 'e.g. 894120482 or alex@email.com'
                           : 'Enter TRC20, ERC20 or BEP20 address'
                       }
-                      className="w-full min-w-0 flex-1 border-0 bg-transparent p-0 pr-28 text-[15px] leading-[22px] text-on-surface outline-none placeholder:text-on-surface-variant/50"
+                      className="w-full min-w-0 flex-1 border-0 bg-transparent p-0 pr-14 text-[15px] leading-[22px] text-on-surface outline-none placeholder:text-on-surface-variant/50"
                     />
                     <div className="absolute right-2 flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={pasteSendRecipient}
-                        className="rounded-md bg-surface-low px-3 py-2 text-[11px] leading-[14px] font-semibold text-[#f0b90b] transition-colors hover:bg-surface-bright active:scale-95"
-                      >
-                        Paste
-                      </button>
                       <button
                         type="button"
                         aria-label="Scan recipient QR"
@@ -1836,6 +1878,50 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         <span className="material-symbols-outlined text-[22px]">qr_code_scanner</span>
                       </button>
                     </div>
+                    {showRecipientSuggestions && (
+                      <div
+                        role="listbox"
+                        aria-label="Matching recipients"
+                        className="absolute inset-x-0 top-[calc(100%+6px)] z-40 overflow-hidden rounded-lg border border-[#262626] bg-[#0d0d0d] shadow-2xl"
+                      >
+                        {recipientSuggestions.map((suggestion, index) => (
+                          <button
+                            key={suggestion.id || suggestion.email}
+                            type="button"
+                            role="option"
+                            aria-selected={false}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              selectRecipientSuggestion(suggestion);
+                            }}
+                            className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-[#171717]"
+                          >
+                            <span
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                              style={{
+                                backgroundColor:
+                                  RECENT_AVATAR_COLORS[index % RECENT_AVATAR_COLORS.length],
+                              }}
+                            >
+                              {recentRecipientInitials(suggestion.full_name || suggestion.email)}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[13px] leading-[18px] font-semibold text-on-surface">
+                                {suggestion.full_name || suggestion.email}
+                              </span>
+                              <span className="block truncate text-[11px] leading-[14px] text-on-surface-variant">
+                                {suggestion.email}
+                              </span>
+                            </span>
+                            {suggestion.uid && (
+                              <span className="shrink-0 font-mono-tabular text-[10px] tabular-nums text-on-surface-variant">
+                                UID {suggestion.uid}
+                              </span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   {sendMethodTab === 'internal' && recentRecipients.length > 0 && (
                     <div className="space-y-2 pt-1">
@@ -1851,7 +1937,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             key={recipient.identifier}
                             type="button"
                             aria-label={`Fill recipient ${recipient.name}`}
-                            onClick={() => setSendRecipient(recipient.identifier)}
+                            onClick={() => {
+                              setSendRecipient(recipient.identifier);
+                              setSuggestionsDismissedFor(recipient.identifier.trim().toLowerCase());
+                            }}
                             className="flex min-w-0 items-center gap-2 rounded-lg bg-surface-high px-2.5 py-2 text-left transition-all hover:bg-surface-bright active:scale-95"
                           >
                             <span
