@@ -660,7 +660,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div
                 className={`relative flex items-center justify-center ${act.iconClass} group-hover:scale-105 transition-transform active:scale-95`}
               >
-                <span className="material-symbols-outlined text-[32px] leading-none">{act.icon}</span>
+                <span className="material-symbols-outlined text-[38px] leading-none">{act.icon}</span>
                 {act.dot && (
                   <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-primary animate-pulse" />
                 )}
