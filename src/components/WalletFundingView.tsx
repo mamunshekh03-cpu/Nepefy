@@ -197,7 +197,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
   // Send state
   const [sendRecipient, setSendRecipient] = useState('');
-  const [sendAmount, setSendAmount] = useState('50');
+  const [sendAmount, setSendAmount] = useState('');
   const [sendNote, setSendNote] = useState('');
   const [sendMethodTab, setSendMethodTab] = useState<'internal' | 'onchain'>('internal');
   const [sendBusy, setSendBusy] = useState(false);
@@ -464,6 +464,15 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       return;
     }
     setPendingAction('SEND');
+  };
+
+  const pasteSendRecipient = async () => {
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (clip) setSendRecipient(clip.trim());
+    } catch {
+      setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
+    }
   };
 
   const executeSend = async (auth: SensitiveActionAuthPayload) => {
@@ -1565,103 +1574,170 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             )}
 
             {mobileWalletTab === 'SEND' && (
-              <form onSubmit={submitSend} className="flex flex-col w-full space-y-4 pb-8">
-                {/* Segmented Method Tabs */}
-                <section>
-                  <div className="bg-[#0a0a0a] p-1 rounded-xl flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSendMethodTab('internal');
-                        setNotice(null);
-                      }}
-                      className={`flex-1 py-2.5 rounded-lg flex items-center justify-center text-[14px] leading-[20px] transition-all duration-200 ${
-                        sendMethodTab === 'internal'
-                          ? 'bg-[#f0b90b] text-[#251a00] font-bold shadow-sm'
-                          : 'text-on-surface-variant hover:text-on-surface font-medium'
-                      }`}
-                    >
-                      Pay ID / UID
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSendMethodTab('onchain');
-                        setNotice({
-                          type: 'ok',
-                          text: 'On-Chain external transfers are coming soon. Use Pay ID / UID for instant internal transfers.',
-                        });
-                      }}
-                      className={`flex-1 py-2.5 rounded-lg flex items-center justify-center text-[14px] leading-[20px] transition-all duration-200 ${
-                        sendMethodTab === 'onchain'
-                          ? 'bg-[#f0b90b] text-[#251a00] font-bold shadow-sm'
-                          : 'text-on-surface-variant hover:text-on-surface font-medium'
-                      }`}
-                    >
-                      On-Chain
-                    </button>
+              <form onSubmit={submitSend} className="flex w-full flex-col space-y-4 pb-8">
+                {/* Asset & available balance card */}
+                <div className="relative flex w-full items-center justify-between overflow-hidden rounded-xl bg-surface-low p-4">
+                  <div className="pointer-events-none absolute -bottom-4 -right-4 h-24 w-24 rounded-full bg-[#f0b90b]/5 blur-xl" />
+                  <div className="flex items-center gap-3">
+                    <CryptoIcon symbol="USDT" className="h-12 w-12" />
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[16px] leading-[22px] font-semibold text-on-surface">Tether</span>
+                        <span className="rounded bg-surface-high px-1.5 py-0.5 text-[10px] leading-[12px] font-semibold tracking-wide text-[#f0b90b]">
+                          USDT
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[12px] leading-[16px] text-on-surface-variant">
+                        Available:{' '}
+                        <span className="font-semibold tabular-nums text-on-surface">
+                          {formatUsd(user.main_balance)}
+                        </span>{' '}
+                        USDT
+                      </p>
+                    </div>
                   </div>
-                </section>
+                  <button
+                    type="button"
+                    aria-label="Send history"
+                    onClick={() => {
+                      setMobileWalletTab('HOME');
+                      setTimeout(() => {
+                        openMobileHistory();
+                      }, 100);
+                    }}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-high text-on-surface-variant transition-colors hover:text-[#f0b90b]"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">history</span>
+                  </button>
+                </div>
 
-                {/* Step 1 Card: Enter Recipient ID */}
-                <section className="bg-[#0a0a0a] rounded-xl p-4 space-y-3">
-                  <h2 className="text-[16px] leading-[22px] text-on-surface font-semibold">
-                    Step 1: Enter Recipient ID
-                  </h2>
-                  <div className="space-y-1">
+                {/* Transfer method selector */}
+                <div className="flex w-full items-center rounded-xl bg-surface-container p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSendMethodTab('internal');
+                      setNotice(null);
+                    }}
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] leading-[16px] transition-all duration-200 ${
+                      sendMethodTab === 'internal'
+                        ? 'bg-surface-low font-semibold text-[#f0b90b] shadow-sm'
+                        : 'font-medium text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">bolt</span>
+                    <span>Pay ID / Email</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSendMethodTab('onchain');
+                      setNotice({
+                        type: 'ok',
+                        text: 'Crypto Address transfers are coming soon. Use Pay ID / Email / UID for instant internal transfers.',
+                      });
+                    }}
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] leading-[16px] transition-all duration-200 ${
+                      sendMethodTab === 'onchain'
+                        ? 'bg-surface-low font-semibold text-[#f0b90b] shadow-sm'
+                        : 'font-medium text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">toll</span>
+                    <span>Crypto Address</span>
+                  </button>
+                </div>
+
+                {/* Recipient */}
+                <div className="w-full space-y-2 rounded-xl bg-surface-container p-4">
+                  <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="mob-send-recipient"
-                      className="block text-[12px] leading-[16px] font-medium text-on-surface-variant"
+                      className="text-[12px] leading-[16px] font-medium text-on-surface-variant"
                     >
-                      Recipient Pay ID, UID, or Email
+                      {sendMethodTab === 'internal'
+                        ? 'Send to Pay ID / Email / UID'
+                        : 'Crypto Wallet Address'}
                     </label>
-                    <div className="bg-surface-high rounded-lg px-3 py-2 flex items-center gap-2">
-                      <input
-                        id="mob-send-recipient"
-                        type="text"
-                        required
-                        value={sendRecipient}
-                        onChange={(e) => setSendRecipient(e.target.value)}
-                        placeholder={
-                          sendMethodTab === 'internal'
-                            ? 'Enter Pay ID, UID, or Email'
-                            : 'Enter TRC20, ERC20, or TON address'
-                        }
-                        className="bg-transparent border-0 p-0 text-on-surface placeholder:text-on-surface-variant/50 text-[14px] leading-[20px] flex-1 focus:ring-0 outline-none min-w-0"
-                      />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setNotice({
+                          type: 'ok',
+                          text: 'Address Book is coming soon. Paste the recipient Pay ID, email or UID instead.',
+                        })
+                      }
+                      className="flex items-center gap-0.5 text-[10px] leading-[14px] font-semibold text-[#f0b90b] hover:underline"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">contacts</span>
+                      <span>Address Book</span>
+                    </button>
+                  </div>
+                  <div className="relative flex items-center rounded-lg bg-surface-high px-3 py-1.5">
+                    <input
+                      id="mob-send-recipient"
+                      type="text"
+                      required
+                      value={sendRecipient}
+                      onChange={(e) => setSendRecipient(e.target.value)}
+                      placeholder={
+                        sendMethodTab === 'internal'
+                          ? 'Enter recipient Pay ID, Email or UID'
+                          : 'Enter TRC20, ERC20 or BEP20 address'
+                      }
+                      className="w-full min-w-0 flex-1 border-0 bg-transparent p-0 pr-24 text-[14px] leading-[20px] text-on-surface outline-none placeholder:text-on-surface-variant/50"
+                    />
+                    <div className="absolute right-2 flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={async () => {
-                          try {
-                            const clip = await navigator.clipboard.readText();
-                            if (clip) setSendRecipient(clip.trim());
-                          } catch {
-                            setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
-                          }
-                        }}
-                        className="px-2.5 py-1 rounded bg-[#0a0a0a] text-[#f0b90b] text-[11px] leading-[14px] font-semibold hover:bg-surface-bright active:scale-95 transition shrink-0"
+                        onClick={pasteSendRecipient}
+                        className="rounded bg-surface-low px-2 py-1 text-[10px] leading-[14px] font-semibold text-[#f0b90b] transition-colors hover:bg-surface-bright active:scale-95"
                       >
                         Paste
                       </button>
+                      <button
+                        type="button"
+                        aria-label="Scan recipient QR"
+                        onClick={() =>
+                          setNotice({
+                            type: 'ok',
+                            text: 'QR recipient scanning is coming soon. Paste the Pay ID, email or address instead.',
+                          })
+                        }
+                        className="flex h-8 w-8 items-center justify-center rounded text-on-surface-variant transition-colors hover:text-[#f0b90b]"
+                      >
+                        <span className="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+                      </button>
                     </div>
                   </div>
-                </section>
-
-                {/* Step 2 Card: Enter Amount */}
-                <section className="bg-[#0a0a0a] rounded-xl p-4 space-y-3">
-                  <h2 className="text-[16px] leading-[22px] text-on-surface font-semibold">
-                    Step 2: Enter Amount
-                  </h2>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
-                      Amount (USDT)
+                  <div className="flex items-center gap-1 pt-0.5 text-[10px] leading-[14px] text-on-surface-variant">
+                    <span
+                      className={`material-symbols-outlined text-[14px] ${
+                        sendMethodTab === 'internal' ? 'text-secondary' : 'text-[#f0b90b]'
+                      }`}
+                      style={{ fontVariationSettings: "'FILL' 1" }}
+                    >
+                      {sendMethodTab === 'internal' ? 'check_circle' : 'info'}
                     </span>
-                    <span className="text-[12px] leading-[16px] text-[#f0b90b] font-semibold font-mono-tabular">
-                      Available: ${formatUsd(user.main_balance)} USDT
+                    <span>
+                      {sendMethodTab === 'internal'
+                        ? 'Instant internal transfer without network confirmation delays'
+                        : 'On-chain transfers are coming soon'}
                     </span>
                   </div>
+                </div>
 
-                  <div className="bg-surface-high rounded-xl px-3.5 py-3 flex items-center justify-between gap-2">
+                {/* Amount */}
+                <div className="w-full space-y-3 rounded-xl bg-surface-container p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
+                      Withdrawal Amount
+                    </span>
+                    <span className="text-[10px] leading-[14px] tabular-nums text-on-surface-variant">
+                      Available: {formatUsd(user.main_balance)} USDT
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 py-1">
                     <input
                       type="number"
                       min="0.01"
@@ -1671,115 +1747,157 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       value={sendAmount}
                       onChange={(e) => setSendAmount(e.target.value)}
                       placeholder="0.00"
-                      className="bg-transparent border-0 p-0 text-on-surface text-[28px] leading-[34px] font-bold w-full focus:ring-0 outline-none placeholder:text-on-surface-variant/40 min-w-0 font-mono-tabular"
+                      className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[32px] leading-[40px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none placeholder:text-on-surface-variant/40"
                     />
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[16px] leading-[22px] font-bold text-on-surface">USDT</span>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <div className="flex items-center gap-1 rounded-lg bg-surface-high px-2.5 py-1.5 text-[14px] leading-[20px] font-semibold text-on-surface">
+                        <CryptoIcon symbol="USDT" className="h-4 w-4" />
+                        <span>USDT</span>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setSendAmount(String(maxSendable))}
-                        className="px-2.5 py-1 rounded bg-[#0a0a0a] text-[#f0b90b] text-[11px] leading-[14px] font-bold tracking-wide hover:bg-surface-bright active:scale-95 transition"
+                        className="rounded-lg bg-surface-high px-2.5 py-1.5 text-[12px] leading-[16px] font-bold text-[#f0b90b] transition-colors hover:bg-surface-bright active:scale-95"
                       >
                         MAX
                       </button>
                     </div>
                   </div>
-
-                  <div className="grid grid-cols-4 gap-2">
-                    {[50, 100, 500, 1000].map((preset) => {
-                      const active = Number(sendAmount) === preset;
-                      return (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => setSendAmount(String(preset))}
-                          className={`py-2.5 rounded-lg text-[12px] leading-[16px] font-semibold transition active:scale-95 ${
-                            active
-                              ? 'bg-[#f0b90b] text-[#251a00]'
-                              : 'bg-surface-high hover:bg-surface-bright text-on-surface'
-                          }`}
-                        >
-                          {'$' + preset}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="space-y-1 pt-1">
-                    <label
-                      htmlFor="mob-send-note"
-                      className="block text-[12px] leading-[16px] font-medium text-on-surface-variant"
+                  <div className="-mx-4 -mb-4 flex items-center justify-between rounded-b-xl bg-surface-low/50 p-3">
+                    <div className="flex items-center gap-1 text-[12px] leading-[16px] text-on-surface-variant">
+                      <span>≈</span>
+                      <span className="font-semibold tabular-nums text-on-surface">
+                        ${formatUsd(parsedSendAmount)}
+                      </span>
+                      <span>USD</span>
+                    </div>
+                    <div
+                      className={`flex items-center gap-1 text-[10px] leading-[14px] ${
+                        sendMethodTab === 'internal' ? 'text-secondary' : 'text-on-surface-variant'
+                      }`}
                     >
-                      Note (Optional)
-                    </label>
-                    <div className="bg-surface-high rounded-lg px-3 py-2.5 flex items-center">
-                      <input
-                        id="mob-send-note"
-                        type="text"
-                        value={sendNote}
-                        onChange={(e) => setSendNote(e.target.value)}
-                        placeholder="Add a note (optional)"
-                        className="bg-transparent border-0 p-0 text-on-surface placeholder:text-on-surface-variant/50 text-[14px] leading-[20px] flex-1 focus:ring-0 outline-none"
+                      <span className="material-symbols-outlined text-[14px]">savings</span>
+                      <span>
+                        {sendMethodTab === 'internal'
+                          ? sendFeeUsd <= 0
+                            ? 'Zero Fee'
+                            : `Fee $${formatUsd(sendFeeUsd)}`
+                          : 'Network Fee 1.00 USDT'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Optional note */}
+                <div className="flex w-full items-center gap-2 rounded-xl bg-surface-container px-3 py-2.5">
+                  <span className="material-symbols-outlined shrink-0 text-[20px] text-on-surface-variant">
+                    edit_note
+                  </span>
+                  <input
+                    id="mob-send-note"
+                    type="text"
+                    value={sendNote}
+                    onChange={(e) => setSendNote(e.target.value)}
+                    placeholder="Add a memo or note (optional)"
+                    className="w-full border-0 bg-transparent p-0 text-[14px] leading-[20px] text-on-surface outline-none placeholder:text-on-surface-variant/50"
+                  />
+                </div>
+
+                {/* Transaction summary */}
+                <div className="w-full space-y-2 rounded-xl bg-surface-low p-4">
+                  <div className="flex items-center justify-between pb-1 text-[12px] leading-[16px] font-semibold text-on-surface">
+                    <span>Transaction Summary</span>
+                    <span className="rounded-full bg-secondary/10 px-2 py-0.5 text-[10px] leading-[14px] font-medium text-secondary">
+                      Nepefy Direct
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[12px] leading-[16px]">
+                    <span className="text-on-surface-variant">Method</span>
+                    <span className="text-[12px] leading-[16px] font-medium text-on-surface">
+                      {sendMethodTab === 'internal' ? 'Instant Pay ID' : 'Blockchain Network'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[12px] leading-[16px]">
+                    <span className="text-on-surface-variant">Network Fee</span>
+                    <span
+                      className={`text-[12px] leading-[16px] font-semibold ${
+                        sendMethodTab === 'internal' ? 'text-secondary' : 'text-on-surface-variant'
+                      }`}
+                    >
+                      {sendMethodTab === 'internal' ? (
+                        sendFeeUsd <= 0 ? (
+                          '0.00 USDT (Free)'
+                        ) : (
+                          `$${formatUsd(sendFeeUsd)} USDT`
+                        )
+                      ) : (
+                        '—'
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[12px] leading-[16px]">
+                    <span className="text-on-surface-variant">Est. Arrival Time</span>
+                    <span className="flex items-center gap-1 text-[12px] leading-[16px] text-on-surface">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          sendMethodTab === 'internal' ? 'bg-secondary' : 'bg-[#f0b90b]'
+                        }`}
                       />
+                      {sendMethodTab === 'internal' ? 'Instant' : 'Coming soon'}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between border-t border-surface-high pt-2 text-[14px] leading-[20px] font-semibold">
+                    <span className="text-on-surface-variant">Recipient Receives</span>
+                    <div className="text-right">
+                      <span className="font-bold tabular-nums text-[#f0b90b]">
+                        {formatUsd(
+                          sendMethodTab === 'onchain'
+                            ? Math.max(0, parsedSendAmount - 1)
+                            : parsedSendAmount
+                        )}
+                      </span>{' '}
+                      <span className="text-[10px] text-[#f0b90b]">USDT</span>
                     </div>
                   </div>
-                </section>
+                </div>
 
-                {/* Send Summary */}
-                <section className="bg-[#0a0a0a] rounded-xl p-4 space-y-3">
-                  <h2 className="text-[16px] leading-[22px] text-on-surface font-semibold">Send Summary</h2>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[14px] leading-[20px]">
-                      <span className="text-on-surface-variant">Send Amount</span>
-                      <span className="text-on-surface font-medium font-mono-tabular">
-                        ${formatUsd(parsedSendAmount)} USDT
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between text-[14px] leading-[20px]">
-                      <span className="text-on-surface-variant">Transfer Fee</span>
-                      <span className="text-secondary font-medium font-mono-tabular">
-                        {sendFeeUsd <= 0 ? '$0.00 USDT (Free)' : `$${formatUsd(sendFeeUsd)} USDT`}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="border-t border-surface-high" />
-                  <div className="flex items-center justify-between text-[16px] leading-[22px] font-bold">
-                    <span className="text-on-surface">Total Deducted</span>
-                    <span className="text-[#f0b90b] font-mono-tabular">${formatUsd(totalSendDebit)} USDT</span>
-                  </div>
-                </section>
-
-                {/* Submit & History */}
-                <section className="pt-1 space-y-3">
-                  <p className="text-center text-[12px] leading-[16px] text-on-surface-variant">
-                    {sendFeeUsd <= 0
-                      ? 'Instant transfer with 0% fee.'
-                      : `Instant internal transfer · $${formatUsd(sendFeeUsd)} flat fee.`}
-                  </p>
+                {/* Submit */}
+                <div className="pt-2">
                   <button
                     type="submit"
-                    disabled={sendBusy}
-                    className="w-full h-12 rounded-xl bg-[#f0b90b] hover:bg-primary text-[#251a00] text-[14px] leading-[20px] font-bold flex items-center justify-center transition active:scale-[0.99] disabled:opacity-50"
+                    disabled={sendBusy || sendMethodTab === 'onchain'}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#f0b90b] text-[14px] leading-[20px] font-bold text-[#251a00] shadow-lg transition-transform active:scale-[0.98] disabled:opacity-50"
                   >
-                    {sendBusy ? 'Sending USDT...' : 'Send USDT'}
-                  </button>
-                  <div className="text-center">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileWalletTab('HOME');
-                        setTimeout(() => {
-                          openMobileHistory();
-                        }, 100);
-                      }}
-                      className="inline-block text-[12px] leading-[16px] font-medium text-on-surface-variant hover:text-[#f0b90b] transition-colors"
+                    <span
+                      className="material-symbols-outlined text-[20px]"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
                     >
-                      View Send History
-                    </button>
-                  </div>
-                </section>
+                      send
+                    </span>
+                    <span>
+                      {sendBusy
+                        ? 'Sending USDT...'
+                        : sendMethodTab === 'onchain'
+                          ? 'Crypto Address Coming Soon'
+                          : 'Send USDT'}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-center gap-1 pt-1 text-on-surface-variant/80">
+                  <span
+                    className="material-symbols-outlined text-[16px] text-[#f0b90b]"
+                    style={{ fontVariationSettings: "'FILL' 1" }}
+                  >
+                    verified_user
+                  </span>
+                  <span className="text-[10px] leading-[14px]">
+                    Protected by Nepefy End-to-End Fund Shield
+                  </span>
+                </div>
               </form>
             )}
+
           </div>
         )}
       </div>

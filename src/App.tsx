@@ -248,14 +248,17 @@ export default function App() {
     activeTabRef.current = activeTab;
   }, [activeTab]);
 
-  // Market, Home and Stake pages: remove the vertical scrollbar so its track
-  // space is given back to the page (fits to the screen edges). Logged-in users
-  // land on these tabs after the LOGIN guest view, so the guest-view check
+  // Market, Home, Stake and Wallet pages: remove the vertical scrollbar so its
+  // track space is given back to the page (fits to the screen edges). Logged-in
+  // users land on these tabs after the LOGIN guest view, so the guest-view check
   // must only apply while logged out (otherwise Home keeps its scrollbar).
-  // The html-level class is kept off Stake so the desktop layout stays as-is.
+  // The html-level class is kept off Stake/Wallet so desktop layout stays as-is.
   useEffect(() => {
     const hideRootScrollbar = user
-      ? activeTab === 'market' || activeTab === 'overview' || activeTab === 'staking'
+      ? activeTab === 'market' ||
+        activeTab === 'overview' ||
+        activeTab === 'staking' ||
+        activeTab === 'funding'
       : guestView === 'HOME';
     const hideDocumentScrollbar = user
       ? activeTab === 'market' || activeTab === 'overview'
