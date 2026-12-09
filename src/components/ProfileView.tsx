@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ErrorPopupModal } from './ErrorPopup';
 import QRCode from 'qrcode';
 import {
   Camera,
@@ -1077,7 +1078,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <p className="text-xs text-[#9B8F79] mt-0.5">{activeMeta.subtitle}</p>
         </div>
 
-        {notice && (
+        {/* Error popup (project-wide): wrong message উপরে banner নয়, popup box-এ */}
+        <ErrorPopupModal
+          open={notice?.type === 'err'}
+          message={notice?.text || ''}
+          onClose={() => setNotice(null)}
+        />
+        {notice && notice.type === 'ok' && (
           <div
             className={`px-4 py-3 rounded-lg border text-xs flex items-center justify-between gap-3 ${
               notice.type === 'ok'

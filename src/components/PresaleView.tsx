@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ErrorPopupModal } from './ErrorPopup';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
 import type { PresaleRound, PresaleTicket, UserProfile } from '../types';
 import { CryptoIcon } from './CryptoIcon';
@@ -135,7 +136,13 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
           </div>
         </div>
 
-        {notice && (
+        {/* Error popup (project-wide): wrong message উপরে banner নয়, popup box-এ */}
+        <ErrorPopupModal
+          open={notice?.type === 'err'}
+          message={notice?.text || ''}
+          onClose={() => setNotice(null)}
+        />
+        {notice && notice.type === 'ok' && (
           <div
             className={`border text-xs px-4 py-3 rounded-xl flex items-center justify-between gap-2 ${
               notice.type === 'ok'
@@ -564,7 +571,13 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         </div>
       </div>
 
-      {notice && (
+      {/* Error popup (project-wide): wrong message উপরে banner নয়, popup box-এ */}
+      <ErrorPopupModal
+        open={notice?.type === 'err'}
+        message={notice?.text || ''}
+        onClose={() => setNotice(null)}
+      />
+      {notice && notice.type === 'ok' && (
         <div
           className={`border text-xs px-4 py-3 rounded-lg ${
             notice.type === 'ok'

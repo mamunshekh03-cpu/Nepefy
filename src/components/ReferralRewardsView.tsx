@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ErrorPopupModal } from './ErrorPopup';
 import {
   Award,
   Check,
@@ -175,7 +176,13 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
         </div>
       </div>
 
-      {notice && (
+      {/* Error popup (project-wide): wrong message উপরে banner নয়, popup box-এ */}
+      <ErrorPopupModal
+        open={notice?.type === 'err'}
+        message={notice?.text || ''}
+        onClose={() => setNotice(null)}
+      />
+      {notice && notice.type === 'ok' && (
         <div
           className={`border text-xs px-4 py-3 rounded-lg flex items-center justify-between gap-3 ${
             notice.type === 'ok'

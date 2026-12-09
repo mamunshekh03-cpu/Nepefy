@@ -58,6 +58,7 @@ import type { AdminNavBadgeMap, AdminTab } from './components/admin/adminTypes';
 const isAndroidAppShell =
   typeof navigator !== 'undefined' && /NepefyAndroid/i.test(navigator.userAgent);
 
+import { GlobalErrorPopup } from './components/ErrorPopup';
 const LoginPage = lazy(() => import('./components/LoginPage').then((m) => ({ default: m.LoginPage })));
 const SignupPage = lazy(() => import('./components/SignupPage').then((m) => ({ default: m.SignupPage })));
 const OverviewView = lazy(() => import('./components/OverviewView').then((m) => ({ default: m.OverviewView })));
@@ -1450,6 +1451,8 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      <GlobalErrorPopup />
 
       {/* Mobile Compact Header (< 1024px) */}
       <header className="lg:hidden sticky top-0 z-30 h-16 border-b border-[#262626] bg-[#0d0d0d]/95 backdrop-blur-md px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">

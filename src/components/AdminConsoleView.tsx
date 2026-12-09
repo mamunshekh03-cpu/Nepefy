@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ErrorPopupModal } from './ErrorPopup';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { SupportChatCenter } from './SupportChatCenter';
@@ -739,7 +740,13 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
 
       {/* Active Full-Width Module Viewport */}
       <div className="min-w-0 space-y-5">
-          {notice && (
+          {/* Error popup (project-wide): wrong message উপরে banner নয়, popup box-এ */}
+          <ErrorPopupModal
+            open={notice?.type === 'err'}
+            message={notice?.text || ''}
+            onClose={() => setNotice(null)}
+          />
+          {notice && notice.type === 'ok' && (
             <div
               className={`border text-xs px-4 py-3 rounded-xl flex items-center justify-between gap-4 ${
                 notice.type === 'ok'

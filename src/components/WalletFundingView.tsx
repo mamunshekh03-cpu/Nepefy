@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ErrorPopupModal } from './ErrorPopup';
 import { useHistoryOverlay } from '../hooks/useHistoryOverlay';
 import {
   ArrowDownLeft,
@@ -792,7 +793,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </button>
             </div>
 
-            {notice && (
+            {notice && notice.type === 'ok' && (
               <div
                 className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
                   notice.type === 'ok'
@@ -1188,7 +1189,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </div>
             </div>
 
-            {notice && (
+            {notice && notice.type === 'ok' && (
               <div
                 className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
                   notice.type === 'ok'
@@ -2238,7 +2239,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         </div>
       </div>
 
-      {notice && (
+      {notice && notice.type === 'ok' && (
         <div
           className={`hidden lg:flex border text-xs px-4 py-3 rounded-lg items-center justify-between gap-3 ${
             notice.type === 'ok'
@@ -3729,6 +3730,12 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         }
         onClose={() => setSendQrScannerOpen(false)}
         onResult={handleScannedRecipient}
+      />
+
+      <ErrorPopupModal
+        open={notice?.type === 'err'}
+        message={notice?.text || ''}
+        onClose={() => setNotice(null)}
       />
 
       <SecurityConfirmModal
