@@ -32,6 +32,7 @@ import type {
 import { CryptoIcon, GatewayLogo } from './CryptoIcon';
 import { SelectDropdown } from './SelectDropdown';
 import { SecurityConfirmModal, type SensitiveActionAuthPayload } from './SecurityConfirmModal';
+import { QrScannerModal } from './QrScannerModal';
 import { TransactionHistoryTable } from './TransactionHistoryTable';
 import {
   MAppHeader,
@@ -120,6 +121,93 @@ function mobileTxTitle(txType: string): string {
     .join(' ');
 }
 
+// Scanned QR payload থেকে recipient বের করে (plain UID/email, URL query/path,
+// JSON ও bare query — অন্য ইউজারের যেকোনো Nepefy QR format থেকে)।
+export function parseScannedRecipient(
+  raw: string,
+  mode: 'internal' | 'onchain'
+): string | null {
+  const text = String(raw || '').trim();
+  if (!text || text.length > 512) return null;
+
+  // JSON payload: {"uid": "..."} / {"to": "..."} / {"email": "..."} ইত্যাদি।
+  if (text.startsWith('{')) {
+    try {
+      const obj = JSON.parse(text) as Record<string, unknown>;
+      const value =
+        obj.recipient ?? obj.to ?? obj.payId ?? obj.pay_id ?? obj.uid ??
+        obj.userId ?? obj.user_id ?? obj.email ?? obj.address ?? obj.id;
+      if (typeof value === 'string' || typeof value === 'number') {
+        const candidate = String(value).trim();
+        if (candidate) return candidate;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  let candidate = text;
+  const prefixed = text.match(/^(?:nepefy|pay-?id|uid|email)[:\-]\s*([^\s]+)$/i);
+  if (prefixed?.[1]) candidate = prefixed[1].trim();
+
+  const paramKeys = [
+    'recipient', 'to', 'payId', 'pay_id', 'payid', 'uid', 'userId', 'user_id',
+    'email', 'address', 'id',
+  ];
+  const fromParams = (qs: string): string | null => {
+    try {
+      const params = new URLSearchParams(qs);
+      for (const key of paramKeys) {
+        const value = params.get(key)?.trim();
+        if (value) return value;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  };
+
+  const queryIndex = candidate.indexOf('?');
+  if (queryIndex >= 0) {
+    const fromQuery = fromParams(candidate.slice(queryIndex + 1));
+    if (fromQuery) return fromQuery;
+  }
+  if (/^(?:[A-Za-z_]+=[^&\s]+&?)+$/.test(candidate)) {
+    const fromBareQuery = fromParams(candidate);
+    if (fromBareQuery) return fromBareQuery;
+  }
+
+  // URL path: …/send/<value>, …/u/<value> ইত্যাদি।
+  try {
+    const url = new URL(candidate);
+    const segments = url.pathname.split('/').filter(Boolean);
+    const markerIndex = segments.findIndex((segment) =>
+      ['send', 'u', 'user', 'pay', 'receive'].includes(segment.toLowerCase())
+    );
+    if (markerIndex >= 0 && segments[markerIndex + 1]) {
+      try {
+        return decodeURIComponent(segments[markerIndex + 1]);
+      } catch {
+        return segments[markerIndex + 1];
+      }
+    }
+    return null;
+  } catch {
+    // URL নয় — নিচে plain identifier হিসেবে যাচাই হবে।
+  }
+
+  if (mode === 'onchain') {
+    return /^(0x[a-fA-F0-9]{40}|bc1[a-z0-9]{39,59}|[A-Za-z0-9]{26,64})$/.test(candidate)
+      ? candidate
+      : null;
+  }
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidate)) return candidate;
+  if (/^\d{8}$/.test(candidate)) return candidate;
+  if (/^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/.test(candidate)) return candidate;
+  return null;
+}
+
 type UnifiedQueueItem = {
   kind: 'DEPOSIT' | 'WITHDRAW';
   id: string;
@@ -201,6 +289,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [sendNote, setSendNote] = useState('');
   const [sendMethodTab, setSendMethodTab] = useState<'internal' | 'onchain'>('internal');
   const [sendBusy, setSendBusy] = useState(false);
+  const [sendQrScannerOpen, setSendQrScannerOpen] = useState(false);
 
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -472,6 +561,23 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       if (clip) setSendRecipient(clip.trim());
     } catch {
       setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
+    }
+  };
+
+  const handleScannedRecipient = (raw: string) => {
+    const recipient = parseScannedRecipient(raw, sendMethodTab);
+    setSendQrScannerOpen(false);
+    if (recipient) {
+      setSendRecipient(recipient);
+      setNotice({ type: 'ok', text: `Recipient filled from QR code: ${recipient}` });
+    } else {
+      setNotice({
+        type: 'err',
+        text:
+          sendMethodTab === 'onchain'
+            ? 'This QR code does not contain a crypto wallet address. Ask the recipient to show their wallet QR code and scan again.'
+            : 'This QR code does not contain a Nepefy Pay ID, email or UID. Ask the recipient to show their Nepefy QR code and scan again.',
+      });
     }
   };
 
@@ -1673,7 +1779,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       <span>Address Book</span>
                     </button>
                   </div>
-                  <div className="relative flex items-center rounded-lg bg-surface-high px-3 py-1.5">
+                  <div className="relative flex h-14 items-center rounded-lg border border-transparent bg-surface-high px-3 transition-colors focus-within:border-[#f0b90b]/70">
                     <input
                       id="mob-send-recipient"
                       type="text"
@@ -1685,28 +1791,23 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           ? 'Enter recipient Pay ID, Email or UID'
                           : 'Enter TRC20, ERC20 or BEP20 address'
                       }
-                      className="w-full min-w-0 flex-1 border-0 bg-transparent p-0 pr-24 text-[14px] leading-[20px] text-on-surface outline-none placeholder:text-on-surface-variant/50"
+                      className="w-full min-w-0 flex-1 border-0 bg-transparent p-0 pr-28 text-[15px] leading-[22px] text-on-surface outline-none placeholder:text-on-surface-variant/50"
                     />
                     <div className="absolute right-2 flex items-center gap-1">
                       <button
                         type="button"
                         onClick={pasteSendRecipient}
-                        className="rounded bg-surface-low px-2 py-1 text-[10px] leading-[14px] font-semibold text-[#f0b90b] transition-colors hover:bg-surface-bright active:scale-95"
+                        className="rounded-md bg-surface-low px-3 py-2 text-[11px] leading-[14px] font-semibold text-[#f0b90b] transition-colors hover:bg-surface-bright active:scale-95"
                       >
                         Paste
                       </button>
                       <button
                         type="button"
                         aria-label="Scan recipient QR"
-                        onClick={() =>
-                          setNotice({
-                            type: 'ok',
-                            text: 'QR recipient scanning is coming soon. Paste the Pay ID, email or address instead.',
-                          })
-                        }
-                        className="flex h-8 w-8 items-center justify-center rounded text-on-surface-variant transition-colors hover:text-[#f0b90b]"
+                        onClick={() => setSendQrScannerOpen(true)}
+                        className="flex h-10 w-10 items-center justify-center rounded-md text-on-surface-variant transition-all hover:text-[#f0b90b] active:scale-95"
                       >
-                        <span className="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+                        <span className="material-symbols-outlined text-[22px]">qr_code_scanner</span>
                       </button>
                     </div>
                   </div>
@@ -3466,6 +3567,18 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
           </div>
         </div>
       )}
+
+      <QrScannerModal
+        open={sendQrScannerOpen}
+        title="Scan Recipient QR"
+        subtitle={
+          sendMethodTab === 'onchain'
+            ? "Point your camera at the recipient's wallet QR code."
+            : "Point your camera at another user's Nepefy QR code."
+        }
+        onClose={() => setSendQrScannerOpen(false)}
+        onResult={handleScannedRecipient}
+      />
 
       <SecurityConfirmModal
         open={pendingAction !== null}

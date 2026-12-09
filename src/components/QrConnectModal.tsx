@@ -198,6 +198,25 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
       setScanError(null);
       return;
     }
+    // Recipient QR scanner (Android) global handler delete করে থাকলে পুনরায় নিবন্ধন।
+    if (isAndroidApp) {
+      const w = window as any;
+      w.__nepefyQrResult = (text: string) => {
+        const parsed = parseQrPayload(text);
+        if (parsed) {
+          setStatusMsg(null);
+          setScanError(null);
+          setPendingPair(parsed);
+        } else {
+          setScanError(
+            'This is not a Nepefy sign-in QR. On the other device open Log In → QR Connect, then scan the code shown there.'
+          );
+        }
+      };
+      w.__nepefyQrError = (msg: string) => {
+        setScanError(msg || 'QR scan was cancelled.');
+      };
+    }
     if (initialPair) {
       setPendingPair(initialPair);
       setStatusMsg(null);
