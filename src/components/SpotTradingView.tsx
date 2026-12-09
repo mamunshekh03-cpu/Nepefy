@@ -1385,9 +1385,12 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   onClick={() => setMobileFullChartOpen(true)}
                   className="flex items-center gap-1 text-[11px] font-medium text-[#848E9C] hover:text-[#EAECEF] px-1"
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[14px] leading-none">
-                    candlestick_chart
-                  </span>
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" className="shrink-0">
+                    <line x1="6" y1="3" x2="6" y2="21" stroke="#0ECB81" strokeWidth="1.6" />
+                    <rect x="3" y="7" width="6" height="9" rx="1" fill="#0ECB81" />
+                    <line x1="18" y1="3" x2="18" y2="21" stroke="#ff3b3b" strokeWidth="1.6" />
+                    <rect x="15" y="9" width="6" height="9" rx="1" fill="#ff3b3b" />
+                  </svg>
                   Depth
                 </button>
               </div>
