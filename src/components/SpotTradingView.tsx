@@ -1255,16 +1255,37 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 px-0.5 text-[10px] font-medium tabular-nums font-mono-tabular overflow-x-auto no-scrollbar">
-                <span className="text-[#F0B90B] whitespace-nowrap">
-                  MA(7): {activeMa7 ? formatUsd(activeMa7, priceDecimals) : '—'}
-                </span>
-                <span className="text-[#E879F9] whitespace-nowrap">
-                  MA(25): {activeMa25 ? formatUsd(activeMa25, priceDecimals) : '—'}
-                </span>
-                <span className="text-[#38BDF8] whitespace-nowrap">
-                  EMA(12): {activeEma12 ? formatUsd(activeEma12, priceDecimals) : '—'}
-                </span>
+              <div className="flex items-center gap-1.5 px-0.5 overflow-x-auto no-scrollbar">
+                <button
+                  type="button"
+                  aria-pressed={showMa}
+                  onClick={() => setShowMa((v) => !v)}
+                  className={`px-2 py-0.5 rounded text-[11px] font-semibold shrink-0 ${
+                    showMa ? 'text-[#F0B90B] bg-[#0f0f0f]' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                  }`}
+                >
+                  MA
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={showEma}
+                  onClick={() => setShowEma((v) => !v)}
+                  className={`px-2 py-0.5 rounded text-[11px] font-semibold shrink-0 ${
+                    showEma ? 'text-[#F0B90B] bg-[#0f0f0f]' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                  }`}
+                >
+                  EMA
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={showBoll}
+                  onClick={() => setShowBoll((v) => !v)}
+                  className={`px-2 py-0.5 rounded text-[11px] font-semibold shrink-0 ${
+                    showBoll ? 'text-[#F0B90B] bg-[#0f0f0f]' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                  }`}
+                >
+                  BOLL
+                </button>
               </div>
 
               {(() => {
@@ -1274,6 +1295,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 const ma7Slice = indicators.ma7.slice(startIdx);
                 const ma25Slice = indicators.ma25.slice(startIdx);
                 const ema12Slice = indicators.ema12.slice(startIdx);
+                const bollUpSlice = indicators.bollUpper.slice(startIdx);
+                const bollMidSlice = indicators.bollMid.slice(startIdx);
+                const bollLowSlice = indicators.bollLower.slice(startIdx);
                 if (slice.length === 0) {
                   return (
                     <div className="w-full h-[142px] bg-[#000000] rounded-lg flex items-center justify-center text-[11px] text-[#848E9C]">
@@ -1289,11 +1313,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 const maxVol = Math.max(...slice.map((c) => c.vol || 1), 1);
                 const W = 310;
                 const H = 142;
-                const chartTop = 10;
-                const chartBottom = 106;
+                const chartTop = 12;
+                const chartBottom = 122;
                 const yFor = (val: number) => chartTop + ((maxP - val) / span) * (chartBottom - chartTop);
                 const stepX = W / Math.max(1, slice.length);
-                const barW = Math.max(3, Math.min(8, stepX * 0.62));
+                const barW = Math.max(3, Math.min(9, stepX * 0.72));
 
                 const buildPath = (arr: (number | null)[]) =>
                   arr
@@ -1306,16 +1330,23 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     .filter(Boolean)
                     .join(' ');
 
+                const maxIdx = highs.indexOf(maxP);
+                const minIdx = lows.indexOf(minP);
                 const lastY = yFor(pair.current_price);
-                const liveTopPx = Math.max(4, Math.min(100, (lastY / H) * 142 - 8));
-                const miniTicks = [maxP, (maxP + minP) / 2, minP];
+                const liveTopPx = Math.max(4, Math.min(118, (lastY / H) * 142 - 8));
+                const miniTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => maxP - r * span);
 
                 return (
+                  <>
                   <div className="w-full h-[142px] bg-[#000000] rounded-lg overflow-hidden relative flex">
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <span className="text-[26px] font-extrabold tracking-[0.35em] text-white/[0.045] select-none">NEPEFY</span>
+                    </div>
                     <svg viewBox={`0 0 ${W} ${H}`} className="w-[82%] h-full" preserveAspectRatio="none">
-                      <line x1="0" y1="24" x2={W} y2="24" stroke="#0f0f0f" strokeWidth="1" strokeDasharray="2 3" />
-                      <line x1="0" y1="60" x2={W} y2="60" stroke="#0f0f0f" strokeWidth="1" strokeDasharray="2 3" />
-                      <line x1="0" y1="96" x2={W} y2="96" stroke="#0f0f0f" strokeWidth="1" strokeDasharray="2 3" />
+                      <line x1="0" y1="30" x2={W} y2="30" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
+                      <line x1="0" y1="58" x2={W} y2="58" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
+                      <line x1="0" y1="86" x2={W} y2="86" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
+                      <line x1="0" y1="114" x2={W} y2="114" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
                       <line
                         x1="0"
                         y1={lastY}
@@ -1326,6 +1357,16 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         strokeDasharray="3 3"
                         strokeOpacity="0.85"
                       />
+{maxIdx >= 0 && (
+                        <text x={Math.min(W - 42, Math.max(4, maxIdx * stepX + stepX / 2))} y={Math.max(10, yFor(maxP) - 4)} fill="#848E9C" fontSize="8.5" fontFamily="monospace">
+                          {formatUsd(maxP, priceDecimals)}
+                        </text>
+                      )}
+                      {minIdx >= 0 && (
+                        <text x={Math.min(W - 42, Math.max(4, minIdx * stepX + stepX / 2))} y={Math.min(H - 4, yFor(minP) + 10)} fill="#848E9C" fontSize="8.5" fontFamily="monospace">
+                          {formatUsd(minP, priceDecimals)}
+                        </text>
+                      )}
                       {slice.map((c, idx) => {
                         const xCenter = idx * stepX + stepX / 2;
                         const isGreen = c.close >= c.open;
@@ -1336,17 +1377,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         const yClose = yFor(c.close);
                         const bodyTop = Math.min(yOpen, yClose);
                         const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
-                        const volH = Math.max(3, ((c.vol || 1) / maxVol) * 26);
                         return (
                           <g key={c.time || idx}>
-                            <rect
-                              x={xCenter - barW / 2}
-                              y={H - volH}
-                              width={barW}
-                              height={volH}
-                              fill={color}
-                              fillOpacity="0.28"
-                            />
                             <line x1={xCenter} y1={yHigh} x2={xCenter} y2={yLow} stroke={color} strokeWidth="1.1" />
                             <rect
                               x={xCenter - barW / 2}
@@ -1358,30 +1390,22 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           </g>
                         );
                       })}
-                      <path
-                        d={buildPath(ma7Slice)}
-                        fill="none"
-                        stroke="#F0B90B"
-                        strokeWidth="1.3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d={buildPath(ma25Slice)}
-                        fill="none"
-                        stroke="#E879F9"
-                        strokeWidth="1.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d={buildPath(ema12Slice)}
-                        fill="none"
-                        stroke="#38BDF8"
-                        strokeWidth="1.1"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
+{showBoll && (
+                        <>
+                          <path d={buildPath(bollUpSlice)} fill="none" opacity="0.75" stroke="#F0B90B" strokeWidth="1" strokeDasharray="2 2" />
+                          <path d={buildPath(bollMidSlice)} fill="none" opacity="0.75" stroke="#E879F9" strokeWidth="1" />
+                          <path d={buildPath(bollLowSlice)} fill="none" opacity="0.75" stroke="#38BDF8" strokeWidth="1" strokeDasharray="2 2" />
+                        </>
+                      )}
+                      {showMa && (
+                        <>
+                          <path d={buildPath(ma7Slice)} fill="none" stroke="#F0B90B" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d={buildPath(ma25Slice)} fill="none" stroke="#E879F9" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                        </>
+                      )}
+                      {showEma && (
+                        <path d={buildPath(ema12Slice)} fill="none" stroke="#38BDF8" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+                      )}
                     </svg>
 
                     <div className="w-[18%] h-full flex flex-col justify-between py-2 pl-1 text-[9px] text-[#848E9C] relative select-none font-mono-tabular border-l border-[#0f0f0f]/70">
@@ -1390,16 +1414,32 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           {formatUsd(tk, priceDecimals)}
                         </span>
                       ))}
-                      <span
-                        className={`absolute right-0 px-1 py-0.5 rounded-l text-[9px] font-bold tabular-nums text-[#000000] ${
+                      <div
+                        className={`absolute right-0 flex flex-col items-end px-1.5 py-0.5 rounded-l tabular-nums text-[#000000] ${
                           pair.change_24h_pct >= 0 ? 'bg-[#0ECB81]' : 'bg-[#ff3b3b]'
                         }`}
                         style={{ top: `${liveTopPx}px` }}
                       >
-                        {formatUsd(pair.current_price, priceDecimals)}
-                      </span>
+                        <span className="text-[9px] leading-[11px] font-bold">{formatUsd(pair.current_price, priceDecimals)}</span>
+                        <span className="text-[8px] leading-[10px] font-medium opacity-80">
+                          {new Date().toLocaleTimeString('en-GB', { hour12: false })}
+                        </span>
+                      </div>
                     </div>
                   </div>
+                  <div className="flex items-center justify-between w-[82%] pt-1 text-[#848E9C] text-[10px] tabular-nums font-mono-tabular">
+                    {[0, 0.25, 0.5, 0.75, 1].map((r, idx) => {
+                      const c = slice[Math.min(slice.length - 1, Math.floor(r * (slice.length - 1)))];
+                      return (
+                        <span key={idx}>
+                          {c?.time
+                            ? new Date(c.time).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
+                            : ''}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  </>
                 );
               })()}
             </section>
@@ -5151,11 +5191,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       {[0, 0.25, 0.5, 0.75, 1].map((r, idx) => {
                         const c = slice[Math.min(slice.length - 1, Math.floor(r * (slice.length - 1)))];
                         const lbl = c?.time
-                          ? new Date(c.time).toLocaleTimeString('en-US', {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              hour12: false,
-                            })
+                          ? timeframe === '1d'
+                            ? new Date(c.time).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
+                            : new Date(c.time).toLocaleTimeString('en-US', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: false,
+                              })
                           : '';
                         return <span key={idx}>{lbl}</span>;
                       })}
