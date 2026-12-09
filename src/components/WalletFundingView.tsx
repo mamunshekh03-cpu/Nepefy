@@ -204,8 +204,30 @@ export function parseScannedRecipient(
   }
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidate)) return candidate;
   if (/^\d{8}$/.test(candidate)) return candidate;
+  if (/^\+?\d[\d\s-]{6,18}\d$/.test(candidate)) return candidate;
   if (/^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/.test(candidate)) return candidate;
   return null;
+}
+
+// Recent Transfers chip: ledger-এর SEND_OUT description ("Sent to নাম (id)") থেকে।
+export const RECENT_AVATAR_COLORS = ['#6f622f', '#256d4e', '#7c4a63', '#3a5a78', '#6e5636'];
+
+export function parseRecentRecipient(
+  description: string | null | undefined
+): { name: string; identifier: string } | null {
+  const match = String(description || '').match(/^Sent to (.+) \(([^)]+)\)/);
+  if (!match?.[1]?.trim() || !match?.[2]?.trim()) return null;
+  return { name: match[1].trim(), identifier: match[2].trim() };
+}
+
+export function recentRecipientInitials(name: string): string {
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('');
+  return initials || '?';
 }
 
 type UnifiedQueueItem = {
@@ -290,6 +312,19 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [sendMethodTab, setSendMethodTab] = useState<'internal' | 'onchain'>('internal');
   const [sendBusy, setSendBusy] = useState(false);
   const [sendQrScannerOpen, setSendQrScannerOpen] = useState(false);
+  const recentRecipients = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { name: string; identifier: string }[] = [];
+    for (const entry of ledger) {
+      if (entry.tx_type !== 'SEND_OUT') continue;
+      const parsed = parseRecentRecipient(entry.description);
+      if (!parsed || seen.has(parsed.identifier)) continue;
+      seen.add(parsed.identifier);
+      list.push(parsed);
+      if (list.length >= 3) break;
+    }
+    return list;
+  }, [ledger]);
 
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -1740,7 +1775,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       setSendMethodTab('onchain');
                       setNotice({
                         type: 'ok',
-                        text: 'Crypto Address transfers are coming soon. Use Pay ID / Email / UID for instant internal transfers.',
+                        text: 'Crypto Address transfers are coming soon. Use Pay ID, Email, UID or Phone for instant internal transfers.',
                       });
                     }}
                     className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] leading-[16px] transition-all duration-200 ${
@@ -1755,31 +1790,40 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 </div>
 
                 {/* Recipient */}
-                <div className="w-full space-y-2 rounded-xl bg-surface-container p-4">
+                <div className="w-full space-y-3 rounded-xl bg-surface-container p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="mob-send-recipient"
-                      className="text-[12px] leading-[16px] font-medium text-on-surface-variant"
-                    >
-                      {sendMethodTab === 'internal'
-                        ? 'Send to Pay ID / Email / UID'
-                        : 'Crypto Wallet Address'}
-                    </label>
+                    <span className="flex items-center gap-2">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-secondary" />
+                      <span className="text-[15px] leading-[20px] font-semibold text-on-surface">
+                        Recipient Details
+                      </span>
+                    </span>
                     <button
                       type="button"
                       onClick={() =>
                         setNotice({
                           type: 'ok',
-                          text: 'Address Book is coming soon. Paste the recipient Pay ID, email or UID instead.',
+                          text: 'Contacts is coming soon. Paste the recipient Pay ID, email, UID or phone instead.',
                         })
                       }
-                      className="flex items-center gap-0.5 text-[10px] leading-[14px] font-semibold text-[#f0b90b] hover:underline"
+                      className="flex shrink-0 items-center gap-1 text-[11px] leading-[14px] font-semibold text-[#f0b90b] hover:underline"
                     >
-                      <span className="material-symbols-outlined text-[14px]">contacts</span>
-                      <span>Address Book</span>
+                      <span className="material-symbols-outlined text-[16px]">contacts</span>
+                      <span>Contacts</span>
                     </button>
                   </div>
+                  <label
+                    htmlFor="mob-send-recipient"
+                    className="block text-[12px] leading-[16px] font-medium text-on-surface-variant"
+                  >
+                    {sendMethodTab === 'internal'
+                      ? 'Send to Pay ID, UID, Email, or Phone'
+                      : 'Crypto Wallet Address'}
+                  </label>
                   <div className="relative flex h-14 items-center rounded-lg border border-transparent bg-surface-high px-3 transition-colors focus-within:border-[#f0b90b]/70">
+                    <span className="material-symbols-outlined mr-2 shrink-0 text-[20px] text-on-surface-variant">
+                      {sendMethodTab === 'internal' ? 'alternate_email' : 'account_balance_wallet'}
+                    </span>
                     <input
                       id="mob-send-recipient"
                       type="text"
@@ -1788,7 +1832,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       onChange={(e) => setSendRecipient(e.target.value)}
                       placeholder={
                         sendMethodTab === 'internal'
-                          ? 'Enter recipient Pay ID, Email or UID'
+                          ? 'e.g. 894120482 or alex@email.com'
                           : 'Enter TRC20, ERC20 or BEP20 address'
                       }
                       className="w-full min-w-0 flex-1 border-0 bg-transparent p-0 pr-28 text-[15px] leading-[22px] text-on-surface outline-none placeholder:text-on-surface-variant/50"
@@ -1811,20 +1855,59 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       </button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 pt-0.5 text-[10px] leading-[14px] text-on-surface-variant">
+                  {sendMethodTab === 'internal' && recentRecipients.length > 0 && (
+                    <div className="space-y-2 pt-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
+                          Recent Transfers
+                        </span>
+                        <span className="text-[11px] leading-[14px] text-on-surface-variant/70">Tap to fill</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {recentRecipients.map((recipient, index) => (
+                          <button
+                            key={recipient.identifier}
+                            type="button"
+                            aria-label={`Fill recipient ${recipient.name}`}
+                            onClick={() => setSendRecipient(recipient.identifier)}
+                            className="flex min-w-0 items-center gap-2 rounded-lg bg-surface-high px-2.5 py-2 text-left transition-all hover:bg-surface-bright active:scale-95"
+                          >
+                            <span
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                              style={{
+                                backgroundColor: RECENT_AVATAR_COLORS[index % RECENT_AVATAR_COLORS.length],
+                              }}
+                            >
+                              {recentRecipientInitials(recipient.name)}
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block truncate text-[12px] leading-[16px] font-semibold text-on-surface">
+                                {recipient.name}
+                              </span>
+                              <span className="block truncate text-[10px] leading-[14px] text-on-surface-variant">
+                                {/^\d+$/.test(recipient.identifier)
+                                  ? `UID ${recipient.identifier}`
+                                  : recipient.identifier}
+                              </span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex items-start gap-2 rounded-lg bg-black/30 px-3 py-2.5">
                     <span
-                      className={`material-symbols-outlined text-[14px] ${
+                      className={`material-symbols-outlined shrink-0 text-[18px] ${
                         sendMethodTab === 'internal' ? 'text-secondary' : 'text-[#f0b90b]'
                       }`}
-                      style={{ fontVariationSettings: "'FILL' 1" }}
                     >
-                      {sendMethodTab === 'internal' ? 'check_circle' : 'info'}
+                      shield
                     </span>
-                    <span>
+                    <p className="text-[11px] leading-[16px] text-on-surface-variant">
                       {sendMethodTab === 'internal'
-                        ? 'Instant internal transfer without network confirmation delays'
+                        ? 'Internal transfers credit receiver accounts in under 1 second without on-chain delay.'
                         : 'On-chain transfers are coming soon'}
-                    </span>
+                    </p>
                   </div>
                 </div>
 

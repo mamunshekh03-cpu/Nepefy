@@ -2598,12 +2598,23 @@ async function startServer() {
     try {
       const result = await db.transaction(async () => {
         const sender = (await db.prepare('SELECT * FROM users WHERE id = ?').get(senderId)) as any;
-        const target = (await db
+        let target = (await db
           .prepare('SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR UPPER(id) = UPPER(?) OR uid = ?')
           .get(query, query, query)) as any;
 
+        // Phone দিয়েও recipient খোঁজা (format-এর space/hyphen/+ উপেক্ষা করে)।
+        if (!target && /^\+?[\d\s-]{7,}$/.test(query)) {
+          const normalizedQuery = query.replace(/[\s+-]/g, '');
+          if (normalizedQuery.length >= 7) {
+            const phoneUsers = (await db.prepare("SELECT * FROM users WHERE phone <> ''").all()) as any[];
+            target = phoneUsers.find(
+              (candidate) => String(candidate.phone || '').replace(/[\s+-]/g, '') === normalizedQuery
+            );
+          }
+        }
+
         if (!target) {
-          throw new Error('Recipient user not found by Email or User ID');
+          throw new Error('Recipient not found by Pay ID, Email, UID or Phone');
         }
         if (target.id === sender.id) {
           throw new Error('Cannot transfer funds to your own account');
