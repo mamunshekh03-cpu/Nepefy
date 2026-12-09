@@ -69,6 +69,39 @@ const TIMEFRAME_MS: Record<Timeframe, number> = {
 
 const timeframeLabel = (tf: Timeframe): string => (tf.endsWith('d') ? tf.toUpperCase() : tf);
 
+const formatCountdown = (ms: number): string => {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+};
+
+/** Floor `ts` to the start of the current candle bucket for `tf`. */
+const floorToBucket = (ts: number, tf: Timeframe): number => {
+  const intervalMs = TIMEFRAME_MS[tf] ?? TIMEFRAME_MS['15m'];
+  const d = new Date(ts);
+  const dayStart = () => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  if (tf === '1d') return dayStart();
+  if (tf === '7d') {
+    const day = dayStart();
+    const dow = new Date(day).getUTCDay(); // 0 = Sunday
+    return day - (dow === 0 ? 6 : dow - 1) * 86_400_000; // Binance weekly opens Monday
+  }
+  if (tf === '30d') return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); // monthly
+  return Math.floor(ts / intervalMs) * intervalMs;
+};
+
+/** End timestamp for a candle that opened at `start`. */
+const candleEndFor = (start: number, tf: Timeframe): number => {
+  if (tf === '30d') {
+    const d = new Date(start);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+  }
+  return start + (TIMEFRAME_MS[tf] ?? TIMEFRAME_MS['15m']);
+};
+
 const bucketStartFor = (ts: number, intervalMs: number): number => {
   if (intervalMs === TIMEFRAME_MS['1d']) {
     const d = new Date(ts);
@@ -1391,6 +1424,18 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 const liveTopPx = Math.max(4, Math.min(chartBottom - 20, lastY - 8));
                 const miniTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => maxP - r * span);
 
+                // Countdown until the current candle closes (Binance-style timer under live price).
+                const lastCandleTime = slice[slice.length - 1]?.time;
+                const boundaryStart =
+                  lastCandleTime != null &&
+                  Number.isFinite(lastCandleTime) &&
+                  lastCandleTime <= clockNow &&
+                  clockNow < candleEndFor(lastCandleTime, timeframe)
+                    ? lastCandleTime
+                    : floorToBucket(clockNow, timeframe);
+                const candleEnd = candleEndFor(boundaryStart, timeframe);
+                const remainingMs = Math.max(0, Math.min(candleEnd - boundaryStart, candleEnd - clockNow));
+
                 return (
                   <>
                   <div className="w-full h-[170px] bg-[#000000] rounded-lg overflow-hidden relative flex">
@@ -1501,7 +1546,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       >
                         <span className="text-[9px] leading-[11px] font-bold">{formatUsd(pair.current_price, priceDecimals)}</span>
                         <span className="text-[8px] leading-[10px] font-medium opacity-80">
-                          {new Date(clockNow).toLocaleTimeString('en-GB', { hour12: false })}
+                          {formatCountdown(remainingMs)}
                         </span>
                       </div>
                     </div>
