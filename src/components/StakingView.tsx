@@ -961,7 +961,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
 
         {/* 4-tab switcher */}
         <div
-          className="no-scrollbar flex items-center gap-0.5 overflow-x-auto"
+          className="no-scrollbar flex items-center gap-0.5 overflow-x-auto rounded-xl border border-[#262626] bg-black p-1"
           role="tablist"
           aria-label="Investment Plan Views"
         >
@@ -1043,7 +1043,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 ].map((card) => (
                   <div
                     key={card.label}
-                    className=""
+                    className="rounded-xl border border-[#262626] bg-black p-3.5"
                   >
                     <div className="flex items-center gap-1.5 text-[#a9a49a]">
                       <span className={`material-symbols-outlined text-[16px] ${card.tone}`}>{card.icon}</span>
@@ -1056,7 +1056,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 ))}
               </div>
 
-              <div className="flex items-center justify-between ">
+              <div className="flex items-center justify-between rounded-xl border border-[#262626] bg-black p-3.5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#f0b90b]">
                     <span className="material-symbols-outlined text-[18px]">savings</span>
@@ -1078,7 +1078,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               <h2 className="font-display text-[18px] leading-[24px] font-semibold text-[#f2f3f7]">
                 Profit &amp; Earnings
               </h2>
-              <div className="space-y-4 ">
+              <div className="space-y-4 rounded-xl border border-[#262626] bg-black p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-[11px] leading-[14px] text-[#a9a49a]">7-Day Yield Performance</p>
@@ -1145,13 +1145,13 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2 pt-1">
-                    <div className="border-t border-[#262626] pt-2.5">
+                    <div className="rounded-lg border border-[#262626] bg-[#0a0a0a] p-2.5">
                       <p className="text-[11px] leading-[14px] text-[#a9a49a]">Total Profit</p>
                       <p className="font-display text-[15px] leading-[20px] font-semibold tabular-nums text-[#3fe397]">
                         +${formatUsd(totalProfitAllTime)}
                       </p>
                     </div>
-                    <div className="border-t border-[#262626] pt-2.5">
+                    <div className="rounded-lg border border-[#262626] bg-[#0a0a0a] p-2.5">
                       <p className="text-[11px] leading-[14px] text-[#a9a49a]">Maturity Profit</p>
                       <p className="font-display text-[15px] leading-[20px] font-semibold tabular-nums text-[#f2f3f7]">
                         +${formatUsd(projectedMaturityProfit)}
@@ -1187,7 +1187,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </span>
             </div>
 
-            <div className="space-y-4 ">
+            <div className="space-y-4 rounded-xl border border-[#262626] bg-black p-4">
               <div>
                 <p className="mb-2 text-[12px] leading-[16px] font-medium text-[#a9a49a]">
                   Select Plan Duration
@@ -1272,20 +1272,20 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 </div>
               </div>
 
-              <div className="divide-y divide-[#262626]">
-                <div className="flex items-center justify-between py-2 text-[12px] leading-[16px]">
+              <div className="space-y-2 rounded-lg border border-[#262626] bg-[#0a0a0a] p-3">
+                <div className="flex items-center justify-between text-[12px] leading-[16px]">
                   <span className="text-[#a9a49a]">Estimated Daily Profit</span>
                   <span className="font-semibold tabular-nums text-[#3fe397]">
                     +${formatDailyRate(dailyPayout)} / day
                   </span>
                 </div>
-                <div className="flex items-center justify-between py-2 text-[12px] leading-[16px]">
+                <div className="flex items-center justify-between text-[12px] leading-[16px]">
                   <span className="text-[#a9a49a]">Monthly Profit</span>
                   <span className="font-semibold tabular-nums text-[#3fe397]">
                     +${formatUsd(monthlyPayout)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between pt-2 text-[12px] leading-[16px]">
+                <div className="flex items-center justify-between border-t border-[#262626] pt-2 text-[12px] leading-[16px]">
                   <span className="text-[#a9a49a]">Total Return at Maturity</span>
                   <span className="font-semibold tabular-nums text-[#f2f3f7]">
                     ${formatUsd(maturityTotal)}
@@ -1356,7 +1356,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
             </div>
 
             {mobilePlanList.length === 0 ? (
-              <div className="space-y-3 py-6 text-center">
+              <div className="space-y-3 rounded-xl border border-[#262626] bg-black p-6 text-center">
                 <span className="material-symbols-outlined text-[32px] text-[#a9a49a]">savings</span>
                 <div>
                   <p className="text-[14px] leading-[20px] font-semibold text-[#f2f3f7]">
@@ -1385,7 +1385,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 )}
               </div>
             ) : (
-              <div className="divide-y divide-[#262626]">
+              <div className="space-y-3">
                 {mobilePlanList.map((pos) => {
                   const isActive = pos.status === 'ACTIVE';
                   const isCompleted = pos.status === 'MATURED' || pos.status === 'COMPLETED';
@@ -1433,7 +1433,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                   return (
                     <article
                       key={`mob-active-${pos.id}`}
-                      className="space-y-3 py-4 first:pt-0"
+                      className="space-y-3 rounded-xl border border-[#262626] bg-black p-4"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -1586,7 +1586,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </span>
             </div>
 
-            <section className="space-y-4 ">
+            <section className="space-y-4 rounded-xl border border-[#262626] bg-black p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[11px] leading-[14px] text-[#a9a49a]">Today&apos;s Earned Profit</p>
@@ -1603,19 +1603,19 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </div>
 
               <div className="grid grid-cols-3 gap-2 border-t border-[#262626] pt-3">
-                <div className="">
+                <div className="rounded-lg bg-[#0a0a0a] p-2.5">
                   <p className="text-[10px] leading-[14px] text-[#a9a49a]">7D Profit</p>
                   <p className="mt-0.5 font-mono-tabular text-[13px] leading-[18px] font-bold tabular-nums text-[#3fe397]">
                     +${formatUsd(last7Total)}
                   </p>
                 </div>
-                <div className="">
+                <div className="rounded-lg bg-[#0a0a0a] p-2.5">
                   <p className="text-[10px] leading-[14px] text-[#a9a49a]">30D Profit</p>
                   <p className="mt-0.5 font-mono-tabular text-[13px] leading-[18px] font-bold tabular-nums text-[#3fe397]">
                     +${formatUsd(last30Total)}
                   </p>
                 </div>
-                <div className="">
+                <div className="rounded-lg bg-[#0a0a0a] p-2.5">
                   <p className="text-[10px] leading-[14px] text-[#a9a49a]">Next Credit</p>
                   <p className="mt-0.5 font-mono-tabular text-[12px] leading-[18px] font-semibold tabular-nums text-[#f2f3f7]">
                     {nextCreditLabel}
@@ -1644,7 +1644,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </button>
             </section>
 
-            <section className="space-y-3 ">
+            <section className="space-y-3 rounded-xl border border-[#262626] bg-black p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="font-display text-[16px] leading-[22px] font-semibold text-[#f2f3f7]">
@@ -1720,7 +1720,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </div>
 
               {activePlans.length === 0 ? (
-                <div className="space-y-2 py-5 text-center">
+                <div className="space-y-2 rounded-xl border border-[#262626] bg-black p-5 text-center">
                   <p className="text-[14px] leading-[20px] font-semibold text-[#f2f3f7]">No active plans yet</p>
                   <p className="text-[12px] leading-[16px] text-[#a9a49a]">
                     Start an investment plan to earn daily profits automatically.
@@ -1734,7 +1734,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                   </button>
                 </div>
               ) : (
-                <div className="divide-y divide-[#262626]">
+                <div className="space-y-2">
                   {activePlans.map((plan) => {
                     const planDaily = Number(
                       plan.daily_profit ??
@@ -1743,7 +1743,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     return (
                       <div
                         key={plan.id}
-                        className="flex items-center justify-between gap-3 py-3"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-[#262626] bg-black px-4 py-3"
                       >
                         <div className="min-w-0">
                           <p className="text-[14px] leading-[20px] font-semibold text-[#f2f3f7]">
@@ -1796,14 +1796,14 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </div>
 
               {filteredDailyLogs.length === 0 ? (
-                <div className="space-y-1.5 py-6 text-center">
+                <div className="space-y-1.5 rounded-xl border border-[#262626] bg-black p-6 text-center">
                   <p className="text-[14px] font-semibold text-[#f2f3f7]">No daily profits yet</p>
                   <p className="text-[12px] text-[#a9a49a]">
                     Daily profits are auto-added every day once your plan is active.
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-[#262626]">
+                <div className="space-y-2">
                   {filteredDailyLogs.slice(0, 30).map((grp, grpIndex) => {
                     const now = new Date();
                     const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
@@ -1829,7 +1829,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     return (
                       <div
                         key={grp.dayKey}
-                        className="space-y-3 py-4 first:pt-0"
+                        className="space-y-3 rounded-xl border border-[#262626] bg-black p-4"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex min-w-0 items-center gap-3">
