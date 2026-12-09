@@ -58,12 +58,15 @@ const INTERVAL_MS: Record<string, number> = {
   '15m': 900_000,
   '30m': 1_800_000,
   '1h': 3_600_000,
+  '2h': 7_200_000,
   '4h': 14_400_000,
   '1d': 86_400_000,
+  '7d': 604_800_000,
+  '30d': 2_592_000_000,
 };
 
 function floorToBucket(ts: number, bucketMs: number): number {
-  if (bucketMs >= INTERVAL_MS['1d']) {
+  if (bucketMs === INTERVAL_MS['1d']) {
     // Floor to UTC day boundary (matches Binance daily candle open).
     const d = new Date(ts);
     return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
@@ -477,8 +480,10 @@ export async function fetchLiveKlines(
   limit: number = 40
 ): Promise<LiveCandle[]> {
   const bSym = toBinanceSymbol(symbol);
-  const allowedIntervals = new Set(['1m', '5m', '15m', '30m', '1h', '4h', '1d']);
+  const allowedIntervals = new Set(['1m', '5m', '15m', '30m', '1h', '2h', '4h', '1d', '7d', '30d']);
   const safeInterval = allowedIntervals.has(interval) ? interval : '30m';
+  // Binance uses 1w / 1M for our 7D / 30D options.
+  const binanceInterval = safeInterval === '7d' ? '1w' : safeInterval === '30d' ? '1M' : safeInterval;
   const safeLimit = Math.min(300, Math.max(10, Number(limit) || 40));
   const cacheKey = `${symbol}:${safeInterval}:${safeLimit}`;
 
@@ -498,10 +503,10 @@ export async function fetchLiveKlines(
     // responds. The primary endpoint times out from some deployment regions
     // (e.g. Render SG), so the mirrors significantly improve reliability.
     const endpoints = [
-      `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
-      `https://api1.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
-      `https://api3.binance.com/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
-      `https://data-api.binance.vision/api/v3/klines?symbol=${bSym}&interval=${safeInterval}&limit=${safeLimit}`,
+      `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=${binanceInterval}&limit=${safeLimit}`,
+      `https://api1.binance.com/api/v3/klines?symbol=${bSym}&interval=${binanceInterval}&limit=${safeLimit}`,
+      `https://api3.binance.com/api/v3/klines?symbol=${bSym}&interval=${binanceInterval}&limit=${safeLimit}`,
+      `https://data-api.binance.vision/api/v3/klines?symbol=${bSym}&interval=${binanceInterval}&limit=${safeLimit}`,
     ];
     const results = await Promise.allSettled(
       endpoints.map((url) =>
@@ -534,8 +539,11 @@ export async function fetchLiveKlines(
       '15m': '15',
       '30m': '30',
       '1h': '60',
+      '2h': '120',
       '4h': '240',
       '1d': 'D',
+      '7d': 'W',
+      '30d': 'M',
     };
     const okxIntervals: Record<string, string> = {
       '1m': '1m',
@@ -543,8 +551,11 @@ export async function fetchLiveKlines(
       '15m': '15m',
       '30m': '30m',
       '1h': '1H',
+      '2h': '2H',
       '4h': '4H',
       '1d': '1D',
+      '7d': '1W',
+      '30d': '1M',
     };
     const toCandles = (rows: unknown): LiveCandle[] => {
       if (!Array.isArray(rows)) return [];

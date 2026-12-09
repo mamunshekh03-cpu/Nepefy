@@ -52,7 +52,7 @@ interface Candle {
   time: number;
 }
 
-type Timeframe = '1m' | '5m' | '15m' | '30m' | '1h' | '4h' | '1d';
+type Timeframe = '1m' | '5m' | '15m' | '30m' | '1h' | '2h' | '4h' | '1d' | '7d' | '30d';
 
 const TIMEFRAME_MS: Record<Timeframe, number> = {
   '1m': 60_000,
@@ -60,12 +60,17 @@ const TIMEFRAME_MS: Record<Timeframe, number> = {
   '15m': 900_000,
   '30m': 1_800_000,
   '1h': 3_600_000,
+  '2h': 7_200_000,
   '4h': 14_400_000,
   '1d': 86_400_000,
+  '7d': 604_800_000,
+  '30d': 2_592_000_000,
 };
 
+const timeframeLabel = (tf: Timeframe): string => (tf.endsWith('d') ? tf.toUpperCase() : tf);
+
 const bucketStartFor = (ts: number, intervalMs: number): number => {
-  if (intervalMs >= TIMEFRAME_MS['1d']) {
+  if (intervalMs === TIMEFRAME_MS['1d']) {
     const d = new Date(ts);
     return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
   }
@@ -221,6 +226,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const mobileChartRef = useRef<HTMLDivElement>(null);
   const depthSvgRef = useRef<SVGSVGElement>(null);
   const [chartSize, setChartSize] = useState<{ w: number; h: number }>({ w: 680, h: 420 });
+
+  // Live clock for the price tag next to the current price.
+  const [clockNow, setClockNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Middle Order Book / Recent Trades state
   const [centerBookTab, setCenterBookTab] = useState<CenterBookTab>('ORDER_BOOK');
@@ -1012,7 +1024,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
   const formatCandleTime = (ts: number) => {
     const d = new Date(ts);
-    if (timeframe === '1d') {
+    if (TIMEFRAME_MS[timeframe] >= TIMEFRAME_MS['1d']) {
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     }
     return d.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
@@ -1218,24 +1230,24 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             </div>
 
             {/* Time / timeframes / chart tools */}
-            <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-surface-high/50">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-[10px] text-outline">Time</span>
-                <div className="flex items-center gap-1">
-                  {(['15m', '1h', '4h', '1d'] as const).map((tf) => {
+            <div className="flex items-center justify-between gap-1 mt-2 pt-1.5 border-t border-surface-high/50">
+              <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                <span className="text-[10px] text-outline shrink-0">Time</span>
+                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
+                  {(['5m', '15m', '30m', '1h', '2h', '4h', '1d', '7d', '30d'] as const).map((tf) => {
                     const active = timeframe === tf;
                     return (
                       <button
                         key={tf}
                         type="button"
                         onClick={() => setTimeframe(tf)}
-                        className={`px-1 py-0.5 text-[11px] relative transition-colors ${
+                        className={`px-1 py-0.5 text-[11px] relative transition-colors shrink-0 ${
                           active
                             ? 'font-bold text-[#EAECEF]'
                             : 'font-medium text-[#848E9C] hover:text-[#EAECEF]'
                         }`}
                       >
-                        {tf === '1d' ? '1D' : tf}
+                        {timeframeLabel(tf)}
                         {active && (
                           <span className="absolute -bottom-[1px] left-0.5 right-0.5 h-[2px] bg-[#F0B90B] rounded-full" />
                         )}
@@ -1246,13 +1258,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setMobileFullChartOpen(true)}
-                  className="flex items-center gap-0.5 text-[11px] font-medium text-[#848E9C] hover:text-[#EAECEF]"
+                  className="flex items-center gap-0.5 text-[11px] font-medium text-[#848E9C] hover:text-[#EAECEF] shrink-0"
                 >
                   More
                   <span className="material-symbols-outlined text-[14px]">arrow_drop_down</span>
                 </button>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => setMobileFullChartOpen(true)}
@@ -1341,7 +1353,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 const bollLowSlice = indicators.bollLower.slice(startIdx);
                 if (slice.length === 0) {
                   return (
-                    <div className="w-full h-[142px] bg-[#000000] rounded-lg flex items-center justify-center text-[11px] text-[#848E9C]">
+                    <div className="w-full h-[170px] bg-[#000000] rounded-lg flex items-center justify-center text-[11px] text-[#848E9C]">
                       Loading market candles...
                     </div>
                   );
@@ -1353,9 +1365,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 const span = Math.max(maxP - minP, maxP * 0.002 || 1);
                 const maxVol = Math.max(...slice.map((c) => c.vol || 1), 1);
                 const W = 310;
-                const H = 142;
+                const H = 170;
                 const chartTop = 12;
-                const chartBottom = 122;
+                const chartBottom = 110;
+                const volTop = 118;
+                const volBottom = 164;
                 const yFor = (val: number) => chartTop + ((maxP - val) / span) * (chartBottom - chartTop);
                 const stepX = W / Math.max(1, slice.length);
                 const barW = Math.max(3, Math.min(9, stepX * 0.72));
@@ -1374,20 +1388,21 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 const maxIdx = highs.indexOf(maxP);
                 const minIdx = lows.indexOf(minP);
                 const lastY = yFor(pair.current_price);
-                const liveTopPx = Math.max(4, Math.min(118, (lastY / H) * 142 - 8));
+                const liveTopPx = Math.max(4, Math.min(chartBottom - 20, lastY - 8));
                 const miniTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => maxP - r * span);
 
                 return (
                   <>
-                  <div className="w-full h-[142px] bg-[#000000] rounded-lg overflow-hidden relative flex">
+                  <div className="w-full h-[170px] bg-[#000000] rounded-lg overflow-hidden relative flex">
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                       <span className="text-[26px] font-extrabold tracking-[0.35em] text-white/[0.045] select-none">NEPEFY</span>
                     </div>
                     <svg viewBox={`0 0 ${W} ${H}`} className="w-[82%] h-full" preserveAspectRatio="none">
                       <line x1="0" y1="30" x2={W} y2="30" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
-                      <line x1="0" y1="58" x2={W} y2="58" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
-                      <line x1="0" y1="86" x2={W} y2="86" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
-                      <line x1="0" y1="114" x2={W} y2="114" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
+                      <line x1="0" y1="54" x2={W} y2="54" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
+                      <line x1="0" y1="78" x2={W} y2="78" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
+                      <line x1="0" y1="102" x2={W} y2="102" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
+                      <line x1="0" y1={volTop - 4} x2={W} y2={volTop - 4} stroke="#1c1c1c" strokeWidth="1" />
                       <line
                         x1="0"
                         y1={lastY}
@@ -1404,7 +1419,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         </text>
                       )}
                       {minIdx >= 0 && (
-                        <text x={Math.min(W - 42, Math.max(4, minIdx * stepX + stepX / 2))} y={Math.min(H - 4, yFor(minP) + 10)} fill="#848E9C" fontSize="8.5" fontFamily="monospace">
+                        <text x={Math.min(W - 42, Math.max(4, minIdx * stepX + stepX / 2))} y={Math.min(chartBottom - 2, yFor(minP) + 10)} fill="#848E9C" fontSize="8.5" fontFamily="monospace">
                           {formatUsd(minP, priceDecimals)}
                         </text>
                       )}
@@ -1431,6 +1446,23 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           </g>
                         );
                       })}
+                      {slice.map((c, idx) => {
+                        const xCenter = idx * stepX + stepX / 2;
+                        const volH = Math.max(1, ((c.vol || 0) / maxVol) * (volBottom - volTop));
+                        const isGreen = c.close >= c.open;
+                        return (
+                          <rect
+                            key={`vol-${c.time || idx}`}
+                            x={xCenter - barW / 2}
+                            y={volBottom - volH}
+                            width={barW}
+                            height={volH}
+                            fill={isGreen ? '#0ECB81' : '#ff3b3b'}
+                            fillOpacity="0.45"
+                          />
+                        );
+                      })}
+                      <text x="2" y={volTop + 8} fill="#5c5650" fontSize="7.5" fontFamily="monospace">VOL</text>
 {showBoll && (
                         <>
                           <path d={buildPath(bollUpSlice)} fill="none" opacity="0.75" stroke="#F0B90B" strokeWidth="1" strokeDasharray="2 2" />
@@ -1449,12 +1481,18 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       )}
                     </svg>
 
-                    <div className="w-[18%] h-full flex flex-col justify-between py-2 pl-1 text-[9px] text-[#848E9C] relative select-none font-mono-tabular border-l border-[#0f0f0f]/70">
-                      {miniTicks.map((tk, idx) => (
-                        <span key={idx} className="truncate tabular-nums">
-                          {formatUsd(tk, priceDecimals)}
-                        </span>
-                      ))}
+                    <div className="w-[18%] h-full flex flex-col py-2 pl-1 text-[9px] text-[#848E9C] relative select-none font-mono-tabular border-l border-[#0f0f0f]/70">
+                      <div
+                        className="flex flex-col justify-between"
+                        style={{ height: `${(chartBottom / H) * 100}%` }}
+                      >
+                        {miniTicks.map((tk, idx) => (
+                          <span key={idx} className="truncate tabular-nums">
+                            {formatUsd(tk, priceDecimals)}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex-1 flex items-end text-[8px] text-[#5c5650]">Vol</div>
                       <div
                         className={`absolute right-0 flex flex-col items-end px-1.5 py-0.5 rounded-l tabular-nums text-[#000000] ${
                           pair.change_24h_pct >= 0 ? 'bg-[#0ECB81]' : 'bg-[#ff3b3b]'
@@ -1463,7 +1501,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       >
                         <span className="text-[9px] leading-[11px] font-bold">{formatUsd(pair.current_price, priceDecimals)}</span>
                         <span className="text-[8px] leading-[10px] font-medium opacity-80">
-                          {new Date().toLocaleTimeString('en-GB', { hour12: false })}
+                          {new Date(clockNow).toLocaleTimeString('en-GB', { hour12: false })}
                         </span>
                       </div>
                     </div>
@@ -2253,7 +2291,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 {/* Timeframe & Indicator Toggle Bar */}
                 <div className="px-4 max-lg:px-0 py-1.5 max-lg:py-0 border-b border-[#262626] max-lg:border-b max-lg:border-[#111111] flex flex-wrap items-center justify-between gap-2 text-xs bg-[#0a0a0a] max-lg:bg-[#000000]">
                   <div className="flex items-center gap-1 max-lg:gap-0 max-lg:flex-1 max-lg:justify-start flex-wrap max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar">
-                    {(['1m', '5m', '15m', '1h', '4h', '1d'] as const).map((tf) => (
+                    {(['1m', '5m', '15m', '30m', '1h', '2h', '4h', '1d', '7d', '30d'] as const).map((tf) => (
                       <button
                         key={tf}
                         type="button"
@@ -2267,7 +2305,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             : 'text-[#9B8F79] hover:bg-[#171717] hover:text-[#E2E2EA] max-lg:border-b-transparent max-lg:text-[#848E9C]'
                         }`}
                       >
-                        {tf === '1d' ? '1D' : tf}
+                        {timeframeLabel(tf)}
                       </button>
                     ))}
                   </div>
