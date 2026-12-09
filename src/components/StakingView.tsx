@@ -1644,17 +1644,17 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </button>
             </section>
 
-            <section className="space-y-3 rounded-xl border border-[#262626] bg-black p-4">
+            <section className="space-y-4 rounded-xl border border-[#262626] bg-black p-5">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h2 className="font-display text-[16px] leading-[22px] font-semibold text-[#f2f3f7]">
+                  <h2 className="font-display text-[17px] leading-[24px] font-bold text-[#f2f3f7]">
                     7-Day Profit Trend
                   </h2>
-                  <p className="mt-0.5 text-[11px] leading-[14px] text-[#a9a49a]">
-                    Avg +${formatDailyRate(avgDailyProfit)}/day
+                  <p className="mt-1 text-[12px] leading-[16px] text-[#d3c5ac]">
+                    Daily profit progression • Avg +${formatDailyRate(avgDailyProfit)}/day
                   </p>
                 </div>
-                <span className="inline-flex shrink-0 items-center rounded-full bg-[#3fe397]/15 px-2.5 py-1 text-[11px] leading-[14px] font-semibold tabular-nums text-[#3fe397]">
+                <span className="inline-flex shrink-0 items-center rounded-full bg-[#3fe397]/15 px-3 py-1.5 text-[12px] leading-[16px] font-bold tabular-nums text-[#3fe397]">
                   +${formatUsd(last7Total)}
                 </span>
               </div>
@@ -1663,13 +1663,12 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 top-3 flex flex-col justify-between">
                   <span className="border-t border-dashed border-[#262626]" />
                   <span className="border-t border-dashed border-[#262626]" />
-                  <span className="border-t border-dashed border-[#262626]" />
                 </div>
                 <div className="relative flex h-32 items-end gap-1.5">
                   {yieldSeries.map((day, idx) => {
                     const isLast = idx === yieldSeries.length - 1;
                     const barHeight =
-                      maxYieldBar > 0 ? Math.max(8, Math.round((day.total / maxYieldBar) * 84)) : 8;
+                      maxYieldBar > 0 ? Math.max(8, Math.round((day.total / maxYieldBar) * 96)) : 8;
                     return (
                       <div
                         key={day.key}
@@ -1680,15 +1679,15 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                           <span
                             className={
                               isLast
-                                ? 'whitespace-nowrap rounded bg-[#f0b90b] px-1 py-0.5 text-[8px] font-bold tabular-nums text-[#111319]'
-                                : 'whitespace-nowrap text-[8px] font-semibold tabular-nums text-[#3fe397]'
+                                ? 'whitespace-nowrap rounded-md bg-[#f0b90b] px-1.5 py-0.5 text-[10px] leading-[14px] font-bold tabular-nums text-[#111319]'
+                                : 'whitespace-nowrap text-[10px] leading-[14px] font-bold tabular-nums text-[#3fe397]'
                             }
                           >
                             +${formatDailyRate(day.total)}
                           </span>
                         )}
                         <div
-                          className={`w-full rounded-t-[4px] transition-all ${
+                          className={`w-[70%] rounded-t-md transition-all ${
                             isLast
                               ? 'bg-[#f0b90b] shadow-[0_0_12px_rgba(240,185,11,0.35)]'
                               : day.total > 0
@@ -1702,9 +1701,14 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                   })}
                 </div>
               </div>
-              <div className="grid grid-cols-7 gap-1.5 px-0.5 text-center text-[9px] leading-[12px] tabular-nums text-[#a9a49a]">
-                {yieldSeries.map((day) => (
-                  <span key={`date-${day.key}`}>{day.dateLabel}</span>
+              <div className="grid grid-cols-7 gap-1.5 px-0.5 text-center text-[10px] leading-[14px] tabular-nums text-[#a9a49a]">
+                {yieldSeries.map((day, idx) => (
+                  <span
+                    key={`date-${day.key}`}
+                    className={idx === yieldSeries.length - 1 ? 'font-semibold text-[#f2f3f7]' : undefined}
+                  >
+                    {idx === yieldSeries.length - 1 ? 'Today' : day.dateLabel}
+                  </span>
                 ))}
               </div>
             </section>
