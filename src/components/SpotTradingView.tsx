@@ -1113,7 +1113,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   }, [markets, pairSearch]);
 
   return (
-    <div className="space-y-3 max-lg:-mx-3.5 sm:max-lg:-mx-4 lg:mx-0">
+    <div className="space-y-3">
       {/* Error popup (project-wide): wrong message উপরে banner নয়, popup box-এ */}
       <ErrorPopupModal
         open={notice?.type === 'err'}
@@ -1138,23 +1138,21 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       {/* MOBILE SPOT TRADING (BINANCE STYLE, < 1024px) */}
       {pair && (
         <div className="lg:hidden flex flex-col w-full gap-2 px-2.5 pb-4 bg-surface text-on-surface overflow-x-hidden">
-          {/* 1. Pair Header */}
+          {/* 1. Pair Header (Binance-style: pair, big price, 24h stats, timeframe/tools) */}
           <section className="bg-surface-low rounded-xl px-3 py-2 shadow-sm">
             <div className="flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => setMobilePairSheetOpen(true)}
-                className="flex items-center gap-2 cursor-pointer"
+                className="flex items-center gap-1.5 cursor-pointer min-w-0"
               >
-                <div className="flex items-center gap-1">
-                  <span className="material-symbols-outlined text-on-surface-variant text-[18px]">swap_horiz</span>
-                  <span className="text-[18px] leading-[24px] text-on-surface font-bold tracking-tight">
-                    {pair.symbol}
-                  </span>
-                  <span className="material-symbols-outlined text-outline text-[18px]">arrow_drop_down</span>
-                </div>
+                <span className="material-symbols-outlined text-on-surface-variant text-[18px]">swap_horiz</span>
+                <span className="text-[17px] leading-[22px] text-on-surface font-bold tracking-tight">
+                  {pair.symbol}
+                </span>
+                <span className="material-symbols-outlined text-outline text-[18px]">arrow_drop_down</span>
                 <span
-                  className={`text-[11px] leading-[14px] px-1.5 py-0.5 rounded font-semibold tabular-nums font-mono-tabular ${
+                  className={`text-[10px] leading-[13px] px-1.5 py-0.5 rounded font-semibold tabular-nums font-mono-tabular ${
                     pair.change_24h_pct >= 0
                       ? 'bg-[#0ECB81]/15 text-[#0ECB81]'
                       : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
@@ -1168,44 +1166,117 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  aria-label="Toggle Candlestick Chart"
-                  onClick={() => setMobileFullChartOpen(true)}
-                  className={`w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center transition-colors ${
-                    mobileChartExpanded ? 'text-[#F0B90B]' : 'text-on-surface-variant hover:text-[#F0B90B]'
+                  aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                  aria-pressed={isFavorite}
+                  onClick={() => toggleFavorite(pair.symbol)}
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+                    isFavorite ? 'text-[#F0B90B]' : 'text-on-surface-variant hover:text-[#F0B90B]'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[18px]">candlestick_chart</span>
+                  <Star size={17} fill={isFavorite ? 'currentColor' : 'none'} />
                 </button>
                 <button
                   type="button"
-                  aria-label="Select Market"
-                  onClick={() => setMobilePairSheetOpen(true)}
-                  className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+                  aria-label="Share pair"
+                  onClick={() => sharePair(pair.symbol)}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[18px]">more_horiz</span>
+                  <Share2 size={16} />
                 </button>
               </div>
             </div>
 
-            {/* Subtle 24h High/Low/Vol Summary Strip */}
-            <div className="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-surface-high/50">
-              <div className="flex flex-col">
+            {/* Big price + 24h High/Low/Turnover */}
+            <div className="flex items-start justify-between gap-2 mt-1">
+              <div className="flex flex-col min-w-0">
+                <span
+                  className={`text-[22px] leading-[28px] font-bold tabular-nums font-mono-tabular ${
+                    pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#ff3b3b]'
+                  }`}
+                >
+                  {formatUsd(pair.current_price, priceDecimals)}
+                </span>
+                <span className="text-[10px] leading-[13px] text-outline tabular-nums font-mono-tabular truncate">
+                  ≈ {formatCompactNumber(pair.current_price > 0 ? turnover24h / pair.current_price : 0)}{' '}
+                  {pair.base_asset} 24h Vol
+                </span>
+              </div>
+              <div className="grid grid-cols-[auto_auto] gap-x-3 gap-y-[2px] shrink-0 text-right">
                 <span className="text-[10px] text-outline">24h High</span>
-                <span className="text-[11px] leading-[14px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                <span className="text-[10px] text-on-surface font-semibold tabular-nums font-mono-tabular">
                   {formatUsd(high24h, priceDecimals)}
                 </span>
-              </div>
-              <div className="flex flex-col">
                 <span className="text-[10px] text-outline">24h Low</span>
-                <span className="text-[11px] leading-[14px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                <span className="text-[10px] text-on-surface font-semibold tabular-nums font-mono-tabular">
                   {formatUsd(low24h, priceDecimals)}
                 </span>
-              </div>
-              <div className="flex flex-col text-right">
-                <span className="text-[10px] text-outline">24h Vol (USDT)</span>
-                <span className="text-[11px] leading-[14px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                <span className="text-[10px] text-outline">24h Turnover</span>
+                <span className="text-[10px] text-on-surface font-semibold tabular-nums font-mono-tabular">
                   {formatCompactNumber(turnover24h)}
                 </span>
+              </div>
+            </div>
+
+            {/* Time / timeframes / chart tools */}
+            <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-surface-high/50">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[10px] text-outline">Time</span>
+                <div className="flex items-center gap-1">
+                  {(['15m', '1h', '4h', '1d'] as const).map((tf) => {
+                    const active = timeframe === tf;
+                    return (
+                      <button
+                        key={tf}
+                        type="button"
+                        onClick={() => setTimeframe(tf)}
+                        className={`px-1 py-0.5 text-[11px] relative transition-colors ${
+                          active
+                            ? 'font-bold text-[#EAECEF]'
+                            : 'font-medium text-[#848E9C] hover:text-[#EAECEF]'
+                        }`}
+                      >
+                        {tf === '1d' ? '1D' : tf}
+                        {active && (
+                          <span className="absolute -bottom-[1px] left-0.5 right-0.5 h-[2px] bg-[#F0B90B] rounded-full" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileFullChartOpen(true)}
+                  className="flex items-center gap-0.5 text-[11px] font-medium text-[#848E9C] hover:text-[#EAECEF]"
+                >
+                  More
+                  <span className="material-symbols-outlined text-[14px]">arrow_drop_down</span>
+                </button>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setMobileFullChartOpen(true)}
+                  className="text-[11px] font-medium text-[#848E9C] hover:text-[#EAECEF] px-1"
+                >
+                  Depth
+                </button>
+                <span className="w-px h-3 bg-surface-high/70" />
+                <button
+                  type="button"
+                  aria-label="Drawing tools"
+                  onClick={() => setMobileFullChartOpen(true)}
+                  className="w-6 h-6 rounded flex items-center justify-center text-[#848E9C] hover:text-[#EAECEF]"
+                >
+                  <span className="material-symbols-outlined text-[15px]">edit</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Chart settings"
+                  onClick={() => setMobileFullChartOpen(true)}
+                  className="w-6 h-6 rounded flex items-center justify-center text-[#848E9C] hover:text-[#EAECEF]"
+                >
+                  <span className="material-symbols-outlined text-[15px]">settings</span>
+                </button>
               </div>
             </div>
           </section>
@@ -1214,45 +1285,15 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
           {mobileChartExpanded && (
             <section className="bg-[#000000] border border-[#0f0f0f] rounded-xl p-2 shadow-sm flex flex-col gap-1.5">
               <div className="flex items-center justify-between px-0.5 border-b border-[#0f0f0f] pb-1">
-                <div className="flex items-center gap-2">
-                  {(['15m', '1h', '4h', '1d'] as const).map((tf) => {
-                    const active = timeframe === tf;
-                    return (
-                      <button
-                        key={tf}
-                        type="button"
-                        onClick={() => setTimeframe(tf)}
-                        className={`px-1.5 py-0.5 text-[11px] relative transition-colors ${
-                          active
-                            ? 'font-bold text-[#EAECEF]'
-                            : 'font-medium text-[#848E9C] hover:text-[#EAECEF]'
-                        }`}
-                      >
-                        {tf === '1d' ? '1D' : tf}
-                        {active && (
-                          <span className="absolute -bottom-1 left-0.5 right-0.5 h-[2px] bg-[#F0B90B] rounded-full" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`text-[11px] font-bold tabular-nums font-mono-tabular ${
-                      pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#ff3b3b]'
-                    }`}
-                  >
-                    {formatUsd(pair.current_price, priceDecimals)}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Open full Binance chart"
-                    onClick={() => setMobileFullChartOpen(true)}
-                    className="w-6 h-6 rounded bg-[#0a0a0a] flex items-center justify-center text-[#848E9C] hover:text-[#F0B90B]"
-                  >
-                    <span className="material-symbols-outlined text-[15px]">open_in_full</span>
-                  </button>
-                </div>
+                <span className="text-[10px] font-medium text-[#848E9C] uppercase tracking-wide">Indicators</span>
+                <button
+                  type="button"
+                  aria-label="Open full Binance chart"
+                  onClick={() => setMobileFullChartOpen(true)}
+                  className="w-6 h-6 rounded bg-[#0a0a0a] flex items-center justify-center text-[#848E9C] hover:text-[#F0B90B]"
+                >
+                  <span className="material-symbols-outlined text-[15px]">open_in_full</span>
+                </button>
               </div>
 
               <div className="flex items-center gap-1.5 px-0.5 overflow-x-auto no-scrollbar">
