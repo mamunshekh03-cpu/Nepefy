@@ -1847,9 +1847,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       : 'Crypto Wallet Address'}
                   </label>
                   <div className="relative flex h-14 items-center rounded-lg border border-transparent bg-surface-high px-3 transition-colors focus-within:border-[#f0b90b]/70">
-                    <span className="material-symbols-outlined mr-2 shrink-0 text-[20px] text-on-surface-variant">
-                      {sendMethodTab === 'internal' ? 'alternate_email' : 'account_balance_wallet'}
-                    </span>
                     <input
                       id="mob-send-recipient"
                       type="text"
@@ -2005,10 +2002,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[32px] leading-[40px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none placeholder:text-on-surface-variant/40"
                     />
                     <div className="flex shrink-0 items-center gap-1">
-                      <div className="flex items-center gap-1 rounded-lg bg-surface-high px-2.5 py-1.5 text-[14px] leading-[20px] font-semibold text-on-surface">
-                        <CryptoIcon symbol="USDT" className="h-4 w-4" />
-                        <span>USDT</span>
-                      </div>
                       <button
                         type="button"
                         onClick={() => setSendAmount(String(maxSendable))}
