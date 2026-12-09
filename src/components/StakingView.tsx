@@ -934,38 +934,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
         </div>
       )}
 
-      {/* Mobile investment page — VaultFlow dashboard (< 1024px) */}
+      {/* Mobile investment page (< 1024px) */}
       <div className="lg:hidden space-y-4">
-        {/* Compact page header */}
-        <div className="flex items-center justify-between">
-          <div className="flex min-w-0 items-center gap-2">
-            <button
-              type="button"
-              aria-label="Go back"
-              onClick={() => onBack?.()}
-              className="flex h-10 w-10 -ml-2 shrink-0 items-center justify-center rounded-full text-[#e2e2ea] transition-transform hover:bg-[#171717] active:scale-95"
-            >
-              <span className="material-symbols-outlined text-[22px]">arrow_back</span>
-            </button>
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#f0b90b] shadow-sm">
-                <span className="material-symbols-outlined text-[16px]">account_balance_wallet</span>
-              </span>
-              <span className="truncate font-display text-[18px] leading-[24px] font-extrabold tracking-tight text-[#f2f3f7]">
-                VaultFlow
-              </span>
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label="Help"
-            onClick={() => setHelpSheetOpen(true)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#d3c5ac] transition-transform hover:bg-[#171717] hover:text-[#e2e2ea] active:scale-95"
-          >
-            <span className="material-symbols-outlined text-[22px]">help_outline</span>
-          </button>
-        </div>
-
         {/* Welcome + tier */}
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
