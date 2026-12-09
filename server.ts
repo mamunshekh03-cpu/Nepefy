@@ -2619,10 +2619,16 @@ async function startServer() {
         if (target.id === sender.id) {
           throw new Error('Cannot transfer funds to your own account');
         }
-        const totalDebit = Number((numAmount + sendFee).toFixed(2));
+        const totalDebit = Number(numAmount.toFixed(2));
+        const recipientAmount = Number((totalDebit - sendFee).toFixed(2));
+        if (recipientAmount <= 0) {
+          throw new Error(
+            `Send amount must be greater than the $${sendFee.toFixed(2)} fee so the recipient receives a positive amount`
+          );
+        }
         if (sender.main_balance < totalDebit) {
           throw new Error(
-            `Insufficient Main Balance. Required: $${totalDebit.toFixed(2)} ($${numAmount.toFixed(2)} + $${sendFee.toFixed(2)} send fee)`
+            `Insufficient Main Balance. Required: $${totalDebit.toFixed(2)} to send $${recipientAmount.toFixed(2)} USDT after $${sendFee.toFixed(2)} fee`
           );
         }
 
@@ -2633,9 +2639,9 @@ async function startServer() {
           throw authErr;
         }
 
-        const afterTransferSenderMain = Number((sender.main_balance - numAmount).toFixed(2));
+        const afterTransferSenderMain = Number((sender.main_balance - recipientAmount).toFixed(2));
         const nextSenderMain = Number((sender.main_balance - totalDebit).toFixed(2));
-        const nextTargetMain = Number((target.main_balance + numAmount).toFixed(2));
+        const nextTargetMain = Number((target.main_balance + recipientAmount).toFixed(2));
         await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextSenderMain, sender.id);
         await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextTargetMain, target.id);
 
@@ -2645,7 +2651,7 @@ async function startServer() {
           sender.id,
           'MAIN',
           'SEND_OUT',
-          -numAmount,
+          -recipientAmount,
           afterTransferSenderMain,
           refId,
           `Sent to ${target.full_name} (${target.id})${descNote}`
@@ -2665,7 +2671,7 @@ async function startServer() {
           target.id,
           'MAIN',
           'SEND_IN',
-          numAmount,
+          recipientAmount,
           nextTargetMain,
           refId,
           `Received from ${sender.full_name} (${sender.id})${descNote}`
@@ -2675,13 +2681,13 @@ async function startServer() {
           userId: target.id,
           category: 'FUNDING',
           title: 'USDT Transfer Received',
-          message: `${sender.full_name} sent you +$${numAmount.toFixed(2)} USDT (Ref: ${refId}).`,
+          message: `${sender.full_name} sent you +$${recipientAmount.toFixed(2)} USDT (Ref: ${refId}).`,
           linkTab: 'funding',
         });
 
         return {
           referenceId: refId,
-          amount: numAmount,
+          amount: recipientAmount,
           fee: sendFee,
           totalDebited: totalDebit,
           recipient: await sanitizeUser(target),

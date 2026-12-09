@@ -632,10 +632,17 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       setNotice({ type: 'err', text: 'Send amount must be greater than $0.00' });
       return;
     }
-    if (amountVal + sendFeeUsd > user.main_balance) {
+    if (amountVal <= sendFeeUsd) {
       setNotice({
         type: 'err',
-        text: `Insufficient Main Balance to cover send amount plus $${formatUsd(sendFeeUsd)} fee`,
+        text: `Send amount must be greater than the $${formatUsd(sendFeeUsd)} fee so the recipient receives a positive amount`,
+      });
+      return;
+    }
+    if (amountVal > user.main_balance) {
+      setNotice({
+        type: 'err',
+        text: `Insufficient Main Balance to cover send amount of $${formatUsd(amountVal)}`,
       });
       return;
     }
@@ -676,7 +683,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         }
       );
       setSubmittedSendReceipt({
-        amount: Number(res.amount || parsedSendAmount),
+        amount: Number(res.amount || recipientReceivesAmount),
         fee: sendFeeUsd,
         recipientLabel: `${res.recipient.full_name} (UID ${res.recipient.id})`,
         referenceId: res.referenceId,
@@ -686,7 +693,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       setSendNote('');
       setNotice({
         type: 'ok',
-        text: `Sent $${formatUsd(res.amount)} (+ $${formatUsd(sendFeeUsd)} fee) to ${res.recipient.full_name} (${res.recipient.id}). Ref: ${res.referenceId}`,
+        text: `Sent $${formatUsd(res.amount)} to ${res.recipient.full_name} (${res.recipient.id}) after $${formatUsd(sendFeeUsd)} fee. Ref: ${res.referenceId}`,
       });
       await onRefresh();
     } finally {
@@ -705,12 +712,13 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const parsedDepAmount = Math.max(0, Number(depAmount) || 0);
   const parsedWdrAmount = Math.max(0, Number(wdrAmount) || 0);
   const parsedSendAmount = Math.max(0, Number(sendAmount) || 0);
+  const recipientReceivesAmount = Math.max(0, Number((parsedSendAmount - sendFeeUsd).toFixed(2)));
   const totalWithdrawDebit = parsedWdrAmount > 0 ? parsedWdrAmount + withdrawFeeUsd : 0;
-  const totalSendDebit = parsedSendAmount > 0 ? parsedSendAmount + sendFeeUsd : 0;
+  const totalSendDebit = parsedSendAmount > 0 ? parsedSendAmount : 0;
   const projectedBalanceAfterWithdraw = Math.max(0, user.main_balance - totalWithdrawDebit);
   const projectedBalanceAfterSend = Math.max(0, user.main_balance - totalSendDebit);
   const maxWithdrawable = Math.max(0, Math.min(maxWithdrawUsd, Number((user.main_balance - withdrawFeeUsd).toFixed(2))));
-  const maxSendable = Math.max(0, Number((user.main_balance - sendFeeUsd).toFixed(2)));
+  const maxSendable = Math.max(0, Number(user.main_balance.toFixed(2)));
   const mobileAssetRows: Array<{ bucket: string; value: number }> = [
     { bucket: 'Spot Trading', value: spotTradingBalance },
     { bucket: 'Coin Presale', value: presalePrincipal },
@@ -1991,7 +1999,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </div>
                   <div className="flex items-baseline justify-between gap-2 py-1">
                     <input
-                      type="number"
+                      type="text"
                       min="0.01"
                       step="0.01"
                       required
@@ -1999,7 +2007,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       value={sendAmount}
                       onChange={(e) => setSendAmount(e.target.value)}
                       placeholder="0.00"
-                      className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[32px] leading-[40px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none placeholder:text-on-surface-variant/40"
+                      className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[32px] leading-[40px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none [appearance:textfield] placeholder:text-on-surface-variant/40 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
                     <div className="flex shrink-0 items-center gap-1">
                       <button
@@ -2098,11 +2106,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <span className="text-on-surface-variant">Recipient Receives</span>
                     <div className="text-right">
                       <span className="font-bold tabular-nums text-[#f0b90b]">
-                        {formatUsd(
-                          sendMethodTab === 'onchain'
-                            ? Math.max(0, parsedSendAmount - 1)
-                            : parsedSendAmount
-                        )}
+                        {formatUsd(recipientReceivesAmount)}
                       </span>{' '}
                       <span className="text-[10px] text-[#f0b90b]">USDT</span>
                     </div>
@@ -2759,7 +2763,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   disabled={sendBusy}
                   className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-sm font-bold rounded-lg transition-colors"
                 >
-                  {sendBusy ? 'Sending USDT...' : `Send $${formatUsd(parsedSendAmount)} USDT`}
+                  {sendBusy ? 'Sending USDT...' : `Send $${formatUsd(recipientReceivesAmount)} USDT`}
                 </button>
                 <div className="flex items-center justify-center gap-1.5 text-xs text-[#9B8F79]">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#9B8F79]" />
@@ -2834,7 +2838,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-[#9B8F79]">Recipient Receives</span>
                   <span className="font-mono-tabular font-medium text-[#E2E2EA]">
-                    ${formatUsd(parsedSendAmount)} USDT
+                    ${formatUsd(recipientReceivesAmount)} USDT
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -3747,7 +3751,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               } to withdraw $${formatUsd(Number(wdrAmount) || 0)} USDT (+ $${formatUsd(withdrawFeeUsd)} fee) via ${wdrGateway}.`
             : `Verify with your ${
                 user.two_fa_enabled ? '6-digit Authenticator code' : 'Account Password'
-              } to send $${formatUsd(Number(sendAmount) || 0)} USDT (+ $${formatUsd(sendFeeUsd)} fee) to ${sendRecipient}.`
+              } to send $${formatUsd(recipientReceivesAmount)} USDT (fee $${formatUsd(sendFeeUsd)} deducted) to ${sendRecipient}.`
         }
         authenticatorEnabled={Boolean(user.two_fa_enabled)}
         onClose={() => setPendingAction(null)}
