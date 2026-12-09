@@ -104,6 +104,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [claimingAll, setClaimingAll] = useState(false);
   const [emergencyTarget, setEmergencyTarget] = useState<StakingPosition | null>(null);
+  const [emergencyWarningTarget, setEmergencyWarningTarget] = useState<StakingPosition | null>(null);
   const [emergencyBusy, setEmergencyBusy] = useState(false);
   const [exitPreview, setExitPreview] = useState<{
     settlement: StakingExitSettlement;
@@ -508,7 +509,12 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
     }
   };
 
-  const openEmergencyExit = async (pos: StakingPosition) => {
+  // Emergency Exit-এর প্রথম ধাপ: লাল warning popup দেখানো হয়; confirm করলেই আসল modal খোলে।
+  const openEmergencyExit = (pos: StakingPosition) => {
+    setEmergencyWarningTarget(pos);
+  };
+
+  const openEmergencyExitConfirmed = async (pos: StakingPosition) => {
     setEmergencyTarget(pos);
     setExitPreview(null);
     setExitPreviewLoading(true);
@@ -1500,7 +1506,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                       </div>
 
                       {isActive ? (
-                        <>
                         <div className="grid grid-cols-2 gap-2 pt-1">
                           <button
                             type="button"
@@ -1535,17 +1540,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                             Emergency Exit
                           </button>
                         </div>
-                        <p className="flex items-start gap-1.5 rounded-lg border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 px-3 py-2.5 text-[11px] leading-[15px] text-[#ff8a8a]">
-                          <span aria-hidden="true" className="material-symbols-outlined mt-[1px] shrink-0 text-[15px]">
-                            warning
-                          </span>
-                          <span>
-                            Warning: Emergency Exit closes this plan before maturity — a {penaltyPctLabel} penalty
-                            is deducted from your principal, and profit you already withdrew is recovered from your
-                            refund.
-                          </span>
-                        </p>
-                        </>
                       ) : isExitPending ? (
                         <p className="rounded-lg border border-[#f0b90b]/30 bg-[#f0b90b]/10 px-3 py-2.5 text-[11px] leading-[15px] text-[#f0b90b]">
                           Emergency Exit request pending admin approval. Your settlement will be credited after review.
@@ -3121,6 +3115,51 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 className="w-full py-2.5 text-on-surface-variant hover:text-on-surface text-[12px] font-medium text-center"
               >
                 Back to Investment Plans
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Emergency Exit warning — click করলে প্রথমে এটা দেখাবে, Continue করলেই আসল modal খুলবে */}
+      {emergencyWarningTarget && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 backdrop-blur-xs p-4"
+          role="alertdialog"
+          aria-modal="true"
+          aria-label="Emergency Exit warning"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEmergencyWarningTarget(null);
+          }}
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4 shadow-2xl">
+            <div className="flex items-start gap-2.5 rounded-lg border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 px-3.5 py-3">
+              <span aria-hidden="true" className="material-symbols-outlined mt-[1px] shrink-0 text-[20px] text-[#ff6b6b]">
+                warning
+              </span>
+              <p className="text-[13px] leading-[19px] text-[#ff8a8a]">
+                Warning: Emergency Exit closes this plan before maturity — a {penaltyPctLabel} penalty is deducted
+                from your principal, and profit you already withdrew is recovered from your refund.
+              </p>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setEmergencyWarningTarget(null)}
+                className="h-11 rounded-xl border border-[#262626] bg-[#171717] text-[13px] font-semibold text-[#f2f3f7] transition-all hover:bg-[#262626] active:scale-95"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const pos = emergencyWarningTarget;
+                  setEmergencyWarningTarget(null);
+                  if (pos) void openEmergencyExitConfirmed(pos);
+                }}
+                className="h-11 rounded-xl bg-[#ff3b3b] text-[13px] font-bold text-white transition-all hover:bg-[#ff5252] active:scale-95"
+              >
+                Continue Exit
               </button>
             </div>
           </div>
