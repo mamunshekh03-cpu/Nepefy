@@ -1377,21 +1377,17 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     );
                   })}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileFullChartOpen(true)}
-                  className="flex items-center gap-0.5 text-[11px] font-medium text-[#848E9C] hover:text-[#EAECEF] shrink-0"
-                >
-                  More
-                  <span className="material-symbols-outlined text-[14px]">arrow_drop_down</span>
-                </button>
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
+                  aria-label="Depth"
                   onClick={() => setMobileFullChartOpen(true)}
-                  className="text-[11px] font-medium text-[#848E9C] hover:text-[#EAECEF] px-1"
+                  className="flex items-center gap-1 text-[11px] font-medium text-[#848E9C] hover:text-[#EAECEF] px-1"
                 >
+                  <span aria-hidden="true" className="material-symbols-outlined text-[14px] leading-none">
+                    candlestick_chart
+                  </span>
                   Depth
                 </button>
               </div>
