@@ -29,6 +29,7 @@ import { MCard } from './mobile/MobileUI';
 interface StakingViewProps {
   user: UserProfile;
   onRefresh: () => Promise<void>;
+  onBack?: () => void;
 }
 
 const PACKAGES = [
@@ -76,7 +77,7 @@ const formatDailyRate = (val: number): string => {
   return val < 0.1 ? val.toFixed(3) : formatUsd(val);
 };
 
-export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => {
+export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBack }) => {
   const [positions, setPositions] = useState<StakingPosition[]>([]);
   const [dailyLogs, setDailyLogs] = useState<StakingDailyLog[]>([]);
   const [profitSummary, setProfitSummary] = useState<StakingProfitSummary | null>(null);
@@ -89,8 +90,11 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   const [profitDestination, setProfitDestination] = useState<'MAIN' | 'CLAIMABLE'>('MAIN');
   const [ledgerTab, setLedgerTab] = useState<LedgerTab>('POSITIONS');
   const [mobileSection, setMobileSection] = useState<
-    'OVERVIEW' | 'NEW_PLAN' | 'ACTIVE_PLAN' | 'DAILY_PROFIT'
-  >('OVERVIEW');
+    'NEW_PLAN' | 'ACTIVE_PLAN' | 'DAILY_PROFIT'
+  >('DAILY_PROFIT');
+  const [profitRange, setProfitRange] = useState<'ALL' | '7D' | '30D'>('ALL');
+  const [helpSheetOpen, setHelpSheetOpen] = useState(false);
+  const [nowTick, setNowTick] = useState(() => Date.now());
   const [mobilePlanFilter, setMobilePlanFilter] = useState<'ACTIVE' | 'MATURITY' | 'COMPLETED'>('ACTIVE');
   const [statusFilter, setStatusFilter] = useState<PositionFilter>('ACTIVE');
   const [searchQuery, setSearchQuery] = useState('');
@@ -111,6 +115,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   const [investmentReviewOpen, setInvestmentReviewOpen] = useState(false);
   useHistoryOverlay(withdrawProfitSheetOpen, () => setWithdrawProfitSheetOpen(false), 'staking-withdraw-profit');
   useHistoryOverlay(investmentReviewOpen, () => setInvestmentReviewOpen(false), 'staking-review');
+  useHistoryOverlay(helpSheetOpen, () => setHelpSheetOpen(false), 'staking-help');
   const [subTermsAccepted, setSubTermsAccepted] = useState(true);
   const [investmentSuccessReceipt, setInvestmentSuccessReceipt] = useState<{
     refId: string;
@@ -153,6 +158,12 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
     if (root) root.scrollTop = 0;
     window.scrollTo(0, 0);
   }, [mobileSection]);
+
+  // Refresh the "Next Credit" countdown once a minute.
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowTick(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const penaltyPctLabel = `${Number((penaltyRate * 100).toFixed(2))}%`;
   const activePkg = PACKAGES.find((p) => p.code === selectedPkg)!;
@@ -279,23 +290,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
     (portfolioMetrics.totalProfitPaid + portfolioMetrics.lockedDailyProfit).toFixed(2)
   );
 
-  const projectedTermProfit = useMemo(
-    () =>
-      Number(
-        activePlans
-          .reduce(
-            (sum, p) =>
-              sum +
-              Number(p.principal_amount || 0) *
-                (Number(p.annual_roi_pct || 0) / 100) *
-                (Number(p.duration_months || 0) / 12),
-            0
-          )
-          .toFixed(2)
-      ),
-    [activePlans]
-  );
-
   const todayProfit = useMemo(() => {
     const now = new Date();
     const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
@@ -328,7 +322,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
       buckets.set(key, (buckets.get(key) || 0) + Number(log.daily_amount || 0));
     }
 
-    const series: Array<{ key: string; label: string; total: number }> = [];
+    const series: Array<{ key: string; label: string; dateLabel: string; total: number }> = [];
     for (let offset = 6; offset >= 0; offset -= 1) {
       const d = new Date();
       d.setHours(0, 0, 0, 0);
@@ -339,6 +333,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
       series.push({
         key,
         label: d.toLocaleDateString('en-US', { weekday: 'narrow' }),
+        dateLabel: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
         total: Number((buckets.get(key) || 0).toFixed(2)),
       });
     }
@@ -347,44 +342,43 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
 
   const last7Total = Number(yieldSeries.reduce((sum, d) => sum + d.total, 0).toFixed(2));
   const maxYieldBar = Math.max(...yieldSeries.map((d) => d.total), 0);
+  const avgDailyProfit = Number((last7Total / 7).toFixed(2));
 
-  const weekChangePct = useMemo(() => {
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const priorStart = new Date(now);
-    priorStart.setDate(now.getDate() - 13);
-    const currentStart = new Date(now);
-    currentStart.setDate(now.getDate() - 6);
+  const last30Total = useMemo(() => {
+    const cutoff = new Date();
+    cutoff.setHours(0, 0, 0, 0);
+    cutoff.setDate(cutoff.getDate() - 29);
+    return Number(
+      dailyLogs
+        .reduce((sum, log) => {
+          const dt = new Date(log.credited_at);
+          if (Number.isNaN(dt.getTime())) return sum;
+          const day = new Date(dt);
+          day.setHours(0, 0, 0, 0);
+          return day >= cutoff ? sum + Number(log.daily_amount || 0) : sum;
+        }, 0)
+        .toFixed(2)
+    );
+  }, [dailyLogs]);
 
-    let prior = 0;
-    for (const log of dailyLogs) {
-      const dt = new Date(log.credited_at);
-      if (Number.isNaN(dt.getTime())) continue;
-      const day = new Date(dt);
-      day.setHours(0, 0, 0, 0);
-      if (day >= priorStart && day < currentStart) prior += Number(log.daily_amount || 0);
-    }
-    if (prior <= 0) return 0;
-    return Number((((last7Total - prior) / prior) * 100).toFixed(2));
-  }, [dailyLogs, last7Total]);
+  const nextCreditLabel = useMemo(() => {
+    const now = new Date(nowTick);
+    const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0);
+    const diffMinutes = Math.max(0, Math.floor((next - nowTick) / 60_000));
+    if (diffMinutes <= 0) return 'Now';
+    const hours = Math.floor(diffMinutes / 60);
+    const minutes = diffMinutes % 60;
+    return `in ${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m`;
+  }, [nowTick]);
 
-  const dailyProgressPct =
-    activePlans.length === 0
-      ? 0
-      : Math.min(
-          100,
-          Math.max(
-            4,
-            Math.round(((new Date().getHours() * 60 + new Date().getMinutes()) / 1440) * 100)
-          )
-        );
-
-  const monthlyProgressPct =
-    activePlans.length === 0
-      ? 0
-      : portfolioMetrics.soonestUnlockDays > 0
-        ? Math.min(100, Math.round(((30 - Math.min(30, portfolioMetrics.soonestUnlockDays)) / 30) * 100))
-        : 100;
+  const filteredDailyLogs = useMemo(() => {
+    if (profitRange === 'ALL') return groupedDailyLogs;
+    const days = profitRange === '7D' ? 7 : 30;
+    const cutoff = new Date();
+    cutoff.setHours(0, 0, 0, 0);
+    cutoff.setDate(cutoff.getDate() - (days - 1));
+    return groupedDailyLogs.filter((grp) => grp.dateObj >= cutoff);
+  }, [groupedDailyLogs, profitRange]);
 
   const filteredPositions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -900,79 +894,39 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
         </div>
       )}
 
-      {/* Mobile investment header + balance hero (< 1024px) */}
+      {/* Mobile investment page header (< 1024px) */}
       <div className="lg:hidden space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[12px] leading-[16px] text-on-surface-variant">Welcome Back!</p>
-            <h1 className="text-[20px] leading-[26px] font-bold tracking-[-0.015em] text-on-surface">
-              {user.full_name?.trim().split(/\s+/)[0] || 'Investor'}
-            </h1>
-          </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary-container/25 bg-primary-container/10 px-2.5 py-1 text-[11px] leading-[14px] font-semibold text-primary-container">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary-container animate-pulse" />
-            Up to {Math.max(...PACKAGES.map((p) => p.roi))}% APR
-          </span>
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            aria-label="Go back"
+            onClick={() => onBack?.()}
+            className="flex h-10 w-10 -ml-2 items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-transform"
+          >
+            <span className="material-symbols-outlined text-[22px]">arrow_back</span>
+          </button>
+          <h1 className="text-[18px] leading-[24px] font-semibold tracking-tight text-on-surface">
+            Investment Plan
+          </h1>
+          <button
+            type="button"
+            aria-label="Help"
+            onClick={() => setHelpSheetOpen(true)}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-transform"
+          >
+            <span className="material-symbols-outlined text-[22px]">help_outline</span>
+          </button>
         </div>
 
-        {mobileSection !== 'NEW_PLAN' && mobileSection !== 'ACTIVE_PLAN' && (
-        <section className="relative overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-low p-4 shadow-xl">
-          <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-primary-container/10 blur-2xl" />
-          <div className="relative z-10 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] leading-[16px] text-on-surface-variant">Staked Balance</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-secondary/15 px-2 py-0.5 text-[11px] leading-[14px] font-semibold text-secondary">
-                <span className="material-symbols-outlined text-[14px]">trending_up</span>
-                {portfolioMetrics.activeCount} Active
-              </span>
-            </div>
-            <div>
-              <div className="font-mono-tabular text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-on-surface">
-                ${formatUsd(portfolioMetrics.activePrincipal)}
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-[14px] text-on-surface-variant">
-                <span>
-                  Profit Balance{' '}
-                  <span className="font-semibold text-secondary tabular-nums font-mono-tabular">
-                    +${formatUsd(portfolioMetrics.totalProfitBalance)}
-                  </span>
-                </span>
-                <span className="text-outline-variant">·</span>
-                <span>Main ${formatUsd(user.main_balance)}</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setMobileSection('NEW_PLAN')}
-                className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-primary-container text-[12px] font-bold text-on-primary-fixed shadow-md active:scale-95 transition-all"
-              >
-                <span className="material-symbols-outlined text-[16px]">add</span>
-                Open Plan
-              </button>
-              <button
-                type="button"
-                onClick={() => setMobileSection('DAILY_PROFIT')}
-                className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-outline-variant/60 bg-surface-high text-[12px] font-semibold text-on-surface active:scale-95 transition-all"
-              >
-                <span className="material-symbols-outlined text-[16px]">arrow_upward</span>
-                Withdraw
-              </button>
-            </div>
-          </div>
-        </section>
-        )}
-
-        {/* Mobile 4-tab switcher (< 1024px) */}
+        {/* Mobile 3-tab switcher (< 1024px) */}
         <div
-          className="grid grid-cols-4 gap-1 rounded-xl border border-outline-variant bg-surface-low p-1"
+          className="grid grid-cols-3 gap-1 rounded-xl border border-outline-variant/40 bg-surface-container-low p-1"
           role="tablist"
           aria-label="Investment Plan Views"
         >
           {(
             [
-              { key: 'OVERVIEW', label: 'Overview', ledger: null },
-              { key: 'NEW_PLAN', label: 'Open Plan', ledger: null },
+              { key: 'NEW_PLAN', label: 'New Plan', ledger: null },
               { key: 'ACTIVE_PLAN', label: 'Active Plan', ledger: 'POSITIONS' },
               { key: 'DAILY_PROFIT', label: 'Daily Profit', ledger: 'DAILY_LOGS' },
             ] as const
@@ -1000,172 +954,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
           })}
         </div>
       </div>
-
-      {/* Mobile Overview (< 1024px) */}
-      {mobileSection === 'OVERVIEW' && (
-        <div className="lg:hidden space-y-5">
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between px-0.5">
-              <h2 className="text-[15px] leading-[20px] font-semibold text-on-surface">Investment Summary</h2>
-              <span className="inline-flex items-center gap-1 text-[11px] leading-[14px] font-medium text-secondary">
-                <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse" />
-                Live Sync
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl border border-outline-variant/60 bg-surface-low p-3.5">
-                <div className="flex items-center gap-1.5 text-on-surface-variant">
-                  <span className="material-symbols-outlined text-[15px] text-primary-container">account_balance</span>
-                  <span className="text-[10px] leading-[14px] font-medium">Total Investment</span>
-                </div>
-                <p className="mt-1.5 font-mono-tabular text-[16px] leading-[21px] font-bold tabular-nums text-on-surface">
-                  ${formatUsd(portfolioMetrics.activePrincipal)}
-                </p>
-              </div>
-              <div className="rounded-xl border border-outline-variant/60 bg-surface-low p-3.5">
-                <div className="flex items-center gap-1.5 text-on-surface-variant">
-                  <span className="material-symbols-outlined text-[15px] text-secondary">payments</span>
-                  <span className="text-[10px] leading-[14px] font-medium">Total Earned Profit</span>
-                </div>
-                <p className="mt-1.5 font-mono-tabular text-[16px] leading-[21px] font-bold tabular-nums text-secondary">
-                  +${formatUsd(totalProfitAllTime)}
-                </p>
-              </div>
-              <div className="rounded-xl border border-outline-variant/60 bg-surface-low p-3.5">
-                <div className="flex items-center gap-1.5 text-on-surface-variant">
-                  <span className="material-symbols-outlined text-[15px] text-secondary">bolt</span>
-                  <span className="text-[10px] leading-[14px] font-medium">Today&apos;s Profit</span>
-                </div>
-                <p className="mt-1.5 font-mono-tabular text-[16px] leading-[21px] font-bold tabular-nums text-secondary">
-                  +${formatUsd(todayProfit)}
-                </p>
-              </div>
-              <div className="rounded-xl border border-outline-variant/60 bg-surface-low p-3.5">
-                <div className="flex items-center gap-1.5 text-on-surface-variant">
-                  <span className="material-symbols-outlined text-[15px] text-on-surface-variant">outbox</span>
-                  <span className="text-[10px] leading-[14px] font-medium">Total Withdrawn</span>
-                </div>
-                <p className="mt-1.5 font-mono-tabular text-[16px] leading-[21px] font-bold tabular-nums text-on-surface">
-                  ${formatUsd(portfolioMetrics.totalProfitPaid)}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between rounded-xl border border-outline-variant/60 bg-surface-low p-3.5">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant/50 bg-surface-high text-primary-container">
-                  <span className="material-symbols-outlined text-[18px]">savings</span>
-                </div>
-                <div>
-                  <p className="text-[11px] leading-[14px] text-on-surface-variant">Available Balance</p>
-                  <p className="mt-0.5 font-mono-tabular text-[15px] leading-[20px] font-bold tabular-nums text-on-surface">
-                    ${formatUsd(user.main_balance)}
-                  </p>
-                </div>
-              </div>
-              <span className="rounded-full border border-outline-variant/60 bg-surface-high px-2.5 py-1 text-[10px] leading-[14px] font-semibold text-primary-container">
-                Ready
-              </span>
-            </div>
-          </section>
-
-          <section className="space-y-2.5">
-            <h2 className="px-0.5 text-[15px] leading-[20px] font-semibold text-on-surface">Profit &amp; Earnings</h2>
-            <div className="space-y-3 rounded-xl border border-outline-variant/60 bg-surface-low p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-[11px] leading-[14px] text-on-surface-variant">7-Day Yield Performance</p>
-                  <p className="mt-0.5 font-mono-tabular text-[20px] leading-[26px] font-bold tabular-nums text-secondary">
-                    +${formatUsd(last7Total)}
-                  </p>
-                </div>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] leading-[14px] font-semibold ${
-                    weekChangePct >= 0 ? 'bg-secondary/15 text-secondary' : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
-                  }`}
-                >
-                  {weekChangePct >= 0 ? '+' : ''}
-                  {weekChangePct.toFixed(2)}%
-                </span>
-              </div>
-
-              <div className="flex h-24 w-full items-end gap-1.5 pt-1">
-                {yieldSeries.map((day, idx) => {
-                  const heightPct =
-                    maxYieldBar > 0 ? Math.max(8, Math.round((day.total / maxYieldBar) * 100)) : 8;
-                  const isLast = idx === yieldSeries.length - 1;
-                  return (
-                    <div
-                      key={day.key}
-                      title={`${day.label} · $${formatUsd(day.total)}`}
-                      className={`flex-1 rounded-t-md transition-all ${
-                        isLast
-                          ? 'bg-secondary shadow-[0_0_12px_rgba(63,227,151,0.35)]'
-                          : day.total > 0
-                            ? 'bg-primary-container/55'
-                            : 'border border-outline-variant/30 bg-surface-high'
-                      }`}
-                      style={{ height: `${heightPct}%` }}
-                    />
-                  );
-                })}
-              </div>
-              <div className="grid grid-cols-7 gap-1.5 text-center text-[9px] uppercase tracking-wide text-on-surface-variant/70">
-                {yieldSeries.map((day) => (
-                  <span key={`lbl-${day.key}`}>{day.label}</span>
-                ))}
-              </div>
-
-              <div className="space-y-2.5 border-t border-outline-variant/40 pt-3">
-                <div>
-                  <div className="flex items-center justify-between text-[11px] leading-[14px]">
-                    <span className="text-on-surface-variant">Daily Profit</span>
-                    <span className="font-semibold text-secondary tabular-nums font-mono-tabular">
-                      +${formatDailyRate(portfolioMetrics.dailyRateTotal)}
-                    </span>
-                  </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-high">
-                    <div
-                      className="h-full rounded-full bg-secondary transition-[width] duration-500"
-                      style={{ width: `${dailyProgressPct}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center justify-between text-[11px] leading-[14px]">
-                    <span className="text-on-surface-variant">Monthly Profit</span>
-                    <span className="font-semibold text-on-surface tabular-nums font-mono-tabular">
-                      +${formatUsd(portfolioMetrics.monthlyRateTotal)}
-                    </span>
-                  </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-high">
-                    <div
-                      className="h-full rounded-full bg-primary-container transition-[width] duration-500"
-                      style={{ width: `${monthlyProgressPct}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 pt-0.5">
-                  <div className="rounded-lg border border-outline-variant/40 bg-surface-container p-2.5">
-                    <p className="text-[10px] leading-[14px] text-on-surface-variant">Total Profit</p>
-                    <p className="mt-0.5 font-mono-tabular text-[14px] leading-[20px] font-bold tabular-nums text-secondary">
-                      +${formatUsd(totalProfitAllTime)}
-                    </p>
-                  </div>
-                  <div className="rounded-lg border border-outline-variant/40 bg-surface-container p-2.5">
-                    <p className="text-[10px] leading-[14px] text-on-surface-variant">Maturity Profit</p>
-                    <p className="mt-0.5 font-mono-tabular text-[14px] leading-[20px] font-bold tabular-nums text-on-surface">
-                      ${formatUsd(projectedTermProfit)}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-      )}
 
       {/* Mobile Open Plan (< 1024px) */}
       {mobileSection === 'NEW_PLAN' && (
@@ -1656,30 +1444,49 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
       {/* Mobile Daily Profit (< 1024px) */}
       {mobileSection === 'DAILY_PROFIT' && (
         <div className="lg:hidden space-y-5">
-          <div className="flex items-center justify-between px-0.5">
-            <h2 className="text-[15px] leading-[20px] font-semibold text-on-surface">Daily Profit</h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-secondary/15 px-2 py-0.5 text-[10px] leading-[14px] font-semibold text-secondary">
-              <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
-              Auto-Credit
-            </span>
-          </div>
+          <section className="space-y-4 rounded-xl border border-outline-variant/50 bg-surface-low p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] leading-[18px] font-medium text-on-surface">Today&apos;s Profit</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/15 px-2.5 py-1 text-[10px] leading-[14px] font-semibold text-secondary">
+                <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
+                Auto-Credited
+              </span>
+            </div>
 
-          <section className="space-y-4 rounded-xl border border-outline-variant/60 bg-surface-low p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[11px] leading-[14px] text-on-surface-variant">Today&apos;s Earned Profit</p>
-                <p className="mt-0.5 font-mono-tabular text-[24px] leading-[30px] font-bold tabular-nums text-secondary">
-                  +${formatDailyRate(todayProfit)}
-                </p>
-                <p className="mt-0.5 text-[11px] leading-[14px] text-on-surface-variant">
-                  From {activePlans.length} active plan{activePlans.length === 1 ? '' : 's'} · +$
-                  {formatDailyRate(portfolioMetrics.dailyRateTotal)}/day
+            <div className="space-y-1">
+              <p className="font-mono-tabular text-[32px] leading-[40px] font-bold tracking-[-0.02em] tabular-nums text-secondary">
+                +${formatDailyRate(todayProfit)}
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px] leading-[16px] text-on-surface-variant">
+                <span>
+                  Total Daily Profit Earned:{' '}
+                  <strong className="font-semibold tabular-nums text-on-surface">
+                    +${formatUsd(totalProfitAllTime)}
+                  </strong>
+                </span>
+                <span>
+                  From {activePlans.length} Active Plan{activePlans.length === 1 ? '' : 's'}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 border-t border-outline-variant/30 pt-3">
+              <div className="rounded-lg bg-surface-container p-2.5">
+                <p className="text-[10px] leading-[14px] text-on-surface-variant">7D Profit</p>
+                <p className="mt-0.5 font-mono-tabular text-[14px] leading-[20px] font-bold tabular-nums text-secondary">
+                  +${formatUsd(last7Total)}
                 </p>
               </div>
-              <div className="shrink-0 text-right">
-                <p className="text-[11px] leading-[14px] text-on-surface-variant">Available to Withdraw</p>
-                <p className="mt-0.5 font-mono-tabular text-[15px] leading-[20px] font-bold tabular-nums text-on-surface">
-                  ${formatUsd(portfolioMetrics.unlockedProfit)}
+              <div className="rounded-lg bg-surface-container p-2.5">
+                <p className="text-[10px] leading-[14px] text-on-surface-variant">30D Profit</p>
+                <p className="mt-0.5 font-mono-tabular text-[14px] leading-[20px] font-bold tabular-nums text-secondary">
+                  +${formatUsd(last30Total)}
+                </p>
+              </div>
+              <div className="rounded-lg bg-surface-container p-2.5">
+                <p className="text-[10px] leading-[14px] text-on-surface-variant">Next Credit</p>
+                <p className="mt-0.5 font-mono-tabular text-[13px] leading-[20px] font-semibold tabular-nums text-on-surface">
+                  {nextCreditLabel}
                 </p>
               </div>
             </div>
@@ -1705,13 +1512,152 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
             </button>
           </section>
 
-          <section className="space-y-2.5">
-            <div className="flex items-baseline justify-between px-0.5">
-              <h3 className="text-[13px] leading-[18px] font-semibold text-on-surface">Recent Payouts</h3>
-              <span className="text-[11px] leading-[14px] text-on-surface-variant">Auto-added daily</span>
+          <section className="space-y-3 rounded-xl border border-outline-variant/50 bg-surface-low p-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-[15px] leading-[20px] font-semibold text-on-surface">7-Day Profit Trend</h2>
+                <p className="mt-0.5 text-[11px] leading-[14px] text-on-surface-variant">
+                  Daily profit progression • Avg +${formatDailyRate(avgDailyProfit)}/day
+                </p>
+              </div>
+              <span className="inline-flex shrink-0 items-center rounded-full bg-secondary/15 px-2.5 py-1 text-[11px] leading-[14px] font-semibold tabular-nums text-secondary">
+                +${formatUsd(last7Total)}
+              </span>
             </div>
 
-            {groupedDailyLogs.length === 0 ? (
+            <div className="relative pt-3">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 top-3 flex flex-col justify-between">
+                <span className="border-t border-dashed border-outline-variant/30" />
+                <span className="border-t border-dashed border-outline-variant/30" />
+                <span className="border-t border-dashed border-outline-variant/30" />
+              </div>
+              <div className="relative flex h-32 items-end gap-1.5">
+                {yieldSeries.map((day, idx) => {
+                  const isLast = idx === yieldSeries.length - 1;
+                  const barHeight =
+                    maxYieldBar > 0 ? Math.max(8, Math.round((day.total / maxYieldBar) * 84)) : 8;
+                  return (
+                    <div
+                      key={day.key}
+                      className="flex h-full flex-1 flex-col items-center justify-end gap-1"
+                      title={`${day.dateLabel} · +$${formatDailyRate(day.total)}`}
+                    >
+                      {day.total > 0 && (
+                        <span
+                          className={
+                            isLast
+                              ? 'whitespace-nowrap rounded bg-primary-container px-1 py-0.5 text-[8px] font-bold tabular-nums text-on-primary-fixed'
+                              : 'whitespace-nowrap text-[8px] font-semibold tabular-nums text-secondary'
+                          }
+                        >
+                          +${formatDailyRate(day.total)}
+                        </span>
+                      )}
+                      <div
+                        className={`w-full rounded-t-[4px] transition-all ${
+                          isLast
+                            ? 'bg-primary-container shadow-[0_0_12px_rgba(240,185,11,0.35)]'
+                            : day.total > 0
+                              ? 'bg-secondary/80'
+                              : 'bg-surface-high'
+                        }`}
+                        style={{ height: `${barHeight}px` }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="grid grid-cols-7 gap-1.5 px-0.5 text-center text-[9px] leading-[12px] tabular-nums text-on-surface-variant">
+              {yieldSeries.map((day) => (
+                <span key={`date-${day.key}`}>{day.dateLabel}</span>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <div className="flex items-baseline justify-between px-1">
+              <h2 className="text-[15px] leading-[20px] font-semibold text-on-surface">Plan-wise Daily Breakdown</h2>
+              <span className="text-[11px] leading-[14px] text-on-surface-variant">
+                {activePlans.length} Active Plan{activePlans.length === 1 ? '' : 's'}
+              </span>
+            </div>
+
+            {activePlans.length === 0 ? (
+              <div className="space-y-2 rounded-xl border border-outline-variant/40 bg-surface-low p-5 text-center">
+                <p className="text-[14px] leading-[20px] font-semibold text-on-surface">No active plans yet</p>
+                <p className="text-[12px] leading-[16px] text-on-surface-variant">
+                  Start an investment plan to earn daily profits automatically.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setMobileSection('NEW_PLAN')}
+                  className="mt-1 h-10 w-full rounded-lg bg-primary-container text-[13px] font-bold text-on-primary-fixed active:scale-95 transition-all"
+                >
+                  Start New Plan
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {activePlans.map((plan) => {
+                  const planDaily = Number(
+                    plan.daily_profit ??
+                      (Number(plan.principal_amount || 0) * (Number(plan.annual_roi_pct || 0) / 100)) / 360
+                  );
+                  return (
+                    <div
+                      key={plan.id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/40 bg-surface-low px-4 py-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-[14px] leading-[20px] font-semibold text-on-surface">
+                          {plan.duration_months} Months Plan
+                        </p>
+                        <p className="mt-0.5 text-[11px] leading-[14px] text-on-surface-variant">
+                          ${formatUsd(plan.principal_amount)} invested • {Number(plan.annual_roi_pct || 0)}% APY
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-mono-tabular text-[13px] leading-[18px] font-semibold tabular-nums text-secondary">
+                        +${formatDailyRate(planDaily)} / day
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className="space-y-3">
+            <div className="flex items-baseline justify-between px-1">
+              <h2 className="text-[15px] leading-[20px] font-semibold text-on-surface">Recent Daily Profits</h2>
+              <span className="text-[11px] leading-[14px] text-on-surface-variant">Auto-added every day</span>
+            </div>
+
+            <div className="flex items-center gap-2 px-1">
+              {(
+                [
+                  { key: 'ALL', label: 'All' },
+                  { key: '7D', label: '7 Days' },
+                  { key: '30D', label: '30 Days' },
+                ] as const
+              ).map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  aria-pressed={profitRange === chip.key}
+                  onClick={() => setProfitRange(chip.key)}
+                  className={`rounded-full px-3 py-1 text-[11px] leading-[14px] font-semibold transition-colors ${
+                    profitRange === chip.key
+                      ? 'bg-primary-container text-on-primary-fixed'
+                      : 'border border-outline-variant/40 bg-surface-container-low text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+
+            {filteredDailyLogs.length === 0 ? (
               <div className="space-y-1.5 rounded-xl border border-outline-variant/40 bg-surface-low p-6 text-center">
                 <p className="text-[14px] font-semibold text-on-surface">No daily profits yet</p>
                 <p className="text-[12px] text-on-surface-variant">
@@ -1719,44 +1665,68 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-outline-variant/30 overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-low">
-                {groupedDailyLogs.slice(0, 10).map((grp) => {
+              <div className="space-y-2">
+                {filteredDailyLogs.slice(0, 30).map((grp, grpIndex) => {
                   const now = new Date();
-                  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
-                    now.getDate()
-                  ).padStart(2, '0')}`;
+                  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+                    2,
+                    '0'
+                  )}-${String(now.getDate()).padStart(2, '0')}`;
                   const yest = new Date(now);
                   yest.setDate(now.getDate() - 1);
-                  const yestKey = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, '0')}-${String(
-                    yest.getDate()
-                  ).padStart(2, '0')}`;
+                  const yestKey = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(
+                    2,
+                    '0'
+                  )}-${String(yest.getDate()).padStart(2, '0')}`;
                   const shortDate = grp.dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
                   const dayLabel =
                     grp.dayKey === todayKey
-                      ? `Today, ${shortDate}`
+                      ? `Today (${shortDate})`
                       : grp.dayKey === yestKey
-                        ? `Yesterday, ${shortDate}`
+                        ? `Yesterday (${shortDate})`
                         : shortDate;
                   const planCount = grp.planIds.size;
+                  const breakdown = Object.entries(grp.byPkg);
 
                   return (
-                    <div key={grp.dayKey} className="flex items-center justify-between gap-3 px-4 py-3">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary/15 text-secondary">
-                          <span className="material-symbols-outlined text-[18px]">trending_up</span>
+                    <div
+                      key={grp.dayKey}
+                      className="space-y-3 rounded-xl border border-outline-variant/40 bg-surface-low p-4"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary/15 text-secondary">
+                            <span className="material-symbols-outlined text-[20px]">trending_up</span>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[14px] leading-[20px] font-semibold text-on-surface">{dayLabel}</p>
+                            <p className="truncate text-[11px] leading-[14px] text-on-surface-variant">
+                              From {planCount} Plan{planCount === 1 ? '' : 's'} • 00:00 UTC
+                            </p>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-[13px] leading-[18px] font-semibold text-on-surface">
-                            Daily Yield Payout
-                          </p>
-                          <p className="truncate text-[11px] leading-[14px] text-on-surface-variant">
-                            {dayLabel} · {planCount} plan{planCount === 1 ? '' : 's'}
-                          </p>
+                        <div className="shrink-0 text-right">
+                          <span className="block font-mono-tabular text-[14px] leading-[20px] font-semibold tabular-nums text-secondary">
+                            +${formatDailyRate(grp.total)}
+                          </span>
+                          <span className="mt-0.5 inline-flex items-center rounded-full bg-secondary/15 px-2 py-0.5 text-[10px] leading-[14px] font-medium text-secondary">
+                            Credited
+                          </span>
                         </div>
                       </div>
-                      <span className="shrink-0 font-mono-tabular text-[13px] leading-[18px] font-bold tabular-nums text-secondary">
-                        +${formatDailyRate(grp.total)}
-                      </span>
+
+                      {grpIndex === 0 && breakdown.length > 0 && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/30 pt-2 text-[11px] leading-[14px] text-on-surface-variant">
+                          {breakdown.map(([pkgLabel, amt]) => (
+                            <span key={`${grp.dayKey}-${pkgLabel}`}>
+                              {pkgLabel}:{' '}
+                              <span className="font-semibold tabular-nums text-secondary">
+                                +${formatDailyRate(amt)}
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -1766,7 +1736,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
 
           <p className="flex items-center justify-center gap-1.5 pb-1 text-[11px] leading-[14px] text-on-surface-variant">
             <span className="material-symbols-outlined text-[15px] text-secondary">verified_user</span>
-            Safe &amp; Protected · Unlocks every 30 days
+            Safe &amp; Protected • Profit unlocks every 30 days
           </p>
         </div>
       )}
@@ -2538,6 +2508,72 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
           </div>
         )}
       </section>
+
+      {/* MOBILE INVESTMENT PLAN HELP SHEET (< 1024px) */}
+      {helpSheetOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-50 flex items-end justify-center"
+          onClick={() => setHelpSheetOpen(false)}
+        >
+          <div className="fixed inset-0 bg-surface-lowest/75 backdrop-blur-[2px]" />
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="staking-help-title"
+            onClick={(e) => e.stopPropagation()}
+            className="relative z-10 w-full max-w-md mx-auto bg-surface-low rounded-t-2xl border-t border-surface-variant shadow-2xl flex flex-col max-h-[85vh] overflow-y-auto"
+          >
+            <div className="pt-3 pb-2 px-4 flex flex-col items-center sticky top-0 bg-surface-low z-10">
+              <div className="w-10 h-1 rounded-full bg-surface-variant mb-3" />
+              <div className="w-full flex items-center justify-between">
+                <div className="w-9" />
+                <h2 id="staking-help-title" className="text-[16px] leading-[22px] font-bold text-on-surface">
+                  Investment Plan
+                </h2>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => setHelpSheetOpen(false)}
+                  className="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-high active:scale-95 transition-all"
+                >
+                  <span className="material-symbols-outlined text-[20px]">close</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="px-5 pb-8 space-y-4">
+              <p className="text-[12px] leading-[18px] text-on-surface-variant">
+                Pick a fixed-term plan and earn daily profit on your staked USDT. Everything below is automatic.
+              </p>
+              <ul className="space-y-2.5 text-[12px] leading-[18px] text-on-surface-variant">
+                <li className="flex gap-2">
+                  <span className="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+                  <span>Daily profit is credited to your Profit Balance automatically at 00:00 UTC.</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+                  <span>Accrued profit unlocks for withdrawal every 30 days.</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+                  <span>Your principal returns to the Main Wallet when the plan matures.</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+                  <span>Emergency exit refunds principal minus the 5% penalty and any profit already withdrawn.</span>
+                </li>
+              </ul>
+              <button
+                type="button"
+                onClick={() => setHelpSheetOpen(false)}
+                className="h-11 w-full rounded-lg bg-primary-container text-[13px] font-bold text-on-primary-fixed active:scale-95 transition-all"
+              >
+                Got it
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {/* Emergency Payout Confirmation Modal (0.5% Penalty) */}
       {/* MOBILE WITHDRAW PROFIT BOTTOM-SHEET MODAL (< 1024px) */}

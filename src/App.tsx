@@ -248,18 +248,22 @@ export default function App() {
     activeTabRef.current = activeTab;
   }, [activeTab]);
 
-  // Market + Home pages: remove the vertical scrollbar so its track space
-  // is given back to the page (fits to the screen edges). Logged-in users
+  // Market, Home and Stake pages: remove the vertical scrollbar so its track
+  // space is given back to the page (fits to the screen edges). Logged-in users
   // land on these tabs after the LOGIN guest view, so the guest-view check
   // must only apply while logged out (otherwise Home keeps its scrollbar).
+  // The html-level class is kept off Stake so the desktop layout stays as-is.
   useEffect(() => {
     const hideRootScrollbar = user
+      ? activeTab === 'market' || activeTab === 'overview' || activeTab === 'staking'
+      : guestView === 'HOME';
+    const hideDocumentScrollbar = user
       ? activeTab === 'market' || activeTab === 'overview'
       : guestView === 'HOME';
     const root = document.getElementById('root');
     root?.classList.toggle('root-no-scrollbar', hideRootScrollbar);
     if (root) root.style.scrollbarWidth = hideRootScrollbar ? 'none' : '';
-    document.documentElement.classList.toggle('root-no-scrollbar', hideRootScrollbar);
+    document.documentElement.classList.toggle('root-no-scrollbar', hideDocumentScrollbar);
   }, [activeTab, user, guestView]);
 
   // Mobile scrolls inside #root (html/body are locked there); whenever the
@@ -1724,7 +1728,13 @@ export default function App() {
                 showAllCoins
               />
             )}
-            {!isAdmin && activeTab === 'staking' && <StakingView user={user} onRefresh={refreshProfile} />}
+            {!isAdmin && activeTab === 'staking' && (
+              <StakingView
+                user={user}
+                onRefresh={refreshProfile}
+                onBack={() => setActiveTab('overview')}
+              />
+            )}
             {!isAdmin && activeTab === 'presale' && <PresaleView user={user} onRefresh={refreshProfile} />}
             {!isAdmin && activeTab === 'rewards' && <JackpotView user={user} onRefreshUser={refreshProfile} />}
             {!isAdmin && activeTab === 'referrals' && <ReferralRewardsView user={user} onRefreshUser={refreshProfile} />}
