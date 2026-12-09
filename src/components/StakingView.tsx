@@ -385,10 +385,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
       : portfolioMetrics.activePrincipal >= 500
         ? 2
         : 1;
-  const overviewProfitPct =
-    portfolioMetrics.activePrincipal > 0
-      ? Number(((totalProfitAllTime / portfolioMetrics.activePrincipal) * 100).toFixed(2))
-      : 0;
   const sevenDayPct =
     portfolioMetrics.activePrincipal > 0
       ? Number(((last7Total / portfolioMetrics.activePrincipal) * 100).toFixed(2))
@@ -955,44 +951,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
             <span className="h-1.5 w-1.5 rounded-full bg-[#3fe397] animate-pulse" />
             <span className="text-[11px] leading-[14px] font-semibold text-[#3fe397]">VIP Tier {vipTier}</span>
           </span>
-        </div>
-
-        {/* Hero wallet balance */}
-        <div className="relative overflow-hidden rounded-xl border border-[#262626] bg-gradient-to-br from-[#171717] via-[#0a0a0a] to-black p-4 shadow-[0_20px_50px_-28px_rgba(0,0,0,0.95)]">
-          <div className="pointer-events-none absolute -right-10 -top-16 h-36 w-36 rounded-full bg-[#f0b90b]/15 blur-3xl" />
-          <div className="relative z-10 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] leading-[16px] font-medium text-[#d3c5ac]">Wallet Balance</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#3fe397]/15 px-2 py-0.5 text-[11px] leading-[14px] font-semibold tabular-nums text-[#3fe397]">
-                <span className="material-symbols-outlined text-[13px]">trending_up</span>
-                +{overviewProfitPct.toFixed(2)}%
-              </span>
-            </div>
-            <div className="font-display text-[34px] leading-[40px] font-bold tracking-[-0.03em] tabular-nums text-white">
-              ${formatUsd(user.main_balance)}
-              <span className="ml-1.5 align-middle text-[12px] font-semibold tracking-normal text-[#a9a49a]">
-                USDT
-              </span>
-            </div>
-            <div className="flex items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => onNavigateFunding?.('DEPOSIT')}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#f0b90b] px-3 py-2.5 text-[13px] leading-[18px] font-semibold text-[#111319] shadow-md transition-all hover:brightness-105 active:scale-95"
-              >
-                <span className="material-symbols-outlined text-[17px]">add</span>
-                Deposit
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigateFunding?.('WITHDRAW')}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#262626] bg-[#171717] px-3 py-2.5 text-[13px] leading-[18px] font-semibold text-[#f2f3f7] transition-all hover:bg-[#262626] active:scale-95"
-              >
-                <span className="material-symbols-outlined text-[17px]">arrow_upward</span>
-                Withdraw
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* 4-tab switcher */}
