@@ -1500,6 +1500,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                       </div>
 
                       {isActive ? (
+                        <>
                         <div className="grid grid-cols-2 gap-2 pt-1">
                           <button
                             type="button"
@@ -1526,11 +1527,25 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                           <button
                             type="button"
                             onClick={() => openEmergencyExit(pos)}
-                            className="h-10 rounded-full border border-[#262626] bg-[#171717] text-[12px] leading-[16px] font-semibold text-[#f2f3f7] transition-all hover:bg-[#262626] active:scale-95"
+                            className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-[#ff3b3b]/40 bg-[#ff3b3b]/10 text-[12px] leading-[16px] font-semibold text-[#ff6b6b] transition-all hover:bg-[#ff3b3b]/20 active:scale-95"
                           >
+                            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
+                              warning
+                            </span>
                             Emergency Exit
                           </button>
                         </div>
+                        <p className="flex items-start gap-1.5 rounded-lg border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 px-3 py-2.5 text-[11px] leading-[15px] text-[#ff8a8a]">
+                          <span aria-hidden="true" className="material-symbols-outlined mt-[1px] shrink-0 text-[15px]">
+                            warning
+                          </span>
+                          <span>
+                            Warning: Emergency Exit closes this plan before maturity — a {penaltyPctLabel} penalty
+                            is deducted from your principal, and profit you already withdrew is recovered from your
+                            refund.
+                          </span>
+                        </p>
+                        </>
                       ) : isExitPending ? (
                         <p className="rounded-lg border border-[#f0b90b]/30 bg-[#f0b90b]/10 px-3 py-2.5 text-[11px] leading-[15px] text-[#f0b90b]">
                           Emergency Exit request pending admin approval. Your settlement will be credited after review.
