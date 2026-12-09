@@ -1696,6 +1696,7 @@ export default function App() {
                 onRefresh={refreshProfile}
                 initialMode={fundingInitialMode}
                 initialModeNonce={fundingModeNonce}
+                onNavigateTab={(t) => setActiveTab(t as NavKey)}
               />
             )}
             {!isAdmin && activeTab === 'p2p' && (

@@ -54,6 +54,7 @@ interface WalletFundingViewProps {
   onRefresh: () => Promise<void>;
   initialMode?: 'DEPOSIT' | 'WITHDRAW' | 'SEND' | null;
   initialModeNonce?: number;
+  onNavigateTab?: (tab: string) => void;
 }
 
 const DEPOSIT_PRESETS = [100, 500, 1000, 5000];
@@ -258,6 +259,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   onRefresh,
   initialMode,
   initialModeNonce,
+  onNavigateTab,
 }) => {
   const [deposits, setDeposits] = useState<DepositRequest[]>([]);
   const [withdrawals, setWithdrawals] = useState<WithdrawRequest[]>([]);
@@ -849,40 +851,59 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3 mt-4">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        switchMode('DEPOSIT');
-                        setMobileWalletTab('DEPOSIT');
-                      }}
-                      className="h-[54px] px-1 rounded-xl bg-primary-container text-on-primary-fixed text-[clamp(11.5px,3.4vw,14px)] leading-[20px] font-semibold flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition-all duration-150 hover:opacity-95"
-                    >
-                      <span className="material-symbols-outlined text-[clamp(17px,4.8vw,20px)] shrink-0">arrow_downward</span>
-                      <span className="shrink-0">Deposit</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        switchMode('WITHDRAW');
-                        setMobileWalletTab('WITHDRAW');
-                      }}
-                      className="h-[54px] px-1 rounded-xl bg-surface-high border border-outline-variant/50 text-on-surface text-[clamp(11.5px,3.4vw,14px)] leading-[20px] font-semibold flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition-all duration-150 hover:bg-surface-bright"
-                    >
-                      <span className="material-symbols-outlined text-[clamp(17px,4.8vw,20px)] shrink-0">arrow_upward</span>
-                      <span className="shrink-0">Withdraw</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        switchMode('SEND');
-                        setMobileWalletTab('SEND');
-                      }}
-                      className="h-[54px] px-1 rounded-xl bg-surface-high border border-outline-variant/50 text-on-surface text-[clamp(11.5px,3.4vw,14px)] leading-[20px] font-semibold flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition-all duration-150 hover:bg-surface-bright"
-                    >
-                      <span className="material-symbols-outlined text-[clamp(17px,4.8vw,20px)] shrink-0">send</span>
-                      <span className="shrink-0">Send</span>
-                    </button>
+                  <div className="grid grid-cols-4 gap-y-3 gap-x-1 px-1 pt-4">
+                    {(
+                      [
+                        {
+                          label: 'Deposit',
+                          icon: 'download',
+                          iconClass: 'text-primary',
+                          onClick: () => {
+                            switchMode('DEPOSIT');
+                            setMobileWalletTab('DEPOSIT');
+                          },
+                        },
+                        {
+                          label: 'Send',
+                          icon: 'send',
+                          iconClass: 'text-primary',
+                          onClick: () => {
+                            switchMode('SEND');
+                            setMobileWalletTab('SEND');
+                          },
+                        },
+                        {
+                          label: 'Withdraw',
+                          icon: 'upload',
+                          iconClass: 'text-on-surface',
+                          onClick: () => {
+                            switchMode('WITHDRAW');
+                            setMobileWalletTab('WITHDRAW');
+                          },
+                        },
+                        {
+                          label: 'P2P',
+                          icon: 'swap_horiz',
+                          iconClass: 'text-on-surface',
+                          onClick: () => onNavigateTab?.('p2p'),
+                        },
+                      ]
+                    ).map((act) => (
+                      <button
+                        key={act.label}
+                        type="button"
+                        aria-label={act.label}
+                        onClick={act.onClick}
+                        className="group flex flex-col items-center gap-2 focus:outline-none"
+                      >
+                        <span
+                          className={`material-symbols-outlined text-[38px] leading-none ${act.iconClass} transition-transform group-hover:scale-105 active:scale-95`}
+                        >
+                          {act.icon}
+                        </span>
+                        <span className="text-[11px] leading-[14px] font-medium text-on-surface">{act.label}</span>
+                      </button>
+                    ))}
                   </div>
                 </section>
               );
