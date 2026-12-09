@@ -5324,23 +5324,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       </div>
                     </div>
 
-                    {/* Time Axis Row */}
-                    <div className="flex items-center justify-between w-[82%] pt-1 text-[#848E9C] text-[10px] tabular-nums font-mono-tabular">
-                      {[0, 0.25, 0.5, 0.75, 1].map((r, idx) => {
-                        const c = slice[Math.min(slice.length - 1, Math.floor(r * (slice.length - 1)))];
-                        const lbl = c?.time
-                          ? TIMEFRAME_MS[timeframe] >= TIMEFRAME_MS['1d']
-                            ? new Date(c.time).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
-                            : new Date(c.time).toLocaleTimeString('en-US', {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                                hour12: false,
-                              })
-                          : '';
-                        return <span key={idx}>{lbl}</span>;
-                      })}
-                    </div>
-
                     {/* Volume Indicator Sub-Chart */}
                     <div className="mt-2 pt-1.5 border-t border-[#0f0f0f]">
                       <div className="flex items-center gap-3 text-[10px] mb-1 text-[#848E9C] font-mono-tabular px-1">
@@ -5387,6 +5370,24 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         </svg>
                       </div>
                     )}
+
+                    {/* Time Axis Row */}
+                    <div className="flex items-center justify-between w-[82%] mt-2 pt-1.5 border-t border-[#0f0f0f] text-[#848E9C] text-[10px] tabular-nums font-mono-tabular">
+                      {[0, 0.25, 0.5, 0.75, 1].map((r, idx) => {
+                        const c = slice[Math.min(slice.length - 1, Math.floor(r * (slice.length - 1)))];
+                        const lbl = c?.time
+                          ? TIMEFRAME_MS[timeframe] >= TIMEFRAME_MS['1d']
+                            ? new Date(c.time).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
+                            : new Date(c.time).toLocaleTimeString('en-US', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: false,
+                              })
+                          : '';
+                        return <span key={idx}>{lbl}</span>;
+                      })}
+                    </div>
+
                   </>
                 );
               })()}
