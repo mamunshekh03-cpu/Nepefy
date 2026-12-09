@@ -634,9 +634,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="grid grid-cols-4 gap-y-3 gap-x-1 px-1">
           {(
             [
-              { label: 'Deposit', icon: 'download', tab: 'funding', arg: 'DEPOSIT', iconClass: 'text-primary' },
+              { label: 'Deposit', icon: 'download', tab: 'funding', arg: 'DEPOSIT', iconClass: 'text-secondary' },
               { label: 'Send', icon: 'send', tab: 'funding', arg: 'SEND', iconClass: 'text-primary' },
-              { label: 'Withdraw', icon: 'upload', tab: 'funding', arg: 'WITHDRAW', iconClass: 'text-on-surface' },
+              { label: 'Withdraw', icon: 'upload', tab: 'funding', arg: 'WITHDRAW', iconClass: 'text-[#ff3b3b]' },
               { label: 'P2P', icon: 'swap_horiz', tab: 'p2p', iconClass: 'text-on-surface' },
               { label: 'Spot', icon: 'candlestick_chart', tab: 'spot', iconClass: 'text-on-surface' },
               { label: 'Earn', icon: 'savings', tab: 'staking', iconClass: 'text-secondary' },
@@ -660,7 +660,23 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div
                 className={`relative flex items-center justify-center ${act.iconClass} group-hover:scale-105 transition-transform active:scale-95`}
               >
-                <span className="material-symbols-outlined text-[38px] leading-none">{act.icon}</span>
+                {act.label === 'Spot' ? (
+                  <svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none">
+                    <line x1="6" y1="2.5" x2="6" y2="21.5" stroke="#3FE397" strokeWidth="1.7" />
+                    <rect x="2.8" y="6.5" width="6.4" height="10" rx="1" fill="#3FE397" />
+                    <line x1="18" y1="2.5" x2="18" y2="21.5" stroke="#ff3b3b" strokeWidth="1.7" />
+                    <rect x="14.8" y="9" width="6.4" height="10" rx="1" fill="#ff3b3b" />
+                  </svg>
+                ) : act.label === 'P2P' ? (
+                  <svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none">
+                    <path d="M3 8h15" stroke="#3FE397" strokeWidth="2.2" strokeLinecap="round" />
+                    <path d="M14 4l4 4-4 4" stroke="#3FE397" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M21 16H6" stroke="#ff3b3b" strokeWidth="2.2" strokeLinecap="round" />
+                    <path d="M10 12l-4 4 4 4" stroke="#ff3b3b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                ) : (
+                  <span className="material-symbols-outlined text-[38px] leading-none">{act.icon}</span>
+                )}
                 {act.dot && (
                   <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-primary animate-pulse" />
                 )}
