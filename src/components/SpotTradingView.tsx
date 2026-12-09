@@ -103,9 +103,17 @@ const candleEndFor = (start: number, tf: Timeframe): number => {
 };
 
 const bucketStartFor = (ts: number, intervalMs: number): number => {
+  const d = new Date(ts);
+  const dayStart = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  if (intervalMs === TIMEFRAME_MS['7d']) {
+    const dow = new Date(dayStart).getUTCDay(); // 0 = Sunday
+    return dayStart - (dow === 0 ? 6 : dow - 1) * 86_400_000; // Binance weekly opens Monday (UTC)
+  }
+  if (intervalMs === TIMEFRAME_MS['30d']) {
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); // Binance monthly opens on the 1st (UTC)
+  }
   if (intervalMs === TIMEFRAME_MS['1d']) {
-    const d = new Date(ts);
-    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    return dayStart;
   }
   return Math.floor(ts / intervalMs) * intervalMs;
 };
@@ -1557,7 +1565,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       return (
                         <span key={idx}>
                           {c?.time
-                            ? new Date(c.time).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
+                            ? TIMEFRAME_MS[timeframe] >= TIMEFRAME_MS['1d']
+                              ? new Date(c.time).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
+                              : new Date(c.time).toLocaleTimeString('en-US', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                  hour12: false,
+                                })
                             : ''}
                         </span>
                       );
@@ -5090,7 +5104,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F0B90B] rounded-full" />
                   )}
                 </button>
-                {(['1m', '5m', '15m', '1h', '4h', '1d'] as const).map((tf) => {
+                {(['1m', '5m', '15m', '30m', '1h', '2h', '4h', '1d', '7d', '30d'] as const).map((tf) => {
                   const active = timeframe === tf && chartStyle !== 'GRAPH';
                   return (
                     <button
@@ -5100,13 +5114,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         setTimeframe(tf);
                         if (chartStyle === 'GRAPH') setChartStyle('CANDLES');
                       }}
-                      className={`py-2 text-[12px] leading-[16px] relative transition-colors ${
+                      className={`py-2 px-1 shrink-0 whitespace-nowrap text-[12px] leading-[16px] relative transition-colors ${
                         active
                           ? 'text-[#EAECEF] font-bold'
                           : 'text-[#848E9C] hover:text-[#EAECEF] font-medium'
                       }`}
                     >
-                      {tf === '1d' ? '1D' : tf}
+                      {timeframeLabel(tf)}
                       {active && (
                         <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F0B90B] rounded-full" />
                       )}
@@ -5315,7 +5329,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       {[0, 0.25, 0.5, 0.75, 1].map((r, idx) => {
                         const c = slice[Math.min(slice.length - 1, Math.floor(r * (slice.length - 1)))];
                         const lbl = c?.time
-                          ? timeframe === '1d'
+                          ? TIMEFRAME_MS[timeframe] >= TIMEFRAME_MS['1d']
                             ? new Date(c.time).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
                             : new Date(c.time).toLocaleTimeString('en-US', {
                                 hour: '2-digit',

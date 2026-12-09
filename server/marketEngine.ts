@@ -66,10 +66,20 @@ const INTERVAL_MS: Record<string, number> = {
 };
 
 function floorToBucket(ts: number, bucketMs: number): number {
+  const d = new Date(ts);
+  const dayStart = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  if (bucketMs === INTERVAL_MS['7d']) {
+    // Floor to Monday 00:00 UTC (matches Binance weekly candle open).
+    const dow = new Date(dayStart).getUTCDay(); // 0 = Sunday
+    return dayStart - (dow === 0 ? 6 : dow - 1) * 86_400_000;
+  }
+  if (bucketMs === INTERVAL_MS['30d']) {
+    // Floor to the 1st 00:00 UTC (matches Binance monthly candle open).
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  }
   if (bucketMs === INTERVAL_MS['1d']) {
     // Floor to UTC day boundary (matches Binance daily candle open).
-    const d = new Date(ts);
-    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    return dayStart;
   }
   return Math.floor(ts / bucketMs) * bucketMs;
 }
