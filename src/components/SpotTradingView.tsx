@@ -255,6 +255,12 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const [activeTool, setActiveTool] = useState<'CROSSHAIR' | 'TREND' | 'HLINE' | 'MEASURE'>('CROSSHAIR');
   const [zoomBars, setZoomBars] = useState(48);
   const [panOffset, setPanOffset] = useState(0);
+  // Mobile compact chart: finger pinch zoom (visible candle count) + one-finger pan.
+  const [mobileZoomCount, setMobileZoomCount] = useState(26);
+  const [mobilePanOffset, setMobilePanOffset] = useState(0);
+  const mobilePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const mobilePinchRef = useRef<{ dist: number; count: number } | null>(null);
+  const mobileDragRef = useRef<{ pointerId: number; startX: number; startOffset: number; count: number } | null>(null);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [hoverYPrice, setHoverYPrice] = useState<number | null>(null);
   const [trendLines, setTrendLines] = useState<{ x1Idx: number; p1: number; x2Idx: number; p2: number }[]>([]);
@@ -331,6 +337,15 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const priceDecimals = pair ? getPriceDecimals(pair.current_price) : 2;
   const qtyDecimals = pair ? getQtyDecimals(pair.current_price) : 4;
   const bookQtyDecimals = Math.min(qtyDecimals, 6);
+
+  // Compact mobile chart zoom/pan resets to the latest candles on pair/timeframe change.
+  useEffect(() => {
+    setMobileZoomCount(26);
+    setMobilePanOffset(0);
+    mobilePointersRef.current.clear();
+    mobilePinchRef.current = null;
+    mobileDragRef.current = null;
+  }, [pair?.symbol, timeframe]);
 
   const applySpotSnapshot = (snap: SpotSnapshotResponse) => {
     if (Array.isArray(snap.trades)) setTrades(snap.trades);
@@ -1071,6 +1086,80 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
     return d.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
   };
 
+  const clampMobileZoomCount = (n: number) => Math.max(8, Math.min(60, n));
+
+  const handleMobileChartPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Pointer capture is best-effort (e.g. synthetic events).
+    }
+    const pointers = mobilePointersRef.current;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const a = pts[0];
+      const b = pts[1];
+      if (a && b) {
+        mobilePinchRef.current = { dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), count: mobileZoomCount };
+      }
+      mobileDragRef.current = null;
+    } else if (pointers.size === 1) {
+      mobileDragRef.current = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startOffset: mobilePanOffset,
+        count: mobileZoomCount,
+      };
+    }
+  };
+
+  const handleMobileChartPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const pointers = mobilePointersRef.current;
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (mobilePinchRef.current && pointers.size >= 2) {
+      const pts = [...pointers.values()];
+      const a = pts[0];
+      const b = pts[1];
+      if (a && b) {
+        const dist = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+        setMobileZoomCount(
+          clampMobileZoomCount(Math.round((mobilePinchRef.current.count * mobilePinchRef.current.dist) / dist))
+        );
+      }
+    } else if (mobileDragRef.current && mobileDragRef.current.pointerId === e.pointerId) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const pxPerCandle = Math.max(1, (rect.width * 0.85) / Math.max(1, mobileDragRef.current.count));
+      const maxOffset = Math.max(0, candles.length - mobileDragRef.current.count);
+      const next = Math.round(
+        mobileDragRef.current.startOffset + (e.clientX - mobileDragRef.current.startX) / pxPerCandle
+      );
+      setMobilePanOffset(Math.max(0, Math.min(maxOffset, next)));
+    }
+  };
+
+  const endMobileChartPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    const pointers = mobilePointersRef.current;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) mobilePinchRef.current = null;
+    if (mobileDragRef.current && mobileDragRef.current.pointerId === e.pointerId) {
+      mobileDragRef.current = null;
+      if (pointers.size === 1) {
+        const first = [...pointers.entries()][0];
+        if (first) {
+          const [pid, pt] = first;
+          mobileDragRef.current = {
+            pointerId: pid,
+            startX: pt.x,
+            startOffset: mobilePanOffset,
+            count: mobileZoomCount,
+          };
+        }
+      }
+    }
+  };
+
   const handleChartMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     if (!chartSvgRef.current || candles.length === 0) return;
     const rect = chartSvgRef.current.getBoundingClientRect();
@@ -1228,14 +1317,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 >
                   <Star size={17} fill={isFavorite ? 'currentColor' : 'none'} />
                 </button>
-                <button
-                  type="button"
-                  aria-label="Share pair"
-                  onClick={() => sharePair(pair.symbol)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
-                >
-                  <Share2 size={16} />
-                </button>
               </div>
             </div>
 
@@ -1275,7 +1356,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               <div className="flex items-center gap-1.5 min-w-0 flex-1">
                 <span className="text-[10px] text-outline shrink-0">Time</span>
                 <div className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
-                  {(['5m', '15m', '30m', '1h', '2h', '4h', '1d', '7d', '30d'] as const).map((tf) => {
+                  {(['15m', '30m', '1h', '2h', '1d', '7d'] as const).map((tf) => {
                     const active = timeframe === tf;
                     return (
                       <button
@@ -1312,23 +1393,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   className="text-[11px] font-medium text-[#848E9C] hover:text-[#EAECEF] px-1"
                 >
                   Depth
-                </button>
-                <span className="w-px h-3 bg-surface-high/70" />
-                <button
-                  type="button"
-                  aria-label="Drawing tools"
-                  onClick={() => setMobileFullChartOpen(true)}
-                  className="w-6 h-6 rounded flex items-center justify-center text-[#848E9C] hover:text-[#EAECEF]"
-                >
-                  <span className="material-symbols-outlined text-[15px]">edit</span>
-                </button>
-                <button
-                  type="button"
-                  aria-label="Chart settings"
-                  onClick={() => setMobileFullChartOpen(true)}
-                  className="w-6 h-6 rounded flex items-center justify-center text-[#848E9C] hover:text-[#EAECEF]"
-                >
-                  <span className="material-symbols-outlined text-[15px]">settings</span>
                 </button>
               </div>
             </div>
@@ -1383,9 +1447,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               </div>
 
               {(() => {
-                const sliceCount = 26;
-                const startIdx = Math.max(0, candles.length - sliceCount);
-                const slice = candles.slice(startIdx);
+                const totalCandles = candles.length;
+                const wantCount = Math.max(1, Math.min(mobileZoomCount, totalCandles));
+                const maxPanOffset = Math.max(0, totalCandles - wantCount);
+                const panOff = Math.min(mobilePanOffset, maxPanOffset);
+                const endIdx = Math.max(wantCount, totalCandles - panOff);
+                const startIdx = Math.max(0, endIdx - wantCount);
+                const slice = candles.slice(startIdx, endIdx);
                 const ma7Slice = indicators.ma7.slice(startIdx);
                 const ma25Slice = indicators.ma25.slice(startIdx);
                 const ema12Slice = indicators.ema12.slice(startIdx);
@@ -1413,7 +1481,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 const volBottom = 164;
                 const yFor = (val: number) => chartTop + ((maxP - val) / span) * (chartBottom - chartTop);
                 const stepX = W / Math.max(1, slice.length);
-                const barW = Math.max(3, Math.min(9, stepX * 0.72));
+                const barW = Math.max(3, Math.min(18, stepX * 0.72));
 
                 const buildPath = (arr: (number | null)[]) =>
                   arr
@@ -1446,11 +1514,21 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
                 return (
                   <>
-                  <div className="w-full h-[170px] bg-[#000000] rounded-lg overflow-hidden relative flex">
+                  <div
+                    className="w-full h-[170px] bg-[#000000] rounded-lg overflow-hidden relative flex touch-none select-none cursor-grab active:cursor-grabbing"
+                    onPointerDown={handleMobileChartPointerDown}
+                    onPointerMove={handleMobileChartPointerMove}
+                    onPointerUp={endMobileChartPointer}
+                    onPointerCancel={endMobileChartPointer}
+                    onDoubleClick={() => {
+                      setMobileZoomCount(26);
+                      setMobilePanOffset(0);
+                    }}
+                  >
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                       <span className="text-[26px] font-extrabold tracking-[0.35em] text-white/[0.045] select-none">NEPEFY</span>
                     </div>
-                    <svg viewBox={`0 0 ${W} ${H}`} className="w-[82%] h-full" preserveAspectRatio="none">
+                    <svg viewBox={`0 0 ${W} ${H}`} className="flex-1 min-w-0 h-full" preserveAspectRatio="none">
                       <line x1="0" y1="30" x2={W} y2="30" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
                       <line x1="0" y1="54" x2={W} y2="54" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
                       <line x1="0" y1="78" x2={W} y2="78" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
@@ -1534,18 +1612,18 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       )}
                     </svg>
 
-                    <div className="w-[18%] h-full flex flex-col py-2 pl-1 text-[9px] text-[#848E9C] relative select-none font-mono-tabular border-l border-[#0f0f0f]/70">
+                    <div className="w-[15%] min-w-[52px] shrink-0 h-full flex flex-col py-2 pr-1.5 text-[8.5px] text-[#848E9C] relative select-none font-mono-tabular border-l border-[#0f0f0f]/70">
                       <div
                         className="flex flex-col justify-between"
                         style={{ height: `${(chartBottom / H) * 100}%` }}
                       >
                         {miniTicks.map((tk, idx) => (
-                          <span key={idx} className="truncate tabular-nums">
+                          <span key={idx} className="truncate tabular-nums text-right">
                             {formatUsd(tk, priceDecimals)}
                           </span>
                         ))}
                       </div>
-                      <div className="flex-1 flex items-end text-[8px] text-[#5c5650]">Vol</div>
+                      <div className="flex-1 flex items-end justify-end text-[8px] text-[#5c5650]">Vol</div>
                       <div
                         className={`absolute right-0 flex flex-col items-end px-1.5 py-0.5 rounded-l tabular-nums text-[#000000] ${
                           pair.change_24h_pct >= 0 ? 'bg-[#0ECB81]' : 'bg-[#ff3b3b]'
@@ -1559,7 +1637,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between w-[82%] pt-1 text-[#848E9C] text-[10px] tabular-nums font-mono-tabular">
+                  <div className="flex items-center justify-between w-[85%] pt-1 text-[#848E9C] text-[10px] tabular-nums font-mono-tabular">
                     {[0, 0.25, 0.5, 0.75, 1].map((r, idx) => {
                       const c = slice[Math.min(slice.length - 1, Math.floor(r * (slice.length - 1)))];
                       return (
@@ -2350,7 +2428,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 {/* Timeframe & Indicator Toggle Bar */}
                 <div className="px-4 max-lg:px-0 py-1.5 max-lg:py-0 border-b border-[#262626] max-lg:border-b max-lg:border-[#111111] flex flex-wrap items-center justify-between gap-2 text-xs bg-[#0a0a0a] max-lg:bg-[#000000]">
                   <div className="flex items-center gap-1 max-lg:gap-0 max-lg:flex-1 max-lg:justify-start flex-wrap max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar">
-                    {(['1m', '5m', '15m', '30m', '1h', '2h', '4h', '1d', '7d', '30d'] as const).map((tf) => (
+                    {(['15m', '30m', '1h', '2h', '1d', '7d'] as const).map((tf) => (
                       <button
                         key={tf}
                         type="button"
@@ -5104,7 +5182,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F0B90B] rounded-full" />
                   )}
                 </button>
-                {(['1m', '5m', '15m', '30m', '1h', '2h', '4h', '1d', '7d', '30d'] as const).map((tf) => {
+                {(['15m', '30m', '1h', '2h', '1d', '7d'] as const).map((tf) => {
                   const active = timeframe === tf && chartStyle !== 'GRAPH';
                   return (
                     <button
