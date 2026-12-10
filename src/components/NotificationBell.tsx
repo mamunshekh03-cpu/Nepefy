@@ -19,7 +19,7 @@ function getCategoryStyle(category: UserNotification['category']): { label: stri
     case 'TRADING':
       return { label: 'Spot Trade', color: 'text-[#F0B90B]' };
     case 'STAKING':
-      return { label: 'Staking', color: 'text-sky-400' };
+      return { label: 'Stake', color: 'text-sky-400' };
     case 'KYC':
       return { label: 'Identity KYC', color: 'text-[#F0B90B]' };
     case 'REWARDS':
@@ -152,7 +152,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
           <div className="max-h-96 overflow-y-auto divide-y divide-[#262626]">
             {notifications.length === 0 ? (
               <div className="py-10 px-4 text-center text-xs text-[#9B8F79]">
-                No alerts yet. Deposits, staking yields, KYC reviews, and trade settlements appear here.
+                No alerts yet. Deposits, stake yields, KYC reviews, and trade settlements appear here.
               </div>
             ) : (
               notifications.map((n) => {

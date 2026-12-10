@@ -88,29 +88,29 @@ function formatSimpleDescription(entry: LedgerEntry): string {
   if (presaleMatch) {
     const [, lots, sym] = presaleMatch;
     const n = Number(lots);
-    return `Bought ${lots} ${sym} presale ${n === 1 ? 'lot' : 'lots'}`;
+    return `Bought ${lots} ${sym} IPO ${n === 1 ? 'lot' : 'lots'}`;
   }
 
   // Staking subscription
-  const stakeSubMatch = raw.match(/^Subscribed to\s+([A-Z0-9]+)\s+Staking Plan\s+\(([^·)]+)/i);
+  const stakeSubMatch = raw.match(/^Subscribed to\s+([A-Z0-9]+)\s+(?:Staking|Stake) Plan\s+\(([^·)]+)/i);
   if (stakeSubMatch) {
     return `Staked in ${stakeSubMatch[1]} Vault (${stakeSubMatch[2].trim()})`;
   }
 
   // Monthly staking profit withdrawal
-  const stakeMonthlyMatch = raw.match(/^Monthly Staking Profit Withdrawal\s+\((\d+\s*mo)\s*·\s*([^@)]+)/i);
+  const stakeMonthlyMatch = raw.match(/^Monthly (?:Staking|Stake) Profit Withdrawal\s+\((\d+\s*mo)\s*·\s*([^@)]+)/i);
   if (stakeMonthlyMatch) {
-    return `Monthly staking profit (${stakeMonthlyMatch[2].trim()} Vault)`;
+    return `Monthly stake profit (${stakeMonthlyMatch[2].trim()} Vault)`;
   }
 
   // Final staking payout
   const stakeFinalMatch = raw.match(/^Final Monthly(?: Staking)? Profit.*?Principal Release\s+\(([^)]+)\)/i);
   if (stakeFinalMatch) {
-    return `Staking matured & principal returned (${stakeFinalMatch[1]})`;
+    return `Stake matured & principal returned (${stakeFinalMatch[1]})`;
   }
 
   // Emergency staking payout
-  const stakeEmergMatch = raw.match(/^Emergency Staking Payout\s+\(([A-Z0-9]+).*?penalty\s+\$([\d.,]+)\)/i);
+  const stakeEmergMatch = raw.match(/^Emergency (?:Staking|Stake) Payout\s+\(([A-Z0-9]+).*?penalty\s+\$([\d.,]+)\)/i);
   if (stakeEmergMatch) {
     return `Emergency vault exit (${stakeEmergMatch[1]} · $${stakeEmergMatch[2]} fee)`;
   }

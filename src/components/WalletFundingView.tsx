@@ -724,7 +724,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const maxSendable = Math.max(0, Number(user.main_balance.toFixed(2)));
   const mobileAssetRows: Array<{ bucket: string; value: number }> = [
     { bucket: 'Spot Trading', value: spotTradingBalance },
-    { bucket: 'Coin Presale', value: presalePrincipal },
+    { bucket: 'IPO', value: presalePrincipal },
     { bucket: 'Stake', value: activeStakePrincipal + Number(user.profit_balance || 0) },
     { bucket: 'Locked Funds', value: user.locked_balance },
     { bucket: 'Claimable', value: user.claimable_balance },
@@ -921,7 +921,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     { key: 'OVERVIEW', label: 'Overview' },
                     { key: 'SPOT', label: 'Spot' },
                     { key: 'FUNDING', label: 'Funding' },
-                    { key: 'EARN', label: 'Earn' },
+                    { key: 'EARN', label: 'Stake' },
                   ] as const
                 ).map((tab) => {
                   const active = mobileAccountTab === tab.key;
@@ -1009,7 +1009,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   coinItems.push({
                     key: 'usdt-earn',
                     symbol: 'USDT',
-                    name: 'Stake & Presale Earn',
+                    name: 'Stake & IPO',
                     qtyText: `$${formatUsd(earnUsdt)}`,
                     usdValue: earnUsdt,
                     category: 'EARN',
@@ -2222,7 +2222,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         </div>
 
         <div className="px-4 py-3">
-          <div className="text-xs font-medium text-[#9B8F79]">Coin Presale</div>
+          <div className="text-xs font-medium text-[#9B8F79]">IPO</div>
           <div className="mt-1 text-lg font-bold font-mono-tabular text-[#E2E2EA]">
             ${formatUsd(presalePrincipal)}
           </div>

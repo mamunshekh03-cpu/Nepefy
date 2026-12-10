@@ -80,8 +80,8 @@ const NAV_ITEMS: { key: NavKey; label: string; icon: React.ComponentType<{ class
   { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
   { key: 'p2p', label: 'P2P Market', icon: Users },
   { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
-  { key: 'staking', label: 'Staking Vaults', icon: Layers },
-  { key: 'presale', label: 'Coin Presale', icon: Sparkles },
+  { key: 'staking', label: 'Stake', icon: Layers },
+  { key: 'presale', label: 'IPO', icon: Sparkles },
   { key: 'rewards', label: 'Jackpot', icon: Trophy },
   { key: 'referrals', label: 'Referral Rewards', icon: Gift },
   { key: 'support', label: 'Support Chat', icon: Headphones },
@@ -109,8 +109,8 @@ const ADMIN_NAV_GROUPS: {
     items: [
       { id: 'P2P', label: 'P2P Escrow', icon: Scale },
       { id: 'SPOT', label: 'Spot Markets', icon: TrendingUp },
-      { id: 'STAKING', label: 'Staking Vault', icon: Layers },
-      { id: 'PRESALE', label: 'Coin Presale', icon: Sparkles },
+      { id: 'STAKING', label: 'Stake', icon: Layers },
+      { id: 'PRESALE', label: 'IPO', icon: Sparkles },
     ],
   },
   {
@@ -1231,7 +1231,7 @@ export default function App() {
                     { key: 'p2p', label: 'P2P', icon: Users },
                     { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
                     { key: 'staking', label: 'Stake', icon: Layers },
-                    { key: 'presale', label: 'Presale', icon: Sparkles },
+                    { key: 'presale', label: 'IPO', icon: Sparkles },
                     { key: 'rewards', label: 'Jackpot', icon: Trophy },
                     { key: 'referrals', label: 'Referrals', icon: Gift },
                   ] as const

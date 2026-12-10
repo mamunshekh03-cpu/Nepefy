@@ -446,7 +446,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
       });
       await Promise.all([loadPositions(), onRefresh()]);
     } catch (err: any) {
-      setNotice({ type: 'err', text: err.message || 'Staking subscription failed.' });
+      setNotice({ type: 'err', text: err.message || 'Stake subscription failed.' });
     } finally {
       setBusy(false);
     }
@@ -623,7 +623,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
       <section className="hidden">
         <MCard highlighted className="!p-3">
           <div className="flex items-start justify-between gap-2">
-            <span className="text-[13px] font-medium text-[#94a3b8]">Active Staking Balance</span>
+            <span className="text-[13px] font-medium text-[#94a3b8]">Active Stake Balance</span>
             <span className="shrink-0 rounded-md border border-[#F0B90B]/25 bg-[#F0B90B]/10 px-2 py-1 text-[10px] font-semibold text-[#F0B90B]">
               Up to {Math.max(...PACKAGES.map((p) => p.roi))}% APR
             </span>
@@ -697,7 +697,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-lg font-bold tracking-tight text-[#E2E2EA] sm:text-xl">
-                    Nepefy Staking Vaults
+                    Nepefy Stake Vaults
                   </h1>
                   <span className="rounded-full border border-[#3FE397]/25 bg-[#3FE397]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#3FE397]">
                     USDT
@@ -1921,7 +1921,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
           <div className="lg:hidden space-y-2.5">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold text-[#E2E2EA]">Choose a staking plan</h2>
+                <h2 className="text-sm font-semibold text-[#E2E2EA]">Choose a stake plan</h2>
                 <p className="mt-0.5 text-[10px] text-[#9B8F79]">Select a term to view its estimated returns</p>
               </div>
               <span className="shrink-0 text-[10px] text-[#9B8F79]">Min $50</span>
@@ -1962,7 +1962,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
           <div className="hidden lg:block border border-[#262626] rounded-lg bg-[#0a0a0a] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#262626]">
               <div>
-                <h2 className="text-base font-semibold text-[#E2E2EA]">Select Fixed-Term Staking Plan</h2>
+                <h2 className="text-base font-semibold text-[#E2E2EA]">Select Fixed-Term Stake Plan</h2>
                 <p className="text-xs text-[#9B8F79] mt-0.5">
                   Daily profit adds automatically to Profit Balance · Full cycle unlocks every 30 days
                 </p>
@@ -2032,7 +2032,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
           {/* Staking rules stay available without pushing the subscribe form down. */}
           <details className="group overflow-hidden rounded-lg border border-[#262626] bg-[#0a0a0a]">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs">
-              <span className="font-semibold text-[#E2E2EA]">How staking works</span>
+              <span className="font-semibold text-[#E2E2EA]">How Stake works</span>
               <span className="text-right text-[10px] text-[#9B8F79]">
                 Daily accrual · 30-day unlock · {penaltyPctLabel} early exit
               </span>
@@ -2048,7 +2048,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
             <div className="p-3 space-y-1">
               <div className="text-xs font-semibold text-[#E2E2EA]">02. Monthly Unlock Rule</div>
               <p className="text-xs text-[#9B8F79] leading-relaxed">
-                Daily staking rewards stay visible in Profit Balance (locked mid-month) and unlock for withdrawal every 30 days.
+                Daily stake rewards stay visible in Profit Balance (locked mid-month) and unlock for withdrawal every 30 days.
               </p>
             </div>
             <div className="p-3 space-y-1">
@@ -2168,7 +2168,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
             </div>
             <div
               role="tablist"
-              aria-label="Staking activity"
+              aria-label="Stake activity"
               className="grid w-full grid-cols-2 gap-1 rounded-md border border-[#262626] bg-[#000000] p-1 md:w-auto"
             >
               <button
@@ -2263,7 +2263,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search plan or ID..."
-                  aria-label="Search staking positions"
+                  aria-label="Search stake positions"
                   className="h-10 w-full rounded-md border border-[#262626] bg-[#171717] pl-8 pr-3 text-xs text-[#E2E2EA] placeholder-[#9B8F79] focus:border-[#F0B90B] focus:outline-none"
                 />
               </div>
@@ -2280,8 +2280,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               ) : filteredPositions.length === 0 ? (
                 <div className="py-10 px-4 text-center text-xs text-[#9B8F79]">
                   {positions.length === 0
-                    ? 'No staking positions yet. Subscribe above to receive daily staking rewards.'
-                    : 'No staking positions match the selected filter.'}
+                    ? 'No stake positions yet. Subscribe above to receive daily stake rewards.'
+                    : 'No stake positions match the selected filter.'}
                 </div>
               ) : (
                 filteredPositions.map((pos) => {
@@ -2407,8 +2407,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     <tr>
                       <td colSpan={8} className="py-10 px-4 text-center text-[#9B8F79]">
                         {positions.length === 0
-                          ? 'No staking positions yet. Subscribe above to receive daily staking rewards.'
-                          : 'No staking positions match the selected filter.'}
+                          ? 'No stake positions yet. Subscribe above to receive daily stake rewards.'
+                          : 'No stake positions match the selected filter.'}
                       </td>
                     </tr>
                   ) : (
@@ -3038,7 +3038,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     });
                     await Promise.all([loadPositions(), onRefresh()]);
                   } catch (err: any) {
-                    setNotice({ type: 'err', text: err.message || 'Staking subscription failed.' });
+                    setNotice({ type: 'err', text: err.message || 'Stake subscription failed.' });
                     setInvestmentReviewOpen(false);
                   } finally {
                     setBusy(false);
@@ -3334,7 +3334,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                       onClick={() => setEmergencyTarget(null)}
                       className="px-4 py-2 text-xs font-medium text-[#D3C5AC] bg-[#171717] border border-[#262626] hover:bg-[#262626] hover:text-[#E2E2EA] rounded-lg"
                     >
-                      Keep Staking
+                      Keep Staked
                     </button>
                     <button
                       type="button"

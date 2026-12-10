@@ -272,19 +272,19 @@ export const HomePage: React.FC<HomePageProps> = ({
   const faqItems = [
     {
       q: '1. How does Nepefy dual-wallet custody separate trading capital and yield?',
-      a: 'Your Main Balance stores active liquid USDT for Spot orders, 5x positions, P2P trades, and withdrawals. Automated Staking profits, Coin Presale refunds, Quarterly Jackpot prizes, and referral commissions settle separately into your Claimable Wallet for one-click sweep to Main.',
+      a: 'Your Main Balance stores active liquid USDT for Spot orders, 5x positions, P2P trades, and withdrawals. Automated Stake profits, IPO refunds, Quarterly Jackpot prizes, and referral commissions settle separately into your Claimable Wallet for one-click sweep to Main.',
     },
     {
       q: '2. Which local fiat currencies are supported in P2P Escrow?',
       a: `Nepefy P2P Market supports ${SUPPORTED_FIAT_CODES.length} fiat currencies across ${COUNTRIES.length} countries with locked USDT escrow, 15-minute payment countdowns, proof uploads, and administrator dispute resolution.`,
     },
     {
-      q: '3. How are Fixed-APR Staking Vault rewards calculated and paid?',
-      a: 'Select 6M (18% APR), 12M (20% APR), 24M (22% APR), or 36M (25% APR) staking vaults. Rewards settle automatically every 30 days into your Claimable Wallet while principal returns cleanly upon vault completion.',
+      q: '3. How are Fixed-APR Stake Vault rewards calculated and paid?',
+      a: 'Select 6M (18% APR), 12M (20% APR), 24M (22% APR), or 36M (25% APR) stake vaults. Rewards settle automatically every 30 days into your Claimable Wallet while principal returns cleanly upon vault completion.',
     },
     {
-      q: '4. What makes Coin Presale lots principal-safe?',
-      a: 'During monthly Coin Presale lot offerings, non-winning lots receive a full principal return automatically so participants never lose base USDT allocation on unallocated draws.',
+      q: '4. What makes IPO lots principal-safe?',
+      a: 'During monthly IPO lot offerings, non-winning lots receive a full principal return automatically so participants never lose base USDT allocation on unallocated draws.',
     },
     {
       q: '5. What security controls protect withdrawals and account access?',
@@ -469,7 +469,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 <p className="text-sm sm:text-base lg:text-lg text-[#9B8F79] leading-relaxed max-w-xl">
                   Deep spot order books, escrow-protected P2P in {SUPPORTED_FIAT_CODES.length} fiat currencies
-                  and fixed-term staking vaults up to 25% APR. Engineered on a single auditable ledger, live 24/7.
+                  and fixed-term stake vaults up to 25% APR. Engineered on a single auditable ledger, live 24/7.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3.5 pt-1">
@@ -839,7 +839,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   One financial architecture for trading, P2P &amp; passive yield
                 </h2>
                 <p className="mt-3 text-sm lg:text-base text-[#9B8F79] leading-relaxed">
-                  Every module shares an auditable dual-wallet ledger separating active spot capital from staking rewards.
+                  Every module shares an auditable dual-wallet ledger separating active spot capital from stake rewards.
                 </p>
               </div>
               <button
@@ -899,7 +899,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </h3>
                   <p className="text-sm text-[#9B8F79] leading-relaxed">
                     Main Balance holds active USDT for spot execution, P2P offers, and withdrawals.
-                    Staking yields never commingle—every payout lands in your Claimable Wallet first.
+                    Stake yields never commingle—every payout lands in your Claimable Wallet first.
                   </p>
                 </div>
 
@@ -931,7 +931,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </p>
               </div>
               <div className="border-t border-white/[0.09] pt-6 space-y-2.5">
-                <div className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">02 · Presale &amp; jackpot</div>
+                <div className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">02 · IPO &amp; jackpot</div>
                 <h3 className="text-lg font-bold text-white">Principal-safe lot offerings</h3>
                 <p className="text-sm text-[#9B8F79] leading-relaxed">
                   Join monthly token lots with full principal protection on unallocated draws,
@@ -956,13 +956,13 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
               <div className="lg:col-span-6 space-y-5">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F0B90B]">
-                  Fixed-APR staking
+                  Fixed-APR stake
                 </div>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.08]">
                   Predictable 18% – 25% APR, paid every 30 days
                 </h2>
                 <p className="text-sm lg:text-base text-[#9B8F79] leading-relaxed">
-                  Lock idle USDT in fixed-term vaults backed by automated 30-day cycles. Staking yield credits
+                  Lock idle USDT in fixed-term vaults backed by automated 30-day cycles. Stake yield credits
                   directly to your Claimable Wallet while full principal unlocks at term completion.
                 </p>
 
@@ -994,7 +994,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               <div className="lg:col-span-6 lg:pl-14 lg:border-l border-white/[0.08] space-y-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-white">Staking yield calculator</span>
+                  <span className="text-sm font-semibold text-white">Stake yield calculator</span>
                   <span className="text-xs font-mono-tabular text-[#3FE397]">
                     {selectedPlan.label} · {selectedPlan.apr}% APR
                   </span>
@@ -1151,7 +1151,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     Trade across desktop &amp; mobile without friction
                   </h2>
                   <p className="text-sm lg:text-base text-[#9B8F79] leading-relaxed max-w-xl">
-                    Manage spot orders, live P2P trade chats, staking vaults, and support tickets from anywhere
+                    Manage spot orders, live P2P trade chats, stake vaults, and support tickets from anywhere
                     with synced 2FA protection.
                   </p>
                 </div>
@@ -1378,7 +1378,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <NepefyLogo size="sm" darkMode />
             <p className="text-xs sm:text-sm text-[#9B8F79] leading-relaxed max-w-sm">
               Global digital asset exchange supporting live USDT spot markets, {SUPPORTED_FIAT_CODES.length}-currency
-              P2P escrow, fixed-APR staking vaults, and principal-safe presales.
+              P2P escrow, fixed-APR stake vaults, and principal-safe IPOs.
             </p>
           </div>
 
@@ -1392,7 +1392,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </li>
               <li>
                 <a href="#products" className="hover:text-[#F0B90B] transition-colors">
-                  Spot, P2P &amp; Staking
+                  Spot, P2P &amp; Stake
                 </a>
               </li>
               <li>

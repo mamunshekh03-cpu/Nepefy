@@ -16,7 +16,7 @@ export default defineConfig(() => {
           id: '/',
           name: 'Nepefy Exchange',
           short_name: 'Nepefy',
-          description: 'Real-time USDT spot trading, dual-wallet staking, P2P escrow, and treasury ledger.',
+          description: 'Real-time USDT spot trading, fixed-term stake vaults, P2P escrow, and treasury ledger.',
           theme_color: '#000000',
           background_color: '#000000',
           display: 'standalone',

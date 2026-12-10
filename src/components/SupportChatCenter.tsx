@@ -40,7 +40,7 @@ const CATEGORY_OPTIONS: { value: SupportThreadCategory; label: string }[] = [
   { value: 'DEPOSIT_WITHDRAW', label: 'Deposit & Withdrawal' },
   { value: 'P2P_DISPUTE', label: 'P2P Order & Appeal' },
   { value: 'ACCOUNT_KYC', label: 'Account & Verification' },
-  { value: 'TRADING', label: 'Spot & Staking' },
+  { value: 'TRADING', label: 'Spot & Stake' },
 ];
 
 const CATEGORY_LABELS: Record<SupportThreadCategory, string> = {

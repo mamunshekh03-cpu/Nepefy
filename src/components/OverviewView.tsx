@@ -511,7 +511,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       { key: 'spot', label: 'Spot Assets', amount: Math.max(0, portfolioValue + escrowedLimitSellValue), barClass: 'bg-sky-500' },
       {
         key: 'profit',
-        label: activeStakedPrincipal > 0 ? 'Staking & Profit' : 'Staking Profit',
+        label: activeStakedPrincipal > 0 ? 'Stake & Profit' : 'Stake Profit',
         amount: stakingTotal,
         barClass: 'bg-[#3FE397]',
       },
@@ -658,7 +658,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               { label: 'Withdraw', icon: 'upload', tab: 'funding', arg: 'WITHDRAW', iconClass: 'text-[#ff3b3b]' },
               { label: 'P2P', icon: 'swap_horiz', tab: 'p2p', iconClass: 'text-on-surface' },
               { label: 'Spot', icon: 'candlestick_chart', tab: 'spot', iconClass: 'text-on-surface' },
-              { label: 'Earn', icon: 'savings', tab: 'staking', iconClass: 'text-secondary' },
+              { label: 'Stake', icon: 'savings', tab: 'staking', iconClass: 'text-secondary' },
               { label: 'Jackpot', icon: 'casino', tab: 'rewards', iconClass: 'text-primary-container', dot: true },
               { label: 'Referral', icon: 'group_add', tab: 'referrals', iconClass: 'text-on-surface' },
             ] as Array<{
@@ -1044,12 +1044,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <div className="px-4 py-3 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-[#E2E2EA] truncate">
-                      {activeStakedPrincipal > 0 ? 'Staking & Profit' : 'Profit Balance'}
+                      {activeStakedPrincipal > 0 ? 'Stake & Profit' : 'Profit Balance'}
                     </div>
                     <div className="text-xs text-[#9B8F79] truncate">
                       {activeStakedPrincipal > 0
                         ? `$${formatUsd(activeStakedPrincipal)} staked`
-                        : 'Daily staking yield'}
+                        : 'Daily stake yield'}
                     </div>
                   </div>
                   <div className="text-sm font-bold font-mono-tabular text-[#3FE397] shrink-0">
@@ -1792,8 +1792,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 {(
                   [
                     { title: 'Spot Trading', sub: 'Live 25+ pairs & 5x', icon: TrendingUp, tab: 'spot' },
-                    { title: 'Staking Vaults', sub: 'Up to 18% APY', icon: Layers, tab: 'staking' },
-                    { title: 'Coin Presale', sub: 'Early token lots', icon: Coins, tab: 'presale' },
+                    { title: 'Stake', sub: 'Up to 18% APY', icon: Layers, tab: 'staking' },
+                    { title: 'IPO', sub: 'Early token lots', icon: Coins, tab: 'presale' },
                     { title: 'Jackpot Draw', sub: 'Quarterly pool', icon: Trophy, tab: 'rewards' },
                     { title: 'Referrals', sub: 'USDT bonuses', icon: Gift, tab: 'referrals' },
                   ] as const

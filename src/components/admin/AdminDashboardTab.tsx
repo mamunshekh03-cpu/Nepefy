@@ -109,7 +109,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
             </div>
 
             <div className="p-4">
-              <div className="text-xs text-[#9B8F79]">Staking &amp; Spot Exposure</div>
+              <div className="text-xs text-[#9B8F79]">Stake &amp; Spot Exposure</div>
               <div className="mt-1 text-xl font-bold font-mono-tabular text-[#E2E2EA]">
                 ${formatUsd(metrics.totalStakedPrincipal + metrics.openTradesVolume)}
               </div>
@@ -352,7 +352,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                     target: 'SPOT',
                   },
                   {
-                    name: 'Coin Presale (IPO Lot Fees & Payouts)',
+                    name: 'IPO (Lot Fees & Payouts)',
                     meta: `${ps.presale.totalTickets} ticket(s) · Fee $${formatUsd(ps.presale.networkFeesUsd)} · Win bonus $${formatUsd(
                       ps.presale.winBonusCostUsd
                     )}`,
@@ -374,7 +374,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                     target: 'WITHDRAWALS',
                   },
                   {
-                    name: `Staking Vault (Monthly ROI, Draw & ${exitPenaltyPct}% Exit Fee)`,
+                    name: `Stake Vault (Monthly ROI, Draw & ${exitPenaltyPct}% Exit Fee)`,
                     meta: `${ps.staking.activeCount} active ($${formatUsd(ps.staking.activePrincipalUsd)}) · ROI $${formatUsd(
                       ps.staking.roiPaidUsd
                     )} · Draw $${formatUsd(ps.staking.monthlyDrawPaidUsd)}${
@@ -553,7 +553,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
 
                 <div className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-[#E2E2EA]">Presale Lot Settlements</div>
+                    <div className="font-semibold text-[#E2E2EA]">IPO Lot Settlements</div>
                     <div className="text-[#9B8F79] font-mono-tabular">
                       {data.projectSummary.presale.winCount} WIN (${formatUsd(data.projectSummary.presale.winPayoutsUsd)}) ·{' '}
                       {data.projectSummary.presale.lossCount} refunded (${formatUsd(data.projectSummary.presale.lossRefundsUsd)})
@@ -566,7 +566,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
 
                 <div className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-[#E2E2EA]">Staking Principal &amp; Yield</div>
+                    <div className="font-semibold text-[#E2E2EA]">Stake Principal &amp; Yield</div>
                     <div className="text-[#9B8F79] font-mono-tabular">
                       Active ${formatUsd(data.projectSummary.staking.activePrincipalUsd)} · Returned $
                       {formatUsd(data.projectSummary.staking.completedPrincipalUsd)}
@@ -642,9 +642,9 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
               target: 'SPOT' as AdminTab,
             },
             {
-              title: 'Staking Vaults, Presale & Referrals',
-              meta: `Staking profits paid: $${formatUsd(metrics.totalStakingProfitPaid)}`,
-              statusText: `${metrics.pendingPresaleTickets} presale ticket(s) · ${metrics.pendingReferrals} pending referral(s)`,
+              title: 'Stake, IPO & Referrals',
+              meta: `Stake profits paid: $${formatUsd(metrics.totalStakingProfitPaid)}`,
+              statusText: `${metrics.pendingPresaleTickets} IPO ticket(s) · ${metrics.pendingReferrals} pending referral(s)`,
               urgent: metrics.pendingPresaleTickets > 0 || metrics.pendingReferrals > 0,
               target: metrics.pendingPresaleTickets > 0 ? ('PRESALE' as AdminTab) : ('REWARDS' as AdminTab),
             },

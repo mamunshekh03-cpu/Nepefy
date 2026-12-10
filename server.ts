@@ -4582,11 +4582,11 @@ async function startServer() {
     const pkg = STAKING_PACKAGES[package_code];
     const amt = Number(amount);
     if (!pkg) {
-      res.status(400).json({ error: 'Invalid staking package. Choose 6M, 12M, 24M, or 36M.' });
+      res.status(400).json({ error: 'Invalid stake package. Choose 6M, 12M, 24M, or 36M.' });
       return;
     }
     if (!Number.isFinite(amt) || amt < 50) {
-      res.status(400).json({ error: 'Minimum staking subscription is $50.00' });
+      res.status(400).json({ error: 'Minimum stake subscription is $50.00' });
       return;
     }
 
@@ -4631,7 +4631,7 @@ async function startServer() {
           -amt,
           nextMain,
           id,
-          `Subscribed to ${package_code} Staking Plan (${pkg.annualRoiPct}% APR · Daily profit → Monthly unlock)`
+          `Subscribed to ${package_code} Stake Plan (${pkg.annualRoiPct}% APR · Daily profit → Monthly unlock)`
         );
 
         const created = await db.prepare('SELECT * FROM staking_positions WHERE id = ?').get(id);
@@ -4643,14 +4643,14 @@ async function startServer() {
       createUserNotification({
         userId,
         category: 'STAKING',
-        title: `Staking Vault Activated (${package_code})`,
+        title: `Stake Vault Activated (${package_code})`,
         message: `$${amt.toFixed(2)} USDT staked at ${pkg.annualRoiPct}% APR (+$${dailyEst < 0.1 ? dailyEst.toFixed(3) : dailyEst.toFixed(2)}/day to Profit Balance · +$${monthlyEst.toFixed(2)} unlocks every 30 days).`,
         linkTab: 'staking',
       }).catch(() => {});
 
       res.status(201).json({ position });
     } catch (err: any) {
-      res.status(400).json({ error: err.message || 'Staking subscription failed' });
+      res.status(400).json({ error: err.message || 'Stake subscription failed' });
     }
   }));
 
@@ -5111,7 +5111,7 @@ async function startServer() {
     const { round_id, lots_count } = req.body || {};
     const lots = Math.floor(Number(lots_count));
     if (!round_id || !Number.isFinite(lots) || lots < 1 || lots > 100000) {
-      res.status(400).json({ error: 'Select between 1 and 100,000 presale lots' });
+      res.status(400).json({ error: 'Select between 1 and 100,000 IPO lots' });
       return;
     }
 
@@ -5120,7 +5120,7 @@ async function startServer() {
       const createdTickets = await db.transaction(async () => {
         const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(round_id)) as any;
         if (!round || round.status !== 'OPEN') {
-          throw new Error('Presale round is not open');
+          throw new Error('IPO round is not open');
         }
         if (round.sold_lots + lots > round.total_lots) {
           throw new Error(`Only ${round.total_lots - round.sold_lots} lots remaining`);
@@ -5231,7 +5231,7 @@ async function startServer() {
 
       res.status(201).json({ ticket: createdTickets[0], tickets: createdTickets });
     } catch (err: any) {
-      res.status(400).json({ error: err.message || 'Presale purchase failed' });
+      res.status(400).json({ error: err.message || 'IPO purchase failed' });
     }
   }));
 
@@ -6919,7 +6919,7 @@ async function startServer() {
     }
     const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(req.params.id)) as any;
     if (!round) {
-      res.status(404).json({ error: 'Presale round not found' });
+      res.status(404).json({ error: 'IPO round not found' });
       return;
     }
     await db.prepare('UPDATE presale_rounds SET status = ? WHERE id = ?').run(status, round.id);
@@ -6930,7 +6930,7 @@ async function startServer() {
     try {
       const result = await db.transaction(async () => {
         const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(req.params.id)) as any;
-        if (!round) throw new Error('Presale round not found');
+        if (!round) throw new Error('IPO round not found');
 
         const pendingTickets = (await db
           .prepare("SELECT * FROM presale_tickets WHERE round_id = ? AND result = 'PENDING'")
@@ -6969,14 +6969,14 @@ async function startServer() {
         actionType: 'PRESALE_ROUND_DELETE',
         targetType: 'PRESALE_ROUND',
         targetId: result.id,
-        summary: `Deleted presale round ${result.tokenSymbol} (${result.id}), refunded ${result.refundedCount} pending ticket(s)`,
+        summary: `Deleted IPO round ${result.tokenSymbol} (${result.id}), refunded ${result.refundedCount} pending ticket(s)`,
       });
       // The generic /api/admin audit middleware would otherwise log this mutation twice.
       res.locals.auditLogged = true;
 
       res.json({ deleted: true, ...result });
     } catch (err: any) {
-      res.status(400).json({ error: err.message || 'Failed to delete presale round' });
+      res.status(400).json({ error: err.message || 'Failed to delete IPO round' });
     }
   }));
 
@@ -7647,7 +7647,7 @@ async function startServer() {
       !Number.isFinite(numWinPayout) || numWinPayout <= 0 ||
       !Number.isFinite(numTotalLots) || numTotalLots < 1
     ) {
-      res.status(400).json({ error: 'All presale round numeric fields must be finite positive numbers' });
+      res.status(400).json({ error: 'All IPO round numeric fields must be finite positive numbers' });
       return;
     }
 
@@ -7745,13 +7745,13 @@ async function startServer() {
         payoutUsd,
         nextClaimable,
         ticket.id,
-        `Presale WIN${winningNumber ? ` (#${winningNumber})` : ''}: ${tokensWon} ${round.token_symbol} + $${payoutUsd.toFixed(2)} payout`
+        `IPO WIN${winningNumber ? ` (#${winningNumber})` : ''}: ${tokensWon} ${round.token_symbol} + $${payoutUsd.toFixed(2)} payout`
       );
 
       await createUserNotification({
         userId: user.id,
         category: 'REWARDS',
-        title: `Presale WIN · ${round.token_symbol}`,
+        title: `IPO WIN · ${round.token_symbol}`,
         message: `${winningNumber ? `Winning #${winningNumber}! ` : ''}Won ${tokensWon} ${round.token_symbol} + $${payoutUsd.toFixed(2)} USDT in your Claimable Wallet!`,
         linkTab: 'presale',
       });
@@ -7774,13 +7774,13 @@ async function startServer() {
         refundUsd,
         nextClaimable,
         ticket.id,
-        `Presale Draw Refund${winningNumber ? ` (Winning #${winningNumber})` : ''}: $${refundUsd.toFixed(2)} principal returned (excl. $${Number(ticket.fee_paid).toFixed(2)} fee)`
+        `IPO Draw Refund${winningNumber ? ` (Winning #${winningNumber})` : ''}: $${refundUsd.toFixed(2)} principal returned (excl. $${Number(ticket.fee_paid).toFixed(2)} fee)`
       );
 
       await createUserNotification({
         userId: user.id,
         category: 'REWARDS',
-        title: `Presale Draw Settled · ${round.token_symbol}`,
+        title: `IPO Draw Settled · ${round.token_symbol}`,
         message: `$${refundUsd.toFixed(2)} USDT principal was refunded to your Claimable Wallet.`,
         linkTab: 'presale',
       });
@@ -7797,7 +7797,7 @@ async function startServer() {
     try {
       const settled = await db.transaction(async () => {
         const ticket = (await db.prepare('SELECT * FROM presale_tickets WHERE id = ?').get(req.params.id)) as any;
-        if (!ticket) throw new Error('Presale ticket not found');
+        if (!ticket) throw new Error('IPO ticket not found');
         if (ticket.result !== 'PENDING') throw new Error('Ticket already settled');
 
         const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(ticket.round_id)) as any;
@@ -7807,7 +7807,7 @@ async function startServer() {
 
       res.json({ ticket: settled });
     } catch (err: any) {
-      res.status(400).json({ error: err.message || 'Presale settlement failed' });
+      res.status(400).json({ error: err.message || 'IPO settlement failed' });
     }
   }));
 
@@ -7821,7 +7821,7 @@ async function startServer() {
     try {
       const summary = await db.transaction(async () => {
         const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(req.params.id)) as any;
-        if (!round) throw new Error('Presale round not found');
+        if (!round) throw new Error('IPO round not found');
 
         const pendingTickets = (await db
           .prepare("SELECT * FROM presale_tickets WHERE round_id = ? AND result = 'PENDING'")

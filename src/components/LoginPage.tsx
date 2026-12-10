@@ -307,7 +307,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </h2>
             <p className="text-sm text-[#9B8F79] leading-relaxed">
               Sign in to access live WebSocket orderbooks, instant fiat P2P settlement, and automated
-              fixed-APR staking payouts.
+              fixed-APR stake payouts.
             </p>
           </div>
 
@@ -318,7 +318,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </div>
             <div className="rounded-xl bg-[#0a0a0a] border border-[#262626] p-3.5">
               <div className="text-lg font-bold font-mono-tabular text-[#3FE397]">25% APR</div>
-              <div className="text-xs text-[#9B8F79] mt-0.5">Staking Vaults</div>
+              <div className="text-xs text-[#9B8F79] mt-0.5">Stake Vaults</div>
             </div>
             <div className="rounded-xl bg-[#0a0a0a] border border-[#262626] p-3.5">
               <div className="text-lg font-bold font-mono-tabular text-[#E2E2EA]">TOTP 2FA</div>

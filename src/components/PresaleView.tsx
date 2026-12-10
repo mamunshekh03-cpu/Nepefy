@@ -78,11 +78,11 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                   <span className="material-symbols-outlined text-[14px]">rocket_launch</span>
                 </span>
                 <span className="text-[11px] leading-[14px] uppercase tracking-wider text-primary font-semibold">
-                  TOKEN LAUNCH PLATFORM
+                  IPO PLATFORM
                 </span>
               </div>
               <h1 className="text-[18px] leading-[24px] font-semibold text-on-surface">
-                Launchpad &amp; Token Subscription
+                IPO
               </h1>
               <p className="text-[12px] leading-[16px] text-on-surface-variant">
                 Early access to high-potential vetted Web3 protocols
@@ -161,7 +161,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         {showMobTickets && (
           <div className="bg-surface-low rounded-xl p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-[15px] font-semibold text-on-surface">My Presale Tickets ({tickets.length})</h3>
+              <h3 className="text-[15px] font-semibold text-on-surface">My IPO Tickets ({tickets.length})</h3>
               <button
                 type="button"
                 onClick={() => setShowMobTickets(false)}
@@ -171,7 +171,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               </button>
             </div>
             {tickets.length === 0 ? (
-              <p className="text-xs text-on-surface-variant py-2">No presale lot subscriptions yet.</p>
+              <p className="text-xs text-on-surface-variant py-2">No IPO lot subscriptions yet.</p>
             ) : (
               <div className="space-y-2 max-h-60 overflow-y-auto">
                 {tickets.map((t) => (
@@ -223,8 +223,8 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         {mobFilteredRounds.length === 0 ? (
           <div className="bg-surface-low rounded-xl p-8 text-center text-sm text-on-surface-variant">
             {mobTab === 'ACTIVE'
-              ? 'No active presale rounds right now. New token offerings will appear here once launched.'
-              : 'No ended presale rounds yet.'}
+              ? 'No active IPO rounds right now. New token offerings will appear here once launched.'
+              : 'No ended IPO rounds yet.'}
           </div>
         ) : (
           mobFilteredRounds.map((r) => {
@@ -388,7 +388,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                           </span>
                           {!ended && <span className="text-[11px] text-secondary font-semibold">Active</span>}
                         </div>
-                        <p className="text-[11px] text-on-surface-variant">Commit USDT for presale ticket lots</p>
+                        <p className="text-[11px] text-on-surface-variant">Commit USDT for IPO ticket lots</p>
                       </div>
                     </div>
                     <div className="relative">
@@ -510,7 +510,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               {
                 num: '1',
                 title: 'Hold USDT in Main Wallet',
-                desc: 'Ensure sufficient USDT balance in your Main Wallet before committing to a presale round.',
+                desc: 'Ensure sufficient USDT balance in your Main Wallet before committing to an IPO round.',
               },
               {
                 num: '2',
@@ -540,7 +540,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         <div className="rounded-xl bg-surface-lowest p-4 space-y-1 text-center">
           <div className="flex items-center justify-center gap-1.5 text-primary text-[12px] font-semibold">
             <span className="material-symbols-outlined text-[18px]">verified_user</span>
-            <span>Launchpad Vetted Guarantee</span>
+            <span>IPO Vetted Guarantee</span>
           </div>
           <p className="text-[12px] text-on-surface-variant leading-relaxed">
             Transparent token distribution with automatic principal refund for non-winning lots. Crypto asset
@@ -553,7 +553,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
       <div className="hidden lg:block space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#262626]">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#E2E2EA]">Coin Presale</h1>
+          <h1 className="text-xl font-bold tracking-tight text-[#E2E2EA]">IPO</h1>
           <p className="text-xs text-[#9B8F79] mt-0.5">
             Subscribe to pre-listing token lots with a fixed per-ticket network fee. Non-winning lots automatically refund principal to Claimable Wallet.
           </p>
@@ -589,12 +589,12 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         </div>
       )}
 
-      {/* 7/5 Split: Left Token Lot Offerings | Right My Presale Draw Tickets */}
+      {/* 7/5 Split: Left Token Lot Offerings | Right My IPO Draw Tickets */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-7 space-y-5">
           {rounds.length === 0 ? (
             <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] p-10 text-center text-sm text-[#9B8F79]">
-              No active presale rounds right now. New token lot offerings will appear here once launched.
+              No active IPO rounds right now. New token lot offerings will appear here once launched.
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5">
@@ -614,7 +614,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                         <div className="flex items-center gap-3">
                           <CryptoIcon symbol={r.token_symbol} size="lg" />
                           <div>
-                            <div className="text-xs font-medium text-[#F0B90B]">Presale Lot Offering · {r.status}</div>
+                            <div className="text-xs font-medium text-[#F0B90B]">IPO Lot Offering · {r.status}</div>
                             <h2 className="mt-0.5 text-lg font-bold text-[#E2E2EA]">
                               {r.token_symbol} — {r.token_name}
                             </h2>
@@ -702,14 +702,14 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         {/* Right 5 Cols: User's Presale Tickets */}
         <section className="lg:col-span-5 border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
           <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-[#E2E2EA]">My Presale Draw Tickets</h2>
+            <h2 className="text-sm font-bold text-[#E2E2EA]">My IPO Draw Tickets</h2>
             <span className="text-xs font-mono-tabular text-[#9B8F79]">{tickets.length} total</span>
           </div>
           {/* Mobile Card List (< 768px) */}
           <div className="md:hidden divide-y divide-[#1f1f1f]">
             {tickets.length === 0 ? (
               <div className="py-8 px-4 text-center text-xs text-[#9B8F79]">
-                No presale lots purchased yet.
+                No IPO lots purchased yet.
               </div>
             ) : (
               tickets.map((t) => (
@@ -765,7 +765,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                 {tickets.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-8 px-4 text-center text-[#9B8F79]">
-                      No presale lots purchased yet.
+                      No IPO lots purchased yet.
                     </td>
                   </tr>
                 ) : (

@@ -245,7 +245,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
       {/* Unified Staking Positions Table Card */}
       <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
         <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">Staking Vault Positions</h2>
+          <h2 className="text-sm font-semibold text-[#E2E2EA]">Stake Vault Positions</h2>
           <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
             {STAKING_FILTERS.map(({ key, label }) => (
               <button
@@ -265,7 +265,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
         {/* Mobile: Staking position cards (< md) */}
         <div className="md:hidden divide-y divide-[#262626]">
           {filteredStaking.length === 0 ? (
-            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No staking positions match this filter.</div>
+            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No stake positions match this filter.</div>
           ) : (
             filteredStaking.map((s) => (
               <div key={s.id} className="p-4 space-y-3">
@@ -368,7 +368,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
               {filteredStaking.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-10 px-4 text-center text-[#9B8F79]">
-                    No staking positions match this filter.
+                    No stake positions match this filter.
                   </td>
                 </tr>
               ) : (
@@ -503,13 +503,13 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             const createdSym = newTokenSym.toUpperCase();
             setNewTokenSym('');
             setNewTokenName('');
-            return `Launched new Coin Presale round (${createdSym}).`;
+            return `Launched new IPO round (${createdSym}).`;
           });
         }}
         className="border border-[#262626] rounded-xl bg-[#0a0a0a] p-5 space-y-4"
       >
         <div className="pb-3 border-b border-[#262626]">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">Launch New Coin Presale Round</h2>
+          <h2 className="text-sm font-semibold text-[#E2E2EA]">Launch New IPO Round</h2>
           <p className="text-xs text-[#9B8F79] mt-0.5">
             Configure lot allocation, token yield per lot, and projected winning payout ($
             {formatUsd(data.platformSettings?.presaleNetworkFeeUsd ?? 0.5)} fixed network fee per ticket).
@@ -596,7 +596,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
       {/* Active & Historical Presale Rounds */}
       <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
         <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d]">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">Active &amp; Historical Presale Rounds</h2>
+          <h2 className="text-sm font-semibold text-[#E2E2EA]">Active &amp; Historical IPO Rounds</h2>
         </div>
         {/* Mobile: Presale round cards (< md) */}
         <div className="md:hidden divide-y divide-[#262626]">
@@ -640,7 +640,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                       method: 'POST',
                       body: JSON.stringify({ status: next }),
                     });
-                    return `Presale round ${r.token_symbol} set to ${next}.`;
+                    return `IPO round ${r.token_symbol} set to ${next}.`;
                   })
                 }
                 className="inline-flex items-center justify-center min-h-[44px] px-4 border border-[#262626] bg-[#171717] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
@@ -692,7 +692,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                             method: 'POST',
                             body: JSON.stringify({ status: next }),
                           });
-                          return `Presale round ${r.token_symbol} set to ${next}.`;
+                          return `IPO round ${r.token_symbol} set to ${next}.`;
                         })
                       }
                       className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
@@ -707,10 +707,10 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
         </div>
       </div>
 
-      {/* Presale Draw Tickets Settlement Queue */}
+      {/* IPO Draw Tickets Settlement Queue */}
       <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
         <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">Presale Draw Tickets — Settle Win / Loss Results</h2>
+          <h2 className="text-sm font-semibold text-[#E2E2EA]">IPO Draw Tickets — Settle Win / Loss Results</h2>
           <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
             {(['ALL', 'PENDING', 'WIN', 'LOSS'] as const).map((st) => (
               <button
@@ -729,7 +729,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
         {/* Mobile: Presale ticket cards (< md) */}
         <div className="md:hidden divide-y divide-[#262626]">
           {filteredPresaleTickets.length === 0 ? (
-            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No presale tickets match this filter.</div>
+            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No IPO tickets match this filter.</div>
           ) : (
             filteredPresaleTickets.map((t) => (
               <div key={t.id} className="p-4 space-y-3">
@@ -821,7 +821,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
               {filteredPresaleTickets.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 px-4 text-center text-[#9B8F79]">
-                    No presale tickets match this filter.
+                    No IPO tickets match this filter.
                   </td>
                 </tr>
               ) : (
