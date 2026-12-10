@@ -100,12 +100,31 @@ export interface KycSubmission {
 export interface UserNotification {
   id: string;
   user_id: string;
-  category: 'FUNDING' | 'TRADING' | 'STAKING' | 'KYC' | 'REWARDS' | 'SECURITY' | 'P2P' | 'SYSTEM';
+  category: 'FUNDING' | 'TRADING' | 'STAKING' | 'KYC' | 'REWARDS' | 'SECURITY' | 'P2P' | 'SYSTEM' | 'PRICE_ALERT';
   title: string;
   message: string;
   link_tab?: string | null;
   is_read: number;
   created_at: string;
+}
+
+export interface PriceAlert {
+  id: string;
+  user_id: string;
+  symbol: string;
+  condition: 'ABOVE' | 'BELOW';
+  target_price: number;
+  status: 'ACTIVE' | 'PAUSED' | 'TRIGGERED';
+  triggered_at: string | null;
+  current_price: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AlertSymbolPrice {
+  symbol: string;
+  name: string;
+  current_price: number;
 }
 
 export interface LoginSession {

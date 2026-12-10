@@ -184,7 +184,7 @@ let pushAdminsWsFn: ((payload: unknown) => void) | null = null;
 
 async function createUserNotification(params: {
   userId: string;
-  category: 'FUNDING' | 'TRADING' | 'STAKING' | 'KYC' | 'REWARDS' | 'SECURITY' | 'P2P' | 'SYSTEM';
+  category: 'FUNDING' | 'TRADING' | 'STAKING' | 'KYC' | 'REWARDS' | 'SECURITY' | 'P2P' | 'SYSTEM' | 'PRICE_ALERT';
   title: string;
   message: string;
   linkTab?: string;
@@ -951,7 +951,7 @@ async function startServer() {
     ],
     authRateLimiter
   );
-  app.use(['/api/deposits', '/api/withdrawals', '/api/transfers/send', '/api/trades', '/api/staking', '/api/p2p', '/api/kyc', '/api/presale'], (req, res, next) => {
+  app.use(['/api/deposits', '/api/withdrawals', '/api/transfers/send', '/api/trades', '/api/staking', '/api/p2p', '/api/kyc', '/api/presale', '/api/price-alerts'], (req, res, next) => {
     if (req.method === 'POST' || req.method === 'PUT' || req.method === 'DELETE') {
       financialRateLimiter(req, res, next);
       return;
@@ -2349,6 +2349,164 @@ async function startServer() {
       .get(userId)) as { cnt: number };
     res.json({ ok: true, unreadCount: Number(unreadRow?.cnt || 0) });
   }));
+
+  // ---- Price Alerts ----
+  const serializePriceAlert = (row: any) => ({
+    id: row.id,
+    user_id: row.user_id,
+    symbol: row.symbol,
+    condition: row.condition,
+    target_price: Number(row.target_price),
+    status: row.status,
+    triggered_at: row.triggered_at || null,
+    current_price: row.current_price != null ? Number(row.current_price) : null,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  });
+
+  const loadUserPriceAlert = async (alertId: string, userId: string) =>
+    db
+      .prepare(
+        `SELECT a.*, m.current_price FROM price_alerts a
+         LEFT JOIN market_pairs m ON m.symbol = a.symbol
+         WHERE a.id = ? AND a.user_id = ?`
+      )
+      .get(alertId, userId) as Promise<any | undefined>;
+
+  app.get('/api/price-alerts', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    const rows = (await db
+      .prepare(
+        `SELECT a.*, m.current_price FROM price_alerts a
+         LEFT JOIN market_pairs m ON m.symbol = a.symbol
+         WHERE a.user_id = ? ORDER BY a.created_at DESC`
+      )
+      .all(userId)) as any[];
+    const symbols = (await db
+      .prepare('SELECT symbol, name, current_price FROM market_pairs ORDER BY symbol')
+      .all()) as any[];
+    res.json({
+      alerts: rows.map(serializePriceAlert),
+      symbols: symbols.map((s) => ({
+        symbol: s.symbol,
+        name: s.name,
+        current_price: Number(s.current_price),
+      })),
+    });
+  }));
+
+  app.post('/api/price-alerts', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    const symbol = String(req.body?.symbol || '').trim().toUpperCase();
+    const condition = String(req.body?.condition || '').trim().toUpperCase();
+    const targetPrice = Number(req.body?.targetPrice);
+    if (!symbol) return res.status(400).json({ error: 'Select a trading pair' });
+    if (condition !== 'ABOVE' && condition !== 'BELOW') {
+      return res.status(400).json({ error: 'Condition must be ABOVE or BELOW' });
+    }
+    if (!Number.isFinite(targetPrice) || targetPrice <= 0) {
+      return res.status(400).json({ error: 'Enter a valid target price above 0' });
+    }
+    const pair = await db.prepare('SELECT symbol FROM market_pairs WHERE symbol = ?').get(symbol);
+    if (!pair) return res.status(404).json({ error: 'Trading pair not found' });
+    const duplicate = await db
+      .prepare(
+        "SELECT id FROM price_alerts WHERE user_id = ? AND symbol = ? AND condition = ? AND target_price = ? AND status = 'ACTIVE'"
+      )
+      .get(userId, symbol, condition, targetPrice);
+    if (duplicate) return res.status(409).json({ error: 'An identical active alert already exists' });
+    const id = generateId('PA');
+    const now = new Date().toISOString();
+    await db
+      .prepare(
+        'INSERT INTO price_alerts (id, user_id, symbol, condition, target_price, status, triggered_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?)'
+      )
+      .run(id, userId, symbol, condition, targetPrice, 'ACTIVE', now, now);
+    const created = await loadUserPriceAlert(id, userId);
+    res.status(201).json({ alert: serializePriceAlert(created) });
+  }));
+
+  app.patch('/api/price-alerts/:id', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    const status = String(req.body?.status || '').trim().toUpperCase();
+    if (status !== 'ACTIVE' && status !== 'PAUSED') {
+      return res.status(400).json({ error: 'Status must be ACTIVE or PAUSED' });
+    }
+    const existing = await loadUserPriceAlert(req.params.id, userId);
+    if (!existing) return res.status(404).json({ error: 'Price alert not found' });
+    if (existing.status === 'TRIGGERED') {
+      return res.status(400).json({ error: 'Reset the triggered alert to re-arm it' });
+    }
+    await db
+      .prepare('UPDATE price_alerts SET status = ?, updated_at = ? WHERE id = ? AND user_id = ?')
+      .run(status, new Date().toISOString(), req.params.id, userId);
+    res.json({ alert: serializePriceAlert(await loadUserPriceAlert(req.params.id, userId)) });
+  }));
+
+  app.post('/api/price-alerts/:id/reset', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    const existing = await loadUserPriceAlert(req.params.id, userId);
+    if (!existing) return res.status(404).json({ error: 'Price alert not found' });
+    await db
+      .prepare(
+        "UPDATE price_alerts SET status = 'ACTIVE', triggered_at = NULL, updated_at = ? WHERE id = ? AND user_id = ?"
+      )
+      .run(new Date().toISOString(), req.params.id, userId);
+    res.json({ alert: serializePriceAlert(await loadUserPriceAlert(req.params.id, userId)) });
+  }));
+
+  app.delete('/api/price-alerts/:id', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    const existing = await loadUserPriceAlert(req.params.id, userId);
+    if (!existing) return res.status(404).json({ error: 'Price alert not found' });
+    await db.prepare('DELETE FROM price_alerts WHERE id = ? AND user_id = ?').run(req.params.id, userId);
+    res.json({ ok: true });
+  }));
+
+  let priceAlertCheckRunning = false;
+  async function checkPriceAlerts(): Promise<void> {
+    if (priceAlertCheckRunning) return;
+    priceAlertCheckRunning = true;
+    try {
+      const rows = (await db
+        .prepare(
+          `SELECT a.id, a.user_id, a.symbol, a.condition, a.target_price, m.current_price
+           FROM price_alerts a
+           JOIN market_pairs m ON m.symbol = a.symbol
+           WHERE a.status = 'ACTIVE'`
+        )
+        .all()) as any[];
+      const fmt = (n: number) =>
+        n.toLocaleString('en-US', { maximumFractionDigits: n >= 1 ? 2 : 6 });
+      for (const row of rows) {
+        const price = Number(row.current_price);
+        const target = Number(row.target_price);
+        if (!Number.isFinite(price) || !Number.isFinite(target)) continue;
+        const triggered =
+          (row.condition === 'ABOVE' && price >= target) ||
+          (row.condition === 'BELOW' && price <= target);
+        if (!triggered) continue;
+        const now = new Date().toISOString();
+        await db
+          .prepare("UPDATE price_alerts SET status = 'TRIGGERED', triggered_at = ?, updated_at = ? WHERE id = ? AND status = 'ACTIVE'")
+          .run(now, now, row.id);
+        await createUserNotification({
+          userId: row.user_id,
+          category: 'PRICE_ALERT',
+          title: `${row.symbol} Price Alert Triggered!`,
+          message:
+            row.condition === 'ABOVE'
+              ? `${row.symbol} is now $${fmt(price)} — above your $${fmt(target)} alert target.`
+              : `${row.symbol} is now $${fmt(price)} — below your $${fmt(target)} alert target.`,
+          linkTab: 'spot',
+        });
+      }
+    } catch {
+      // price alert scan is non-fatal; next interval retries
+    } finally {
+      priceAlertCheckRunning = false;
+    }
+  }
 
   app.get('/api/security/sessions', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const userId = req.auth!.userId;
@@ -8395,6 +8553,12 @@ async function startServer() {
   setInterval(() => {
     syncStakingDailyProfits().catch(() => {});
   }, 60_000);
+  setTimeout(() => {
+    checkPriceAlerts().catch(() => {});
+  }, 5_000);
+  setInterval(() => {
+    checkPriceAlerts().catch(() => {});
+  }, 20_000);
 
   // Unmatched /api/* routes return JSON 404 instead of SPA HTML
   app.all('/api/*', (_req, res) => {

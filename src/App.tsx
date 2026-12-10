@@ -594,7 +594,7 @@ export default function App() {
               return [incoming, ...prev.filter((n) => n.id !== incoming.id)].slice(0, 40);
             });
             playNotificationSound(
-              incoming.category === 'SECURITY' ? 'alert' : incoming.category === 'FUNDING' || incoming.category === 'STAKING' || incoming.category === 'REWARDS' ? 'success' : 'info'
+              incoming.category === 'SECURITY' ? 'alert' : incoming.category === 'FUNDING' || incoming.category === 'STAKING' || incoming.category === 'REWARDS' || incoming.category === 'PRICE_ALERT' ? 'success' : 'info'
             );
             if (['FUNDING', 'STAKING', 'REWARDS', 'TRADING', 'KYC'].includes(incoming.category)) {
               refreshProfile().catch(() => {});

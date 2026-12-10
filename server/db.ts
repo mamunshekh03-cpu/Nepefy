@@ -1001,6 +1001,22 @@ export async function initDatabase(): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at);
 
+    CREATE TABLE IF NOT EXISTS price_alerts (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      symbol TEXT NOT NULL,
+      condition TEXT NOT NULL DEFAULT 'ABOVE',
+      target_price DOUBLE PRECISION NOT NULL,
+      status TEXT NOT NULL DEFAULT 'ACTIVE',
+      triggered_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_price_alerts_user ON price_alerts(user_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_price_alerts_status ON price_alerts(status);
+
     CREATE TABLE IF NOT EXISTS login_sessions (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,
