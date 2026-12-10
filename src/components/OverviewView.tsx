@@ -555,7 +555,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
       <div className="lg:hidden flex flex-col w-full gap-4">
         {/* Available Balance Hero Card */}
-        <section className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[#101010] px-4 pb-3.5 pt-3.5">
+        <section className="relative overflow-hidden rounded-2xl border border-[#F0B90B]/25 bg-gradient-to-br from-[#1a1508] via-[#0d0d0d] to-[#0d0d0d] px-4 pb-3.5 pt-3.5 shadow-[0_14px_34px_-20px_rgba(240,185,11,0.55)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-[#F0B90B]/20 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-20 -left-10 h-40 w-40 rounded-full bg-[#00C77E]/10 blur-3xl"
+          />
+
           <div className="relative">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1.5">
