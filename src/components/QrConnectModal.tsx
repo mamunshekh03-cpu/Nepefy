@@ -61,6 +61,8 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  // একই handoff সেশন বারবার রিফ্রেশ না করার জন্য (expiry-তে একবারই auto-rotate)।
+  const handoffAutoRefreshRef = useRef<string | null>(null);
 
   // মোবাইলের ক্যামেরা দিয়ে অন্য ডিভাইসের QR পড়ে সেটি অনুমোদন করা (Binance/Bybit স্টাইল)।
   useEffect(() => {
@@ -232,6 +234,12 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
     const t = window.setInterval(() => {
       const left = Math.max(0, Math.ceil((handoff.expiresAt - Date.now()) / 1000));
       setHandoffSecondsLeft(left);
+      // QR এক্সপায়ার হলে নিজে থেকেই নতুন কোড তৈরি হয়, যাতে অন্য ডিভাইস
+      // স্ক্যান করার সময় কোড কখনো মৃত (expired) না থাকে।
+      if (left <= 0 && handoffAutoRefreshRef.current !== handoff.sessionId && document.visibilityState === 'visible') {
+        handoffAutoRefreshRef.current = handoff.sessionId;
+        void loadHandoffQr();
+      }
     }, 1000);
     return () => window.clearInterval(t);
   }, [open, pendingPair, handoff]);

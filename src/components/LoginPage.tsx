@@ -53,6 +53,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [claimCodeInput, setClaimCodeInput] = useState('');
   const [claimBusy, setClaimBusy] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
+  // একই QR সেশন বারবার রিফ্রেশ না করার জন্য (expiry-তে একবারই auto-rotate)।
+  const qrAutoRefreshRef = useRef<string | null>(null);
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
   const [adminName, setAdminName] = useState('Master Administrator');
   const [adminEmail, setAdminEmail] = useState('');
@@ -138,7 +140,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     const countdown = window.setInterval(() => {
       const left = Math.max(0, Math.ceil((qrSession.expiresAt - Date.now()) / 1000));
       setQrSecondsLeft(left);
-      if (left <= 0) setQrExpired(true);
+      if (left <= 0) {
+        setQrExpired(true);
+        // QR এক্সপায়ার হলে নিজে থেকেই নতুন কোড তৈরি হয়, তাই স্ক্রিনে থাকা
+        // কোড স্ক্যান করলে কখনো "expired" হয় না।
+        if (qrAutoRefreshRef.current !== qrSession.sessionId && document.visibilityState === 'visible') {
+          qrAutoRefreshRef.current = qrSession.sessionId;
+          void loadQrSession();
+        }
+      }
     }, 1000);
 
     const poller = window.setInterval(async () => {

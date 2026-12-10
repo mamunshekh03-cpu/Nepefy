@@ -987,6 +987,23 @@ export async function initDatabase(): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS idx_login_sessions_user ON login_sessions(user_id, last_active_at);
 
+    -- Cross-device QR / pairing login sessions. Persisted (not in-memory) so a
+    -- QR created on one request stays valid across server restarts, deploys and
+    -- multiple instances.
+    CREATE TABLE IF NOT EXISTS qr_login_sessions (
+      id TEXT PRIMARY KEY,
+      secret TEXT NOT NULL,
+      pair_code TEXT NOT NULL,
+      direction TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'PENDING',
+      user_id TEXT,
+      created_at TEXT NOT NULL,
+      expires_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_qr_login_sessions_pair ON qr_login_sessions(pair_code, status);
+    CREATE INDEX IF NOT EXISTS idx_qr_login_sessions_expires ON qr_login_sessions(expires_at);
+
     CREATE TABLE IF NOT EXISTS password_reset_codes (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,

@@ -944,6 +944,10 @@ async function startServer() {
       '/api/auth/forgot-password',
       '/api/auth/reset-password',
       '/api/auth/claim-admin',
+      // Pairing codes are 6 digits and grant a full session, so they share the
+      // auth brute-force budget (the status poll intentionally stays unlimited).
+      '/api/auth/qr/approve',
+      '/api/auth/qr/claim',
     ],
     authRateLimiter
   );
@@ -1343,80 +1347,151 @@ async function startServer() {
   }));
 
   // QR Code Cross-Device Login (Mobile <-> Desktop)
+  //
+  // Sessions live in the `qr_login_sessions` table, not an in-process Map: a QR
+  // shown on one device must keep working when the approve/claim request lands
+  // on another process (deploy, restart, free-tier cold start, multiple
+  // instances). Keeping them in memory made fresh QR codes look "invalid or
+  // expired" the moment the server was replaced.
   interface QrLoginSession {
     id: string;
     secret: string;
-    pairCode: string;
+    pair_code: string;
     direction: 'LOGIN_WAIT' | 'HANDOFF';
     status: 'PENDING' | 'APPROVED' | 'CONSUMED' | 'EXPIRED';
-    userId?: string;
-    createdAt: number;
-    expiresAt: number;
+    user_id: string | null;
+    created_at: string;
+    expires_at: string;
   }
-  const qrLoginSessions = new Map<string, QrLoginSession>();
 
-  const pruneQrSessions = () => {
-    const now = Date.now();
-    for (const [k, v] of qrLoginSessions.entries()) {
-      if (now > v.expiresAt + 60_000 || v.status === 'CONSUMED') {
-        qrLoginSessions.delete(k);
-      }
-    }
+  const QR_SESSION_TTL_MS = 5 * 60 * 1000;
+  // Expired rows are kept for a while so a late scan reports "expired" instead
+  // of "invalid"; then they are swept.
+  const QR_SESSION_GRACE_MS = 15 * 60 * 1000;
+
+  const pruneQrSessions = async () => {
+    const cutoff = new Date(Date.now() - QR_SESSION_GRACE_MS).toISOString();
+    await db.prepare('DELETE FROM qr_login_sessions WHERE expires_at < ?').run(cutoff);
   };
 
-  app.post('/api/auth/qr/create', ah(async (req, res) => {
-    pruneQrSessions();
+  const getQrSession = async (id: string) =>
+    (await db.prepare('SELECT * FROM qr_login_sessions WHERE id = ?').get(id)) as QrLoginSession | undefined;
+
+  const findPendingQrSession = async (pairCode: string, direction?: QrLoginSession['direction']) => {
+    const nowIso = new Date().toISOString();
+    if (direction) {
+      return (await db
+        .prepare(
+          `SELECT * FROM qr_login_sessions
+            WHERE pair_code = ? AND direction = ? AND status = 'PENDING' AND expires_at >= ?
+            ORDER BY created_at DESC LIMIT 1`
+        )
+        .get(pairCode, direction, nowIso)) as QrLoginSession | undefined;
+    }
+    return (await db
+      .prepare(
+        `SELECT * FROM qr_login_sessions
+          WHERE pair_code = ? AND status = 'PENDING' AND expires_at >= ?
+          ORDER BY created_at DESC LIMIT 1`
+      )
+      .get(pairCode, nowIso)) as QrLoginSession | undefined;
+  };
+
+  // Newest session for a 6-digit code regardless of state, so an already used
+  // or expired code can report the precise reason instead of "invalid".
+  const findQrSessionByPairCode = async (pairCode: string, direction?: QrLoginSession['direction']) => {
+    if (direction) {
+      return (await db
+        .prepare(
+          `SELECT * FROM qr_login_sessions WHERE pair_code = ? AND direction = ? ORDER BY created_at DESC LIMIT 1`
+        )
+        .get(pairCode, direction)) as QrLoginSession | undefined;
+    }
+    return (await db
+      .prepare(`SELECT * FROM qr_login_sessions WHERE pair_code = ? ORDER BY created_at DESC LIMIT 1`)
+      .get(pairCode)) as QrLoginSession | undefined;
+  };
+
+  const createQrSession = async (direction: QrLoginSession['direction'], userId: string | null = null) => {
+    const now = Date.now();
+    const nowIso = new Date(now).toISOString();
+    let pairCode = '';
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const candidate = String(crypto.randomInt(100000, 999999));
+      const clash = await db
+        .prepare(`SELECT id FROM qr_login_sessions WHERE pair_code = ? AND status = 'PENDING' AND expires_at >= ?`)
+        .get(candidate, nowIso);
+      if (!clash) {
+        pairCode = candidate;
+        break;
+      }
+    }
+    if (!pairCode) pairCode = String(crypto.randomInt(100000, 999999));
+
     const id = crypto.randomUUID();
     const secret = crypto.randomBytes(16).toString('hex');
-    let pairCode = String(crypto.randomInt(100000, 999999));
-    while ([...qrLoginSessions.values()].some((s) => s.pairCode === pairCode && s.status === 'PENDING')) {
-      pairCode = String(crypto.randomInt(100000, 999999));
-    }
-    const now = Date.now();
-    const expiresAt = now + 120_000; // 2 minutes
+    const expiresAt = now + QR_SESSION_TTL_MS;
+    await db
+      .prepare(
+        `INSERT INTO qr_login_sessions (id, secret, pair_code, direction, status, user_id, created_at, expires_at)
+         VALUES (?, ?, ?, ?, 'PENDING', ?, ?, ?)`
+      )
+      .run(id, secret, pairCode, direction, userId, nowIso, new Date(expiresAt).toISOString());
+    return { id, secret, pairCode, expiresAt };
+  };
 
-    qrLoginSessions.set(id, {
-      id,
-      secret,
-      pairCode,
-      direction: 'LOGIN_WAIT',
-      status: 'PENDING',
-      createdAt: now,
-      expiresAt,
-    });
-
+  const qrSessionOrigin = (req: express.Request) => {
     const host = req.get('host');
-    const origin = process.env.APP_URL || req.headers.origin || (host ? `${req.protocol}://${host}` : 'http://localhost:3000');
-    const qrPayload = `${origin}/?qr_pair=${encodeURIComponent(id)}&s=${encodeURIComponent(secret)}`;
-    const qrDataUrl = await QRCode.toDataURL(qrPayload, {
+    return process.env.APP_URL || req.headers.origin || (host ? `${req.protocol}://${host}` : 'http://localhost:3000');
+  };
+
+  const qrDataUrlFor = (payload: string) =>
+    QRCode.toDataURL(payload, {
       width: 240,
       margin: 2,
       color: { dark: '#000000', light: '#FFFFFF' },
     });
 
-    res.json({ sessionId: id, secret, pairCode, qrPayload, qrDataUrl, expiresAt });
+  app.post('/api/auth/qr/create', ah(async (req, res) => {
+    await pruneQrSessions();
+    const session = await createQrSession('LOGIN_WAIT');
+    const qrPayload = `${qrSessionOrigin(req)}/?qr_pair=${encodeURIComponent(session.id)}&s=${encodeURIComponent(session.secret)}`;
+    const qrDataUrl = await qrDataUrlFor(qrPayload);
+    res.json({
+      sessionId: session.id,
+      secret: session.secret,
+      pairCode: session.pairCode,
+      qrPayload,
+      qrDataUrl,
+      expiresAt: session.expiresAt,
+    });
   }));
 
   app.get('/api/auth/qr/status/:sessionId', ah(async (req, res) => {
-    const session = qrLoginSessions.get(req.params.sessionId);
+    const session = await getQrSession(req.params.sessionId);
     const sParam = String(req.query?.s || '');
     if (!session || session.secret !== sParam) {
       res.status(404).json({ status: 'EXPIRED', error: 'QR session not found' });
       return;
     }
-    if (Date.now() > session.expiresAt) {
-      session.status = 'EXPIRED';
+    if (Date.now() > Date.parse(session.expires_at)) {
       res.json({ status: 'EXPIRED' });
       return;
     }
-    if (session.status === 'APPROVED' && session.userId) {
-      const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(session.userId)) as any;
+    if (session.status === 'APPROVED' && session.user_id) {
+      const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(session.user_id)) as any;
       if (!user || user.status === 'INACTIVE') {
-        session.status = 'EXPIRED';
         res.status(403).json({ status: 'EXPIRED', error: 'Account is inactive' });
         return;
       }
-      session.status = 'CONSUMED';
+      // Only the first poller wins; a second tab polling the same QR gets CONSUMED.
+      const consumed = await db
+        .prepare(`UPDATE qr_login_sessions SET status = 'CONSUMED' WHERE id = ? AND status = 'APPROVED'`)
+        .run(session.id);
+      if (consumed.changes === 0) {
+        res.json({ status: 'CONSUMED' });
+        return;
+      }
       const jti = crypto.randomUUID();
       const token = signToken({ userId: user.id, role: user.role, email: user.email, jti });
       await recordLoginSession(req, user.id, jti);
@@ -1427,30 +1502,29 @@ async function startServer() {
   }));
 
   app.post('/api/auth/qr/approve', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
-    pruneQrSessions();
+    await pruneQrSessions();
     const rawSessionId = String(req.body?.sessionId || '').trim();
     const rawSecret = String(req.body?.secret || '').trim();
     const rawPairCode = String(req.body?.pairCode || '').replace(/\D/g, '').trim();
 
     let session: QrLoginSession | undefined;
     if (rawSessionId && rawSecret) {
-      const candidate = qrLoginSessions.get(rawSessionId);
-      if (candidate && candidate.secret === rawSecret) {
-        session = candidate;
-      }
+      const candidate = await getQrSession(rawSessionId);
+      if (candidate && candidate.secret === rawSecret) session = candidate;
     } else if (rawPairCode.length === 6) {
-      session = [...qrLoginSessions.values()].find(
-        (s) => s.pairCode === rawPairCode && s.status === 'PENDING' && Date.now() <= s.expiresAt
-      );
+      session = (await findPendingQrSession(rawPairCode)) || (await findQrSessionByPairCode(rawPairCode));
     }
 
     if (!session) {
-      res.status(404).json({ error: 'Invalid or expired QR / pairing code.' });
+      res.status(404).json({ error: 'Invalid or expired QR / pairing code. Refresh the code on the other device and scan it again.' });
       return;
     }
-    if (Date.now() > session.expiresAt || session.status !== 'PENDING') {
-      session.status = 'EXPIRED';
-      res.status(400).json({ error: 'This QR code has expired. Please refresh it on the target device.' });
+    if (Date.now() > Date.parse(session.expires_at)) {
+      res.status(400).json({ error: 'This QR code has expired. Tap Refresh on the device showing it, then scan again.' });
+      return;
+    }
+    if (session.status !== 'PENDING') {
+      res.status(409).json({ error: 'This QR code was already used. Refresh it on the device showing it and scan the new code.' });
       return;
     }
 
@@ -1460,89 +1534,79 @@ async function startServer() {
       return;
     }
 
-    session.status = 'APPROVED';
-    session.userId = user.id;
+    const approved = await db
+      .prepare(`UPDATE qr_login_sessions SET status = 'APPROVED', user_id = ? WHERE id = ? AND status = 'PENDING'`)
+      .run(user.id, session.id);
+    if (approved.changes === 0) {
+      res.status(409).json({ error: 'This QR code was already used. Refresh it on the device showing it and scan the new code.' });
+      return;
+    }
     res.json({ ok: true, message: 'Device connected! The other screen is signing in now.' });
   }));
 
   // Logged-in device generates a one-time QR code for another device to scan & auto-login
   app.post('/api/auth/qr/handoff', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
-    pruneQrSessions();
+    await pruneQrSessions();
     const user = (await db.prepare('SELECT id, status FROM users WHERE id = ?').get(req.auth!.userId)) as any;
     if (!user || user.status === 'INACTIVE') {
       res.status(403).json({ error: 'Account is inactive.' });
       return;
     }
 
-    const id = crypto.randomUUID();
-    const secret = crypto.randomBytes(16).toString('hex');
-    let pairCode = String(crypto.randomInt(100000, 999999));
-    while ([...qrLoginSessions.values()].some((s) => s.pairCode === pairCode && s.status === 'PENDING')) {
-      pairCode = String(crypto.randomInt(100000, 999999));
-    }
-    const now = Date.now();
-    const expiresAt = now + 120_000;
-
-    qrLoginSessions.set(id, {
-      id,
-      secret,
-      pairCode,
-      direction: 'HANDOFF',
-      status: 'PENDING',
-      userId: user.id,
-      createdAt: now,
-      expiresAt,
+    const session = await createQrSession('HANDOFF', user.id);
+    const qrPayload = `${qrSessionOrigin(req)}/?qr_claim=${encodeURIComponent(session.id)}&s=${encodeURIComponent(session.secret)}`;
+    const qrDataUrl = await qrDataUrlFor(qrPayload);
+    res.json({
+      sessionId: session.id,
+      secret: session.secret,
+      pairCode: session.pairCode,
+      qrPayload,
+      qrDataUrl,
+      expiresAt: session.expiresAt,
     });
-
-    const host = req.get('host');
-    const origin = process.env.APP_URL || req.headers.origin || (host ? `${req.protocol}://${host}` : 'http://localhost:3000');
-    const qrPayload = `${origin}/?qr_claim=${encodeURIComponent(id)}&s=${encodeURIComponent(secret)}`;
-    const qrDataUrl = await QRCode.toDataURL(qrPayload, {
-      width: 240,
-      margin: 2,
-      color: { dark: '#000000', light: '#FFFFFF' },
-    });
-
-    res.json({ sessionId: id, secret, pairCode, qrPayload, qrDataUrl, expiresAt });
   }));
 
   // Unauthenticated device claims a HANDOFF QR / 6-digit code to sign in immediately
   app.post('/api/auth/qr/claim', ah(async (req, res) => {
-    pruneQrSessions();
+    await pruneQrSessions();
     const rawSessionId = String(req.body?.sessionId || '').trim();
     const rawSecret = String(req.body?.secret || '').trim();
     const rawPairCode = String(req.body?.pairCode || '').replace(/\D/g, '').trim();
 
     let session: QrLoginSession | undefined;
     if (rawSessionId && rawSecret) {
-      const candidate = qrLoginSessions.get(rawSessionId);
-      if (candidate && candidate.secret === rawSecret && candidate.direction === 'HANDOFF') {
-        session = candidate;
-      }
+      const candidate = await getQrSession(rawSessionId);
+      if (candidate && candidate.secret === rawSecret && candidate.direction === 'HANDOFF') session = candidate;
     } else if (rawPairCode.length === 6) {
-      session = [...qrLoginSessions.values()].find(
-        (s) => s.pairCode === rawPairCode && s.direction === 'HANDOFF' && s.status === 'PENDING' && Date.now() <= s.expiresAt
-      );
+      session = (await findPendingQrSession(rawPairCode, 'HANDOFF')) || (await findQrSessionByPairCode(rawPairCode, 'HANDOFF'));
     }
 
-    if (!session || !session.userId) {
-      res.status(404).json({ error: 'Invalid or expired QR / connect code.' });
+    if (!session || !session.user_id) {
+      res.status(404).json({ error: 'Invalid or expired QR / connect code. Generate a fresh code on the signed-in device.' });
       return;
     }
-    if (Date.now() > session.expiresAt || session.status !== 'PENDING') {
-      session.status = 'EXPIRED';
-      res.status(400).json({ error: 'This QR code has expired. Generate a new one on the signed-in device.' });
+    if (Date.now() > Date.parse(session.expires_at)) {
+      res.status(400).json({ error: 'This QR code has expired. Tap Refresh on the device showing it, then scan again.' });
+      return;
+    }
+    if (session.status !== 'PENDING') {
+      res.status(409).json({ error: 'This QR code was already used. Refresh it on the signed-in device and scan the new code.' });
       return;
     }
 
-    const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(session.userId)) as any;
+    const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(session.user_id)) as any;
     if (!user || user.status === 'INACTIVE') {
-      session.status = 'EXPIRED';
       res.status(403).json({ error: 'Account is inactive.' });
       return;
     }
 
-    session.status = 'CONSUMED';
+    const consumed = await db
+      .prepare(`UPDATE qr_login_sessions SET status = 'CONSUMED' WHERE id = ? AND status = 'PENDING'`)
+      .run(session.id);
+    if (consumed.changes === 0) {
+      res.status(409).json({ error: 'This QR code was already used. Refresh it on the signed-in device and scan the new code.' });
+      return;
+    }
     const jti = crypto.randomUUID();
     const token = signToken({ userId: user.id, role: user.role, email: user.email, jti });
     await recordLoginSession(req, user.id, jti);
