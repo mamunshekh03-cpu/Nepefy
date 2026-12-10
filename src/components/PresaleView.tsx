@@ -278,7 +278,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({ round: r, balance, busy, onClo
               max={Math.max(1, maxAllowed)}
               value={lotsText}
               onChange={(e) => setLotsText(e.target.value)}
-              className="h-12 flex-1 min-w-0 rounded-xl bg-[#111111] border border-white/[0.08] focus:border-[#F0B90B] focus:outline-none text-center text-on-surface font-bold text-[17px] font-mono-tabular"
+              className="h-12 flex-1 min-w-0 rounded-xl bg-[#111111] border border-white/[0.08] focus:border-[#F0B90B] focus:outline-none text-center text-on-surface font-bold text-[17px] font-mono-tabular [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0"
             />
             <button
               type="button"
