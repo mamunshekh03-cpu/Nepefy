@@ -149,7 +149,7 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
           ) : mySummary.refunded > 0 ? (
             <span className="font-semibold text-[#F0B90B] font-mono-tabular">Refunded ${formatUsd(mySummary.refunded)}</span>
           ) : (
-            <span className="text-on-surface-variant font-mono-tabular">Committed ${formatUsd(mySummary.committed)}</span>
+            <span className="text-on-surface-variant font-mono-tabular">Invested ${formatUsd(mySummary.committed)}</span>
           )}
         </div>
       )}
@@ -586,7 +586,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                   ${formatUsd(totalWinValue)}
                 </div>
                 <div className="mt-1 text-[12px] font-medium text-on-surface-variant font-mono-tabular">
-                  Committed ${formatUsd(totalCommitted)} · {totalLotsHeld} lot{totalLotsHeld === 1 ? '' : 's'} · {winLots} win lot
+                  Invested ${formatUsd(totalCommitted)} · {totalLotsHeld} lot{totalLotsHeld === 1 ? '' : 's'} · {winLots} win lot
                   {winLots === 1 ? '' : 's'}
                 </div>
               </div>
