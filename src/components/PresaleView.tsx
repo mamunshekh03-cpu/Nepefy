@@ -301,7 +301,6 @@ const LotApplyModal: React.FC<LotModalProps> = ({ round: r, balance, busy, onClo
           <SpecItem label="Lot Size" value={`${lotSizeOf(r)} ${r.token_symbol}`} />
           <SpecItem label="Win Lot Price" value={`$${formatUsd(r.projected_win_payout)}`} accent />
           <SpecItem label="Draw Date" value={formatShortDate(r.draw_date)} />
-          <SpecItem label="Available" value={`${remaining} lots`} />
         </div>
 
         <div className="mt-4">
