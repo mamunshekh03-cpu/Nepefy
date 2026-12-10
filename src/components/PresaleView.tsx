@@ -50,23 +50,31 @@ const EndedCountdown: React.FC<{ date: string; upcoming?: boolean }> = ({ date, 
   return (
     <div className="bg-[#111111] border border-white/[0.05] rounded-xl p-3">
       <div className="flex items-center justify-between text-on-surface-variant text-[11px]">
-        <span className="flex items-center gap-1 font-medium">
-          <span className="material-symbols-outlined text-[15px] text-[#F0B90B]">timer</span>
+        <span className="flex items-center gap-1.5 font-semibold text-on-surface">
+          <span className="material-symbols-outlined text-[16px] text-[#F0B90B]">timer</span>
           {upcoming ? 'Draw In' : 'Ends In'}
+          <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B] animate-pulse" />
         </span>
         <span className="font-mono-tabular text-primary font-medium">{formatShortDate(date)}</span>
       </div>
-      <div className="grid grid-cols-4 gap-1.5 pt-2">
+      <div className="grid grid-cols-4 gap-1.5 pt-2.5">
         {units.map((u, i) => (
-          <div key={u.label} className="bg-[#171717] rounded-lg py-1.5 flex flex-col items-center">
+          <div
+            key={u.label}
+            className={`rounded-xl py-2 flex flex-col items-center border ${
+              i === units.length - 1
+                ? 'bg-[#F0B90B]/[0.08] border-[#F0B90B]/25'
+                : 'bg-[#1a1a1a] border-white/[0.06]'
+            }`}
+          >
             <span
-              className={`text-[15px] leading-[19px] font-bold font-mono-tabular ${
+              className={`text-[19px] leading-[23px] font-extrabold font-mono-tabular ${
                 i === units.length - 1 ? 'text-[#F0B90B]' : 'text-on-surface'
               }`}
             >
               {String(u.val).padStart(2, '0')}
             </span>
-            <span className="text-[10px] leading-[13px] text-on-surface-variant">{u.label}</span>
+            <span className="text-[10px] leading-[13px] uppercase tracking-wider text-on-surface-variant">{u.label}</span>
           </div>
         ))}
       </div>
@@ -74,9 +82,21 @@ const EndedCountdown: React.FC<{ date: string; upcoming?: boolean }> = ({ date, 
   );
 };
 
-const SpecItem: React.FC<{ label: string; value: string; accent?: boolean }> = ({ label, value, accent }) => (
+const SpecItem: React.FC<{ label: string; value: string; accent?: boolean; icon?: string }> = ({
+  label,
+  value,
+  accent,
+  icon,
+}) => (
   <div className="min-w-0">
-    <div className="text-[10px] leading-[14px] uppercase tracking-wide text-on-surface-variant truncate">{label}</div>
+    <div className="flex items-center gap-1 text-[10px] leading-[14px] uppercase tracking-wide text-on-surface-variant">
+      {icon && (
+        <span className={`material-symbols-outlined text-[13px] shrink-0 ${accent ? 'text-[#3FE397]' : 'text-[#F0B90B]/70'}`}>
+          {icon}
+        </span>
+      )}
+      <span className="truncate">{label}</span>
+    </div>
     <div
       className={`mt-0.5 text-[13px] leading-[18px] font-semibold font-mono-tabular truncate ${accent ? 'text-[#3FE397]' : 'text-on-surface'}`}
       title={value}
@@ -101,8 +121,10 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
 
   return (
     <article
-      className={`rounded-2xl bg-[#0d0d0d] p-4 space-y-3.5 ${
-        featured ? 'border border-[#F0B90B]/50 shadow-[0_0_0_1px_rgba(240,185,11,0.12)]' : 'border border-white/[0.07]'
+      className={`rounded-3xl p-4 space-y-3.5 ${
+        featured
+          ? 'border border-[#F0B90B]/60 bg-gradient-to-b from-[#171307] via-[#0d0d0d] to-[#0d0d0d] shadow-[0_0_24px_-6px_rgba(240,185,11,0.35),0_18px_36px_-24px_rgba(0,0,0,0.9)]'
+          : 'border border-white/[0.07] bg-[#0d0d0d]'
       }`}
     >
       {/* Header */}
@@ -147,16 +169,17 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
 
       {/* 6-field spec grid */}
       <div className="grid grid-cols-3 gap-x-2 gap-y-3 bg-[#111111] border border-white/[0.05] rounded-xl p-3">
-        <SpecItem label="Unit Price" value={`$${formatUsd(r.lot_price)}`} />
-        <SpecItem label="Lot Size" value={`${lotSizeOf(r)} ${r.token_symbol}`} />
-        <SpecItem label="Lot Value" value={`$${formatUsd(perLot)}`} />
-        <SpecItem label="Open Date" value={formatShortDate(r.created_at)} />
-        <SpecItem label="Ended Date" value={formatShortDate(r.draw_date)} />
-        <SpecItem label="Win Lot Price" value={`$${formatUsd(r.projected_win_payout)}`} accent />
+        <SpecItem label="Unit Price" value={`$${formatUsd(r.lot_price)}`} icon="payments" />
+        <SpecItem label="Lot Size" value={`${lotSizeOf(r)} ${r.token_symbol}`} icon="layers" />
+        <SpecItem label="Lot Value" value={`$${formatUsd(perLot)}`} icon="attach_money" />
+        <SpecItem label="Open Date" value={formatShortDate(r.created_at)} icon="event" />
+        <SpecItem label="Ended Date" value={formatShortDate(r.draw_date)} icon="event_busy" />
+        <SpecItem label="Win Lot Price" value={`$${formatUsd(r.projected_win_payout)}`} accent icon="emoji_events" />
       </div>
 
       {/* Hard cap strip */}
-      <div className="text-[11px] font-mono-tabular text-on-surface-variant bg-[#111111] border border-white/[0.05] rounded-xl px-3 py-2.5">
+      <div className="flex items-center gap-1.5 text-[11px] font-mono-tabular text-on-surface-variant bg-[#F0B90B]/[0.06] border border-[#F0B90B]/15 rounded-xl px-3 py-2.5">
+        <span className="material-symbols-outlined text-[15px] text-[#F0B90B]">savings</span>
         <span>
           Hard Cap <strong className="text-on-surface font-semibold">${formatUsd(hardCap, 0)}</strong>
         </span>
@@ -183,7 +206,7 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
         <button
           type="button"
           onClick={() => onApply(r)}
-          className="w-full h-11 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] active:scale-[0.99] transition-all text-[#1a1200] text-[14px] font-bold flex items-center justify-center gap-1.5"
+          className="w-full h-12 rounded-2xl bg-gradient-to-b from-[#FFD87F] to-[#F0B90B] hover:brightness-105 active:scale-[0.99] transition-all text-[#1a1200] text-[14px] font-bold flex items-center justify-center gap-1.5 shadow-[0_10px_22px_-10px_rgba(240,185,11,0.55)]"
         >
           <span className="material-symbols-outlined text-[19px]">rocket_launch</span>
           Apply Lot (${formatUsd(perLot)} / Lot)
