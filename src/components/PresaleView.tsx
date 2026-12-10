@@ -178,10 +178,20 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
       </div>
 
       {/* Hard cap strip */}
-      <div className="flex items-center gap-1.5 text-[11px] font-mono-tabular text-on-surface-variant bg-[#F0B90B]/[0.06] border border-[#F0B90B]/15 rounded-xl px-3 py-2.5">
-        <span className="material-symbols-outlined text-[15px] text-[#F0B90B]">savings</span>
-        <span>
-          Hard Cap <strong className="text-on-surface font-semibold">${formatUsd(hardCap, 0)}</strong>
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#F0B90B]/20 bg-gradient-to-r from-[#F0B90B]/[0.10] via-[#F0B90B]/[0.04] to-transparent px-3.5 py-3">
+        <span className="flex items-center gap-2.5 min-w-0">
+          <span className="inline-flex w-9 h-9 rounded-full bg-[#F0B90B]/15 border border-[#F0B90B]/25 items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[19px] text-[#F0B90B]">savings</span>
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[9px] leading-[12px] font-bold uppercase tracking-[0.14em] text-[#F0B90B]/80">
+              Hard Cap
+            </span>
+            <span className="block text-[11px] leading-[14px] text-on-surface-variant truncate">Total Issue Size</span>
+          </span>
+        </span>
+        <span className="text-[17px] leading-[21px] font-extrabold font-mono-tabular text-[#F0B90B] shrink-0">
+          ${formatUsd(hardCap, 0)}
         </span>
       </div>
 
