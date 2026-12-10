@@ -885,85 +885,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           )}
         </div>
 
-        {/* Top User & Security Health Card */}
-        <div className="relative overflow-hidden bg-surface-container rounded-xl p-4 shadow-sm">
-          <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-primary/5 blur-2xl pointer-events-none" />
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="relative shrink-0">
-                <div className="w-12 h-12 rounded-full bg-surface-high overflow-hidden flex items-center justify-center text-primary text-[18px] font-bold">
-                  {user.avatar_url ? (
-                    <img src={user.avatar_url} alt={user.full_name} className="h-full w-full object-cover" />
-                  ) : (
-                    getInitials(user.full_name)
-                  )}
-                </div>
-                {user.kyc_status === 'VERIFIED' && (
-                  <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-secondary-container flex items-center justify-center ring-2 ring-surface-container">
-                    <span className="material-symbols-outlined text-[10px] text-on-secondary font-bold">check</span>
-                  </span>
-                )}
-              </div>
-
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-1">
-                  <span className="text-[18px] leading-[24px] font-semibold text-on-surface truncate">
-                    {user.full_name}
-                  </span>
-                  {user.kyc_status === 'VERIFIED' && (
-                    <span
-                      className="material-symbols-outlined text-[16px] text-primary shrink-0"
-                      style={{ fontVariationSettings: "'FILL' 1" }}
-                    >
-                      verified
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-1 mt-0.5">
-                  <span className="text-[12px] leading-[16px] text-on-surface-variant font-mono-tabular truncate">
-                    UID: {user.uid || user.id}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Copy UID"
-                    onClick={() => handleCopy('UID', user.uid || user.id)}
-                    className="text-on-surface-variant hover:text-primary transition-colors flex items-center shrink-0"
-                  >
-                    <span className="material-symbols-outlined text-[14px]">
-                      {copiedKey === 'UID' ? 'check' : 'content_copy'}
-                    </span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full shrink-0 ${
-                user.kyc_status === 'VERIFIED' ? 'bg-secondary-container/10' : 'bg-primary-container/15'
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full animate-pulse ${
-                  user.kyc_status === 'VERIFIED' ? 'bg-secondary-container' : 'bg-primary-container'
-                }`}
-              />
-              <span
-                className={`text-[11px] leading-[14px] font-medium ${
-                  user.kyc_status === 'VERIFIED' ? 'text-secondary' : 'text-primary'
-                }`}
-              >
-                {user.kyc_status === 'VERIFIED' ? 'Verified' : user.kyc_status || 'Unverified'}
-              </span>
-            </div>
-          </div>
-        </div>
-
         {/* Identity verification status */}
         {(() => {
           const latestKyc = kycSubmissions[0] || user.kyc_submission || null;
           const isVerified = user.kyc_status === 'VERIFIED' || latestKyc?.status === 'APPROVED';
           const isPending = latestKyc?.status === 'PENDING';
           const isRejected = latestKyc?.status === 'REJECTED';
+          if (isVerified) return null;
           const goVerify = () => {
             setSubTab('PERSONAL');
             window.setTimeout(() => {
@@ -2627,6 +2555,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     </>
   );
 };
+
 
 
 
