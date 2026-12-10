@@ -40,7 +40,6 @@ export interface UserProfile {
   has_password?: boolean;
   strong_password_set?: boolean;
   two_fa_enabled?: boolean;
-  anti_phishing_code?: string | null;
   role: UserRole;
   status?: UserAccountStatus;
   kyc_status?: UserKycStatus;

@@ -48,7 +48,6 @@ export async function sendOtpEmail(params: {
   to: string;
   code: string;
   purpose: 'SIGNUP_OTP' | 'PASSWORD_RESET';
-  antiPhishingCode?: string | null;
 }): Promise<SendOtpResult> {
   const rawFrom = process.env.EMAIL_FROM?.trim() || 'Nepefy <no-reply@nepefy.app>';
   const isPublicWebmailFrom = /@(gmail|yahoo|outlook|hotmail|live|icloud)\.com/i.test(rawFrom);
@@ -64,10 +63,7 @@ export async function sendOtpEmail(params: {
     ? 'Use the 6-digit verification OTP below to complete your Nepefy trading account registration.'
     : 'Use the 6-digit recovery code below to verify your identity and set a new Nepefy password.';
 
-  const antiPhishingLine = params.antiPhishingCode
-    ? `\n\nAnti-Phishing Code: ${params.antiPhishingCode}\nThis code is set in your Nepefy Security settings. Official Nepefy emails always include it — if an email claiming to be from Nepefy does not, it is not from us.`
-    : '';
-  const textBody = `${heading}\n\n${intro}\n\nVerification Code: ${params.code}\nExpires in: ${validMinutes} minutes.${antiPhishingLine}\n\nIf you did not request this, please ignore this email.`;
+  const textBody = `${heading}\n\n${intro}\n\nVerification Code: ${params.code}\nExpires in: ${validMinutes} minutes.\n\nIf you did not request this, please ignore this email.`;
   const htmlBody = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; color: #0f172a;">
       <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Nepefy Exchange</div>
@@ -76,8 +72,7 @@ export async function sendOtpEmail(params: {
       <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; text-align: center; margin-bottom: 20px;">
         <div style="font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #2563eb; font-family: monospace;">${params.code}</div>
       </div>
-      <p style="font-size: 12px; color: #64748b; margin: 0 0 12px;">This code expires in ${validMinutes} minutes. Never share this code with anyone.</p>
-      ${params.antiPhishingCode ? `<div style="background: #fef9c3; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px;"><p style="font-size: 12px; color: #854d0e; margin: 0; line-height: 1.6;">Anti-Phishing Code: <strong style="font-family: monospace; letter-spacing: 1px;">${params.antiPhishingCode}</strong><br>Official Nepefy emails always include your code. If an email claiming to be from Nepefy does not, it is not from us.</p></div>` : ''}
+      <p style="font-size: 12px; color: #64748b; margin: 0;">This code expires in ${validMinutes} minutes. Never share this code with anyone.</p>
     </div>
   `;
 

@@ -1641,12 +1641,7 @@ async function startServer() {
       `)
       .run(generateId('RST'), user.id, user.email, code, expiresAt, now.toISOString());
 
-    const emailRes = await sendOtpEmail({
-      to: user.email,
-      code,
-      purpose: 'PASSWORD_RESET',
-      antiPhishingCode: user.anti_phishing_code || undefined,
-    });
+    const emailRes = await sendOtpEmail({ to: user.email, code, purpose: 'PASSWORD_RESET' });
     const providerConfigured = isEmailProviderConfigured();
     const allowOtpPreview =
       process.env.NODE_ENV !== 'production' &&
@@ -2091,23 +2086,6 @@ async function startServer() {
     res.json({ ok: true, user: await sanitizeUser(updated) });
   }));
 
-  app.put('/api/profile/anti-phishing', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
-    const userId = req.auth!.userId;
-    const raw = String(req.body?.code ?? '').trim();
-    if (!raw) {
-      await db.prepare('UPDATE users SET anti_phishing_code = NULL WHERE id = ?').run(userId);
-    } else {
-      if (!/^[A-Za-z0-9]{4,12}$/.test(raw)) {
-        res.status(400).json({ error: 'Anti-phishing code must be 4-12 letters or numbers' });
-        return;
-      }
-      await db
-        .prepare('UPDATE users SET anti_phishing_code = ? WHERE id = ?')
-        .run(raw.toUpperCase(), userId);
-    }
-    const updated = await db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
-    res.json({ ok: true, user: await sanitizeUser(updated) });
-  }));
 
   app.get('/api/profile/payment-methods', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const userId = req.auth!.userId;
