@@ -1146,6 +1146,7 @@ export async function initDatabase(): Promise<void> {
   await ensureColumn('users', 'bio', "TEXT NOT NULL DEFAULT ''");
   await ensureColumn('users', 'two_fa_enabled', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('users', 'two_fa_secret', 'TEXT');
+  await ensureColumn('users', 'anti_phishing_code', 'TEXT');
   await ensureColumn('users', 'uid', 'TEXT');
   await db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_uid ON users(uid)');
 

@@ -1765,6 +1765,8 @@ export default function App() {
                 onRefreshUser={refreshProfile}
                 activeSubTab={profileSubTab}
                 onSubTabChange={setProfileSubTab}
+                onBack={() => setActiveTab('overview')}
+                onOpenSupport={() => setActiveTab('support')}
               />
             )}
             {isAdmin && activeTab !== 'profile' && (
