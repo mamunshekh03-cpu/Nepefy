@@ -50,11 +50,8 @@ interface IpoCardProps {
 const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummary }) => {
   const ended = ENDED_STATUSES.includes(r.status.toUpperCase());
   const upcoming = r.status.toUpperCase() === 'UPCOMING';
-  const soldPct = r.total_lots > 0 ? Math.min(100, Math.round((r.sold_lots / r.total_lots) * 100)) : 0;
   const perLot = perLotPriceOf(r);
   const hardCap = Number(r.total_issue_size || 0) > 0 ? Number(r.total_issue_size) : r.total_lots * perLot;
-  const maxAllocLabel =
-    r.max_lots && Number(r.max_lots) > 0 ? `${r.max_lots} lots` : `${Math.max(0, r.total_lots - r.sold_lots)} lots`;
 
   return (
     <article
@@ -92,26 +89,12 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
         </span>
       </div>
 
-      {/* Progress */}
-      <div>
-        <div className="mb-1.5 flex items-center justify-between text-[11px]">
-          <span className="text-on-surface-variant">{soldPct}% Subscribed</span>
-          <span className="font-mono-tabular text-on-surface-variant">
-            {r.sold_lots} / {r.total_lots} lots sold
-          </span>
+      {/* Winning draw (ended rounds) */}
+      {r.winning_number && (
+        <div className="inline-flex items-center gap-2 rounded-lg border border-[#F0B90B]/40 bg-[#F0B90B]/10 px-2.5 py-1 text-[11px] font-mono-tabular text-[#F0B90B]">
+          Winning Draw · #{r.winning_number}
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-[#262626]">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-[#F0B90B] to-[#3FE397] transition-all"
-            style={{ width: `${soldPct}%` }}
-          />
-        </div>
-        {r.winning_number && (
-          <div className="mt-2 inline-flex items-center gap-2 rounded-lg border border-[#F0B90B]/40 bg-[#F0B90B]/10 px-2.5 py-1 text-[11px] font-mono-tabular text-[#F0B90B]">
-            Winning Draw · #{r.winning_number}
-          </div>
-        )}
-      </div>
+      )}
 
       {/* 6-field spec grid */}
       <div className="grid grid-cols-3 gap-x-2 gap-y-3 bg-[#111111] border border-white/[0.05] rounded-xl p-3">
@@ -124,17 +107,9 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
       </div>
 
       {/* Hard cap strip */}
-      <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-on-surface-variant bg-[#111111] border border-white/[0.05] rounded-xl px-3 py-2.5">
+      <div className="text-[11px] font-mono-tabular text-on-surface-variant bg-[#111111] border border-white/[0.05] rounded-xl px-3 py-2.5">
         <span>
           Hard Cap <strong className="text-on-surface font-semibold">${formatUsd(hardCap, 0)}</strong>
-        </span>
-        <span className="hidden sm:inline text-white/10">|</span>
-        <span>
-          Max <strong className="text-on-surface font-semibold">{maxAllocLabel}</strong>
-        </span>
-        <span className="hidden sm:inline text-white/10">|</span>
-        <span>
-          Draw <strong className="text-on-surface font-semibold">{formatShortDate(r.draw_date)}</strong>
         </span>
       </div>
 
