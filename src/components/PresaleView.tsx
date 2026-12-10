@@ -695,48 +695,15 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             )}
           </section>
 
-          {/* How lot allocation works */}
-          <section className="rounded-2xl border border-white/[0.07] bg-[#0d0d0d] p-4 space-y-3">
-            <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-primary text-[20px]">lightbulb</span>
-              <h2 className="text-[15px] font-bold text-on-surface">How Lot Allocation Works</h2>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
-              {[
-                {
-                  icon: 'how_to_vote',
-                  title: 'Apply for Lots',
-                  desc: 'Pick a live IPO and apply for lots with your Main Balance.',
-                },
-                {
-                  icon: 'casino',
-                  title: 'Draw & Allocation',
-                  desc: 'After subscription ends, winning lot numbers are drawn transparently.',
-                },
-                {
-                  icon: 'emoji_events',
-                  title: 'Win Lots Credited',
-                  desc: 'Winning lots credit the token allocation / payout to your wallet.',
-                },
-                {
-                  icon: 'autorenew',
-                  title: 'Losing Lots Refunded',
-                  desc: 'Non-winning principal refunds to Claimable automatically.',
-                },
-              ].map((step, i) => (
-                <div key={step.title} className="relative bg-[#171717] border border-white/[0.05] rounded-xl p-3.5">
-                  <span className="absolute top-3 right-3 text-[11px] font-extrabold font-mono-tabular text-[#F0B90B]/50">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span className="inline-flex w-9 h-9 rounded-lg bg-[#F0B90B]/15 text-[#F0B90B] items-center justify-center">
-                    <span className="material-symbols-outlined text-[20px]">{step.icon}</span>
-                  </span>
-                  <h3 className="mt-2.5 text-[13px] font-bold text-on-surface">{step.title}</h3>
-                  <p className="mt-1 text-[12px] leading-[17px] text-on-surface-variant">{step.desc}</p>
-                </div>
-              ))}
-            </div>
-          </section>
+          {/* How lot allocation works — simple line */}
+          <p className="flex items-start gap-1.5 text-[12px] leading-[17px] text-on-surface-variant px-1">
+            <span className="material-symbols-outlined text-primary text-[16px] shrink-0 mt-px">info</span>
+            <span>
+              <strong className="text-on-surface font-semibold">How Lot Allocation Works:</strong> Apply for lots before
+              the draw — winning lots are credited after the draw, and non-winning principal refunds to Claimable
+              automatically.
+            </span>
+          </p>
         </div>
       )}
 
