@@ -660,7 +660,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               { label: 'Spot', icon: 'candlestick_chart', tab: 'spot', iconClass: 'text-on-surface' },
               { label: 'Stake', icon: 'savings', tab: 'staking', iconClass: 'text-secondary' },
               { label: 'Jackpot', icon: 'casino', tab: 'rewards', iconClass: 'text-primary-container', dot: true },
-              { label: 'Referral', icon: 'group_add', tab: 'referrals', iconClass: 'text-on-surface' },
+              { label: 'IPO', icon: 'rocket_launch', tab: 'presale', iconClass: 'text-primary-container' },
             ] as Array<{
               label: string;
               icon: string;
