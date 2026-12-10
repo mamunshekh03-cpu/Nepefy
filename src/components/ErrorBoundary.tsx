@@ -1,10 +1,12 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { NepefyLogo } from './NepefyLogo';
+import { isStaleChunkError, reloadOnceForStaleChunk } from '../lib/staleChunk';
 
 interface ErrorBoundaryState {
   hasError: boolean;
   message: string;
+  staleChunk: boolean;
 }
 
 export class ErrorBoundary extends React.Component<
@@ -13,18 +15,25 @@ export class ErrorBoundary extends React.Component<
 > {
   constructor(props: { children: React.ReactNode }) {
     super(props);
-    this.state = { hasError: false, message: '' };
+    this.state = { hasError: false, message: '', staleChunk: false };
   }
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    const message = error?.message || 'An unexpected rendering error occurred.';
     return {
       hasError: true,
-      message: error?.message || 'An unexpected rendering error occurred.',
+      message,
+      staleChunk: isStaleChunkError(message),
     };
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
     console.error('[App ErrorBoundary]', error, info.componentStack);
+    // A deploy replaced this build's hashed chunks. Recover automatically once;
+    // if that already happened recently, show the reload prompt below instead.
+    if (isStaleChunkError(error?.message)) {
+      reloadOnceForStaleChunk();
+    }
   }
 
   render() {
@@ -39,11 +48,15 @@ export class ErrorBoundary extends React.Component<
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div className="space-y-1.5">
-              <h1 className="text-base font-bold text-[#E2E2EA]">Something went wrong</h1>
+              <h1 className="text-base font-bold text-[#E2E2EA]">
+                {this.state.staleChunk ? 'Update available' : 'Something went wrong'}
+              </h1>
               <p className="text-xs text-[#9B8F79] leading-relaxed">
-                The interface encountered an unexpected error. Your balances and open orders remain safely stored on the server.
+                {this.state.staleChunk
+                  ? 'A newer version of Nepefy is available. Reload to load the latest build — your balances and open orders are safe.'
+                  : 'The interface encountered an unexpected error. Your balances and open orders remain safely stored on the server.'}
               </p>
-              {this.state.message && (
+              {this.state.message && !this.state.staleChunk && (
                 <p className="text-xs font-mono text-[#9B8F79] pt-1 break-words">
                   {this.state.message}
                 </p>

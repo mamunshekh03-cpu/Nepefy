@@ -8481,6 +8481,14 @@ self.addEventListener('activate', (event) => {
         },
       })
     );
+    // Never answer a missing hashed asset with index.html: a browser that asked
+    // for JavaScript would receive HTML and fail with "Failed to fetch
+    // dynamically imported module" (and may cache the wrong body). A clean 404
+    // lets the client detect a stale build and reload onto the new one.
+    app.get(/^\/assets\//, (_req, res) => {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(404).type('text/plain').send('Asset not found');
+    });
     app.get('*', (_req, res) => {
       if (!fs.existsSync(indexHtmlPath)) {
         res.status(503).json({ error: 'Production frontend build is missing. Run npm run build before starting.' });

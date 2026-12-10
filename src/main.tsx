@@ -2,7 +2,17 @@ import {createRoot} from 'react-dom/client';
 import {registerSW} from 'virtual:pwa-register';
 import App from './App.tsx';
 import {ErrorBoundary} from './components/ErrorBoundary.tsx';
+import {reloadOnceForStaleChunk} from './lib/staleChunk';
 import './index.css';
+
+// After a deploy the previous build's hashed chunks are gone. If the running
+// page still lazy-loads one (React.lazy route), Vite emits this event — reload
+// once onto the new build instead of showing a broken screen.
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', () => {
+    reloadOnceForStaleChunk();
+  });
+}
 
 // Reveal Material Symbols only once the icon font is ready so the raw ligature
 // words never flash at text size while a page loads.
@@ -31,7 +41,22 @@ if (typeof document !== 'undefined') {
 }
 
 if (import.meta.env.PROD) {
-  registerSW({immediate: true});
+  registerSW({
+    immediate: true,
+    // Long-lived tabs (trading screens stay open for hours) would otherwise
+    // keep the old bundle until the browser happens to re-check the service
+    // worker. Poll instead, and re-check whenever the tab becomes visible.
+    onRegisteredSW(_swUrl, registration) {
+      if (!registration) return;
+      const checkForNewBuild = () => {
+        registration.update().catch(() => {});
+      };
+      window.setInterval(checkForNewBuild, 5 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkForNewBuild();
+      });
+    },
+  });
   // A new service worker claims this page after an update. Reload once so the
   // freshly precached HTML/CSS is used instead of the previous build.
   if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
