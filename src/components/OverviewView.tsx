@@ -554,79 +554,102 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     <>
       {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
       <div className="lg:hidden flex flex-col w-full gap-4">
-        {/* Portfolio Balance (flat, no card) */}
-        <section className="flex flex-col px-0 py-1">
-          <div className="relative flex items-center justify-between mb-1">
-            <div className="flex items-center gap-1 min-w-0">
-              <span className="text-[11px] leading-[14px] font-medium text-on-surface-variant uppercase tracking-wider truncate">
-                Total Portfolio Value
-              </span>
+        {/* Available Balance Hero Card */}
+        <section className="relative overflow-hidden rounded-2xl border border-[#F0B90B]/25 bg-gradient-to-br from-[#1a1508] via-[#0d0d0d] to-[#0d0d0d] px-4 pb-3.5 pt-3.5 shadow-[0_14px_34px_-20px_rgba(240,185,11,0.55)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-[#F0B90B]/20 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-20 -left-10 h-40 w-40 rounded-full bg-[#00C77E]/10 blur-3xl"
+          />
+
+          <div className="relative">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] leading-none text-[#F0B90B]" aria-hidden="true">
+                  account_balance_wallet
+                </span>
+                <span className="truncate text-[11px] font-bold uppercase tracking-[0.14em] text-[#D3C5AC]">
+                  Available Balance
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setHideBalance((v) => !v)}
+                  aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
+                  className="flex items-center justify-center p-0.5 text-[#9B8F79] transition-colors hover:text-primary"
+                >
+                  <span className="material-symbols-outlined text-[16px]">
+                    {hideBalance ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setHideBalance((v) => !v)}
-                aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                className="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center p-0.5 shrink-0"
+                onClick={() => onNavigate('funding')}
+                className="flex shrink-0 items-center gap-0.5 rounded-full border border-white/[0.08] bg-black/30 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#D3C5AC] transition-colors hover:border-[#F0B90B]/40 hover:text-primary"
               >
-                <span className="material-symbols-outlined text-[16px]">
-                  {hideBalance ? 'visibility_off' : 'visibility'}
-                </span>
+                <span>Wallet</span>
+                <span className="material-symbols-outlined text-[13px] leading-none">chevron_right</span>
               </button>
             </div>
 
-            <div
-              className={`flex items-center gap-0.5 shrink-0 ${
-                todayPnlPct >= 0 ? 'text-secondary' : 'text-error'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[13px]">
-                {todayPnlPct >= 0 ? 'arrow_drop_up' : 'arrow_drop_down'}
+            <div className="mt-1.5 flex items-end gap-2">
+              <span className="min-w-0 truncate text-[34px] font-bold leading-[40px] tracking-[-0.02em] text-[#F8FAFC] font-mono-tabular">
+                {maskBalance(`$${formatUsd(user.main_balance)}`)}
               </span>
-              <span className="text-[11px] leading-[14px] font-semibold font-mono-tabular">
-                {hideBalance ? '••••' : `${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%`}
-              </span>
-            </div>
-          </div>
-
-          <div className="relative flex items-end justify-between gap-2 mb-2">
-            <div className="flex items-baseline gap-1.5 min-w-0">
-              <span className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-on-surface font-mono-tabular">
-                {maskBalance(`$${formatUsd(totalEquity)}`)}
-              </span>
-              <span className="text-[12px] leading-[16px] text-on-surface-variant font-medium">USDT</span>
+              <span className="pb-1.5 text-[12px] font-medium text-[#9B8F79]">USDT</span>
             </div>
 
-            <div className="flex flex-col items-end shrink-0 pb-0.5">
-              <span className="text-[10px] leading-[12px] text-on-surface-variant">Today&apos;s PnL</span>
-              <span
-                className={`text-[13px] leading-[18px] font-semibold font-mono-tabular ${
-                  todayPnl >= 0 ? 'text-secondary' : 'text-error'
-                } bg-amber-500/10`}
-              >
-                {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
-              </span>
-            </div>
-          </div>
-
-          <div className="relative flex items-center justify-between pt-1">
-            <div className="flex items-center gap-1">
-              <span className="text-[12px] leading-[16px] font-semibold font-mono-tabular text-on-surface">
+            <div className="mt-0.5 flex items-center gap-1 text-[12px] leading-[16px]">
+              <span className="text-[#9B8F79]">≈</span>
+              <span className="font-semibold font-mono-tabular text-[#D3C5AC]">
                 {hideBalance
                   ? '••••'
-                  : `≈ ${bdtEquivalent.toLocaleString('en-US', {
+                  : `${(user.main_balance * usdtBdtRate).toLocaleString('en-US', {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })} BDT`}
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('funding')}
-              className="flex items-center gap-0.5 text-primary hover:opacity-80 transition-opacity shrink-0"
-            >
-              <span className="text-[11px] leading-[14px] font-medium">Analytics</span>
-              <span className="material-symbols-outlined text-[14px]">chevron_right</span>
-            </button>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="rounded-xl border border-white/[0.06] bg-black/25 px-3 py-2">
+                <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#9B8F79]">
+                  <span className="material-symbols-outlined text-[12px] leading-none">pie_chart</span>
+                  <span className="truncate">Total Portfolio</span>
+                </div>
+                <div className="mt-0.5 text-[14px] font-bold font-mono-tabular text-[#E2E2EA]">
+                  {maskBalance(`$${formatUsd(totalEquity)}`)}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-white/[0.06] bg-black/25 px-3 py-2">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="truncate text-[10px] uppercase tracking-wider text-[#9B8F79]">
+                    Today&apos;s PnL
+                  </span>
+                  <span
+                    className={`shrink-0 text-[10px] font-semibold font-mono-tabular ${
+                      todayPnlPct >= 0 ? 'text-secondary' : 'text-error'
+                    }`}
+                  >
+                    {hideBalance
+                      ? '••'
+                      : `${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%`}
+                  </span>
+                </div>
+                <div
+                  className={`mt-0.5 truncate text-[14px] font-bold font-mono-tabular ${
+                    todayPnl >= 0 ? 'text-secondary' : 'text-error'
+                  }`}
+                >
+                  {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
