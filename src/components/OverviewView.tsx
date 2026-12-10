@@ -596,58 +596,63 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </button>
             </div>
 
-            <div className="mt-1.5 flex items-end gap-2">
-              <span className="min-w-0 truncate text-[34px] font-bold leading-[40px] tracking-[-0.02em] text-[#F8FAFC] font-mono-tabular">
-                {maskBalance(`$${formatUsd(user.main_balance)}`)}
-              </span>
-              <span className="pb-1.5 text-[12px] font-medium text-[#9B8F79]">USDT</span>
-            </div>
-
-            <div className="mt-0.5 flex items-center gap-1 text-[12px] leading-[16px]">
-              <span className="text-[#9B8F79]">≈</span>
-              <span className="font-semibold font-mono-tabular text-[#D3C5AC]">
-                {hideBalance
-                  ? '••••'
-                  : `${(user.main_balance * usdtBdtRate).toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })} BDT`}
-              </span>
-            </div>
-
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-xl border border-white/[0.06] bg-black/25 px-3 py-2">
-                <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#9B8F79]">
-                  <span className="material-symbols-outlined text-[12px] leading-none">pie_chart</span>
-                  <span className="truncate">Total Portfolio</span>
+            <div className="mt-1.5 flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-end gap-2">
+                  <span className="min-w-0 truncate text-[34px] font-bold leading-[40px] tracking-[-0.02em] text-[#F8FAFC] font-mono-tabular">
+                    {maskBalance(`$${formatUsd(user.main_balance)}`)}
+                  </span>
+                  <span className="pb-1.5 text-[12px] font-medium text-[#9B8F79]">USDT</span>
                 </div>
-                <div className="mt-0.5 text-[14px] font-bold font-mono-tabular text-[#E2E2EA]">
-                  {maskBalance(`$${formatUsd(totalEquity)}`)}
+
+                <div className="mt-0.5 flex items-center gap-1 text-[12px] leading-[16px]">
+                  <span className="text-[#9B8F79]">≈</span>
+                  <span className="font-semibold font-mono-tabular text-[#D3C5AC]">
+                    {hideBalance
+                      ? '••••'
+                      : `${(user.main_balance * usdtBdtRate).toLocaleString('en-US', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })} BDT`}
+                  </span>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-white/[0.06] bg-black/25 px-3 py-2">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="truncate text-[10px] uppercase tracking-wider text-[#9B8F79]">
-                    Today&apos;s PnL
-                  </span>
-                  <span
-                    className={`shrink-0 text-[10px] font-semibold font-mono-tabular ${
-                      todayPnlPct >= 0 ? 'text-secondary' : 'text-error'
-                    }`}
-                  >
-                    {hideBalance
-                      ? '••'
-                      : `${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%`}
-                  </span>
-                </div>
+              <div className="shrink-0 pb-0.5 text-right">
+                <div className="text-[10px] uppercase tracking-wider text-[#9B8F79]">Today&apos;s PnL</div>
                 <div
-                  className={`mt-0.5 truncate text-[14px] font-bold font-mono-tabular ${
+                  className={`mt-0.5 text-[15px] font-bold leading-[18px] font-mono-tabular ${
                     todayPnl >= 0 ? 'text-secondary' : 'text-error'
                   }`}
                 >
                   {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
                 </div>
+                <div className="mt-1 flex justify-end">
+                  <span
+                    className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold font-mono-tabular ${
+                      todayPnlPct >= 0
+                        ? 'bg-[#3FE397]/10 text-secondary'
+                        : 'bg-[#ff3b3b]/10 text-error'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[11px] leading-none">
+                      {todayPnlPct >= 0 ? 'arrow_drop_up' : 'arrow_drop_down'}
+                    </span>
+                    {hideBalance
+                      ? '••'
+                      : `${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%`}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-black/25 px-3 py-2">
+              <div className="flex min-w-0 items-center gap-1 text-[10px] uppercase tracking-wider text-[#9B8F79]">
+                <span className="material-symbols-outlined text-[12px] leading-none">pie_chart</span>
+                <span className="truncate">Total Portfolio</span>
+              </div>
+              <div className="shrink-0 text-[14px] font-bold font-mono-tabular text-[#E2E2EA]">
+                {maskBalance(`$${formatUsd(totalEquity)}`)}
               </div>
             </div>
           </div>
