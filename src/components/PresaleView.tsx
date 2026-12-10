@@ -28,6 +28,52 @@ function perLotPriceOf(r: PresaleRound): number {
   return lotSizeOf(r) * Number(r.lot_price || 0);
 }
 
+const EndedCountdown: React.FC<{ date: string; upcoming?: boolean }> = ({ date, upcoming }) => {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const t = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const target = Date.parse(date);
+  if (!Number.isFinite(target)) return null;
+
+  const diffSec = Math.max(0, Math.floor((target - nowMs) / 1000));
+  const units = [
+    { val: Math.floor(diffSec / 86400), label: 'Days' },
+    { val: Math.floor((diffSec % 86400) / 3600), label: 'Hours' },
+    { val: Math.floor((diffSec % 3600) / 60), label: 'Mins' },
+    { val: diffSec % 60, label: 'Secs' },
+  ];
+
+  return (
+    <div className="bg-[#111111] border border-white/[0.05] rounded-xl p-3">
+      <div className="flex items-center justify-between text-on-surface-variant text-[11px]">
+        <span className="flex items-center gap-1 font-medium">
+          <span className="material-symbols-outlined text-[15px] text-[#F0B90B]">timer</span>
+          {upcoming ? 'Draw In' : 'Ends In'}
+        </span>
+        <span className="font-mono-tabular text-primary font-medium">{formatShortDate(date)}</span>
+      </div>
+      <div className="grid grid-cols-4 gap-1.5 pt-2">
+        {units.map((u, i) => (
+          <div key={u.label} className="bg-[#171717] rounded-lg py-1.5 flex flex-col items-center">
+            <span
+              className={`text-[15px] leading-[19px] font-bold font-mono-tabular ${
+                i === units.length - 1 ? 'text-[#F0B90B]' : 'text-on-surface'
+              }`}
+            >
+              {String(u.val).padStart(2, '0')}
+            </span>
+            <span className="text-[10px] leading-[13px] text-on-surface-variant">{u.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const SpecItem: React.FC<{ label: string; value: string; accent?: boolean }> = ({ label, value, accent }) => (
   <div className="min-w-0">
     <div className="text-[10px] leading-[14px] uppercase tracking-wide text-on-surface-variant truncate">{label}</div>
@@ -88,6 +134,9 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
           {featured && !ended && !upcoming ? 'Live' : ended ? 'Ended' : upcoming ? 'Upcoming' : 'Live'}
         </span>
       </div>
+
+      {/* Ended-date countdown (live / upcoming rounds) */}
+      {!ended && <EndedCountdown date={r.draw_date} upcoming={upcoming} />}
 
       {/* Winning draw (ended rounds) */}
       {r.winning_number && (
