@@ -125,6 +125,20 @@ const ADMIN_NAV_GROUPS: {
   },
 ];
 
+function VerifiedBadge({ size = 14 }: { size?: number }) {
+  return (
+    <span
+      role="img"
+      aria-label="Verified profile"
+      title="Verified profile"
+      className="material-symbols-outlined shrink-0 text-[#F0B90B]"
+      style={{ fontVariationSettings: "'FILL' 1", fontSize: size, lineHeight: 1 }}
+    >
+      verified
+    </span>
+  );
+}
+
 export default function App() {
   const initialPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '/';
   const hasReferralParam =
@@ -918,7 +932,10 @@ export default function App() {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#E2E2EA] truncate">{user.full_name}</div>
+                  <div className="flex items-center gap-1 text-xs font-semibold text-[#E2E2EA]">
+                    <span className="truncate">{user.full_name}</span>
+                    {user.kyc_status === 'VERIFIED' && <VerifiedBadge size={14} />}
+                  </div>
                   <div className="text-xs text-[#9B8F79] truncate">{user.email}</div>
                 </div>
               </div>
@@ -1010,8 +1027,9 @@ export default function App() {
               )}
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#E2E2EA] truncate leading-tight">
-                {user.full_name}
+              <div className="flex items-center gap-1 text-xs font-semibold text-[#E2E2EA] leading-tight">
+                <span className="truncate">{user.full_name}</span>
+                {user.kyc_status === 'VERIFIED' && <VerifiedBadge size={14} />}
               </div>
               <div className="text-xs text-[#9B8F79] truncate leading-tight mt-0.5 font-mono-tabular">
                 UID: {user.uid || user.id}
@@ -1333,11 +1351,18 @@ export default function App() {
                 title="Account menu"
                 className="h-10 w-10 rounded-full hover:bg-[#171717] transition-colors flex items-center justify-center gap-1 cursor-pointer"
               >
-                <span className="w-8 h-8 rounded-full bg-[#171717] overflow-hidden shrink-0 flex items-center justify-center">
-                  {user.avatar_url ? (
-                    <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
+                <span className="relative shrink-0">
+                  <span className="w-8 h-8 rounded-full bg-[#171717] overflow-hidden flex items-center justify-center">
+                    {user.avatar_url ? (
+                      <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
+                    )}
+                  </span>
+                  {user.kyc_status === 'VERIFIED' && (
+                    <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#0d0d0d]">
+                      <VerifiedBadge size={13} />
+                    </span>
                   )}
                 </span>
               </button>
@@ -1357,7 +1382,10 @@ export default function App() {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#E2E2EA] truncate">{user.full_name}</div>
+                        <div className="flex items-center gap-1 text-xs font-semibold text-[#E2E2EA]">
+                          <span className="truncate">{user.full_name}</span>
+                          {user.kyc_status === 'VERIFIED' && <VerifiedBadge size={14} />}
+                        </div>
                         <div className="text-xs font-mono-tabular text-[#9B8F79] truncate">
                           UID: {user.uid || user.id}
                         </div>
@@ -1527,11 +1555,18 @@ export default function App() {
             className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full shrink-0"
             aria-label="Open profile"
           >
-            <span className="w-8 h-8 rounded-full border border-[#262626] bg-[#171717] overflow-hidden flex items-center justify-center">
-              {user.avatar_url ? (
-                <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
+            <span className="relative shrink-0">
+              <span className="w-8 h-8 rounded-full border border-[#262626] bg-[#171717] overflow-hidden flex items-center justify-center">
+                {user.avatar_url ? (
+                  <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
+                )}
+              </span>
+              {user.kyc_status === 'VERIFIED' && (
+                <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#0d0d0d]">
+                  <VerifiedBadge size={13} />
+                </span>
               )}
             </span>
           </button>

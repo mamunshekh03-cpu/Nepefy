@@ -1134,7 +1134,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     user.kyc_status === 'VERIFIED' ? 'text-[#3FE397]' : 'text-[#F0B90B]'
                   }`}
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  {user.kyc_status === 'VERIFIED' ? (
+                    <span
+                      className="material-symbols-outlined shrink-0 text-[18px] leading-none text-[#F0B90B]"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
+                      role="img"
+                      aria-label="Verified profile"
+                      title="Verified profile"
+                    >
+                      verified
+                    </span>
+                  ) : (
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  )}
                   <span>{user.kyc_status === 'VERIFIED' ? 'Verified' : user.kyc_status || 'Unverified'}</span>
                 </span>
               </div>
