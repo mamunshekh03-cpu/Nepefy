@@ -133,12 +133,19 @@ public class QrScanActivity extends Activity implements Camera.PreviewCallback, 
     @Override
     public void surfaceCreated(SurfaceHolder holder) {
         hasSurface = true;
-        openCamera();
+        if (camera == null) {
+            openCamera();
+        } else {
+            startPreviewOnSurface(holder);
+        }
     }
 
     @Override
     public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
-        // no-op
+        // প্রিভিউ Runtime স্ক্রিনে স্ট্রেচ হয়ে বাঁকা দেখাতে পারে; সারফেস সাইজ
+        // ক্যামেরা প্রিভিউর aspect ratio-এর সাথে মিলিয়ে দিলে ছবি সোজা থাকে।
+        fitSurfaceToPreview(width, height);
+        startPreviewOnSurface(holder);
     }
 
     @Override
@@ -159,7 +166,7 @@ public class QrScanActivity extends Activity implements Camera.PreviewCallback, 
             Camera.Parameters params = camera.getParameters();
             List<Camera.Size> sizes = params.getSupportedPreviewSizes();
             if (sizes != null && !sizes.isEmpty()) {
-                Camera.Size best = pickOptimalPreviewSize(sizes, 1280, 720);
+                Camera.Size best = pickOptimalPreviewSize(sizes);
                 if (best != null) {
                     params.setPreviewSize(best.width, best.height);
                 }
@@ -172,13 +179,59 @@ public class QrScanActivity extends Activity implements Camera.PreviewCallback, 
             }
             camera.setParameters(params);
             camera.setDisplayOrientation(90);
-            camera.setPreviewDisplay(surfaceHolder);
-            camera.setPreviewCallback(this);
-            camera.startPreview();
+            startPreviewOnSurface(surfaceHolder);
+            fitSurfaceToPreview(surfaceView.getWidth(), surfaceView.getHeight());
         } catch (Exception e) {
             Toast.makeText(this, "Unable to access camera", Toast.LENGTH_LONG).show();
             finishCancelled();
         }
+    }
+
+    // সারফেস রি-ক্রিয়েশনের পরেও প্রিভিউ স্ক্রিনে সঠিকভাবে সংযুক্ত রাখে।
+    private void startPreviewOnSurface(SurfaceHolder holder) {
+        if (camera == null || holder == null) return;
+        try {
+            camera.setPreviewDisplay(holder);
+        } catch (Exception ignored) {
+        }
+        try {
+            camera.setPreviewCallback(this);
+        } catch (Exception ignored) {
+        }
+        try {
+            camera.startPreview();
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * প্রিভিউ বাফার রোটেশনের কথা মাথায় রেখে SurfaceView-এর সাইজ এমনভাবে ঠিক করে
+     * যে aspect ratio স্ক্রিনের সাথে স্ট্রেচ না হয়ে বরং ক্রপ/ফিট হয় — এতে ছবি
+     * বাঁকা (skewed) দেখায় না।
+     */
+    private void fitSurfaceToPreview(int viewWidth, int viewHeight) {
+        if (camera == null || viewWidth <= 0 || viewHeight <= 0) return;
+        Camera.Size previewSize;
+        try {
+            previewSize = camera.getParameters().getPreviewSize();
+        } catch (Exception e) {
+            return;
+        }
+        if (previewSize == null || previewSize.width <= 0 || previewSize.height <= 0) return;
+        // displayOrientation = 90° (portrait) হওয়ায় সেন্সর বাফার (w × h) ঘুরে
+        // দেখানো হয়: প্রদর্শিত width = বাফারের height, প্রদর্শিত height = বাফারের width।
+        float displayedAspect = (float) previewSize.height / (float) previewSize.width;
+        int targetWidth = viewWidth;
+        int targetHeight = Math.round(viewWidth / displayedAspect);
+        if (targetHeight < viewHeight) {
+            targetHeight = viewHeight;
+            targetWidth = Math.round(viewHeight * displayedAspect);
+        }
+        ViewGroup.LayoutParams current = surfaceView.getLayoutParams();
+        if (current != null && current.width == targetWidth && current.height == targetHeight) return;
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(targetWidth, targetHeight);
+        lp.gravity = android.view.Gravity.CENTER;
+        surfaceView.setLayoutParams(lp);
     }
 
     private int findBackCamera() {
@@ -193,20 +246,22 @@ public class QrScanActivity extends Activity implements Camera.PreviewCallback, 
         return count > 0 ? 0 : -1;
     }
 
-    private Camera.Size pickOptimalPreviewSize(List<Camera.Size> sizes, int targetWidth, int targetHeight) {
-        Camera.Size best = null;
-        double targetRatio = (double) targetHeight / targetWidth;
-        double minDiff = Double.MAX_VALUE;
+    // QR ডিকোডের জন্য 16:9, সর্বোচ্চ 1280 চওড়া প্রিভিউ সবচেয়ে ভালো; না পেলে সবচেয়ে বড়টি।
+    private Camera.Size pickOptimalPreviewSize(List<Camera.Size> sizes) {
+        Camera.Size preferred = null;
+        Camera.Size largest = null;
+        double targetRatio = 16.0 / 9.0;
         for (Camera.Size size : sizes) {
-            double ratio = (double) size.width / size.height;
-            double diff = Math.abs(ratio - targetRatio);
-            if (diff < minDiff) {
-                minDiff = diff;
-                best = size;
+            if (largest == null || (long) size.width * size.height > (long) largest.width * largest.height) {
+                largest = size;
             }
+            double ratio = (double) size.width / (double) size.height;
+            if (Math.abs(ratio - targetRatio) > 0.05) continue;
+            if (size.width > 1280) continue;
+            if (preferred == null || size.width > preferred.width) preferred = size;
         }
-        if (best == null) best = sizes.get(0);
-        return best;
+        if (preferred != null) return preferred;
+        return largest != null ? largest : sizes.get(0);
     }
 
     @Override

@@ -1,9 +1,29 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, AlertTriangle, CheckCircle2, Eye, EyeOff, KeyRound, Mail, QrCode, RefreshCw, ShieldCheck, User, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, AlertTriangle, CheckCircle2, Eye, EyeOff, KeyRound, Mail, QrCode, RefreshCw, ScanLine, ShieldCheck, User, X } from 'lucide-react';
 import { apiFetch, setStoredToken } from '../lib/api';
 import type { PlatformSettings, UserProfile } from '../types';
 import { NepefyLogo } from './NepefyLogo';
 import { LegalDocsModal, type LegalDocTab } from './LegalDocsModal';
+import { QrScannerModal } from './QrScannerModal';
+
+/** ডেস্কটপ/অন্য ডিভাইসে লগইন করা অবস্থায় দেখানো QR (`qr_claim`) থেকে সেশন আইডি ও সিক্রেট বের করে। */
+function parseClaimQrPayload(raw: string): { sessionId: string; secret: string } | null {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return null;
+  try {
+    const url = new URL(trimmed);
+    const sessionId = url.searchParams.get('qr_claim')?.trim() || '';
+    const secret = url.searchParams.get('s')?.trim() || '';
+    if (sessionId && secret) return { sessionId, secret };
+  } catch {
+    const matchId = trimmed.match(/qr_claim=([^&\s]+)/);
+    const matchSec = trimmed.match(/s=([^&\s]+)/);
+    if (matchId?.[1] && matchSec?.[1]) {
+      return { sessionId: decodeURIComponent(matchId[1]), secret: decodeURIComponent(matchSec[1]) };
+    }
+  }
+  return null;
+}
 
 interface LoginPageProps {
   onAuthenticated: (user: UserProfile) => void;
@@ -32,6 +52,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [qrSecondsLeft, setQrSecondsLeft] = useState(120);
   const [claimCodeInput, setClaimCodeInput] = useState('');
   const [claimBusy, setClaimBusy] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
   const [adminName, setAdminName] = useState('Master Administrator');
   const [adminEmail, setAdminEmail] = useState('');
@@ -71,6 +92,39 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       setError(err.message || 'Unable to generate QR login code.');
     } finally {
       setQrLoading(false);
+    }
+  };
+
+  // মোবাইল স্ক্যানার দিয়ে ডেস্কটপে দেখানো QR স্ক্যান করে সরাসরি এই ডিভাইসে লগইন।
+  const handleScannedLogin = async (raw: string) => {
+    setScanOpen(false);
+    setError(null);
+    setInfoNotice(null);
+    const claim = parseClaimQrPayload(raw);
+    const codeOnly = String(raw || '').replace(/\D/g, '');
+    const payload = claim
+      ? { sessionId: claim.sessionId, secret: claim.secret }
+      : codeOnly.length === 6
+      ? { pairCode: codeOnly }
+      : null;
+    if (!payload) {
+      setError(
+        'Unrecognized QR code. Open QR Device Connect on a device where you are already signed in, then scan that QR code.'
+      );
+      return;
+    }
+    setClaimBusy(true);
+    try {
+      const res = await apiFetch<{ token: string; user: UserProfile }>('/api/auth/qr/claim', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      setStoredToken(res.token);
+      onAuthenticated(res.user);
+    } catch (err: any) {
+      setError(err.message || 'This QR code is invalid or has expired.');
+    } finally {
+      setClaimBusy(false);
     }
   };
 
@@ -754,6 +808,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
+
+              {mode === 'LOGIN' && !needs2fa && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setInfoNotice(null);
+                    setScanOpen(true);
+                  }}
+                  className="w-full h-12 lg:h-10.5 rounded-xl lg:rounded-lg border border-[#262626] bg-[#171717] hover:border-[#F0B90B]/50 text-sm font-semibold text-[#E2E2EA] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                >
+                  <ScanLine className="w-4 h-4 text-[#F0B90B]" />
+                  <span>Scan QR Code to Sign In</span>
+                </button>
+              )}
             </form>
             )}
 
@@ -833,6 +902,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
         <LegalDocsModal open={legalOpen} initialTab={legalTab} onClose={() => setLegalOpen(false)} />
       </div>
+
+      <QrScannerModal
+        open={scanOpen}
+        title="Scan QR to Sign In"
+        subtitle="Scan the QR code shown on a device where you are already signed in."
+        onClose={() => setScanOpen(false)}
+        onResult={handleScannedLogin}
+      />
     </div>
   );
 };
