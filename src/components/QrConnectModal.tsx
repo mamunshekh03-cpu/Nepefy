@@ -57,12 +57,19 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
     expiresAt: number;
   } | null>(null);
   const [handoffLoading, setHandoffLoading] = useState(false);
-  const [handoffSecondsLeft, setHandoffSecondsLeft] = useState(120);
+  const [handoffSecondsLeft, setHandoffSecondsLeft] = useState(300);
+  // true হলে অন্য ডিভাইস কোডটি ব্যবহার করে লগইন সম্পন্ন করেছে।
+  const [handoffClaimed, setHandoffClaimed] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   // একই handoff সেশন বারবার রিফ্রেশ না করার জন্য (expiry-তে একবারই auto-rotate)।
   const handoffAutoRefreshRef = useRef<string | null>(null);
+  // onClose প্রতি render-এ নতুন function হতে পারে; auto-close timer স্থির রাখতে ref।
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   // মোবাইলের ক্যামেরা দিয়ে অন্য ডিভাইসের QR পড়ে সেটি অনুমোদন করা (Binance/Bybit স্টাইল)।
   useEffect(() => {
@@ -177,6 +184,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
   const loadHandoffQr = async () => {
     setHandoffLoading(true);
     setStatusMsg(null);
+    setHandoffClaimed(false);
     try {
       const res = await apiFetch<{
         sessionId: string;
@@ -230,7 +238,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
   }, [initialPair, open]);
 
   useEffect(() => {
-    if (!open || pendingPair || !handoff) return;
+    if (!open || pendingPair || !handoff || handoffClaimed) return;
     const t = window.setInterval(() => {
       const left = Math.max(0, Math.ceil((handoff.expiresAt - Date.now()) / 1000));
       setHandoffSecondsLeft(left);
@@ -242,7 +250,58 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
       }
     }, 1000);
     return () => window.clearInterval(t);
-  }, [open, pendingPair, handoff]);
+  }, [open, pendingPair, handoff, handoffClaimed]);
+
+  // অন্য ডিভাইস কোডটি ব্যবহার করে লগইন করলে এখানে সাথে সাথে জানানো হয়।
+  // আগে কোনো feedback ছিল না — কোড দেখানো স্ক্রিনটি বুঝতেই পারত না যে লগইন
+  // সফল হয়েছে, ফলে পপআপটি খোলাই থেকে যেত।
+  useEffect(() => {
+    if (!open || pendingPair || !handoff || handoffClaimed) return;
+    let cancelled = false;
+    let timer: number | null = null;
+
+    const poll = async () => {
+      if (cancelled) return;
+      if (Date.now() > handoff.expiresAt) return; // expired UI নিজেই দেখাবে
+      try {
+        const res = await apiFetch<{ status: string }>(
+          `/api/auth/qr/status/${encodeURIComponent(handoff.sessionId)}?s=${encodeURIComponent(handoff.secret)}`
+        );
+        if (cancelled) return;
+        if (res.status === 'CONSUMED') {
+          setHandoffClaimed(true);
+          setStatusMsg({ type: 'ok', text: 'Logged in on the other device. You can close this window.' });
+          try {
+            window.navigator.vibrate?.(60);
+          } catch {
+            //
+          }
+          return;
+        }
+      } catch {
+        // network / pruned row — expiry পর্যন্ত আবার চেষ্টা করা হয়
+      }
+      if (!cancelled) timer = window.setTimeout(poll, 2500);
+    };
+
+    timer = window.setTimeout(poll, 1500);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && !cancelled) void poll();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [open, pendingPair, handoff, handoffClaimed]);
+
+  // সফল হওয়ার পর পপআপটি নিজে থেকেই বন্ধ হয়ে যায় (ইউজারকে Done চাপতে হয় না)।
+  useEffect(() => {
+    if (!open || statusMsg?.type !== 'ok') return;
+    const t = window.setTimeout(() => onCloseRef.current(), 2600);
+    return () => window.clearTimeout(t);
+  }, [open, statusMsg]);
 
   const approveWithPayload = async (payload: { sessionId?: string; secret?: string; pairCode?: string }) => {
     if (busy) return;
@@ -288,14 +347,8 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
         </div>
 
         <div className="p-5 space-y-4">
-          {statusMsg && (
-            <div
-              className={`rounded-xl border px-3.5 py-3 text-xs flex items-start gap-2.5 ${
-                statusMsg.type === 'ok'
-                  ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
-                  : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
-              }`}
-            >
+          {statusMsg?.type === 'err' && (
+            <div className="rounded-xl border px-3.5 py-3 text-xs flex items-start gap-2.5 border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]">
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">{statusMsg.text}</div>
             </div>
@@ -321,13 +374,23 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
               </button>
             </div>
           ) : statusMsg?.type === 'ok' ? (
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-full h-11 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-sm font-bold"
-            >
-              Done
-            </button>
+            <div className="space-y-3.5 py-3 text-center">
+              <div className="mx-auto w-14 h-14 rounded-full bg-[#3FE397]/15 border border-[#3FE397]/30 text-[#3FE397] flex items-center justify-center">
+                <CheckCircle2 className="w-7 h-7" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-[#E2E2EA]">Login successful</p>
+                <p className="text-xs text-[#9B8F79] leading-relaxed">{statusMsg.text}</p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full h-11 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-sm font-bold"
+              >
+                Done
+              </button>
+              <p className="text-[11px] text-[#6B7280]">This window closes automatically…</p>
+            </div>
           ) : pendingPair ? (
             <div className="space-y-4">
               <div className="rounded-xl border border-[#F0B90B]/30 bg-[#F0B90B]/10 p-4 space-y-1.5 text-xs">
