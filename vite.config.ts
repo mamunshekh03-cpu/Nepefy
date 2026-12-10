@@ -1,6 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
@@ -83,20 +82,25 @@ export default defineConfig(() => {
           type: 'module',
         },
       }),
-      {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) return;
-          const distDir = path.resolve(process.cwd(), 'dist');
-          const srcAssets = path.resolve(process.cwd(), 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
-          }
+    ],
+    build: {
+      rollupOptions: {
+        output: {
+          // Split the rarely-changing React runtime into its own chunk so app
+          // code updates don't force returning visitors to re-download it.
+          manualChunks(id: string) {
+            const normalized = id.replace(/\\/g, '/');
+            if (
+              normalized.includes('/node_modules/react-dom/') ||
+              normalized.includes('/node_modules/react/')
+            ) {
+              return 'vendor-react';
+            }
+            return undefined;
+          },
         },
       },
-    ],
+    },
     resolve: {
       alias: {
         '@': path.resolve(process.cwd(), '.'),

@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Search, TrendingDown, TrendingUp } from 'lucide-react';
-import { formatUsd, getPriceDecimals } from '../lib/api';
+import { formatUsd, formatCompactUsd, getPriceDecimals } from '../lib/api';
 import type { MarketPair } from '../types';
 import { CryptoIcon } from './CryptoIcon';
 import { LiveCoinTicker } from './LiveCoinTicker';
@@ -27,14 +27,6 @@ const MARKET_SORTS: { key: MarketSort; label: string }[] = [
 const FEATURED_SYMBOLS = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT'] as const;
 
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
-
-const formatCompactTurnover = (value: number | undefined): string => {
-  const num = Number(value || 0);
-  if (num >= 1_000_000_000) return `$${(num / 1_000_000_000).toFixed(2)}B`;
-  if (num >= 1_000_000) return `$${(num / 1_000_000).toFixed(2)}M`;
-  if (num >= 1_000) return `$${(num / 1_000).toFixed(1)}K`;
-  return `$${formatUsd(num)}`;
-};
 
 export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   markets,
@@ -505,7 +497,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
         <div className="px-3.5 py-2">
           <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">TURNOVER</div>
           <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#E2E2EA] mt-0.5">
-            {formatCompactTurnover(activePair.turnover_24h)}
+            {formatCompactUsd(activePair.turnover_24h)}
           </div>
         </div>
       </div>
@@ -607,7 +599,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
                         {chg.toFixed(2)}%
                       </span>
                       <span className="hidden sm:block text-sm font-mono-tabular text-[#9B8F79] text-right min-w-[84px]">
-                        {formatCompactTurnover(pair.turnover_24h)}
+                        {formatCompactUsd(pair.turnover_24h)}
                       </span>
                     </div>
                   </button>

@@ -52,6 +52,15 @@ export function formatUsd(value: number, decimals = 2): string {
   });
 }
 
+/** Format a USD amount into a compact $1.2B / $3.4M / $5.6K string. */
+export function formatCompactUsd(value: number | undefined): string {
+  const num = Number(value || 0);
+  if (num >= 1_000_000_000) return `$${(num / 1_000_000_000).toFixed(2)}B`;
+  if (num >= 1_000_000) return `$${(num / 1_000_000).toFixed(2)}M`;
+  if (num >= 1_000) return `$${(num / 1_000).toFixed(1)}K`;
+  return `$${formatUsd(num)}`;
+}
+
 export function getPriceDecimals(price: number): number {
   const p = Number(price || 0);
   if (p <= 0) return 2;

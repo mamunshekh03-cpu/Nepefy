@@ -736,6 +736,7 @@ export default function App() {
       'funding',
       'p2p',
       'spot',
+      'market',
       'staking',
       'presale',
       'rewards',

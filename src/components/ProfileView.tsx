@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ErrorPopupModal } from './ErrorPopup';
-import QRCode from 'qrcode';
 import {
   Camera,
   Check,
@@ -604,6 +603,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       const res = await apiFetch<{ secret: string; otpauthUrl: string }>('/api/profile/2fa/setup', {
         method: 'POST',
       });
+      const { default: QRCode } = await import('qrcode');
       const qrUrl = await QRCode.toDataURL(res.otpauthUrl, {
         width: 192,
         margin: 1,

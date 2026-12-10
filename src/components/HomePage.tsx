@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import QRCode from 'qrcode';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -23,7 +22,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { apiFetch, formatUsd, getPriceDecimals } from '../lib/api';
+import { apiFetch, formatUsd, formatCompactUsd, getPriceDecimals } from '../lib/api';
 import { COUNTRIES } from '../lib/countries';
 import { SUPPORTED_FIAT_CODES } from '../lib/currencies';
 import type { MarketPair, PlatformSettings } from '../types';
@@ -56,14 +55,6 @@ const STAKING_PLANS = [
 
 const TICKER_STRIP_LIMIT = 7;
 const TOP_MARKET_COUNT = 10;
-
-const formatCompactTurnover = (value: number | undefined): string => {
-  const num = Number(value || 0);
-  if (num >= 1_000_000_000) return `$${(num / 1_000_000_000).toFixed(2)}B`;
-  if (num >= 1_000_000) return `$${(num / 1_000_000).toFixed(2)}M`;
-  if (num >= 1_000) return `$${(num / 1_000).toFixed(1)}K`;
-  return `$${formatUsd(num)}`;
-};
 
 export const HomePage: React.FC<HomePageProps> = ({
   markets,
@@ -168,19 +159,35 @@ export const HomePage: React.FC<HomePageProps> = ({
     if (params.get('download') === 'apk') {
       setDownloadModalOpen(true);
     }
+  }, []);
+
+  // Generate the download QR only while the modal is on screen, and load the
+  // (fairly heavy) `qrcode` library on demand so it never ships in the main
+  // bundle or runs during the initial landing-page paint.
+  useEffect(() => {
+    if (!downloadModalOpen || qrDataUrl || typeof window === 'undefined') return;
     const targetUrl = apkUrl
       ? apkUrl
       : apkAvailable
         ? `${window.location.origin}/downloads/nepefy.apk`
         : `${window.location.origin}/?download=apk`;
-    QRCode.toDataURL(targetUrl, {
-      width: 220,
-      margin: 1,
-      color: { dark: '#000000', light: '#ffffff' },
-    })
-      .then(setQrDataUrl)
+    let cancelled = false;
+    import('qrcode')
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(targetUrl, {
+          width: 220,
+          margin: 1,
+          color: { dark: '#000000', light: '#ffffff' },
+        })
+      )
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
       .catch(() => {});
-  }, [apkAvailable, apkUrl]);
+    return () => {
+      cancelled = true;
+    };
+  }, [downloadModalOpen, qrDataUrl, apkAvailable, apkUrl]);
 
   const tickerPairs = useMemo(() => markets.slice(0, TICKER_STRIP_LIMIT), [markets]);
 
@@ -723,7 +730,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                               {formatUsd(pair.low_24h || pair.current_price, dec)}
                             </td>
                             <td className="py-3.5 px-4 text-right font-mono-tabular text-xs text-[#9B8F79] whitespace-nowrap">
-                              {formatCompactTurnover(pair.turnover_24h)}
+                              {formatCompactUsd(pair.turnover_24h)}
                             </td>
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
                               <button
@@ -764,7 +771,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                               {pair.symbol}
                             </div>
                             <div className="text-xs text-[#9B8F79] truncate">
-                              {pair.name} · {formatCompactTurnover(pair.turnover_24h)}
+                              {pair.name} · {formatCompactUsd(pair.turnover_24h)}
                             </div>
                           </div>
                         </div>
@@ -855,6 +862,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                       alt="Nepefy institutional spot and market depth workstation"
                       referrerPolicy="no-referrer"
                       onError={() => setDeskImgFailed(true)}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover block"
                     />
                   ) : (
@@ -1121,6 +1130,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                     alt="Nepefy mobile cryptocurrency portfolio and candlestick interface"
                     referrerPolicy="no-referrer"
                     onError={() => setMobileImgFailed(true)}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover block"
                   />
                 ) : (
