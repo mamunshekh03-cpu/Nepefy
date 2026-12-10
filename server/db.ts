@@ -41,7 +41,35 @@ function readDotenvPostgresUrl(): string {
   }
 }
 
-let activePostgresUrl = parseValidPostgresUrl(process.env.DATABASE_URL) || readDotenvPostgresUrl();
+const isProductionEnv = process.env.NODE_ENV === 'production';
+// A DATABASE_URL that came from .env must not silently point a development run
+// at a remote (often production) database. This exact mistake happened:
+// `DATABASE_URL="" npx tsx server.ts` fell back to reading .env and connected
+// to the live Postgres. Remote dev databases now require an explicit opt-in.
+const allowDotenvDatabaseUrl =
+  isProductionEnv || process.env.ALLOW_DOTENV_DATABASE_URL === '1';
+
+let activePostgresUrl: string;
+{
+  const dotenvPostgresUrl = readDotenvPostgresUrl();
+  const envPostgresUrl = parseValidPostgresUrl(process.env.DATABASE_URL);
+  // dotenv/config already copied .env into process.env, so a match means the
+  // value was inherited from the file rather than supplied by the environment.
+  const envUrlCameFromDotenv = Boolean(
+    dotenvPostgresUrl && envPostgresUrl === dotenvPostgresUrl
+  );
+
+  activePostgresUrl = envPostgresUrl;
+  if (!allowDotenvDatabaseUrl && envUrlCameFromDotenv) {
+    activePostgresUrl = '';
+    console.warn(
+      '[db] DATABASE_URL came from .env; ignoring it in development and using local SQLite. ' +
+        'Set ALLOW_DOTENV_DATABASE_URL=1 to connect to that remote database.'
+    );
+  } else if (!activePostgresUrl && allowDotenvDatabaseUrl) {
+    activePostgresUrl = dotenvPostgresUrl;
+  }
+}
 export let isPostgres = Boolean(activePostgresUrl);
 
 export interface PreparedStatement {
@@ -553,7 +581,7 @@ export async function initDatabase(): Promise<void> {
           `[db] PostgreSQL unreachable (${primaryErr?.message || 'connection error'}). Refusing to fall back to SQLite in production.`
         );
       }
-      const dotenvUrl = readDotenvPostgresUrl();
+      const dotenvUrl = allowDotenvDatabaseUrl ? readDotenvPostgresUrl() : '';
       let recovered = false;
       if (dotenvUrl && dotenvUrl !== activePostgresUrl) {
         try {
