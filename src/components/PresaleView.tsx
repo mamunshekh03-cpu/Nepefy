@@ -629,14 +629,28 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                 </button>
               ))}
             </div>
-            <p className="mt-3.5 border-t border-white/[0.06] pt-3 flex items-start gap-1.5 text-[11px] leading-[16px] text-on-surface-variant">
-              <span className="material-symbols-outlined text-primary text-[15px] shrink-0 mt-px">info</span>
-              <span>
-                <strong className="text-on-surface font-semibold">How Lot Allocation Works:</strong> Apply for lots
-                before the draw — winning lots are credited after the draw, and non-winning principal refunds to
-                Claimable automatically.
-              </span>
-            </p>
+            <div className="mt-3.5 rounded-xl border border-[#F0B90B]/25 bg-[#F0B90B]/[0.07] px-3.5 py-3">
+              <div className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[#F0B90B] text-[17px]">lightbulb</span>
+                <span className="text-[12px] font-bold uppercase tracking-wide text-[#F0B90B]">
+                  How Lot Allocation Works
+                </span>
+              </div>
+              <ul className="mt-2 space-y-1.5">
+                {[
+                  'Apply for lots before the draw ends.',
+                  'If you win, your tokens are credited after the draw.',
+                  "If you don't win, your money is refunded to Claimable automatically.",
+                ].map((point) => (
+                  <li key={point} className="flex items-start gap-2 text-[12.5px] leading-[17px] text-on-surface">
+                    <span className="material-symbols-outlined text-[#3FE397] text-[16px] shrink-0 mt-px">
+                      check_circle
+                    </span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {/* Featured live IPO */}
