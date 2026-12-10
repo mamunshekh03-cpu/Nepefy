@@ -629,6 +629,14 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                 </button>
               ))}
             </div>
+            <p className="mt-3.5 border-t border-white/[0.06] pt-3 flex items-start gap-1.5 text-[11px] leading-[16px] text-on-surface-variant">
+              <span className="material-symbols-outlined text-primary text-[15px] shrink-0 mt-px">info</span>
+              <span>
+                <strong className="text-on-surface font-semibold">How Lot Allocation Works:</strong> Apply for lots
+                before the draw — winning lots are credited after the draw, and non-winning principal refunds to
+                Claimable automatically.
+              </span>
+            </p>
           </div>
 
           {/* Featured live IPO */}
@@ -695,15 +703,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             )}
           </section>
 
-          {/* How lot allocation works — simple line */}
-          <p className="flex items-start gap-1.5 text-[12px] leading-[17px] text-on-surface-variant px-1">
-            <span className="material-symbols-outlined text-primary text-[16px] shrink-0 mt-px">info</span>
-            <span>
-              <strong className="text-on-surface font-semibold">How Lot Allocation Works:</strong> Apply for lots before
-              the draw — winning lots are credited after the draw, and non-winning principal refunds to Claimable
-              automatically.
-            </span>
-          </p>
+
         </div>
       )}
 
