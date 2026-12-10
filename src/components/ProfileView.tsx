@@ -885,6 +885,37 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           )}
         </div>
 
+        {/* Security Score */}
+        <div className="bg-surface-container rounded-xl p-3.5 shadow-sm">
+          <div className="flex items-center justify-between mb-1.5">
+            <div className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-secondary">shield_lock</span>
+              <span className="text-[12px] leading-[16px] text-on-surface font-semibold">
+                Security Score: {isProfileVerified ? 'High' : 'Partial'}
+              </span>
+            </div>
+            <span className="text-[12px] leading-[16px] text-secondary font-semibold font-mono-tabular">
+              {verificationPct}%
+            </span>
+          </div>
+          <div
+            className="w-full h-1.5 bg-surface-highest rounded-full overflow-hidden"
+            role="progressbar"
+            aria-valuenow={verificationPct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Security score"
+          >
+            <div
+              className="h-full bg-gradient-to-r from-primary via-secondary to-secondary-container rounded-full transition-all duration-700"
+              style={{ width: `${verificationPct}%` }}
+            />
+          </div>
+          <div className="mt-1.5 text-[11px] leading-[14px] text-on-surface-variant">
+            {completedStepsCount} of {totalStepsCount} protections active
+          </div>
+        </div>
+
         {/* Identity verification status */}
         {(() => {
           const latestKyc = kycSubmissions[0] || user.kyc_submission || null;
