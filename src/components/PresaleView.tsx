@@ -576,16 +576,16 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
       {tab === 'DASHBOARD' && (
         <div className="space-y-5">
           {/* Portfolio summary card */}
-          <div className="rounded-2xl bg-gradient-to-br from-[#FFD87F] via-[#F0B90B] to-[#C98F04] p-4 sm:p-5 text-[#1a1200] shadow-[0_18px_36px_-20px_rgba(240,185,11,0.55)]">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-4 sm:p-5 shadow-[0_10px_26px_-22px_rgba(0,0,0,0.95)]">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#1a1200]/60">
+                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-on-surface-variant">
                   Total Win Lot Value
                 </div>
-                <div className="mt-1 text-[28px] leading-[32px] font-extrabold font-mono-tabular tracking-tight">
+                <div className="mt-1 text-[28px] leading-[32px] font-extrabold font-mono-tabular tracking-tight text-on-surface">
                   ${formatUsd(totalWinValue)}
                 </div>
-                <div className="mt-1 text-[12px] font-medium text-[#1a1200]/70 font-mono-tabular">
+                <div className="mt-1 text-[12px] font-medium text-on-surface-variant font-mono-tabular">
                   Committed ${formatUsd(totalCommitted)} · {totalLotsHeld} lot{totalLotsHeld === 1 ? '' : 's'} · {winLots} win lot
                   {winLots === 1 ? '' : 's'}
                 </div>
@@ -594,7 +594,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                 {roiPct !== null && (
                   <span
                     className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold font-mono-tabular ${
-                      roiPct >= 0 ? 'bg-[#1a1200] text-[#3FE397]' : 'bg-[#1a1200] text-[#ff8a8a]'
+                      roiPct >= 0 ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff8a8a]'
                     }`}
                   >
                     <span className="material-symbols-outlined text-[13px]">{roiPct >= 0 ? 'trending_up' : 'trending_down'}</span>
@@ -604,7 +604,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                 )}
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                    kycVerified ? 'bg-[#1a1200]/85 text-[#FFD87F]' : 'bg-white/40 text-[#1a1200]'
+                    kycVerified ? 'bg-[#F0B90B]/15 text-[#F0B90B]' : 'bg-[#262626] text-on-surface-variant'
                   }`}
                 >
                   <span className="material-symbols-outlined text-[13px]">{kycVerified ? 'verified' : 'pending'}</span>
@@ -622,10 +622,10 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                   key={tile.label}
                   type="button"
                   onClick={() => setTab(tile.target)}
-                  className="rounded-xl bg-[#1a1200]/10 hover:bg-[#1a1200]/15 transition-colors px-3 py-2.5 text-left"
+                  className="rounded-xl bg-[#171717] border border-white/[0.05] hover:border-[#F0B90B]/30 transition-colors px-3 py-2.5 text-left"
                 >
-                  <div className="text-[10px] font-bold uppercase tracking-wide text-[#1a1200]/55">{tile.label}</div>
-                  <div className="text-[17px] leading-[22px] font-extrabold font-mono-tabular">{tile.value}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-wide text-on-surface-variant">{tile.label}</div>
+                  <div className="text-[17px] leading-[22px] font-extrabold font-mono-tabular text-on-surface">{tile.value}</div>
                 </button>
               ))}
             </div>
