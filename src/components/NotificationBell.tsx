@@ -342,7 +342,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                             <p className="mt-0.5 text-[13px] leading-relaxed text-on-surface-variant">{n.message}</p>
                           </div>
                         </div>
-                        <div className="mt-2 flex items-center gap-1 pt-0.5 text-[11px] text-on-surface-variant">
+                        <div className="mt-2 flex items-center justify-end gap-1 pt-0.5 text-[11px] text-on-surface-variant">
                           <span className="material-symbols-outlined shrink-0 text-[14px]">schedule</span>
                           <span className="truncate">{getDayInfo(n.created_at).timeLabel}</span>
                         </div>
