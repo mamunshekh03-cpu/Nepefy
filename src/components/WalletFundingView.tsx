@@ -928,7 +928,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               );
             })()}
 
-            {/* My Assets: one simple list, USDT shown once with its total balance */}
+            {/* My Assets: USDT broken out by account (Available / Stake / IPO / Profit),
+                with spot coin holdings grouped under Trade */}
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-[18px] leading-[24px] font-semibold text-on-surface">My Assets</h3>
@@ -957,48 +958,74 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </div>
 
               {(() => {
-                const coinItems: Array<{
+                type AssetRow = {
                   key: string;
-                  symbol: string;
-                  name: string;
+                  iconSymbol: string;
+                  title: string;
+                  subtitle: string;
                   qtyText: string;
                   usdValue: number;
-                }> = [];
+                  kind: 'bucket' | 'coin';
+                };
 
-                // USDT is shown once with the total across wallet + stake/IPO,
-                // instead of separate Funding/Stake rows with the same icon.
-                const earnUsdt = activeStakePrincipal + Number(user.profit_balance || 0) + presalePrincipal;
-                const totalUsdt =
-                  user.main_balance + user.locked_balance + user.claimable_balance + earnUsdt;
-                coinItems.push({
-                  key: 'usdt',
-                  symbol: 'USDT',
-                  name: 'Tether',
-                  qtyText: `${formatUsd(totalUsdt)} USDT`,
-                  usdValue: totalUsdt,
+                const profitBalance = Number(user.profit_balance || 0);
+                const bucket = (
+                  key: string,
+                  title: string,
+                  value: number
+                ): AssetRow => ({
+                  key,
+                  iconSymbol: 'USDT',
+                  title,
+                  subtitle: 'USDT',
+                  qtyText: `${formatUsd(value)} USDT`,
+                  usdValue: value,
+                  kind: 'bucket',
                 });
 
-                for (const h of holdings) {
+                const coinItems: AssetRow[] = holdings.map((h) => {
                   const livePrice = livePriceByAsset.get(h.asset) ?? h.avg_entry_price;
-                  const usdVal = Number(h.quantity || 0) * Number(livePrice || 0);
                   const mkt = markets.find((m) => m.base_asset === h.asset);
-                  coinItems.push({
-                    key: `spot-${h.asset}`,
-                    symbol: h.asset,
-                    name: mkt?.name || h.asset,
+                  return {
+                    key: `coin-${h.asset}`,
+                    iconSymbol: h.asset,
+                    title: h.asset,
+                    subtitle: mkt?.name || h.asset,
                     qtyText: `${Number(h.quantity || 0).toFixed(4)} ${h.asset}`,
-                    usdValue: usdVal,
-                  });
-                }
+                    usdValue: Number(h.quantity || 0) * Number(livePrice || 0),
+                    kind: 'coin' as const,
+                  };
+                });
+                coinItems.sort((a, b) => b.usdValue - a.usdValue);
+
+                // Display order: Available, then Trade coins, then Stake / IPO /
+                // Profit. Locked & Claimable appear only while they hold funds.
+                const orderedItems: AssetRow[] = [
+                  bucket('available', 'Available Balance', user.main_balance),
+                  ...coinItems,
+                  bucket('stake', 'Stake', activeStakePrincipal),
+                  bucket('ipo', 'IPO', presalePrincipal),
+                  bucket('profit', 'Profit', profitBalance),
+                  ...(user.locked_balance > 0
+                    ? [bucket('locked', 'Locked Funds', user.locked_balance)]
+                    : []),
+                  ...(user.claimable_balance > 0
+                    ? [bucket('claimable', 'Claimable', user.claimable_balance)]
+                    : []),
+                ];
 
                 const q = assetSearch.trim().toLowerCase();
-                const visibleAssets = coinItems
-                  .filter((item) => {
-                    if (hideSmallBalances && item.usdValue < 10) return false;
-                    if (q && !item.symbol.toLowerCase().includes(q) && !item.name.toLowerCase().includes(q)) return false;
-                    return true;
-                  })
-                  .sort((a, b) => b.usdValue - a.usdValue);
+                const visibleAssets = orderedItems.filter((item) => {
+                  if (hideSmallBalances && item.usdValue < 10) return false;
+                  if (
+                    q &&
+                    !item.title.toLowerCase().includes(q) &&
+                    !item.subtitle.toLowerCase().includes(q) &&
+                    !item.iconSymbol.toLowerCase().includes(q)
+                  )
+                    return false;
+                  return true;
+                });
 
                 if (visibleAssets.length === 0) {
                   return (
@@ -1012,27 +1039,44 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
                 return (
                   <div className="bg-black rounded-xl border border-[#1a1a1a] divide-y divide-[#1a1a1a] overflow-hidden">
-                    {visibleAssets.map((item) => (
-                      <div key={item.key} className="px-4 py-3.5 flex items-center gap-3">
-                        <CryptoIcon symbol={item.symbol} className="w-9 h-9 shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <div className="text-[15px] leading-[20px] font-semibold text-on-surface truncate">
-                            {item.symbol}
+                    {visibleAssets.map((item, idx) => {
+                      const showTradeLabel =
+                        item.kind === 'coin' &&
+                        (idx === 0 || visibleAssets[idx - 1].kind !== 'coin');
+                      return (
+                        <React.Fragment key={item.key}>
+                          {showTradeLabel && (
+                            <div className="px-4 py-2 bg-[#0a0a0a] flex items-center justify-between gap-3">
+                              <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                                Trade
+                              </span>
+                              <span className="text-[11px] leading-[14px] text-on-surface-variant tabular-nums font-mono-tabular">
+                                {hideBalance ? '••••' : `$${formatUsd(spotTradingBalance)}`}
+                              </span>
+                            </div>
+                          )}
+                          <div className="px-4 py-3.5 flex items-center gap-3">
+                            <CryptoIcon symbol={item.iconSymbol} className="w-9 h-9 shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <div className="text-[15px] leading-[20px] font-semibold text-on-surface truncate">
+                                {item.title}
+                              </div>
+                              <div className="text-[12px] leading-[16px] text-on-surface-variant truncate">
+                                {item.subtitle}
+                              </div>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <div className="text-[15px] leading-[20px] font-semibold text-on-surface tabular-nums font-mono-tabular">
+                                {hideBalance ? '••••' : `$${formatUsd(item.usdValue)}`}
+                              </div>
+                              <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">
+                                {hideBalance ? '••••' : item.qtyText}
+                              </div>
+                            </div>
                           </div>
-                          <div className="text-[12px] leading-[16px] text-on-surface-variant truncate">
-                            {item.name}
-                          </div>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <div className="text-[15px] leading-[20px] font-semibold text-on-surface tabular-nums font-mono-tabular">
-                            {hideBalance ? '••••' : `$${formatUsd(item.usdValue)}`}
-                          </div>
-                          <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">
-                            {hideBalance ? '••••' : item.qtyText}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+                        </React.Fragment>
+                      );
+                    })}
                   </div>
                 );
               })()}
