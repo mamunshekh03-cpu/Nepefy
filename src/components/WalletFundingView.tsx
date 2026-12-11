@@ -388,8 +388,28 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [platformSettings, setPlatformSettings] = useState<PlatformSettings | null>(null);
   const [presalePrincipal, setPresalePrincipal] = useState(0);
   const [activeStakePrincipal, setActiveStakePrincipal] = useState(0);
+  // Live Binance P2P USDT/BDT rate (same endpoint/source as the Overview page) so both pages show the same value.
+  const [usdtBdtRate, setUsdtBdtRate] = useState<number>(() => getCurrencyMeta('BDT').referenceRatePerUsdt);
+  useEffect(() => {
+    let active = true;
+    const loadRate = () => {
+      apiFetch<{ rate?: number }>('/api/rates/usdt-bdt')
+        .then((res) => {
+          const rate = Number(res?.rate || 0);
+          if (active && Number.isFinite(rate) && rate > 0) setUsdtBdtRate(rate);
+        })
+        .catch(() => {});
+    };
+    loadRate();
+    const timer = window.setInterval(loadRate, 5 * 60 * 1000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
   const displayCurrency = getCountryShortCode(user.country) || 'USD';
   const displayMeta = getCurrencyMeta(displayCurrency);
+  const fiatRatePerUsdt = displayCurrency === 'BDT' ? usdtBdtRate : displayMeta.referenceRatePerUsdt;
   const livePriceByAsset = useMemo(
     () => new Map(markets.map((market) => [market.base_asset, market.current_price])),
     [markets],
@@ -847,7 +867,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         ? '••••••••'
                         : displayCurrency === 'USD'
                           ? `≈ $${formatUsd(totalWalletEquity)} USD`
-                          : `≈ ${formatFiatAmount(totalWalletEquity * displayMeta.referenceRatePerUsdt, displayCurrency)} ${displayCurrency}`}
+                          : `≈ ${formatFiatAmount(totalWalletEquity * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
                     </p>
                   </div>
 
@@ -2216,7 +2236,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
           </div>
           {displayCurrency !== 'USD' && (
             <div className="text-xs font-mono-tabular text-[#9B8F79] text-right shrink-0">
-              ≈ {formatFiatAmount(spotTradingBalance * displayMeta.referenceRatePerUsdt, displayCurrency)} {displayCurrency}
+              ≈ {formatFiatAmount(spotTradingBalance * fiatRatePerUsdt, displayCurrency)} {displayCurrency}
             </div>
           )}
         </div>
@@ -2456,7 +2476,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <span>Min: ${formatUsd(minDepositUsd)} USDT</span>
                     {displayCurrency !== 'USD' && parsedDepAmount > 0 && (
                       <span className="text-[#D3C5AC] font-medium">
-                        ≈ {formatFiatAmount(parsedDepAmount * displayMeta.referenceRatePerUsdt, displayCurrency)} {displayCurrency}
+                        ≈ {formatFiatAmount(parsedDepAmount * fiatRatePerUsdt, displayCurrency)} {displayCurrency}
                       </span>
                     )}
                     <span>Max: ${formatUsd(maxDepositUsd)} USDT</span>
@@ -2619,7 +2639,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   <span className="font-mono-tabular">Min: ${formatUsd(minWithdrawUsd)} USDT</span>
                   {displayCurrency !== 'USD' && parsedWdrAmount > 0 && (
                     <span className="font-mono-tabular text-[#D3C5AC] font-medium">
-                      ≈ {formatFiatAmount(parsedWdrAmount * displayMeta.referenceRatePerUsdt, displayCurrency)} {displayCurrency}
+                      ≈ {formatFiatAmount(parsedWdrAmount * fiatRatePerUsdt, displayCurrency)} {displayCurrency}
                     </span>
                   )}
                   <span className="font-mono-tabular">Max: ${formatUsd(maxWithdrawable)}</span>
@@ -2747,7 +2767,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   <span className="font-mono-tabular">Flat fee: ${formatUsd(sendFeeUsd)} USDT</span>
                   {displayCurrency !== 'USD' && parsedSendAmount > 0 && (
                     <span className="font-mono-tabular text-[#D3C5AC] font-medium">
-                      ≈ {formatFiatAmount(parsedSendAmount * displayMeta.referenceRatePerUsdt, displayCurrency)} {displayCurrency}
+                      ≈ {formatFiatAmount(parsedSendAmount * fiatRatePerUsdt, displayCurrency)} {displayCurrency}
                     </span>
                   )}
                   <span className="font-mono-tabular">Max: ${formatUsd(maxSendable)}</span>
