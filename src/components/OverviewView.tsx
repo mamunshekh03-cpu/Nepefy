@@ -612,6 +612,22 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 >
                   {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
                 </div>
+                <div className="mt-1 flex justify-end">
+                  <span
+                    className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold font-mono-tabular ${
+                      todayPnlPct >= 0
+                        ? 'bg-[#3FE397]/10 text-secondary'
+                        : 'bg-[#ff3b3b]/10 text-error'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[11px] leading-none">
+                      {todayPnlPct >= 0 ? 'arrow_drop_up' : 'arrow_drop_down'}
+                    </span>
+                    {hideBalance
+                      ? '••••'
+                      : `${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%`}
+                  </span>
+                </div>
               </div>
             </div>
 
