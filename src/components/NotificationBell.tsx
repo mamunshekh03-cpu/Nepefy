@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Bell } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
@@ -245,6 +245,51 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
     };
   }, [open]);
 
+  // Mobile: make the notification panel participate in browser/app back/forward navigation.
+  const overlayHistoryRef = useRef<'idle' | 'pushed'>('idle');
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    if (!mq.matches) return;
+
+    const cur = (window.history.state || {}) as { nepefyOverlay?: string };
+
+    if (open) {
+      if (cur.nepefyOverlay !== 'notifications') {
+        window.history.pushState({ ...window.history.state, nepefyOverlay: 'notifications' }, '', window.location.href);
+        overlayHistoryRef.current = 'pushed';
+      } else {
+        overlayHistoryRef.current = 'pushed';
+      }
+    } else {
+      if (overlayHistoryRef.current === 'pushed' && cur.nepefyOverlay === 'notifications') {
+        overlayHistoryRef.current = 'idle';
+        window.history.back();
+      } else {
+        overlayHistoryRef.current = 'idle';
+      }
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    if (!mq.matches) return;
+    const onPopState = (e: PopStateEvent) => {
+      const st = (e.state || {}) as { nepefyOverlay?: string };
+      if (st.nepefyOverlay === 'notifications') {
+        overlayHistoryRef.current = 'pushed';
+        setOpen(true);
+      } else if (overlayHistoryRef.current === 'pushed') {
+        overlayHistoryRef.current = 'idle';
+        setOpen(false);
+        setCreateOpen(false);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const handleMarkAll = async () => {
     if (unreadCount <= 0 || markingAll) return;
     setMarkingAll(true);
@@ -386,11 +431,11 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
     <div
       ref={panelRef}
       data-notif-panel
-      className="fixed inset-0 z-[80] overflow-y-auto bg-[#000000] text-left sm:inset-auto sm:right-3 sm:top-[68px] sm:max-h-[80vh] sm:w-[440px] sm:rounded-2xl sm:border sm:border-[#262626] sm:bg-[#0a0a0a] sm:shadow-2xl"
+      className="fixed inset-0 z-[80] overflow-y-auto bg-[#0d0d0d] text-left sm:inset-auto sm:right-3 sm:top-[68px] sm:max-h-[80vh] sm:w-[440px] sm:rounded-2xl sm:border sm:border-[#262626] sm:bg-[#0a0a0a] sm:shadow-2xl"
     >
       {/* Mobile header */}
-      <div className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-[#262626] bg-[#000000]/90 px-4 backdrop-blur-md sm:hidden">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-[#262626] bg-[#0d0d0d]/95 px-3 backdrop-blur-md sm:hidden">
+        <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"
             aria-label="Close notifications"
@@ -399,22 +444,24 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
           >
             <span className="material-symbols-outlined text-[22px]">arrow_back</span>
           </button>
-          <h3 className="truncate text-[17px] font-semibold text-on-surface">Notification &amp; Alert Center</h3>
+          <div className="min-w-0">
+            <h3 className="truncate text-[16px] font-semibold text-on-surface">Notifications</h3>
+            {unreadCount > 0 && (
+              <p className="text-[11px] text-[#9B8F79]">{unreadCount} unread</p>
+            )}
+          </div>
         </div>
         <button
           type="button"
-          aria-label="Help & Support"
-          onClick={() => {
-            setOpen(false);
-            onNavigateTab('support');
-          }}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:text-[#F0B90B]"
+          disabled={unreadCount <= 0 || markingAll}
+          onClick={handleMarkAll}
+          className="shrink-0 rounded-full px-2.5 py-1.5 text-[12px] font-medium text-[#F0B90B] transition-colors hover:bg-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <span className="material-symbols-outlined text-[22px]">help_outline</span>
+          {markingAll ? 'Marking...' : 'Mark all read'}
         </button>
       </div>
 
-      <div className="px-4 pb-8 pt-4">
+      <div className="px-3 pb-6 pt-3 sm:px-4 sm:pb-8 sm:pt-4">
         {/* Desktop title row */}
         <div className="mb-3 hidden items-center justify-between gap-3 sm:flex">
           <div>
@@ -433,8 +480,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
           </button>
         </div>
 
-        {/* Unread ribbon */}
-        <div className="mb-4 flex items-center justify-between px-0.5">
+        {/* Unread ribbon (desktop) */}
+        <div className="mb-3 hidden items-center justify-between px-0.5 sm:mb-4 sm:flex">
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#F0B90B]" />
             <span className="text-[11px] font-medium tracking-wide text-on-surface-variant">
@@ -836,6 +883,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
     </div>
   );
 
+  const unreadBadge = unreadCount > 99 ? '99+' : String(unreadCount);
+
   return (
     <div className="relative shrink-0" ref={containerRef}>
       <button
@@ -852,7 +901,9 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
       >
         <Bell className={`h-5 w-5 ${unreadCount > 0 ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
         {unreadCount > 0 && (
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[#0d0d0d] bg-[#F0B90B]" />
+          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#F0B90B] px-1 text-[10px] font-bold leading-none text-[#0d0d0d] ring-2 ring-[#0d0d0d]">
+            {unreadBadge}
+          </span>
         )}
       </button>
 

@@ -752,7 +752,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   };
 
   const activeMeta = sectionMeta[subTab];
-  const countryShortCode = getCountryShortCode(user.country);
+  const countryShortCode = getCountryShortCode(user.country) || 'USD';
 
   const missingPersonalFields: string[] = [];
   if (!user.full_name || user.full_name.trim().length < 2) missingPersonalFields.push('Full Name');
