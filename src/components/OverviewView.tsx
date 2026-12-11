@@ -576,15 +576,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   </span>
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('funding')}
-                className="flex shrink-0 items-center gap-0.5 rounded-full border border-white/[0.08] bg-black/30 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#D3C5AC] transition-colors hover:border-[#F0B90B]/40 hover:text-primary"
-              >
-                <span>Wallet</span>
-                <span className="material-symbols-outlined text-[13px] leading-none">chevron_right</span>
-              </button>
             </div>
 
             <div className="mt-1.5 flex items-end justify-between gap-3">
