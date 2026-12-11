@@ -14,25 +14,12 @@ interface NotificationBellProps {
   onOpen?: () => void;
 }
 
-type NotifFilter = 'all' | 'price' | 'orders' | 'system' | 'campaign';
+type NotifFilter = 'unread' | 'read';
 
 const PUSH_PREF_KEY = 'nepefy_push_enabled';
 
-function categoryMatchesFilter(category: UserNotification['category'], filter: NotifFilter): boolean {
-  switch (filter) {
-    case 'all':
-      return true;
-    case 'price':
-      return category === 'PRICE_ALERT';
-    case 'orders':
-      return category === 'TRADING' || category === 'P2P';
-    case 'system':
-      return category === 'SYSTEM' || category === 'SECURITY' || category === 'KYC' || category === 'FUNDING';
-    case 'campaign':
-      return category === 'STAKING' || category === 'REWARDS';
-    default:
-      return true;
-  }
+function matchesReadFilter(isRead: number, filter: NotifFilter): boolean {
+  return filter === 'unread' ? isRead === 0 : isRead !== 0;
 }
 
 function getCategoryMeta(category: UserNotification['category']): { icon: string; tint: string; dot: string } {
@@ -136,7 +123,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
   onOpen,
 }) => {
   const [open, setOpen] = useState(false);
-  const [filter, setFilter] = useState<NotifFilter>('all');
+  const [filter, setFilter] = useState<NotifFilter>('unread');
   const [markingAll, setMarkingAll] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(() => isNotificationSoundEnabled());
   const [pushEnabled, setPushEnabled] = useState<boolean>(() => {
@@ -387,18 +374,12 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
   };
 
   const counts = useMemo(() => {
-    const by = (f: NotifFilter) => notifications.filter((n) => categoryMatchesFilter(n.category, f)).length;
-    return {
-      all: notifications.length,
-      price: by('price'),
-      orders: by('orders'),
-      system: by('system'),
-      campaign: by('campaign'),
-    };
+    const unread = notifications.filter((n) => n.is_read === 0).length;
+    return { unread, read: notifications.length - unread };
   }, [notifications]);
 
   const filtered = useMemo(
-    () => notifications.filter((n) => categoryMatchesFilter(n.category, filter)),
+    () => notifications.filter((n) => matchesReadFilter(n.is_read, filter)),
     [notifications, filter]
   );
 
@@ -514,33 +495,18 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
           className="-mx-4 mb-5 flex items-center gap-2 overflow-x-auto px-4 py-0.5"
           style={{ scrollbarWidth: 'none' }}
         >
-          <button type="button" onClick={() => setFilter('all')} className={chipClass(filter === 'all')}>
-            <span>All ({counts.all})</span>
+          <button type="button" onClick={() => setFilter('unread')} className={chipClass(filter === 'unread')}>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F0B90B]" />
+            <span>Unread ({counts.unread})</span>
           </button>
-          <button type="button" onClick={() => setFilter('price')} className={chipClass(filter === 'price')}>
-            <span className="material-symbols-outlined text-[15px] text-[#3FE397]">trending_up</span>
-            <span>Price Alerts</span>
-            {notifications.some((n) => n.category === 'PRICE_ALERT' && n.is_read === 0) && (
-              <span className="h-1.5 w-1.5 rounded-full bg-[#3FE397]" />
-            )}
-          </button>
-          <button type="button" onClick={() => setFilter('orders')} className={chipClass(filter === 'orders')}>
-            <span className="material-symbols-outlined text-[15px] text-[#F0B90B]">swap_horiz</span>
-            <span>Orders</span>
-          </button>
-          <button type="button" onClick={() => setFilter('system')} className={chipClass(filter === 'system')}>
-            <span className="material-symbols-outlined text-[15px] text-[#ff6b6b]">shield</span>
-            <span>System</span>
-          </button>
-          <button type="button" onClick={() => setFilter('campaign')} className={chipClass(filter === 'campaign')}>
-            <span className="material-symbols-outlined text-[15px] text-[#F0B90B]">rocket_launch</span>
-            <span>Stake &amp; Rewards</span>
+          <button type="button" onClick={() => setFilter('read')} className={chipClass(filter === 'read')}>
+            <span className="material-symbols-outlined text-[15px]">done_all</span>
+            <span>Read ({counts.read})</span>
           </button>
         </div>
 
         {/* Active Price Alerts */}
-        {(filter === 'all' || filter === 'price') && (
-          <section className="mb-6">
+        <section className="mb-6">
             <div className="mb-2 flex items-center justify-between px-0.5">
               <div className="flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-[18px] text-[#F0B90B]">notifications_active</span>
@@ -648,8 +614,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                 <span>Create New Alert</span>
               </button>
             </div>
-          </section>
-        )}
+        </section>
 
         {/* Notifications feed */}
         {notifications.length === 0 ? (
@@ -667,9 +632,13 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#171717]">
               <span className="material-symbols-outlined text-[28px] text-on-surface-variant">notifications_off</span>
             </div>
-            <h4 className="mb-1 text-[15px] font-semibold text-on-surface">No Notifications Found</h4>
+            <h4 className="mb-1 text-[15px] font-semibold text-on-surface">
+              {filter === 'unread' ? 'No Unread Notifications' : 'No Read Notifications'}
+            </h4>
             <p className="mx-auto max-w-xs text-[12px] leading-relaxed text-on-surface-variant">
-              There are currently no alerts in this category. New events will appear here in real time.
+              {filter === 'unread'
+                ? 'You are all caught up. New events will appear here in real time.'
+                : 'Notifications you mark as read will appear here.'}
             </p>
           </div>
         ) : (
