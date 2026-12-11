@@ -1799,7 +1799,15 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               </div>
 
               {/* Total (USDT) Input */}
-              <div className="flex items-center justify-between bg-surface-container rounded-lg px-2 py-1.5">
+              <div className="flex items-center bg-surface-container rounded-lg px-1.5 py-1">
+                <button
+                  type="button"
+                  aria-label="Decrease Total"
+                  onClick={() => nudgeTotal(-1)}
+                  className="w-7 h-8 flex items-center justify-center text-outline hover:text-on-surface font-bold text-lg"
+                >
+                  -
+                </button>
                 <div className="flex flex-col text-left flex-1 min-w-0">
                   <span className="text-[10px] text-outline leading-tight">Total (USDT)</span>
                   <input
@@ -1811,6 +1819,14 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     className="w-full bg-transparent text-[14px] leading-[20px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular placeholder:text-outline/50 p-0 border-0 focus:ring-0"
                   />
                 </div>
+                <button
+                  type="button"
+                  aria-label="Increase Total"
+                  onClick={() => nudgeTotal(1)}
+                  className="w-7 h-8 flex items-center justify-center text-outline hover:text-on-surface font-bold text-lg"
+                >
+                  +
+                </button>
                 <span className="text-[11px] text-on-surface-variant font-semibold ml-1">USDT</span>
               </div>
 
@@ -2166,6 +2182,17 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   {pnlPct.toFixed(1)}%)
                                 </span>
                               </div>
+                            </div>
+
+                            <div className="flex items-center justify-between border-t border-outline-variant/20 pt-1.5">
+                              <span className="text-[10px] text-outline">Trade (USDT)</span>
+                              <span className="text-[12px] tabular-nums font-mono-tabular">
+                                <span className="font-semibold text-on-surface">${formatUsd(costBasis)}</span>
+                                <span className="text-outline font-medium">
+                                  {' · Live $'}
+                                  {formatUsd(currentValue)}
+                                </span>
+                              </span>
                             </div>
                           </div>
                         );
