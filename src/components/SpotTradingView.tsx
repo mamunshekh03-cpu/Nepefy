@@ -1799,7 +1799,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               </div>
 
               {/* Total (USDT) Input */}
-              <div className="flex items-center bg-surface-container rounded-lg px-1.5 py-1">
+              <div className="flex items-center bg-surface-container rounded-lg px-1.5 py-2">
                 <button
                   type="button"
                   aria-label="Decrease Total"
