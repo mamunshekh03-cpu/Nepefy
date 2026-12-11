@@ -44,9 +44,40 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          // Precache only the app shell (HTML/CSS/fonts/icons). The previous
+          // glob {js,css,html,...} pulled every lazy route chunk (~2.3 MB in
+          // total, including the admin console, trading and QR chunks nobody
+          // opened yet) on the very first visit, which saturated mobile
+          // connections and made the app feel like it was still loading.
+          globPatterns: ['**/*.{html,css,ico,png,svg,woff,woff2}'],
+          globIgnores: ['**/*.js'],
           navigateFallbackDenylist: [/^\/api\//, /^\/ws/, /^\/downloads\//],
           runtimeCaching: [
+            {
+              // Route chunks are cached the first time they are actually used.
+              urlPattern: /\/assets\/.*\.js$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'app-chunks',
+                expiration: {
+                  maxEntries: 80,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /\/assets\/.*\.(?:jpg|jpeg|png|webp|avif|svg)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'app-images',
+                expiration: {
+                  maxEntries: 40,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',

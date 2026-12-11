@@ -37,7 +37,6 @@ import {
 import { apiFetch, formatUsd, getStoredToken, setStoredToken } from './lib/api';
 import { formatFiatAmount } from './lib/currencies';
 import type { CoinHolding, LedgerEntry, MarketPair, P2POrder, PlatformSettings, SupportLiveSignal, UserNotification, UserProfile } from './types';
-import { HomePage } from './components/HomePage';
 import type { P2PLiveSignal } from './components/P2POrderRoomModal';
 import type { ProfileTab } from './components/ProfileView';
 import { QrConnectModal, type QrPairParams } from './components/QrConnectModal';
@@ -60,6 +59,9 @@ const isAndroidAppShell =
 
 import { GlobalErrorPopup } from './components/ErrorPopup';
 const LoginPage = lazy(() => import('./components/LoginPage').then((m) => ({ default: m.LoginPage })));
+// The marketing/landing page is large (hero art, ticker, install guide) and is
+// never shown to signed-in users, so it is kept out of the entry bundle.
+const HomePage = lazy(() => import('./components/HomePage').then((m) => ({ default: m.HomePage })));
 const SignupPage = lazy(() => import('./components/SignupPage').then((m) => ({ default: m.SignupPage })));
 const OverviewView = lazy(() => import('./components/OverviewView').then((m) => ({ default: m.OverviewView })));
 const WalletFundingView = lazy(() => import('./components/WalletFundingView').then((m) => ({ default: m.WalletFundingView })));
@@ -401,20 +403,36 @@ export default function App() {
     apiFetch<{ settings: PlatformSettings }>('/api/public/settings')
       .then((res) => setPublicSettings(res.settings))
       .catch(() => {});
-    // Prefetch default spot klines so Trade chart renders all 120 live candles immediately on open
-    for (const sym of ['BTC/USDT', 'ETH/USDT', 'SOL/USDT']) {
-      apiFetch<{ candles?: unknown[] }>(`/api/markets/klines?symbol=${encodeURIComponent(sym)}&interval=15m&limit=120`)
-        .then((res) => {
-          if (Array.isArray(res?.candles) && res.candles.length > 0) {
+
+    // Prefetch default spot klines so Trade renders all 120 live candles
+    // immediately on open. These are ~30 KB each and only matter once the user
+    // opens the chart, so they wait for idle time instead of competing with the
+    // first screen on mobile.
+    let cancelled = false;
+    const prefetchKlines = () => {
+      if (cancelled) return;
+      for (const sym of ['BTC/USDT', 'ETH/USDT', 'SOL/USDT']) {
+        apiFetch<{ candles?: unknown[] }>(`/api/markets/klines?symbol=${encodeURIComponent(sym)}&interval=15m&limit=120`)
+          .then((res) => {
+            if (!Array.isArray(res?.candles) || res.candles.length === 0) return;
             try {
               sessionStorage.setItem(`nepefy_klines_${sym}_15m`, JSON.stringify(res.candles));
             } catch {
               // ignore quota errors
             }
-          }
-        })
-        .catch(() => {});
-    }
+          })
+          .catch(() => {});
+      }
+    };
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
+      .requestIdleCallback;
+    const idleHandle = typeof idle === 'function' ? idle(prefetchKlines, { timeout: 4000 }) : window.setTimeout(prefetchKlines, 3000);
+    return () => {
+      cancelled = true;
+      const cancelIdle = (window as Window & { cancelIdleCallback?: (handle: number) => void }).cancelIdleCallback;
+      if (typeof cancelIdle === 'function') cancelIdle(idleHandle);
+      else window.clearTimeout(idleHandle);
+    };
   }, [applyMarketSnapshot, refreshProfile]);
 
   // Live WebSocket subscription for spot prices & real-time P2P Escrow/Chat events
@@ -864,12 +882,20 @@ export default function App() {
   if (!user) {
     if (effectiveGuestView === 'HOME') {
       return (
-        <HomePage
-          markets={markets}
-          marketFeedLive={marketFeedLive}
-          publicSettings={publicSettings}
-          onOpenAuth={(mode) => navigateGuestView(mode)}
-        />
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-[#000000] flex flex-col items-center justify-center gap-4 px-6">
+              <NepefyLogo size="lg" loading />
+            </div>
+          }
+        >
+          <HomePage
+            markets={markets}
+            marketFeedLive={marketFeedLive}
+            publicSettings={publicSettings}
+            onOpenAuth={(mode) => navigateGuestView(mode)}
+          />
+        </Suspense>
       );
     }
     return (

@@ -41,22 +41,37 @@ if (typeof document !== 'undefined') {
 }
 
 if (import.meta.env.PROD) {
-  registerSW({
-    immediate: true,
-    // Long-lived tabs (trading screens stay open for hours) would otherwise
-    // keep the old bundle until the browser happens to re-check the service
-    // worker. Poll instead, and re-check whenever the tab becomes visible.
-    onRegisteredSW(_swUrl, registration) {
-      if (!registration) return;
-      const checkForNewBuild = () => {
-        registration.update().catch(() => {});
-      };
-      window.setInterval(checkForNewBuild, 5 * 60 * 1000);
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') checkForNewBuild();
-      });
-    },
-  });
+  // Registering the worker immediately made it download the cached shell while
+  // the app's own JS/CSS was still in flight, which on mobile data roughly
+  // doubled the time to an interactive screen. Wait until the page has loaded
+  // and the browser is idle instead.
+  const startServiceWorker = () => {
+    registerSW({
+      immediate: true,
+      // Long-lived tabs (trading screens stay open for hours) would otherwise
+      // keep the old bundle until the browser happens to re-check the service
+      // worker. Poll instead, and re-check whenever the tab becomes visible.
+      onRegisteredSW(_swUrl, registration) {
+        if (!registration) return;
+        const checkForNewBuild = () => {
+          registration.update().catch(() => {});
+        };
+        window.setInterval(checkForNewBuild, 5 * 60 * 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') checkForNewBuild();
+        });
+      },
+    });
+  };
+  const scheduleServiceWorker = () => {
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
+      .requestIdleCallback;
+    if (typeof idle === 'function') idle(startServiceWorker, { timeout: 4000 });
+    else window.setTimeout(startServiceWorker, 2500);
+  };
+  if (document.readyState === 'complete') scheduleServiceWorker();
+  else window.addEventListener('load', scheduleServiceWorker, { once: true });
+
   // A new service worker claims this page after an update. Reload once so the
   // freshly precached HTML/CSS is used instead of the previous build.
   if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
