@@ -19,6 +19,8 @@ import {
   computeBidAsk,
   addGlobalLiveMarketPair,
   calculatePositionPnl,
+  isPositionLiquidationTriggered,
+  POSITION_LEVERAGE,
   fetchLiveKlines,
   fetchLiveOrderBookAndTrades,
   getPriceDecimals,
@@ -4095,21 +4097,38 @@ async function startServer() {
 
         if (trade.side === 'BUY') {
           const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(userId)) as any;
-          const nextMain = Number((user.main_balance + trade.amount_usd).toFixed(2));
-          const nextLocked = Math.max(0, Number((user.locked_balance - trade.amount_usd).toFixed(2)));
+          // Refund only what is actually locked, so a locked-balance shortfall
+          // can never mint unbacked balance on cancel.
+          const refundUsd = Math.min(
+            Number((Number(trade.amount_usd) || 0).toFixed(2)),
+            Math.max(0, Number((Number(user.locked_balance) || 0).toFixed(2)))
+          );
+          const nextMain = Number((user.main_balance + refundUsd).toFixed(2));
+          const nextLocked = Number((user.locked_balance - refundUsd).toFixed(2));
           await db.prepare('UPDATE users SET main_balance = ?, locked_balance = ? WHERE id = ?').run(
             nextMain,
             nextLocked,
             userId
           );
-          await appendLedger(userId, 'MAIN', 'SPOT_CANCEL', trade.amount_usd, nextMain, trade.id, `Cancelled Limit Buy ${trade.symbol}`);
+          await appendLedger(userId, 'MAIN', 'SPOT_CANCEL', refundUsd, nextMain, trade.id, `Cancelled Limit Buy ${trade.symbol}`);
         } else {
           const existingHolding = (await db
             .prepare('SELECT * FROM user_coin_holdings WHERE user_id = ? AND asset = ?')
             .get(userId, pair.base_asset)) as any;
           if (existingHolding) {
-            await db.prepare('UPDATE user_coin_holdings SET quantity = quantity + ? WHERE user_id = ? AND asset = ?').run(
-              trade.quantity,
+            // Restore the returned coins at their original cost basis
+            // (entry_price snapshots the holding avg at escrow time), blended
+            // with any coins bought while the order was open — otherwise the
+            // returned quantity silently inherits the newer avg entry.
+            const returnedQty = Number(trade.quantity || 0);
+            const returnedCost = returnedQty * Number(trade.entry_price || 0);
+            const currentQty = Number(existingHolding.quantity || 0);
+            const currentCost = currentQty * Number(existingHolding.avg_entry_price || 0);
+            const mergedQty = Number((currentQty + returnedQty).toFixed(8));
+            const mergedAvg = mergedQty > 0 ? Number(((currentCost + returnedCost) / mergedQty).toFixed(8)) : 0;
+            await db.prepare('UPDATE user_coin_holdings SET quantity = ?, avg_entry_price = ? WHERE user_id = ? AND asset = ?').run(
+              mergedQty,
+              mergedAvg,
               userId,
               pair.base_asset
             );
@@ -4121,6 +4140,16 @@ async function startServer() {
               trade.entry_price
             );
           }
+          const userNow = (await db.prepare('SELECT main_balance FROM users WHERE id = ?').get(userId)) as any;
+          await appendLedger(
+            userId,
+            'MAIN',
+            'SPOT_CANCEL',
+            0,
+            Number(userNow?.main_balance || 0),
+            trade.id,
+            `Cancelled Limit Sell ${trade.symbol} — ${trade.quantity} ${pair.base_asset} returned`
+          );
         }
 
         await db.prepare("UPDATE spot_trades SET status = 'CANCELLED', settled_at = ? WHERE id = ?").run(
@@ -4282,10 +4311,15 @@ async function startServer() {
         }
 
         const { takerRate } = getSpotFeeRates();
-        const qty = Number((usd / entryPrice).toFixed(8));
+        // Stored quantity is the full 5x notional exposure (margin × leverage / entry),
+        // matching the PnL multiplier in calculatePositionPnl.
+        const qty = Number(((usd * POSITION_LEVERAGE) / entryPrice).toFixed(8));
         const openFeeUsd = Number((usd * takerRate).toFixed(2));
+        // Collect the open taker fee in cash now (previously it was only recorded
+        // in fee_usd and never actually debited).
+        if (user.main_balance < usd + openFeeUsd) throw new Error('Insufficient Main Balance');
 
-        const nextMain = Number((user.main_balance - usd).toFixed(2));
+        const nextMain = Number((user.main_balance - usd - openFeeUsd).toFixed(2));
         await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMain, userId);
 
         const tradeId = generateId('TRD');
@@ -4305,7 +4339,7 @@ async function startServer() {
           userId,
           'MAIN',
           'SPOT_BUY',
-          -usd,
+          -(usd + openFeeUsd),
           nextMain,
           tradeId,
           `Opened ${side} position on ${symbol} @ $${entryPrice} (Taker fee: $${openFeeUsd.toFixed(2)})${tpSlNote}`
@@ -4331,13 +4365,25 @@ async function startServer() {
         const pair = (await db.prepare('SELECT * FROM market_pairs WHERE symbol = ?').get(trade.symbol)) as MarketPairRow;
         const { takerRate } = getSpotFeeRates();
         const pnl = calculatePositionPnl(trade, pair.current_price);
-        const isLiq = pnl <= -(trade.amount_usd * 0.99) ? 1 : 0;
+        // Same 90%-drawdown liquidation definition as the engine
+        // (isPositionLiquidationTriggered), so a manual close past the
+        // threshold settles exactly like an auto-liquidation.
+        const isLiq = isPositionLiquidationTriggered({
+          side: trade.side,
+          amount_usd: trade.amount_usd,
+          entry_price: trade.entry_price,
+          marketPrice: pair.current_price,
+          admin_override: trade.admin_override,
+        })
+          ? 1
+          : 0;
         const closeFeeUsd = isLiq ? 0 : Number((trade.amount_usd * takerRate).toFixed(2));
         const totalFeeUsd = Number((Number(trade.fee_usd || 0) + closeFeeUsd).toFixed(2));
-        const payout = isLiq ? 0 : Math.max(0, Number((trade.amount_usd + pnl - closeFeeUsd).toFixed(2)));
-        const realizedPnl = isLiq
-          ? Number((-trade.amount_usd).toFixed(2))
-          : Number((payout - trade.amount_usd).toFixed(2));
+        // Liquidation returns the equity still remaining at the trigger price.
+        const payout = isLiq
+          ? Math.max(0, Number((trade.amount_usd + pnl).toFixed(2)))
+          : Math.max(0, Number((trade.amount_usd + pnl - closeFeeUsd).toFixed(2)));
+        const realizedPnl = Number((payout - trade.amount_usd).toFixed(2));
 
         const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(userId)) as any;
         const nextMain = Number((user.main_balance + payout).toFixed(2));
@@ -4356,7 +4402,7 @@ async function startServer() {
           nextMain,
           trade.id,
           isLiq
-            ? `Liquidated ${trade.side} ${trade.symbol} @ $${pair.current_price} (Collateral forfeited: $${Number(trade.amount_usd).toFixed(2)})`
+            ? `Liquidated ${trade.side} ${trade.symbol} @ $${pair.current_price} (P&L: ${realizedPnl >= 0 ? '+' : ''}$${realizedPnl.toFixed(2)} · Residual returned: $${payout.toFixed(2)})`
             : `Closed ${trade.side} ${trade.symbol} (P&L: ${realizedPnl >= 0 ? '+' : ''}$${realizedPnl.toFixed(2)} · Close fee: $${closeFeeUsd.toFixed(2)})`
         );
 

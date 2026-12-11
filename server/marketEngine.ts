@@ -6,9 +6,10 @@ import {
   computeSpotPositionCloseSettlement,
   getPriceDecimals,
   isPositionLiquidationTriggered,
+  POSITION_LEVERAGE,
 } from './financialMath.ts';
 
-export { calculatePositionPnl, computeBidAsk, getPriceDecimals };
+export { calculatePositionPnl, computeBidAsk, getPriceDecimals, isPositionLiquidationTriggered, POSITION_LEVERAGE };
 
 export interface MarketPairRow {
   symbol: string;
@@ -884,6 +885,57 @@ export async function processPositionLiquidations(symbol: string, currentPrice: 
       const tpPrice = trade.tp_price !== null && trade.tp_price !== undefined ? Number(trade.tp_price) : null;
       const slPrice = trade.sl_price !== null && trade.sl_price !== undefined ? Number(trade.sl_price) : null;
 
+      // Liquidation is evaluated before TP/SL: if a single tick gaps through
+      // both levels, the position had already breached its maintenance
+      // threshold, so liquidation (not the gentler SL fill) applies.
+      if (
+        isPositionLiquidationTriggered({
+          side: trade.side,
+          amount_usd: trade.amount_usd,
+          entry_price: trade.entry_price,
+          marketPrice: currentPrice,
+          admin_override: trade.admin_override,
+        })
+      ) {
+        // Return whatever equity remains at the trigger price (10% of margin
+        // at the exact threshold, $0 once the loss caps at full collateral).
+        const pnl = calculatePositionPnl(trade, currentPrice);
+        const payout = Math.max(0, Number((Number(trade.amount_usd) + pnl).toFixed(2)));
+        const realizedPnl = Number((payout - Number(trade.amount_usd)).toFixed(2));
+        const user = (await db.prepare('SELECT main_balance FROM users WHERE id = ?').get(trade.user_id)) as
+          | { main_balance: number }
+          | undefined;
+        const nextMain = Number(((user?.main_balance || 0) + payout).toFixed(2));
+
+        await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMain, trade.user_id);
+        await db
+          .prepare(
+            "UPDATE spot_trades SET exit_price = ?, pnl_usd = ?, is_liquidated = 1, status = 'SETTLED', settled_at = ? WHERE id = ?"
+          )
+          .run(currentPrice, realizedPnl, now, trade.id);
+
+        await appendLedger(
+          trade.user_id,
+          'MAIN',
+          'SPOT_LIQUIDATION',
+          payout,
+          nextMain,
+          trade.id,
+          `Auto-liquidated ${trade.side} ${trade.symbol} @ $${currentPrice} (P&L: ${realizedPnl >= 0 ? '+' : ''}$${realizedPnl.toFixed(2)} · Residual returned: $${payout.toFixed(2)})`
+        );
+
+        emittedEvents.push({
+          userId: trade.user_id,
+          tradeId: trade.id,
+          symbol: trade.symbol,
+          side: trade.side,
+          triggerType: 'LIQUIDATION',
+          exitPrice: currentPrice,
+          pnl: realizedPnl,
+        });
+        continue;
+      }
+
       let tpHit = false;
       let slHit = false;
       if (trade.side === 'LONG') {
@@ -896,8 +948,11 @@ export async function processPositionLiquidations(symbol: string, currentPrice: 
 
       if (tpHit || slHit) {
         const triggerType: 'TP' | 'SL' = tpHit ? 'TP' : 'SL';
+        // Fill at the TP/SL trigger price, not the gapped tick price, so the
+        // settled PnL matches the level the user actually set.
+        const triggerPrice = Number(tpHit ? tpPrice : slPrice);
         const { takerRate } = getSpotFeeRates();
-        const pnl = calculatePositionPnl(trade, currentPrice);
+        const pnl = calculatePositionPnl(trade, triggerPrice);
         const { closeFeeUsd, payoutUsd: payout, realizedPnlUsd: realizedPnl } = computeSpotPositionCloseSettlement({
           collateralUsd: trade.amount_usd,
           pnlUsd: pnl,
@@ -914,7 +969,7 @@ export async function processPositionLiquidations(symbol: string, currentPrice: 
           .prepare(
             "UPDATE spot_trades SET exit_price = ?, fee_usd = ?, pnl_usd = ?, status = 'SETTLED', settled_at = ? WHERE id = ?"
           )
-          .run(currentPrice, totalFeeUsd, realizedPnl, now, trade.id);
+          .run(triggerPrice, totalFeeUsd, realizedPnl, now, trade.id);
 
         await appendLedger(
           trade.user_id,
@@ -923,7 +978,7 @@ export async function processPositionLiquidations(symbol: string, currentPrice: 
           payout,
           nextMain,
           trade.id,
-          `${triggerType === 'TP' ? 'Take-Profit' : 'Stop-Loss'} triggered ${trade.side} ${trade.symbol} @ $${currentPrice} (P&L: ${realizedPnl >= 0 ? '+' : ''}$${realizedPnl.toFixed(2)})`
+          `${triggerType === 'TP' ? 'Take-Profit' : 'Stop-Loss'} triggered ${trade.side} ${trade.symbol} @ $${triggerPrice} (P&L: ${realizedPnl >= 0 ? '+' : ''}$${realizedPnl.toFixed(2)})`
         );
 
         emittedEvents.push({
@@ -932,51 +987,10 @@ export async function processPositionLiquidations(symbol: string, currentPrice: 
           symbol: trade.symbol,
           side: trade.side,
           triggerType,
-          exitPrice: currentPrice,
+          exitPrice: triggerPrice,
           pnl: realizedPnl,
         });
         continue;
-      }
-
-      if (
-        isPositionLiquidationTriggered({
-          side: trade.side,
-          amount_usd: trade.amount_usd,
-          entry_price: trade.entry_price,
-          marketPrice: currentPrice,
-          admin_override: trade.admin_override,
-        })
-      ) {
-        const user = (await db.prepare('SELECT main_balance FROM users WHERE id = ?').get(trade.user_id)) as
-          | { main_balance: number }
-          | undefined;
-        const lossAmt = Number((-trade.amount_usd).toFixed(2));
-
-        await db
-          .prepare(
-            "UPDATE spot_trades SET exit_price = ?, pnl_usd = ?, is_liquidated = 1, status = 'SETTLED', settled_at = ? WHERE id = ?"
-          )
-          .run(currentPrice, lossAmt, now, trade.id);
-
-        await appendLedger(
-          trade.user_id,
-          'MAIN',
-          'SPOT_LIQUIDATION',
-          0,
-          Number((user?.main_balance || 0).toFixed(2)),
-          trade.id,
-          `Auto-liquidated ${trade.side} ${trade.symbol} @ $${currentPrice} (Collateral forfeited: $${Number(trade.amount_usd).toFixed(2)})`
-        );
-
-        emittedEvents.push({
-          userId: trade.user_id,
-          tradeId: trade.id,
-          symbol: trade.symbol,
-          side: trade.side,
-          triggerType: 'LIQUIDATION',
-          exitPrice: currentPrice,
-          pnl: lossAmt,
-        });
       }
     }
   })();

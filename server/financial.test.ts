@@ -98,6 +98,29 @@ test('5x spot liquidation threshold triggers at >= 90% collateral drawdown unles
     }),
     false
   );
+
+  // FORCE_LOSS is pinned to its fixed -45% payout, so liquidation must not
+  // pre-empt it with a -90% drawdown settlement either.
+  assert.equal(
+    isPositionLiquidationTriggered({
+      side: 'LONG',
+      amount_usd: 100,
+      entry_price: 100,
+      marketPrice: 70,
+      admin_override: 'FORCE_LOSS',
+    }),
+    false
+  );
+
+  // At the exact liquidation trigger the position has lost 90% of collateral,
+  // so the remaining 10% equity is returned (no close fee on liquidation).
+  const liquidatedResidual = computeSpotPositionCloseSettlement({
+    collateralUsd: 100,
+    pnlUsd: -90,
+    takerFeeRate: 0,
+  });
+  assert.equal(liquidatedResidual.payoutUsd, 10);
+  assert.equal(liquidatedResidual.realizedPnlUsd, -90);
 });
 
 test('spot position close settlement deducts taker fee without negative payout', () => {

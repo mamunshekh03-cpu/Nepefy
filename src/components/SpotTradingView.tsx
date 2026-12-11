@@ -297,7 +297,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const [enableTpSl, setEnableTpSl] = useState(false);
   const [tpPrice, setTpPrice] = useState('');
   const [slPrice, setSlPrice] = useState('');
-  const [postOnly, setPostOnly] = useState(false);
 
   // Bottom dock & API state
   const [bottomTab, setBottomTab] = useState<BottomDockTab>('OPEN_ORDERS');
@@ -686,6 +685,15 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
     }
   };
 
+  // Floors a derived quantity to the server's 8-decimal precision (display
+  // rounding to qtyDecimals could round UP past the user's actual holding and
+  // get a 100% sell rejected as insufficient balance).
+  const floorQty8Text = (n: number) => {
+    const fixed = (Math.floor(n * 1e8) / 1e8).toFixed(8);
+    if (!fixed.includes('.')) return fixed;
+    return fixed.replace(/0+$/, '').replace(/\.$/, '') || '0';
+  };
+
   const handleQtyChange = (val: string) => {
     setQtyInput(val);
     const q = Number(val);
@@ -700,7 +708,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
     setOrderValueInput(val);
     const v = Number(val);
     if (activeQuotePrice > 0 && val !== '' && v >= 0) {
-      setQtyInput((v / activeQuotePrice).toFixed(qtyDecimals));
+      setQtyInput(floorQty8Text(v / activeQuotePrice));
     } else if (val === '') {
       setQtyInput('');
     }
@@ -767,11 +775,14 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       const usd = Number(((effectiveMainBalance * pct) / 100).toFixed(2));
       setOrderValueInput(String(usd));
       if (activeQuotePrice > 0) {
-        setQtyInput((usd / activeQuotePrice).toFixed(qtyDecimals));
+        setQtyInput(floorQty8Text(usd / activeQuotePrice));
       }
     } else {
-      const qty = Number(((availableCoin * pct) / 100).toFixed(qtyDecimals));
-      setQtyInput(String(qty));
+      const qty = Math.min(
+        Math.floor(((availableCoin * pct) / 100) * 1e8) / 1e8,
+        Math.floor(availableCoin * 1e8) / 1e8
+      );
+      setQtyInput(floorQty8Text(qty));
       if (activeQuotePrice > 0) {
         setOrderValueInput((qty * activeQuotePrice).toFixed(2));
       }
@@ -784,7 +795,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
     const formatted = clickedPrice.toFixed(priceDecimals);
     setPriceInput(formatted);
     if (orderValueInput && Number(orderValueInput) > 0) {
-      setQtyInput((Number(orderValueInput) / clickedPrice).toFixed(qtyDecimals));
+      setQtyInput(floorQty8Text(Number(orderValueInput) / clickedPrice));
     } else if (qtyInput && Number(qtyInput) > 0) {
       setOrderValueInput((Number(qtyInput) * clickedPrice).toFixed(2));
     }
@@ -1225,11 +1236,28 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const activeEma26 = indicators.ema26[activeIdx];
   const activeRsi = indicators.rsi[activeIdx];
 
-  const buyPreviewFeeRate = tradeMode === 'SPOT' && orderType !== 'MARKET' ? makerRate : takerRate;
+  // A LIMIT order that already crosses the best bid/ask fills immediately as a
+  // taker at the market price on the server, so the preview must use taker
+  // rate + market execution price for those, and maker + limit price otherwise.
+  const previewLimitPrice = Number(priceInput || 0);
+  const isCrossingLimitPreview =
+    tradeMode === 'SPOT' &&
+    orderType !== 'MARKET' &&
+    previewLimitPrice > 0 &&
+    !!pair &&
+    (side === 'BUY' ? pair.ask <= previewLimitPrice : pair.bid >= previewLimitPrice);
+  const previewExecPrice = isCrossingLimitPreview
+    ? side === 'BUY'
+      ? pair?.ask || 0
+      : pair?.bid || 0
+    : activeQuotePrice;
+  const buyPreviewFeeRate =
+    tradeMode === 'SPOT' && orderType !== 'MARKET' && !isCrossingLimitPreview ? makerRate : takerRate;
   const maxBuyCoin =
-    activeQuotePrice > 0
-      ? Math.max(0, effectiveMainBalance - Number((effectiveMainBalance * buyPreviewFeeRate).toFixed(2))) /
-        activeQuotePrice
+    previewExecPrice > 0
+      ? (Math.max(0, effectiveMainBalance - Number((effectiveMainBalance * buyPreviewFeeRate).toFixed(2))) /
+          previewExecPrice) *
+        (tradeMode === 'POSITION' ? 5 : 1)
       : 0;
   const openOrders = useMemo(() => trades.filter((t) => t.status === 'OPEN'), [trades]);
   const activeHoldings = useMemo(() => holdings.filter((h) => Number(h.quantity) > 0), [holdings]);
@@ -1697,17 +1725,19 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  const next: OrderType =
-                    orderType === 'LIMIT' ? 'MARKET' : orderType === 'MARKET' ? 'TPSL' : 'LIMIT';
+                  // Mobile cycles Limit <-> Market only: spot stop-limit and
+                  // post-only are not supported server-side, and Position
+                  // entry is always at market (TP/SL is set in the desktop
+                  // Position ticket).
+                  const next: OrderType = orderType === 'LIMIT' ? 'MARKET' : 'LIMIT';
                   setOrderType(next);
-                  if (next === 'TPSL') setEnableTpSl(true);
                 }}
                 className="flex items-center justify-between bg-surface-container px-2 py-1.5 rounded-lg text-on-surface"
               >
                 <div className="flex items-center gap-1">
                   <span className="material-symbols-outlined text-outline text-[15px]">info</span>
                   <span className="text-[12px] leading-[16px] font-semibold">
-                    {orderType === 'LIMIT' ? 'Limit' : orderType === 'MARKET' ? 'Market' : 'Stop-limit'}
+                    {orderType === 'MARKET' ? 'Market' : 'Limit'}
                   </span>
                 </div>
                 <span className="material-symbols-outlined text-outline text-[16px]">arrow_drop_down</span>
@@ -1718,7 +1748,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 <button
                   type="button"
                   aria-label="Decrease Price"
-                  disabled={orderType === 'MARKET'}
+                  disabled={orderType === 'MARKET' || tradeMode === 'POSITION'}
                   onClick={() => nudgePrice(-1)}
                   className="w-7 h-8 flex items-center justify-center text-outline hover:text-on-surface font-bold text-lg disabled:opacity-40"
                 >
@@ -1726,7 +1756,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 </button>
                 <div className="flex-1 flex flex-col items-center min-w-0">
                   <span className="text-[10px] text-outline leading-tight">Price (USDT)</span>
-                  {orderType === 'MARKET' ? (
+                  {orderType === 'MARKET' || tradeMode === 'POSITION' ? (
                     <span className="text-[13px] font-bold text-outline py-0.5">Market Price</span>
                   ) : (
                     <input
@@ -1741,7 +1771,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 <button
                   type="button"
                   aria-label="Increase Price"
-                  disabled={orderType === 'MARKET'}
+                  disabled={orderType === 'MARKET' || tradeMode === 'POSITION'}
                   onClick={() => nudgePrice(1)}
                   className="w-7 h-8 flex items-center justify-center text-outline hover:text-on-surface font-bold text-lg disabled:opacity-40"
                 >
@@ -1838,6 +1868,30 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     : `${availableCoin.toFixed(Math.min(4, qtyDecimals))} ${pair.base_asset}`}
                 </span>
               </div>
+
+              {/* Estimated fee preview (same rates the server charges) */}
+              {(() => {
+                const feeBase =
+                  side === 'SELL' && tradeMode === 'SPOT'
+                    ? Number(qtyInput || 0) * previewExecPrice
+                    : Number(orderValueInput || 0);
+                const oneFee = Number((Math.max(0, feeBase) * buyPreviewFeeRate).toFixed(2));
+                const totalEstFee = tradeMode === 'POSITION' ? Number((oneFee * 2).toFixed(2)) : oneFee;
+                const feeLabel =
+                  tradeMode === 'POSITION'
+                    ? `Est. Fee · Open + Close (${takerPct.toFixed(2)}%)`
+                    : buyPreviewFeeRate === makerRate
+                      ? `Est. Fee · Maker (${makerPct.toFixed(2)}%)`
+                      : `Est. Fee · Taker (${takerPct.toFixed(2)}%)`;
+                return (
+                  <div className="flex items-center justify-between text-outline text-[11px]">
+                    <span>{feeLabel}</span>
+                    <span className="text-on-surface font-semibold tabular-nums font-mono-tabular">
+                      ${formatUsd(totalEstFee)}
+                    </span>
+                  </div>
+                );
+              })()}
 
               {/* Submit CTA */}
               <button
@@ -2111,6 +2165,15 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 )}
                               </div>
                             </div>
+
+                            {isPos && ord.admin_override === 'NONE' && (
+                              <div className="flex items-center justify-between border-t border-outline-variant/20 pt-1.5">
+                                <span className="text-[10px] text-outline">Liq. Price</span>
+                                <span className="text-[12px] font-semibold text-on-surface tabular-nums font-mono-tabular">
+                                  {formatUsd(ord.side === 'LONG' ? entryP * 0.82 : entryP * 1.18, pDec)}
+                                </span>
+                              </div>
+                            )}
                           </div>
                         );
                       })}
@@ -3555,13 +3618,28 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               const isBuy = side === 'BUY';
               const numericVal = Math.max(0, Number(orderValueInput || 0));
               const numericQty = Math.max(0, Number(qtyInput || 0));
-              const isMakerPreview = tradeMode === 'SPOT' && orderType !== 'MARKET';
+              const isMakerPreview = tradeMode === 'SPOT' && orderType !== 'MARKET' && !isCrossingLimitPreview;
               const feeRate = isMakerPreview ? makerRate : takerRate;
-              const estFeeUsd = Number((numericVal * feeRate).toFixed(2));
+              // Sell-side preview must be priced off the live execution price
+              // (market bid / crossing bid), not the stale typed total.
+              const previewSellGrossUsd =
+                orderType === 'MARKET' || isCrossingLimitPreview
+                  ? numericQty * (isBuy ? pair.ask : pair.bid)
+                  : numericVal;
+              const feeBaseUsd = isBuy ? numericVal : previewSellGrossUsd;
+              const estFeeUsd = Number((feeBaseUsd * feeRate).toFixed(2));
               const estBuyReceiveQty =
-                activeQuotePrice > 0 && numericVal > 0
-                  ? Math.max(0, numericVal - estFeeUsd) / activeQuotePrice
+                previewExecPrice > 0 && numericVal > 0
+                  ? Math.max(0, numericVal - estFeeUsd) / previewExecPrice
                   : Math.max(0, numericQty * (1 - feeRate));
+              const estSellProceedsUsd = Math.max(0, previewSellGrossUsd - estFeeUsd);
+              const estMaxSellUsd =
+                tradeMode === 'POSITION'
+                  ? Math.max(0, effectiveMainBalance - Number((effectiveMainBalance * takerRate).toFixed(2))) * 5
+                  : Math.max(
+                      0,
+                      availableCoin * pair.bid - Number((availableCoin * pair.bid * takerRate).toFixed(2))
+                    );
               const focusRing = isBuy
                 ? 'focus-within:border-[#3FE397] focus-within:bg-[#0d0d0d]'
                 : 'focus-within:border-[#ff3b3b] focus-within:bg-[#0d0d0d]';
@@ -3642,7 +3720,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         [
                           ['LIMIT', 'Limit'],
                           ['MARKET', 'Market'],
-                          ['TPSL', 'Stop-limit'],
                         ] as [OrderType, string][]
                       ).map(([t, label]) => (
                         <button
@@ -3650,7 +3727,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           type="button"
                           onClick={() => {
                             setOrderType(t);
-                            if (t === 'TPSL') setEnableTpSl(true);
                           }}
                           className={`px-2 max-lg:px-2.5 lg:px-0 py-2 lg:py-0 lg:pb-1.5 rounded-md lg:rounded-none border-b-0 lg:border-b-2 text-xs transition-colors whitespace-nowrap ${
                             orderType === t
@@ -3919,6 +3995,10 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   </div>
 
                   {/* TP/SL & Post-Only Options */}
+                  {/* TP/SL is only honoured for Position orders server-side;
+                      spot stop-limit / post-only controls were removed because
+                      the server never received them. */}
+                  {tradeMode === 'POSITION' && (
                   <div className="space-y-2 text-xs max-lg:[&>div:first-child]:hidden">
                     <div className="flex items-center justify-between gap-3">
                       <label className="flex items-center gap-1.5 text-[#D3C5AC] cursor-pointer select-none">
@@ -3930,17 +4010,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         />
                         <span>TP/SL</span>
                       </label>
-                      {tradeMode === 'SPOT' && (
-                        <label className="flex items-center gap-1.5 text-[#D3C5AC] cursor-pointer select-none">
-                          <input
-                            type="checkbox"
-                            checked={postOnly}
-                            onChange={(e) => setPostOnly(e.target.checked)}
-                            className="rounded border-[#4A4D55] bg-[#171717] accent-[#F0B90B]"
-                          />
-                          <span>Post-Only</span>
-                        </label>
-                      )}
                     </div>
                     {enableTpSl && (
                       <div className="grid grid-cols-2 gap-1.5">
@@ -3963,6 +4032,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       </div>
                     )}
                   </div>
+                  )}
 
                   {/* Summary Breakdown Anchored Above CTA */}
                   <div className="max-lg:hidden border-t border-[#262626] pt-2.5 space-y-1.5 text-xs">
@@ -3971,7 +4041,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       <span className="font-mono-tabular font-semibold text-[#E2E2EA]">
                         {isBuy
                           ? `${maxBuyCoin.toFixed(qtyDecimals)} ${pair.base_asset}`
-                          : `${formatUsd(availableCoin * pair.bid)} USDT`}
+                          : `${formatUsd(estMaxSellUsd)} USDT`}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
@@ -3983,14 +4053,17 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           ? `${formatUsd(numericVal * 5)} USDT`
                           : isBuy
                           ? `${estBuyReceiveQty.toFixed(qtyDecimals)} ${pair.base_asset}`
-                          : `${formatUsd(Math.max(0, numericVal - estFeeUsd))} USDT`}
+                          : `${formatUsd(estSellProceedsUsd)} USDT`}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[#9B8F79]">
-                        Est. Fee ({isMakerPreview ? `${makerPct.toFixed(2)}%` : `${takerPct.toFixed(2)}%`})
+                        Est. Fee ({isMakerPreview ? `${makerPct.toFixed(2)}%` : `${takerPct.toFixed(2)}%`}
+                        {tradeMode === 'POSITION' ? ' · Open + Close' : ''})
                       </span>
-                      <span className="font-mono-tabular text-[#D3C5AC]">${formatUsd(estFeeUsd)}</span>
+                      <span className="font-mono-tabular text-[#D3C5AC]">
+                        ${formatUsd(tradeMode === 'POSITION' ? Number((estFeeUsd * 2).toFixed(2)) : estFeeUsd)}
+                      </span>
                     </div>
                   </div>
 
@@ -4749,12 +4822,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     const baseAsset = t.symbol.split('/')[0] || '';
                     const isPos = t.order_mode === 'POSITION';
                     const hasPnl = t.status === 'SETTLED' && (isPos || t.side === 'SELL');
-                    const realizedPnlDisplay =
-                      isPos && t.is_liquidated === 1 ? -Number(t.amount_usd || 0) : Number(t.pnl_usd || 0);
+                    const realizedPnlDisplay = Number(t.pnl_usd || 0);
                     const closeValue = isPos
-                      ? t.is_liquidated === 1
-                        ? 0
-                        : Math.max(0, t.amount_usd + realizedPnlDisplay)
+                      ? Math.max(0, t.amount_usd + realizedPnlDisplay)
                       : t.status === 'SETTLED' && t.side === 'SELL'
                       ? Math.max(0, t.amount_usd - Number(t.fee_usd || 0))
                       : t.amount_usd;
@@ -4836,12 +4906,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     const baseAsset = t.symbol.split('/')[0] || '';
                     const isPos = t.order_mode === 'POSITION';
                     const hasPnl = t.status === 'SETTLED' && (isPos || t.side === 'SELL');
-                    const realizedPnlDisplay =
-                      isPos && t.is_liquidated === 1 ? -Number(t.amount_usd || 0) : Number(t.pnl_usd || 0);
+                    const realizedPnlDisplay = Number(t.pnl_usd || 0);
                     const closeValue = isPos
-                      ? t.is_liquidated === 1
-                        ? 0
-                        : Math.max(0, t.amount_usd + realizedPnlDisplay)
+                      ? Math.max(0, t.amount_usd + realizedPnlDisplay)
                       : t.status === 'SETTLED' && t.side === 'SELL'
                       ? Math.max(0, t.amount_usd - Number(t.fee_usd || 0))
                       : t.amount_usd;

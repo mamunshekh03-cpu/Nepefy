@@ -248,7 +248,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const getSettledTradePnl = (t: SpotTrade): number | null => {
     if (t.status !== 'SETTLED') return null;
     if (t.order_mode === 'POSITION') {
-      return t.is_liquidated === 1 ? -Number(t.amount_usd || 0) : Number(t.pnl_usd || 0);
+      return Number(t.pnl_usd || 0);
     }
     if ((t.order_mode === 'SPOT' || t.order_mode === 'LIMIT') && t.side === 'SELL') {
       return Number(t.pnl_usd || 0);

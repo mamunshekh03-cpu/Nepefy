@@ -18,6 +18,8 @@ export function computeBidAsk(price: number, spreadBps: number): { bid: number; 
   };
 }
 
+export const POSITION_LEVERAGE = 5;
+
 export function calculatePositionPnl(
   trade: {
     side: string;
@@ -38,7 +40,7 @@ export function calculatePositionPnl(
   }
   const priceMovePct = (marketPrice - trade.entry_price) / trade.entry_price;
   const directional = trade.side === 'LONG' ? priceMovePct : -priceMovePct;
-  const rawPnl = trade.amount_usd * directional * 5;
+  const rawPnl = trade.amount_usd * directional * POSITION_LEVERAGE;
   return Number(Math.max(-trade.amount_usd, rawPnl).toFixed(2));
 }
 
@@ -49,13 +51,15 @@ export function isPositionLiquidationTriggered(params: {
   marketPrice: number;
   admin_override?: string;
 }): boolean {
-  if (params.admin_override === 'FORCE_WIN') return false;
+  // Any admin override (FORCE_WIN / FORCE_LOSS) pins the outcome to its fixed
+  // payout ratio, so price-based auto-liquidation must never pre-empt it.
+  if (params.admin_override && params.admin_override !== 'NONE') return false;
   if (!params.entry_price || params.entry_price <= 0 || !Number.isFinite(params.marketPrice) || params.marketPrice <= 0) {
     return false;
   }
   const movePct = (params.marketPrice - params.entry_price) / params.entry_price;
   const directional = params.side === 'LONG' ? movePct : -movePct;
-  const rawPnl = params.amount_usd * directional * 5;
+  const rawPnl = params.amount_usd * directional * POSITION_LEVERAGE;
   return rawPnl <= -(params.amount_usd * 0.9);
 }
 
