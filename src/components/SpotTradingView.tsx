@@ -21,6 +21,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd, getPriceDecimals, getQtyDecimals } from '../lib/api';
+import { positionLiquidationPrice } from '../lib/positionMath';
 import type { CoinHolding, MarketPair, SpotTrade, UserProfile } from '../types';
 import { CryptoIcon } from './CryptoIcon';
 import { SelectDropdown, useClickOutside } from './SelectDropdown';
@@ -2170,7 +2171,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               <div className="flex items-center justify-between border-t border-outline-variant/20 pt-1.5">
                                 <span className="text-[10px] text-outline">Liq. Price</span>
                                 <span className="text-[12px] font-semibold text-on-surface tabular-nums font-mono-tabular">
-                                  {formatUsd(ord.side === 'LONG' ? entryP * 0.82 : entryP * 1.18, pDec)}
+                                  {formatUsd(positionLiquidationPrice(entryP, ord.side), pDec)}
                                 </span>
                               </div>
                             )}
@@ -4639,6 +4640,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           </td>
                           <td className="py-2.5 px-3.5 text-right font-mono-tabular text-[#E2E2EA] whitespace-nowrap">
                             <div>${formatUsd(entryP, pDec)}</div>
+                            {isPos && t.admin_override === 'NONE' && (
+                              <div className="text-xs text-[#F0B90B]">
+                                Liq ${formatUsd(positionLiquidationPrice(entryP, t.side), pDec)}
+                              </div>
+                            )}
                             {isPos && (t.tp_price || t.sl_price) && (
                               <div className="text-xs text-[#9B8F79]">
                                 {t.tp_price ? <span className="text-[#3FE397]">TP ${formatUsd(t.tp_price, getPriceDecimals(t.tp_price))}</span> : null}

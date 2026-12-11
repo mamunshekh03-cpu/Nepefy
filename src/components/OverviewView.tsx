@@ -24,6 +24,7 @@ import {
 import { apiFetch, formatUsd, getPriceDecimals, getQtyDecimals } from '../lib/api';
 import { getCountryShortCode } from '../lib/countries';
 import { formatFiatAmount, getCurrencyMeta } from '../lib/currencies';
+import { positionLiquidationPrice } from '../lib/positionMath';
 import type {
   CoinHolding,
   LedgerEntry,
@@ -1690,6 +1691,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               <div className="text-xs text-[#9B8F79]">
                                 Entry ${formatUsd(pos.entry_price, getPriceDecimals(pos.entry_price))}
                               </div>
+                              {pos.admin_override === 'NONE' && (
+                                <div className="text-xs font-semibold text-[#F0B90B]">
+                                  Liq ${formatUsd(positionLiquidationPrice(pos.entry_price, pos.side), getPriceDecimals(pos.entry_price))}
+                                </div>
+                              )}
                             </td>
                             <td className="py-3 px-4 text-right font-mono-tabular">
                               <div className={`font-bold ${pnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
