@@ -56,7 +56,7 @@ if (import.meta.env.PROD) {
         const checkForNewBuild = () => {
           registration.update().catch(() => {});
         };
-        window.setInterval(checkForNewBuild, 5 * 60 * 1000);
+        window.setInterval(checkForNewBuild, 60 * 1000);
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') checkForNewBuild();
         });

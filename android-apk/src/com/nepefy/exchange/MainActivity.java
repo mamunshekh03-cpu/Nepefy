@@ -497,8 +497,12 @@ public class MainActivity extends Activity {
             try {
                 URL url = new URL(base + "/api/public/app-version");
                 conn = (HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(6000);
-                conn.setReadTimeout(6000);
+                // Free-tier hosting sleeps when idle; the first request after
+                // idle can take tens of seconds while the instance wakes. A
+                // 6s timeout silently skipped that poll and delayed the update
+                // by another whole poll cycle, so allow 20s (background thread).
+                conn.setConnectTimeout(20000);
+                conn.setReadTimeout(20000);
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Accept", "application/json");
                 conn.setRequestProperty("Cache-Control", "no-cache");

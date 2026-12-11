@@ -123,10 +123,33 @@ function computeWebBuildVersion(): string {
   const explicit = String(process.env.APP_BUILD_VERSION || '').trim();
   if (explicit) return explicit.slice(0, 40);
   try {
-    const indexPath = path.resolve(process.cwd(), 'dist', 'index.html');
+    const distPath = path.resolve(process.cwd(), 'dist');
+    const indexPath = path.join(distPath, 'index.html');
     if (fs.existsSync(indexPath)) {
-      const contents = fs.readFileSync(indexPath);
-      return crypto.createHash('sha1').update(contents).digest('hex').slice(0, 12);
+      // Fingerprint the whole built bundle, not just index.html: most screens
+      // (Overview, Wallet, Trade, ...) ship as lazy chunks whose hashed
+      // filenames never appear in index.html, so an index-only hash stayed
+      // unchanged across those deploys and the Android shell's 30s poll never
+      // saw a new version to reload to. Vite chunk filenames are content
+      // hashes, so hashing every file's relative path + size changes whenever
+      // any chunk changes.
+      const hash = crypto.createHash('sha1');
+      hash.update(fs.readFileSync(indexPath));
+      const files: string[] = [];
+      const walk = (dir: string) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) walk(full);
+          else if (entry.isFile()) files.push(path.relative(distPath, full));
+        }
+      };
+      walk(distPath);
+      files.sort();
+      for (const rel of files) {
+        hash.update(rel);
+        hash.update(String(fs.statSync(path.join(distPath, rel)).size));
+      }
+      return hash.digest('hex').slice(0, 12);
     }
   } catch {
     // fall through to the dev marker below
