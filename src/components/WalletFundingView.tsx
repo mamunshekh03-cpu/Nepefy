@@ -929,7 +929,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             })()}
 
             {/* My Assets: USDT broken out by account (Available / Stake / IPO / Profit),
-                with spot coin holdings grouped under Trade */}
+                spot coin holdings labelled Spot / Open Order */}
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-[18px] leading-[24px] font-semibold text-on-surface">My Assets</h3>
@@ -990,7 +990,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     key: `coin-${h.asset}`,
                     iconSymbol: h.asset,
                     title: h.asset,
-                    subtitle: mkt?.name || h.asset,
+                    subtitle: mkt?.name ? `${mkt.name} · Spot / Open Order` : 'Spot / Open Order',
                     qtyText: `${Number(h.quantity || 0).toFixed(4)} ${h.asset}`,
                     usdValue: Number(h.quantity || 0) * Number(livePrice || 0),
                     kind: 'coin' as const,
@@ -1039,44 +1039,27 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
                 return (
                   <div className="bg-black rounded-xl border border-[#1a1a1a] divide-y divide-[#1a1a1a] overflow-hidden">
-                    {visibleAssets.map((item, idx) => {
-                      const showTradeLabel =
-                        item.kind === 'coin' &&
-                        (idx === 0 || visibleAssets[idx - 1].kind !== 'coin');
-                      return (
-                        <React.Fragment key={item.key}>
-                          {showTradeLabel && (
-                            <div className="px-4 py-2 bg-[#0a0a0a] flex items-center justify-between gap-3">
-                              <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
-                                Trade
-                              </span>
-                              <span className="text-[11px] leading-[14px] text-on-surface-variant tabular-nums font-mono-tabular">
-                                {hideBalance ? '••••' : `$${formatUsd(spotTradingBalance)}`}
-                              </span>
-                            </div>
-                          )}
-                          <div className="px-4 py-3.5 flex items-center gap-3">
-                            <CryptoIcon symbol={item.iconSymbol} className="w-9 h-9 shrink-0" />
-                            <div className="flex-1 min-w-0">
-                              <div className="text-[15px] leading-[20px] font-semibold text-on-surface truncate">
-                                {item.title}
-                              </div>
-                              <div className="text-[12px] leading-[16px] text-on-surface-variant truncate">
-                                {item.subtitle}
-                              </div>
-                            </div>
-                            <div className="text-right shrink-0">
-                              <div className="text-[15px] leading-[20px] font-semibold text-on-surface tabular-nums font-mono-tabular">
-                                {hideBalance ? '••••' : `$${formatUsd(item.usdValue)}`}
-                              </div>
-                              <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">
-                                {hideBalance ? '••••' : item.qtyText}
-                              </div>
-                            </div>
+                    {visibleAssets.map((item) => (
+                      <div key={item.key} className="px-4 py-3.5 flex items-center gap-3">
+                        <CryptoIcon symbol={item.iconSymbol} className="w-9 h-9 shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <div className="text-[15px] leading-[20px] font-semibold text-on-surface truncate">
+                            {item.title}
                           </div>
-                        </React.Fragment>
-                      );
-                    })}
+                          <div className="text-[12px] leading-[16px] text-on-surface-variant truncate">
+                            {item.subtitle}
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-[15px] leading-[20px] font-semibold text-on-surface tabular-nums font-mono-tabular">
+                            {hideBalance ? '••••' : `$${formatUsd(item.usdValue)}`}
+                          </div>
+                          <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">
+                            {hideBalance ? '••••' : item.qtyText}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 );
               })()}
