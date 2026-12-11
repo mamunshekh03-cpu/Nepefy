@@ -1255,7 +1255,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 >
                   Investment Amount (USD)
                 </label>
-                <div className="relative flex h-11 items-center rounded-lg border border-[#262626] bg-black transition-colors focus-within:border-[#f0b90b]">
+                <div className="relative flex h-14 items-center rounded-lg border border-[#262626] bg-black transition-colors focus-within:border-[#f0b90b]">
                   <span className="pl-3 text-[15px] font-semibold text-[#a9a49a]">$</span>
                   <input
                     id="stake-mobile-amount"
@@ -1267,7 +1267,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="0.00"
-                    className="w-full border-0 bg-transparent px-1.5 py-2.5 text-[16px] leading-[22px] font-semibold font-mono-tabular tabular-nums text-[#f2f3f7] placeholder:text-[#6c6a63] focus:outline-none focus:ring-0"
+                    className="w-full border-0 bg-transparent px-1.5 py-2.5 text-[16px] leading-[22px] font-semibold font-mono-tabular tabular-nums text-[#f2f3f7] placeholder:text-[#6c6a63] focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
                   <span className="pr-3 text-[11px] font-semibold text-[#a9a49a]">USDT</span>
                 </div>
@@ -2099,7 +2099,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full h-11 px-3.5 text-base font-semibold font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-11 px-3.5 text-base font-semibold font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg focus:outline-none focus:border-[#F0B90B] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
 
             </div>
