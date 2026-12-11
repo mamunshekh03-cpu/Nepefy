@@ -876,7 +876,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         {
                           label: 'Deposit',
                           icon: 'download',
-                          iconClass: 'text-primary',
+                          iconClass: 'text-[#3FE397]',
+                          tileClass: 'bg-[#3FE397]/15',
                           onClick: () => {
                             switchMode('DEPOSIT');
                             setMobileWalletTab('DEPOSIT');
@@ -885,7 +886,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         {
                           label: 'Send',
                           icon: 'send',
-                          iconClass: 'text-primary',
+                          iconClass: 'text-[#F0B90B]',
+                          tileClass: 'bg-[#F0B90B]/15',
                           onClick: () => {
                             switchMode('SEND');
                             setMobileWalletTab('SEND');
@@ -894,7 +896,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         {
                           label: 'Withdraw',
                           icon: 'upload',
-                          iconClass: 'text-on-surface',
+                          iconClass: 'text-[#ff3b3b]',
+                          tileClass: 'bg-[#ff3b3b]/15',
                           onClick: () => {
                             switchMode('WITHDRAW');
                             setMobileWalletTab('WITHDRAW');
@@ -903,7 +906,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         {
                           label: 'P2P',
                           icon: 'swap_horiz',
-                          iconClass: 'text-on-surface',
+                          iconClass: 'text-[#38BDF8]',
+                          tileClass: 'bg-[#38BDF8]/15',
                           onClick: () => onNavigateTab?.('p2p'),
                         },
                       ]
@@ -916,9 +920,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         className="group flex flex-col items-center gap-2 focus:outline-none"
                       >
                         <span
-                          className={`material-symbols-outlined text-[38px] leading-none ${act.iconClass} transition-transform group-hover:scale-105 active:scale-95`}
+                          className={`flex h-12 w-12 items-center justify-center rounded-full ${act.tileClass} transition-transform group-hover:scale-105 active:scale-95`}
                         >
-                          {act.icon}
+                          <span className={`material-symbols-outlined text-[24px] leading-none ${act.iconClass}`}>
+                            {act.icon}
+                          </span>
                         </span>
                         <span className="text-[11px] leading-[14px] font-medium text-on-surface">{act.label}</span>
                       </button>
