@@ -1040,7 +1040,7 @@ export default function App() {
                 setMobileNavOpen(false);
                 handleLogout();
               }}
-              className="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-[#ff3b3b] hover:bg-[#ff3b3b]/10 border border-transparent cursor-pointer"
+              className="mt-1 w-full flex items-center gap-2.5 px-2.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-[#ff3b3b] bg-[#ff3b3b]/10 hover:bg-[#ff3b3b]/20 border border-[#ff3b3b]/35 cursor-pointer"
             >
               <span className="flex items-center gap-2.5 min-w-0">
                 <LogOut className="w-4 h-4 shrink-0" />
@@ -1090,7 +1090,7 @@ export default function App() {
               setMobileNavOpen(false);
               handleLogout();
             }}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap text-[#ff3b3b] hover:bg-[#ff3b3b]/10 cursor-pointer"
+            className="mt-2 w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold rounded-lg border border-[#ff3b3b]/35 bg-[#ff3b3b]/10 transition-colors whitespace-nowrap text-[#ff3b3b] hover:bg-[#ff3b3b]/20 cursor-pointer"
           >
             <span className="flex items-center gap-3 min-w-0">
               <LogOut className="w-4 h-4 shrink-0" />
