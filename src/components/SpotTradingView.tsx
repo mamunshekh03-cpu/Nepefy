@@ -1279,7 +1279,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
       {/* MOBILE SPOT TRADING (BINANCE STYLE, < 1024px) */}
       {pair && (
-        <div className="lg:hidden flex flex-col w-full gap-2 px-2.5 pb-4 bg-surface text-on-surface overflow-x-hidden">
+        <div className="lg:hidden flex flex-col w-full gap-2 px-1 pb-4 bg-surface text-on-surface overflow-x-hidden">
           {/* 1. Pair Header (Binance-style: pair, big price, 24h stats, timeframe/tools) */}
           <section className="bg-surface-low rounded-xl px-3 py-2 shadow-sm">
             <div className="flex items-center justify-between">
@@ -1952,7 +1952,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
           </section>
 
           {/* 4. Bottom Section: Open Orders, Funds, Order History */}
-          <section className="bg-surface-low rounded-xl p-3 flex flex-col gap-2 shadow-sm">
+          <section className="bg-surface-low rounded-xl px-2 py-3 flex flex-col gap-2 shadow-sm">
             <div className="flex items-center justify-between border-b border-surface-high/60 pb-1">
               <div className="flex items-center gap-4">
                 {(
