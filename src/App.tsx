@@ -13,7 +13,6 @@ import {
   LogOut,
   Menu,
   X,
-  ChevronUp,
   ChevronDown,
   ChevronRight,
   BellRing,
@@ -247,7 +246,6 @@ export default function App() {
   const wsRef = useRef<WebSocket | null>(null);
   const latestMarketTimestampRef = useRef(0);
   const desktopUserMenuRef = useRef<HTMLDivElement | null>(null);
-  const mobileUserMenuRef = useRef<HTMLDivElement | null>(null);
   const currentUserIdRef = useRef<string | null>(null);
   const currentUserRoleRef = useRef<string | null>(null);
   const activeTabRef = useRef<NavKey>('overview');
@@ -311,8 +309,7 @@ export default function App() {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as Node;
       const inDesktop = desktopUserMenuRef.current?.contains(target);
-      const inMobile = mobileUserMenuRef.current?.contains(target);
-      if (!inDesktop && !inMobile) {
+      if (!inDesktop) {
         setUserMenuOpen(false);
       }
     };
@@ -937,141 +934,6 @@ export default function App() {
       .map((s) => s[0]?.toUpperCase())
       .join('') || 'U';
 
-  const renderSidebarProfileMenu = (
-    menuRef: React.RefObject<HTMLDivElement | null>,
-    closeDrawerOnSelect = false
-  ) => (
-    <div className="p-3 border-t border-[#262626] bg-[#0d0d0d]">
-      <div className="relative" ref={menuRef}>
-        {userMenuOpen && (
-          <div
-            role="menu"
-            className="absolute bottom-full left-0 right-0 mb-2 bg-[#0a0a0a] border border-[#262626] rounded-xl shadow-2xl overflow-hidden z-50"
-          >
-            <div className="p-3.5 border-b border-[#262626]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg border border-[#262626] bg-[#171717] overflow-hidden shrink-0 flex items-center justify-center">
-                  {user.avatar_url ? (
-                    <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1 text-xs font-semibold text-[#E2E2EA]">
-                    <span className="truncate">{user.full_name}</span>
-                    {user.kyc_status === 'VERIFIED' && <VerifiedBadge size={14} />}
-                  </div>
-                  <div className="text-xs text-[#9B8F79] truncate">{user.email}</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-1.5 space-y-0.5">
-              <div className="px-2.5 pt-1 pb-1 text-xs font-semibold uppercase tracking-wider text-[#9B8F79]">
-                Profile &amp; Security
-              </div>
-              {(
-                [
-                  { key: 'PERSONAL', label: 'Personal Info', icon: UserIcon },
-                  { key: 'PAYMENT', label: 'Payment Methods', icon: CreditCard },
-                  { key: 'SECURITY', label: 'Password', icon: Lock },
-                  { key: '2FA', label: '2FA Authenticator', icon: ShieldCheck },
-                ] as const
-              ).map((item) => {
-                const ItemIcon = item.icon;
-                const isActive = activeTab === 'profile' && profileSubTab === item.key;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileSubTab(item.key);
-                      setActiveTab('profile');
-                      setUserMenuOpen(false);
-                      if (closeDrawerOnSelect) setMobileNavOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 text-xs font-medium rounded-lg transition-colors ${
-                      isActive
-                        ? 'bg-[#171717] text-[#F0B90B] font-semibold'
-                        : 'text-[#E2E2EA] hover:bg-[#171717] hover:text-white'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <ItemIcon
-                        className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`}
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    {item.key === '2FA' && (
-                      <span
-                        className={`text-xs font-semibold px-1.5 py-0.5 rounded shrink-0 ${
-                          user.two_fa_enabled
-                            ? 'bg-[#3FE397]/15 text-[#3FE397]'
-                            : 'bg-[#171717] text-[#9B8F79]'
-                        }`}
-                      >
-                        {user.two_fa_enabled ? 'ON' : 'OFF'}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="p-1.5 border-t border-[#262626]">
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  if (closeDrawerOnSelect) setMobileNavOpen(false);
-                  handleLogout();
-                }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-[#ff3b3b] hover:bg-[#ff3b3b]/10 rounded-lg transition-colors"
-              >
-                <LogOut className="w-4 h-4 shrink-0" />
-                <span>Logout</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setUserMenuOpen((prev) => !prev)}
-          aria-expanded={userMenuOpen}
-          aria-haspopup="menu"
-          className="w-full text-left px-2.5 py-2 rounded-lg border border-[#262626] bg-[#0a0a0a] hover:bg-[#171717] transition-colors flex items-center justify-between gap-2.5"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg border border-[#262626] bg-[#171717] overflow-hidden shrink-0 flex items-center justify-center">
-              {user.avatar_url ? (
-                <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
-              )}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1 text-xs font-semibold text-[#E2E2EA] leading-tight">
-                <span className="truncate">{user.full_name}</span>
-                {user.kyc_status === 'VERIFIED' && <VerifiedBadge size={14} />}
-              </div>
-              <div className="text-xs text-[#9B8F79] truncate leading-tight mt-0.5 font-mono-tabular">
-                UID: {user.uid || user.id}
-              </div>
-            </div>
-          </div>
-          <ChevronUp
-            className={`w-4 h-4 text-[#9B8F79] shrink-0 transition-transform ${
-              userMenuOpen ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
-      </div>
-    </div>
-  );
-
   const renderSidebarNavigation = (closeDrawerOnSelect: boolean) => {
     if (isAdmin) {
       return (
@@ -1171,6 +1033,21 @@ export default function App() {
               </div>
             );
           })}
+          {closeDrawerOnSelect && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileNavOpen(false);
+                handleLogout();
+              }}
+              className="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-[#ff3b3b] hover:bg-[#ff3b3b]/10 border border-transparent cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <LogOut className="w-4 h-4 shrink-0" />
+                <span className="truncate">Logout</span>
+              </span>
+            </button>
+          )}
         </nav>
       );
     }
@@ -1206,6 +1083,21 @@ export default function App() {
             </button>
           );
         })}
+        {closeDrawerOnSelect && (
+          <button
+            type="button"
+            onClick={() => {
+              setMobileNavOpen(false);
+              handleLogout();
+            }}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap text-[#ff3b3b] hover:bg-[#ff3b3b]/10 cursor-pointer"
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <LogOut className="w-4 h-4 shrink-0" />
+              <span className="truncate">Logout</span>
+            </span>
+          </button>
+        )}
       </nav>
     );
   };
@@ -1236,8 +1128,6 @@ export default function App() {
               </div>
               {renderSidebarNavigation(true)}
             </div>
-
-            {renderSidebarProfileMenu(mobileUserMenuRef, true)}
           </aside>
         </div>
       )}
