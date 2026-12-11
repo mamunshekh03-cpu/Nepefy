@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 
 interface CryptoIconProps {
   symbol: string;
@@ -12,23 +12,6 @@ const SIZE_CLASSES: Record<'xs' | 'sm' | 'md' | 'lg', string> = {
   md: 'w-7 h-7',
   lg: 'w-9 h-9',
 };
-
-const CDN_COINS = new Set([
-  'DOGE',
-  'ADA',
-  'TRX',
-  'AVAX',
-  'LINK',
-  'DOT',
-  'BCH',
-  'LTC',
-  'UNI',
-  'ICP',
-  'ETC',
-  'XLM',
-  'FIL',
-  'ATOM',
-]);
 
 const BRAND_COLORS: Record<string, { bg: string; fg: string }> = {
   DOGE: { bg: '#C2A633', fg: '#FFFFFF' },
@@ -52,6 +35,12 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
   const box = className || SIZE_CLASSES[size];
   const [imgFailed, setImgFailed] = useState(false);
   const solGradId = useId();
+
+  // The same icon instance is reused when the selected coin changes (e.g. the
+  // Trade pair header), so retry the CDN logo for the new symbol.
+  useEffect(() => {
+    setImgFailed(false);
+  }, [sym]);
 
   if (sym === 'BTC') {
     return (
@@ -290,7 +279,10 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
     );
   }
 
-  if (CDN_COINS.has(sym) && !imgFailed) {
+  // Coins without an inline SVG above load the coin's own logo from the
+  // cryptocurrency-icons CDN; if the CDN has no such icon the onError handler
+  // falls through to the branded letter badge below.
+  if (!imgFailed) {
     return (
       <img
         src={`https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/svg/color/${sym.toLowerCase()}.svg`}

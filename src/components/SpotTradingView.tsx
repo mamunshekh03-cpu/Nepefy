@@ -1288,7 +1288,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 onClick={() => setMobilePairSheetOpen(true)}
                 className="flex items-center gap-1.5 cursor-pointer min-w-0"
               >
-                <span className="material-symbols-outlined text-on-surface-variant text-[18px]">swap_horiz</span>
+                <CryptoIcon symbol={pair.base_asset} size="sm" />
                 <span className="text-[17px] leading-[22px] text-on-surface font-bold tracking-tight">
                   {pair.symbol}
                 </span>
@@ -2290,7 +2290,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             }`}
                           >
                             <span className="inline-flex items-center gap-2 min-w-0">
-                              <CryptoIcon symbol={m.base_asset} size="xs" />
+                              <CryptoIcon symbol={m.base_asset} size="sm" />
                               <span className="text-left truncate">
                                 <span className="font-semibold text-[#E2E2EA]">{m.base_asset}</span>
                                 <span className="text-[#9B8F79]">/USDT</span>
@@ -5079,8 +5079,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   setMobileFullChartOpen(false);
                   setMobilePairSheetOpen(true);
                 }}
-                className="flex items-center gap-1 text-[17px] leading-[22px] font-bold text-[#EAECEF]"
+                className="flex items-center gap-1.5 text-[17px] leading-[22px] font-bold text-[#EAECEF]"
               >
+                <CryptoIcon symbol={pair.base_asset} size="sm" />
                 <span>{pair.symbol}</span>
                 <span className="material-symbols-outlined text-[18px] text-[#848E9C]">arrow_drop_down</span>
               </button>
@@ -5849,14 +5850,17 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       isSelected ? 'bg-surface-container/60' : ''
                     }`}
                   >
-                    <div className="col-span-5 flex flex-col min-w-0">
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-[16px] leading-[22px] font-semibold text-on-surface">{baseSym}</span>
-                        <span className="text-[12px] leading-[16px] text-on-surface-variant">/ {quoteSym}</span>
+                    <div className="col-span-5 flex items-center gap-2.5 min-w-0">
+                      <CryptoIcon symbol={m.base_asset} size="md" />
+                      <div className="flex flex-col min-w-0">
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-[16px] leading-[22px] font-semibold text-on-surface">{baseSym}</span>
+                          <span className="text-[12px] leading-[16px] text-on-surface-variant">/ {quoteSym}</span>
+                        </div>
+                        <span className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular truncate">
+                          {m.name ? `${m.name} · ` : ''}Vol {formatCompactNumber(Number(m.turnover_24h || 0))}
+                        </span>
                       </div>
-                      <span className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">
-                        Vol {formatCompactNumber(Number(m.turnover_24h || 0))}
-                      </span>
                     </div>
 
                     <div className="col-span-4 flex flex-col items-end text-right">
