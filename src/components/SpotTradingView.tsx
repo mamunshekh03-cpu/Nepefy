@@ -1808,7 +1808,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 >
                   -
                 </button>
-                <div className="flex flex-col text-left flex-1 min-w-0">
+                <div className="flex flex-col items-center flex-1 min-w-0">
                   <span className="text-[10px] text-outline leading-tight">Total (USDT)</span>
                   <input
                     type="number"
@@ -1816,7 +1816,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     value={orderValueInput}
                     onChange={(e) => handleOrderValueChange(e.target.value)}
                     placeholder="0.00"
-                    className="w-full bg-transparent text-[14px] leading-[20px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular placeholder:text-outline/50 p-0 border-0 focus:ring-0"
+                    className="w-full bg-transparent text-center text-[14px] leading-[20px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular placeholder:text-outline/50 p-0 border-0 focus:ring-0"
                   />
                 </div>
                 <button
@@ -1827,7 +1827,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 >
                   +
                 </button>
-                <span className="text-[11px] text-on-surface-variant font-semibold ml-1">USDT</span>
               </div>
 
               {/* Avail Balance Row */}
@@ -2138,7 +2137,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 className="flex items-center gap-1.5 text-left min-w-0"
                               >
                                 <span className="text-[11px] px-1.5 py-0.5 rounded font-bold bg-[#0ECB81]/20 text-[#0ECB81]">
-                                  SPOT
+                                  Buy
                                 </span>
                                 <span className="text-[13px] text-on-surface font-bold truncate">{sym}</span>
                                 <span className="text-[11px] text-outline font-mono-tabular shrink-0">
