@@ -1759,7 +1759,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       step="any"
                       value={priceInput}
                       onChange={(e) => handlePriceInputChange(e.target.value)}
-                      className="w-full bg-transparent text-center text-[14px] leading-[20px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular p-0 border-0 focus:ring-0"
+                      className="w-full bg-transparent text-center text-[14px] leading-[20px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular p-0 border-0 focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                   )}
                 </div>
@@ -1792,7 +1792,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     value={qtyInput}
                     onChange={(e) => handleQtyChange(e.target.value)}
                     placeholder="0.00"
-                    className="w-full bg-transparent text-center text-[14px] leading-[20px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular placeholder:text-outline/50 p-0 border-0 focus:ring-0"
+                    className="w-full bg-transparent text-center text-[14px] leading-[20px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular placeholder:text-outline/50 p-0 border-0 focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
                 </div>
                 <button
@@ -1833,7 +1833,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     value={orderValueInput}
                     onChange={(e) => handleOrderValueChange(e.target.value)}
                     placeholder="0.00"
-                    className="w-full bg-transparent text-center text-[16px] leading-[22px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular placeholder:text-outline/50 p-0 border-0 focus:ring-0"
+                    className="w-full bg-transparent text-center text-[16px] leading-[22px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular placeholder:text-outline/50 p-0 border-0 focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
                 </div>
               </div>

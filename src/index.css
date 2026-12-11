@@ -115,6 +115,20 @@
   ::-webkit-scrollbar-thumb:hover {
     background: #3a3a3a;
   }
+
+  /* Hide the browser's native ▲▼ spinner arrows on every number input
+     (order ticket, stake amount, admin forms, ...). The +/- stepper buttons
+     next to the fields are the app's own controls. */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
 }
 
 /* Material Symbols arrive as ligature words ("candlestick_chart"), which used to
