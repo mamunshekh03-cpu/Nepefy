@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowDownToLine,
@@ -286,6 +286,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     escrowedLimitSellValue +
     openPositionEquity;
   const baseEquity = totalEquity - todayPnl;
+  const bdtEquivalent = totalEquity * usdtBdtRate;
   const todayPnlPct = baseEquity > 0 ? (todayPnl / baseEquity) * 100 : 0;
 
   const formatSignedUsd = (val: number) =>
@@ -547,7 +548,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     return showAllMobileMarkets ? list : list.slice(0, 10);
   }, [markets, mobileMarketTab, showAllMobileMarkets]);
 
-  const maskBalance = (text: string) => (hideBalance ? 'â€¢â€¢â€¢â€¢â€¢â€¢' : text);
+  const maskBalance = (text: string) => (hideBalance ? '••••••' : text);
 
   return (
     <>
@@ -595,22 +596,20 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <span className="pb-1.5 text-[12px] font-medium text-[#9B8F79]">USDT</span>
                 </div>
 
-                {countryShortCode !== 'USD' && (
-                  <div className="mt-0.5 flex items-center gap-1 text-[12px] leading-[16px]">
-                    <span className="text-[#9B8F79]">â‰ˆ</span>
-                    <span className="font-semibold font-mono-tabular text-[#D3C5AC]">
-                      {hideBalance
-                        ? 'â€¢â€¢â€¢â€¢'
-                        : `${formatFiatAmount(
-                            user.main_balance *
-                              (countryShortCode === 'BDT'
-                                ? usdtBdtRate
-                                : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
-                            countryShortCode
-                          )} ${countryShortCode}`}
-                    </span>
-                  </div>
-                )}
+                <div className="mt-0.5 flex items-center gap-1 text-[12px] leading-[16px]">
+                  <span className="text-[#9B8F79]">≈</span>
+                  <span className="font-semibold font-mono-tabular text-[#D3C5AC]">
+                    {hideBalance
+                      ? '••••'
+                      : `${formatFiatAmount(
+                          user.main_balance *
+                            (countryShortCode === 'BDT'
+                              ? usdtBdtRate
+                              : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
+                          countryShortCode
+                        )} ${countryShortCode}`}
+                  </span>
+                </div>
               </div>
 
               <div className="shrink-0 pb-0.5 text-right">
@@ -620,7 +619,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     todayPnl >= 0 ? 'text-secondary' : 'text-error'
                   }`}
                 >
-                  {hideBalance ? 'â€¢â€¢â€¢â€¢' : formatSignedUsd(todayPnl)}
+                  {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
                 </div>
                 <div className="mt-1 flex justify-end">
                   <span
@@ -634,7 +633,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       {todayPnlPct >= 0 ? 'arrow_drop_up' : 'arrow_drop_down'}
                     </span>
                     {hideBalance
-                      ? 'â€¢â€¢'
+                      ? '••'
                       : `${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%`}
                   </span>
                 </div>
@@ -873,17 +872,17 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               >
                 {copiedId ? <Check className="w-3.5 h-3.5 text-[#3FE397]" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
-              <span aria-hidden="true">Â·</span>
+              <span aria-hidden="true">·</span>
               <span className="truncate">{user.email}</span>
               {countryShortCode && (
                 <>
-                  <span aria-hidden="true">Â·</span>
+                  <span aria-hidden="true">·</span>
                   <span title={user.country} className="font-mono-tabular font-medium text-[#D3C5AC]">
                     {countryShortCode}
                   </span>
                 </>
               )}
-              <span aria-hidden="true">Â·</span>
+              <span aria-hidden="true">·</span>
               {isVerified ? (
                 <span className="inline-flex items-center gap-1 font-semibold text-[#3FE397] whitespace-nowrap">
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
@@ -956,7 +955,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </div>
                 {!hideBalance && countryShortCode && countryShortCode !== 'USD' && (
                   <div className="text-xs font-mono-tabular text-[#9B8F79]">
-                    â‰ˆ{' '}
+                    ≈{' '}
                     {formatFiatAmount(
                       totalEquity *
                         (countryShortCode === 'BDT'
@@ -977,7 +976,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     {todayPnl >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
                     <span>
                       {hideBalance
-                        ? 'â€¢â€¢â€¢â€¢'
+                        ? '••••'
                         : `${formatSignedUsd(todayPnl)} (${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%)`}
                     </span>
                   </span>
@@ -1025,7 +1024,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   onClick={() => onNavigate('funding')}
                   className="text-xs font-semibold text-[#F0B90B] hover:underline whitespace-nowrap"
                 >
-                  Manage â†’
+                  Manage →
                 </button>
               </div>
 
@@ -1194,13 +1193,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     {chartRange} Change{' '}
                     <strong className={chartSeries.periodDelta >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}>
                       {hideBalance
-                        ? 'â€¢â€¢â€¢â€¢'
+                        ? '••••'
                         : `${formatSignedUsd(chartSeries.periodDelta)} (${chartSeries.periodDelta >= 0 ? '+' : ''}${chartSeries.periodPct.toFixed(1)}%)`}
                     </strong>
                   </>
                 ) : (
                   <>
-                    Trade volume Â· {hideBalance ? 'â€¢â€¢â€¢â€¢' : `$${formatUsd(volumeSeries.total)} USDT`} Â·{' '}
+                    Trade volume · {hideBalance ? '••••' : `$${formatUsd(volumeSeries.total)} USDT`} ·{' '}
                     {volumeSeries.tradeCount} trades in the latest 50 records
                   </>
                 )}
@@ -1264,7 +1263,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         >
                           <span className="text-[#9B8F79] mr-1.5">{hoveredPt.label}</span>
                           <span className="font-bold">
-                            {hideBalance ? 'â€¢â€¢â€¢â€¢' : `$${formatUsd(hoveredPt.value)}`}
+                            {hideBalance ? '••••' : `$${formatUsd(hoveredPt.value)}`}
                           </span>
                         </div>
                       )}
@@ -1299,7 +1298,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               textAnchor="end"
                               className="fill-[#9B8F79] text-xs font-mono-tabular"
                             >
-                              {hideBalance ? 'â€¢â€¢â€¢' : formatCompactUsd(tk.val)}
+                              {hideBalance ? '•••' : formatCompactUsd(tk.val)}
                             </text>
                           </g>
                         ))}
@@ -1359,8 +1358,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     >
                       <span>{pts[0]?.label}</span>
                       <span>
-                        High {hideBalance ? 'â€¢â€¢â€¢â€¢' : `$${formatUsd(chartSeries.maxVal)}`} Â· Low{' '}
-                        {hideBalance ? 'â€¢â€¢â€¢â€¢' : `$${formatUsd(chartSeries.minVal)}`}
+                        High {hideBalance ? '••••' : `$${formatUsd(chartSeries.maxVal)}`} · Low{' '}
+                        {hideBalance ? '••••' : `$${formatUsd(chartSeries.minVal)}`}
                       </span>
                       <span>{pts[pts.length - 1]?.label}</span>
                     </div>
@@ -1412,7 +1411,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               textAnchor="end"
                               className="fill-[#9B8F79] text-[11px] font-mono-tabular"
                             >
-                              {hideBalance ? 'â€¢â€¢â€¢' : formatVolumeTick(value)}
+                              {hideBalance ? '•••' : formatVolumeTick(value)}
                             </text>
                           </g>
                         );
@@ -1426,8 +1425,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         return (
                           <g key={point.key}>
                             <title>
-                              {new Date(Number(point.key)).toLocaleString()} Â·{' '}
-                              {hideBalance ? 'volume hidden' : `$${formatUsd(point.volume)} USDT`} Â·{' '}
+                              {new Date(Number(point.key)).toLocaleString()} ·{' '}
+                              {hideBalance ? 'volume hidden' : `$${formatUsd(point.volume)} USDT`} ·{' '}
                               {point.tradeCount} trades
                             </title>
                             <rect
@@ -1459,7 +1458,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     </svg>
                     <p className="mt-1 text-[10px] text-[#64748B] text-right">
                       {volumeSeries.tradeCount > 0
-                        ? `${volumeSeries.tradeCount} trades Â· latest 50 records`
+                        ? `${volumeSeries.tradeCount} trades · latest 50 records`
                         : 'No executed trades in this range'}
                     </p>
                   </div>
@@ -1476,7 +1475,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       unrealizedPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                     }`}
                   >
-                    {hideBalance ? 'â€¢â€¢â€¢â€¢' : formatSignedUsd(unrealizedPnl)}
+                    {hideBalance ? '••••' : formatSignedUsd(unrealizedPnl)}
                   </div>
                 </div>
                 <div>
@@ -1486,13 +1485,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       cleanRealizedTodayPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                     }`}
                   >
-                    {hideBalance ? 'â€¢â€¢â€¢â€¢' : formatSignedUsd(cleanRealizedTodayPnl)}
+                    {hideBalance ? '••••' : formatSignedUsd(cleanRealizedTodayPnl)}
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-[#9B8F79]">Open Exposure</div>
                   <div className="mt-0.5 text-sm font-semibold font-mono-tabular text-[#E2E2EA]">
-                    {hideBalance ? 'â€¢â€¢â€¢â€¢' : `$${formatUsd(totalOpenExposure)}`}
+                    {hideBalance ? '••••' : `$${formatUsd(totalOpenExposure)}`}
                   </div>
                 </div>
               </div>
@@ -1531,7 +1530,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   onClick={() => onNavigate('spot')}
                   className="text-xs font-semibold text-[#F0B90B] hover:underline whitespace-nowrap shrink-0"
                 >
-                  Open Terminal â†’
+                  Open Terminal →
                 </button>
               </div>
 
@@ -1604,7 +1603,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                                 </div>
                               </td>
                               <td className="py-3 px-3 text-right font-mono-tabular font-semibold text-[#E2E2EA] whitespace-nowrap">
-                                {hideBalance ? 'â€¢â€¢â€¢â€¢' : h.quantity.toFixed(getQtyDecimals(mark))}
+                                {hideBalance ? '••••' : h.quantity.toFixed(getQtyDecimals(mark))}
                               </td>
                               <td className="py-3 px-3 text-right font-mono-tabular whitespace-nowrap">
                                 <div className="font-semibold text-[#E2E2EA]">
@@ -1618,7 +1617,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                                 <div className="font-bold text-[#E2E2EA]">{maskBalance(`$${formatUsd(val)}`)}</div>
                                 <div className={`text-xs font-semibold ${pnlUsd >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
                                   {hideBalance
-                                    ? 'â€¢â€¢â€¢â€¢'
+                                    ? '••••'
                                     : `${formatSignedUsd(pnlUsd)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`}
                                 </div>
                               </td>
@@ -1703,10 +1702,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             </td>
                             <td className="py-3 px-4 text-right font-mono-tabular">
                               <div className={`font-bold ${pnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
-                                {hideBalance ? 'â€¢â€¢â€¢â€¢' : formatSignedUsd(pnl)}
+                                {hideBalance ? '••••' : formatSignedUsd(pnl)}
                               </div>
                               <div className={`text-xs ${pnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
-                                {hideBalance ? 'â€¢â€¢â€¢â€¢' : `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%`}
+                                {hideBalance ? '••••' : `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%`}
                               </div>
                             </td>
                           </tr>
