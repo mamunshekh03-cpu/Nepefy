@@ -730,12 +730,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
     handleQtyChange(Math.max(0, base + dir * tick).toFixed(qtyDecimals));
   };
 
-  const nudgeTotal = (dir: 1 | -1) => {
-    const tick = 1;
-    const base = Number(orderValueInput) || 0;
-    handleOrderValueChange(Math.max(0, base + dir * tick).toFixed(2));
-  };
-
   const toggleFavorite = (symbol: string) => {
     setFavoriteSymbols((prev) => {
       const next = prev.includes(symbol) ? prev.filter((s) => s !== symbol) : [...prev, symbol];
@@ -1831,15 +1825,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
               {/* Total (USDT) Input */}
               <div className="flex items-center bg-surface-container rounded-lg px-1.5 py-2">
-                <button
-                  type="button"
-                  aria-label="Decrease Total"
-                  onClick={() => nudgeTotal(-1)}
-                  className="w-7 h-8 flex items-center justify-center text-outline hover:text-on-surface font-bold text-lg"
-                >
-                  -
-                </button>
-                <div className="flex flex-col items-center flex-1 min-w-0">
+                <div className="flex flex-col items-center flex-1 min-w-0 mx-7">
                   <span className="text-[10px] text-outline leading-tight">Total (USDT)</span>
                   <input
                     type="number"
@@ -1850,14 +1836,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     className="w-full bg-transparent text-center text-[16px] leading-[22px] text-on-surface font-bold focus:outline-none tabular-nums font-mono-tabular placeholder:text-outline/50 p-0 border-0 focus:ring-0"
                   />
                 </div>
-                <button
-                  type="button"
-                  aria-label="Increase Total"
-                  onClick={() => nudgeTotal(1)}
-                  className="w-7 h-8 flex items-center justify-center text-outline hover:text-on-surface font-bold text-lg"
-                >
-                  +
-                </button>
               </div>
 
               {/* Avail Balance Row */}
@@ -3958,17 +3936,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       <span className="text-[11px] lg:text-xs font-medium text-[#848E9C] lg:text-[#9B8F79] shrink-0">
                         {tradeMode === 'SPOT' ? 'Total (USDT)' : 'Margin (USDT)'}
                       </span>
-                      <div className="flex items-center justify-between max-lg:grid max-lg:grid-cols-[2rem_minmax(0,1fr)_2rem] gap-1.5 max-lg:gap-3 flex-1 min-w-0">
-                        <div className="flex lg:hidden items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => nudgeTotal(-1)}
-                            aria-label="Decrease total"
-                            className="w-7 h-7 mx-auto inline-flex items-center justify-center rounded-full border border-[#262626] bg-[#1f1f1f] text-[#EAECEF] active:opacity-60 shrink-0"
-                          >
-                            <Minus className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                      <div className="flex items-center justify-between gap-1.5 flex-1 min-w-0">
                         <input
                           type="number"
                           step="any"
@@ -3981,16 +3949,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           className={`w-full min-w-0 flex-1 text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] placeholder-[#848E9C] lg:placeholder-[#9B8F79] bg-transparent ${noSpinInput}`}
                         />
                         <span className="max-lg:hidden text-xs font-semibold text-[#D3C5AC] shrink-0">USDT</span>
-                        <div className="flex lg:hidden items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => nudgeTotal(1)}
-                            aria-label="Increase total"
-                            className="w-7 h-7 mx-auto inline-flex items-center justify-center rounded-full border border-[#262626] bg-[#1f1f1f] text-[#EAECEF] active:opacity-60 shrink-0"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
                       </div>
                     </div>
                   </div>
