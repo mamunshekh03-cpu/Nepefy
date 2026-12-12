@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
+import { getCountryShortCode } from '../lib/countries';
 import {
   SUPPORTED_FIAT_CURRENCIES,
   formatFiatAmount,
@@ -167,6 +168,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
   const [savedPaymentMethods, setSavedPaymentMethods] = useState<UserPaymentMethod[]>([]);
   const [tradeIntent, setTradeIntent] = useState<'BUY' | 'SELL'>('BUY');
+  const [hideBalance, setHideBalance] = useState(false);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [filterAmount, setFilterAmount] = useState('');
   const [filterCurrency, setFilterCurrency] = useState('ALL');
@@ -224,6 +226,18 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     if (!Number.isFinite(perUsd) || perUsd <= 0) return Number(rate) || 0;
     return (Number(rate) || 0) / perUsd;
   };
+
+  // Balance card follows the user's country currency (USD when no country is set).
+  const displayCurrency = getCountryShortCode(user.country) || 'USD';
+  const fiatPerUsdt =
+    displayCurrency === 'BDT' ? usdtBdtRate : getCurrencyMeta(displayCurrency).referenceRatePerUsdt || 1;
+  const availableUsdt = Number(user.main_balance) || 0;
+  const escrowUsdt = Number(user.locked_balance) || 0;
+  const maskAmount = (text: string) => (hideBalance ? '••••••' : text);
+  const fiatBalanceText = formatFiatAmount(
+    availableUsdt * (Number.isFinite(fiatPerUsdt) && fiatPerUsdt > 0 ? fiatPerUsdt : 1),
+    displayCurrency
+  );
 
   const loadP2P = async (isManualRefresh = false) => {
     if (isManualRefresh) setRefreshing(true);
@@ -496,6 +510,72 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
       {activeSection === 'MARKET' ? (
         <div className="lg:hidden bg-surface px-4 pt-2 text-on-surface space-y-3">
+          {/* Available balance card */}
+          <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0d0d0d] px-4 pb-3 pt-3.5 shadow-[0_10px_26px_-22px_rgba(0,0,0,0.95)]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span
+                  className="material-symbols-outlined text-[16px] leading-none text-[#F0B90B]"
+                  aria-hidden="true"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  account_balance_wallet
+                </span>
+                <span className="truncate text-[11px] font-bold uppercase tracking-[0.14em] text-[#D3C5AC]">
+                  Available Balance
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setHideBalance((value) => !value)}
+                  aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
+                  className="flex items-center justify-center p-0.5 text-[#9B8F79] transition-colors hover:text-primary-container"
+                >
+                  <span className="material-symbols-outlined text-[16px] leading-none">
+                    {hideBalance ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveSection('USER_CENTER')}
+                className="flex shrink-0 items-center gap-0.5 rounded-full border border-white/[0.08] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#D3C5AC] transition-colors active:scale-95 hover:text-primary-container"
+              >
+                My Ads
+                <span className="material-symbols-outlined text-[13px] leading-none">chevron_right</span>
+              </button>
+            </div>
+
+            <div className="mt-1.5 flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-end gap-2">
+                  <span className="min-w-0 truncate text-[34px] font-bold leading-[40px] tracking-[-0.02em] text-[#F8FAFC] font-mono-tabular">
+                    {maskAmount(`$${formatUsd(availableUsdt)}`)}
+                  </span>
+                  <span className="pb-1.5 text-[12px] font-medium text-[#9B8F79]">USDT</span>
+                </div>
+                <div className="mt-0.5 flex items-center gap-1 text-[12px] leading-[16px]">
+                  <span className="text-[#9B8F79]">≈</span>
+                  <span className="font-semibold font-mono-tabular text-[#D3C5AC]">
+                    {hideBalance ? '••••' : fiatBalanceText} {displayCurrency}
+                  </span>
+                </div>
+              </div>
+
+              <div className="shrink-0 pb-0.5 text-right">
+                <div className="text-[10px] uppercase tracking-wider text-[#9B8F79]">In Escrow</div>
+                <div className="mt-0.5 text-[15px] font-bold leading-[18px] text-[#E2E2EA] font-mono-tabular">
+                  {maskAmount(`$${formatUsd(escrowUsdt)}`)}
+                </div>
+                <div className="mt-1 flex justify-end">
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-semibold text-[#D3C5AC]">
+                    <span className="material-symbols-outlined text-[11px] leading-none">receipt_long</span>
+                    {activeOrdersCount} active
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* Buy/Sell pill + quick actions */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1 rounded-full border border-outline-variant/60 bg-surface-container-low p-1">
