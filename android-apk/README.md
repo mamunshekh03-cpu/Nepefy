@@ -36,9 +36,9 @@ agent, and the web bundle forces the sign-in view for it even on wide screens.
 | Item | Value |
 | --- | --- |
 | Application ID | `com.nepefy.exchange` |
-| Version | `2.9.0` (versionCode 290) |
+| Version | `2.9.1` (versionCode 291) |
 | Min / target SDK | 23 / 34 |
-| Baked server URL | `https://nepefy-exchange-34ox.onrender.com` |
+| Baked server URL | `https://nepefy-exchange-ig5f.onrender.com` |
 | Output | `android-apk/dist/Nepefy-Exchange.apk` |
 | Served at | `/downloads/nepefy.apk` (when published into `public/downloads/`) |
 
@@ -49,11 +49,11 @@ are ignored while the manifest declares them.
 ## Rebuild
 
 ```powershell
-# LAN / local server (default)
+# Production domain (default)
 powershell -NoProfile -ExecutionPolicy Bypass -File android-apk/build-apk.ps1
 
-# Production domain
-powershell -NoProfile -ExecutionPolicy Bypass -File android-apk/build-apk.ps1 -ServerUrl "https://app.example.com" -VersionName "1.2.0" -VersionCode 3
+# LAN / local server
+powershell -NoProfile -ExecutionPolicy Bypass -File android-apk/build-apk.ps1 -ServerUrl "http://192.168.0.105:3000" -VersionName "1.2.0" -VersionCode 3
 ```
 
 The script needs a JDK 17+ and the Android SDK (`platforms;android-34`,
