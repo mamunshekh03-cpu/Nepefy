@@ -17,6 +17,7 @@ import { formatFiatAmount } from '../lib/currencies';
 import type { P2PMessage, P2POrder, UserProfile } from '../types';
 import { GatewayLogo } from './CryptoIcon';
 import { SecurityConfirmModal, type SensitiveActionAuthPayload } from './SecurityConfirmModal';
+import { playNotificationSound } from '../lib/sound';
 
 export interface P2PLiveSignal {
   seq: number;
@@ -91,6 +92,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   // Copy payment number feedback
   const [copiedAcc, setCopiedAcc] = useState(false);
 
+  // Blocking success popup shown when escrow completes (stays until OK is clicked)
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+  const prevOrderStatusRef = useRef(initialOrder.status);
+
   // Live 1s UI clock for countdown display
   const [nowMs, setNowMs] = useState(() => Date.now());
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
@@ -145,6 +150,23 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     }
   }, [liveSignal, order.id]);
 
+  // Show the success popup (with the default sound) the moment escrow completes
+  useEffect(() => {
+    const prev = prevOrderStatusRef.current;
+    if (prev === order.status) return;
+    prevOrderStatusRef.current = order.status;
+    if (order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER') {
+      setShowSuccessPopup(true);
+      playNotificationSound('success');
+    }
+  }, [order.status]);
+
+  const handleSuccessOk = () => {
+    setShowSuccessPopup(false);
+    void onOrderUpdated(order);
+    onClose();
+  };
+
   // Auto-scroll chat to bottom
   useEffect(() => {
     if (chatScrollRef.current) {
@@ -155,7 +177,6 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const amBuyer = order.buyer_id === user.id;
   const amSeller = order.seller_id === user.id;
   const counterpartyName = amBuyer ? order.seller_name : order.buyer_name;
-  const counterpartyUid = amBuyer ? order.seller_uid || order.seller_id : order.buyer_uid || order.buyer_id;
   const cur = String(order.fiat_currency || 'USD').toUpperCase();
   const countdown = useMemo(() => formatCountdown(order.expires_at, nowMs), [order.expires_at, nowMs]);
 
@@ -374,9 +395,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     {order.status}
                   </span>
                 </div>
-                <p className="text-xs text-[#9B8F79] mt-0.5">
-                  Counterparty: <span className="font-semibold text-[#E2E2EA]">{counterpartyName}</span> (UID{' '}
-                  <span className="font-mono-tabular text-[#D3C5AC]">{counterpartyUid}</span>)
+                <p className="text-xs text-[#9B8F79] mt-0.5 truncate">
+                  with <span className="font-semibold text-[#E2E2EA]">{counterpartyName}</span>
                 </p>
               </div>
             </div>
@@ -399,55 +419,41 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
             </div>
           </div>
 
-          {/* Bybit-Style 3-Step Escrow Progress Bar */}
-          <div className="px-5 py-3 bg-[#0d0d0d] border-b border-[#262626] grid grid-cols-3 gap-2 text-xs shrink-0">
+          {/* Slim 3-step progress */}
+          <div className="px-5 py-2.5 bg-[#0d0d0d] border-b border-[#262626] flex items-center gap-2 shrink-0 text-xs">
             {[
-              { step: 1, title: '1. Escrow Locked', sub: `${formatUsd(order.amount_vusd)} USDT held` },
-              {
-                step: 2,
-                title: '2. Payment & Release Request',
-                sub: order.status === 'ESCROW_LOCKED' ? 'Awaiting fiat transfer' : `Ref: ${order.payment_reference || 'Paid'}`,
-              },
-              {
-                step: 3,
-                title: '3. USDT Released',
-                sub:
-                  order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER'
-                    ? 'Credited to Buyer'
-                    : order.status === 'CANCELLED' || order.status === 'RESOLVED_SELLER'
-                    ? 'Refunded to Seller'
-                    : 'Pending seller release',
-              },
-            ].map((item) => {
-              const done = stepIndex > item.step || (item.step === 3 && (order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER'));
+              { step: 1, label: 'Escrow' },
+              { step: 2, label: 'Payment' },
+              { step: 3, label: 'Released' },
+            ].map((item, idx) => {
+              const done =
+                stepIndex > item.step ||
+                (item.step === 3 && (order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER'));
               const active = stepIndex === item.step && !done;
               return (
-                <div
-                  key={item.step}
-                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border ${
-                    done
-                      ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#E2E2EA]'
-                      : active
-                      ? 'border-[#F0B90B]/40 bg-[#F0B90B]/10 text-[#E2E2EA]'
-                      : 'border-[#262626] bg-[#171717] text-[#9B8F79]'
-                  }`}
-                >
-                  <span
-                    className={`w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
-                      done
-                        ? 'bg-[#3FE397] text-[#000000]'
-                        : active
-                        ? 'bg-[#F0B90B] text-[#000000]'
-                        : 'bg-[#262626] text-[#9B8F79]'
-                    }`}
-                  >
-                    {done ? '✓' : item.step}
+                <React.Fragment key={item.step}>
+                  {idx > 0 && <span aria-hidden="true" className="h-px flex-1 bg-[#262626]" />}
+                  <span className="flex items-center gap-1.5 shrink-0">
+                    <span
+                      className={`w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                        done
+                          ? 'bg-[#3FE397] text-[#000000]'
+                          : active
+                          ? 'bg-[#F0B90B] text-[#000000]'
+                          : 'bg-[#262626] text-[#9B8F79]'
+                      }`}
+                    >
+                      {done ? <Check className="w-3 h-3" /> : item.step}
+                    </span>
+                    <span
+                      className={`font-semibold ${
+                        done ? 'text-[#3FE397]' : active ? 'text-[#F0B90B]' : 'text-[#9B8F79]'
+                      }`}
+                    >
+                      {item.label}
+                    </span>
                   </span>
-                  <div className="min-w-0">
-                    <div className="font-semibold truncate">{item.title}</div>
-                    <div className="text-xs opacity-80 truncate">{item.sub}</div>
-                  </div>
-                </div>
+                </React.Fragment>
               );
             })}
           </div>
@@ -475,9 +481,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
           )}
 
           {/* Split Body: Left = Escrow & Payment Controls | Right = Real-Time User-to-User Chat */}
-          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-y-auto lg:overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden">
             {/* LEFT COLUMN */}
-            <div className="lg:col-span-6 p-5 space-y-4 border-b lg:border-b-0 lg:border-r border-[#262626] lg:overflow-y-auto">
+            <div className="lg:col-span-5 shrink-0 lg:shrink max-h-[42vh] lg:max-h-none overflow-y-auto p-4 space-y-3 border-b lg:border-b-0 lg:border-r border-[#262626]">
               {/* Order Summary Card */}
               <div className="border border-[#262626] rounded-xl p-4 bg-[#171717] space-y-2.5 text-xs">
                 <div className="flex items-center justify-between">
@@ -493,22 +499,13 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#9B8F79]">Escrow Fee</span>
-                  <span className="font-mono-tabular text-[#D3C5AC]">${formatUsd(order.fee_usd ?? 0.1)} USDT</span>
-                </div>
-                <div className="flex items-center justify-between">
                   <span className="text-[#9B8F79]">Payment Method</span>
                   <GatewayLogo gateway={order.payment_method} size="sm" />
                 </div>
-                {order.payment_reference && (
-                  <div className="flex items-center justify-between pt-2 border-t border-[#262626]">
-                    <span className="text-[#9B8F79]">Submitted TrxID / Ref</span>
-                    <span className="font-mono-tabular font-semibold text-[#F0B90B]">{order.payment_reference}</span>
-                  </div>
-                )}
               </div>
 
-              {/* Seller Payment Account Details */}
+              {/* Seller Payment Account Details (buyer only) */}
+              {amBuyer && (
               <div className="border border-[#262626] bg-[#0a0a0a] rounded-xl p-4 space-y-2 text-xs">
                 <div className="font-semibold text-[#E2E2EA] flex items-center justify-between">
                   <span>{amBuyer ? "Seller's Receiving Account" : 'Your Receiving Account'}</span>
@@ -561,15 +558,15 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 )}
               </div>
 
+              )}
+
               {/* ROLE-SPECIFIC ESCROW CONTROLS */}
               {amBuyer && order.status === 'ESCROW_LOCKED' && (
                 <form onSubmit={handleMarkPaid} className="border border-[#F0B90B]/30 bg-[#F0B90B]/8 rounded-xl p-4 space-y-3 text-xs">
                   <div className="font-semibold text-[#E2E2EA]">Step 2: Send Fiat &amp; Notify Seller</div>
                   <p className="text-[#D3C5AC] leading-relaxed">
-                    Transfer{' '}
-                    <span className="font-bold text-[#E2E2EA]">{formatFiatAmount(order.fiat_total, cur)} {cur}</span>{' '}
-                    via {order.payment_method}, enter the Transaction ID below, and click{' '}
-                    <span className="font-semibold text-[#E2E2EA]">Transferred, Notify Seller</span>. An automatic USDT release request will be sent to {order.seller_name}.
+                    Send <span className="font-bold text-[#E2E2EA]">{formatFiatAmount(order.fiat_total, cur)} {cur}</span>{' '}
+                    via {order.payment_method} to the account above, then enter your TrxID and notify {order.seller_name}.
                   </p>
 
                   <div>
@@ -646,7 +643,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                         Automatic Release Request Sent to {order.seller_name}
                       </div>
                       <p className="text-[#D3C5AC] mt-1 leading-relaxed">
-                        Your {formatUsd(order.amount_vusd)} USDT is strictly locked in Escrow so the seller cannot withdraw or spend it. Once {order.seller_name} verifies your payment, USDT will credit straight to your Main Balance.
+                        {formatUsd(order.amount_vusd)} USDT is locked in escrow. It credits to your Main Balance once {order.seller_name} confirms receipt.
                       </p>
                     </div>
                   </div>
@@ -671,9 +668,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                         Wait for Buyer Payment Before Releasing
                       </div>
                       <p className="text-[#D3C5AC] mt-1 leading-relaxed">
-                        {formatUsd(order.amount_vusd)} USDT (+ ${formatUsd(order.fee_usd ?? 0.1)} fee) is safely locked in Escrow. Wait for{' '}
-                        <span className="font-semibold text-[#E2E2EA]">{order.buyer_name}</span> to send{' '}
-                        <span className="font-semibold text-[#E2E2EA]">{formatFiatAmount(order.fiat_total, cur)} {cur}</span> and click &ldquo;Transferred, Notify Seller&rdquo;.
+                        {formatUsd(order.amount_vusd)} USDT is locked. Wait for {order.buyer_name} to send{' '}
+                        <span className="font-semibold text-[#E2E2EA]">{formatFiatAmount(order.fiat_total, cur)} {cur}</span> via {order.payment_method}.
                       </p>
                     </div>
                   </div>
@@ -699,10 +695,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                         Action Required: Buyer Marked Payment Sent (Release USDT)
                       </div>
                       <p className="text-[#D3C5AC] mt-1 leading-relaxed">
-                        {order.buyer_name} submitted Ref:{' '}
-                        <span className="font-mono-tabular font-bold text-[#F0B90B]">{order.payment_reference}</span>. Open your{' '}
-                        {order.payment_method} app/account to verify you actually received{' '}
-                        <span className="font-bold text-[#E2E2EA]">{formatFiatAmount(order.fiat_total, cur)} {cur}</span> before releasing.
+                        {order.buyer_name} sent Ref:{' '}
+                        <span className="font-mono-tabular font-bold text-[#F0B90B]">{order.payment_reference}</span>. Verify{' '}
+                        <span className="font-bold text-[#E2E2EA]">{formatFiatAmount(order.fiat_total, cur)} {cur}</span> in your {order.payment_method} before releasing.
                       </p>
                     </div>
                   </div>
@@ -813,7 +808,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
             </div>
 
             {/* RIGHT COLUMN: LIVE USER-TO-USER CHAT BOX */}
-            <div className="lg:col-span-6 flex flex-col min-h-[380px] lg:min-h-0 bg-[#0a0a0a]">
+            <div className="lg:col-span-7 flex flex-col flex-1 min-h-0 bg-[#0a0a0a]">
               <div className="px-4 py-3 border-b border-[#262626] flex items-center justify-between bg-[#0d0d0d] shrink-0">
                 <div className="flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 text-[#F0B90B]" />
@@ -821,7 +816,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     Live Escrow Chat with {counterpartyName}
                   </span>
                 </div>
-                <span className="text-xs text-[#9B8F79]">Encrypted · Admin Audited</span>
+                <span className="text-xs text-[#9B8F79] hidden sm:inline">Admin audited</span>
               </div>
 
               {/* Message Feed */}
@@ -849,7 +844,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                               {formatDateTime(msg.created_at)}
                             </span>
                           </div>
-                          <p className="text-[#E2E2EA] leading-relaxed">{msg.body}</p>
+                          <p className="text-[#E2E2EA] leading-relaxed line-clamp-3">{msg.body}</p>
                         </div>
                       );
                     }
@@ -858,7 +853,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       return (
                         <div key={msg.id} className="flex justify-center">
                           <div className="max-w-[92%] bg-[#171717] border border-[#262626] rounded-lg px-3 py-2 text-xs text-[#D3C5AC] text-center leading-relaxed">
-                            <span>{msg.body}</span>
+                            <span className="block line-clamp-3">{msg.body}</span>
                             <span className="block text-xs text-[#9B8F79] mt-0.5">
                               {formatDateTime(msg.created_at)}
                             </span>
@@ -986,6 +981,33 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Success popup — stays visible until OK is clicked */}
+      {showSuccessPopup && (
+        <div className="fixed inset-0 z-[70] bg-black/85 flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-[#3FE397]/40 bg-[#0d0d0d] p-6 text-center shadow-2xl">
+            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#3FE397]/15">
+              <CheckCircle2 className="w-9 h-9 text-[#3FE397]" />
+            </div>
+            <h3 className="text-lg font-bold text-[#E2E2EA]">
+              {amBuyer ? 'Payment Successful' : 'Escrow Released'}
+            </h3>
+            <p className="mt-1 text-sm text-[#D3C5AC]">
+              {formatUsd(order.amount_vusd)} USDT {amBuyer ? `received from ${order.seller_name}` : `sent to ${order.buyer_name}`}
+            </p>
+            <p className="mt-1 text-xs text-[#9B8F79]">
+              Order {order.id} · {formatFiatAmount(order.fiat_total, cur)} {cur} via {order.payment_method}
+            </p>
+            <button
+              type="button"
+              onClick={handleSuccessOk}
+              className="mt-5 h-11 w-full rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-black text-sm font-bold transition-colors"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Receipt Lightbox */}
       {previewImg && (

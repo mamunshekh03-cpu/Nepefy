@@ -664,7 +664,7 @@ export default function App() {
               message: incoming.message,
               linkTab: incoming.link_tab || null,
             });
-            if (['FUNDING', 'STAKING', 'REWARDS', 'TRADING', 'KYC'].includes(incoming.category)) {
+            if (['FUNDING', 'STAKING', 'REWARDS', 'TRADING', 'KYC', 'P2P'].includes(incoming.category)) {
               refreshProfile().catch(() => {});
             }
             return;

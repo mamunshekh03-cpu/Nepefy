@@ -3195,7 +3195,7 @@ async function startServer() {
 
   app.post('/api/p2p/orders', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const { offer_id, amount_vusd, payment_method: requestedMethod } = req.body || {};
-    const amt = Number(amount_vusd);
+    const amt = Number(Number(amount_vusd).toFixed(2));
     const takerId = req.auth!.userId;
 
     try {
@@ -8613,10 +8613,106 @@ async function startServer() {
     res.json({ inquiry: updated });
   }));
 
+  // Auto-expire unpaid P2P orders: buyers who never send fiat must not keep
+  // seller escrow locked forever. Refund amount + fee and restore the offer.
+  async function expireStaleP2POrders() {
+    const stale = (await db
+      .prepare(
+        `SELECT id FROM p2p_orders
+         WHERE status = 'ESCROW_LOCKED' AND expires_at IS NOT NULL AND expires_at < ?
+         ORDER BY expires_at ASC LIMIT 20`
+      )
+      .all(new Date().toISOString())) as Array<{ id: string }>;
+
+    for (const row of stale) {
+      try {
+        const result = await db.transaction(async () => {
+          const order = (await db.prepare('SELECT * FROM p2p_orders WHERE id = ?').get(row.id)) as any;
+          if (!order || order.status !== 'ESCROW_LOCKED') return null;
+          if (!order.expires_at || Date.parse(order.expires_at) >= Date.now()) return null;
+
+          const seller = (await db.prepare('SELECT * FROM users WHERE id = ?').get(order.seller_id)) as any;
+          if (!seller) return null;
+          const offer = (await db.prepare('SELECT * FROM p2p_offers WHERE id = ?').get(order.offer_id)) as any;
+          const p2pFee = Number(order.fee_usd || 0);
+          const totalLockedForOrder = Number((order.amount_vusd + p2pFee).toFixed(2));
+          const nextSellerLocked = Math.max(0, Number((seller.locked_balance - totalLockedForOrder).toFixed(2)));
+          const nextSellerMain = Number((seller.main_balance + totalLockedForOrder).toFixed(2));
+
+          await db.prepare('UPDATE users SET main_balance = ?, locked_balance = ? WHERE id = ?').run(
+            nextSellerMain,
+            nextSellerLocked,
+            seller.id
+          );
+
+          if (offer) {
+            const restoredAvail = Number((offer.available_amount + order.amount_vusd).toFixed(2));
+            const shouldReactivate = offer.status === 'ACTIVE' || Number(offer.available_amount) <= 0;
+            await db.prepare('UPDATE p2p_offers SET available_amount = ?, status = ? WHERE id = ?').run(
+              restoredAvail,
+              shouldReactivate ? 'ACTIVE' : offer.status,
+              offer.id
+            );
+          }
+
+          await db.prepare("UPDATE p2p_orders SET status = 'CANCELLED', fee_usd = 0, updated_at = ? WHERE id = ?").run(
+            new Date().toISOString(),
+            order.id
+          );
+
+          await appendLedger(
+            seller.id,
+            'MAIN',
+            'P2P_REFUND',
+            totalLockedForOrder,
+            nextSellerMain,
+            order.id,
+            `Expired unpaid P2P order ${order.id} — escrowed funds refunded`
+          );
+
+          const expireMsg = await insertP2PMessage({
+            orderId: order.id,
+            senderId: null,
+            senderRole: 'SYSTEM',
+            msgType: 'SYSTEM',
+            body: `Order Expired: Buyer did not send ${Number(order.fiat_total).toFixed(2)} ${order.fiat_currency || 'USD'} within the payment window. Escrowed ${Number(order.amount_vusd).toFixed(2)} USDT (+ $${p2pFee.toFixed(2)} fee) was refunded to Seller.`,
+          });
+
+          return { order: await getEnrichedP2POrder(order.id), message: expireMsg };
+        })();
+
+        if (result?.order) {
+          broadcastOrderState(result.order, 'P2P_ORDER_UPDATED');
+          broadcastOrderMessage(result.order, result.message);
+          createUserNotification({
+            userId: result.order.buyer_id,
+            category: 'P2P',
+            title: `P2P Order Expired · #${result.order.id}`,
+            message: `Order was cancelled because fiat payment was not sent within the payment window.`,
+            linkTab: 'p2p',
+          }).catch(() => {});
+          createUserNotification({
+            userId: result.order.seller_id,
+            category: 'P2P',
+            title: `P2P Escrow Refunded · #${result.order.id}`,
+            message: `Expired order escrow of ${Number(result.order.amount_vusd).toFixed(2)} USDT was refunded to your Main Balance.`,
+            linkTab: 'p2p',
+          }).catch(() => {});
+        }
+      } catch {
+        // Skip this order and retry on the next sweep.
+      }
+    }
+  }
+
   // Sync daily staking accruals into users.profit_balance globally every 60s
   // (daily profits accumulate visibly in profit_balance, locked until each 30-day cycle unlocks)
   syncStakingDailyProfits().catch(() => {});
   processOverdueJackpotDraws().catch(() => {});
+  expireStaleP2POrders().catch(() => {});
+  setInterval(() => {
+    expireStaleP2POrders().catch(() => {});
+  }, 60_000);
   setInterval(() => {
     processOverdueJackpotDraws().catch(() => {});
   }, 60_000);
