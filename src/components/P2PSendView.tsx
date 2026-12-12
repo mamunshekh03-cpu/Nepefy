@@ -199,6 +199,31 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   // Active Order Room & Live Chat modal
   const [activeOrderRoom, setActiveOrderRoom] = useState<P2POrder | null>(null);
   const [p2pFeeUsd, setP2pFeeUsd] = useState<number>(0.1);
+  // Live USDT→BDT rate so P2P prices can be shown in USD the same way as the rest of the app.
+  const [usdtBdtRate, setUsdtBdtRate] = useState<number>(() => getCurrencyMeta('BDT').referenceRatePerUsdt);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiFetch<{ rate?: number }>('/api/rates/usdt-bdt')
+      .then((res) => {
+        const rate = Number(res?.rate);
+        if (!cancelled && Number.isFinite(rate) && rate > 0) setUsdtBdtRate(rate);
+      })
+      .catch(() => {
+        /* fall back to the reference rate */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /** Convert an offer's fiat rate (fiat per USDT) into a USD price per USDT. */
+  const usdPricePerUnit = (rate: number, cur: string) => {
+    const perUsd =
+      cur === 'BDT' ? usdtBdtRate : getCurrencyMeta(cur).referenceRatePerUsdt || 1;
+    if (!Number.isFinite(perUsd) || perUsd <= 0) return Number(rate) || 0;
+    return (Number(rate) || 0) / perUsd;
+  };
 
   const loadP2P = async (isManualRefresh = false) => {
     if (isManualRefresh) setRefreshing(true);
@@ -1268,7 +1293,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   const effectiveMax = Math.min(offer.max_limit, offer.available_amount);
                   const initial = (offer.creator_name || 'U').trim().charAt(0).toUpperCase();
                   const cur = String(offer.fiat_currency || 'USD').toUpperCase();
-                  const curSymbol = cur === 'BDT' ? '৳' : getCurrencyMeta(cur).symbol.trim() || cur;
                   const methods = parseOfferMethods(offer.payment_method);
 
                   return (
@@ -1310,8 +1334,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         <div className="min-w-0 space-y-1.5">
                           <div className="flex items-baseline gap-1">
                             <span className="text-[24px] leading-[32px] font-bold text-on-surface tabular-nums">
-                              {curSymbol}
-                              {formatFiatRate(offer.rate_usd, cur)}
+                              ${formatUsd(usdPricePerUnit(offer.rate_usd, cur), 3)}
                             </span>
                             <span className="text-[12px] leading-[16px] text-on-surface-variant">/ USDT</span>
                           </div>
@@ -1482,15 +1505,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         {/* Price */}
                         <td className="py-4 px-4 align-middle whitespace-nowrap">
                           <div className="flex items-baseline gap-1 font-mono-tabular">
-                            <span className="text-sm font-semibold text-[#D3C5AC]">
-                              {cur === 'BDT' ? 'Tk.' : getCurrencyMeta(cur).symbol.trim() || cur}
-                            </span>
+                            <span className="text-sm font-semibold text-[#D3C5AC]">$</span>
                             <span className="text-xl font-bold text-[#E2E2EA]">
-                              {formatFiatRate(offer.rate_usd, cur)}
+                              {formatUsd(usdPricePerUnit(offer.rate_usd, cur), 3)}
                             </span>
-                            {cur !== 'BDT' && getCurrencyMeta(cur).symbol.trim() !== '' && (
-                              <span className="text-xs font-medium text-[#9B8F79] ml-0.5">{cur}</span>
-                            )}
+                            <span className="ml-0.5 text-xs font-medium text-[#9B8F79]">/ USDT</span>
                           </div>
                         </td>
 
@@ -1501,8 +1520,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               {formatUsd(offer.available_amount)} USDT
                             </div>
                             <div className="text-sm font-mono-tabular text-[#9B8F79]">
-                              {formatLimitNumber(offer.min_limit * offer.rate_usd, cur)} {cur} -{' '}
-                              {formatLimitNumber(effectiveMax * offer.rate_usd, cur)} {cur}
+                              ${formatUsd(offer.min_limit)} - ${formatUsd(effectiveMax)}
                             </div>
                           </div>
                         </td>
