@@ -450,10 +450,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     return (rate / fiatPerUsd(offerCur)) * fiatPerUsd(display);
   };
 
-  /** Currency symbol for a fiat code (BDT uses the taka sign). */
+  /** Currency prefix for a fiat code (BDT is shown as "Tk. " like Binance). */
   const fiatSymbol = (cur: string) => {
     const code = String(cur || 'USD').toUpperCase();
-    if (code === 'BDT') return '৳';
+    if (code === 'BDT') return 'Tk. ';
     return getCurrencyMeta(code).symbol.trim() || code;
   };
 
@@ -763,7 +763,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 onClick={() => setTradeIntent('BUY')}
                 className={`h-8 rounded-full px-5 text-[13px] leading-[18px] font-semibold transition-all active:scale-[0.98] ${
                   tradeIntent === 'BUY'
-                    ? 'bg-inverse-surface text-inverse-on-surface shadow-sm'
+                    ? 'bg-[#00C77E] text-white shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -774,7 +774,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 onClick={() => setTradeIntent('SELL')}
                 className={`h-8 rounded-full px-5 text-[13px] leading-[18px] font-semibold transition-all active:scale-[0.98] ${
                   tradeIntent === 'SELL'
-                    ? 'bg-inverse-surface text-inverse-on-surface shadow-sm'
+                    ? 'bg-[#FF3B3B] text-white shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -1770,7 +1770,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
                         {/* Price */}
                         <td className="py-4 px-4 align-middle whitespace-nowrap">
-                          <div className="flex items-baseline gap-1 font-mono-tabular">
+                          <div className={`flex items-baseline font-mono-tabular ${priceCur === 'BDT' ? 'gap-0' : 'gap-1'}`}>
                             <span className="text-sm font-semibold text-[#D3C5AC]">{priceSymbol}</span>
                             <span className="text-xl font-bold text-[#E2E2EA]">
                               {formatFiatRate(pricePerUsdt, priceCur)}
