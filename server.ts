@@ -3035,8 +3035,8 @@ async function startServer() {
       res.status(400).json({ error: 'Offer total amount must be at least $10.00' });
       return;
     }
-    if (!Number.isFinite(minL) || !Number.isFinite(maxL) || minL <= 0 || maxL < minL || maxL > total) {
-      res.status(400).json({ error: 'Invalid min/max order limits (max limit cannot exceed offer total)' });
+    if (!Number.isFinite(minL) || !Number.isFinite(maxL) || minL < 10 || maxL < minL || maxL > total) {
+      res.status(400).json({ error: 'Invalid min/max order limits (minimum order is $10.00; max limit cannot exceed offer total)' });
       return;
     }
 
@@ -3207,8 +3207,9 @@ async function startServer() {
         if (offer.creator_id === takerId) {
           throw new Error('Cannot accept your own P2P offer');
         }
-        if (!Number.isFinite(amt) || amt < offer.min_limit || amt > offer.max_limit || amt > offer.available_amount) {
-          throw new Error(`Amount must be between $${offer.min_limit} and $${Math.min(offer.max_limit, offer.available_amount)}`);
+        const effectiveMinOrder = Math.max(10, Number(offer.min_limit || 0));
+        if (!Number.isFinite(amt) || amt < effectiveMinOrder || amt > offer.max_limit || amt > offer.available_amount) {
+          throw new Error(`Amount must be at least $${effectiveMinOrder.toFixed(2)} USDT`);
         }
 
         // If offer.side === 'SELL', creator is seller and taker is buyer.
