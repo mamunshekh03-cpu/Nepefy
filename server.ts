@@ -3207,7 +3207,7 @@ async function startServer() {
         if (offer.creator_id === takerId) {
           throw new Error('Cannot accept your own P2P offer');
         }
-        const effectiveMinOrder = Math.max(10, Number(offer.min_limit || 0));
+        const effectiveMinOrder = 10;
         if (!Number.isFinite(amt) || amt < effectiveMinOrder || amt > offer.max_limit || amt > offer.available_amount) {
           throw new Error(`Amount must be at least $${effectiveMinOrder.toFixed(2)} USDT`);
         }
