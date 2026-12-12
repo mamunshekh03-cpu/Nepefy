@@ -2588,14 +2588,17 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-2xl w-full overflow-hidden shadow-2xl"
+            className="bg-[#0a0a0a] border border-[#262626] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl"
           >
-            <div className="px-6 py-4 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-[#F0B90B]" />
-                <h3 className="text-base font-semibold text-[#E2E2EA]">
-                  {selectedOffer.side === 'SELL' ? 'Buy USDT' : 'Sell USDT'} from {selectedOffer.creator_name}
-                </h3>
+            <div className="px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <ShieldCheck className="w-5 h-5 text-[#F0B90B] shrink-0" />
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold text-[#E2E2EA] truncate">
+                    {selectedOffer.side === 'SELL' ? 'Buy USDT' : 'Sell USDT'}
+                  </h3>
+                  <p className="text-xs text-[#9B8F79] truncate">from {selectedOffer.creator_name}</p>
+                </div>
               </div>
               <button
                 type="button"
@@ -2608,168 +2611,137 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleConfirmTrade} className="grid grid-cols-1 md:grid-cols-12">
+            <form onSubmit={handleConfirmTrade}>
               {(() => {
                 const cur = String(selectedOffer.fiat_currency || 'USD').toUpperCase();
                 const effectiveMax = Math.min(selectedOffer.max_limit, selectedOffer.available_amount);
+                const methodCount = parseOfferMethods(selectedOffer.payment_method).length;
+                const enteredAmount = Number(tradeAmount || 0);
                 return (
-                  <>
-                    {/* Left: Offer Details & Terms */}
-                    <div className="md:col-span-6 p-6 bg-[#0d0d0d] border-b md:border-b-0 md:border-r border-[#262626] space-y-4 text-xs">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#9B8F79]">Price</span>
-                        <span className="text-base font-bold font-mono-tabular text-[#E2E2EA]">
-                          {formatFiatRate(selectedOffer.rate_usd, cur)} {cur}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#9B8F79]">Available</span>
-                        <span className="font-semibold font-mono-tabular text-[#E2E2EA]">
-                          {formatUsd(selectedOffer.available_amount)} USDT
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#9B8F79]">Order Limit (USDT)</span>
-                        <span className="font-mono-tabular text-[#E2E2EA]">
-                          {formatUsd(selectedOffer.min_limit, 2)} – {formatUsd(effectiveMax, 2)} USDT
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#9B8F79]">Fiat Equivalent</span>
-                        <span className="font-mono-tabular text-[#E2E2EA]">
-                          {formatFiatAmount(selectedOffer.min_limit * selectedOffer.rate_usd, cur)} –{' '}
-                          {formatFiatAmount(effectiveMax * selectedOffer.rate_usd, cur)}
-                          {!getCurrencyMeta(cur).symbol ? ` ${cur}` : ''}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#9B8F79]">Payment Window</span>
-                        <span className="font-mono-tabular text-[#E2E2EA]">
-                          {Number(selectedOffer.payment_window_min || 15)} min
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#9B8F79]">Payment Method</span>
-                        <GatewayLogo gateway={selectedTradeMethod} size="sm" />
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#9B8F79]">Escrow Fee</span>
-                        <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(p2pFeeUsd)} USDT</span>
-                      </div>
-
-                      <div className="pt-3 border-t border-[#262626] space-y-1">
-                        <div className="font-semibold text-[#E2E2EA]">Advertiser Terms</div>
-                        <p className="text-[#9B8F79] leading-relaxed">
-                          {selectedOffer.terms || `Fast settlement within ${Number(selectedOffer.payment_window_min || 15)} minutes.`}
-                        </p>
-                      </div>
+                  <div className="p-5 space-y-4">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-xs text-[#9B8F79]">Price</span>
+                      <span className="text-xl font-bold font-mono-tabular text-[#E2E2EA]">
+                        {formatFiatRate(selectedOffer.rate_usd, cur)}{' '}
+                        <span className="text-xs font-medium text-[#9B8F79]">{cur}/USDT</span>
+                      </span>
                     </div>
 
-                    {/* Right: Order Amount Input */}
-                    <div className="md:col-span-6 p-6 flex flex-col justify-between space-y-5">
-                      <div className="space-y-4">
-                        {parseOfferMethods(selectedOffer.payment_method).length > 1 && (
-                          <div>
-                            <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
-                              Select Payment Method
-                            </label>
-                            <div className="flex flex-wrap gap-1.5">
-                              {parseOfferMethods(selectedOffer.payment_method).map((m) => (
-                                <button
-                                  key={m}
-                                  type="button"
-                                  onClick={() => setSelectedTradeMethod(m)}
-                                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
-                                    selectedTradeMethod === m
-                                      ? 'bg-[#F0B90B]/15 border-[#F0B90B] text-[#F0B90B] font-semibold'
-                                      : 'bg-[#171717] border-[#262626] text-[#D3C5AC] hover:bg-[#262626]'
-                                  }`}
-                                >
-                                  {m}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                        <div>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <label className="text-xs font-medium text-[#D3C5AC]">
-                              {selectedOffer.side === 'SELL' ? 'Amount to Buy (USDT)' : 'Amount to Sell (USDT)'}
-                            </label>
-                            <button
-                              type="button"
-                              onClick={() => setTradeAmount(String(effectiveMax))}
-                              className="text-xs font-semibold text-[#F0B90B] hover:underline"
-                            >
-                              All
-                            </button>
-                          </div>
-                          <div className="relative">
-                            <input
-                              type="number"
-                              required
-                              min={selectedOffer.min_limit}
-                              max={effectiveMax}
-                              step="0.01"
-                              autoFocus
-                              value={tradeAmount}
-                              onChange={(e) => setTradeAmount(e.target.value)}
-                              placeholder={String(selectedOffer.min_limit)}
-                              className="w-full h-11 pl-3 pr-14 text-sm font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
-                            />
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#9B8F79]">
-                              USDT
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="border border-[#262626] rounded-lg bg-[#0d0d0d] px-3.5 py-3 space-y-1.5 text-xs">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[#9B8F79]">
-                              {selectedOffer.side === 'SELL' ? `You Pay (${cur})` : `You Receive (${cur})`}
-                            </span>
-                            <span className="font-bold font-mono-tabular text-[#E2E2EA]">
-                              {formatFiatAmount(Number(tradeAmount || 0) * selectedOffer.rate_usd, cur)} {cur}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-[#9B8F79]">
-                              {selectedOffer.side === 'SELL' ? 'You Receive' : 'Escrow Locked'}
-                            </span>
-                            <span className="font-semibold font-mono-tabular text-[#E2E2EA]">
-                              {formatUsd(Number(tradeAmount || 0))} USDT
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5">
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-xs font-medium text-[#D3C5AC]">
+                          {selectedOffer.side === 'SELL' ? 'Amount to Buy (USDT)' : 'Amount to Sell (USDT)'}
+                        </label>
                         <button
                           type="button"
-                          disabled={placingOrder}
-                          onClick={() => setSelectedOffer(null)}
-                          className="px-4 py-2.5 text-xs font-medium border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] hover:text-[#E2E2EA] rounded-lg whitespace-nowrap"
+                          onClick={() => setTradeAmount(String(effectiveMax))}
+                          className="text-xs font-semibold text-[#F0B90B] hover:underline"
                         >
-                          Cancel
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={placingOrder || !tradeAmount || Number(tradeAmount) <= 0}
-                          className={`flex-1 py-2.5 text-xs font-semibold text-white rounded-lg disabled:opacity-50 transition-colors whitespace-nowrap ${
-                            selectedOffer.side === 'SELL'
-                              ? 'bg-[#00C77E] hover:bg-[#00A96B]'
-                              : 'bg-[#ff3b3b] hover:bg-[#d92d2d]'
-                          }`}
-                        >
-                          {placingOrder
-                            ? 'Opening Escrow...'
-                            : selectedOffer.side === 'SELL'
-                            ? 'Buy USDT'
-                            : 'Sell USDT'}
+                          All
                         </button>
                       </div>
+                      <div className="relative">
+                        <input
+                          type="number"
+                          required
+                          min={selectedOffer.min_limit}
+                          max={effectiveMax}
+                          step="0.01"
+                          autoFocus
+                          value={tradeAmount}
+                          onChange={(e) => setTradeAmount(e.target.value)}
+                          placeholder={String(selectedOffer.min_limit)}
+                          className="w-full h-12 pl-3 pr-14 text-base font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                        />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#9B8F79]">
+                          USDT
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-[11px] leading-[14px] text-[#9B8F79] font-mono-tabular">
+                        Min {formatUsd(selectedOffer.min_limit)} · Max {formatUsd(effectiveMax)} USDT · pay within{' '}
+                        {Number(selectedOffer.payment_window_min || 15)} min
+                      </p>
                     </div>
-                  </>
+
+                    {methodCount > 1 && (
+                      <div>
+                        <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Payment Method</label>
+                        <div className="flex flex-wrap gap-1.5">
+                          {parseOfferMethods(selectedOffer.payment_method).map((m) => (
+                            <button
+                              key={m}
+                              type="button"
+                              onClick={() => setSelectedTradeMethod(m)}
+                              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+                                selectedTradeMethod === m
+                                  ? 'bg-[#F0B90B]/15 border-[#F0B90B] text-[#F0B90B] font-semibold'
+                                  : 'bg-[#171717] border-[#262626] text-[#D3C5AC] hover:bg-[#262626]'
+                              }`}
+                            >
+                              {m}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="border border-[#262626] rounded-lg bg-[#0d0d0d] px-3.5 py-3 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#9B8F79]">
+                          {selectedOffer.side === 'SELL' ? `You Pay (${cur})` : `You Receive (${cur})`}
+                        </span>
+                        <span className="font-bold font-mono-tabular text-[#E2E2EA]">
+                          {formatFiatAmount(enteredAmount * selectedOffer.rate_usd, cur)} {cur}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#9B8F79]">
+                          {selectedOffer.side === 'SELL' ? 'You Receive' : 'Escrow Locked'}
+                        </span>
+                        <span className="font-semibold font-mono-tabular text-[#E2E2EA]">
+                          {formatUsd(enteredAmount)} USDT
+                        </span>
+                      </div>
+                      {methodCount === 1 && (
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#9B8F79]">Payment Method</span>
+                          <GatewayLogo gateway={selectedTradeMethod} size="sm" />
+                        </div>
+                      )}
+                      {selectedOffer.side === 'BUY' && (
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#9B8F79]">Escrow Fee (from you)</span>
+                          <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(p2pFeeUsd)} USDT</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        disabled={placingOrder}
+                        onClick={() => setSelectedOffer(null)}
+                        className="px-4 py-2.5 text-xs font-medium border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] hover:text-[#E2E2EA] rounded-lg whitespace-nowrap"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={placingOrder || !tradeAmount || Number(tradeAmount) <= 0}
+                        className={`flex-1 py-2.5 text-xs font-semibold text-white rounded-lg disabled:opacity-50 transition-colors whitespace-nowrap ${
+                          selectedOffer.side === 'SELL'
+                            ? 'bg-[#00C77E] hover:bg-[#00A96B]'
+                            : 'bg-[#ff3b3b] hover:bg-[#d92d2d]'
+                        }`}
+                      >
+                        {placingOrder
+                          ? 'Opening Escrow...'
+                          : selectedOffer.side === 'SELL'
+                          ? 'Buy USDT'
+                          : 'Sell USDT'}
+                      </button>
+                    </div>
+                  </div>
                 );
               })()}
             </form>
