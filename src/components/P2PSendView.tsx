@@ -1293,10 +1293,16 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             </span>
                           )}
                         </div>
-                        <div className="shrink-0 text-[12px] leading-[16px] text-on-surface-variant tabular-nums">
-                          {totalOrders.toLocaleString('en-US')} trades
-                          <span className="mx-1 text-outline-variant">|</span>
-                          {ratingPct}%
+                        <div className="flex shrink-0 flex-col items-end gap-1">
+                          <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums">
+                            {totalOrders.toLocaleString('en-US')} trades
+                            <span className="mx-1 text-outline-variant">|</span>
+                            {ratingPct}%
+                          </div>
+                          <span className="inline-flex items-center gap-1 rounded bg-secondary/10 px-2 py-0.5 text-[11px] leading-[14px] font-medium text-secondary">
+                            <span className="material-symbols-outlined text-[13px] leading-none">schedule</span>
+                            {Number(offer.payment_window_min || 15)}m
+                          </span>
                         </div>
                       </div>
 
@@ -1319,9 +1325,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             <div className="flex items-center gap-2">
                               <span className="w-14 shrink-0 text-on-surface-variant">Limit</span>
                               <span className="font-medium text-on-surface tabular-nums">
-                                {curSymbol}
-                                {formatLimitNumber(offer.min_limit * offer.rate_usd, cur)} - {curSymbol}
-                                {formatLimitNumber(effectiveMax * offer.rate_usd, cur)}
+                                ${formatUsd(offer.min_limit)} - ${formatUsd(effectiveMax)}
                               </span>
                             </div>
                           </div>
@@ -1364,10 +1368,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             {method}
                           </span>
                         ))}
-                        <span className="inline-flex items-center gap-1 rounded bg-surface-container px-2 py-0.5 text-[11px] leading-[14px] font-medium text-on-surface-variant">
-                          <span className="material-symbols-outlined text-[13px] leading-none">schedule</span>
-                          {Number(offer.payment_window_min || 15)}m
-                        </span>
                       </div>
                     </article>
                   );
