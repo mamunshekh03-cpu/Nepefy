@@ -1,7 +1,7 @@
 param(
-    [string]$ServerUrl = "https://nepefy-exchange-ig5f.onrender.com",
-    [string]$VersionName = "2.9.1",
-    [int]$VersionCode = 291,
+    [string]$ServerUrl = "https://nepefy-exchange-dzl5.onrender.com",
+    [string]$VersionName = "2.9.2",
+    [int]$VersionCode = 292,
     [string]$Output = ""
 )
 
@@ -252,5 +252,5 @@ Write-Host ""
 Write-Host "APK built successfully." -ForegroundColor Green
 Write-Host "  File:      $($apk.FullName)"
 Write-Host "  Size:      $([math]::Round($apk.Length / 1MB, 2)) MB"
-Write-Host "  Download:  https://nepefy-exchange-ig5f.onrender.com/downloads/nepefy.apk"
+Write-Host "  Download:  https://nepefy-exchange-dzl5.onrender.com/downloads/nepefy.apk"
 Write-Host "  Published: $(Join-Path $publicDir 'nepefy.apk')"

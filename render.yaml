@@ -1,9 +1,9 @@
-# NOTE: The production service ("Nepefy", srv-dcenkal9el5s73bbjehg) is managed
-# manually in the Render dashboard and deploys automatically on every `main`
-# commit. Do NOT re-attach this file as a Render Blueprint: a blueprint matches
-# services by `name`, so a dashboard rename plus the `sync: false` secrets below
-# makes the sync create a duplicate service that fails to boot. Keep this file
-# as the reference for env vars / Docker settings instead.
+# Render Blueprint (ID exs-dceo14g473hc738jv7hg) — production service
+# "nepefy-exchange" (srv-dceo1h6k1f9s73auri60), live at
+# https://nepefy-exchange-dzl5.onrender.com.
+# The blueprint matches services by `name`, so do NOT rename the service in the
+# dashboard: a rename makes the next sync create a duplicate service that boots
+# without the `sync: false` secrets and fails its health check.
 services:
   - type: web
     name: nepefy-exchange
@@ -40,6 +40,6 @@ services:
       - key: SUPABASE_STORAGE_BUCKET
         value: nepefy-uploads
       - key: ANDROID_APK_URL
-        value: https://github.com/mamunshekh03-cpu/Nepefy/releases/download/android-v2.9.1/Nepefy-Exchange.apk
+        value: https://github.com/mamunshekh03-cpu/Nepefy/releases/download/android-v2.9.2/Nepefy-Exchange.apk
       - key: ANDROID_APK_VERSION
-        value: "2.9.1"
+        value: "2.9.2"
