@@ -2624,7 +2624,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="text-xs text-[#9B8F79]">Price</span>
                       <span className="text-xl font-bold font-mono-tabular text-[#E2E2EA]">
-                        {formatFiatRate(selectedOffer.rate_usd, cur)} {cur}
+                        {formatFiatRate(selectedOffer.rate_usd, cur)}{' '}
+                        <span className="text-xs font-medium text-[#9B8F79]">{cur}</span>
                       </span>
                     </div>
 
