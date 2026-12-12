@@ -444,17 +444,46 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useClickOutside(containerRef, open, () => setOpen(false));
 
+  // The trigger sits mid-screen (inside the amount box), so an absolutely
+  // positioned panel would spill off the left edge. Position the menu fixed
+  // and clamp it inside the viewport instead.
+  const updateMenuPosition = () => {
+    const button = buttonRef.current;
+    if (!button) return;
+    const rect = button.getBoundingClientRect();
+    const width = Math.min(320, window.innerWidth - 32);
+    const preferredLeft = align === 'right' ? rect.right - width : rect.left;
+    const left = Math.min(Math.max(preferredLeft, 16), Math.max(16, window.innerWidth - width - 16));
+    const approxHeight = 400;
+    const top =
+      rect.bottom + 8 + approxHeight > window.innerHeight && rect.top > approxHeight
+        ? rect.top - approxHeight - 8
+        : rect.bottom + 8;
+    setMenuStyle({ position: 'fixed', left, top, width });
+  };
+
   useEffect(() => {
     if (!open) return;
     setQuery('');
+    updateMenuPosition();
     const timer = setTimeout(() => searchInputRef.current?.focus(), 0);
-    return () => clearTimeout(timer);
-  }, [open]);
+    const onViewportChange = () => updateMenuPosition();
+    window.addEventListener('resize', onViewportChange);
+    window.addEventListener('scroll', onViewportChange, { passive: true, capture: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', onViewportChange);
+      window.removeEventListener('scroll', onViewportChange, { capture: true });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, align]);
 
   const orderedItems = useMemo(() => {
     const alphabetical = [...MARKET_CURRENCY_ITEMS].sort((a, b) => {
@@ -488,8 +517,12 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          if (!open) updateMenuPosition();
+          setOpen((prev) => !prev);
+        }}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={`Currency: ${triggerLabel}`}
@@ -506,7 +539,8 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
         <div
           role="listbox"
           aria-label="Currencies"
-          className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-white/[0.08] bg-[#11141d] p-3 shadow-2xl`}
+          style={menuStyle}
+          className="z-50 rounded-2xl border border-white/[0.08] bg-[#11141d] p-3 shadow-2xl"
         >
           <div className="flex h-11 items-center gap-2.5 rounded-xl border border-white/[0.09] bg-black/25 px-3">
             <Search className="h-4 w-4 shrink-0 text-on-surface-variant" />
