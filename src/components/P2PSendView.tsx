@@ -1293,7 +1293,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             </span>
                           )}
                         </div>
-                        <div className="flex shrink-0 flex-col items-end gap-1">
+                        <div className="flex shrink-0 items-center gap-1.5">
                           <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums">
                             {totalOrders.toLocaleString('en-US')} trades
                             <span className="mx-1 text-outline-variant">|</span>
