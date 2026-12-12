@@ -70,6 +70,11 @@ const CURRENCY_HEADER_OPTIONS = CURRENCY_FILTER_OPTIONS.map((option) => ({
   label: option.value === 'ALL' ? 'All' : option.value,
 }));
 
+const MOBILE_PAYMENT_CHIP_OPTIONS = PAYMENT_FILTER_OPTIONS.map((option) => ({
+  ...option,
+  label: option.value === 'ALL' ? 'Payment' : option.label,
+}));
+
 const CURRENCY_POST_OPTIONS = SUPPORTED_FIAT_CURRENCIES.map((c) => ({
   value: c.code,
   label: c.symbol.trim() ? `${c.code} (${c.symbol.trim()}) · ${c.region}` : `${c.code} · ${c.region}`,
@@ -162,6 +167,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
   const [savedPaymentMethods, setSavedPaymentMethods] = useState<UserPaymentMethod[]>([]);
   const [tradeIntent, setTradeIntent] = useState<'BUY' | 'SELL'>('BUY');
+  const [marketAsset, setMarketAsset] = useState<'USDT' | 'BTC' | 'ETH' | 'BNB'>('USDT');
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [filterAmount, setFilterAmount] = useState('');
   const [filterCurrency, setFilterCurrency] = useState('ALL');
   const [filterPayment, setFilterPayment] = useState('ALL');
@@ -301,6 +308,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       if (filterCurrency !== 'ALL' && offerCur !== filterCurrency) return false;
       const methods = parseOfferMethods(offer.payment_method);
       if (filterPayment !== 'ALL' && !methods.includes(filterPayment)) return false;
+      if (verifiedOnly && offer.creator_kyc_status !== 'VERIFIED') return false;
       if (amtNum !== null && Number.isFinite(amtNum) && amtNum > 0) {
         const effectiveMax = Math.min(offer.max_limit, offer.available_amount);
         if (filterCurrency === 'ALL') {
@@ -323,7 +331,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       sorted.sort((a, b) => b.available_amount - a.available_amount);
     }
     return sorted;
-  }, [offers, targetMakerSide, filterCurrency, filterPayment, filterAmount, sortBy]);
+  }, [offers, targetMakerSide, filterCurrency, filterPayment, filterAmount, sortBy, verifiedOnly]);
 
   const handleCreateOffer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -463,42 +471,43 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       </header>
 
       {activeSection === 'MARKET' ? (
-        <div className="lg:hidden bg-surface px-4 pt-1 text-on-surface space-y-3">
-          {/* Top AppBar */}
-          <div className="h-14 flex items-center justify-between">
+        <div className="lg:hidden bg-surface px-4 pt-1 text-on-surface space-y-4">
+          {/* Top app bar */}
+          <div className="flex h-14 items-center justify-between">
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={onBackToApp}
                 aria-label="Go back"
-                className="w-10 h-10 -ml-2 flex items-center justify-center text-on-surface hover:text-primary rounded-full"
+                className="flex h-9 w-9 -ml-1 items-center justify-center rounded-lg text-on-surface transition-transform active:scale-95"
               >
-                <span className="material-symbols-outlined">arrow_back</span>
+                <span className="material-symbols-outlined text-[22px] leading-none">arrow_back</span>
               </button>
-              <h1 className="text-[18px] leading-[24px] font-semibold text-on-surface">P2P Trading</h1>
+              <h1 className="text-[18px] leading-[24px] font-semibold tracking-tight text-on-surface">P2P Trading</h1>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
+              <SelectDropdown
+                value={filterCurrency}
+                onChange={(value) => setFilterCurrency(value)}
+                options={CURRENCY_HEADER_OPTIONS}
+                searchable
+                searchPlaceholder="Search currency..."
+                buttonClassName="h-8 rounded-full border border-outline-variant bg-surface-container px-2.5 text-[12px] font-medium text-on-surface"
+                menuClassName="max-h-72 overflow-y-auto w-72"
+              />
               <button
                 type="button"
                 onClick={() => setActiveSection('ORDERS')}
-                aria-label={`Orders${activeOrdersCount ? `, ${activeOrdersCount} active` : ''}`}
-                className="relative w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-full"
+                aria-label={`Order History${activeOrdersCount ? `, ${activeOrdersCount} active` : ''}`}
+                className="relative flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-transform active:scale-95 hover:text-on-surface"
               >
-                <span className="material-symbols-outlined text-[20px]">receipt_long</span>
+                <span className="material-symbols-outlined text-[22px] leading-none">receipt_long</span>
                 {activeOrdersCount > 0 && (
-                  <span className="absolute right-1 top-1 min-w-4 rounded-full bg-primary-container px-1 text-[10px] font-bold leading-4 text-on-primary">
+                  <span className="absolute right-1 top-1.5 min-w-4 rounded-full bg-primary-container px-1 text-[10px] font-bold leading-4 text-on-primary">
                     {activeOrdersCount > 99 ? '99+' : activeOrdersCount}
                   </span>
                 )}
-              </button>
-              <button
-                type="button"
-                onClick={() => loadP2P(true)}
-                aria-label="Refresh P2P market"
-                className="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-full"
-              >
-                <RotateCw className={`h-[18px] w-[18px] ${refreshing ? 'animate-spin' : ''}`} />
               </button>
               <div className="relative" ref={mobileMoreMenuRef}>
                 <button
@@ -506,12 +515,12 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   onClick={() => setMobileMoreMenuOpen((open) => !open)}
                   aria-label="More P2P actions"
                   aria-expanded={mobileMoreMenuOpen}
-                  className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-transform active:scale-95 hover:text-on-surface"
                 >
-                  <span className="material-symbols-outlined text-[18px]">person</span>
+                  <span className="material-symbols-outlined text-[20px] leading-none">more_vert</span>
                 </button>
                 {mobileMoreMenuOpen && (
-                  <div className="absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-xl border border-[#262626] bg-[#171717] py-1 shadow-xl">
+                  <div className="absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container py-1 shadow-xl">
                     {[
                       { label: 'Post New Offer', action: () => { setShowPostOffer(true); setActiveSection('MARKET'); } },
                       { label: 'My P2P Ads', action: () => setActiveSection('USER_CENTER') },
@@ -526,7 +535,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                           item.action();
                           setMobileMoreMenuOpen(false);
                         }}
-                        className="w-full px-3.5 py-2.5 text-left text-sm text-[#D3C5AC] hover:bg-[#262626] hover:text-[#E2E2EA]"
+                        className="w-full px-3.5 py-2.5 text-left text-sm text-on-surface-variant hover:bg-surface-high hover:text-on-surface"
                       >
                         {item.label}
                       </button>
@@ -537,109 +546,158 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             </div>
           </div>
 
-          {/* Mode & Currency Switcher Header Bar */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center p-1 bg-surface-container rounded-full">
-              <button
-                type="button"
-                onClick={() => setTradeIntent('BUY')}
-                className={`px-5 py-1.5 rounded-full text-[14px] leading-[20px] font-semibold transition-all duration-200 ${
-                  tradeIntent === 'BUY'
-                    ? 'bg-secondary text-on-secondary shadow-sm'
-                    : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                Buy
-              </button>
-              <button
-                type="button"
-                onClick={() => setTradeIntent('SELL')}
-                className={`px-5 py-1.5 rounded-full text-[14px] leading-[20px] font-semibold transition-all duration-200 ${
-                  tradeIntent === 'SELL'
-                    ? 'bg-error text-on-error shadow-sm'
-                    : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                Sell
-              </button>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <SelectDropdown
-                value={filterCurrency}
-                onChange={(value) => setFilterCurrency(value)}
-                options={CURRENCY_HEADER_OPTIONS}
-                searchable
-                searchPlaceholder="Search currency..."
-                buttonClassName="h-8 rounded-full bg-surface-high hover:bg-surface-variant px-3 text-[13px] font-semibold text-on-surface border-0"
-                menuClassName="max-h-72 overflow-y-auto w-72"
-              />
-              <button
-                type="button"
-                onClick={() => setShowMobileAdvancedFilters((open) => !open)}
-                aria-label="Filter"
-                aria-expanded={showMobileAdvancedFilters}
-                className={`w-8 h-8 rounded-full bg-surface-high flex items-center justify-center transition-colors ${
-                  showMobileAdvancedFilters || sortBy !== 'PRICE_ASC' || Boolean(filterAmount)
-                    ? 'text-primary'
-                    : 'text-on-surface-variant hover:text-primary'
-                }`}
-              >
-                <span className="material-symbols-outlined text-[18px]">tune</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Crypto Token Horizontal Carousel */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          {/* Buy / Sell direction */}
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-outline-variant/60 bg-surface-container-low p-1">
             <button
               type="button"
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-highest text-primary text-[14px] leading-[20px] font-semibold shrink-0 shadow-sm"
+              onClick={() => setTradeIntent('BUY')}
+              className={`h-10 rounded-lg text-[14px] leading-[20px] font-semibold transition-all active:scale-[0.98] ${
+                tradeIntent === 'BUY'
+                  ? 'bg-secondary-container text-on-secondary-fixed'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
             >
-              <span className="w-5 h-5 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container text-[10px] font-bold">
-                ₮
-              </span>
-              <span>USDT</span>
+              Buy
+            </button>
+            <button
+              type="button"
+              onClick={() => setTradeIntent('SELL')}
+              className={`h-10 rounded-lg text-[14px] leading-[20px] font-semibold transition-all active:scale-[0.98] ${
+                tradeIntent === 'SELL'
+                  ? 'bg-tertiary-container text-on-tertiary-container'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              Sell
             </button>
           </div>
 
-          {/* Escrow Safety Announcement Banner */}
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setActiveSection('HELP_ESCROW_RULES')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveSection('HELP_ESCROW_RULES');
-              }
-            }}
-            className="relative overflow-hidden rounded-xl bg-gradient-to-r from-surface-container to-surface-low p-3 shadow-sm cursor-pointer"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-primary-container/15 flex items-center justify-center shrink-0 text-primary">
-                  <span className="material-symbols-outlined text-[18px]">verified_user</span>
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[12px] leading-[16px] font-semibold text-on-surface">
-                      Escrow 100% Protected
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary/15 text-secondary">
-                      {p2pFeeUsd <= 0 ? '0 FEE' : `$${formatUsd(p2pFeeUsd)} FEE`}
-                    </span>
-                  </div>
-                  <p className="text-[12px] leading-[16px] text-on-surface-variant truncate">
-                    Crypto locked in escrow until payment release verified
-                  </p>
-                </div>
-              </div>
-              <span className="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0">
-                arrow_forward
-              </span>
-            </div>
+          {/* Asset tabs */}
+          <div className="flex items-center gap-6 border-b border-outline-variant/40">
+            {(['USDT', 'BTC', 'ETH', 'BNB'] as const).map((asset) => {
+              const isLive = asset === 'USDT';
+              const isActive = marketAsset === asset;
+              return (
+                <button
+                  key={asset}
+                  type="button"
+                  onClick={() => {
+                    setMarketAsset(asset);
+                    setNotice(
+                      isLive
+                        ? null
+                        : { type: 'ok', text: `${asset} P2P is not live yet — showing USDT offers for now.` }
+                    );
+                  }}
+                  className={`relative pb-2.5 text-[16px] leading-[22px] font-semibold transition-colors ${
+                    isActive ? 'text-primary' : 'text-on-surface-variant hover:text-on-surface'
+                  } ${isLive ? '' : 'opacity-55'}`}
+                >
+                  {asset}
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-primary-container" />
+                  )}
+                </button>
+              );
+            })}
           </div>
+
+          {/* Filter chips */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <button
+              type="button"
+              onClick={() => setShowMobileAdvancedFilters((open) => !open)}
+              aria-expanded={showMobileAdvancedFilters}
+              className={`flex h-8 shrink-0 items-center gap-1 rounded-lg border px-3 text-[12px] leading-[16px] font-medium transition-colors active:scale-95 ${
+                showMobileAdvancedFilters || Boolean(filterAmount) || sortBy !== 'PRICE_ASC'
+                  ? 'border-primary-container bg-surface-container text-primary'
+                  : 'border-outline-variant/60 bg-surface-container-low text-on-surface-variant'
+              }`}
+            >
+              <span>Amount</span>
+              <span className="text-[10px]">▾</span>
+            </button>
+
+            <SelectDropdown
+              value={filterPayment}
+              onChange={(value) => setFilterPayment(value)}
+              options={MOBILE_PAYMENT_CHIP_OPTIONS}
+              buttonClassName={`h-8 rounded-lg border px-3 text-[12px] leading-[16px] font-medium ${
+                filterPayment !== 'ALL'
+                  ? 'border-primary-container bg-surface-container text-primary'
+                  : 'border-outline-variant/60 bg-surface-container-low text-on-surface-variant'
+              }`}
+              menuClassName="w-56"
+            />
+
+            <button
+              type="button"
+              onClick={() => setVerifiedOnly((value) => !value)}
+              aria-pressed={verifiedOnly}
+              className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-[12px] leading-[16px] font-medium transition-colors active:scale-95 ${
+                verifiedOnly
+                  ? 'border-primary-container bg-surface-container text-primary'
+                  : 'border-outline-variant/60 bg-surface-container-low text-on-surface-variant'
+              }`}
+            >
+              <span
+                className="material-symbols-outlined text-[15px] leading-none text-primary-container"
+                style={{ fontVariationSettings: "'FILL' 1" }}
+              >
+                verified_user
+              </span>
+              <span>Verified</span>
+            </button>
+          </div>
+
+          {showMobileAdvancedFilters && (
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-outline-variant/40 bg-surface-container-low p-2.5">
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value={filterAmount}
+                onChange={(e) => setFilterAmount(e.target.value)}
+                placeholder="Amount"
+                className="h-9 w-28 rounded-md border border-outline-variant/50 bg-surface-container px-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+              />
+              <SelectDropdown
+                value={sortBy}
+                onChange={(value) => setSortBy(value)}
+                options={[...SORT_OPTIONS]}
+                className="min-w-0 flex-1"
+                buttonClassName="h-9 w-full rounded-md border border-outline-variant/50 bg-surface-container px-3 text-sm text-on-surface"
+              />
+              <button
+                type="button"
+                onClick={() => setFastWindowOnly((value) => !value)}
+                aria-pressed={fastWindowOnly}
+                className={`flex h-9 shrink-0 items-center gap-1 rounded-md border px-3 text-[11px] font-medium ${
+                  fastWindowOnly
+                    ? 'border-primary-container text-primary'
+                    : 'border-outline-variant/50 text-on-surface-variant'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[13px] leading-none text-primary">bolt</span>
+                <span>Fast (≤15m)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterAmount('');
+                  setFilterCurrency('ALL');
+                  setFilterPayment('ALL');
+                  setSortBy('PRICE_ASC');
+                  setFastWindowOnly(false);
+                  setVerifiedOnly(false);
+                  setShowMobileAdvancedFilters(false);
+                }}
+                className="h-9 shrink-0 rounded-md border border-outline-variant/50 bg-surface-container px-3 text-xs font-medium text-on-surface-variant"
+              >
+                Reset
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="lg:hidden flex items-center justify-between border-b border-[#262626] pb-2">
@@ -1121,78 +1179,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           </div>
 
           {/* Payment Filter Chips Slider (Mobile) */}
-          <div className="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar px-4 pt-1">
-            {[
-              { value: 'ALL', label: 'All Payments' },
-              { value: 'bKash', label: 'bKash' },
-              { value: 'Nagad', label: 'Nagad' },
-              { value: 'Binance Pay', label: 'Binance Pay' },
-              { value: 'Bank Wire', label: 'Bank Wire' },
-            ].map((chip) => {
-              const active = filterPayment === chip.value;
-              return (
-                <button
-                  key={chip.value}
-                  type="button"
-                  onClick={() => setFilterPayment(chip.value)}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] leading-[14px] font-medium shrink-0 transition-colors ${
-                    active
-                      ? 'bg-surface-high text-on-surface'
-                      : 'bg-surface-low hover:bg-surface-container text-on-surface-variant'
-                  }`}
-                >
-                  {chip.label}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setFastWindowOnly((v) => !v)}
-              className={`px-3 py-1.5 rounded-lg text-[11px] leading-[14px] font-medium shrink-0 flex items-center gap-1 transition-colors ${
-                fastWindowOnly
-                  ? 'bg-surface-high text-primary'
-                  : 'bg-surface-low hover:bg-surface-container text-on-surface-variant'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[13px] text-primary">bolt</span>
-              <span>Fast (≤15m)</span>
-            </button>
-          </div>
-
-          {showMobileAdvancedFilters && (
-            <div className="lg:hidden mx-4 mb-1 flex flex-wrap items-center gap-2">
-              <input
-                type="number"
-                min="0"
-                step="any"
-                value={filterAmount}
-                onChange={(e) => setFilterAmount(e.target.value)}
-                placeholder="Amount"
-                className="h-9 w-28 rounded-md border border-[#262626] bg-[#0d0d0d] px-3 text-sm text-[#E2E2EA] placeholder:text-[#9B8F79] focus:outline-none focus:border-[#F0B90B]"
-              />
-              <SelectDropdown
-                value={sortBy}
-                onChange={(value) => setSortBy(value)}
-                options={[...SORT_OPTIONS]}
-                className="min-w-0 flex-1"
-                buttonClassName="h-9 w-full rounded-md border border-[#262626] bg-[#0d0d0d] px-3 text-sm text-[#E2E2EA] hover:border-[#4A4D55]"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  setFilterAmount('');
-                  setFilterCurrency('ALL');
-                  setFilterPayment('ALL');
-                  setSortBy('PRICE_ASC');
-                  setShowMobileAdvancedFilters(false);
-                }}
-                className="h-9 shrink-0 rounded-md border border-[#262626] bg-[#0a0a0a] px-3 text-xs font-medium text-[#D3C5AC]"
-              >
-                Reset
-              </button>
-            </div>
-          )}
-
           {/* Filter Bar */}
           <div className="hidden flex-wrap items-center justify-between gap-2.5 lg:flex">
             <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2.5">
@@ -1265,8 +1251,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             </button>
           </div>
 
-          {/* Merchant Ad Cards List (< 1024px) */}
-          <div className="lg:hidden flex flex-col space-y-3 px-4 pb-6">
+          {/* Merchant offer cards (< 1024px) */}
+          <div className="lg:hidden flex flex-col gap-3 px-4 pb-6">
             {loading ? (
               <div className="rounded-xl bg-surface-container p-8 text-center text-sm text-on-surface-variant">
                 Loading live P2P marketplace offers...
@@ -1279,12 +1265,12 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
                 if (mobileFiltered.length === 0) {
                   return (
-                    <div className="rounded-xl bg-surface-container p-8 text-center space-y-2">
+                    <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-8 text-center space-y-2">
                       <div className="text-sm font-medium text-on-surface">
                         No matching {tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers found
                       </div>
                       <p className="text-xs text-on-surface-variant">
-                        Adjust your amount or payment filter, switch Buy/Sell, or post a new P2P offer.
+                        Adjust your amount, payment or verified filter, switch Buy/Sell, or post a new P2P offer.
                       </p>
                     </div>
                   );
@@ -1293,10 +1279,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 return mobileFiltered.map((offer) => {
                   const isMine = offer.creator_id === user.id;
                   const totalOrders = Number(offer.creator_orders_count || 0);
-                  const completedOrders = Number(offer.creator_completed_count || 0);
-                  const completionPct =
-                    totalOrders > 0 ? ((completedOrders / totalOrders) * 100).toFixed(1) : '100.0';
-                  const paymentWindowMin = Number(offer.payment_window_min || 15);
+                  const disputedOrders = Number(offer.creator_disputed_count || 0);
+                  const ratingPct =
+                    totalOrders > 0
+                      ? Math.max(0, ((totalOrders - disputedOrders) / totalOrders) * 100).toFixed(1)
+                      : '100.0';
                   const effectiveMax = Math.min(offer.max_limit, offer.available_amount);
                   const initial = (offer.creator_name || 'U').trim().charAt(0).toUpperCase();
                   const cur = String(offer.fiat_currency || 'USD').toUpperCase();
@@ -1304,105 +1291,59 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   const methods = parseOfferMethods(offer.payment_method);
 
                   return (
-                    <div
+                    <article
                       key={`mob-offer-${offer.id}`}
-                      className="rounded-xl bg-surface-container p-4 shadow-sm hover:bg-surface-high transition-colors"
+                      className="rounded-xl border border-outline-variant/60 bg-surface-container-low p-4 space-y-3"
                     >
-                      {/* Merchant Header Row */}
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className="relative shrink-0">
-                            <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-[18px] text-primary font-bold">
-                              {initial}
-                            </div>
-                            <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-secondary flex items-center justify-center">
-                              <span className="material-symbols-outlined text-surface-lowest text-[10px] font-bold">
-                                check
-                              </span>
-                            </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-container/20 text-[11px] font-bold text-primary">
+                            {initial}
                           </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[16px] leading-[22px] text-on-surface font-semibold truncate">
-                                {offer.creator_name}
-                              </span>
-                              {offer.creator_kyc_status === 'VERIFIED' && (
-                                <span
-                                  className="material-symbols-outlined text-[16px] text-primary shrink-0"
-                                  style={{ fontVariationSettings: "'FILL' 1" }}
-                                >
-                                  verified
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-1.5 text-[11px] leading-[14px] text-on-surface-variant">
-                              <span>{totalOrders.toLocaleString('en-US')} orders</span>
-                              <span>•</span>
-                              <span className="text-secondary font-medium">{completionPct}% completion</span>
-                            </div>
-                          </div>
+                          <span className="truncate text-[16px] leading-[22px] font-semibold text-on-surface">
+                            {offer.creator_name}
+                          </span>
+                          {offer.creator_kyc_status === 'VERIFIED' && (
+                            <span
+                              className="material-symbols-outlined shrink-0 text-[16px] leading-none text-primary-container"
+                              style={{ fontVariationSettings: "'FILL' 1" }}
+                            >
+                              verified
+                            </span>
+                          )}
                         </div>
-
-                        <div className="flex items-center gap-1 text-[11px] font-medium text-secondary bg-secondary/10 px-2 py-0.5 rounded shrink-0">
-                          <span className="material-symbols-outlined text-[13px]">schedule</span>
-                          <span>{paymentWindowMin} min</span>
+                        <div className="shrink-0 text-[12px] leading-[16px] text-on-surface-variant tabular-nums">
+                          {totalOrders.toLocaleString('en-US')} trades
+                          <span className="mx-1 text-outline-variant">|</span>
+                          {ratingPct}%
                         </div>
                       </div>
 
-                      {/* Price & Quantity Specs */}
-                      <div className="mt-3.5 flex items-baseline justify-between gap-2">
-                        <div>
-                          <span className="text-[12px] leading-[16px] text-on-surface-variant">Price</span>
-                          <div className="flex items-baseline gap-1 mt-0.5">
-                            <span className="text-[24px] leading-[32px] font-bold text-on-surface font-mono-tabular">
+                      <div className="flex items-end justify-between gap-3">
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="flex items-baseline gap-1">
+                            <span className="text-[24px] leading-[32px] font-bold text-on-surface tabular-nums">
                               {curSymbol}
                               {formatFiatRate(offer.rate_usd, cur)}
                             </span>
-                            <span className="text-[11px] leading-[14px] text-on-surface-variant">/ USDT</span>
+                            <span className="text-[12px] leading-[16px] text-on-surface-variant">/ USDT</span>
                           </div>
-                        </div>
-                        <div className="text-right">
-                          <span className="text-[12px] leading-[16px] text-on-surface-variant">Available</span>
-                          <p className="text-[14px] leading-[20px] font-semibold text-on-surface mt-0.5 font-mono-tabular">
-                            {formatUsd(offer.available_amount)} USDT
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Limit Range */}
-                      <div className="mt-2.5 flex items-center justify-between text-[12px] leading-[16px] text-on-surface-variant bg-surface-lowest/50 px-2.5 py-1.5 rounded-lg">
-                        <span className="flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[15px]">swap_horiz</span>
-                          <span>Limit</span>
-                        </span>
-                        <span className="text-on-surface font-medium font-mono-tabular">
-                          {curSymbol}
-                          {formatLimitNumber(offer.min_limit * offer.rate_usd, cur)} - {curSymbol}
-                          {formatLimitNumber(effectiveMax * offer.rate_usd, cur)}
-                        </span>
-                      </div>
-
-                      {/* Card Footer: Payment Tags & CTA Button */}
-                      <div className="mt-3.5 flex items-center justify-between gap-3 pt-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {methods.slice(0, 3).map((method) => {
-                            const tagClass =
-                              method === 'bKash'
-                                ? 'bg-primary/10 text-primary'
-                                : method === 'Nagad'
-                                  ? 'bg-tertiary-container/20 text-tertiary'
-                                  : method === 'Binance Pay' || method === 'Bybit Pay' || method === 'Wise'
-                                    ? 'bg-secondary/10 text-secondary'
-                                    : 'bg-surface-highest text-on-surface';
-                            return (
-                              <span
-                                key={method}
-                                className={`px-2 py-0.5 rounded text-[11px] font-medium ${tagClass}`}
-                              >
-                                {method}
+                          <div className="space-y-0.5 text-[12px] leading-[16px]">
+                            <div className="flex items-center gap-2">
+                              <span className="w-14 shrink-0 text-on-surface-variant">Available</span>
+                              <span className="font-medium text-on-surface tabular-nums">
+                                {formatUsd(offer.available_amount)} USDT
                               </span>
-                            );
-                          })}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="w-14 shrink-0 text-on-surface-variant">Limit</span>
+                              <span className="font-medium text-on-surface tabular-nums">
+                                {curSymbol}
+                                {formatLimitNumber(offer.min_limit * offer.rate_usd, cur)} - {curSymbol}
+                                {formatLimitNumber(effectiveMax * offer.rate_usd, cur)}
+                              </span>
+                            </div>
+                          </div>
                         </div>
 
                         {isMine ? (
@@ -1410,7 +1351,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             type="button"
                             disabled={closingOfferId === offer.id}
                             onClick={() => handleCloseOffer(offer.id)}
-                            className="px-4 py-2 rounded-lg bg-surface-high text-on-surface text-[14px] font-semibold shrink-0 active:scale-95 transition-transform"
+                            className="h-10 shrink-0 rounded-lg bg-surface-high px-5 text-[14px] leading-[20px] font-semibold text-on-surface transition-transform active:scale-95"
                           >
                             {closingOfferId === offer.id ? 'Closing...' : 'Close'}
                           </button>
@@ -1418,45 +1359,40 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                           <button
                             type="button"
                             onClick={() => openTradeModal(offer)}
-                            className={`px-5 py-2 rounded-lg text-[14px] leading-[20px] font-bold shadow-md transition-transform active:scale-95 shrink-0 ${
+                            className={`h-10 shrink-0 rounded-lg px-5 text-[14px] leading-[20px] font-semibold transition-transform active:scale-95 ${
                               tradeIntent === 'BUY'
-                                ? 'bg-secondary text-on-secondary hover:bg-secondary/90'
-                                : 'bg-error text-on-error hover:bg-error/90'
+                                ? 'bg-secondary-container text-on-secondary-fixed hover:opacity-90'
+                                : 'bg-tertiary-container text-on-tertiary-container hover:opacity-90'
                             }`}
                           >
-                            {tradeIntent === 'BUY' ? 'Buy USDT' : 'Sell USDT'}
+                            {tradeIntent === 'BUY' ? 'Buy' : 'Sell'} USDT
                           </button>
                         )}
                       </div>
-                    </div>
+
+                      <div className="flex items-center gap-2 border-t border-outline-variant/30 pt-1">
+                        {methods.slice(0, 3).map((method) => (
+                          <span
+                            key={method}
+                            className="inline-flex items-center gap-1.5 rounded bg-surface-container px-2 py-0.5 text-[11px] leading-[14px] font-medium text-on-surface-variant"
+                          >
+                            <span
+                              className="h-2.5 w-1 rounded-full"
+                              style={{ backgroundColor: PAYMENT_ACCENT_COLOR[method] || '#9B8F79' }}
+                            />
+                            {method}
+                          </span>
+                        ))}
+                        <span className="inline-flex items-center gap-1 rounded bg-surface-container px-2 py-0.5 text-[11px] leading-[14px] font-medium text-on-surface-variant">
+                          <span className="material-symbols-outlined text-[13px] leading-none">schedule</span>
+                          {Number(offer.payment_window_min || 15)}m
+                        </span>
+                      </div>
+                    </article>
                   );
                 });
               })()
             )}
-
-            {/* Bottom Educational / Trust Banner */}
-            <div className="rounded-xl bg-surface-low p-3.5 flex items-center justify-between gap-3 shadow-sm">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-full bg-surface-high flex items-center justify-center text-primary shrink-0">
-                  <span className="material-symbols-outlined text-[18px]">contact_support</span>
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[12px] leading-[16px] font-semibold text-on-surface">
-                    Need help with P2P order?
-                  </span>
-                  <span className="text-[12px] leading-[16px] text-on-surface-variant truncate">
-                    User Safety Guide &amp; 24/7 Escrow Appeal
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveSection('HELP_USER_GUIDE')}
-                className="px-3 py-1.5 rounded-lg bg-surface-high hover:bg-surface-variant text-on-surface text-[11px] leading-[14px] font-semibold shrink-0 transition-colors"
-              >
-                FAQ
-              </button>
-            </div>
           </div>
 
           {/* 5-Column P2P Offer Table (Desktop >= 1024px) */}
