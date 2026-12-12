@@ -5,6 +5,7 @@ import { formatDateTime } from '../lib/api';
 import {
   getBrowserNotificationPermission,
   requestBrowserNotificationPermission,
+  showBrowserNotification,
   type BrowserNotificationPermission,
 } from '../lib/browserNotifications';
 import {
@@ -85,13 +86,30 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
     if (open) setBrowserPermission(getBrowserNotificationPermission());
   }, [open]);
 
+  const previewNotificationSound = () => {
+    if (getBrowserNotificationPermission() === 'granted') {
+      void showBrowserNotification({
+        id: `preview-${Date.now()}`,
+        user_id: '',
+        category: 'SYSTEM',
+        title: 'Nepefy alerts on',
+        message: 'New alerts will play your phone default notification sound.',
+        link_tab: 'overview',
+        is_read: 0,
+        created_at: new Date().toISOString(),
+      });
+    } else {
+      playNotificationSound('success');
+    }
+  };
+
   const handleToggleSound = () => {
     const next = !soundEnabled;
     setSoundEnabled(next);
     setNotificationSoundEnabled(next);
     if (next) {
       unlockNotificationAudio();
-      window.setTimeout(() => playNotificationSound('info'), 30);
+      window.setTimeout(previewNotificationSound, 30);
     }
   };
 
@@ -99,7 +117,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
     unlockNotificationAudio();
     const result = await requestBrowserNotificationPermission();
     setBrowserPermission(result);
-    if (result === 'granted') playNotificationSound('success');
+    if (result === 'granted') previewNotificationSound();
   };
   const [markingAll, setMarkingAll] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);

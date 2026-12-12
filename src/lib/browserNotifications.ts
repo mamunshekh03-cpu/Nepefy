@@ -26,10 +26,14 @@ export async function requestBrowserNotificationPermission(): Promise<BrowserNot
   }
 }
 
-/** Show an OS-level notification (heads-up on mobile / tray entry on desktop). */
-export async function showBrowserNotification(notification: UserNotification): Promise<void> {
-  if (typeof window === 'undefined' || !isBrowserNotificationSupported()) return;
-  if (Notification.permission !== 'granted') return;
+/**
+ * Show an OS-level notification (heads-up on mobile / tray entry on desktop).
+ * Posting through the service worker plays the device's default notification
+ * sound (the notification is not silent). Resolves true when posted.
+ */
+export async function showBrowserNotification(notification: UserNotification): Promise<boolean> {
+  if (typeof window === 'undefined' || !isBrowserNotificationSupported()) return false;
+  if (Notification.permission !== 'granted') return false;
 
   const title = notification.title?.trim() || 'Nepefy';
   const options: NotificationOptions = {
@@ -49,7 +53,7 @@ export async function showBrowserNotification(notification: UserNotification): P
     if ('serviceWorker' in navigator) {
       const registration = await navigator.serviceWorker.ready;
       await registration.showNotification(title, options);
-      return;
+      return true;
     }
   } catch {
     // Fall through to the page Notification constructor.
@@ -57,19 +61,26 @@ export async function showBrowserNotification(notification: UserNotification): P
 
   try {
     new Notification(title, options);
+    return true;
   } catch {
     // Some mobile browsers only allow notifications from a service worker.
+    return false;
   }
 }
 
 /**
- * Surface an incoming notification outside the app shell. When the app is in
- * the foreground the in-app banner + default sound already cover it; when the
- * tab/app is hidden the OS notification (with the system default sound) does.
+ * Surface an incoming notification outside the app shell so the device plays
+ * its default notification sound. By default this runs even in the foreground
+ * (pass `force: false` to only notify while hidden). Resolves true when a
+ * system notification was posted — callers should only play the bundled
+ * fallback tone when this resolves false (permission missing/blocked).
  */
-export function notifyIncomingNotification(notification: UserNotification): void {
-  if (typeof document === 'undefined') return;
-  if (document.visibilityState === 'hidden') {
-    void showBrowserNotification(notification);
-  }
+export async function notifyIncomingNotification(
+  notification: UserNotification,
+  options?: { force?: boolean }
+): Promise<boolean> {
+  if (typeof document === 'undefined') return false;
+  const force = options?.force !== false;
+  if (!force && document.visibilityState !== 'hidden') return false;
+  return showBrowserNotification(notification);
 }

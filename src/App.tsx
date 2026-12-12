@@ -612,14 +612,24 @@ export default function App() {
               msg.message.sender_role !== 'SYSTEM' &&
               !isViewingSupport
             ) {
-              setSupportAlert({
-                title:
-                  msg.message.sender_role === 'ADMIN'
-                    ? 'New Reply from Nepefy Support Admin'
-                    : `Support Message from ${msg.message.sender_name || msg.thread?.user_name || 'User'}`,
-                detail: msg.message.body || 'Sent an attachment.',
+              const supportTitle =
+                msg.message.sender_role === 'ADMIN'
+                  ? 'New Reply from Nepefy Support Admin'
+                  : `Support Message from ${msg.message.sender_name || msg.thread?.user_name || 'User'}`;
+              const supportDetail = msg.message.body || 'Sent an attachment.';
+              setSupportAlert({ title: supportTitle, detail: supportDetail });
+              void notifyIncomingNotification({
+                id: `support-${Date.now()}`,
+                user_id: uid,
+                category: 'SYSTEM',
+                title: supportTitle,
+                message: supportDetail,
+                link_tab: 'support',
+                is_read: 0,
+                created_at: new Date().toISOString(),
+              }).then((shown) => {
+                if (!shown) playNotificationSound('info');
               });
-              playNotificationSound('info');
             }
           }
 
@@ -637,11 +647,21 @@ export default function App() {
             const isViewingSupport =
               role === 'ADMIN' && activeTabRef.current === 'admin' && adminTabRef.current === 'SUPPORT';
             if (role === 'ADMIN' && msg.type === 'CONTACT_INQUIRY_NEW' && !isViewingSupport) {
-              setSupportAlert({
-                title: `New Guest Inquiry · ${msg.inquiry.first_name} ${msg.inquiry.last_name}`,
-                detail: msg.inquiry.message || msg.inquiry.email,
+              const inquiryTitle = `New Guest Inquiry · ${msg.inquiry.first_name} ${msg.inquiry.last_name}`;
+              const inquiryDetail = msg.inquiry.message || msg.inquiry.email;
+              setSupportAlert({ title: inquiryTitle, detail: inquiryDetail });
+              void notifyIncomingNotification({
+                id: `inquiry-${Date.now()}`,
+                user_id: currentUserIdRef.current || '',
+                category: 'SYSTEM',
+                title: inquiryTitle,
+                message: inquiryDetail,
+                link_tab: 'support',
+                is_read: 0,
+                created_at: new Date().toISOString(),
+              }).then((shown) => {
+                if (!shown) playNotificationSound('info');
               });
-              playNotificationSound('info');
             }
           }
           if (msg.type === 'NOTIFICATION_NEW' && msg.notification) {
@@ -653,10 +673,20 @@ export default function App() {
               }
               return [incoming, ...prev.filter((n) => n.id !== incoming.id)].slice(0, 40);
             });
-            playNotificationSound(
-              incoming.category === 'SECURITY' ? 'alert' : incoming.category === 'FUNDING' || incoming.category === 'STAKING' || incoming.category === 'REWARDS' || incoming.category === 'PRICE_ALERT' ? 'success' : 'info'
-            );
-            notifyIncomingNotification(incoming);
+            const incomingTone =
+              incoming.category === 'SECURITY'
+                ? 'alert'
+                : incoming.category === 'FUNDING' ||
+                    incoming.category === 'STAKING' ||
+                    incoming.category === 'REWARDS' ||
+                    incoming.category === 'PRICE_ALERT'
+                  ? 'success'
+                  : 'info';
+            // Prefer the device default notification sound (system notification);
+            // fall back to the bundled tone only when system alerts are unavailable.
+            void notifyIncomingNotification(incoming).then((shown) => {
+              if (!shown) playNotificationSound(incomingTone);
+            });
             knownNotificationIdsRef.current?.add(incoming.id);
             setNotifAlert({
               id: incoming.id,
@@ -895,7 +925,7 @@ export default function App() {
         const fresh = list.filter((n) => !known.has(n.id) && n.is_read === 0);
         const newest = fresh[0];
         if (newest) {
-          playNotificationSound(
+          const newestTone =
             newest.category === 'SECURITY'
               ? 'alert'
               : newest.category === 'FUNDING' ||
@@ -903,9 +933,10 @@ export default function App() {
                   newest.category === 'REWARDS' ||
                   newest.category === 'PRICE_ALERT'
                 ? 'success'
-                : 'info'
-          );
-          notifyIncomingNotification(newest);
+                : 'info';
+          void notifyIncomingNotification(newest).then((shown) => {
+            if (!shown) playNotificationSound(newestTone);
+          });
           setNotifAlert({
             id: newest.id,
             title: newest.title,
