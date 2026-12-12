@@ -873,23 +873,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               buttonClassName="h-11 w-full min-w-0 rounded-lg border border-outline-variant/60 bg-surface-container-low px-3 text-[13px] leading-[18px] font-semibold text-on-surface"
             />
 
-            <button
-              type="button"
-              onClick={() => setShowMobileAdvancedFilters((open) => !open)}
-              aria-label="Filters"
-              aria-expanded={showMobileAdvancedFilters}
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border transition-colors active:scale-95 ${
-                showMobileAdvancedFilters ||
-                filterCurrency !== 'ALL' ||
-                sortBy !== 'PRICE_ASC' ||
-                fastWindowOnly ||
-                verifiedOnly
-                  ? 'border-primary-container bg-surface-container text-primary'
-                  : 'border-outline-variant/60 bg-surface-container-low text-on-surface-variant'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[20px] leading-none">filter_alt</span>
-            </button>
           </div>
 
           {showMobileAdvancedFilters && (
@@ -1597,7 +1580,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               {priceSymbol}
                               {formatFiatRate(pricePerUsdt, priceCur)}
                             </span>
-                            <span className="text-[12px] leading-[16px] text-on-surface-variant">/ USDT</span>
+                            <span className="text-[12px] leading-[16px] text-on-surface-variant">/ {priceCur}</span>
                           </div>
                           <div className="space-y-0.5 text-[12px] leading-[16px]">
                             <div className="flex items-center gap-2">
@@ -1775,7 +1758,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             <span className="text-xl font-bold text-[#E2E2EA]">
                               {formatFiatRate(pricePerUsdt, priceCur)}
                             </span>
-                            <span className="ml-0.5 text-xs font-medium text-[#9B8F79]">/ USDT</span>
+                            <span className="ml-0.5 text-xs font-medium text-[#9B8F79]">/ {priceCur}</span>
                           </div>
                         </td>
 
