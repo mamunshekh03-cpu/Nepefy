@@ -646,7 +646,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </span>
           </div>
 
-          <div className="mt-4 grid grid-cols-4 gap-2">
+          <div className="mt-4 grid grid-cols-3 gap-2">
             {(
               [
                 {
@@ -666,11 +666,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   tab: 'funding',
                   arg: 'SEND',
                   className: 'bg-surface-high border border-outline-variant/60 text-on-surface',
-                },
-                {
-                  label: 'Invest',
-                  tab: 'staking',
-                  className: 'bg-surface-high border border-outline-variant/60 text-primary',
                 },
               ] as Array<{ label: string; tab: string; arg?: string; className: string }>
             ).map((action) => (
