@@ -495,31 +495,43 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       </header>
 
       {activeSection === 'MARKET' ? (
-        <div className="lg:hidden bg-surface px-4 pt-1 text-on-surface space-y-4">
-          {/* Top app bar */}
-          <div className="flex h-14 items-center justify-between">
-            <div className="flex items-center gap-1">
+        <div className="lg:hidden bg-surface px-4 pt-2 text-on-surface space-y-3">
+          {/* Buy/Sell pill + quick actions */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1 rounded-full border border-outline-variant/60 bg-surface-container-low p-1">
               <button
                 type="button"
-                onClick={onBackToApp}
-                aria-label="Go back"
-                className="flex h-9 w-9 -ml-1 items-center justify-center rounded-lg text-on-surface transition-transform active:scale-95"
+                onClick={() => setTradeIntent('BUY')}
+                className={`h-8 rounded-full px-5 text-[13px] leading-[18px] font-semibold transition-all active:scale-[0.98] ${
+                  tradeIntent === 'BUY'
+                    ? 'bg-inverse-surface text-inverse-on-surface shadow-sm'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
               >
-                <span className="material-symbols-outlined text-[22px] leading-none">arrow_back</span>
+                Buy
               </button>
-              <h1 className="text-[18px] leading-[24px] font-semibold tracking-tight text-on-surface">P2P Trading</h1>
+              <button
+                type="button"
+                onClick={() => setTradeIntent('SELL')}
+                className={`h-8 rounded-full px-5 text-[13px] leading-[18px] font-semibold transition-all active:scale-[0.98] ${
+                  tradeIntent === 'SELL'
+                    ? 'bg-inverse-surface text-inverse-on-surface shadow-sm'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                Sell
+              </button>
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <SelectDropdown
-                value={filterCurrency}
-                onChange={(value) => setFilterCurrency(value)}
-                options={CURRENCY_HEADER_OPTIONS}
-                searchable
-                searchPlaceholder="Search currency..."
-                buttonClassName="h-8 rounded-full border border-outline-variant bg-surface-container px-2.5 text-[12px] font-medium text-on-surface"
-                menuClassName="max-h-72 overflow-y-auto w-72"
-              />
+            <div className="flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => setActiveSection('USER_CENTER')}
+                aria-label="P2P wallet and my ads"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-transform active:scale-95 hover:text-on-surface"
+              >
+                <span className="material-symbols-outlined text-[22px] leading-none">account_balance_wallet</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setActiveSection('ORDERS')}
@@ -528,9 +540,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               >
                 <span className="material-symbols-outlined text-[22px] leading-none">receipt_long</span>
                 {activeOrdersCount > 0 && (
-                  <span className="absolute right-1 top-1.5 min-w-4 rounded-full bg-primary-container px-1 text-[10px] font-bold leading-4 text-on-primary">
-                    {activeOrdersCount > 99 ? '99+' : activeOrdersCount}
-                  </span>
+                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary-container" />
                 )}
               </button>
               <div className="relative" ref={mobileMoreMenuRef}>
@@ -541,7 +551,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   aria-expanded={mobileMoreMenuOpen}
                   className="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-transform active:scale-95 hover:text-on-surface"
                 >
-                  <span className="material-symbols-outlined text-[20px] leading-none">more_vert</span>
+                  <span className="material-symbols-outlined text-[22px] leading-none">more_horiz</span>
                 </button>
                 {mobileMoreMenuOpen && (
                   <div className="absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container py-1 shadow-xl">
@@ -570,89 +580,50 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             </div>
           </div>
 
-          {/* Buy / Sell direction */}
-          <div className="grid grid-cols-2 gap-1 rounded-xl border border-outline-variant/60 bg-surface-container-low p-1">
-            <button
-              type="button"
-              onClick={() => setTradeIntent('BUY')}
-              className={`h-10 rounded-lg text-[14px] leading-[20px] font-semibold transition-all active:scale-[0.98] ${
-                tradeIntent === 'BUY'
-                  ? 'bg-secondary-container text-on-secondary-fixed'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              Buy
-            </button>
-            <button
-              type="button"
-              onClick={() => setTradeIntent('SELL')}
-              className={`h-10 rounded-lg text-[14px] leading-[20px] font-semibold transition-all active:scale-[0.98] ${
-                tradeIntent === 'SELL'
-                  ? 'bg-tertiary-container text-on-tertiary-container'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              Sell
-            </button>
-          </div>
-
-          {/* Asset tab — USDT only */}
-          <div className="flex items-center gap-6 border-b border-outline-variant/40">
-            <button
-              type="button"
-              aria-current="true"
-              className="relative cursor-default pb-2.5 text-[16px] leading-[22px] font-semibold text-primary"
-            >
+          {/* Asset / Amount / Payment filter row */}
+          <div className="flex items-center gap-4">
+            <span className="flex shrink-0 items-center gap-1 text-[14px] leading-[20px] font-semibold text-on-surface">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-on-secondary">
+                ₮
+              </span>
               USDT
-              <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-primary-container" />
-            </button>
-          </div>
+              <span className="material-symbols-outlined text-[18px] leading-none text-on-surface-variant">
+                arrow_drop_down
+              </span>
+            </span>
 
-          {/* Filter chips */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
             <button
               type="button"
               onClick={() => setShowMobileAdvancedFilters((open) => !open)}
               aria-expanded={showMobileAdvancedFilters}
-              className={`flex h-8 shrink-0 items-center gap-1 rounded-lg border px-3 text-[12px] leading-[16px] font-medium transition-colors active:scale-95 ${
+              className={`flex shrink-0 items-center gap-1 text-[14px] leading-[20px] transition-colors ${
                 showMobileAdvancedFilters || Boolean(filterAmount) || sortBy !== 'PRICE_ASC'
-                  ? 'border-primary-container bg-surface-container text-primary'
-                  : 'border-outline-variant/60 bg-surface-container-low text-on-surface-variant'
+                  ? 'font-medium text-primary'
+                  : 'text-on-surface-variant'
               }`}
             >
-              <span>Amount</span>
-              <span className="text-[10px]">▾</span>
+              Amount
+              <span className="material-symbols-outlined text-[18px] leading-none">arrow_drop_down</span>
             </button>
 
             <SelectDropdown
               value={filterPayment}
               onChange={(value) => setFilterPayment(value)}
               options={MOBILE_PAYMENT_CHIP_OPTIONS}
-              buttonClassName={`h-8 rounded-lg border px-3 text-[12px] leading-[16px] font-medium ${
-                filterPayment !== 'ALL'
-                  ? 'border-primary-container bg-surface-container text-primary'
-                  : 'border-outline-variant/60 bg-surface-container-low text-on-surface-variant'
+              buttonClassName={`text-[14px] leading-[20px] ${
+                filterPayment !== 'ALL' ? 'font-medium text-primary' : 'text-on-surface-variant'
               }`}
               menuClassName="w-56"
             />
 
             <button
               type="button"
-              onClick={() => setVerifiedOnly((value) => !value)}
-              aria-pressed={verifiedOnly}
-              className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-[12px] leading-[16px] font-medium transition-colors active:scale-95 ${
-                verifiedOnly
-                  ? 'border-primary-container bg-surface-container text-primary'
-                  : 'border-outline-variant/60 bg-surface-container-low text-on-surface-variant'
-              }`}
+              onClick={() => setShowMobileAdvancedFilters((open) => !open)}
+              aria-label="Filters"
+              aria-expanded={showMobileAdvancedFilters}
+              className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:text-on-surface"
             >
-              <span
-                className="material-symbols-outlined text-[15px] leading-none text-primary-container"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                verified_user
-              </span>
-              <span>Verified</span>
+              <span className="material-symbols-outlined text-[20px] leading-none">filter_alt</span>
             </button>
           </div>
 
@@ -668,11 +639,21 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 className="h-9 w-28 rounded-md border border-outline-variant/50 bg-surface-container px-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
               />
               <SelectDropdown
+                value={filterCurrency}
+                onChange={(value) => setFilterCurrency(value)}
+                options={CURRENCY_HEADER_OPTIONS}
+                searchable
+                searchPlaceholder="Search currency..."
+                className="min-w-0 flex-1"
+                buttonClassName="h-9 w-full min-w-0 rounded-md border border-outline-variant/50 bg-surface-container px-3 text-sm text-on-surface"
+                menuClassName="max-h-72 overflow-y-auto w-64"
+              />
+              <SelectDropdown
                 value={sortBy}
                 onChange={(value) => setSortBy(value)}
                 options={[...SORT_OPTIONS]}
                 className="min-w-0 flex-1"
-                buttonClassName="h-9 w-full rounded-md border border-outline-variant/50 bg-surface-container px-3 text-sm text-on-surface"
+                buttonClassName="h-9 w-full min-w-0 rounded-md border border-outline-variant/50 bg-surface-container px-3 text-sm text-on-surface"
               />
               <button
                 type="button"
@@ -686,6 +667,24 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               >
                 <span className="material-symbols-outlined text-[13px] leading-none text-primary">bolt</span>
                 <span>Fast (≤15m)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setVerifiedOnly((value) => !value)}
+                aria-pressed={verifiedOnly}
+                className={`flex h-9 shrink-0 items-center gap-1 rounded-md border px-3 text-[11px] font-medium ${
+                  verifiedOnly
+                    ? 'border-primary-container text-primary'
+                    : 'border-outline-variant/50 text-on-surface-variant'
+                }`}
+              >
+                <span
+                  className="material-symbols-outlined text-[13px] leading-none text-primary-container"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  verified_user
+                </span>
+                <span>Verified</span>
               </button>
               <button
                 type="button"
