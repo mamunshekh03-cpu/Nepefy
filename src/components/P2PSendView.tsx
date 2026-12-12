@@ -167,7 +167,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
   const [savedPaymentMethods, setSavedPaymentMethods] = useState<UserPaymentMethod[]>([]);
   const [tradeIntent, setTradeIntent] = useState<'BUY' | 'SELL'>('BUY');
-  const [marketAsset, setMarketAsset] = useState<'USDT' | 'BTC' | 'ETH' | 'BNB'>('USDT');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [filterAmount, setFilterAmount] = useState('');
   const [filterCurrency, setFilterCurrency] = useState('ALL');
@@ -572,34 +571,16 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             </button>
           </div>
 
-          {/* Asset tabs */}
+          {/* Asset tab — USDT only */}
           <div className="flex items-center gap-6 border-b border-outline-variant/40">
-            {(['USDT', 'BTC', 'ETH', 'BNB'] as const).map((asset) => {
-              const isLive = asset === 'USDT';
-              const isActive = marketAsset === asset;
-              return (
-                <button
-                  key={asset}
-                  type="button"
-                  onClick={() => {
-                    setMarketAsset(asset);
-                    setNotice(
-                      isLive
-                        ? null
-                        : { type: 'ok', text: `${asset} P2P is not live yet — showing USDT offers for now.` }
-                    );
-                  }}
-                  className={`relative pb-2.5 text-[16px] leading-[22px] font-semibold transition-colors ${
-                    isActive ? 'text-primary' : 'text-on-surface-variant hover:text-on-surface'
-                  } ${isLive ? '' : 'opacity-55'}`}
-                >
-                  {asset}
-                  {isActive && (
-                    <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-primary-container" />
-                  )}
-                </button>
-              );
-            })}
+            <button
+              type="button"
+              aria-current="true"
+              className="relative cursor-default pb-2.5 text-[16px] leading-[22px] font-semibold text-primary"
+            >
+              USDT
+              <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-primary-container" />
+            </button>
           </div>
 
           {/* Filter chips */}
