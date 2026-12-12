@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
+import { getCountryShortCode } from '../lib/countries';
 import {
   SUPPORTED_FIAT_CURRENCIES,
   formatFiatAmount,
@@ -84,6 +85,13 @@ const MOBILE_MARKET_CURRENCY_OPTIONS = CURRENCY_HEADER_OPTIONS.map((option) => (
     </span>
   ),
 }));
+
+/** P2P default fiat is the user's account country currency (USD when no country is set). */
+function getAccountCurrency(country?: string | null): string {
+  const code = getCountryShortCode(country || '');
+  if (code && SUPPORTED_FIAT_CURRENCIES.some((c) => c.code === code)) return code;
+  return 'USD';
+}
 
 const CURRENCY_POST_OPTIONS = SUPPORTED_FIAT_CURRENCIES.map((c) => ({
   value: c.code,
@@ -179,14 +187,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const [tradeIntent, setTradeIntent] = useState<'BUY' | 'SELL'>('BUY');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [filterAmount, setFilterAmount] = useState('');
-  const [filterCurrency, setFilterCurrency] = useState('ALL');
+  const [filterCurrency, setFilterCurrency] = useState(() => getAccountCurrency(user.country));
   const [filterPayment, setFilterPayment] = useState('ALL');
   const [sortBy, setSortBy] = useState<SortMode>('PRICE_ASC');
 
   // Post Offer panel
   const [showPostOffer, setShowPostOffer] = useState(false);
   const [offerSide, setOfferSide] = useState<'BUY' | 'SELL'>('SELL');
-  const [offerCurrency, setOfferCurrency] = useState('BDT');
+  const [offerCurrency, setOfferCurrency] = useState(() => getAccountCurrency(user.country));
   const [offerTotal, setOfferTotal] = useState('500');
   const [offerMin, setOfferMin] = useState('50');
   const [offerMax, setOfferMax] = useState('500');
@@ -227,13 +235,38 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     };
   }, []);
 
-  /** Convert an offer's fiat rate (fiat per USDT) into a USD price per USDT. */
-  const usdPricePerUnit = (rate: number, cur: string) => {
-    const perUsd =
-      cur === 'BDT' ? usdtBdtRate : getCurrencyMeta(cur).referenceRatePerUsdt || 1;
-    if (!Number.isFinite(perUsd) || perUsd <= 0) return Number(rate) || 0;
-    return (Number(rate) || 0) / perUsd;
+  /** Fiat units per 1 USD for a currency (live BDT rate, reference rate otherwise). */
+  const fiatPerUsd = (cur: string) => {
+    const code = String(cur || 'USD').toUpperCase();
+    const perUsd = code === 'BDT' ? usdtBdtRate : getCurrencyMeta(code).referenceRatePerUsdt;
+    return Number.isFinite(perUsd) && Number(perUsd) > 0 ? Number(perUsd) : 1;
   };
+
+  /** Convert an offer's fiat-per-USDT rate into any display currency (Binance-style local price). */
+  const offerPriceIn = (offer: P2POffer, displayCur?: string | null) => {
+    const offerCur = String(offer.fiat_currency || 'USD').toUpperCase();
+    const display = String(displayCur || offerCur).toUpperCase();
+    const rate = Number(offer.rate_usd) || 0;
+    if (display === offerCur) return rate;
+    return (rate / fiatPerUsd(offerCur)) * fiatPerUsd(display);
+  };
+
+  /** Currency symbol for a fiat code (BDT uses the taka sign). */
+  const fiatSymbol = (cur: string) => {
+    const code = String(cur || 'USD').toUpperCase();
+    if (code === 'BDT') return '৳';
+    return getCurrencyMeta(code).symbol.trim() || code;
+  };
+
+  // Account country currency is the default market currency, exactly like Binance P2P.
+  const accountCurrency = getAccountCurrency(user.country);
+  const autoCurrencyFallbackRef = useRef(false);
+
+  useEffect(() => {
+    autoCurrencyFallbackRef.current = false;
+    setFilterCurrency(getAccountCurrency(user.country));
+    setOfferCurrency(getAccountCurrency(user.country));
+  }, [user.country]);
 
   const loadP2P = async (isManualRefresh = false) => {
     if (isManualRefresh) setRefreshing(true);
@@ -345,13 +378,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       if (verifiedOnly && offer.creator_kyc_status !== 'VERIFIED') return false;
       if (amtNum !== null && Number.isFinite(amtNum) && amtNum > 0) {
         const effectiveMax = Math.min(offer.max_limit, offer.available_amount);
-        if (filterCurrency === 'ALL') {
-          if (amtNum < offer.min_limit || amtNum > effectiveMax) return false;
-        } else {
-          const minFiat = offer.min_limit * offer.rate_usd;
-          const maxFiat = effectiveMax * offer.rate_usd;
-          if (amtNum < minFiat || amtNum > maxFiat) return false;
-        }
+        // The amount box is always fiat (Binance-style): compare against the offer's fiat limits.
+        const offerRate = Number(offer.rate_usd) || 0;
+        const minFiat = offer.min_limit * offerRate;
+        const maxFiat = effectiveMax * offerRate;
+        if (amtNum < minFiat || amtNum > maxFiat) return false;
       }
       return true;
     });
@@ -366,6 +397,25 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     }
     return sorted;
   }, [offers, targetMakerSide, filterCurrency, filterPayment, filterAmount, sortBy, verifiedOnly]);
+
+  // If the account's local currency has no live offers yet, fall back to every currency.
+  useEffect(() => {
+    if (loading || autoCurrencyFallbackRef.current) return;
+    autoCurrencyFallbackRef.current = true;
+    const list = offers ?? [];
+    const hasLocalSide = list.some(
+      (offer) =>
+        String(offer.fiat_currency || 'USD').toUpperCase() === accountCurrency && offer.side === targetMakerSide
+    );
+    const hasAnySide = list.some((offer) => offer.side === targetMakerSide);
+    if (!hasLocalSide && hasAnySide) {
+      setFilterCurrency('ALL');
+      setNotice({
+        type: 'ok',
+        text: `No live ${accountCurrency} offers right now — showing offers in all currencies.`,
+      });
+    }
+  }, [loading, offers, accountCurrency, targetMakerSide]);
 
   const handleCreateOffer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -688,7 +738,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 type="button"
                 onClick={() => {
                   setFilterAmount('');
-                  setFilterCurrency('ALL');
+                  setFilterCurrency(accountCurrency);
                   setFilterPayment('ALL');
                   setSortBy('PRICE_ASC');
                   setFastWindowOnly(false);
@@ -1233,7 +1283,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   type="button"
                   onClick={() => {
                     setFilterAmount('');
-                    setFilterCurrency('ALL');
+                    setFilterCurrency(accountCurrency);
                     setFilterPayment('ALL');
                   }}
                   className="col-span-2 h-9 justify-self-start rounded-md border border-[#262626] bg-[#0a0a0a] px-3 text-xs font-medium text-[#D3C5AC] hover:text-[#E2E2EA] whitespace-nowrap sm:col-auto"
@@ -1268,13 +1318,25 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
                 if (mobileFiltered.length === 0) {
                   return (
-                    <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-8 text-center space-y-2">
+                    <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-8 text-center space-y-3">
                       <div className="text-sm font-medium text-on-surface">
-                        No matching {tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers found
+                        {filterCurrency !== 'ALL'
+                          ? `No ${tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers in ${filterCurrency} right now`
+                          : `No matching ${tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers found`}
                       </div>
                       <p className="text-xs text-on-surface-variant">
                         Adjust your amount, payment or verified filter, switch Buy/Sell, or post a new P2P offer.
                       </p>
+                      {filterCurrency !== 'ALL' && (
+                        <button
+                          type="button"
+                          onClick={() => setFilterCurrency('ALL')}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary-container px-3 text-[12px] font-semibold text-primary transition-transform active:scale-95"
+                        >
+                          <span className="material-symbols-outlined text-[15px] leading-none">public</span>
+                          Show all currencies
+                        </button>
+                      )}
                     </div>
                   );
                 }
@@ -1291,6 +1353,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   const initial = (offer.creator_name || 'U').trim().charAt(0).toUpperCase();
                   const cur = String(offer.fiat_currency || 'USD').toUpperCase();
                   const methods = parseOfferMethods(offer.payment_method);
+                  // Price/limit are shown in the selected market currency (defaults to the account country fiat).
+                  const priceCur = filterCurrency !== 'ALL' ? filterCurrency : cur;
+                  const pricePerUsdt = offerPriceIn(offer, priceCur);
+                  const priceSymbol = fiatSymbol(priceCur);
 
                   return (
                     <article
@@ -1331,7 +1397,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         <div className="min-w-0 space-y-1.5">
                           <div className="flex items-baseline gap-1">
                             <span className="text-[24px] leading-[32px] font-bold text-on-surface tabular-nums">
-                              ${formatUsd(usdPricePerUnit(offer.rate_usd, cur), 3)}
+                              {priceSymbol}
+                              {formatFiatRate(pricePerUsdt, priceCur)}
                             </span>
                             <span className="text-[12px] leading-[16px] text-on-surface-variant">/ USDT</span>
                           </div>
@@ -1345,7 +1412,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             <div className="flex items-center gap-2">
                               <span className="w-14 shrink-0 text-on-surface-variant">Limit</span>
                               <span className="font-medium text-on-surface tabular-nums">
-                                ${formatUsd(offer.min_limit)} - ${formatUsd(effectiveMax)}
+                                {priceSymbol}
+                                {formatLimitNumber(offer.min_limit * pricePerUsdt, priceCur)} - {priceSymbol}
+                                {formatLimitNumber(effectiveMax * pricePerUsdt, priceCur)}
                               </span>
                             </div>
                           </div>
@@ -1452,6 +1521,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     const initial = (offer.creator_name || 'U').trim().charAt(0).toUpperCase();
                     const cur = String(offer.fiat_currency || 'USD').toUpperCase();
                     const methods = parseOfferMethods(offer.payment_method);
+                    const priceCur = filterCurrency !== 'ALL' ? filterCurrency : cur;
+                    const pricePerUsdt = offerPriceIn(offer, priceCur);
+                    const priceSymbol = fiatSymbol(priceCur);
 
                     return (
                       <tr key={offer.id} className="hover:bg-[#262626]/60 transition-colors">
@@ -1502,9 +1574,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         {/* Price */}
                         <td className="py-4 px-4 align-middle whitespace-nowrap">
                           <div className="flex items-baseline gap-1 font-mono-tabular">
-                            <span className="text-sm font-semibold text-[#D3C5AC]">$</span>
+                            <span className="text-sm font-semibold text-[#D3C5AC]">{priceSymbol}</span>
                             <span className="text-xl font-bold text-[#E2E2EA]">
-                              {formatUsd(usdPricePerUnit(offer.rate_usd, cur), 3)}
+                              {formatFiatRate(pricePerUsdt, priceCur)}
                             </span>
                             <span className="ml-0.5 text-xs font-medium text-[#9B8F79]">/ USDT</span>
                           </div>
@@ -1517,7 +1589,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               {formatUsd(offer.available_amount)} USDT
                             </div>
                             <div className="text-sm font-mono-tabular text-[#9B8F79]">
-                              ${formatUsd(offer.min_limit)} - ${formatUsd(effectiveMax)}
+                              {priceSymbol}
+                              {formatLimitNumber(offer.min_limit * pricePerUsdt, priceCur)} - {priceSymbol}
+                              {formatLimitNumber(effectiveMax * pricePerUsdt, priceCur)}
                             </div>
                           </div>
                         </td>
