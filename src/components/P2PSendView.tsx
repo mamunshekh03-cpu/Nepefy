@@ -65,29 +65,26 @@ const PAYMENT_FILTER_ITEMS: PaymentFilterItem[] = [
   { value: 'Bybit Pay', label: 'Bybit Pay' },
 ];
 
-const CURRENCY_FILTER_OPTIONS = [
-  { value: 'ALL', label: 'All Currencies', searchText: 'all global' },
+/** Internal sentinel for "all currencies" (the code ALL itself is the Albanian Lek). */
+const ALL_CURRENCIES_VALUE = '__ALL__';
+
+type MarketCurrencyItem = {
+  code: string;
+  label: string;
+  name: string;
+  searchText: string;
+};
+
+/** Every currency supported by the project, plus the all-currencies option. */
+const MARKET_CURRENCY_ITEMS: MarketCurrencyItem[] = [
   ...SUPPORTED_FIAT_CURRENCIES.map((c) => ({
-    value: c.code,
-    label: `${c.code} · ${c.name}`,
+    code: c.code,
+    label: c.code,
+    name: c.name,
     searchText: `${c.code} ${c.name} ${c.region} ${getCurrencyCountries(c.code).join(' ')}`,
   })),
+  { code: ALL_CURRENCIES_VALUE, label: 'ALL', name: 'All currencies', searchText: 'ALL all currencies global' },
 ];
-
-const CURRENCY_HEADER_OPTIONS = CURRENCY_FILTER_OPTIONS.map((option) => ({
-  ...option,
-  label: option.value === 'ALL' ? 'All' : option.value,
-}));
-
-const MOBILE_MARKET_CURRENCY_OPTIONS = CURRENCY_HEADER_OPTIONS.map((option) => ({
-  ...option,
-  label: option.value === 'ALL' ? 'ALL' : option.value,
-  icon: (
-    <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold leading-none text-on-secondary">
-      {option.value === 'ALL' ? '$' : getCurrencyMeta(option.value).symbol.trim() || option.value.slice(0, 1)}
-    </span>
-  ),
-}));
 
 /** P2P default fiat is the user's account country currency (USD when no country is set). */
 function getAccountCurrency(country?: string | null): string {
@@ -348,6 +345,232 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
   );
 };
 
+const CURRENCY_ICON_PALETTE = [
+  '#16A34A',
+  '#F97316',
+  '#E11D48',
+  '#2563EB',
+  '#9333EA',
+  '#0891B2',
+  '#D97706',
+  '#DB2777',
+  '#059669',
+  '#4F46E5',
+  '#DC2626',
+  '#0284C7',
+  '#7C3AED',
+  '#65A30D',
+  '#EA580C',
+  '#0D9488',
+];
+
+function getCurrencyIconColor(code: string): string {
+  if (code === ALL_CURRENCIES_VALUE) return '#475569';
+  if (code === 'BDT') return '#16A34A';
+  if (code === 'ALL') return '#DC2626';
+  let hash = 0;
+  for (let i = 0; i < code.length; i += 1) hash += code.charCodeAt(i) * (i + 3);
+  return CURRENCY_ICON_PALETTE[hash % CURRENCY_ICON_PALETTE.length];
+}
+
+function getCurrencyIconGlyph(code: string): string {
+  if (code === 'BDT') return '৳';
+  if (code === 'ALL') return 'Lek';
+  const symbol = getCurrencyMeta(code).symbol.trim();
+  return symbol || code.slice(0, 2);
+}
+
+/** Colored circular currency badge, like the Binance P2P currency list. */
+const CurrencyIcon: React.FC<{ code: string; size?: 'sm' | 'md' }> = ({ code, size = 'md' }) => {
+  const boxClass = size === 'sm' ? 'h-5 w-5' : 'h-7 w-7';
+  const backgroundColor = getCurrencyIconColor(code);
+
+  if (code === ALL_CURRENCIES_VALUE) {
+    return (
+      <span
+        aria-hidden="true"
+        className={`${boxClass} flex shrink-0 items-center justify-center rounded-full text-white`}
+        style={{ backgroundColor }}
+      >
+        <span className={`material-symbols-outlined leading-none ${size === 'sm' ? 'text-[12px]' : 'text-[16px]'}`}>
+          public
+        </span>
+      </span>
+    );
+  }
+
+  const glyph = getCurrencyIconGlyph(code);
+  const glyphClass =
+    size === 'sm'
+      ? glyph.length <= 2
+        ? 'text-[9px]'
+        : 'text-[7px]'
+      : glyph.length <= 1
+        ? 'text-[13px]'
+        : glyph.length === 2
+          ? 'text-[10px]'
+          : glyph.length === 3
+            ? 'text-[8px]'
+            : 'text-[7px]';
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`${boxClass} flex shrink-0 items-center justify-center rounded-full font-bold leading-none text-white ${glyphClass}`}
+      style={{ backgroundColor }}
+    >
+      {glyph}
+    </span>
+  );
+};
+
+interface MarketCurrencySelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  pinnedCode?: string;
+  className?: string;
+  buttonClassName?: string;
+  align?: 'left' | 'right';
+}
+
+/** Binance-style currency picker: search box, colored badges and a full currency list. */
+const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
+  value,
+  onChange,
+  pinnedCode,
+  className = '',
+  buttonClassName = '',
+  align = 'right',
+}) => {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const containerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useClickOutside(containerRef, open, () => setOpen(false));
+
+  useEffect(() => {
+    if (!open) return;
+    setQuery('');
+    const timer = setTimeout(() => searchInputRef.current?.focus(), 0);
+    return () => clearTimeout(timer);
+  }, [open]);
+
+  const orderedItems = useMemo(() => {
+    const alphabetical = [...MARKET_CURRENCY_ITEMS].sort((a, b) => {
+      const aSentinel = a.code === ALL_CURRENCIES_VALUE;
+      const bSentinel = b.code === ALL_CURRENCIES_VALUE;
+      if (aSentinel) return 1;
+      if (bSentinel) return -1;
+      return a.label.localeCompare(b.label);
+    });
+    if (pinnedCode) {
+      const pinnedIndex = alphabetical.findIndex((item) => item.code === pinnedCode);
+      if (pinnedIndex > 0) {
+        const [pinned] = alphabetical.splice(pinnedIndex, 1);
+        alphabetical.unshift(pinned);
+      }
+    }
+    return alphabetical;
+  }, [pinnedCode]);
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredItems = useMemo(
+    () =>
+      orderedItems.filter((item) => {
+        if (!normalizedQuery) return true;
+        return `${item.label} ${item.code} ${item.name} ${item.searchText}`.toLowerCase().includes(normalizedQuery);
+      }),
+    [orderedItems, normalizedQuery]
+  );
+  const triggerLabel = value === ALL_CURRENCIES_VALUE ? 'ALL' : value;
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label={`Currency: ${triggerLabel}`}
+        className={`flex items-center gap-1.5 text-left transition-colors ${buttonClassName}`}
+      >
+        <CurrencyIcon code={value} size="sm" />
+        <span className="truncate">{triggerLabel}</span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 text-[#9B8F79] transition-transform ${open ? 'rotate-180 text-[#F0B90B]' : ''}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label="Currencies"
+          className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-white/[0.08] bg-[#11141d] p-3 shadow-2xl`}
+        >
+          <div className="flex h-11 items-center gap-2.5 rounded-xl border border-white/[0.09] bg-black/25 px-3">
+            <Search className="h-4 w-4 shrink-0 text-on-surface-variant" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search"
+              aria-label="Search currencies"
+              className="min-w-0 flex-1 bg-transparent text-[14px] leading-[20px] text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="shrink-0 text-on-surface-variant transition-colors hover:text-on-surface"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="mt-2 max-h-[320px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+            {filteredItems.length === 0 ? (
+              <div className="px-3 py-5 text-center text-[13px] leading-[18px] text-on-surface-variant">
+                No currencies found.
+              </div>
+            ) : (
+              filteredItems.map((item) => {
+                const selected = item.code === value;
+                const showName = item.code === ALL_CURRENCIES_VALUE || item.code === 'ALL';
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    onClick={() => {
+                      onChange(item.code);
+                      setOpen(false);
+                    }}
+                    className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-white/[0.04]"
+                  >
+                    <CurrencyIcon code={item.code} size="md" />
+                    <span className="min-w-0 flex-1 truncate">
+                      <span className="text-[15px] font-semibold leading-[20px] text-on-surface">{item.label}</span>
+                      {showName && (
+                        <span className="ml-2 text-[12px] leading-[16px] text-on-surface-variant">{item.name}</span>
+                      )}
+                    </span>
+                    {selected && <Check className="h-4 w-4 shrink-0 text-on-surface" />}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const P2PSendView: React.FC<P2PSendViewProps> = ({
   user,
   onRefresh,
@@ -571,7 +794,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     const list = (offers ?? []).filter((offer) => {
       if (offer.side !== targetMakerSide) return false;
       const offerCur = String(offer.fiat_currency || 'USD').toUpperCase();
-      if (filterCurrency !== 'ALL' && offerCur !== filterCurrency) return false;
+      if (filterCurrency !== ALL_CURRENCIES_VALUE && offerCur !== filterCurrency) return false;
       const methods = parseOfferMethods(offer.payment_method);
       if (filterPayments.length > 0 && !methods.some((method) => filterPayments.includes(method))) return false;
       if (verifiedOnly && offer.creator_kyc_status !== 'VERIFIED') return false;
@@ -608,7 +831,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     );
     const hasAnySide = list.some((offer) => offer.side === targetMakerSide);
     if (!hasLocalSide && hasAnySide) {
-      setFilterCurrency('ALL');
+      setFilterCurrency(ALL_CURRENCIES_VALUE);
       setNotice({
         type: 'ok',
         text: `No live ${accountCurrency} offers right now — showing offers in all currencies.`,
@@ -658,7 +881,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     let defaultAmt = Math.min(offer.min_limit, offer.available_amount);
     if (filterAmount.trim() && Number(filterAmount) > 0) {
       const convertedUsdt =
-        filterCurrency === 'ALL'
+        filterCurrency === ALL_CURRENCIES_VALUE
           ? Number(filterAmount)
           : Number(filterAmount) / Math.max(offer.rate_usd, 0.0001);
       if (convertedUsdt >= offer.min_limit) {
@@ -852,16 +1075,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 className="min-w-0 flex-1 bg-transparent text-[13px] leading-[18px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none"
               />
               <span aria-hidden="true" className="mx-1.5 h-[22px] w-px shrink-0 bg-outline-variant/50" />
-              <SelectDropdown
+              <MarketCurrencySelect
                 value={filterCurrency}
-                onChange={(value) => setFilterCurrency(value)}
-                options={MOBILE_MARKET_CURRENCY_OPTIONS}
-                searchable
-                searchPlaceholder="Search currency..."
+                onChange={setFilterCurrency}
+                pinnedCode={accountCurrency}
                 align="right"
                 className="shrink-0"
                 buttonClassName="h-9 shrink-0 rounded-md px-1 text-[13px] leading-[18px] font-semibold text-on-surface"
-                menuClassName="max-h-72 w-64 overflow-y-auto"
               />
             </div>
 
@@ -1428,19 +1648,17 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   className="h-9 w-full sm:w-44 pl-8 pr-12 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                 />
                 <span className="absolute right-3 text-xs font-semibold text-[#9B8F79]">
-                  {filterCurrency === 'ALL' ? 'USDT' : filterCurrency}
+                  {filterCurrency === ALL_CURRENCIES_VALUE ? 'ALL' : filterCurrency}
                 </span>
               </div>
 
-              <SelectDropdown
+              <MarketCurrencySelect
                 value={filterCurrency}
-                onChange={(val) => setFilterCurrency(val)}
-                options={CURRENCY_FILTER_OPTIONS}
-                searchable
-                searchPlaceholder="Search currency or country..."
+                onChange={setFilterCurrency}
+                pinnedCode={accountCurrency}
+                align="left"
                 className="col-span-1 min-w-0 sm:col-auto"
-                buttonClassName="h-9 w-full min-w-0 px-2.5 text-xs bg-[#171717] border border-[#262626] rounded-md hover:border-[#4A4D55] text-[#E2E2EA] sm:w-auto sm:min-w-[175px] sm:px-3"
-                menuClassName="max-h-72 overflow-y-auto w-72"
+                buttonClassName="h-9 w-full min-w-0 px-2.5 text-xs bg-[#171717] border border-[#262626] rounded-md hover:border-[#4A4D55] text-[#E2E2EA] sm:w-auto sm:min-w-[160px] sm:px-3"
               />
 
               <PaymentMethodMultiSelect
@@ -1458,7 +1676,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 buttonClassName="h-9 w-full min-w-0 px-2.5 text-xs bg-[#171717] border border-[#262626] rounded-md hover:border-[#4A4D55] text-[#E2E2EA] sm:w-auto sm:min-w-[190px] sm:px-3"
               />
 
-              {(filterAmount || filterCurrency !== 'ALL' || filterPayments.length > 0) && (
+              {(filterAmount || filterCurrency !== ALL_CURRENCIES_VALUE || filterPayments.length > 0) && (
                 <button
                   type="button"
                   onClick={() => {
@@ -1500,17 +1718,17 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   return (
                     <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-8 text-center space-y-3">
                       <div className="text-sm font-medium text-on-surface">
-                        {filterCurrency !== 'ALL'
+                        {filterCurrency !== ALL_CURRENCIES_VALUE
                           ? `No ${tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers in ${filterCurrency} right now`
                           : `No matching ${tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers found`}
                       </div>
                       <p className="text-xs text-on-surface-variant">
                         Adjust your amount, payment or verified filter, switch Buy/Sell, or post a new P2P offer.
                       </p>
-                      {filterCurrency !== 'ALL' && (
+                      {filterCurrency !== ALL_CURRENCIES_VALUE && (
                         <button
                           type="button"
-                          onClick={() => setFilterCurrency('ALL')}
+                          onClick={() => setFilterCurrency(ALL_CURRENCIES_VALUE)}
                           className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary-container px-3 text-[12px] font-semibold text-primary transition-transform active:scale-95"
                         >
                           <span className="material-symbols-outlined text-[15px] leading-none">public</span>
@@ -1534,7 +1752,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   const cur = String(offer.fiat_currency || 'USD').toUpperCase();
                   const methods = parseOfferMethods(offer.payment_method);
                   // Price/limit are shown in the selected market currency (defaults to the account country fiat).
-                  const priceCur = filterCurrency !== 'ALL' ? filterCurrency : cur;
+                  const priceCur = filterCurrency !== ALL_CURRENCIES_VALUE ? filterCurrency : cur;
                   const pricePerUsdt = offerPriceIn(offer, priceCur);
                   const priceSymbol = fiatSymbol(priceCur);
 
@@ -1701,7 +1919,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     const initial = (offer.creator_name || 'U').trim().charAt(0).toUpperCase();
                     const cur = String(offer.fiat_currency || 'USD').toUpperCase();
                     const methods = parseOfferMethods(offer.payment_method);
-                    const priceCur = filterCurrency !== 'ALL' ? filterCurrency : cur;
+                    const priceCur = filterCurrency !== ALL_CURRENCIES_VALUE ? filterCurrency : cur;
                     const pricePerUsdt = offerPriceIn(offer, priceCur);
                     const priceSymbol = fiatSymbol(priceCur);
 
