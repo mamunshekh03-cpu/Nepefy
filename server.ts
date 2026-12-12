@@ -640,7 +640,7 @@ function verifySensitiveActionAuth(
   return { ok: true, method: 'PASSWORD' };
 }
 
-const ALLOWED_PAYMENT_METHODS = ['Binance Pay', 'Bybit Pay', 'Nagad', 'bKash', 'Rocket', 'Bank Wire'] as const;
+const ALLOWED_PAYMENT_METHODS = ['Binance Pay', 'Bybit Pay', 'Nagad', 'bKash', 'Rocket', 'uPay', 'Bank Wire'] as const;
 
 function verifyStrict2faAuth(
   user: any,
@@ -2132,7 +2132,7 @@ async function startServer() {
 
     const methodStr = String(method || '').trim();
     if (!ALLOWED_PAYMENT_METHODS.includes(methodStr as any)) {
-      res.status(400).json({ error: 'Select a valid payment method (Binance Pay, Bybit Pay, Nagad, bKash, Rocket, or Bank Wire).' });
+      res.status(400).json({ error: 'Select a valid payment method (Binance Pay, Bybit Pay, Nagad, bKash, Rocket, uPay, or Bank Wire).' });
       return;
     }
 

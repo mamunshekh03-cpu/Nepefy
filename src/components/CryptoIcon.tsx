@@ -329,6 +329,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
   const isNagad = lower.includes('nagad');
   const isBkash = lower.includes('bkash');
   const isRocket = lower.includes('rocket');
+  const isUpay = lower.includes('upay');
   const isBankWire = lower.includes('bank');
   const iconBox = size === 'xs' ? 'w-4 h-4' : size === 'sm' ? 'w-5 h-5' : 'w-6 h-6';
   const bybitBox = size === 'xs' ? 'w-7 h-4' : size === 'sm' ? 'w-8 h-5' : 'w-10 h-6';
@@ -432,6 +433,21 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
               d="M 148.546875 16.363281 L 119.070312 45.933594 L 121.101562 62.507812 L 126.5625 51.128906 L 143.367188 72.621094 L 166.894531 0 L 88.542969 32.660156 L 109.757812 43.824219 Z"
             />
           </svg>
+        </span>
+        {showText && <span className="font-semibold text-[#E2E2EA]">{gateway}</span>}
+      </span>
+    );
+  }
+
+  if (isUpay) {
+    const letterSize = size === 'xs' ? 'text-[9px]' : size === 'sm' ? 'text-[11px]' : 'text-[13px]';
+    return (
+      <span className={`inline-flex items-center ${gapClass} whitespace-nowrap`}>
+        <span
+          className={`${iconBox} inline-flex shrink-0 items-center justify-center rounded-md bg-[#00A651] font-bold lowercase leading-none text-white`}
+          aria-label="uPay"
+        >
+          <span className={letterSize}>u</span>
         </span>
         {showText && <span className="font-semibold text-[#E2E2EA]">{gateway}</span>}
       </span>

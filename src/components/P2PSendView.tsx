@@ -47,14 +47,22 @@ interface P2PSendViewProps {
   onOpenSupportChat?: () => void;
 }
 
-const PAYMENT_FILTER_OPTIONS = [
-  { value: 'ALL', label: 'All payments' },
+type PaymentFilterItem = {
+  value: string;
+  label: string;
+  popular?: boolean;
+  searchText?: string;
+};
+
+/** Binance-style payment methods: local wallets first, then global pay methods. */
+const PAYMENT_FILTER_ITEMS: PaymentFilterItem[] = [
+  { value: 'bKash', label: 'bKash', popular: true },
+  { value: 'Nagad', label: 'Nagad', popular: true },
+  { value: 'Bank Wire', label: 'Bank Transfer', popular: true, searchText: 'Bank Transfer Bank Wire bank' },
+  { value: 'Rocket', label: 'Rocket', popular: true },
+  { value: 'uPay', label: 'uPay', popular: true },
   { value: 'Binance Pay', label: 'Binance Pay' },
   { value: 'Bybit Pay', label: 'Bybit Pay' },
-  { value: 'Nagad', label: 'Nagad' },
-  { value: 'bKash', label: 'bKash' },
-  { value: 'Rocket', label: 'Rocket' },
-  { value: 'Bank Wire', label: 'Bank Wire' },
 ];
 
 const CURRENCY_FILTER_OPTIONS = [
@@ -69,11 +77,6 @@ const CURRENCY_FILTER_OPTIONS = [
 const CURRENCY_HEADER_OPTIONS = CURRENCY_FILTER_OPTIONS.map((option) => ({
   ...option,
   label: option.value === 'ALL' ? 'All' : option.value,
-}));
-
-const MOBILE_PAYMENT_CHIP_OPTIONS = PAYMENT_FILTER_OPTIONS.map((option) => ({
-  ...option,
-  label: option.value === 'ALL' ? 'All payment methods' : option.label,
 }));
 
 const MOBILE_MARKET_CURRENCY_OPTIONS = CURRENCY_HEADER_OPTIONS.map((option) => ({
@@ -111,6 +114,7 @@ const AVAILABLE_PAYMENT_METHODS = [
   'bKash',
   'Nagad',
   'Rocket',
+  'uPay',
   'Binance Pay',
   'Bybit Pay',
   'Bank Wire',
@@ -120,6 +124,7 @@ const PAYMENT_ACCENT_COLOR: Record<string, string> = {
   bKash: '#E2136E',
   Nagad: '#F97316',
   Rocket: '#16A34A',
+  uPay: '#22C55E',
   'Binance Pay': '#F0B90B',
   'Bybit Pay': '#F0B90B',
   'Bank Wire': '#3B82F6',
@@ -148,6 +153,200 @@ function formatLimitNumber(amount: number, code?: string | null): string {
     maximumFractionDigits: isWholeFiat ? 0 : 2,
   });
 }
+
+interface PaymentMethodMultiSelectProps {
+  value: string[];
+  onChange: (value: string[]) => void;
+  className?: string;
+  buttonClassName?: string;
+  align?: 'left' | 'right';
+}
+
+/** Binance-style multi-select payment method filter with search and checkboxes. */
+const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
+  value,
+  onChange,
+  className = '',
+  buttonClassName = '',
+  align = 'left',
+}) => {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const containerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useClickOutside(containerRef, open, () => setOpen(false));
+
+  useEffect(() => {
+    if (!open) return;
+    setQuery('');
+    const timer = setTimeout(() => searchInputRef.current?.focus(), 0);
+    return () => clearTimeout(timer);
+  }, [open]);
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredItems = useMemo(
+    () =>
+      PAYMENT_FILTER_ITEMS.filter((item) => {
+        if (!normalizedQuery) return true;
+        return `${item.label} ${item.value} ${item.searchText || ''}`.toLowerCase().includes(normalizedQuery);
+      }),
+    [normalizedQuery]
+  );
+  const popularItems = filteredItems.filter((item) => item.popular);
+  const otherItems = filteredItems.filter((item) => !item.popular);
+  const selectedItems = PAYMENT_FILTER_ITEMS.filter((item) => value.includes(item.value));
+  const triggerLabel =
+    selectedItems.length === 0
+      ? 'All payment methods'
+      : selectedItems.length === 1
+        ? selectedItems[0].label
+        : selectedItems.length === 2
+          ? selectedItems.map((item) => item.label).join(', ')
+          : `${selectedItems[0].label} +${selectedItems.length - 1}`;
+  const showAllRow = !normalizedQuery || 'all payment methods'.includes(normalizedQuery);
+
+  const toggleItem = (method: string) => {
+    onChange(value.includes(method) ? value.filter((item) => item !== method) : [...value, method]);
+  };
+
+  const renderCheckbox = (checked: boolean) => (
+    <span
+      aria-hidden="true"
+      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
+        checked ? 'border-white bg-white text-[#111319]' : 'border-[#4A4D55] bg-transparent text-transparent'
+      }`}
+    >
+      <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
+    </span>
+  );
+
+  const renderItem = (item: PaymentFilterItem) => {
+    const checked = value.includes(item.value);
+    return (
+      <button
+        key={item.value}
+        type="button"
+        role="checkbox"
+        aria-checked={checked}
+        onClick={() => toggleItem(item.value)}
+        className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-white/[0.04]"
+      >
+        {renderCheckbox(checked)}
+        <span
+          aria-hidden="true"
+          className="h-4 w-[3px] shrink-0 rounded-full"
+          style={{ backgroundColor: PAYMENT_ACCENT_COLOR[item.value] || '#9B8F79' }}
+        />
+        <span className="min-w-0 flex-1 truncate text-[15px] font-medium leading-[20px] text-on-surface">
+          {item.label}
+        </span>
+        {item.popular && (
+          <span
+            aria-label="Popular"
+            className="material-symbols-outlined shrink-0 text-[18px] leading-none text-primary"
+            style={{ fontVariationSettings: "'FILL' 1" }}
+          >
+            local_fire_department
+          </span>
+        )}
+      </button>
+    );
+  };
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        title={selectedItems.length > 0 ? selectedItems.map((item) => item.label).join(', ') : 'All payment methods'}
+        className={`flex items-center justify-between gap-2 text-left transition-colors ${buttonClassName}`}
+      >
+        <span className="min-w-0 truncate">{triggerLabel}</span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 text-[#9B8F79] transition-transform ${open ? 'rotate-180 text-[#F0B90B]' : ''}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Payment methods"
+          className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-white/[0.08] bg-[#11141d] p-3 shadow-2xl`}
+        >
+          <div className="flex h-11 items-center gap-2.5 rounded-xl border border-white/[0.09] bg-black/25 px-3">
+            <Search className="h-4 w-4 shrink-0 text-on-surface-variant" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search"
+              aria-label="Search payment methods"
+              className="min-w-0 flex-1 bg-transparent text-[14px] leading-[20px] text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="shrink-0 text-on-surface-variant transition-colors hover:text-on-surface"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="max-h-[340px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+            {showAllRow && (
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={value.length === 0}
+                onClick={() => onChange([])}
+                className="mt-2 flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-white/[0.04]"
+              >
+                {renderCheckbox(value.length === 0)}
+                <span className="text-[15px] font-semibold leading-[20px] text-on-surface">All payment methods</span>
+              </button>
+            )}
+
+            <div className="mx-2 my-2 border-t border-white/[0.07]" aria-hidden="true" />
+
+            {filteredItems.length === 0 ? (
+              <div className="px-3 py-5 text-center text-[13px] leading-[18px] text-on-surface-variant">
+                No payment methods found.
+              </div>
+            ) : normalizedQuery ? (
+              <div className="pb-1">{filteredItems.map(renderItem)}</div>
+            ) : (
+              <>
+                {popularItems.length > 0 && (
+                  <>
+                    <p className="px-2 pb-1 pt-1 text-[12px] font-medium leading-[16px] text-on-surface-variant">
+                      Popular
+                    </p>
+                    <div className="pb-1">{popularItems.map(renderItem)}</div>
+                  </>
+                )}
+                {otherItems.length > 0 && (
+                  <>
+                    <p className="px-2 pb-1 pt-2 text-[12px] font-medium leading-[16px] text-on-surface-variant">
+                      More methods
+                    </p>
+                    <div className="pb-1">{otherItems.map(renderItem)}</div>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const P2PSendView: React.FC<P2PSendViewProps> = ({
   user,
@@ -188,7 +387,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [filterAmount, setFilterAmount] = useState('');
   const [filterCurrency, setFilterCurrency] = useState(() => getAccountCurrency(user.country));
-  const [filterPayment, setFilterPayment] = useState('ALL');
+  const [filterPayments, setFilterPayments] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortMode>('PRICE_ASC');
 
   // Post Offer panel
@@ -374,7 +573,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       const offerCur = String(offer.fiat_currency || 'USD').toUpperCase();
       if (filterCurrency !== 'ALL' && offerCur !== filterCurrency) return false;
       const methods = parseOfferMethods(offer.payment_method);
-      if (filterPayment !== 'ALL' && !methods.includes(filterPayment)) return false;
+      if (filterPayments.length > 0 && !methods.some((method) => filterPayments.includes(method))) return false;
       if (verifiedOnly && offer.creator_kyc_status !== 'VERIFIED') return false;
       if (amtNum !== null && Number.isFinite(amtNum) && amtNum > 0) {
         const effectiveMax = Math.min(offer.max_limit, offer.available_amount);
@@ -396,7 +595,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       sorted.sort((a, b) => b.available_amount - a.available_amount);
     }
     return sorted;
-  }, [offers, targetMakerSide, filterCurrency, filterPayment, filterAmount, sortBy, verifiedOnly]);
+  }, [offers, targetMakerSide, filterCurrency, filterPayments, filterAmount, sortBy, verifiedOnly]);
 
   // If the account's local currency has no live offers yet, fall back to every currency.
   useEffect(() => {
@@ -666,13 +865,12 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               />
             </div>
 
-            <SelectDropdown
-              value={filterPayment}
-              onChange={(value) => setFilterPayment(value)}
-              options={MOBILE_PAYMENT_CHIP_OPTIONS}
+            <PaymentMethodMultiSelect
+              value={filterPayments}
+              onChange={setFilterPayments}
+              align="right"
               className="min-w-0 flex-1"
               buttonClassName="h-11 w-full min-w-0 rounded-lg border border-outline-variant/60 bg-surface-container-low px-3 text-[13px] leading-[18px] font-semibold text-on-surface"
-              menuClassName="w-64"
             />
 
             <button
@@ -739,7 +937,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 onClick={() => {
                   setFilterAmount('');
                   setFilterCurrency(accountCurrency);
-                  setFilterPayment('ALL');
+                  setFilterPayments([]);
                   setSortBy('PRICE_ASC');
                   setFastWindowOnly(false);
                   setVerifiedOnly(false);
@@ -1262,12 +1460,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 menuClassName="max-h-72 overflow-y-auto w-72"
               />
 
-              <SelectDropdown
-                value={filterPayment}
-                onChange={(val) => setFilterPayment(val)}
-                options={PAYMENT_FILTER_OPTIONS}
+              <PaymentMethodMultiSelect
+                value={filterPayments}
+                onChange={setFilterPayments}
                 className="col-span-1 min-w-0 sm:col-auto"
-                buttonClassName="h-9 w-full min-w-0 px-2.5 text-xs bg-[#171717] border border-[#262626] rounded-md hover:border-[#4A4D55] text-[#E2E2EA] sm:w-auto sm:min-w-[155px] sm:px-3"
+                buttonClassName="h-9 w-full min-w-0 px-2.5 text-xs bg-[#171717] border border-[#262626] rounded-md hover:border-[#4A4D55] text-[#E2E2EA] sm:w-auto sm:min-w-[190px] sm:px-3"
               />
 
               <SelectDropdown
@@ -1278,13 +1475,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 buttonClassName="h-9 w-full min-w-0 px-2.5 text-xs bg-[#171717] border border-[#262626] rounded-md hover:border-[#4A4D55] text-[#E2E2EA] sm:w-auto sm:min-w-[190px] sm:px-3"
               />
 
-              {(filterAmount || filterCurrency !== 'ALL' || filterPayment !== 'ALL') && (
+              {(filterAmount || filterCurrency !== 'ALL' || filterPayments.length > 0) && (
                 <button
                   type="button"
                   onClick={() => {
                     setFilterAmount('');
                     setFilterCurrency(accountCurrency);
-                    setFilterPayment('ALL');
+                    setFilterPayments([]);
                   }}
                   className="col-span-2 h-9 justify-self-start rounded-md border border-[#262626] bg-[#0a0a0a] px-3 text-xs font-medium text-[#D3C5AC] hover:text-[#E2E2EA] whitespace-nowrap sm:col-auto"
                 >
@@ -2109,7 +2306,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
                   {savedPaymentMethods.length === 0 ? (
                     <div className="text-xs text-[#9B8F79] py-3">
-                      No saved payment methods found. Add bKash, Nagad, Rocket, or Bank Wire under Profile &amp;
+                      No saved payment methods found. Add bKash, Nagad, Rocket, uPay, or Bank Wire under Profile &amp;
                       Security → Payment Methods.
                     </div>
                   ) : (

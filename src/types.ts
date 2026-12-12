@@ -143,6 +143,7 @@ export type UserPaymentMethodType =
   | 'Nagad'
   | 'bKash'
   | 'Rocket'
+  | 'uPay'
   | 'Bank Wire';
 
 export interface UserPaymentMethod {

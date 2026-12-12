@@ -47,6 +47,7 @@ const PAYMENT_METHOD_OPTIONS: UserPaymentMethodType[] = [
   'Nagad',
   'bKash',
   'Rocket',
+  'uPay',
   'Bank Wire',
 ];
 
@@ -2074,7 +2075,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   <div className="px-6 py-12 text-center space-y-2">
                     <p className="text-sm font-medium text-[#E2E2EA]">No payment methods configured yet</p>
                     <p className="text-xs text-[#9B8F79] max-w-md mx-auto">
-                      Add your Binance Pay, Bybit Pay, Nagad, bKash, Rocket, or Bank Wire details on the left. Setting or removing any method requires 6-digit 2FA confirmation.
+                      Add your Binance Pay, Bybit Pay, Nagad, bKash, Rocket, uPay, or Bank Wire details on the left. Setting or removing any method requires 6-digit 2FA confirmation.
                     </p>
                   </div>
                 ) : (
