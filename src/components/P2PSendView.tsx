@@ -72,7 +72,17 @@ const CURRENCY_HEADER_OPTIONS = CURRENCY_FILTER_OPTIONS.map((option) => ({
 
 const MOBILE_PAYMENT_CHIP_OPTIONS = PAYMENT_FILTER_OPTIONS.map((option) => ({
   ...option,
-  label: option.value === 'ALL' ? 'Payment' : option.label,
+  label: option.value === 'ALL' ? 'All payment methods' : option.label,
+}));
+
+const MOBILE_MARKET_CURRENCY_OPTIONS = CURRENCY_HEADER_OPTIONS.map((option) => ({
+  ...option,
+  label: option.value === 'ALL' ? 'ALL' : option.value,
+  icon: (
+    <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold leading-none text-on-secondary">
+      {option.value === 'ALL' ? '$' : getCurrencyMeta(option.value).symbol.trim() || option.value.slice(0, 1)}
+    </span>
+  ),
 }));
 
 const CURRENCY_POST_OPTIONS = SUPPORTED_FIAT_CURRENCIES.map((c) => ({
@@ -580,40 +590,39 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             </div>
           </div>
 
-          {/* Asset / Amount / Payment filter row */}
-          <div className="flex items-center gap-4">
-            <span className="flex shrink-0 items-center gap-1 text-[14px] leading-[20px] font-semibold text-on-surface">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-on-secondary">
-                ₮
-              </span>
-              USDT
-              <span className="material-symbols-outlined text-[18px] leading-none text-on-surface-variant">
-                arrow_drop_down
-              </span>
-            </span>
-
-            <button
-              type="button"
-              onClick={() => setShowMobileAdvancedFilters((open) => !open)}
-              aria-expanded={showMobileAdvancedFilters}
-              className={`flex shrink-0 items-center gap-1 text-[14px] leading-[20px] transition-colors ${
-                showMobileAdvancedFilters || Boolean(filterAmount) || sortBy !== 'PRICE_ASC'
-                  ? 'font-medium text-primary'
-                  : 'text-on-surface-variant'
-              }`}
-            >
-              Amount
-              <span className="material-symbols-outlined text-[18px] leading-none">arrow_drop_down</span>
-            </button>
+          {/* Transaction amount + currency, payment methods, filters */}
+          <div className="flex items-stretch gap-2">
+            <div className="flex h-11 min-w-0 flex-1 items-center rounded-lg border border-outline-variant/60 bg-surface-container-low pl-3 pr-1.5">
+              <input
+                type="text"
+                inputMode="decimal"
+                value={filterAmount}
+                onChange={(event) => setFilterAmount(event.target.value.replace(/[^0-9.]/g, ''))}
+                placeholder="Transaction amount"
+                aria-label="Transaction amount"
+                className="min-w-0 flex-1 bg-transparent text-[13px] leading-[18px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none"
+              />
+              <span aria-hidden="true" className="mx-1.5 h-[22px] w-px shrink-0 bg-outline-variant/50" />
+              <SelectDropdown
+                value={filterCurrency}
+                onChange={(value) => setFilterCurrency(value)}
+                options={MOBILE_MARKET_CURRENCY_OPTIONS}
+                searchable
+                searchPlaceholder="Search currency..."
+                align="right"
+                className="shrink-0"
+                buttonClassName="h-9 shrink-0 rounded-md px-1 text-[13px] leading-[18px] font-semibold text-on-surface"
+                menuClassName="max-h-72 w-64 overflow-y-auto"
+              />
+            </div>
 
             <SelectDropdown
               value={filterPayment}
               onChange={(value) => setFilterPayment(value)}
               options={MOBILE_PAYMENT_CHIP_OPTIONS}
-              buttonClassName={`text-[14px] leading-[20px] ${
-                filterPayment !== 'ALL' ? 'font-medium text-primary' : 'text-on-surface-variant'
-              }`}
-              menuClassName="w-56"
+              className="min-w-0 flex-1"
+              buttonClassName="h-11 w-full min-w-0 rounded-lg border border-outline-variant/60 bg-surface-container-low px-3 text-[13px] leading-[18px] font-semibold text-on-surface"
+              menuClassName="w-64"
             />
 
             <button
@@ -621,7 +630,15 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               onClick={() => setShowMobileAdvancedFilters((open) => !open)}
               aria-label="Filters"
               aria-expanded={showMobileAdvancedFilters}
-              className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:text-on-surface"
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border transition-colors active:scale-95 ${
+                showMobileAdvancedFilters ||
+                filterCurrency !== 'ALL' ||
+                sortBy !== 'PRICE_ASC' ||
+                fastWindowOnly ||
+                verifiedOnly
+                  ? 'border-primary-container bg-surface-container text-primary'
+                  : 'border-outline-variant/60 bg-surface-container-low text-on-surface-variant'
+              }`}
             >
               <span className="material-symbols-outlined text-[20px] leading-none">filter_alt</span>
             </button>
@@ -629,25 +646,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
           {showMobileAdvancedFilters && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-outline-variant/40 bg-surface-container-low p-2.5">
-              <input
-                type="number"
-                min="0"
-                step="any"
-                value={filterAmount}
-                onChange={(e) => setFilterAmount(e.target.value)}
-                placeholder="Amount"
-                className="h-9 w-28 rounded-md border border-outline-variant/50 bg-surface-container px-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
-              />
-              <SelectDropdown
-                value={filterCurrency}
-                onChange={(value) => setFilterCurrency(value)}
-                options={CURRENCY_HEADER_OPTIONS}
-                searchable
-                searchPlaceholder="Search currency..."
-                className="min-w-0 flex-1"
-                buttonClassName="h-9 w-full min-w-0 rounded-md border border-outline-variant/50 bg-surface-container px-3 text-sm text-on-surface"
-                menuClassName="max-h-72 overflow-y-auto w-64"
-              />
               <SelectDropdown
                 value={sortBy}
                 onChange={(value) => setSortBy(value)}
