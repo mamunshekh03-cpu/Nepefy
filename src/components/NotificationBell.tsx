@@ -2,6 +2,17 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Bell } from 'lucide-react';
 import { formatDateTime } from '../lib/api';
+import {
+  getBrowserNotificationPermission,
+  requestBrowserNotificationPermission,
+  type BrowserNotificationPermission,
+} from '../lib/browserNotifications';
+import {
+  isNotificationSoundEnabled,
+  playNotificationSound,
+  setNotificationSoundEnabled,
+  unlockNotificationAudio,
+} from '../lib/sound';
 import type { UserNotification } from '../types';
 
 interface NotificationBellProps {
@@ -65,6 +76,31 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<NotifFilter>('unread');
+  const [browserPermission, setBrowserPermission] = useState<BrowserNotificationPermission>(() =>
+    getBrowserNotificationPermission()
+  );
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => isNotificationSoundEnabled());
+
+  useEffect(() => {
+    if (open) setBrowserPermission(getBrowserNotificationPermission());
+  }, [open]);
+
+  const handleToggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    setNotificationSoundEnabled(next);
+    if (next) {
+      unlockNotificationAudio();
+      window.setTimeout(() => playNotificationSound('info'), 30);
+    }
+  };
+
+  const handleEnableAlerts = async () => {
+    unlockNotificationAudio();
+    const result = await requestBrowserNotificationPermission();
+    setBrowserPermission(result);
+    if (result === 'granted') playNotificationSound('success');
+  };
   const [markingAll, setMarkingAll] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -259,6 +295,51 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             <span className="material-symbols-outlined text-[16px] text-[#F0B90B]">done_all</span>
             <span>{markingAll ? 'Marking...' : 'Mark all as read'}</span>
           </button>
+        </div>
+
+        {/* Sound + system notification controls */}
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3 py-2.5">
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            aria-pressed={soundEnabled}
+            className="flex items-center gap-2 text-[12px] font-medium text-on-surface transition-opacity active:opacity-70"
+          >
+            <span className="material-symbols-outlined text-[18px] leading-none text-[#F0B90B]">
+              {soundEnabled ? 'volume_up' : 'volume_off'}
+            </span>
+            <span>Notification sound</span>
+            <span
+              aria-hidden="true"
+              className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${soundEnabled ? 'bg-[#F0B90B]' : 'bg-[#262626]'}`}
+            >
+              <span
+                className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${soundEnabled ? 'left-[18px]' : 'left-0.5'}`}
+              />
+            </span>
+          </button>
+
+          {browserPermission === 'default' && (
+            <button
+              type="button"
+              onClick={handleEnableAlerts}
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#F0B90B] px-3 py-1.5 text-[11px] font-semibold text-[#000000] transition-colors hover:bg-[#FFD87F]"
+            >
+              <span className="material-symbols-outlined text-[14px] leading-none">notifications_active</span>
+              Enable alerts
+            </button>
+          )}
+          {browserPermission === 'granted' && (
+            <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-secondary">
+              <span className="material-symbols-outlined text-[14px] leading-none">check_circle</span>
+              Alerts on
+            </span>
+          )}
+          {browserPermission === 'denied' && (
+            <span className="ml-auto text-[11px] font-medium text-on-surface-variant">
+              Alerts blocked in browser settings
+            </span>
+          )}
         </div>
 
         {/* Filter chips */}

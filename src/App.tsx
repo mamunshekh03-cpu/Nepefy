@@ -46,7 +46,8 @@ import { HeroMarketBoard } from './components/HeroMarketBoard';
 import { NotificationBell } from './components/NotificationBell';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { playNotificationSound } from './lib/sound';
+import { initNotificationAudioUnlock, playNotificationSound, unlockNotificationAudio } from './lib/sound';
+import { notifyIncomingNotification, requestBrowserNotificationPermission } from './lib/browserNotifications';
 
 import type { AdminNavBadgeMap, AdminTab } from './components/admin/adminTypes';
 
@@ -229,6 +230,18 @@ export default function App() {
     title: string;
     detail: string;
   } | null>(null);
+  const [notifAlert, setNotifAlert] = useState<{
+    id: string;
+    title: string;
+    message: string;
+    linkTab?: string | null;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!notifAlert) return;
+    const timer = window.setTimeout(() => setNotifAlert(null), 9000);
+    return () => window.clearTimeout(timer);
+  }, [notifAlert]);
   const [focusP2pOrderId, setFocusP2pOrderId] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<UserNotification[]>([]);
   const [notifUnreadCount, setNotifUnreadCount] = useState(0);
@@ -247,6 +260,7 @@ export default function App() {
   const latestMarketTimestampRef = useRef(0);
   const desktopUserMenuRef = useRef<HTMLDivElement | null>(null);
   const currentUserIdRef = useRef<string | null>(null);
+  const knownNotificationIdsRef = useRef<Set<string> | null>(null);
   const currentUserRoleRef = useRef<string | null>(null);
   const activeTabRef = useRef<NavKey>('overview');
   const adminTabRef = useRef<AdminTab>('DASHBOARD');
@@ -258,6 +272,23 @@ export default function App() {
     currentUserIdRef.current = user?.id || null;
     currentUserRoleRef.current = user?.role || null;
   }, [user?.id, user?.role]);
+
+  // Mobile browsers only allow notification sound + the permission prompt after
+  // a user gesture. On the first tap/keypress after login, unlock the default
+  // notification sound and enable system notifications everywhere.
+  useEffect(() => {
+    if (!user?.id) return;
+    initNotificationAudioUnlock();
+    const enableOnGesture = () => {
+      unlockNotificationAudio();
+      void requestBrowserNotificationPermission();
+    };
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'touchend'];
+    events.forEach((event) => window.addEventListener(event, enableOnGesture, { once: true, passive: true }));
+    return () => {
+      events.forEach((event) => window.removeEventListener(event, enableOnGesture));
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     activeTabRef.current = activeTab;
@@ -625,6 +656,14 @@ export default function App() {
             playNotificationSound(
               incoming.category === 'SECURITY' ? 'alert' : incoming.category === 'FUNDING' || incoming.category === 'STAKING' || incoming.category === 'REWARDS' || incoming.category === 'PRICE_ALERT' ? 'success' : 'info'
             );
+            notifyIncomingNotification(incoming);
+            knownNotificationIdsRef.current?.add(incoming.id);
+            setNotifAlert({
+              id: incoming.id,
+              title: incoming.title,
+              message: incoming.message,
+              linkTab: incoming.link_tab || null,
+            });
             if (['FUNDING', 'STAKING', 'REWARDS', 'TRADING', 'KYC'].includes(incoming.category)) {
               refreshProfile().catch(() => {});
             }
@@ -847,12 +886,58 @@ export default function App() {
     if (!getStoredToken()) return;
     try {
       const nRes = await apiFetch<{ notifications?: UserNotification[]; unreadCount?: number }>('/api/notifications');
-      setNotifications(Array.isArray(nRes?.notifications) ? nRes.notifications : []);
+      const list = Array.isArray(nRes?.notifications) ? nRes.notifications : [];
+      const known = knownNotificationIdsRef.current;
+      if (known !== null) {
+        // Notifications missed while the mobile app was backgrounded (WebSocket
+        // frozen/dropped) surface here: play the default sound and show the
+        // alert banner for the newest one right away.
+        const fresh = list.filter((n) => !known.has(n.id) && n.is_read === 0);
+        const newest = fresh[0];
+        if (newest) {
+          playNotificationSound(
+            newest.category === 'SECURITY'
+              ? 'alert'
+              : newest.category === 'FUNDING' ||
+                  newest.category === 'STAKING' ||
+                  newest.category === 'REWARDS' ||
+                  newest.category === 'PRICE_ALERT'
+                ? 'success'
+                : 'info'
+          );
+          notifyIncomingNotification(newest);
+          setNotifAlert({
+            id: newest.id,
+            title: newest.title,
+            message: newest.message,
+            linkTab: newest.link_tab || null,
+          });
+        }
+      }
+      knownNotificationIdsRef.current = new Set(list.map((n) => n.id));
+      setNotifications(list);
       setNotifUnreadCount(Number(nRes?.unreadCount || 0));
     } catch {
       // ignore transient poll error
     }
   }, []);
+
+  // Keep notifications live even when the socket is unavailable: refresh on
+  // visibility return and poll periodically while logged in.
+  useEffect(() => {
+    if (!user?.id) return;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refreshNotifications().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    const interval = window.setInterval(() => {
+      refreshNotifications().catch(() => {});
+    }, 30000);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(interval);
+    };
+  }, [user?.id, refreshNotifications]);
 
   const handleMarkNotificationsRead = async (id?: string) => {
     const res = await apiFetch<{ unreadCount: number }>('/api/notifications/read', {
@@ -1585,6 +1670,56 @@ export default function App() {
                 onClick={() => setSupportAlert(null)}
                 className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
                 aria-label="Dismiss support notification"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {notifAlert && (
+          <div className="border-b px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#0a0a0a] border-[#F0B90B]/30 text-[#E2E2EA]">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <BellRing className="w-4 h-4 shrink-0 mt-0.5 text-[#F0B90B]" />
+              <div className="min-w-0">
+                <span className="font-semibold">{notifAlert.title}: </span>
+                <span className="text-[#D3C5AC]">{notifAlert.message}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {notifAlert.linkTab && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleMarkNotificationsRead(notifAlert.id).catch(() => {});
+                    const target = notifAlert.linkTab as string;
+                    if (isAdmin) {
+                      const adminRouteMap: Record<string, AdminTab> = {
+                        support: 'SUPPORT',
+                        funding: 'DEPOSITS',
+                        p2p: 'P2P',
+                        staking: 'STAKING',
+                        spot: 'SPOT',
+                        rewards: 'REWARDS',
+                        presale: 'PRESALE',
+                      };
+                      setAdminTab(adminRouteMap[target] || 'DASHBOARD');
+                      setActiveTab('admin');
+                    } else {
+                      setActiveTab(target as NavKey);
+                    }
+                    setNotifAlert(null);
+                  }}
+                  className="px-3 py-1.5 font-semibold rounded-lg text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] whitespace-nowrap"
+                >
+                  View
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setNotifAlert(null)}
+                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
+                aria-label="Dismiss notification"
               >
                 <X className="w-4 h-4" />
               </button>
