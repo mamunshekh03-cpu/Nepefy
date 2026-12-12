@@ -227,7 +227,7 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
         role="checkbox"
         aria-checked={checked}
         onClick={() => toggleItem(item.value)}
-        className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-white/[0.04]"
+        className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
       >
         {renderCheckbox(checked)}
         <span
@@ -271,9 +271,9 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
         <div
           role="dialog"
           aria-label="Payment methods"
-          className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-white/[0.08] bg-[#11141d] p-3 shadow-2xl`}
+          className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3 shadow-2xl`}
         >
-          <div className="flex h-11 items-center gap-2.5 rounded-xl border border-white/[0.09] bg-black/25 px-3">
+          <div className="flex h-11 items-center gap-2.5 rounded-xl border border-[#262626] bg-[#171717] px-3">
             <Search className="h-4 w-4 shrink-0 text-on-surface-variant" />
             <input
               ref={searchInputRef}
@@ -296,21 +296,21 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
             )}
           </div>
 
-          <div className="max-h-[340px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+          <div className="max-h-[340px] overflow-y-auto pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#262626] [&::-webkit-scrollbar-track]:bg-transparent">
             {showAllRow && (
               <button
                 type="button"
                 role="checkbox"
                 aria-checked={value.length === 0}
                 onClick={() => onChange([])}
-                className="mt-2 flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-white/[0.04]"
+                className="mt-2 flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
               >
                 {renderCheckbox(value.length === 0)}
                 <span className="text-[15px] font-semibold leading-[20px] text-on-surface">All payment methods</span>
               </button>
             )}
 
-            <div className="mx-2 my-2 border-t border-white/[0.07]" aria-hidden="true" />
+            <div className="mx-2 my-2 border-t border-[#262626]" aria-hidden="true" />
 
             {filteredItems.length === 0 ? (
               <div className="px-3 py-5 text-center text-[13px] leading-[18px] text-on-surface-variant">
@@ -540,9 +540,9 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
           role="listbox"
           aria-label="Currencies"
           style={menuStyle}
-          className="z-50 rounded-2xl border border-white/[0.08] bg-[#11141d] p-3 shadow-2xl"
+          className="z-50 rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3 shadow-2xl"
         >
-          <div className="flex h-11 items-center gap-2.5 rounded-xl border border-white/[0.09] bg-black/25 px-3">
+          <div className="flex h-11 items-center gap-2.5 rounded-xl border border-[#262626] bg-[#171717] px-3">
             <Search className="h-4 w-4 shrink-0 text-on-surface-variant" />
             <input
               ref={searchInputRef}
@@ -565,7 +565,7 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
             )}
           </div>
 
-          <div className="mt-2 max-h-[320px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+          <div className="mt-2 max-h-[320px] overflow-y-auto pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#262626] [&::-webkit-scrollbar-track]:bg-transparent">
             {filteredItems.length === 0 ? (
               <div className="px-3 py-5 text-center text-[13px] leading-[18px] text-on-surface-variant">
                 No currencies found.
@@ -584,7 +584,7 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
                       onChange(item.code);
                       setOpen(false);
                     }}
-                    className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-white/[0.04]"
+                    className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
                   >
                     <CurrencyIcon code={item.code} size="md" />
                     <span className="min-w-0 flex-1 truncate">
