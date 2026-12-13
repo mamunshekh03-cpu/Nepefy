@@ -551,11 +551,19 @@ export default function App() {
               refreshProfile().catch(() => {});
             } else if (msg.type === 'P2P_ORDER_UPDATED' && ord && uid) {
               refreshProfile().catch(() => {});
-              if (ord.status === 'COMPLETED' && ord.buyer_id === uid) {
+              if ((ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER') && ord.buyer_id === uid) {
                 setP2pAlert({
                   orderId: ord.id,
                   title: `USDT Released — Order ${ord.id}`,
                   detail: `${ord.seller_name} released ${formatUsd(ord.amount_vusd)} USDT into your Main Balance.`,
+                  ctaLabel: 'View Order',
+                  urgent: false,
+                });
+              } else if (ord.status === 'RESOLVED_SELLER' && ord.seller_id === uid) {
+                setP2pAlert({
+                  orderId: ord.id,
+                  title: `Escrow Refunded — Order ${ord.id}`,
+                  detail: `Admin refunded ${formatUsd(ord.amount_vusd)} USDT escrow to your Main Balance.`,
                   ctaLabel: 'View Order',
                   urgent: false,
                 });
@@ -943,6 +951,16 @@ export default function App() {
             message: newest.message,
             linkTab: newest.link_tab || null,
           });
+          // Balance-affecting notifications missed while backgrounded (e.g. a
+          // P2P release credit) must also refresh the wallet profile, exactly
+          // like the live WebSocket path does.
+          if (
+            fresh.some((n) =>
+              ['FUNDING', 'STAKING', 'REWARDS', 'TRADING', 'KYC', 'P2P'].includes(n.category),
+            )
+          ) {
+            refreshProfile().catch(() => {});
+          }
         }
       }
       knownNotificationIdsRef.current = new Set(list.map((n) => n.id));
@@ -958,7 +976,10 @@ export default function App() {
   useEffect(() => {
     if (!user?.id) return;
     const onVisible = () => {
-      if (document.visibilityState === 'visible') refreshNotifications().catch(() => {});
+      if (document.visibilityState === 'visible') {
+        refreshNotifications().catch(() => {});
+        refreshProfile().catch(() => {});
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
     const interval = window.setInterval(() => {
@@ -980,6 +1001,38 @@ export default function App() {
     );
     setNotifUnreadCount(Number(res.unreadCount || 0));
   };
+
+  // Navigate from a notification link_tab. P2P links may carry a deep-linked
+  // order id ("p2p:<orderId>") — open that exact order room (which shows the
+  // Completed/Cancelled screen for settled orders).
+  const navigateFromLinkTab = useCallback(
+    (raw: string) => {
+      const sepIdx = raw.indexOf(':');
+      const tab = sepIdx >= 0 ? raw.slice(0, sepIdx) : raw;
+      const orderId = sepIdx >= 0 ? raw.slice(sepIdx + 1) : null;
+      if (user?.role === 'ADMIN') {
+        const adminRouteMap: Record<string, AdminTab> = {
+          support: 'SUPPORT',
+          funding: 'DEPOSITS',
+          p2p: 'P2P',
+          staking: 'STAKING',
+          spot: 'SPOT',
+          rewards: 'REWARDS',
+          presale: 'PRESALE',
+        };
+        if (tab === 'profile') {
+          setActiveTab('profile');
+        } else {
+          setAdminTab(adminRouteMap[tab] || 'DASHBOARD');
+          setActiveTab('admin');
+        }
+      } else {
+        if (tab === 'p2p' && orderId) setFocusP2pOrderId(orderId);
+        setActiveTab(tab as NavKey);
+      }
+    },
+    [user?.role],
+  );
 
   if (booting) {
     return (
@@ -1332,27 +1385,7 @@ export default function App() {
               onOpen={() => {
                 refreshNotifications().catch(() => {});
               }}
-              onNavigateTab={(t) => {
-                if (isAdmin) {
-                  const adminRouteMap: Record<string, AdminTab> = {
-                    support: 'SUPPORT',
-                    funding: 'DEPOSITS',
-                    p2p: 'P2P',
-                    staking: 'STAKING',
-                    spot: 'SPOT',
-                    rewards: 'REWARDS',
-                    presale: 'PRESALE',
-                  };
-                  if (t === 'profile') {
-                    setActiveTab('profile');
-                  } else {
-                    setAdminTab(adminRouteMap[t] || 'DASHBOARD');
-                    setActiveTab('admin');
-                  }
-                } else {
-                  setActiveTab(t as NavKey);
-                }
-              }}
+              onNavigateTab={(t) => navigateFromLinkTab(t)}
             />
 
             <button
@@ -1559,27 +1592,7 @@ export default function App() {
             onOpen={() => {
               refreshNotifications().catch(() => {});
             }}
-            onNavigateTab={(t) => {
-              if (isAdmin) {
-                const adminRouteMap: Record<string, AdminTab> = {
-                  support: 'SUPPORT',
-                  funding: 'DEPOSITS',
-                  p2p: 'P2P',
-                  staking: 'STAKING',
-                  spot: 'SPOT',
-                  rewards: 'REWARDS',
-                  presale: 'PRESALE',
-                };
-                if (t === 'profile') {
-                  setActiveTab('profile');
-                } else {
-                  setAdminTab(adminRouteMap[t] || 'DASHBOARD');
-                  setActiveTab('admin');
-                }
-              } else {
-                setActiveTab(t as NavKey);
-              }
-            }}
+            onNavigateTab={(t) => navigateFromLinkTab(t)}
           />
 
           <button
@@ -1723,22 +1736,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     handleMarkNotificationsRead(notifAlert.id).catch(() => {});
-                    const target = notifAlert.linkTab as string;
-                    if (isAdmin) {
-                      const adminRouteMap: Record<string, AdminTab> = {
-                        support: 'SUPPORT',
-                        funding: 'DEPOSITS',
-                        p2p: 'P2P',
-                        staking: 'STAKING',
-                        spot: 'SPOT',
-                        rewards: 'REWARDS',
-                        presale: 'PRESALE',
-                      };
-                      setAdminTab(adminRouteMap[target] || 'DASHBOARD');
-                      setActiveTab('admin');
-                    } else {
-                      setActiveTab(target as NavKey);
-                    }
+                    navigateFromLinkTab(notifAlert.linkTab as string);
                     setNotifAlert(null);
                   }}
                   className="px-3 py-1.5 font-semibold rounded-lg text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] whitespace-nowrap"

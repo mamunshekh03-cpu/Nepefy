@@ -268,6 +268,40 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     }
   }, [liveSignal, order.id]);
 
+  // Polling fallback: the mobile WebSocket can be frozen/dropped in the
+  // background, so a seller release (or cancel/dispute) may never arrive live.
+  // While the room is open on an unsettled order, re-fetch its state every
+  // 10s — a status flip drives the same Completed/Cancelled/Releasing flows.
+  useEffect(() => {
+    if (!['ESCROW_LOCKED', 'PAID', 'DISPUTED'].includes(order.status)) return;
+    const orderId = order.id;
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      apiFetch<{ order: P2POrder; messages: P2PMessage[] }>(`/api/p2p/orders/${orderId}/messages`)
+        .then((res) => {
+          if (res.order) {
+            setOrder((prev) =>
+              prev.id === res.order!.id &&
+              (prev.status !== res.order!.status || prev.updated_at !== res.order!.updated_at)
+                ? res.order!
+                : prev,
+            );
+          }
+          if (Array.isArray(res.messages)) {
+            setMessages((prev) => {
+              const known = new Set(prev.map((m) => m.id));
+              const fresh = res.messages!.filter((m) => !known.has(m.id));
+              return fresh.length ? [...prev, ...fresh] : prev;
+            });
+          }
+        })
+        .catch(() => {
+          // transient poll error — next tick retries
+        });
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [order.id, order.status]);
+
   // Show the success screen (with the default sound) the moment escrow completes
   useEffect(() => {
     const prev = prevOrderStatusRef.current;

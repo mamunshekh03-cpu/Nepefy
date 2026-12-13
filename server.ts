@@ -3333,7 +3333,7 @@ async function startServer() {
           category: 'P2P',
           title: `New P2P Escrow Order · ${Number(created.order.amount_vusd).toFixed(2)} USDT`,
           message: `${isBuyerRequester ? created.order.buyer_name : created.order.seller_name} opened order #${created.order.id} for ${Number(created.order.fiat_total).toFixed(2)} ${created.order.fiat_currency || 'USD'} via ${created.order.payment_method}.`,
-          linkTab: 'p2p',
+          linkTab: `p2p:${created.order.id}`,
         }).catch(() => {});
       }
 
@@ -3423,7 +3423,7 @@ async function startServer() {
           category: 'P2P',
           title: `P2P Payment Sent · #${result.order.id}`,
           message: `${result.order.buyer_name} marked ${Number(result.order.fiat_total).toFixed(2)} ${result.order.fiat_currency || 'USD'} as PAID. Verify receipt and release ${Number(result.order.amount_vusd).toFixed(2)} USDT.`,
-          linkTab: 'p2p',
+          linkTab: `p2p:${result.order.id}`,
         }).catch(() => {});
       }
       res.json({ order: result.order, messages: result.messages });
@@ -3500,7 +3500,7 @@ async function startServer() {
           category: 'P2P',
           title: `P2P Escrow Released · +$${Number(result.order.amount_vusd).toFixed(2)} USDT`,
           message: `${result.order.seller_name} released ${Number(result.order.amount_vusd).toFixed(2)} USDT into your Main Balance (Order #${result.order.id}).`,
-          linkTab: 'p2p',
+          linkTab: `p2p:${result.order.id}`,
         }).catch(() => {});
       }
       res.json({ order: result.order, message: result.message });
@@ -3624,6 +3624,30 @@ async function startServer() {
 
     broadcastOrderState(result.order, 'P2P_ORDER_UPDATED');
     broadcastOrderMessage(result.order, result.message);
+
+    const counterpartyId = userId === result.order.buyer_id ? result.order.seller_id : result.order.buyer_id;
+    createUserNotification({
+      userId: counterpartyId,
+      category: 'P2P',
+      title: `P2P Dispute Opened · #${result.order.id}`,
+      message: `${actorRole} opened a dispute on order #${result.order.id} (${Number(result.order.amount_vusd).toFixed(2)} USDT escrow frozen). Reason: ${cleanReason}`,
+      linkTab: `p2p:${result.order.id}`,
+    }).catch(() => {});
+    try {
+      const admins = (await db.prepare("SELECT id FROM users WHERE role = 'ADMIN'").all()) as Array<{ id: string }>;
+      for (const admin of admins) {
+        createUserNotification({
+          userId: admin.id,
+          category: 'P2P',
+          title: `P2P Dispute Needs Review · #${result.order.id}`,
+          message: `${actorRole} (${actor.full_name}) disputed order #${result.order.id}: ${cleanReason}`,
+          linkTab: `p2p:${result.order.id}`,
+        }).catch(() => {});
+      }
+    } catch {
+      // admin notification is best-effort
+    }
+
     res.json({ order: result.order, message: result.message });
   }));
 
@@ -7552,6 +7576,31 @@ async function startServer() {
 
       broadcastOrderState(resolved.order, 'P2P_ORDER_UPDATED');
       broadcastOrderMessage(resolved.order, resolved.message);
+
+      const buyerWon = resolved.order.status === 'RESOLVED_BUYER';
+      createUserNotification({
+        userId: resolved.order.buyer_id,
+        category: 'P2P',
+        title: buyerWon
+          ? `P2P Escrow Released · +$${Number(resolved.order.amount_vusd).toFixed(2)} USDT`
+          : `P2P Dispute Resolved · #${resolved.order.id}`,
+        message: buyerWon
+          ? `Admin awarded ${Number(resolved.order.amount_vusd).toFixed(2)} USDT escrow to your Main Balance (Order #${resolved.order.id}).`
+          : `Admin resolved dispute #${resolved.order.id} in the seller's favor. Escrow was refunded to the seller.`,
+        linkTab: `p2p:${resolved.order.id}`,
+      }).catch(() => {});
+      createUserNotification({
+        userId: resolved.order.seller_id,
+        category: 'P2P',
+        title: buyerWon
+          ? `P2P Dispute Resolved · #${resolved.order.id}`
+          : `P2P Escrow Refunded · #${resolved.order.id}`,
+        message: buyerWon
+          ? `Admin resolved dispute #${resolved.order.id} in the buyer's favor. Escrowed USDT was released to the buyer.`
+          : `Admin refunded escrowed USDT to your Main Balance (Order #${resolved.order.id}).`,
+        linkTab: `p2p:${resolved.order.id}`,
+      }).catch(() => {});
+
       res.json({ order: resolved.order });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Dispute resolution failed' });
@@ -8690,14 +8739,14 @@ async function startServer() {
             category: 'P2P',
             title: `P2P Order Expired · #${result.order.id}`,
             message: `Order was cancelled because fiat payment was not sent within the payment window.`,
-            linkTab: 'p2p',
+            linkTab: `p2p:${result.order.id}`,
           }).catch(() => {});
           createUserNotification({
             userId: result.order.seller_id,
             category: 'P2P',
             title: `P2P Escrow Refunded · #${result.order.id}`,
             message: `Expired order escrow of ${Number(result.order.amount_vusd).toFixed(2)} USDT was refunded to your Main Balance.`,
-            linkTab: 'p2p',
+            linkTab: `p2p:${result.order.id}`,
           }).catch(() => {});
         }
       } catch {
