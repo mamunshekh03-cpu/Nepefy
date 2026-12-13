@@ -1272,7 +1272,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3FE397]/12 border border-[#3FE397]/30 text-[#3FE397] text-[11px] font-semibold">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#3FE397]" />
                     <span>
-                      Completed • Released to {amBuyer ? 'Funding Wallet' : 'Seller'}
+                      Completed • Released to {amBuyer ? 'Main Balance' : 'Seller'}
                     </span>
                   </div>
                   <p className="mt-3 text-xs leading-relaxed text-[#9B8F79] max-w-[280px]">
