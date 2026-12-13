@@ -10,7 +10,7 @@ export interface FiatCurrencyMeta {
 }
 
 const FEATURED_CURRENCIES: FiatCurrencyMeta[] = [
-  { code: 'BDT', symbol: '', name: 'Bangladeshi Taka', region: 'Bangladesh', referenceRatePerUsdt: 122.5, decimals: 2 },
+  { code: 'BDT', symbol: '', name: 'Bangladeshi Taka', region: 'Bangladesh', referenceRatePerUsdt: 130.0, decimals: 2 },
   { code: 'USD', symbol: '$', name: 'US Dollar', region: 'United States', referenceRatePerUsdt: 1.0, decimals: 3 },
   { code: 'EUR', symbol: '€', name: 'Euro', region: 'Europe (EU)', referenceRatePerUsdt: 0.93, decimals: 3 },
   { code: 'GBP', symbol: '£', name: 'British Pound', region: 'United Kingdom', referenceRatePerUsdt: 0.79, decimals: 3 },

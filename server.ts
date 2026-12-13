@@ -3777,7 +3777,7 @@ async function startServer() {
         console.warn('[rates] Binance USDT/BDT lookup failed:', (error as Error)?.message || error);
       }
       if (!usdtBdtRateCache) {
-        usdtBdtRateCache = { rate: 122.5, source: 'fallback', fetchedAt: now };
+        usdtBdtRateCache = { rate: 130.0, source: 'fallback', fetchedAt: now };
       } else if (usdtBdtRateCache.fetchedAt < now - 5 * 60 * 1000) {
         // Keep serving the last good rate while the upstream is unreachable.
         usdtBdtRateCache = { ...usdtBdtRateCache, fetchedAt: now };
