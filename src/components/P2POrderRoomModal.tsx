@@ -131,7 +131,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Buyer "Transferred, notify seller" panel (hidden until needed)
-  const [showPayForm, setShowPayForm] = useState(false);
+  const [showPayView, setShowPayView] = useState(false);
+  const [payReceiptName, setPayReceiptName] = useState('');
 
   // Rating (saved locally per order)
   const [rating, setRating] = useState(0);
@@ -311,6 +312,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       setShowReleasingView(false);
       setShowCancelledView(false);
       setShowChatView(false);
+      setShowPayView(false);
       setShowCompletedView(true);
       playNotificationSound('success');
     }
@@ -318,6 +320,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       setShowCreatedView(false);
       setShowReleasingView(false);
       setShowChatView(false);
+      setShowPayView(false);
       setShowCancelledView(true);
     }
   }, [order.status]);
@@ -423,7 +426,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
         });
       }
       setPayReceiptData(null);
-      setShowPayForm(false);
+      setPayReceiptName('');
+      setShowPayView(false);
       setSuccessMsg('Marked as Paid! Automatic USDT Release request sent to the seller.');
       await onOrderUpdated(res.order);
     } catch (err: any) {
@@ -1614,6 +1618,167 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 </div>
               </div>
             </div>
+          ) : showPayView ? (
+            <div className="flex flex-col flex-1 min-h-0">
+              {/* Confirm payment header */}
+              <div className="px-3 py-2.5 bg-[#0d0d0d] border-b border-[#262626] flex items-center justify-between gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowPayView(false)}
+                  aria-label="Back to order room"
+                  className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <h3 className="text-sm font-bold text-[#E2E2EA]">Confirm Payment</h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPayView(false);
+                    onContactSupport?.();
+                  }}
+                  aria-label="Help"
+                  className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                >
+                  <Info className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleMarkPaid} className="flex flex-col flex-1 min-h-0">
+                <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-6 space-y-4 w-full max-w-md mx-auto">
+                  {/* Amount summary */}
+                  <div className="bg-[#171717] border border-[#262626] rounded-xl p-4 space-y-3 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Amount to pay</span>
+                      <span className="text-sm font-bold text-[#F0B90B] font-mono-tabular">
+                        {formatFiatAmount(order.fiat_total, cur)} {cur}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Payment method</span>
+                      <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium">
+                        <span className="w-1.5 h-3.5 rounded-full bg-[#F0B90B]" />
+                        {order.payment_method}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Pay to</span>
+                      <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium min-w-0">
+                        <span className="truncate">{order.seller_name}</span>
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
+                      </span>
+                    </div>
+                    <p className="pt-2.5 border-t border-[#262626] text-[11px] leading-relaxed text-[#9B8F79]">
+                      Add the transaction ID from your {order.payment_method} transfer so {order.seller_name}{' '}
+                      can verify it.
+                    </p>
+                  </div>
+
+                  {/* Transaction ID */}
+                  <div className="space-y-2">
+                    <label htmlFor="pay-trxid" className="block text-xs font-semibold text-[#E2E2EA]">
+                      Transaction ID
+                    </label>
+                    <input
+                      id="pay-trxid"
+                      type="text"
+                      required
+                      autoFocus
+                      value={payRefInput}
+                      onChange={(e) => setPayRefInput(e.target.value)}
+                      placeholder="TrxID or last 4 digits"
+                      className="w-full h-11 px-3.5 text-sm font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder:text-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B] transition-colors"
+                    />
+                  </div>
+
+                  {/* Receipt upload */}
+                  <div className="space-y-2">
+                    <h4 className="text-xs font-semibold text-[#E2E2EA]">
+                      Payment Receipt <span className="text-[#9B8F79] font-normal">(optional)</span>
+                    </h4>
+                    <input
+                      ref={payFileRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          readImageFile(f, setPayReceiptData);
+                          setPayReceiptName(f.name || 'receipt.jpg');
+                        }
+                        e.target.value = '';
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => payFileRef.current?.click()}
+                      className="w-full rounded-xl border border-dashed border-[#3a3a3a] bg-[#171717] hover:bg-[#1f1f1f] hover:border-[#F0B90B]/60 transition-colors px-4 py-5 text-center"
+                    >
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="w-10 h-10 rounded-full bg-[#262626] flex items-center justify-center">
+                          <ImagePlus className="w-5 h-5 text-[#F0B90B]" />
+                        </div>
+                        <p className="text-[11px] text-[#9B8F79]">Tap to upload payment receipt screenshot</p>
+                      </div>
+                    </button>
+                    {payReceiptData && (
+                      <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#171717] border border-[#262626] max-w-full">
+                        <ImagePlus className="w-4 h-4 text-[#F0B90B] shrink-0" />
+                        <span className="text-[11px] text-[#E2E2EA] truncate">
+                          {payReceiptName || 'Receipt attached'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPayReceiptData(null);
+                            setPayReceiptName('');
+                          }}
+                          aria-label="Remove receipt"
+                          className="ml-1 text-[#9B8F79] hover:text-[#E2E2EA] shrink-0"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Safety note */}
+                  <div className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-[#171717] border border-[#262626]">
+                    <ShieldCheck className="w-4 h-4 text-[#F0B90B] shrink-0 mt-0.5" />
+                    <p className="text-[11px] leading-relaxed text-[#D3C5AC]">
+                      Only confirm after sending exactly {formatFiatAmount(order.fiat_total, cur)} {cur} from
+                      your own account. Never write USDT or crypto in the transfer note.
+                    </p>
+                  </div>
+
+                  {error && (
+                    <p className="text-[11px] text-[#ff3b3b] bg-[#ff3b3b]/10 border border-[#ff3b3b]/30 rounded-lg px-3 py-2">
+                      {error}
+                    </p>
+                  )}
+                </div>
+
+                {/* Sticky actions */}
+                <div className="shrink-0 bg-[#0d0d0d]/95 border-t border-[#262626] px-4 pt-3 pb-5 space-y-2.5 w-full max-w-md mx-auto">
+                  <button
+                    type="submit"
+                    disabled={busyAction}
+                    className="w-full h-12 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-black text-sm font-bold transition-colors"
+                  >
+                    {busyAction ? 'Notifying...' : 'Confirm & Notify Seller'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyAction}
+                    onClick={() => setShowPayView(false)}
+                    className="w-full h-11 rounded-lg bg-[#171717] border border-[#262626] hover:bg-[#262626] text-[#E2E2EA] text-sm font-semibold transition-colors"
+                  >
+                    Back
+                  </button>
+                </div>
+              </form>
+            </div>
           ) : showReleasingView ? (
             <div className="flex flex-col flex-1 min-h-0">
               {/* Releasing screen header */}
@@ -2118,93 +2283,24 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               {/* ROLE-SPECIFIC ESCROW CONTROLS */}
               {amBuyer && order.status === 'ESCROW_LOCKED' && (
                 <div className="rounded-xl border border-[#262626] bg-[#171717] p-3.5 space-y-2.5 text-xs">
-                  {!showPayForm ? (
-                    <>
-                      <div className="flex items-stretch gap-2">
-                        <button
-                          type="button"
-                          disabled={busyAction}
-                          onClick={() => setShowPayForm(true)}
-                          className="flex-[2.2] h-11 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors"
-                        >
-                          Transferred, Notify Seller
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busyAction}
-                          onClick={handleCancelOrder}
-                          className="flex-1 h-11 bg-[#0d0d0d] border border-[#262626] hover:bg-[#262626] disabled:opacity-60 text-[#9B8F79] hover:text-[#E2E2EA] text-[11px] font-medium rounded-lg transition-colors"
-                        >
-                          {busyAction ? 'Cancelling...' : 'Cancel Order'}
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <form onSubmit={handleMarkPaid} className="space-y-2">
-                      <p className="text-[11px] text-[#D3C5AC] leading-snug">
-                        Add the transaction ID from your {order.payment_method} transfer so{' '}
-                        {order.seller_name} can verify it.
-                      </p>
-                      <input
-                        type="text"
-                        required
-                        autoFocus
-                        value={payRefInput}
-                        onChange={(e) => setPayRefInput(e.target.value)}
-                        placeholder="TrxID or last 4 digits"
-                        className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#0d0d0d] text-[#E2E2EA] placeholder:text-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
-                      />
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <input
-                          ref={payFileRef}
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp,image/gif"
-                          className="hidden"
-                          onChange={(e) => {
-                            const f = e.target.files?.[0];
-                            if (f) readImageFile(f, setPayReceiptData);
-                            e.target.value = '';
-                          }}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => payFileRef.current?.click()}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#0d0d0d] border border-[#262626] hover:border-[#4A4D55] text-[#E2E2EA] rounded-lg font-medium whitespace-nowrap"
-                        >
-                          <ImagePlus className="w-3.5 h-3.5" />
-                          <span>{payReceiptData ? 'Receipt attached' : 'Attach receipt'}</span>
-                        </button>
-                        {payReceiptData && (
-                          <button
-                            type="button"
-                            onClick={() => setPayReceiptData(null)}
-                            className="text-[#ff3b3b] hover:underline font-medium"
-                          >
-                            Remove
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2 pt-0.5">
-                        <button
-                          type="submit"
-                          disabled={busyAction}
-                          className="flex-1 h-10 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors whitespace-nowrap"
-                        >
-                          {busyAction ? 'Notifying...' : 'Confirm & Notify'}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busyAction}
-                          onClick={() => setShowPayForm(false)}
-                          className="h-10 px-3 bg-[#0d0d0d] border border-[#262626] hover:bg-[#262626] text-[#9B8F79] hover:text-[#E2E2EA] font-medium rounded-lg whitespace-nowrap"
-                        >
-                          Back
-                        </button>
-                      </div>
-                    </form>
-                  )}
+                  <div className="flex items-stretch gap-2">
+                    <button
+                      type="button"
+                      disabled={busyAction}
+                      onClick={() => setShowPayView(true)}
+                      className="flex-[2.2] h-11 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors"
+                    >
+                      Transferred, Notify Seller
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyAction}
+                      onClick={handleCancelOrder}
+                      className="flex-1 h-11 bg-[#0d0d0d] border border-[#262626] hover:bg-[#262626] disabled:opacity-60 text-[#9B8F79] hover:text-[#E2E2EA] text-[11px] font-medium rounded-lg transition-colors"
+                    >
+                      {busyAction ? 'Cancelling...' : 'Cancel Order'}
+                    </button>
+                  </div>
                 </div>
               )}
 
