@@ -88,8 +88,11 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const [sendingMsg, setSendingMsg] = useState(false);
   const [previewImg, setPreviewImg] = useState<string | null>(null);
 
-  // Copy payment number feedback
-  const [copiedAcc, setCopiedAcc] = useState(false);
+  // Copy feedback (which row was just copied)
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Buyer "Transferred, notify seller" panel (hidden until needed)
+  const [showPayForm, setShowPayForm] = useState(false);
 
   // Blocking success popup shown when escrow completes (stays until OK is clicked)
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
@@ -98,8 +101,21 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   // Live 1s UI clock for countdown display
   const [nowMs, setNowMs] = useState(() => Date.now());
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
+  const chatInputRef = useRef<HTMLInputElement | null>(null);
   const chatFileRef = useRef<HTMLInputElement | null>(null);
   const payFileRef = useRef<HTMLInputElement | null>(null);
+
+  const copyToClipboard = (key: string, value?: string | null) => {
+    if (!value) return;
+    navigator.clipboard?.writeText(value).catch(() => {});
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1500);
+  };
+
+  const focusChat = () => {
+    chatInputRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    chatInputRef.current?.focus();
+  };
 
   useEffect(() => {
     setOrder(initialOrder);
@@ -238,6 +254,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
         });
       }
       setPayReceiptData(null);
+      setShowPayForm(false);
       setSuccessMsg('Marked as Paid! Automatic USDT Release request sent to the seller.');
       await onOrderUpdated(res.order);
     } catch (err: any) {
@@ -366,6 +383,15 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     ? ['Share your payment number please', 'Paid — please verify & release']
     : ['Please pay & upload the receipt', 'Received — releasing USDT now'];
 
+  const paymentRows: Array<{ key: string; label: string; value?: string | null; mono?: boolean; highlight?: boolean }> = [
+    { key: 'name', label: 'Account name', value: sellerSnapshot?.account_label },
+    { key: 'number', label: 'Account / Pay ID', value: sellerSnapshot?.account_number, mono: true },
+    ...(sellerSnapshot?.extra_details
+      ? [{ key: 'extra', label: 'Bank / Branch', value: sellerSnapshot.extra_details }]
+      : []),
+    { key: 'ref', label: 'Reference', value: order.id, mono: true, highlight: true },
+  ].filter((row) => Boolean(row.value));
+
   return (
     <>
       <div
@@ -493,155 +519,195 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
           {/* Split Body: Left = Escrow & Payment Controls | Right = Real-Time User-to-User Chat */}
           <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden">
             {/* LEFT COLUMN */}
-            <div className="lg:col-span-5 shrink-0 lg:shrink max-h-[36vh] lg:max-h-none overflow-y-auto p-4 space-y-3 border-b lg:border-b-0 lg:border-r border-[#262626]">
-              {/* Order Summary Card */}
-              <div className="border border-[#262626] rounded-xl p-3.5 bg-[#171717] space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-[#9B8F79]">Fiat Amount to {amBuyer ? 'Pay' : 'Receive'}</span>
-                  <span className="text-base font-bold font-mono-tabular text-[#E2E2EA]">
-                    {formatFiatAmount(order.fiat_total, cur)} {cur}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[#9B8F79]">Escrowed Crypto</span>
-                  <span className="font-bold font-mono-tabular text-[#E2E2EA]">
-                    {formatUsd(order.amount_vusd)} USDT
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[#9B8F79]">Payment Method</span>
+            <div className="lg:col-span-5 shrink-0 lg:shrink max-h-[42vh] lg:max-h-none overflow-y-auto p-4 space-y-3 border-b lg:border-b-0 lg:border-r border-[#262626]">
+              {/* Amount header */}
+              <div className="rounded-xl border border-[#262626] bg-[#171717] px-3.5 py-3">
+                <div className="flex items-center justify-between text-[11px] text-[#9B8F79]">
+                  <span>{amBuyer ? 'You pay' : 'You receive'}</span>
                   <GatewayLogo gateway={order.payment_method} size="sm" />
                 </div>
-              </div>
-
-              {/* Seller Payment Account Details (buyer only) */}
-              {amBuyer && (
-              <div className="border border-[#262626] bg-[#0a0a0a] rounded-xl p-4 space-y-2 text-xs">
-                <div className="font-semibold text-[#E2E2EA] flex items-center justify-between">
-                  <span>{amBuyer ? "Seller's Receiving Account" : 'Your Receiving Account'}</span>
-                  <span className="text-xs font-normal text-[#9B8F79]">{order.payment_method}</span>
+                <div className="mt-1 text-2xl font-bold font-mono-tabular text-[#E2E2EA] leading-tight">
+                  {formatFiatAmount(order.fiat_total, cur)}{' '}
+                  <span className="text-xs font-medium text-[#9B8F79]">{cur}</span>
                 </div>
-                {sellerSnapshot ? (
-                  <div className="bg-[#171717] border border-[#262626] rounded-lg p-3 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[#9B8F79]">Account Name</span>
-                      <span className="font-semibold text-[#E2E2EA]">{sellerSnapshot.account_label}</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[#9B8F79]">Account / Pay ID</span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono-tabular font-bold text-[#E2E2EA]">
-                          {sellerSnapshot.account_number}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            navigator.clipboard?.writeText(sellerSnapshot.account_number || '').catch(() => {});
-                            setCopiedAcc(true);
-                            setTimeout(() => setCopiedAcc(false), 1500);
-                          }}
-                          className="p-1 text-[#F0B90B] hover:bg-[#262626] rounded transition-colors"
-                          title="Copy account number"
-                        >
-                          {copiedAcc ? <Check className="w-3.5 h-3.5 text-[#3FE397]" /> : <Copy className="w-3.5 h-3.5" />}
-                        </button>
-                      </div>
-                    </div>
-                    {sellerSnapshot.extra_details && (
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#9B8F79]">Bank / Branch Info</span>
-                        <span className="text-[#D3C5AC]">{sellerSnapshot.extra_details}</span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-[#D3C5AC] bg-[#171717] border border-[#262626] rounded-lg p-3 leading-relaxed">
-                    {amBuyer
-                      ? `${order.seller_name} has not attached a saved ${order.payment_method} account yet. Message them in the live chat box to confirm their receiving number before paying.`
-                      : `No saved ${order.payment_method} method found in your profile. Share your receiving number in the chat box on the right, or add it under Profile & Security → Payment Methods.`}
-                  </p>
-                )}
-                {order.offer_terms && (
-                  <div className="text-xs text-[#9B8F79] pt-1">
-                    <span className="font-semibold text-[#D3C5AC]">Terms:</span> {order.offer_terms}
-                  </div>
-                )}
+                <p className="text-[11px] text-[#9B8F79] mt-0.5 font-mono-tabular">
+                  for {formatUsd(order.amount_vusd)} USDT · {order.payment_method}
+                </p>
               </div>
 
+              {/* Payment details (buyer pays into the seller's account) */}
+              {amBuyer && (
+                <div className="rounded-xl border border-[#262626] bg-[#171717] overflow-hidden text-xs">
+                  <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[#262626]">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-1 h-3.5 rounded-full bg-[#F0B90B] shrink-0" />
+                      <span className="font-semibold text-[#E2E2EA] truncate">
+                        {order.payment_method} details
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-[#9B8F79] whitespace-nowrap">
+                      {countdown.expired ? 'Window expired' : `Pay within ${countdown.label}`}
+                    </span>
+                  </div>
+
+                  {sellerSnapshot ? (
+                    <div className="divide-y divide-[#1c1c1c]">
+                      {paymentRows.map((row) => (
+                        <div
+                          key={row.key}
+                          className={`flex items-center justify-between gap-3 px-3.5 py-2.5 ${
+                            row.highlight ? 'bg-[#F0B90B]/5' : ''
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="text-[11px] text-[#9B8F79]">{row.label}</p>
+                            <p
+                              className={`truncate ${row.mono ? 'font-mono-tabular font-semibold' : 'font-medium'} ${
+                                row.highlight ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'
+                              }`}
+                            >
+                              {row.value}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => copyToClipboard(row.key, row.value)}
+                            aria-label={`Copy ${row.label}`}
+                            className="p-1.5 -mr-1.5 shrink-0 text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#262626] rounded-lg transition-colors"
+                          >
+                            {copiedKey === row.key ? (
+                              <Check className="w-3.5 h-3.5 text-[#3FE397]" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="px-3.5 py-3 text-[#D3C5AC] leading-relaxed">
+                      {order.seller_name} has not saved a {order.payment_method} account yet. Ask for the
+                      number in chat before sending money.
+                    </p>
+                  )}
+
+                  {order.offer_terms && (
+                    <p className="px-3.5 py-2 text-[11px] text-[#9B8F79] border-t border-[#262626]">
+                      <span className="font-semibold text-[#D3C5AC]">Terms:</span> {order.offer_terms}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {amBuyer && (
+                <p className="flex items-start gap-2 text-[11px] leading-snug text-[#9B8F79] bg-[#F0B90B]/8 border border-[#F0B90B]/25 rounded-lg px-3 py-2">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0 mt-0.5" />
+                  <span>
+                    Send exactly {formatFiatAmount(order.fiat_total, cur)} {cur} from your own account. Never
+                    write USDT or crypto in the transfer note.
+                  </span>
+                </p>
               )}
 
               {/* ROLE-SPECIFIC ESCROW CONTROLS */}
               {amBuyer && order.status === 'ESCROW_LOCKED' && (
-                <form onSubmit={handleMarkPaid} className="border border-[#F0B90B]/30 bg-[#F0B90B]/8 rounded-xl p-4 space-y-3 text-xs">
-                  <div className="font-semibold text-[#E2E2EA]">Step 2: Send Fiat &amp; Notify Seller</div>
-                  <p className="text-[#D3C5AC] leading-relaxed">
-                    Send <span className="font-bold text-[#E2E2EA]">{formatFiatAmount(order.fiat_total, cur)} {cur}</span>{' '}
-                    via {order.payment_method} to the account above, then enter your TrxID and notify {order.seller_name}.
-                  </p>
-
-                  <div>
-                    <label className="block font-medium text-[#D3C5AC] mb-1">
-                      Transaction ID / Payment Reference *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={payRefInput}
-                      onChange={(e) => setPayRefInput(e.target.value)}
-                      placeholder="e.g. BK9920184X or last 4 digits"
-                      className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder:text-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
-                    />
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      ref={payFileRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp,image/gif"
-                      className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) readImageFile(f, setPayReceiptData);
-                        e.target.value = '';
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => payFileRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#171717] border border-[#262626] hover:border-[#4A4D55] text-[#E2E2EA] rounded-lg font-medium whitespace-nowrap"
-                    >
-                      <ImagePlus className="w-3.5 h-3.5" />
-                      <span>{payReceiptData ? 'Change Receipt Screenshot' : 'Attach Payment Receipt (Optional)'}</span>
-                    </button>
-                    {payReceiptData && (
+                <div className="rounded-xl border border-[#262626] bg-[#171717] p-3 space-y-2 text-xs">
+                  {!showPayForm ? (
+                    <>
                       <button
                         type="button"
-                        onClick={() => setPayReceiptData(null)}
-                        className="text-[#ff3b3b] hover:underline font-medium"
+                        disabled={busyAction}
+                        onClick={() => setShowPayForm(true)}
+                        className="w-full h-10 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors"
                       >
-                        Remove image
+                        Transferred, Notify Seller
                       </button>
-                    )}
-                  </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={focusChat}
+                          className="h-9 inline-flex items-center justify-center gap-1.5 bg-[#0d0d0d] border border-[#262626] hover:border-[#4A4D55] text-[#E2E2EA] font-medium rounded-lg transition-colors"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          Chat with Seller
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyAction}
+                          onClick={handleCancelOrder}
+                          className="h-9 bg-[#0d0d0d] border border-[#262626] hover:bg-[#262626] disabled:opacity-60 text-[#9B8F79] hover:text-[#E2E2EA] font-medium rounded-lg transition-colors"
+                        >
+                          {busyAction ? 'Cancelling...' : 'Cancel Order'}
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <form onSubmit={handleMarkPaid} className="space-y-2">
+                      <p className="text-[11px] text-[#D3C5AC] leading-snug">
+                        Add the transaction ID from your {order.payment_method} transfer so{' '}
+                        {order.seller_name} can verify it.
+                      </p>
+                      <input
+                        type="text"
+                        required
+                        autoFocus
+                        value={payRefInput}
+                        onChange={(e) => setPayRefInput(e.target.value)}
+                        placeholder="TrxID or last 4 digits"
+                        className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#0d0d0d] text-[#E2E2EA] placeholder:text-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      />
 
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <button
-                      type="submit"
-                      disabled={busyAction}
-                      className="flex-1 h-10 px-4 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors whitespace-nowrap"
-                    >
-                      {busyAction ? 'Notifying Seller...' : 'Transferred, Notify Seller'}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busyAction}
-                      onClick={handleCancelOrder}
-                      className="h-10 px-4 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] font-medium rounded-lg whitespace-nowrap"
-                    >
-                      Cancel Order
-                    </button>
-                  </div>
-                </form>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          ref={payFileRef}
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) readImageFile(f, setPayReceiptData);
+                            e.target.value = '';
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => payFileRef.current?.click()}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#0d0d0d] border border-[#262626] hover:border-[#4A4D55] text-[#E2E2EA] rounded-lg font-medium whitespace-nowrap"
+                        >
+                          <ImagePlus className="w-3.5 h-3.5" />
+                          <span>{payReceiptData ? 'Receipt attached' : 'Attach receipt'}</span>
+                        </button>
+                        {payReceiptData && (
+                          <button
+                            type="button"
+                            onClick={() => setPayReceiptData(null)}
+                            className="text-[#ff3b3b] hover:underline font-medium"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-0.5">
+                        <button
+                          type="submit"
+                          disabled={busyAction}
+                          className="flex-1 h-10 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors whitespace-nowrap"
+                        >
+                          {busyAction ? 'Notifying...' : 'Confirm & Notify'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyAction}
+                          onClick={() => setShowPayForm(false)}
+                          className="h-10 px-3 bg-[#0d0d0d] border border-[#262626] hover:bg-[#262626] text-[#9B8F79] hover:text-[#E2E2EA] font-medium rounded-lg whitespace-nowrap"
+                        >
+                          Back
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
               )}
 
               {amBuyer && order.status === 'PAID' && (
@@ -961,6 +1027,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     <ImagePlus className="w-4 h-4" />
                   </button>
                   <input
+                    ref={chatInputRef}
                     type="text"
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
