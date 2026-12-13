@@ -109,6 +109,13 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const [showDisputeBox, setShowDisputeBox] = useState(false);
   const [disputeReason, setDisputeReason] = useState('');
 
+  // Full Appeal / Dispute screen
+  const [showDisputeView, setShowDisputeView] = useState(false);
+  const [appealReasonKey, setAppealReasonKey] = useState('unreleased');
+  const [appealDetails, setAppealDetails] = useState('');
+  const [appealProof, setAppealProof] = useState<string | null>(null);
+  const [appealProofName, setAppealProofName] = useState('');
+
   // Action busy state
   const [busyAction, setBusyAction] = useState(false);
 
@@ -136,6 +143,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const chatInputRef = useRef<HTMLInputElement | null>(null);
   const chatFileRef = useRef<HTMLInputElement | null>(null);
   const payFileRef = useRef<HTMLInputElement | null>(null);
+  const appealFileRef = useRef<HTMLInputElement | null>(null);
   const leftColRef = useRef<HTMLDivElement | null>(null);
 
   const copyToClipboard = (key: string, value?: string | null) => {
@@ -416,8 +424,63 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     }
   };
 
-  const handleSendMessage = async (customText?: string) => {
-    const textToSend = (customText !== undefined ? customText : chatText).trim();
+  const appealReasons = [
+    {
+      key: 'unreleased',
+      label: amBuyer ? "Paid, but seller hasn't released crypto" : 'Buyer marked paid but funds not received',
+    },
+    { key: 'amount', label: 'Incorrect payment amount' },
+    { key: 'unresponsive', label: amBuyer ? 'Seller unresponsive in chat' : 'Buyer unresponsive in chat' },
+    { key: 'other', label: 'Other issue' },
+  ];
+
+  const handleSubmitAppeal = async () => {
+    setError(null);
+    setSuccessMsg(null);
+    setBusyAction(true);
+    try {
+      if (appealProof) {
+        const proofRes = await apiFetch<{ message: P2PMessage }>(`/api/p2p/orders/${order.id}/messages`, {
+          method: 'POST',
+          body: JSON.stringify({
+            body: 'Payment proof attached for my appeal.',
+            attachment_data: appealProof,
+          }),
+        });
+        if (proofRes.message) {
+          setMessages((prev) =>
+            prev.some((m) => m.id === proofRes.message!.id) ? prev : [...prev, proofRes.message!],
+          );
+        }
+      }
+
+      const reasonLabel = appealReasons.find((r) => r.key === appealReasonKey)?.label || 'Other issue';
+      const composedReason = appealDetails.trim()
+        ? `${reasonLabel} — ${appealDetails.trim()}`
+        : reasonLabel;
+      const res = await apiFetch<{ order: P2POrder; message?: P2PMessage }>(
+        `/api/p2p/orders/${order.id}/dispute`,
+        { method: 'POST', body: JSON.stringify({ reason: composedReason }) },
+      );
+      setOrder(res.order);
+      if (res.message) {
+        setMessages((prev) => (prev.some((m) => m.id === res.message!.id) ? prev : [...prev, res.message!]));
+      }
+      setShowDisputeView(false);
+      setShowDisputeBox(false);
+      setAppealDetails('');
+      setAppealProof(null);
+      setAppealProofName('');
+      setSuccessMsg('Appeal submitted. Escrow stays frozen until Master Admin resolves it.');
+      await onOrderUpdated(res.order);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to submit appeal.');
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleSendMessage = async (customText?: string) => {    const textToSend = (customText !== undefined ? customText : chatText).trim();
     const imgToSend = customText !== undefined ? null : chatImage;
     if (!textToSend && !imgToSend) return;
 
@@ -499,7 +562,204 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-5xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl"
         >
-          {showCancelledView ? (
+          {showDisputeView ? (
+            <div className="flex flex-col flex-1 min-h-0">
+              {/* Appeal / Dispute header */}
+              <div className="px-3 py-2.5 bg-[#0d0d0d] border-b border-[#262626] flex items-center justify-between gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowDisputeView(false)}
+                  aria-label="Back to order"
+                  className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <h3 className="text-sm font-bold text-[#E2E2EA]">Appeal / Dispute</h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDisputeView(false);
+                    onContactSupport?.();
+                  }}
+                  aria-label="Help"
+                  className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                >
+                  <Info className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-6 space-y-4 w-full max-w-md mx-auto">
+                {/* Order reference */}
+                <div className="bg-[#171717] border border-[#262626] rounded-xl p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-[#9B8F79] font-mono-tabular">Order #{order.id}</span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F0B90B]/12 border border-[#F0B90B]/30 text-[#F0B90B] text-[10px] font-semibold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B]" />
+                      Appeal / Dispute
+                    </span>
+                  </div>
+                  <div>
+                    <p className="text-base font-bold text-[#E2E2EA] font-mono-tabular">
+                      {amBuyer ? 'Buy' : 'Sell'} {formatUsd(order.amount_vusd)} USDT
+                    </p>
+                    <p className="text-[11px] text-[#9B8F79] font-mono-tabular mt-0.5">
+                      Total: {formatFiatAmount(order.fiat_total, cur)} {cur}
+                    </p>
+                  </div>
+                  <div className="pt-2.5 border-t border-[#262626] flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-[#9B8F79]">Merchant</span>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#E2E2EA] min-w-0">
+                      <span className="truncate">{counterpartyName}</span>
+                      <ShieldCheck className="w-4 h-4 text-[#F0B90B] shrink-0" />
+                    </span>
+                  </div>
+                </div>
+
+                {/* Reason */}
+                <div className="space-y-2">
+                  <h4 className="text-xs font-semibold text-[#E2E2EA]">Reason for Appeal</h4>
+                  <div className="space-y-2" role="radiogroup" aria-label="Reason for Appeal">
+                    {appealReasons.map((reason) => {
+                      const active = appealReasonKey === reason.key;
+                      return (
+                        <button
+                          key={reason.key}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setAppealReasonKey(reason.key)}
+                          className={`w-full flex items-center justify-between gap-3 p-3 rounded-xl border text-left transition-colors ${
+                            active
+                              ? 'bg-[#171717] border-[#F0B90B]'
+                              : 'bg-[#0d0d0d] border-[#262626] hover:bg-[#171717]'
+                          }`}
+                        >
+                          <span
+                            className={`text-xs ${active ? 'text-[#E2E2EA]' : 'text-[#9B8F79]'}`}
+                          >
+                            {reason.label}
+                          </span>
+                          <span
+                            className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                              active
+                                ? 'border-[#F0B90B] bg-[#F0B90B]'
+                                : 'border-[#4A4D55]'
+                            }`}
+                          >
+                            {active && <span className="w-2 h-2 rounded-full bg-black" />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Proof upload */}
+                <div className="space-y-2">
+                  <h4 className="text-xs font-semibold text-[#E2E2EA]">Upload Payment Proof</h4>
+                  <input
+                    ref={appealFileRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) {
+                        readImageFile(f, setAppealProof);
+                        setAppealProofName(f.name || 'payment_proof.jpg');
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => appealFileRef.current?.click()}
+                    className="w-full rounded-xl border border-dashed border-[#3a3a3a] bg-[#0d0d0d] hover:bg-[#171717] hover:border-[#F0B90B]/60 transition-colors px-4 py-5 text-center"
+                  >
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="w-10 h-10 rounded-full bg-[#262626] flex items-center justify-center">
+                        <ImagePlus className="w-5 h-5 text-[#F0B90B]" />
+                      </div>
+                      <p className="text-[11px] text-[#9B8F79]">
+                        Tap to upload bank receipt or screenshot
+                      </p>
+                    </div>
+                  </button>
+                  {appealProof && (
+                    <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#171717] border border-[#262626] max-w-full">
+                      <ImagePlus className="w-4 h-4 text-[#F0B90B] shrink-0" />
+                      <span className="text-[11px] text-[#E2E2EA] truncate">{appealProofName}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppealProof(null);
+                          setAppealProofName('');
+                        }}
+                        aria-label="Remove attached file"
+                        className="ml-1 text-[#9B8F79] hover:text-[#E2E2EA] shrink-0"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Details */}
+                <div className="space-y-2">
+                  <label htmlFor="appeal-details" className="block text-xs font-semibold text-[#E2E2EA]">
+                    Additional Details
+                  </label>
+                  <textarea
+                    id="appeal-details"
+                    rows={4}
+                    value={appealDetails}
+                    onChange={(e) => setAppealDetails(e.target.value)}
+                    placeholder="Describe the issue clearly for our support team..."
+                    className="w-full rounded-lg bg-[#0d0d0d] border border-[#262626] focus:border-[#F0B90B] text-[#E2E2EA] placeholder:text-[#9B8F79] text-xs p-3 resize-none outline-none transition-colors"
+                  />
+                </div>
+
+                {/* Escrow notice */}
+                <div className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-[#171717] border border-[#262626]">
+                  <ShieldCheck className="w-4 h-4 text-[#3FE397] shrink-0 mt-0.5" />
+                  <p className="text-[11px] leading-relaxed text-[#9B8F79]">
+                    <span className="text-[#E2E2EA] font-medium">
+                      {formatUsd(order.amount_vusd)} USDT
+                    </span>{' '}
+                    is locked in P2P Escrow. Support typically responds within 15–30 minutes.
+                  </p>
+                </div>
+
+                {error && (
+                  <p className="text-[11px] text-[#ff3b3b] bg-[#ff3b3b]/10 border border-[#ff3b3b]/30 rounded-lg px-3 py-2">
+                    {error}
+                  </p>
+                )}
+              </div>
+
+              {/* Sticky actions */}
+              <div className="shrink-0 bg-[#0d0d0d]/95 border-t border-[#262626] px-4 pt-3 pb-4 space-y-2.5 w-full max-w-md mx-auto">
+                <button
+                  type="button"
+                  disabled={busyAction}
+                  onClick={handleSubmitAppeal}
+                  className="w-full h-11 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-black text-sm font-bold transition-colors"
+                >
+                  {busyAction ? 'Submitting...' : 'Submit Appeal'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDisputeView(false);
+                    requestAnimationFrame(() => focusChat());
+                  }}
+                  className="w-full h-10 rounded-lg bg-[#171717] border border-[#262626] hover:bg-[#262626] text-[#E2E2EA] text-xs font-semibold transition-colors"
+                >
+                  Back to Order Chat
+                </button>
+              </div>
+            </div>
+          ) : showCancelledView ? (
             <div className="flex flex-col flex-1 min-h-0">
               {/* Cancelled screen header */}
               <div className="px-3 py-2.5 bg-[#0d0d0d] border-b border-[#262626] flex items-center justify-between gap-2 shrink-0">
@@ -1223,9 +1483,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setShowDisputeBox(true);
+                    setShowDisputeView(true);
                     setShowReleasingView(false);
-                    requestAnimationFrame(() => scrollToPayment());
                   }}
                   className="w-full h-10 rounded-lg bg-[#171717] border border-[#262626] hover:bg-[#262626] text-[#E2E2EA] text-xs font-semibold transition-colors"
                 >
@@ -1558,7 +1817,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   {!showDisputeBox && (
                     <button
                       type="button"
-                      onClick={() => setShowDisputeBox(true)}
+                      onClick={() => setShowDisputeView(true)}
                       className="text-[#ff3b3b] font-semibold hover:underline"
                     >
                       Seller not releasing? Open dispute
@@ -1629,7 +1888,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     {!showDisputeBox && (
                       <button
                         type="button"
-                        onClick={() => setShowDisputeBox(true)}
+                        onClick={() => setShowDisputeView(true)}
                         className="h-10 px-3.5 border border-[#ff3b3b]/40 bg-[#ff3b3b]/10 hover:bg-[#ff3b3b]/20 text-[#ff3b3b] font-semibold rounded-lg whitespace-nowrap"
                       >
                         Not Received (Dispute)
