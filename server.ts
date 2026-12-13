@@ -3726,7 +3726,7 @@ async function startServer() {
   // 4. SPOT TRADING & POSITIONS
   // ---------------------------------------------------------------------------
 
-  // Binance P2P USDT/BDT reference rate (cached for 5 minutes)
+  // Binance P2P USDT/BDT reference rate: lowest of the top 2 sell ads (cached 5 minutes)
   let usdtBdtRateCache: { rate: number; source: 'binance-p2p' | 'fallback'; fetchedAt: number } | null = null;
 
   app.get('/api/rates/usdt-bdt', ah(async (_req, res) => {
@@ -3745,7 +3745,7 @@ async function startServer() {
           body: JSON.stringify({
             fiat: 'BDT',
             page: 1,
-            rows: 5,
+            rows: 2,
             tradeType: 'SELL',
             asset: 'USDT',
             countries: [],
@@ -3763,10 +3763,11 @@ async function startServer() {
           .map((row) => Number(row?.adv?.price))
           .filter((price) => Number.isFinite(price) && price > 0)
           .sort((a, b) => a - b);
-        const median = prices.length > 0 ? prices[Math.floor(prices.length / 2)] : 0;
-        if (response.ok && median > 0) {
+        // Lowest of the top 2 ads — gives buyers/display the best available rate.
+        const bestPrice = prices.length > 0 ? prices[0] : 0;
+        if (response.ok && bestPrice > 0) {
           usdtBdtRateCache = {
-            rate: Number(median.toFixed(4)),
+            rate: Number(bestPrice.toFixed(4)),
             source: 'binance-p2p',
             fetchedAt: now,
           };
