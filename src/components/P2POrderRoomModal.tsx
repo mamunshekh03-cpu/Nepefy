@@ -619,6 +619,12 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       : []),
   ].filter((row) => Boolean(row.value));
 
+  // Latest receipt uploaded by the buyer (shown to the seller for verification)
+  const buyerReceipt =
+    [...messages]
+      .reverse()
+      .find((m) => m.attachment_data && m.sender_id === order.buyer_id)?.attachment_data || null;
+
   const cancelledReason =
     order.admin_resolution_note ||
     order.dispute_reason ||
@@ -1710,36 +1716,57 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                         e.target.value = '';
                       }}
                     />
-                    <button
-                      type="button"
-                      onClick={() => payFileRef.current?.click()}
-                      className="w-full rounded-xl border border-dashed border-[#3a3a3a] bg-[#171717] hover:bg-[#1f1f1f] hover:border-[#F0B90B]/60 transition-colors px-4 py-5 text-center"
-                    >
-                      <div className="flex flex-col items-center gap-2">
-                        <div className="w-10 h-10 rounded-full bg-[#262626] flex items-center justify-center">
-                          <ImagePlus className="w-5 h-5 text-[#F0B90B]" />
+                    {payReceiptData ? (
+                      <div className="rounded-xl border border-[#3a3a3a] bg-[#171717] px-3.5 py-3">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={payReceiptData}
+                            alt="Payment receipt"
+                            className="w-12 h-12 rounded-lg object-cover border border-[#262626] shrink-0"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium text-[#E2E2EA] truncate">
+                              {payReceiptName || 'Receipt attached'}
+                            </p>
+                            <p className="text-[11px] text-[#3FE397]">Receipt ready to send</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => payFileRef.current?.click()}
+                            className="h-8 px-3 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-black text-[11px] font-bold shrink-0 transition-colors"
+                          >
+                            Attach
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPayReceiptData(null);
+                              setPayReceiptName('');
+                            }}
+                            aria-label="Remove receipt"
+                            className="p-1.5 text-[#9B8F79] hover:text-[#ff3b3b] shrink-0 transition-colors"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
                         </div>
-                        <p className="text-[11px] text-[#9B8F79]">Tap to upload payment receipt screenshot</p>
                       </div>
-                    </button>
-                    {payReceiptData && (
-                      <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#171717] border border-[#262626] max-w-full">
-                        <ImagePlus className="w-4 h-4 text-[#F0B90B] shrink-0" />
-                        <span className="text-[11px] text-[#E2E2EA] truncate">
-                          {payReceiptName || 'Receipt attached'}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPayReceiptData(null);
-                            setPayReceiptName('');
-                          }}
-                          aria-label="Remove receipt"
-                          className="ml-1 text-[#9B8F79] hover:text-[#E2E2EA] shrink-0"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => payFileRef.current?.click()}
+                        className="w-full rounded-xl border border-dashed border-[#3a3a3a] bg-[#171717] hover:bg-[#1f1f1f] hover:border-[#F0B90B]/60 transition-colors px-4 py-5 text-center"
+                      >
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="w-10 h-10 rounded-full bg-[#262626] flex items-center justify-center">
+                            <ImagePlus className="w-5 h-5 text-[#F0B90B]" />
+                          </div>
+                          <p className="text-[11px] text-[#9B8F79]">Tap to upload payment receipt screenshot</p>
+                          <span className="inline-flex items-center gap-1.5 h-7 px-3.5 rounded-lg bg-[#F0B90B] text-black text-[11px] font-bold">
+                            <ImagePlus className="w-3.5 h-3.5" />
+                            Attach
+                          </span>
+                        </div>
+                      </button>
                     )}
                   </div>
 
@@ -2366,6 +2393,48 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                         <span className="font-bold text-[#E2E2EA]">{formatFiatAmount(order.fiat_total, cur)} {cur}</span> in your {order.payment_method} before releasing.
                       </p>
                     </div>
+                  </div>
+
+                  {/* Buyer payment proof: TrxID + receipt (seller verification) */}
+                  <div className="rounded-lg bg-[#171717] border border-[#3FE397]/30 p-2.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-[#9B8F79]">Buyer TrxID / Reference</span>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard('payment-reference', order.payment_reference)}
+                        className="inline-flex items-center gap-1.5 text-[#E2E2EA] hover:text-[#F0B90B] transition-colors"
+                      >
+                        <span className="text-xs font-mono-tabular font-bold text-[#F0B90B]">
+                          {order.payment_reference || '—'}
+                        </span>
+                        {copiedKey === 'payment-reference' ? (
+                          <Check className="w-3.5 h-3.5 text-[#3FE397]" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5 text-[#9B8F79]" />
+                        )}
+                      </button>
+                    </div>
+                    {buyerReceipt ? (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewImg(buyerReceipt)}
+                        className="block w-full text-left group"
+                      >
+                        <img
+                          src={buyerReceipt}
+                          alt="Buyer payment receipt"
+                          className="w-full max-h-44 object-contain rounded-lg border border-[#262626] bg-black"
+                        />
+                        <span className="mt-1 block text-[10px] text-[#9B8F79] group-hover:text-[#F0B90B] transition-colors">
+                          Buyer receipt — tap to view full size
+                        </span>
+                      </button>
+                    ) : (
+                      <p className="text-[11px] leading-relaxed text-[#9B8F79]">
+                        No receipt uploaded by buyer. Match the TrxID above in your {order.payment_method}{' '}
+                        account before releasing.
+                      </p>
+                    )}
                   </div>
 
                   <label className="flex items-start gap-2 cursor-pointer select-none bg-[#171717] border border-[#3FE397]/30 rounded-lg p-2.5">
