@@ -230,10 +230,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const priceByAsset = new Map<string, number>();
   const priceBySymbol = new Map<string, number>();
   const marketByAsset = new Map<string, MarketPair>();
+  const marketBySymbol = new Map<string, MarketPair>();
   markets.forEach((m) => {
     priceByAsset.set(m.base_asset, m.current_price);
     priceBySymbol.set(m.symbol, m.current_price);
     marketByAsset.set(m.base_asset, m);
+    marketBySymbol.set(m.symbol, m);
   });
 
   const portfolioValue = holdings.reduce((acc, h) => {
@@ -308,7 +310,47 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const roundedRealizedToday = Number(realizedTodayPnl.toFixed(2));
   const unrealizedPnl = Math.abs(roundedUnrealized) < 0.005 ? 0 : roundedUnrealized;
   const cleanRealizedTodayPnl = Math.abs(roundedRealizedToday) < 0.005 ? 0 : roundedRealizedToday;
-  const rawTodayPnl = Number((unrealizedPnl + cleanRealizedTodayPnl + stakingProfitToday).toFixed(2));
+
+  // "Today's Profit" / "24h PnL" must be the account's change over the last 24h,
+  // not the whole unrealized gain since purchase. Open holdings, escrowed limit
+  // sells and leveraged positions are therefore marked with each market's 24h
+  // price change; realized trades and staking accruals already happened today.
+  const ratio24h = (pct?: number): number => {
+    const r = Number(pct || 0) / 100;
+    return Number.isFinite(r) && r > -1 ? r : 0;
+  };
+  const valueChange24h = (value: number, pct?: number): number => {
+    const r = ratio24h(pct);
+    return Number((value * (r / (1 + r))).toFixed(2));
+  };
+
+  const holdingsChange24h = holdings.reduce((acc, h) => {
+    const livePrice = priceByAsset.get(h.asset) ?? h.avg_entry_price;
+    return acc + valueChange24h(h.quantity * livePrice, marketByAsset.get(h.asset)?.change_24h_pct);
+  }, 0);
+
+  const escrowedLimitSellChange24h = escrowedLimitSellOrders.reduce((acc, t) => {
+    const livePrice = priceBySymbol.get(t.symbol) ?? t.entry_price;
+    return acc + valueChange24h(Number(t.quantity || 0) * livePrice, marketBySymbol.get(t.symbol)?.change_24h_pct);
+  }, 0);
+
+  const positionsChange24h = openPositions.reduce((acc, t) => {
+    if (t.admin_override === 'FORCE_WIN') return acc + Number((t.amount_usd * 0.35).toFixed(2));
+    if (t.admin_override === 'FORCE_LOSS') return acc + Number((-t.amount_usd * 0.45).toFixed(2));
+    const r = ratio24h(marketBySymbol.get(t.symbol)?.change_24h_pct);
+    const directional = t.side === 'LONG' ? r : -r;
+    return acc + Number(Math.max(-t.amount_usd, t.amount_usd * directional * 5).toFixed(2));
+  }, 0);
+
+  const rawTodayPnl = Number(
+    (
+      holdingsChange24h +
+      escrowedLimitSellChange24h +
+      positionsChange24h +
+      cleanRealizedTodayPnl +
+      stakingProfitToday
+    ).toFixed(2)
+  );
   const todayPnl = Math.abs(rawTodayPnl) < 0.005 ? 0 : rawTodayPnl;
 
   const activeStakedPrincipal = stakingPositions
