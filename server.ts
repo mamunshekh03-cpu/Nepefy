@@ -3726,12 +3726,19 @@ async function startServer() {
   // 4. SPOT TRADING & POSITIONS
   // ---------------------------------------------------------------------------
 
-  // Binance P2P USDT/BDT reference rate: average of the top 3 sell ads (cached 5 minutes)
-  let usdtBdtRateCache: { rate: number; source: 'binance-p2p' | 'fallback'; fetchedAt: number } | null = null;
+  // Binance P2P USDT/BDT reference rate: average of the 3 lowest-priced sell
+  // ads (merchants selling USDT) on the live Binance P2P market (cached 2 minutes).
+  const BDT_RATE_TTL_MS = 2 * 60 * 1000;
+  let usdtBdtRateCache: {
+    rate: number;
+    source: 'binance-p2p' | 'fallback';
+    fetchedAt: number;
+    lowest3?: number[];
+  } | null = null;
 
   app.get('/api/rates/usdt-bdt', ah(async (_req, res) => {
     const now = Date.now();
-    if (!usdtBdtRateCache || now - usdtBdtRateCache.fetchedAt > 5 * 60 * 1000) {
+    if (!usdtBdtRateCache || now - usdtBdtRateCache.fetchedAt > BDT_RATE_TTL_MS) {
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 8000);
@@ -3745,7 +3752,7 @@ async function startServer() {
           body: JSON.stringify({
             fiat: 'BDT',
             page: 1,
-            rows: 10,
+            rows: 20,
             tradeType: 'SELL',
             asset: 'USDT',
             countries: [],
@@ -3757,9 +3764,10 @@ async function startServer() {
         });
         clearTimeout(timer);
         const payload = (await response.json()) as {
-          data?: Array<{ adv?: { price?: string } }>;
+          data?: Array<{ adv?: { price?: string; tradableQuantity?: string | number } }>;
         };
         const prices = (payload?.data || [])
+          .filter((row) => Number(row?.adv?.tradableQuantity ?? 1) > 0)
           .map((row) => Number(row?.adv?.price))
           .filter((price) => Number.isFinite(price) && price > 0)
           .sort((a, b) => a - b)
@@ -3771,6 +3779,7 @@ async function startServer() {
             rate: Number(avgPrice.toFixed(4)),
             source: 'binance-p2p',
             fetchedAt: now,
+            lowest3: prices.map((price) => Number(price.toFixed(4))),
           };
         }
       } catch (error) {
@@ -3778,7 +3787,7 @@ async function startServer() {
       }
       if (!usdtBdtRateCache) {
         usdtBdtRateCache = { rate: 130.0, source: 'fallback', fetchedAt: now };
-      } else if (usdtBdtRateCache.fetchedAt < now - 5 * 60 * 1000) {
+      } else if (usdtBdtRateCache.fetchedAt < now - BDT_RATE_TTL_MS) {
         // Keep serving the last good rate while the upstream is unreachable.
         usdtBdtRateCache = { ...usdtBdtRateCache, fetchedAt: now };
       }
@@ -3787,6 +3796,8 @@ async function startServer() {
       pair: 'USDT/BDT',
       rate: usdtBdtRateCache.rate,
       source: usdtBdtRateCache.source,
+      method: 'binance-p2p-top3-lowest-average',
+      lowest3: usdtBdtRateCache.lowest3 || [],
       updatedAt: new Date(usdtBdtRateCache.fetchedAt).toISOString(),
     });
   }));
