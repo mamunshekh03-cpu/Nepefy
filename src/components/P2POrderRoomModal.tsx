@@ -360,7 +360,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const amSeller = order.seller_id === user.id;
   const counterpartyName = amBuyer ? order.seller_name : order.buyer_name;
   const cur = String(order.fiat_currency || 'USD').toUpperCase();
-  // Escrow networking fee captured on the order. It is funded from the seller's
+  // Escrow fee captured on the order. It is funded from the seller's
   // escrow lock (platform revenue) — shown here so both sides see the full cost.
   const networkingFee = Number(order.fee_usd || 0);
   const countdown = useMemo(() => formatCountdown(order.expires_at, nowMs), [order.expires_at, nowMs]);
@@ -1960,7 +1960,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 {networkingFee > 0 && (
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span className="text-[#9B8F79]">
-                      P2P Networking fee
+                      Escrow fee
                       {amBuyer && <span className="text-[#9B8F79]/70"> · seller-paid</span>}
                     </span>
                     <span className="font-mono-tabular text-[#E2E2EA]">
