@@ -2,10 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BellRing,
   Check,
+  CheckCheck,
   CheckCircle2,
   Clock,
   Copy,
   ImagePlus,
+  Info,
   MessageSquare,
   Send,
   ShieldCheck,
@@ -104,6 +106,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const chatInputRef = useRef<HTMLInputElement | null>(null);
   const chatFileRef = useRef<HTMLInputElement | null>(null);
   const payFileRef = useRef<HTMLInputElement | null>(null);
+  const leftColRef = useRef<HTMLDivElement | null>(null);
 
   const copyToClipboard = (key: string, value?: string | null) => {
     if (!value) return;
@@ -115,6 +118,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const focusChat = () => {
     chatInputRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     chatInputRef.current?.focus();
+  };
+
+  const scrollToPayment = () => {
+    leftColRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -519,7 +526,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
           {/* Split Body: Left = Escrow & Payment Controls | Right = Real-Time User-to-User Chat */}
           <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden">
             {/* LEFT COLUMN */}
-            <div className="lg:col-span-5 shrink-0 lg:shrink max-h-[42vh] lg:max-h-none overflow-y-auto p-4 space-y-3 border-b lg:border-b-0 lg:border-r border-[#262626]">
+            <div
+              ref={leftColRef}
+              className="lg:col-span-5 shrink-0 lg:shrink max-h-[42vh] lg:max-h-none overflow-y-auto p-4 space-y-3 border-b lg:border-b-0 lg:border-r border-[#262626]"
+            >
               {/* Amount header */}
               <div className="rounded-xl border border-[#262626] bg-[#171717] px-3.5 py-3">
                 <div className="flex items-center justify-between text-[11px] text-[#9B8F79]">
@@ -875,18 +885,76 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
             {/* RIGHT COLUMN: LIVE USER-TO-USER CHAT BOX */}
             <div className="lg:col-span-7 flex flex-col flex-1 min-h-0 bg-[#0a0a0a]">
-              <div className="px-4 py-3 border-b border-[#262626] flex items-center justify-between bg-[#0d0d0d] shrink-0">
-                <div className="flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-[#F0B90B]" />
-                  <span className="text-xs font-semibold text-[#E2E2EA]">
-                    Live Escrow Chat with {counterpartyName}
-                  </span>
+              {/* Chat header: counterparty */}
+              <div className="px-3.5 py-2.5 border-b border-[#262626] flex items-center justify-between gap-2 bg-[#0d0d0d] shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-[#171717] border border-[#262626] shrink-0">
+                    <span className="text-xs font-bold text-[#F0B90B]">
+                      {counterpartyName.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#3FE397] ring-2 ring-[#0d0d0d]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs font-bold text-[#E2E2EA] truncate">{counterpartyName}</span>
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
+                    </div>
+                    <p className="text-[11px] text-[#9B8F79] truncate">
+                      Escrow chat · {order.payment_method}
+                    </p>
+                  </div>
                 </div>
-                <span className="text-xs text-[#9B8F79] hidden sm:inline">Admin audited</span>
+                <button
+                  type="button"
+                  onClick={scrollToPayment}
+                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] transition-colors shrink-0"
+                >
+                  <Info className="w-4 h-4" />
+                  <span className="hidden sm:inline">Details</span>
+                </button>
+              </div>
+
+              {/* Pinned order summary banner */}
+              <div className="px-3.5 py-2 bg-[#0d0d0d] border-b border-[#262626] shrink-0">
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-[#171717] border border-[#262626] px-3 py-2">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-bold text-[#3FE397] font-mono-tabular">
+                        {amBuyer ? 'Buy' : 'Sell'} {formatUsd(order.amount_vusd)} USDT
+                      </span>
+                      {order.status === 'ESCROW_LOCKED' && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-semibold font-mono-tabular">
+                          <Clock className="w-3 h-3" />
+                          <span>{countdown.expired ? 'Expired' : countdown.label}</span>
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-[#9B8F79] truncate">
+                      <span className="text-[#E2E2EA] font-medium font-mono-tabular">
+                        {formatFiatAmount(order.fiat_total, cur)} {cur}
+                      </span>{' '}
+                      · {statusLabel}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={scrollToPayment}
+                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-[11px] font-bold transition-colors"
+                  >
+                    View Payment
+                  </button>
+                </div>
               </div>
 
               {/* Message Feed */}
-              <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#000000]/60">
+              <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#000000]/60">
+                <div className="flex items-start gap-2.5 rounded-xl bg-[#171717] border border-[#262626] px-3 py-2.5">
+                  <ShieldCheck className="w-4 h-4 text-[#F0B90B] shrink-0 mt-0.5" />
+                  <p className="text-[11px] leading-relaxed text-[#D3C5AC]">
+                    Protected by P2P Escrow. Never release or cancel orders outside the platform.
+                  </p>
+                </div>
+
                 {loadingChat ? (
                   <div className="text-xs text-[#9B8F79] text-center py-8">Loading chat messages...</div>
                 ) : messages.length === 0 ? (
@@ -906,7 +974,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                               <BellRing className="w-3.5 h-3.5 text-[#F0B90B]" />
                               <span>Escrow Release Alert</span>
                             </span>
-                            <span className="text-xs font-normal text-[#F0B90B]/80">
+                            <span className="text-[10px] font-normal text-[#F0B90B]/80">
                               {formatDateTime(msg.created_at)}
                             </span>
                           </div>
@@ -918,18 +986,15 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     if (msg.msg_type === 'SYSTEM' || msg.sender_role === 'SYSTEM') {
                       return (
                         <div key={msg.id} className="flex justify-center">
-                          <div className="max-w-[92%] bg-[#171717] border border-[#262626] rounded-lg px-3 py-2 text-xs text-[#D3C5AC] text-center leading-relaxed">
-                            <span className="block line-clamp-3">{msg.body}</span>
-                            <span className="block text-xs text-[#9B8F79] mt-0.5">
-                              {formatDateTime(msg.created_at)}
-                            </span>
+                          <div className="max-w-[92%] rounded-full bg-[#171717] border border-[#262626] px-3 py-1.5 text-center">
+                            <p className="text-[11px] leading-snug text-[#9B8F79] line-clamp-2">{msg.body}</p>
                           </div>
                         </div>
                       );
                     }
 
                     const isMine = msg.sender_id === user.id;
-                    const senderTag =
+                    const senderName =
                       msg.sender_role === 'ADMIN'
                         ? 'Master Admin'
                         : isMine
@@ -937,33 +1002,55 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                         : msg.sender_name || counterpartyName;
 
                     return (
-                      <div key={msg.id} className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
-                        <div className="text-xs text-[#9B8F79] mb-1 px-1">
-                          {senderTag} · {formatDateTime(msg.created_at)}
-                        </div>
-                        <div
-                          className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs space-y-2 ${
-                            msg.sender_role === 'ADMIN'
-                              ? 'bg-[#F0B90B] text-[#000000] font-medium'
-                              : isMine
-                              ? 'bg-[#262626] border border-[#4A4D55] text-[#E2E2EA]'
-                              : 'bg-[#171717] border border-[#262626] text-[#E2E2EA]'
-                          }`}
-                        >
-                          {msg.body && <p className="whitespace-pre-wrap break-words leading-relaxed">{msg.body}</p>}
-                          {msg.attachment_data && (
-                            <button
-                              type="button"
-                              onClick={() => setPreviewImg(msg.attachment_data || null)}
-                              className="block overflow-hidden rounded-lg border border-[#262626] bg-[#000000]"
-                            >
-                              <img
-                                src={msg.attachment_data}
-                                alt="Payment receipt"
-                                className="max-h-48 w-auto object-contain"
-                              />
-                            </button>
+                      <div
+                        key={msg.id}
+                        className={`flex flex-col max-w-[88%] ${isMine ? 'items-end ml-auto' : 'items-start'}`}
+                      >
+                        <div className={`flex items-end gap-2 ${isMine ? 'justify-end' : ''}`}>
+                          {!isMine && (
+                            <div className="w-7 h-7 rounded-full bg-[#171717] border border-[#262626] flex items-center justify-center shrink-0 mb-0.5">
+                              <span
+                                className={`text-[10px] font-bold ${
+                                  msg.sender_role === 'ADMIN' ? 'text-[#3FE397]' : 'text-[#F0B90B]'
+                                }`}
+                              >
+                                {senderName.charAt(0).toUpperCase()}
+                              </span>
+                            </div>
                           )}
+                          <div
+                            className={`rounded-2xl px-3.5 py-2.5 text-xs space-y-2 ${
+                              msg.sender_role === 'ADMIN'
+                                ? 'bg-[#F0B90B] text-[#000000] font-medium rounded-bl-sm'
+                                : isMine
+                                ? 'bg-[#F0B90B]/12 border border-[#F0B90B]/25 text-[#E2E2EA] rounded-br-sm'
+                                : 'bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-bl-sm'
+                            }`}
+                          >
+                            {!isMine && msg.sender_role === 'ADMIN' && (
+                              <p className="text-[10px] font-bold uppercase tracking-wide opacity-70">Admin</p>
+                            )}
+                            {msg.body && (
+                              <p className="whitespace-pre-wrap break-words leading-relaxed">{msg.body}</p>
+                            )}
+                            {msg.attachment_data && (
+                              <button
+                                type="button"
+                                onClick={() => setPreviewImg(msg.attachment_data || null)}
+                                className="block overflow-hidden rounded-lg border border-[#262626] bg-[#000000]"
+                              >
+                                <img
+                                  src={msg.attachment_data}
+                                  alt="Payment receipt"
+                                  className="max-h-48 w-auto object-contain"
+                                />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <div className={`flex items-center gap-1 mt-1 px-1 ${isMine ? 'justify-end' : 'pl-9'}`}>
+                          <span className="text-[10px] text-[#9B8F79]">{formatDateTime(msg.created_at)}</span>
+                          {isMine && <CheckCheck className="w-3 h-3 text-[#F0B90B]" />}
                         </div>
                       </div>
                     );
@@ -972,15 +1059,15 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               </div>
 
               {/* Quick Replies + Composer */}
-              <div className="p-3 border-t border-[#262626] bg-[#0a0a0a] space-y-2.5 shrink-0">
-                <div className="flex flex-wrap gap-1.5">
+              <div className="px-3 pt-2.5 pb-3 border-t border-[#262626] bg-[#0a0a0a] space-y-2.5 shrink-0">
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                   {quickReplies.map((q) => (
                     <button
                       key={q}
                       type="button"
                       disabled={sendingMsg}
                       onClick={() => handleSendMessage(q)}
-                      className="text-[11px] leading-[14px] px-2.5 py-1 bg-[#171717] hover:bg-[#262626] border border-[#262626] text-[#D3C5AC] hover:text-[#E2E2EA] rounded-full transition-colors"
+                      className="shrink-0 text-[11px] leading-[14px] px-3 py-1.5 bg-[#171717] hover:bg-[#262626] border border-[#262626] hover:border-[#F0B90B]/60 text-[#D3C5AC] hover:text-[#E2E2EA] rounded-full transition-colors"
                     >
                       {q}
                     </button>
@@ -1022,7 +1109,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     type="button"
                     onClick={() => chatFileRef.current?.click()}
                     title="Attach payment receipt screenshot"
-                    className="h-9 w-9 shrink-0 flex items-center justify-center bg-[#171717] border border-[#262626] hover:border-[#4A4D55] text-[#D3C5AC] hover:text-[#E2E2EA] rounded-lg transition-colors"
+                    aria-label="Attach image"
+                    className="h-10 w-10 shrink-0 flex items-center justify-center bg-[#171717] border border-[#262626] hover:border-[#4A4D55] text-[#D3C5AC] hover:text-[#E2E2EA] rounded-lg transition-colors"
                   >
                     <ImagePlus className="w-4 h-4" />
                   </button>
@@ -1031,16 +1119,16 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     type="text"
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
-                    placeholder={`Message ${counterpartyName}...`}
-                    className="flex-1 h-9 px-3 text-xs bg-[#171717] text-[#E2E2EA] placeholder:text-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                    placeholder="Type a message..."
+                    className="flex-1 min-w-0 h-10 px-3.5 text-xs bg-[#171717] text-[#E2E2EA] placeholder:text-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                   <button
                     type="submit"
                     disabled={sendingMsg || (!chatText.trim() && !chatImage)}
-                    className="h-9 px-3.5 inline-flex items-center gap-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#000000] text-xs font-bold rounded-lg transition-colors whitespace-nowrap"
+                    aria-label="Send message"
+                    className="h-10 w-10 shrink-0 inline-flex items-center justify-center bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#000000] rounded-lg transition-colors"
                   >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>{sendingMsg ? 'Sending' : 'Send'}</span>
+                    <Send className="w-4 h-4" />
                   </button>
                 </form>
               </div>
