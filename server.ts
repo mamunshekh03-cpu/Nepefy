@@ -3753,7 +3753,7 @@ async function startServer() {
             fiat: 'BDT',
             page: 1,
             rows: 20,
-            tradeType: 'SELL',
+            tradeType: 'BUY',
             asset: 'USDT',
             countries: [],
             proMerchantAds: false,
