@@ -1462,17 +1462,6 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     {formatUsd(order.amount_vusd)} USDT is locked in Escrow. Please complete payment within
                     the time limit.
                   </p>
-                  {order.status === 'ESCROW_LOCKED' && (
-                    <div className="mt-3.5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0B90B]/12 border border-[#F0B90B]/40">
-                      <Clock className="w-4 h-4 text-[#F0B90B]" />
-                      <span className="text-xs text-[#D9B45B]">
-                        Pay within{' '}
-                        <span className="font-bold font-mono-tabular text-[#F0B90B]">
-                          {countdown.expired ? '00:00' : countdown.label}
-                        </span>
-                      </span>
-                    </div>
-                  )}
                 </div>
 
                 {/* Stepper */}
@@ -1601,17 +1590,17 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 >
                   Proceed to Pay ({formatFiatAmount(order.fiat_total, cur)} {cur})
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    openChatFromScreen();
-                  }}
-                  className="w-full h-12 inline-flex items-center justify-center gap-2 rounded-lg bg-[#171717] border border-[#262626] hover:bg-[#262626] text-[#E2E2EA] text-sm font-semibold transition-colors"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  Chat with {amBuyer ? 'Seller' : 'Buyer'}
-                </button>
-                <div className="flex justify-center pt-0.5">
+                <div className="flex items-stretch gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      openChatFromScreen();
+                    }}
+                    className="flex-[2.2] h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-[#171717] border border-[#262626] hover:bg-[#262626] text-[#E2E2EA] text-sm font-semibold transition-colors"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    Chat with {amBuyer ? 'Seller' : 'Buyer'}
+                  </button>
                   <button
                     type="button"
                     disabled={busyAction}
@@ -1619,7 +1608,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       setShowCreatedView(false);
                       handleCancelOrder();
                     }}
-                    className="px-3 py-1.5 text-[13px] text-[#9B8F79] hover:text-[#ff3b3b] disabled:opacity-60 transition-colors"
+                    className="flex-1 h-11 bg-[#171717] border border-[#262626] hover:bg-[#262626] disabled:opacity-60 text-[#9B8F79] hover:text-[#ff3b3b] text-[11px] font-medium rounded-lg transition-colors"
                   >
                     {busyAction ? 'Cancelling...' : 'Cancel Order'}
                   </button>
