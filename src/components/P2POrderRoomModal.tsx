@@ -360,6 +360,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const amSeller = order.seller_id === user.id;
   const counterpartyName = amBuyer ? order.seller_name : order.buyer_name;
   const cur = String(order.fiat_currency || 'USD').toUpperCase();
+  // Escrow networking fee captured on the order. It is funded from the seller's
+  // escrow lock (platform revenue) — shown here so both sides see the full cost.
+  const networkingFee = Number(order.fee_usd || 0);
   const countdown = useMemo(() => formatCountdown(order.expires_at, nowMs), [order.expires_at, nowMs]);
 
   const sellerSnapshot = useMemo<ParsedPaymentSnapshot | null>(() => {
@@ -1952,6 +1955,21 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <p className="text-[11px] text-[#9B8F79] mt-0.5 font-mono-tabular">
                   for {formatUsd(order.amount_vusd)} USDT · {order.payment_method}
                 </p>
+
+                {networkingFee > 0 && (
+                  <>
+                    <div className="h-px bg-[#262626] my-2.5" />
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-[#9B8F79]">
+                        P2P Networking fee
+                        {amBuyer && <span className="text-[#9B8F79]/70"> · seller-paid</span>}
+                      </span>
+                      <span className="font-mono-tabular text-[#E2E2EA]">
+                        ${formatUsd(networkingFee)} USDT
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Payment details (buyer pays into the seller's account) */}
@@ -2015,17 +2033,15 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       <span className="font-semibold text-[#D3C5AC]">Terms:</span> {order.offer_terms}
                     </p>
                   )}
-                </div>
-              )}
 
-              {amBuyer && (
-                <p className="flex items-start gap-2 text-[11px] leading-snug text-[#9B8F79] bg-[#F0B90B]/8 border border-[#F0B90B]/25 rounded-lg px-3 py-2">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0 mt-0.5" />
-                  <span>
-                    Send exactly {formatFiatAmount(order.fiat_total, cur)} {cur} from your own account. Never
-                    write USDT or crypto in the transfer note.
-                  </span>
-                </p>
+                  <div className="flex items-start gap-2 px-3.5 py-2.5 border-t border-[#262626] bg-[#F0B90B]/[0.06]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0 mt-0.5" />
+                    <span className="text-[11px] leading-snug text-[#D3C5AC]">
+                      Send exactly {formatFiatAmount(order.fiat_total, cur)} {cur} from your own account.
+                      Never write USDT or crypto in the transfer note.
+                    </span>
+                  </div>
+                </div>
               )}
 
               {/* ROLE-SPECIFIC ESCROW CONTROLS */}
@@ -2041,24 +2057,14 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       >
                         Transferred, Notify Seller
                       </button>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={openChat}
-                          className="h-9 inline-flex items-center justify-center gap-1.5 bg-[#0d0d0d] border border-[#262626] hover:border-[#4A4D55] text-[#E2E2EA] font-medium rounded-lg transition-colors"
-                        >
-                          <MessageSquare className="w-3.5 h-3.5" />
-                          Chat with Seller
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busyAction}
-                          onClick={handleCancelOrder}
-                          className="h-9 bg-[#0d0d0d] border border-[#262626] hover:bg-[#262626] disabled:opacity-60 text-[#9B8F79] hover:text-[#E2E2EA] font-medium rounded-lg transition-colors"
-                        >
-                          {busyAction ? 'Cancelling...' : 'Cancel Order'}
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        disabled={busyAction}
+                        onClick={handleCancelOrder}
+                        className="w-full h-9 bg-[#0d0d0d] border border-[#262626] hover:bg-[#262626] disabled:opacity-60 text-[#9B8F79] hover:text-[#E2E2EA] font-medium rounded-lg transition-colors"
+                      >
+                        {busyAction ? 'Cancelling...' : 'Cancel Order'}
+                      </button>
                     </>
                   ) : (
                     <form onSubmit={handleMarkPaid} className="space-y-2">
