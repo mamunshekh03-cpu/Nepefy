@@ -625,6 +625,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
+  // Order history filters (mobile)
+  const [orderStatusFilter, setOrderStatusFilter] = useState<'ALL' | 'PENDING' | 'COMPLETED' | 'CANCELLED'>(
+    'ALL',
+  );
+  const [orderTypeFilter, setOrderTypeFilter] = useState<'ALL' | 'BUY' | 'SELL'>('ALL');
+  const [orderSearchQuery, setOrderSearchQuery] = useState('');
+
   // Market navigation & filters (Binance-style: Buy tab shows SELL offers, Sell tab shows BUY offers)
   const [activeSection, setActiveSection] = useState<
     'MARKET' | 'ORDERS' | 'USER_CENTER' | 'HELP_USER_GUIDE' | 'HELP_ESCROW_RULES' | 'HELP_APPEALS_SUPPORT'
@@ -826,6 +833,29 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     () => (orders ?? []).filter((o) => o.status === 'ESCROW_LOCKED' || o.status === 'PAID' || o.status === 'DISPUTED').length,
     [orders]
   );
+
+  // Mobile order history: status tabs + buy/sell toggle + search
+  const filteredOrders = useMemo(() => {
+    const q = orderSearchQuery.trim().toLowerCase();
+    return (orders ?? []).filter((ord) => {
+      const amBuyer = ord.buyer_id === user.id;
+      const statusGroup =
+        ord.status === 'ESCROW_LOCKED' || ord.status === 'PAID' || ord.status === 'DISPUTED'
+          ? 'PENDING'
+          : ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER'
+          ? 'COMPLETED'
+          : 'CANCELLED';
+      if (orderStatusFilter !== 'ALL' && statusGroup !== orderStatusFilter) return false;
+      if (orderTypeFilter === 'BUY' && !amBuyer) return false;
+      if (orderTypeFilter === 'SELL' && amBuyer) return false;
+      if (q) {
+        const merchant = (amBuyer ? ord.seller_name : ord.buyer_name) || '';
+        const hay = `${ord.id} ${merchant} ${ord.payment_method} usdt`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [orders, user.id, orderStatusFilter, orderTypeFilter, orderSearchQuery]);
 
   // Buy tab = makers SELLING USDT; Sell tab = makers BUYING USDT
   const targetMakerSide = tradeIntent === 'BUY' ? 'SELL' : 'BUY';
@@ -2187,79 +2217,167 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
         /* MY P2P ESCROW ORDERS TAB */
         <section className="space-y-3">
           <div className="border border-[#262626] rounded-lg bg-[#0a0a0a] overflow-hidden">
-            {/* Mobile Escrow Order Cards (< 768px) */}
-            <div className="lg:hidden divide-y divide-[#1f1f1f]">
-              {(orders ?? []).length === 0 ? (
-                <div className="py-10 px-4 text-center text-xs text-[#9B8F79]">
-                  No active or historical P2P escrow orders yet.
-                </div>
-              ) : (
-                (orders ?? []).map((ord) => {
-                  const amBuyer = ord.buyer_id === user.id;
-                  const needsRelease = !amBuyer && ord.status === 'PAID';
-                  const needsPayment = amBuyer && ord.status === 'ESCROW_LOCKED';
+            {/* Mobile Escrow Order History (< 768px) */}
+            <div className="lg:hidden">
+              {/* Status tabs */}
+              <div className="grid grid-cols-4 border-b border-[#262626] bg-[#0a0a0a]">
+                {([
+                  { key: 'ALL', label: 'All' },
+                  { key: 'PENDING', label: 'Pending' },
+                  { key: 'COMPLETED', label: 'Completed' },
+                  { key: 'CANCELLED', label: 'Cancelled' },
+                ] as const).map((tab) => {
+                  const active = orderStatusFilter === tab.key;
                   return (
-                    <div
-                      key={`mob-ord-${ord.id}`}
-                      onClick={() => setActiveOrderRoom(ord)}
-                      className="p-4 space-y-2.5 active:bg-[#171717]/60 cursor-pointer"
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setOrderStatusFilter(tab.key)}
+                      className={`relative py-3 text-xs font-semibold transition-colors ${
+                        active ? 'text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                      }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="text-sm font-semibold text-[#E2E2EA]">
-                            {amBuyer ? 'Buying USDT' : 'Selling USDT'} ·{' '}
-                            <span className="font-mono-tabular">{formatUsd(ord.amount_vusd)} USDT</span>
-                          </div>
-                          <div className="text-xs text-[#9B8F79] truncate">
-                            {amBuyer ? ord.seller_name : ord.buyer_name} · {ord.payment_method}
-                          </div>
-                          <div className="text-xs font-mono-tabular text-[#9B8F79]">{ord.id}</div>
-                        </div>
-                        <span
-                          className={`text-xs font-bold shrink-0 ${
-                            ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER'
-                              ? 'text-[#3FE397]'
-                              : ord.status === 'DISPUTED'
-                              ? 'text-[#ff3b3b]'
-                              : ord.status === 'CANCELLED' || ord.status === 'RESOLVED_SELLER'
-                              ? 'text-[#9B8F79]'
-                              : 'text-[#F0B90B]'
-                          }`}
-                        >
-                          {ord.status}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-2 pt-1">
-                        <div className="text-xs font-mono-tabular text-[#D3C5AC]">
-                          {formatFiatAmount(ord.fiat_total, ord.fiat_currency || 'USD')}{' '}
-                          {String(ord.fiat_currency || 'USD').toUpperCase()}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveOrderRoom(ord);
-                          }}
-                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap ${
-                            needsRelease
-                              ? 'bg-[#00C77E] text-white'
-                              : needsPayment
-                              ? 'bg-[#F0B90B] text-[#000000] font-bold'
-                              : 'border border-[#262626] bg-[#171717] text-[#E2E2EA]'
-                          }`}
-                        >
-                          <MessageSquare className="w-3.5 h-3.5" />
-                          <span>
-                            {needsRelease ? 'Verify & Release' : needsPayment ? 'Pay & Chat' : 'Open Chat'}
-                            {ord.message_count ? ` (${ord.message_count})` : ''}
-                          </span>
-                        </button>
-                      </div>
-                    </div>
+                      {tab.label}
+                      {active && (
+                        <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-[#F0B90B]" />
+                      )}
+                    </button>
                   );
-                })
-              )}
+                })}
+              </div>
+
+              <div className="p-3 space-y-3">
+                {/* Search + buy/sell filter */}
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={orderSearchQuery}
+                      onChange={(e) => setOrderSearchQuery(e.target.value)}
+                      placeholder="Search Order ID or Merchant..."
+                      className="w-full h-10 pl-9 pr-3 rounded-lg bg-[#171717] border border-[#262626] text-xs text-[#E2E2EA] placeholder:text-[#9B8F79] focus:outline-none focus:border-[#F0B90B]"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOrderTypeFilter((prev) => (prev === 'ALL' ? 'BUY' : prev === 'BUY' ? 'SELL' : 'ALL'))
+                    }
+                    className="h-10 px-3 rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap"
+                  >
+                    <ArrowLeftRight className="w-3.5 h-3.5 text-[#F0B90B]" />
+                    <span>
+                      {orderTypeFilter === 'ALL' ? 'Buy / Sell' : orderTypeFilter === 'BUY' ? 'Buy only' : 'Sell only'}
+                    </span>
+                  </button>
+                </div>
+
+                {/* Order cards */}
+                {filteredOrders.length === 0 ? (
+                  <div className="py-12 px-4 text-center space-y-1">
+                    <p className="text-sm font-semibold text-[#E2E2EA]">No orders found</p>
+                    <p className="text-xs text-[#9B8F79]">
+                      Try adjusting your status filter or search query.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {filteredOrders.map((ord) => {
+                      const amBuyer = ord.buyer_id === user.id;
+                      const ordCur = String(ord.fiat_currency || 'USD').toUpperCase();
+                      const cancelStatus = ord.status === 'CANCELLED' || ord.status === 'RESOLVED_SELLER';
+                      const pill =
+                        ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER'
+                          ? { label: 'Completed', cls: 'bg-[#3FE397]/15 text-[#3FE397]' }
+                          : ord.status === 'PAID'
+                          ? { label: 'Releasing', cls: 'bg-[#F0B90B]/15 text-[#F0B90B]' }
+                          : ord.status === 'DISPUTED'
+                          ? { label: 'Disputed', cls: 'bg-[#ff3b3b]/15 text-[#ff3b3b]' }
+                          : ord.status === 'ESCROW_LOCKED'
+                          ? { label: 'Pending Payment', cls: 'bg-[#F0B90B]/15 text-[#F0B90B]' }
+                          : { label: 'Cancelled', cls: 'bg-[#ff3b3b]/15 text-[#ff3b3b]' };
+                      return (
+                        <button
+                          key={`mob-ord-${ord.id}`}
+                          type="button"
+                          onClick={() => setActiveOrderRoom(ord)}
+                          className="w-full text-left bg-[#0d0d0d] border border-[#262626] hover:border-[#333] rounded-xl p-3.5 space-y-2.5 transition-colors"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                className={`text-xs font-semibold ${
+                                  amBuyer ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                                }`}
+                              >
+                                {amBuyer ? 'Buy' : 'Sell'}
+                              </span>
+                              <span className="text-sm font-semibold text-[#E2E2EA]">USDT</span>
+                            </div>
+                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${pill.cls}`}>
+                              {pill.label}
+                            </span>
+                          </div>
+
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-lg font-bold text-[#E2E2EA] font-mono-tabular">
+                              {formatUsd(ord.amount_vusd)} USDT
+                            </span>
+                            <span className="text-sm font-semibold text-[#E2E2EA] font-mono-tabular">
+                              {formatFiatAmount(ord.fiat_total, ordCur)}{' '}
+                              <span className="text-[10px] text-[#9B8F79]">{ordCur}</span>
+                            </span>
+                          </div>
+
+                          <div className="pt-2 border-t border-[#1f1f1f] space-y-1.5 text-xs">
+                            {!cancelStatus && (
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[#9B8F79]">Price</span>
+                                <span className="text-[#E2E2EA] font-mono-tabular">
+                                  {formatFiatAmount(
+                                    Number(ord.fiat_total) / Math.max(Number(ord.amount_vusd), 0.0001),
+                                    ordCur,
+                                  )}{' '}
+                                  <span className="text-[10px] text-[#9B8F79]">{ordCur}</span>
+                                </span>
+                              </div>
+                            )}
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[#9B8F79]">Merchant</span>
+                              <span className="inline-flex items-center gap-1 text-[#E2E2EA] font-medium min-w-0">
+                                <span className="truncate">
+                                  {amBuyer ? ord.seller_name : ord.buyer_name}
+                                </span>
+                                <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[#9B8F79]">
+                                {cancelStatus ? 'Reason' : 'Payment'}
+                              </span>
+                              <span
+                                className={`truncate ${cancelStatus ? 'text-[#ff3b3b]' : 'text-[#E2E2EA]'}`}
+                              >
+                                {cancelStatus
+                                  ? ord.admin_resolution_note || ord.dispute_reason || 'Order cancelled'
+                                  : ord.payment_method}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#1f1f1f]">
+                            <span className="text-[10px] text-[#9B8F79] font-mono-tabular">#{ord.id}</span>
+                            <span className="text-[10px] text-[#9B8F79]">
+                              {formatDateTime(ord.created_at)}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="hidden lg:block overflow-x-auto">
