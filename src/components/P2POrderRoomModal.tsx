@@ -39,6 +39,8 @@ interface P2POrderRoomModalProps {
   startInCreatedView?: boolean;
   /** Navigate to the wallet after a completed trade. */
   onViewWallet?: () => void;
+  /** Open customer support (cancelled order helper). */
+  onContactSupport?: () => void;
 }
 
 interface ParsedPaymentSnapshot {
@@ -80,6 +82,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   onOrderUpdated,
   startInCreatedView = false,
   onViewWallet,
+  onContactSupport,
 }) => {
   const [order, setOrder] = useState<P2POrder>(initialOrder);
   const [showCreatedView, setShowCreatedView] = useState(Boolean(startInCreatedView));
@@ -88,6 +91,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   );
   const isCompletedStatus = initialOrder.status === 'COMPLETED' || initialOrder.status === 'RESOLVED_BUYER';
   const [showCompletedView, setShowCompletedView] = useState(isCompletedStatus);
+  const [showCancelledView, setShowCancelledView] = useState(initialOrder.status === 'CANCELLED');
   const [messages, setMessages] = useState<P2PMessage[]>([]);
   const [loadingChat, setLoadingChat] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -229,8 +233,14 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     if (order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER') {
       setShowCreatedView(false);
       setShowReleasingView(false);
+      setShowCancelledView(false);
       setShowCompletedView(true);
       playNotificationSound('success');
+    }
+    if (order.status === 'CANCELLED') {
+      setShowCreatedView(false);
+      setShowReleasingView(false);
+      setShowCancelledView(true);
     }
   }, [order.status]);
 
@@ -244,6 +254,19 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     setShowCompletedView(false);
     void onOrderUpdated(order);
     onViewWallet?.();
+    onClose();
+  };
+
+  const handleCancelledDismiss = () => {
+    setShowCancelledView(false);
+    void onOrderUpdated(order);
+    onClose();
+  };
+
+  const handleContactSupport = () => {
+    setShowCancelledView(false);
+    void onOrderUpdated(order);
+    onContactSupport?.();
     onClose();
   };
 
@@ -457,6 +480,15 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     { key: 'ref', label: 'Reference', value: order.id, mono: true, highlight: true },
   ].filter((row) => Boolean(row.value));
 
+  const cancelledReason =
+    order.admin_resolution_note ||
+    order.dispute_reason ||
+    (order.dispute_opened_by
+      ? order.dispute_opened_by === order.buyer_id
+        ? 'Cancelled by Buyer'
+        : 'Cancelled by Seller'
+      : 'Payment window expired');
+
   return (
     <>
       <div
@@ -467,7 +499,150 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-5xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl"
         >
-          {showCompletedView ? (
+          {showCancelledView ? (
+            <div className="flex flex-col flex-1 min-h-0">
+              {/* Cancelled screen header */}
+              <div className="px-3 py-2.5 bg-[#0d0d0d] border-b border-[#262626] flex items-center justify-between gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCancelledDismiss}
+                  aria-label="Close"
+                  className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <h3 className="text-sm font-bold text-[#E2E2EA]">Order Cancelled</h3>
+                <button
+                  type="button"
+                  onClick={handleContactSupport}
+                  aria-label="Contact support"
+                  className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                >
+                  <Info className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-5 pb-6 space-y-4 w-full max-w-md mx-auto">
+                {/* Hero */}
+                <div className="flex flex-col items-center text-center">
+                  <div className="relative mb-4 w-20 h-20 rounded-full bg-[#ff3b3b]/15 ring-8 ring-[#ff3b3b]/5 flex items-center justify-center">
+                    <div className="w-14 h-14 rounded-full bg-[#ff3b3b]/25 border border-[#ff3b3b]/40 flex items-center justify-center">
+                      <X className="w-7 h-7 text-[#ff3b3b]" strokeWidth={2.5} />
+                    </div>
+                  </div>
+                  <div className="text-3xl font-bold text-[#E2E2EA] font-mono-tabular tracking-tight">
+                    {formatUsd(order.amount_vusd)} USDT
+                  </div>
+                  <div className="mt-2.5 inline-flex items-center px-3 py-1 rounded-full bg-[#ff3b3b]/15 border border-[#ff3b3b]/30 text-[#ff3b3b] text-[11px] font-semibold">
+                    Cancelled • No Funds Deducted
+                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-[#9B8F79] max-w-[280px]">
+                    This P2P {amBuyer ? 'buy' : 'sell'} order was cancelled. No funds were deducted.
+                  </p>
+                </div>
+
+                {/* Summary */}
+                <div className="bg-[#171717] border border-[#262626] rounded-xl p-4 space-y-3 text-xs">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-[#262626]">
+                    <span className="text-sm font-semibold text-[#E2E2EA]">Order Summary</span>
+                    <span className="px-2 py-0.5 rounded bg-[#262626] text-[10px] text-[#9B8F79] font-semibold">
+                      {amBuyer ? 'Buy' : 'Sell'} USDT
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Order Number</span>
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard('order-id', order.id)}
+                      className="inline-flex items-center gap-1.5 text-[#E2E2EA] hover:text-[#F0B90B] transition-colors font-mono-tabular"
+                    >
+                      <span>#{order.id}</span>
+                      {copiedKey === 'order-id' ? (
+                        <Check className="w-3.5 h-3.5 text-[#3FE397]" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5 text-[#9B8F79]" />
+                      )}
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Fiat Amount</span>
+                    <span className="text-sm font-semibold text-[#E2E2EA] font-mono-tabular">
+                      {formatFiatAmount(order.fiat_total, cur)} {cur}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Price</span>
+                    <span className="text-[#E2E2EA] font-mono-tabular">
+                      {formatFiatAmount(
+                        Number(order.fiat_total) / Math.max(Number(order.amount_vusd), 0.0001),
+                        cur,
+                      )}{' '}
+                      <span className="text-[10px] text-[#9B8F79]">{cur}</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Crypto Amount</span>
+                    <span className="text-sm font-semibold text-[#E2E2EA] font-mono-tabular">
+                      {formatUsd(order.amount_vusd)} USDT
+                    </span>
+                  </div>
+                  <div className="h-px bg-[#262626]" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Payment Method</span>
+                    <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium">
+                      <span className="w-1.5 h-3.5 rounded-full bg-[#F0B90B]" />
+                      {order.payment_method}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Merchant</span>
+                    <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium min-w-0">
+                      <span className="truncate">{counterpartyName}</span>
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Cancelled Time</span>
+                    <span className="text-[11px] text-[#9B8F79] font-mono-tabular text-right">
+                      {formatDateTime(order.updated_at || order.created_at)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Reason</span>
+                    <span className="text-[#ff3b3b] text-right">{cancelledReason}</span>
+                  </div>
+                </div>
+
+                {/* Support notice */}
+                <div className="bg-[#171717] border border-[#262626] rounded-xl px-3.5 py-3 flex items-start gap-2.5">
+                  <Info className="w-4 h-4 text-[#F0B90B] shrink-0 mt-0.5" />
+                  <p className="text-[11px] leading-relaxed text-[#9B8F79]">
+                    Already paid? Please contact Customer Support with your payment receipt to resolve this
+                    order.
+                  </p>
+                </div>
+              </div>
+
+              {/* Sticky actions */}
+              <div className="shrink-0 bg-[#0d0d0d]/95 border-t border-[#262626] px-4 pt-3 pb-4 space-y-2.5 w-full max-w-md mx-auto">
+                <button
+                  type="button"
+                  onClick={handleCancelledDismiss}
+                  className="w-full h-11 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-black text-sm font-bold transition-colors"
+                >
+                  Back to P2P Trading
+                </button>
+                <button
+                  type="button"
+                  onClick={handleContactSupport}
+                  className="w-full h-11 rounded-lg bg-[#171717] border border-[#262626] hover:bg-[#262626] text-[#E2E2EA] text-sm font-semibold transition-colors"
+                >
+                  Contact Support
+                </button>
+              </div>
+            </div>
+          ) : showCompletedView ? (
             <div className="flex flex-col flex-1 min-h-0">
               {/* Completed screen header */}
               <div className="px-3 py-2.5 bg-[#0d0d0d] border-b border-[#262626] flex items-center justify-between gap-2 shrink-0">

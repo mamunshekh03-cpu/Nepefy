@@ -2882,6 +2882,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           liveSignal={liveSignal}
           startInCreatedView={createdOrderRoomId === activeOrderRoom.id}
           onViewWallet={onOpenWallet}
+          onContactSupport={onOpenSupportChat}
           onClose={() => {
             setActiveOrderRoom(null);
             setCreatedOrderRoomId(null);
