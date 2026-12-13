@@ -2046,8 +2046,16 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                         <span className="w-1 h-3.5 rounded-full bg-[#F0B90B]" />
                         {order.payment_method} details
                       </span>
-                      <span className="text-[11px] text-[#9B8F79] whitespace-nowrap">
-                        {countdown.expired ? 'Window expired' : `Pay within ${countdown.label}`}
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0B90B]/12 border border-[#F0B90B]/40 whitespace-nowrap">
+                        <Clock className="w-3.5 h-3.5 text-[#F0B90B]" />
+                        {countdown.expired ? (
+                          <span className="text-[11px] font-semibold text-[#F0B90B]">Window expired</span>
+                        ) : (
+                          <span className="text-[11px] text-[#D9B45B]">
+                            Pay within{' '}
+                            <span className="font-bold font-mono-tabular text-[#F0B90B]">{countdown.label}</span>
+                          </span>
+                        )}
                       </span>
                     </div>
 
