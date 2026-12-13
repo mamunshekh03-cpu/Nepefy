@@ -1747,8 +1747,11 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   <div className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-[#171717] border border-[#262626]">
                     <ShieldCheck className="w-4 h-4 text-[#F0B90B] shrink-0 mt-0.5" />
                     <p className="text-[11px] leading-relaxed text-[#D3C5AC]">
-                      Only confirm after sending exactly {formatFiatAmount(order.fiat_total, cur)} {cur} from
-                      your own account. Never write USDT or crypto in the transfer note.
+                      Only confirm after sending exactly{' '}
+                      <span className="font-bold text-[#3FE397]">
+                        {formatFiatAmount(order.fiat_total, cur)} {cur}
+                      </span>{' '}
+                      from your own account. Never write USDT or crypto in the transfer note.
                     </p>
                   </div>
 
@@ -2274,8 +2277,11 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl border border-[#F0B90B]/25 bg-[#F0B90B]/10">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0 mt-0.5" />
                   <span className="text-[11px] leading-snug text-[#D3C5AC]">
-                    Send exactly {formatFiatAmount(order.fiat_total, cur)} {cur} from your own account. Never
-                    write USDT or crypto in the transfer note.
+                    Send exactly{' '}
+                    <span className="font-bold text-[#3FE397]">
+                      {formatFiatAmount(order.fiat_total, cur)} {cur}
+                    </span>{' '}
+                    from your own account. Never write USDT or crypto in the transfer note.
                   </span>
                 </div>
               )}
