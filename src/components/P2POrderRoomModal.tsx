@@ -1896,17 +1896,6 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     ? 'Escrow is frozen while our support team reviews this order.'
                     : 'This order has been settled. Thank you for trading on Nepefy.'}
                 </p>
-                {order.status === 'ESCROW_LOCKED' && amBuyer && (
-                  <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0B90B]/12 border border-[#F0B90B]/40">
-                    <Clock className="w-4 h-4 text-[#F0B90B]" />
-                    <span className="text-xs text-[#D9B45B]">
-                      Pay within{' '}
-                      <span className="font-bold font-mono-tabular text-[#F0B90B]">
-                        {countdown.expired ? 'Expired' : countdown.label}
-                      </span>
-                    </span>
-                  </div>
-                )}
                 {order.status === 'ESCROW_LOCKED' && !amBuyer && (
                   <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0B90B]/12 border border-[#F0B90B]/40">
                     <Clock className="w-4 h-4 text-[#F0B90B]" />
@@ -2007,13 +1996,6 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#9B8F79]">{amBuyer ? 'Seller' : 'Buyer'}</span>
-                    <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium min-w-0">
-                      <span className="truncate">{counterpartyName}</span>
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
-                    </span>
-                  </div>
 
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#9B8F79]">Fiat Amount</span>
