@@ -3745,7 +3745,7 @@ async function startServer() {
           body: JSON.stringify({
             fiat: 'BDT',
             page: 1,
-            rows: 3,
+            rows: 10,
             tradeType: 'SELL',
             asset: 'USDT',
             countries: [],
@@ -3764,7 +3764,7 @@ async function startServer() {
           .filter((price) => Number.isFinite(price) && price > 0)
           .sort((a, b) => a - b)
           .slice(0, 3);
-        // Average of the first 3 ads — smooths out a single off-market listing.
+        // Average of the 3 lowest sell ads — the project's BDT reference rate.
         const avgPrice = prices.length > 0 ? prices.reduce((sum, price) => sum + price, 0) / prices.length : 0;
         if (response.ok && avgPrice > 0) {
           usdtBdtRateCache = {
