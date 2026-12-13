@@ -59,6 +59,17 @@ function formatCountdown(expiresAt?: string | null, nowMs?: number): { label: st
   };
 }
 
+function formatElapsed(from?: string | null, nowMs?: number): string {
+  if (!from) return '--:--';
+  const start = Date.parse(from);
+  if (Number.isNaN(start)) return '--:--';
+  const sec = Math.max(0, Math.floor(((nowMs ?? Date.now()) - start) / 1000));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
 export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   order: initialOrder,
   user,
@@ -69,6 +80,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 }) => {
   const [order, setOrder] = useState<P2POrder>(initialOrder);
   const [showCreatedView, setShowCreatedView] = useState(Boolean(startInCreatedView));
+  const [showReleasingView, setShowReleasingView] = useState(
+    Boolean(startInCreatedView) ? false : initialOrder.buyer_id === user.id && initialOrder.status === 'PAID',
+  );
   const [messages, setMessages] = useState<P2PMessage[]>([]);
   const [loadingChat, setLoadingChat] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -134,7 +148,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   }, [initialOrder]);
 
   useEffect(() => {
-    if (order.status !== 'ESCROW_LOCKED') return;
+    if (order.status !== 'ESCROW_LOCKED' && order.status !== 'PAID') return;
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [order.status]);
@@ -143,6 +157,16 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   useEffect(() => {
     if (showCreatedView && order.status !== 'ESCROW_LOCKED') setShowCreatedView(false);
   }, [order.status, showCreatedView]);
+
+  // Show the "Awaiting Seller Release" screen when the buyer marks the order paid
+  useEffect(() => {
+    if (order.buyer_id !== user.id) return;
+    if (order.status === 'PAID') {
+      setShowReleasingView(true);
+    } else if (order.status !== 'ESCROW_LOCKED') {
+      setShowReleasingView(false);
+    }
+  }, [order.status, order.buyer_id, user.id]);
 
   // Initial load of chat messages + fresh order state
   useEffect(() => {
@@ -634,6 +658,195 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     {busyAction ? 'Cancelling...' : 'Cancel Order'}
                   </button>
                 </div>
+              </div>
+            </div>
+          ) : showReleasingView ? (
+            <div className="flex flex-col flex-1 min-h-0">
+              {/* Releasing screen header */}
+              <div className="px-3 py-2.5 bg-[#0d0d0d] border-b border-[#262626] flex items-center justify-between gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowReleasingView(false)}
+                  aria-label="Back to order room"
+                  className="w-9 h-9 -ml-1 flex items-center justify-center rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <h3 className="text-sm font-bold text-[#E2E2EA] font-mono-tabular truncate">
+                  Order #{order.id}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowReleasingView(false);
+                    requestAnimationFrame(() => focusChat());
+                  }}
+                  aria-label="Open seller chat"
+                  className="relative w-9 h-9 -mr-1 flex items-center justify-center rounded-lg text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                >
+                  <MessageSquare className="w-5 h-5" />
+                  <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#F0B90B]" />
+                </button>
+              </div>
+
+              <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-6 space-y-5 w-full max-w-md mx-auto">
+                {/* Hero */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#171717] border border-[#262626]">
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F0B90B] opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F0B90B]" />
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#F0B90B]">Releasing Crypto</span>
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#171717] border border-[#262626]">
+                      <Clock className="w-4 h-4 text-[#F0B90B]" />
+                      <span className="text-[11px] text-[#9B8F79]">
+                        Waiting{' '}
+                        <span className="text-[#E2E2EA] font-semibold font-mono-tabular">
+                          {formatElapsed(order.paid_at, nowMs)}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-3xl font-bold text-[#E2E2EA] font-mono-tabular tracking-tight">
+                      {formatUsd(order.amount_vusd)}{' '}
+                      <span className="text-[#F0B90B]">USDT</span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#9B8F79]">
+                      You have marked{' '}
+                      <span className="text-[#E2E2EA] font-medium">
+                        {formatFiatAmount(order.fiat_total, cur)} {cur}
+                      </span>{' '}
+                      as paid. Waiting for <span className="text-[#E2E2EA] font-medium">{order.seller_name}</span>{' '}
+                      to verify and release your USDT.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Stepper */}
+                <div className="bg-[#171717] border border-[#262626] rounded-xl p-4">
+                  <div className="relative flex items-start justify-between">
+                    <div className="absolute top-3.5 left-[16%] right-[16%] h-[2px] bg-[#262626]" />
+                    <div className="absolute top-3.5 left-[16%] w-1/3 h-[2px] bg-[#3FE397]" />
+                    <div className="absolute top-3.5 left-[50%] right-[16%] h-[2px] bg-gradient-to-r from-[#3FE397] to-[#F0B90B]" />
+                    {[
+                      { step: 1, label: 'Order Created', done: true, active: false },
+                      { step: 2, label: 'Payment Sent', done: true, active: false },
+                      { step: 3, label: 'Releasing', done: false, active: true },
+                    ].map((item) => (
+                      <div key={item.step} className="relative z-10 flex flex-col items-center text-center w-1/3">
+                        <div
+                          className={`w-7 h-7 rounded-full flex items-center justify-center ${
+                            item.done
+                              ? 'bg-[#3FE397]/20 border border-[#3FE397] text-[#3FE397]'
+                              : 'bg-[#F0B90B]/20 border-2 border-[#F0B90B]'
+                          }`}
+                        >
+                          {item.done ? (
+                            <Check className="w-4 h-4" />
+                          ) : (
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#F0B90B] animate-pulse" />
+                          )}
+                        </div>
+                        <span
+                          className={`mt-2 text-[10px] leading-tight ${
+                            item.active ? 'text-[#F0B90B] font-semibold' : 'text-[#D3C5AC]'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Order summary */}
+                <div className="bg-[#171717] border border-[#262626] rounded-xl p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-[#E2E2EA]">Order Summary</span>
+                    <span className="text-[10px] text-[#9B8F79] font-semibold">
+                      {amBuyer ? 'Buy' : 'Sell'} USDT
+                    </span>
+                  </div>
+                  <div className="h-px bg-[#262626] my-3" />
+
+                  <div className="space-y-3 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Merchant</span>
+                      <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium min-w-0">
+                        <span className="truncate">{order.seller_name}</span>
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Fiat Amount</span>
+                      <span className="text-sm font-bold text-[#E2E2EA] font-mono-tabular">
+                        {formatFiatAmount(order.fiat_total, cur)} {cur}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Price</span>
+                      <span className="text-[#E2E2EA] font-mono-tabular">
+                        {formatFiatAmount(
+                          Number(order.fiat_total) / Math.max(Number(order.amount_vusd), 0.0001),
+                          cur,
+                        )}{' '}
+                        <span className="text-[10px] text-[#9B8F79]">{cur}</span>
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Payment Method</span>
+                      <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium">
+                        <span className="w-1.5 h-3.5 rounded-full bg-[#F0B90B]" />
+                        {order.payment_method}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 rounded-lg bg-[#3FE397]/10 border border-[#3FE397]/20 px-3 py-2.5 flex items-start gap-2.5">
+                    <ShieldCheck className="w-4 h-4 text-[#3FE397] shrink-0 mt-0.5" />
+                    <p className="text-[11px] leading-snug text-[#9B8F79]">
+                      <span className="text-[#3FE397] font-semibold">
+                        {formatUsd(order.amount_vusd)} USDT
+                      </span>{' '}
+                      is safely locked in P2P Escrow until released.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sticky actions */}
+              <div className="shrink-0 bg-[#0d0d0d]/95 border-t border-[#262626] px-4 pt-3 pb-4 space-y-2.5 w-full max-w-md mx-auto">
+                <div className="w-full h-11 rounded-lg bg-[#F0B90B] text-black text-sm font-bold flex items-center justify-center gap-2">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Payment Sent
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowReleasingView(false);
+                    requestAnimationFrame(() => focusChat());
+                  }}
+                  className="w-full h-11 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-black text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  Chat with Seller
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDisputeBox(true);
+                    setShowReleasingView(false);
+                    requestAnimationFrame(() => scrollToPayment());
+                  }}
+                  className="w-full h-10 rounded-lg bg-[#171717] border border-[#262626] hover:bg-[#262626] text-[#E2E2EA] text-xs font-semibold transition-colors"
+                >
+                  Appeal / Dispute
+                </button>
               </div>
             </div>
           ) : (
