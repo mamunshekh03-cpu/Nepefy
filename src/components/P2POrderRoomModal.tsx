@@ -17,7 +17,6 @@ import {
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
 import { formatFiatAmount } from '../lib/currencies';
 import type { P2PMessage, P2POrder, UserProfile } from '../types';
-import { GatewayLogo } from './CryptoIcon';
 import { SecurityConfirmModal, type SensitiveActionAuthPayload } from './SecurityConfirmModal';
 import { playNotificationSound } from '../lib/sound';
 
@@ -1812,95 +1811,49 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
           ) : (
             <>
           {/* Header */}
-          <div className="px-2.5 py-2 bg-[#0d0d0d] border-b border-[#262626] text-[#E2E2EA] flex items-center justify-between gap-2.5 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <ShieldCheck className="w-5 h-5 text-[#F0B90B] shrink-0" />
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-[#E2E2EA] truncate">
-                    {amBuyer ? 'Buy USDT' : 'Sell USDT'}
-                  </h3>
-                  <span
-                    className={`text-[11px] font-semibold px-2 py-0.5 rounded whitespace-nowrap ${
-                      order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER'
-                        ? 'bg-[#3FE397]/15 text-[#3FE397]'
-                        : order.status === 'DISPUTED'
-                        ? 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
-                        : order.status === 'CANCELLED' || order.status === 'RESOLVED_SELLER'
-                        ? 'bg-[#262626] text-[#9B8F79]'
-                        : order.status === 'PAID'
-                        ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
-                        : 'bg-sky-500/15 text-sky-400'
-                    }`}
-                  >
-                    {statusLabel}
-                  </span>
-                </div>
-                <p className="text-xs text-[#9B8F79] mt-0.5 truncate">
-                  with <span className="font-semibold text-[#E2E2EA]">{counterpartyName}</span> ·{' '}
-                  <span className="font-mono-tabular">{order.id}</span>
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              {order.status === 'ESCROW_LOCKED' && (
-                <div
-                  title={countdown.expired ? 'Payment window expired' : `Pay within ${countdown.label}`}
-                  className="flex items-center gap-1 text-[11px] font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] px-2 py-1 rounded-lg"
+          <div className="px-2.5 py-2 bg-[#0d0d0d] border-b border-[#262626] text-[#E2E2EA] flex items-center justify-between gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Back"
+              className="w-9 h-9 -ml-1 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <div className="flex-1 min-w-0 text-center">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <h3 className="text-sm sm:text-base font-bold text-[#E2E2EA] truncate">
+                  {amBuyer ? 'Buy USDT' : 'Sell USDT'}
+                </h3>
+                <span
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded whitespace-nowrap ${
+                    order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER'
+                      ? 'bg-[#3FE397]/15 text-[#3FE397]'
+                      : order.status === 'DISPUTED'
+                      ? 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
+                      : order.status === 'CANCELLED' || order.status === 'RESOLVED_SELLER'
+                      ? 'bg-[#262626] text-[#9B8F79]'
+                      : order.status === 'PAID'
+                      ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                      : 'bg-sky-500/15 text-sky-400'
+                  }`}
                 >
-                  <Clock className="w-3.5 h-3.5 text-[#F0B90B]" />
-                  <span>{countdown.expired ? 'Expired' : countdown.label}</span>
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={onClose}
-                className="p-1.5 text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] rounded-lg transition-colors"
-                aria-label="Close order room"
-              >
-                <X className="w-4 h-4" />
-              </button>
+                  {statusLabel}
+                </span>
+              </div>
+              <p className="text-xs text-[#9B8F79] mt-0.5 truncate">
+                with <span className="font-semibold text-[#E2E2EA]">{counterpartyName}</span> ·{' '}
+                <span className="font-mono-tabular">{order.id}</span>
+              </p>
             </div>
-          </div>
-
-          {/* Slim 3-step progress */}
-          <div className="px-2.5 py-1.5 bg-[#0d0d0d] border-b border-[#262626] flex items-center gap-2 shrink-0 text-xs">
-            {[
-              { step: 1, label: 'Escrow' },
-              { step: 2, label: 'Payment' },
-              { step: 3, label: 'Released' },
-            ].map((item, idx) => {
-              const done =
-                stepIndex > item.step ||
-                (item.step === 3 && (order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER'));
-              const active = stepIndex === item.step && !done;
-              return (
-                <React.Fragment key={item.step}>
-                  {idx > 0 && <span aria-hidden="true" className="h-px flex-1 bg-[#262626]" />}
-                  <span className="flex items-center gap-1.5 shrink-0">
-                    <span
-                      className={`w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
-                        done
-                          ? 'bg-[#3FE397] text-[#000000]'
-                          : active
-                          ? 'bg-[#F0B90B] text-[#000000]'
-                          : 'bg-[#262626] text-[#9B8F79]'
-                      }`}
-                    >
-                      {done ? <Check className="w-3 h-3" /> : item.step}
-                    </span>
-                    <span
-                      className={`font-semibold ${
-                        done ? 'text-[#3FE397]' : active ? 'text-[#F0B90B]' : 'text-[#9B8F79]'
-                      }`}
-                    >
-                      {item.label}
-                    </span>
-                  </span>
-                </React.Fragment>
-              );
-            })}
+            <button
+              type="button"
+              onClick={scrollToPayment}
+              aria-label="Payment details"
+              className="w-9 h-9 -mr-1 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+            >
+              <Info className="w-5 h-5" />
+            </button>
           </div>
 
           {/* Alerts */}
@@ -1930,42 +1883,196 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
             {/* LEFT COLUMN */}
             <div
               ref={leftColRef}
-              className="lg:col-span-5 flex-1 min-h-0 lg:flex-none overflow-y-auto p-2.5 space-y-2 border-b lg:border-b-0 lg:border-r border-[#262626]"
+              className="lg:col-span-5 flex-1 min-h-0 lg:flex-none overflow-y-auto p-3 space-y-3 border-b lg:border-b-0 lg:border-r border-[#262626]"
             >
-              {/* Amount header */}
-              <div className="rounded-xl border border-[#262626] bg-[#171717] px-2.5 py-2">
-                <div className="flex items-center justify-between text-[11px] text-[#9B8F79]">
-                  <span>{amBuyer ? 'You pay' : 'You receive'}</span>
-                  <GatewayLogo gateway={order.payment_method} size="sm" />
+              {/* Escrow hero */}
+              <div className="flex flex-col items-center text-center pt-1.5">
+                <div className="relative mb-3 w-16 h-16 rounded-full bg-[#F0B90B]/18 border border-[#F0B90B]/35 flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-full border-2 border-[#F0B90B] flex items-center justify-center">
+                    <ShieldCheck className="w-5 h-5 text-[#F0B90B]" />
+                  </div>
                 </div>
-                <div className="mt-1 text-2xl font-bold font-mono-tabular text-[#E2E2EA] leading-tight">
-                  {formatFiatAmount(order.fiat_total, cur)}{' '}
-                  <span className="text-xs font-medium text-[#9B8F79]">{cur}</span>
-                </div>
-                <p className="text-[11px] text-[#9B8F79] mt-0.5 font-mono-tabular">
-                  for {formatUsd(order.amount_vusd)} USDT · {order.payment_method}
+                <h2 className="text-xl font-bold text-[#E2E2EA] tracking-tight">
+                  {formatUsd(order.amount_vusd)} USDT in Escrow
+                </h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#B8AB93] max-w-[340px]">
+                  {order.status === 'ESCROW_LOCKED'
+                    ? amBuyer
+                      ? `Send ${formatFiatAmount(order.fiat_total, cur)} ${cur} via ${order.payment_method} to ${order.seller_name} to unlock your USDT.`
+                      : `${order.buyer_name} is paying ${formatFiatAmount(order.fiat_total, cur)} ${cur} via ${order.payment_method}. Escrow releases once payment is confirmed.`
+                    : order.status === 'PAID'
+                    ? amBuyer
+                      ? `Payment sent. ${order.seller_name} is verifying and will release your USDT shortly.`
+                      : `${order.buyer_name} marked payment sent. Verify receipt in your ${order.payment_method} account, then release.`
+                    : order.status === 'DISPUTED'
+                    ? 'Escrow is frozen while our support team reviews this order.'
+                    : 'This order has been settled. Thank you for trading on Nepefy.'}
                 </p>
+                {order.status === 'ESCROW_LOCKED' && amBuyer && (
+                  <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0B90B]/12 border border-[#F0B90B]/40">
+                    <Clock className="w-4 h-4 text-[#F0B90B]" />
+                    <span className="text-xs text-[#D9B45B]">
+                      Pay within{' '}
+                      <span className="font-bold font-mono-tabular text-[#F0B90B]">
+                        {countdown.expired ? 'Expired' : countdown.label}
+                      </span>
+                    </span>
+                  </div>
+                )}
+                {order.status === 'ESCROW_LOCKED' && !amBuyer && (
+                  <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0B90B]/12 border border-[#F0B90B]/40">
+                    <Clock className="w-4 h-4 text-[#F0B90B]" />
+                    <span className="text-xs text-[#D9B45B]">
+                      Waiting for buyer ·{' '}
+                      <span className="font-bold font-mono-tabular text-[#F0B90B]">
+                        {formatElapsed(order.created_at, nowMs)}
+                      </span>
+                    </span>
+                  </div>
+                )}
+                {order.status === 'PAID' && (
+                  <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#3FE397]/12 border border-[#3FE397]/35">
+                    <CheckCircle2 className="w-4 h-4 text-[#3FE397]" />
+                    <span className="text-xs font-semibold text-[#3FE397]">
+                      {amBuyer ? 'Payment sent — awaiting release' : 'Payment received — verify & release'}
+                    </span>
+                  </div>
+                )}
+                {order.status === 'DISPUTED' && (
+                  <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ff3b3b]/12 border border-[#ff3b3b]/35">
+                    <BellRing className="w-4 h-4 text-[#ff3b3b]" />
+                    <span className="text-xs font-semibold text-[#ff3b3b]">Under dispute review</span>
+                  </div>
+                )}
+              </div>
 
-                {networkingFee > 0 && (
-                  <>
-                    <div className="h-px bg-[#262626] my-2.5" />
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="text-[#9B8F79]">
-                        Escrow fee
-                        {amBuyer && <span className="text-[#9B8F79]/70"> · seller-paid</span>}
-                      </span>
-                      <span className="font-mono-tabular text-[#E2E2EA]">
-                        ${formatUsd(networkingFee)} USDT
-                      </span>
-                    </div>
-                  </>
+              {/* Stepper card */}
+              <div className="bg-[#171717] border border-[#262626] rounded-xl p-4">
+                <div className="relative flex items-start justify-between">
+                  <div className="absolute top-3.5 left-[16%] right-[16%] h-[2px] bg-[#262626]">
+                    <div
+                      className={`h-full bg-[#F0B90B]/70 transition-all ${
+                        stepIndex >= 3 ? 'w-full' : stepIndex >= 2 ? 'w-1/2' : 'w-0'
+                      }`}
+                    />
+                  </div>
+                  {[
+                    { step: 1, label: 'Order Created' },
+                    { step: 2, label: 'Payment Pending' },
+                    { step: 3, label: 'Crypto Released' },
+                  ].map((item) => {
+                    const done = stepIndex > item.step || (item.step === 3 && stepIndex >= 3);
+                    const active = stepIndex === item.step && !done;
+                    return (
+                      <div key={item.step} className="relative z-10 flex flex-col items-center text-center w-1/3">
+                        <div
+                          className={`w-7 h-7 rounded-full flex items-center justify-center mb-2 text-[11px] font-bold ${
+                            done
+                              ? 'bg-[#F0B90B] text-black'
+                              : active
+                              ? 'bg-[#171717] border border-[#F0B90B] text-[#F0B90B]'
+                              : 'bg-[#1f1f1f] border border-[#333] text-[#9B8F79]'
+                          }`}
+                        >
+                          {done ? <Check className="w-4 h-4" /> : item.step}
+                        </div>
+                        <span
+                          className={`text-[10px] leading-tight ${
+                            done ? 'text-[#F0B90B] font-semibold' : active ? 'text-[#E2E2EA] font-semibold' : 'text-[#9B8F79]'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Order summary */}
+              <div className="bg-[#171717] border border-[#262626] rounded-xl p-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[#262626]">
+                  <h4 className="text-sm font-semibold text-[#E2E2EA]">Order Summary</h4>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-semibold ${
+                      amBuyer ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
+                    }`}
+                  >
+                    {amBuyer ? 'Buy USDT' : 'Sell USDT'}
+                  </span>
+                </div>
+
+                <div className="mt-3 space-y-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Order ID</span>
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard('order-id', order.id)}
+                      className="inline-flex items-center gap-1.5 text-[#E2E2EA] hover:text-[#F0B90B] transition-colors font-mono-tabular"
+                    >
+                      <span>#{order.id}</span>
+                      {copiedKey === 'order-id' ? (
+                        <Check className="w-3.5 h-3.5 text-[#3FE397]" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5 text-[#9B8F79]" />
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">{amBuyer ? 'Seller' : 'Buyer'}</span>
+                    <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium min-w-0">
+                      <span className="truncate">{counterpartyName}</span>
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Fiat Amount</span>
+                    <span className="text-sm font-bold text-[#F0B90B] font-mono-tabular">
+                      {formatFiatAmount(order.fiat_total, cur)} {cur}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Price</span>
+                    <span className="text-[#E2E2EA] font-mono-tabular">
+                      {formatFiatAmount(
+                        Number(order.fiat_total) / Math.max(Number(order.amount_vusd), 0.0001),
+                        cur,
+                      )}{' '}
+                      <span className="text-[10px] text-[#9B8F79]">{cur}</span>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Crypto Amount</span>
+                    <span className="text-sm font-bold text-[#3FE397] font-mono-tabular">
+                      {formatUsd(order.amount_vusd)} USDT
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Payment Method</span>
+                    <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium">
+                      <span className="w-1.5 h-3.5 rounded-full bg-[#F0B90B]" />
+                      {order.payment_method}
+                    </span>
+                  </div>
+                </div>
+
+                {!amBuyer && networkingFee > 0 && (
+                  <div className="mt-3 pt-3 border-t border-[#262626] flex items-center justify-between gap-2 text-xs">
+                    <span className="text-[#9B8F79]">Escrow fee</span>
+                    <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(networkingFee)} USDT</span>
+                  </div>
                 )}
               </div>
 
               {/* Payment details (buyer pays into the seller's account) */}
               {amBuyer && (
                 <div className="rounded-xl border border-[#262626] bg-[#171717] overflow-hidden text-xs">
-                  <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 border-b border-[#262626]">
+                  <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[#262626]">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="w-1 h-3.5 rounded-full bg-[#F0B90B] shrink-0" />
                       <span className="font-semibold text-[#E2E2EA] truncate">
@@ -1982,7 +2089,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       {paymentRows.map((row) => (
                         <div
                           key={row.key}
-                          className={`flex items-center justify-between gap-2 px-2.5 py-1.5 ${
+                          className={`flex items-center justify-between gap-2 px-3.5 py-2.5 ${
                             row.highlight ? 'bg-[#F0B90B]/5' : ''
                           }`}
                         >
@@ -2012,19 +2119,19 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <p className="px-2.5 py-2 text-[#D3C5AC] leading-relaxed">
+                    <p className="px-3.5 py-2.5 text-[#D3C5AC] leading-relaxed">
                       {order.seller_name} has not saved a {order.payment_method} account yet. Ask for the
                       number in chat before sending money.
                     </p>
                   )}
 
                   {order.offer_terms && (
-                    <p className="px-2.5 py-1.5 text-[11px] text-[#9B8F79] border-t border-[#262626]">
+                    <p className="px-3.5 py-2 text-[11px] text-[#9B8F79] border-t border-[#262626]">
                       <span className="font-semibold text-[#D3C5AC]">Terms:</span> {order.offer_terms}
                     </p>
                   )}
 
-                  <div className="flex items-start gap-2 px-2.5 py-1.5 border-t border-[#262626] bg-[#F0B90B]/[0.06]">
+                  <div className="flex items-start gap-2 px-3.5 py-2.5 border-t border-[#262626] bg-[#F0B90B]/[0.06]">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0 mt-0.5" />
                     <span className="text-[11px] leading-snug text-[#D3C5AC]">
                       Send exactly {formatFiatAmount(order.fiat_total, cur)} {cur} from your own account.
@@ -2036,7 +2143,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
               {/* ROLE-SPECIFIC ESCROW CONTROLS */}
               {amBuyer && order.status === 'ESCROW_LOCKED' && (
-                <div className="rounded-xl border border-[#262626] bg-[#171717] p-2.5 space-y-2 text-xs">
+                <div className="rounded-xl border border-[#262626] bg-[#171717] p-3.5 space-y-2.5 text-xs">
                   {!showPayForm ? (
                     <>
                       <div className="flex items-stretch gap-2">
@@ -2128,7 +2235,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               )}
 
               {amBuyer && order.status === 'PAID' && (
-                <div className="rounded-xl border border-[#262626] bg-[#171717] px-2.5 py-2 text-xs space-y-2">
+                <div className="rounded-xl border border-[#262626] bg-[#171717] px-3.5 py-2.5 text-xs space-y-2">
                   <p className="flex items-start gap-2 text-[#D3C5AC]">
                     <BellRing className="w-3.5 h-3.5 text-[#F0B90B] shrink-0 mt-0.5" />
                     <span>
@@ -2149,7 +2256,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               )}
 
               {amSeller && order.status === 'ESCROW_LOCKED' && (
-                <div className="rounded-xl border border-[#262626] bg-[#171717] px-2.5 py-2 text-xs space-y-2">
+                <div className="rounded-xl border border-[#262626] bg-[#171717] px-3.5 py-2.5 text-xs space-y-2">
                   <p className="flex items-center gap-2 text-[#D3C5AC]">
                     <Clock className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
                     <span>
@@ -2172,7 +2279,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               )}
 
               {amSeller && order.status === 'PAID' && (
-                <div className="border border-[#3FE397]/30 bg-[#3FE397]/10 rounded-xl p-2.5 space-y-2 text-xs">
+                <div className="border border-[#3FE397]/30 bg-[#3FE397]/10 rounded-xl p-3.5 space-y-2.5 text-xs">
                   <div className="flex items-start gap-2.5">
                     <BellRing className="w-4 h-4 text-[#3FE397] shrink-0 mt-0.5" />
                     <div>
@@ -2222,7 +2329,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
               {/* Dispute Form */}
               {showDisputeBox && (order.status === 'ESCROW_LOCKED' || order.status === 'PAID') && (
-                <form onSubmit={handleOpenDispute} className="border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 rounded-xl p-2.5 space-y-2 text-xs">
+                <form onSubmit={handleOpenDispute} className="border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 rounded-xl p-3.5 space-y-2.5 text-xs">
                   <div className="font-semibold text-[#ff3b3b]">Escalate to Escrow Dispute (Master Admin Arbitration)</div>
                   <p className="text-[#D3C5AC] leading-relaxed">
                     Escrowed USDT will remain frozen and protected. Upload payment receipts in the chat box so Admin can verify and award funds fairly.
@@ -2256,7 +2363,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
               {/* Settled / Disputed / Cancelled State Cards */}
               {order.status === 'DISPUTED' && (
-                <div className="border border-[#ff3b3b]/30 bg-[#ff3b3b]/12 rounded-xl p-2.5 space-y-1.5 text-xs">
+                <div className="border border-[#ff3b3b]/30 bg-[#ff3b3b]/12 rounded-xl p-3.5 space-y-1.5 text-xs">
                   <div className="font-semibold text-[#ff3b3b]">Order Under Dispute Review</div>
                   <p className="text-[#D3C5AC]">
                     Reason: {order.dispute_reason || 'Payment verification dispute'}. Escrowed {formatUsd(order.amount_vusd)} USDT is frozen while Master Admin inspects this order&apos;s chat &amp; receipts.
@@ -2265,7 +2372,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               )}
 
               {(order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER') && (
-                <div className="border border-[#3FE397]/30 bg-[#3FE397]/12 rounded-xl p-2.5 flex items-start gap-2.5 text-xs">
+                <div className="border border-[#3FE397]/30 bg-[#3FE397]/12 rounded-xl p-3.5 flex items-start gap-2.5 text-xs">
                   <CheckCircle2 className="w-4 h-4 text-[#3FE397] shrink-0 mt-0.5" />
                   <div>
                     <div className="font-semibold text-[#3FE397]">Order Completed</div>
@@ -2278,7 +2385,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               )}
 
               {(order.status === 'CANCELLED' || order.status === 'RESOLVED_SELLER') && (
-                <div className="border border-[#262626] bg-[#171717] rounded-xl p-2.5 text-xs text-[#D3C5AC]">
+                <div className="border border-[#262626] bg-[#171717] rounded-xl p-3.5 text-xs text-[#D3C5AC]">
                   <div className="font-semibold text-[#E2E2EA]">
                     {order.status === 'CANCELLED' ? 'Order Cancelled' : 'Dispute Resolved in Seller Favor'}
                   </div>
