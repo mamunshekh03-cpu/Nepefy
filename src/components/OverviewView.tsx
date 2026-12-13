@@ -353,6 +353,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   );
   const todayPnl = Math.abs(rawTodayPnl) < 0.005 ? 0 : rawTodayPnl;
 
+  // The "Active Investments" card reports only the profit produced by live
+  // investments — today's staking accrual plus open leveraged positions. Spot
+  // trading gains/losses and idle holdings are intentionally excluded here so
+  // the card matches the "Active Plans / Open Positions" it sits next to.
+  const rawActiveInvestmentPnl = Number((stakingProfitToday + positionsChange24h).toFixed(2));
+  const activeInvestmentPnl = Math.abs(rawActiveInvestmentPnl) < 0.005 ? 0 : rawActiveInvestmentPnl;
+
   const activeStakedPrincipal = stakingPositions
     .filter((p) => p.status === 'ACTIVE')
     .reduce((acc, p) => acc + Number(p.principal_amount || 0), 0);
@@ -793,10 +800,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <p className="text-[12px] leading-[16px] text-on-surface-variant">Today&apos;s Profit</p>
               <p
                 className={`mt-0.5 text-[16px] leading-[22px] font-semibold font-mono-tabular ${
-                  todayPnl >= 0 ? 'text-secondary' : 'text-error'
+                  activeInvestmentPnl >= 0 ? 'text-secondary' : 'text-error'
                 }`}
               >
-                {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
+                {hideBalance ? '••••' : formatSignedUsd(activeInvestmentPnl)}
               </p>
             </div>
             <div className="text-right">
