@@ -37,6 +37,8 @@ interface P2POrderRoomModalProps {
   onOrderUpdated: (updated: P2POrder) => Promise<void> | void;
   /** Show the "Order Created" confirmation screen first (freshly created orders). */
   startInCreatedView?: boolean;
+  /** Navigate to the wallet after a completed trade. */
+  onViewWallet?: () => void;
 }
 
 interface ParsedPaymentSnapshot {
@@ -77,12 +79,15 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   onClose,
   onOrderUpdated,
   startInCreatedView = false,
+  onViewWallet,
 }) => {
   const [order, setOrder] = useState<P2POrder>(initialOrder);
   const [showCreatedView, setShowCreatedView] = useState(Boolean(startInCreatedView));
   const [showReleasingView, setShowReleasingView] = useState(
     Boolean(startInCreatedView) ? false : initialOrder.buyer_id === user.id && initialOrder.status === 'PAID',
   );
+  const isCompletedStatus = initialOrder.status === 'COMPLETED' || initialOrder.status === 'RESOLVED_BUYER';
+  const [showCompletedView, setShowCompletedView] = useState(isCompletedStatus);
   const [messages, setMessages] = useState<P2PMessage[]>([]);
   const [loadingChat, setLoadingChat] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -115,8 +120,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   // Buyer "Transferred, notify seller" panel (hidden until needed)
   const [showPayForm, setShowPayForm] = useState(false);
 
-  // Blocking success popup shown when escrow completes (stays until OK is clicked)
-  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+  // Rating (saved locally per order)
+  const [rating, setRating] = useState(0);
+  const [ratingTags, setRatingTags] = useState<string[]>([]);
+  const ratingTagsCatalog = ['Fast Release', 'Polite', 'Accurate'];
   const prevOrderStatusRef = useRef(initialOrder.status);
 
   // Live 1s UI clock for countdown display
@@ -137,6 +144,14 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const focusChat = () => {
     chatInputRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     chatInputRef.current?.focus();
+  };
+
+  const saveRating = (stars: number, tags: string[]) => {
+    try {
+      localStorage.setItem(`p2p-rating-${order.id}`, JSON.stringify({ stars, tags }));
+    } catch {
+      /* storage unavailable — ignore */
+    }
   };
 
   const scrollToPayment = () => {
@@ -206,20 +221,29 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     }
   }, [liveSignal, order.id]);
 
-  // Show the success popup (with the default sound) the moment escrow completes
+  // Show the success screen (with the default sound) the moment escrow completes
   useEffect(() => {
     const prev = prevOrderStatusRef.current;
     if (prev === order.status) return;
     prevOrderStatusRef.current = order.status;
     if (order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER') {
-      setShowSuccessPopup(true);
+      setShowCreatedView(false);
+      setShowReleasingView(false);
+      setShowCompletedView(true);
       playNotificationSound('success');
     }
   }, [order.status]);
 
-  const handleSuccessOk = () => {
-    setShowSuccessPopup(false);
+  const handleCompletedDismiss = () => {
+    setShowCompletedView(false);
     void onOrderUpdated(order);
+    onClose();
+  };
+
+  const handleViewWallet = () => {
+    setShowCompletedView(false);
+    void onOrderUpdated(order);
+    onViewWallet?.();
     onClose();
   };
 
@@ -443,7 +467,192 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-5xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl"
         >
-          {showCreatedView ? (
+          {showCompletedView ? (
+            <div className="flex flex-col flex-1 min-h-0">
+              {/* Completed screen header */}
+              <div className="px-3 py-2.5 bg-[#0d0d0d] border-b border-[#262626] flex items-center justify-between gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCompletedDismiss}
+                  aria-label="Close"
+                  className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <h3 className="text-sm font-bold text-[#E2E2EA]">Order Completed</h3>
+                <button
+                  type="button"
+                  onClick={handleCompletedDismiss}
+                  aria-label="Close"
+                  className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-5 pb-6 space-y-4 w-full max-w-md mx-auto">
+                {/* Success hero */}
+                <div className="flex flex-col items-center text-center">
+                  <div className="relative mb-4">
+                    <div className="w-20 h-20 rounded-full bg-[#3FE397]/10 border border-[#3FE397]/40 flex items-center justify-center">
+                      <div className="w-14 h-14 rounded-full bg-[#3FE397] flex items-center justify-center">
+                        <Check className="w-7 h-7 text-black" strokeWidth={3} />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-3xl font-bold text-[#E2E2EA] font-mono-tabular tracking-tight">
+                    {formatUsd(order.amount_vusd)} USDT
+                  </div>
+                  <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3FE397]/12 border border-[#3FE397]/30 text-[#3FE397] text-[11px] font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#3FE397]" />
+                    <span>
+                      Completed • Released to {amBuyer ? 'Funding Wallet' : 'Seller'}
+                    </span>
+                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-[#9B8F79] max-w-[280px]">
+                    Your P2P {amBuyer ? 'buy' : 'sell'} order has been completed successfully.
+                  </p>
+                </div>
+
+                {/* Summary */}
+                <div className="bg-[#171717] border border-[#262626] rounded-xl p-4 space-y-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Order Number</span>
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard('order-id', order.id)}
+                      className="inline-flex items-center gap-1.5 text-[#E2E2EA] hover:text-[#F0B90B] transition-colors font-mono-tabular"
+                    >
+                      <span>#{order.id}</span>
+                      {copiedKey === 'order-id' ? (
+                        <Check className="w-3.5 h-3.5 text-[#3FE397]" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5 text-[#9B8F79]" />
+                      )}
+                    </button>
+                  </div>
+                  <div className="h-px bg-[#262626]" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Fiat Amount</span>
+                    <span className="text-sm font-bold text-[#E2E2EA] font-mono-tabular">
+                      {formatFiatAmount(order.fiat_total, cur)} {cur}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Price</span>
+                    <span className="text-[#E2E2EA] font-mono-tabular">
+                      {formatFiatAmount(
+                        Number(order.fiat_total) / Math.max(Number(order.amount_vusd), 0.0001),
+                        cur,
+                      )}{' '}
+                      <span className="text-[10px] text-[#9B8F79]">{cur}</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">
+                      Crypto {amBuyer ? 'Received' : 'Released'}
+                    </span>
+                    <span className="text-sm font-bold text-[#3FE397] font-mono-tabular">
+                      {formatUsd(order.amount_vusd)} USDT
+                    </span>
+                  </div>
+                  <div className="h-px bg-[#262626]" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Payment Method</span>
+                    <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium">
+                      <span className="w-1.5 h-3.5 rounded-full bg-[#F0B90B]" />
+                      {order.payment_method}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Merchant</span>
+                    <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium min-w-0">
+                      <span className="truncate">{counterpartyName}</span>
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9B8F79]">Completed Time</span>
+                    <span className="text-[11px] text-[#9B8F79] font-mono-tabular text-right">
+                      {formatDateTime(order.updated_at || order.paid_at || order.created_at)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Rating */}
+                <div className="bg-[#171717] border border-[#262626] rounded-xl p-4 space-y-3">
+                  <h4 className="text-xs font-semibold text-[#E2E2EA]">
+                    Rate Your Experience with {counterpartyName}
+                  </h4>
+                  <div className="flex items-center gap-2">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        aria-label={`${star} star`}
+                        onClick={() => {
+                          setRating(star);
+                          saveRating(star, ratingTags);
+                        }}
+                        className="p-0.5 active:scale-95 transition-transform"
+                      >
+                        <span
+                          className={`text-2xl leading-none ${
+                            star <= rating ? 'text-[#F0B90B]' : 'text-[#4A4D55]'
+                          }`}
+                        >
+                          ★
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {ratingTagsCatalog.map((tag) => {
+                      const active = ratingTags.includes(tag);
+                      return (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => {
+                            const next = active
+                              ? ratingTags.filter((t) => t !== tag)
+                              : [...ratingTags, tag];
+                            setRatingTags(next);
+                            saveRating(rating, next);
+                          }}
+                          className={`h-7 px-3 rounded-full text-[11px] font-medium border transition-colors ${
+                            active
+                              ? 'bg-[#F0B90B]/10 border-[#F0B90B] text-[#F0B90B]'
+                              : 'bg-[#0d0d0d] border-[#262626] text-[#9B8F79] hover:text-[#E2E2EA]'
+                          }`}
+                        >
+                          {tag}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Sticky actions */}
+              <div className="shrink-0 bg-[#0d0d0d]/95 border-t border-[#262626] px-4 pt-3 pb-4 space-y-2.5 w-full max-w-md mx-auto">
+                <button
+                  type="button"
+                  onClick={handleViewWallet}
+                  className="w-full h-11 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-black text-sm font-bold transition-colors"
+                >
+                  View Wallet
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCompletedDismiss}
+                  className="w-full h-11 rounded-lg bg-[#171717] border border-[#262626] hover:bg-[#262626] text-[#E2E2EA] text-sm font-semibold transition-colors"
+                >
+                  Back to P2P Trading
+                </button>
+              </div>
+            </div>
+          ) : showCreatedView ? (
             <div className="flex flex-col flex-1 min-h-0">
               {/* Created screen header */}
               <div className="px-3 py-2.5 bg-[#0d0d0d] border-b border-[#262626] flex items-center justify-between shrink-0">
@@ -1581,32 +1790,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
         </div>
       </div>
 
-      {/* Success popup — stays visible until OK is clicked */}
-      {showSuccessPopup && (
-        <div className="fixed inset-0 z-[70] bg-black/85 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[#3FE397]/40 bg-[#0d0d0d] p-6 text-center shadow-2xl">
-            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#3FE397]/15">
-              <CheckCircle2 className="w-9 h-9 text-[#3FE397]" />
-            </div>
-            <h3 className="text-lg font-bold text-[#E2E2EA]">
-              {amBuyer ? 'Payment Successful' : 'Escrow Released'}
-            </h3>
-            <p className="mt-1 text-sm text-[#D3C5AC]">
-              {formatUsd(order.amount_vusd)} USDT {amBuyer ? `received from ${order.seller_name}` : `sent to ${order.buyer_name}`}
-            </p>
-            <p className="mt-1 text-xs text-[#9B8F79]">
-              Order {order.id} · {formatFiatAmount(order.fiat_total, cur)} {cur} via {order.payment_method}
-            </p>
-            <button
-              type="button"
-              onClick={handleSuccessOk}
-              className="mt-5 h-11 w-full rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-black text-sm font-bold transition-colors"
-            >
-              OK
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Success popup removed — replaced by the full Order Completed screen */}
 
       {/* Receipt Lightbox */}
       {previewImg && (

@@ -1826,6 +1826,7 @@ export default function App() {
                 user={user}
                 onRefresh={refreshProfile}
                 onBackToApp={() => setActiveTab('overview')}
+                onOpenWallet={() => setActiveTab('funding')}
                 liveSignal={p2pSignal}
                 focusOrderId={focusP2pOrderId}
                 onClearFocusOrder={() => setFocusP2pOrderId(null)}

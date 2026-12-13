@@ -41,6 +41,7 @@ interface P2PSendViewProps {
   user: UserProfile;
   onRefresh: () => Promise<void>;
   onBackToApp?: () => void;
+  onOpenWallet?: () => void;
   liveSignal?: P2PLiveSignal | null;
   focusOrderId?: string | null;
   onClearFocusOrder?: () => void;
@@ -612,6 +613,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   user,
   onRefresh,
   onBackToApp,
+  onOpenWallet,
   liveSignal = null,
   focusOrderId = null,
   onClearFocusOrder,
@@ -2761,6 +2763,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           user={user}
           liveSignal={liveSignal}
           startInCreatedView={createdOrderRoomId === activeOrderRoom.id}
+          onViewWallet={onOpenWallet}
           onClose={() => {
             setActiveOrderRoom(null);
             setCreatedOrderRoomId(null);
