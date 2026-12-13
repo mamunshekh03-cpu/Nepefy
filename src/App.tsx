@@ -141,6 +141,18 @@ function VerifiedBadge({ size = 14 }: { size?: number }) {
   );
 }
 
+/**
+ * Chime tone for an incoming notification. Money-arrival events (funding,
+ * staking, rewards, price alerts, and P2P escrow credits) use the distinct
+ * success tone so a buyer notices a released P2P deposit right away.
+ */
+function notificationTone(category?: string, title?: string): 'info' | 'success' | 'alert' {
+  if (category === 'SECURITY') return 'alert';
+  if (['FUNDING', 'STAKING', 'REWARDS', 'PRICE_ALERT'].includes(category || '')) return 'success';
+  if (category === 'P2P' && /escrow (released|refunded)/i.test(title || '')) return 'success';
+  return 'info';
+}
+
 export default function App() {
   const initialPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '/';
   const hasReferralParam =
@@ -681,15 +693,7 @@ export default function App() {
               }
               return [incoming, ...prev.filter((n) => n.id !== incoming.id)].slice(0, 40);
             });
-            const incomingTone =
-              incoming.category === 'SECURITY'
-                ? 'alert'
-                : incoming.category === 'FUNDING' ||
-                    incoming.category === 'STAKING' ||
-                    incoming.category === 'REWARDS' ||
-                    incoming.category === 'PRICE_ALERT'
-                  ? 'success'
-                  : 'info';
+            const incomingTone = notificationTone(incoming.category, incoming.title);
             // Prefer the device default notification sound (system notification);
             // fall back to the bundled tone only when system alerts are unavailable.
             void notifyIncomingNotification(incoming).then((shown) => {
@@ -933,15 +937,7 @@ export default function App() {
         const fresh = list.filter((n) => !known.has(n.id) && n.is_read === 0);
         const newest = fresh[0];
         if (newest) {
-          const newestTone =
-            newest.category === 'SECURITY'
-              ? 'alert'
-              : newest.category === 'FUNDING' ||
-                  newest.category === 'STAKING' ||
-                  newest.category === 'REWARDS' ||
-                  newest.category === 'PRICE_ALERT'
-                ? 'success'
-                : 'info';
+          const newestTone = notificationTone(newest.category, newest.title);
           void notifyIncomingNotification(newest).then((shown) => {
             if (!shown) playNotificationSound(newestTone);
           });
