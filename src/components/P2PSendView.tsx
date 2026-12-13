@@ -675,6 +675,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
   // Active Order Room & Live Chat modal
   const [activeOrderRoom, setActiveOrderRoom] = useState<P2POrder | null>(null);
+  // Freshly created order → show the "Order Created" screen first
+  const [createdOrderRoomId, setCreatedOrderRoomId] = useState<string | null>(null);
   const [p2pFeeUsd, setP2pFeeUsd] = useState<number>(0.1);
   // Live USDT→BDT rate so P2P prices can be shown in USD the same way as the rest of the app.
   const [usdtBdtRate, setUsdtBdtRate] = useState<number>(() => getCurrencyMeta('BDT').referenceRatePerUsdt);
@@ -948,6 +950,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       setTradeAmount('');
       setActiveSection('ORDERS');
       if (res?.order) {
+        setCreatedOrderRoomId(res.order.id);
         setActiveOrderRoom(res.order);
       }
       setNotice({
@@ -2757,7 +2760,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           order={activeOrderRoom}
           user={user}
           liveSignal={liveSignal}
-          onClose={() => setActiveOrderRoom(null)}
+          startInCreatedView={createdOrderRoomId === activeOrderRoom.id}
+          onClose={() => {
+            setActiveOrderRoom(null);
+            setCreatedOrderRoomId(null);
+          }}
           onOrderUpdated={async (updated) => {
             setActiveOrderRoom(updated);
             setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
