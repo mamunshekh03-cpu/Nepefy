@@ -2049,22 +2049,24 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <div className="rounded-xl border border-[#262626] bg-[#171717] p-3 space-y-2 text-xs">
                   {!showPayForm ? (
                     <>
-                      <button
-                        type="button"
-                        disabled={busyAction}
-                        onClick={() => setShowPayForm(true)}
-                        className="w-full h-10 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors"
-                      >
-                        Transferred, Notify Seller
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyAction}
-                        onClick={handleCancelOrder}
-                        className="w-full h-9 bg-[#0d0d0d] border border-[#262626] hover:bg-[#262626] disabled:opacity-60 text-[#9B8F79] hover:text-[#E2E2EA] font-medium rounded-lg transition-colors"
-                      >
-                        {busyAction ? 'Cancelling...' : 'Cancel Order'}
-                      </button>
+                      <div className="flex items-stretch gap-2">
+                        <button
+                          type="button"
+                          disabled={busyAction}
+                          onClick={() => setShowPayForm(true)}
+                          className="flex-[2.2] h-11 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors"
+                        >
+                          Transferred, Notify Seller
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyAction}
+                          onClick={handleCancelOrder}
+                          className="flex-1 h-11 bg-[#0d0d0d] border border-[#262626] hover:bg-[#262626] disabled:opacity-60 text-[#9B8F79] hover:text-[#E2E2EA] text-[11px] font-medium rounded-lg transition-colors"
+                        >
+                          {busyAction ? 'Cancelling...' : 'Cancel Order'}
+                        </button>
+                      </div>
                     </>
                   ) : (
                     <form onSubmit={handleMarkPaid} className="space-y-2">
