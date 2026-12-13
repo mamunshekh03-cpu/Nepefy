@@ -1956,24 +1956,20 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   for {formatUsd(order.amount_vusd)} USDT · {order.payment_method}
                 </p>
 
-                <div className="h-px bg-[#262626] my-2.5" />
                 {networkingFee > 0 && (
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-[#9B8F79]">
-                      Escrow fee
-                      {amBuyer && <span className="text-[#9B8F79]/70"> · seller-paid</span>}
-                    </span>
-                    <span className="font-mono-tabular text-[#E2E2EA]">
-                      ${formatUsd(networkingFee)} USDT
-                    </span>
-                  </div>
+                  <>
+                    <div className="h-px bg-[#262626] my-2.5" />
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-[#9B8F79]">
+                        Escrow fee
+                        {amBuyer && <span className="text-[#9B8F79]/70"> · seller-paid</span>}
+                      </span>
+                      <span className="font-mono-tabular text-[#E2E2EA]">
+                        ${formatUsd(networkingFee)} USDT
+                      </span>
+                    </div>
+                  </>
                 )}
-                <div className={`flex items-center justify-between gap-2 text-[11px] ${networkingFee > 0 ? 'mt-1.5' : ''}`}>
-                  <span className="text-[#9B8F79]">Network/gas fee</span>
-                  <span className="font-mono-tabular text-[#3FE397]">
-                    $0.00<span className="text-[#9B8F79]"> · No charge</span>
-                  </span>
-                </div>
               </div>
 
               {/* Payment details (buyer pays into the seller's account) */}
