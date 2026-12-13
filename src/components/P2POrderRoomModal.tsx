@@ -613,7 +613,6 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     ...(sellerSnapshot?.extra_details
       ? [{ key: 'extra', label: 'Bank / Branch', value: sellerSnapshot.extra_details }]
       : []),
-    { key: 'ref', label: 'Reference', value: order.id, mono: true, highlight: true },
   ].filter((row) => Boolean(row.value));
 
   const cancelledReason =
@@ -2056,77 +2055,73 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(networkingFee)} USDT</span>
                   </div>
                 )}
-              </div>
 
-              {/* Payment details (buyer pays into the seller's account) */}
-              {amBuyer && (
-                <div className="rounded-xl border border-[#262626] bg-[#171717] overflow-hidden text-xs">
-                  <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[#262626]">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-1 h-3.5 rounded-full bg-[#F0B90B] shrink-0" />
-                      <span className="font-semibold text-[#E2E2EA] truncate">
+                {/* Payment details inside the summary (buyer pays into the seller's account) */}
+                {amBuyer && (
+                  <div className="mt-3 pt-3 border-t border-[#262626]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#E2E2EA]">
+                        <span className="w-1 h-3.5 rounded-full bg-[#F0B90B]" />
                         {order.payment_method} details
                       </span>
+                      <span className="text-[11px] text-[#9B8F79] whitespace-nowrap">
+                        {countdown.expired ? 'Window expired' : `Pay within ${countdown.label}`}
+                      </span>
                     </div>
-                    <span className="text-[11px] text-[#9B8F79] whitespace-nowrap">
-                      {countdown.expired ? 'Window expired' : `Pay within ${countdown.label}`}
-                    </span>
-                  </div>
 
-                  {sellerSnapshot ? (
-                    <div className="divide-y divide-[#1c1c1c]">
-                      {paymentRows.map((row) => (
-                        <div
-                          key={row.key}
-                          className={`flex items-center justify-between gap-2 px-3.5 py-2.5 ${
-                            row.highlight ? 'bg-[#F0B90B]/5' : ''
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <p className="text-[11px] text-[#9B8F79]">{row.label}</p>
-                            <p
-                              className={`truncate ${row.mono ? 'font-mono-tabular font-semibold' : 'font-medium'} ${
-                                row.highlight ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'
-                              }`}
+                    {sellerSnapshot ? (
+                      <div className="mt-2.5 space-y-2.5">
+                        {paymentRows.map((row) => (
+                          <div key={row.key} className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-[11px] text-[#9B8F79]">{row.label}</p>
+                              <p
+                                className={`truncate ${
+                                  row.mono ? 'font-mono-tabular font-semibold' : 'font-medium'
+                                } text-[#E2E2EA]`}
+                              >
+                                {row.value}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => copyToClipboard(row.key, row.value)}
+                              aria-label={`Copy ${row.label}`}
+                              className="p-1.5 -mr-1.5 shrink-0 text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#262626] rounded-lg transition-colors"
                             >
-                              {row.value}
-                            </p>
+                              {copiedKey === row.key ? (
+                                <Check className="w-3.5 h-3.5 text-[#3FE397]" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => copyToClipboard(row.key, row.value)}
-                            aria-label={`Copy ${row.label}`}
-                            className="p-1.5 -mr-1.5 shrink-0 text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#262626] rounded-lg transition-colors"
-                          >
-                            {copiedKey === row.key ? (
-                              <Check className="w-3.5 h-3.5 text-[#3FE397]" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="px-3.5 py-2.5 text-[#D3C5AC] leading-relaxed">
-                      {order.seller_name} has not saved a {order.payment_method} account yet. Ask for the
-                      number in chat before sending money.
-                    </p>
-                  )}
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-[11px] leading-relaxed text-[#D3C5AC]">
+                        {order.seller_name} has not saved a {order.payment_method} account yet. Ask for the
+                        number in chat before sending money.
+                      </p>
+                    )}
 
-                  {order.offer_terms && (
-                    <p className="px-3.5 py-2 text-[11px] text-[#9B8F79] border-t border-[#262626]">
-                      <span className="font-semibold text-[#D3C5AC]">Terms:</span> {order.offer_terms}
-                    </p>
-                  )}
-
-                  <div className="flex items-start gap-2 px-3.5 py-2.5 border-t border-[#262626] bg-[#F0B90B]/[0.06]">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0 mt-0.5" />
-                    <span className="text-[11px] leading-snug text-[#D3C5AC]">
-                      Send exactly {formatFiatAmount(order.fiat_total, cur)} {cur} from your own account.
-                      Never write USDT or crypto in the transfer note.
-                    </span>
+                    {order.offer_terms && (
+                      <p className="mt-2.5 text-[11px] leading-relaxed text-[#9B8F79]">
+                        <span className="font-semibold text-[#D3C5AC]">Terms:</span> {order.offer_terms}
+                      </p>
+                    )}
                   </div>
+                )}
+              </div>
+
+              {/* Payment safety note */}
+              {amBuyer && (
+                <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl border border-[#F0B90B]/25 bg-[#F0B90B]/10">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0 mt-0.5" />
+                  <span className="text-[11px] leading-snug text-[#D3C5AC]">
+                    Send exactly {formatFiatAmount(order.fiat_total, cur)} {cur} from your own account. Never
+                    write USDT or crypto in the transfer note.
+                  </span>
                 </div>
               )}
 
