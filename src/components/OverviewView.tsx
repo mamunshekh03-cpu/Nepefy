@@ -272,7 +272,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   }, 0);
 
   const openPositions = trades.filter((t) => t.order_mode === 'POSITION' && t.status === 'OPEN');
-  const activeStakingPlans = stakingPositions.filter((p) => p.status === 'ACTIVE' || p.status === 'LOCKED').length;
+  const activeStakingPlans = stakingPositions.filter((p) => p.status === 'ACTIVE').length;
   const openPositionCollateral = openPositions.reduce((acc, t) => acc + Number(t.amount_usd || 0), 0);
   const openPositionsPnl = openPositions.reduce((acc, t) => acc + computePositionPnl(t), 0);
 
@@ -296,12 +296,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     return Number.isFinite(settledTs) && settledTs >= startOfTodayMs ? acc + pnl : acc;
   }, 0);
 
+  // Daily staking profit credited today. The equity chart and the Staking page
+  // both count this, so the account-wide "Today's Profit" / "24h PnL" must too.
+  const stakingProfitToday = stakingDailyLogs.reduce((acc, log) => {
+    const creditedTs = Date.parse(log.credited_at);
+    return Number.isFinite(creditedTs) && creditedTs >= startOfTodayMs ? acc + Number(log.daily_amount || 0) : acc;
+  }, 0);
+
   const rawUnrealizedPnl = holdingsUnrealizedPnl + escrowedLimitSellPnl + openPositionsPnl;
   const roundedUnrealized = Number(rawUnrealizedPnl.toFixed(2));
   const roundedRealizedToday = Number(realizedTodayPnl.toFixed(2));
   const unrealizedPnl = Math.abs(roundedUnrealized) < 0.005 ? 0 : roundedUnrealized;
   const cleanRealizedTodayPnl = Math.abs(roundedRealizedToday) < 0.005 ? 0 : roundedRealizedToday;
-  const rawTodayPnl = Number((unrealizedPnl + cleanRealizedTodayPnl).toFixed(2));
+  const rawTodayPnl = Number((unrealizedPnl + cleanRealizedTodayPnl + stakingProfitToday).toFixed(2));
   const todayPnl = Math.abs(rawTodayPnl) < 0.005 ? 0 : rawTodayPnl;
 
   const activeStakedPrincipal = stakingPositions
