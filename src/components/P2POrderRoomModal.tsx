@@ -109,6 +109,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const [showDisputeBox, setShowDisputeBox] = useState(false);
   const [disputeReason, setDisputeReason] = useState('');
 
+  // Full-screen chat view (mobile): room screen stays behind, Back returns to it
+  const [showChatView, setShowChatView] = useState(false);
+
   // Full Appeal / Dispute screen
   const [showDisputeView, setShowDisputeView] = useState(false);
   const [appealReasonKey, setAppealReasonKey] = useState('unreleased');
@@ -156,6 +159,38 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const focusChat = () => {
     chatInputRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     chatInputRef.current?.focus();
+  };
+
+  const isDesktopViewport = () => typeof window !== 'undefined' && window.innerWidth >= 1024;
+
+  /** Open chat: full-screen sheet on mobile, inline split-view chat on desktop. */
+  const openChat = () => {
+    if (!isDesktopViewport()) {
+      setShowChatView(true);
+      window.setTimeout(() => chatInputRef.current?.focus(), 150);
+      return;
+    }
+    requestAnimationFrame(() => focusChat());
+  };
+
+  /** Chat opened from one of the dedicated screens — Back must return to that screen. */
+  const openChatFromScreen = () => {
+    if (!isDesktopViewport()) {
+      setShowChatView(true);
+      window.setTimeout(() => chatInputRef.current?.focus(), 150);
+      return;
+    }
+    setShowCreatedView(false);
+    setShowReleasingView(false);
+    requestAnimationFrame(() => focusChat());
+  };
+
+  /** Leave chat and land on the payment card of the order room. */
+  const goToPayment = () => {
+    setShowChatView(false);
+    setShowCreatedView(false);
+    setShowReleasingView(false);
+    requestAnimationFrame(() => scrollToPayment());
   };
 
   const saveRating = (stars: number, tags: string[]) => {
@@ -242,12 +277,14 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       setShowCreatedView(false);
       setShowReleasingView(false);
       setShowCancelledView(false);
+      setShowChatView(false);
       setShowCompletedView(true);
       playNotificationSound('success');
     }
     if (order.status === 'CANCELLED') {
       setShowCreatedView(false);
       setShowReleasingView(false);
+      setShowChatView(false);
       setShowCancelledView(true);
     }
   }, [order.status]);
@@ -552,6 +589,266 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
         : 'Cancelled by Seller'
       : 'Payment window expired');
 
+  const chatBody = (
+    <>
+              {/* Chat header: counterparty */}
+              <div className="px-3.5 py-2.5 border-b border-[#262626] flex items-center justify-between gap-2 bg-[#0d0d0d] shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowChatView(false)}
+                    aria-label="Back"
+                    className="lg:hidden w-8 h-8 -ml-1 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  >
+                    <ArrowLeft className="w-5 h-5" />
+                  </button>
+                  <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-[#171717] border border-[#262626] shrink-0">
+                    <span className="text-xs font-bold text-[#F0B90B]">
+                      {counterpartyName.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#3FE397] ring-2 ring-[#0d0d0d]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs font-bold text-[#E2E2EA] truncate">{counterpartyName}</span>
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
+                    </div>
+                    <p className="text-[11px] text-[#9B8F79] truncate">
+                      Escrow chat · {order.payment_method}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={goToPayment}
+                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] transition-colors shrink-0"
+                >
+                  <Info className="w-4 h-4" />
+                  <span className="hidden sm:inline">Details</span>
+                </button>
+              </div>
+
+              {/* Pinned order summary banner */}
+              <div className="px-3.5 py-2 bg-[#0d0d0d] border-b border-[#262626] shrink-0">
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-[#171717] border border-[#262626] px-3 py-2">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-bold text-[#3FE397] font-mono-tabular">
+                        {amBuyer ? 'Buy' : 'Sell'} {formatUsd(order.amount_vusd)} USDT
+                      </span>
+                      {order.status === 'ESCROW_LOCKED' && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-semibold font-mono-tabular">
+                          <Clock className="w-3 h-3" />
+                          <span>{countdown.expired ? 'Expired' : countdown.label}</span>
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-[#9B8F79] truncate">
+                      <span className="text-[#E2E2EA] font-medium font-mono-tabular">
+                        {formatFiatAmount(order.fiat_total, cur)} {cur}
+                      </span>{' '}
+                      · {statusLabel}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={goToPayment}
+                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-[11px] font-bold transition-colors"
+                  >
+                    View Payment
+                  </button>
+                </div>
+              </div>
+
+              {/* Message Feed */}
+              <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#000000]/60">
+                <div className="flex items-start gap-2.5 rounded-xl bg-[#171717] border border-[#262626] px-3 py-2.5">
+                  <ShieldCheck className="w-4 h-4 text-[#F0B90B] shrink-0 mt-0.5" />
+                  <p className="text-[11px] leading-relaxed text-[#D3C5AC]">
+                    Protected by P2P Escrow. Never release or cancel orders outside the platform.
+                  </p>
+                </div>
+
+                {loadingChat ? (
+                  <div className="text-xs text-[#9B8F79] text-center py-8">Loading chat messages...</div>
+                ) : messages.length === 0 ? (
+                  <div className="text-xs text-[#9B8F79] text-center py-8">
+                    No messages yet. Say hello or confirm payment details below.
+                  </div>
+                ) : (
+                  messages.map((msg) => {
+                    if (msg.msg_type === 'RELEASE_REQUEST') {
+                      return (
+                        <div
+                          key={msg.id}
+                          className="border border-[#F0B90B]/30 bg-[#F0B90B]/10 rounded-xl px-3.5 py-2.5 text-xs space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-[#F0B90B] font-semibold">
+                            <span className="inline-flex items-center gap-1.5">
+                              <BellRing className="w-3.5 h-3.5 text-[#F0B90B]" />
+                              <span>Escrow Release Alert</span>
+                            </span>
+                            <span className="text-[10px] font-normal text-[#F0B90B]/80">
+                              {formatDateTime(msg.created_at)}
+                            </span>
+                          </div>
+                          <p className="text-[#E2E2EA] leading-relaxed line-clamp-3">{msg.body}</p>
+                        </div>
+                      );
+                    }
+
+                    if (msg.msg_type === 'SYSTEM' || msg.sender_role === 'SYSTEM') {
+                      return (
+                        <div key={msg.id} className="flex justify-center">
+                          <div className="max-w-[92%] rounded-full bg-[#171717] border border-[#262626] px-3 py-1.5 text-center">
+                            <p className="text-[11px] leading-snug text-[#9B8F79] line-clamp-2">{msg.body}</p>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    const isMine = msg.sender_id === user.id;
+                    const senderName =
+                      msg.sender_role === 'ADMIN'
+                        ? 'Master Admin'
+                        : isMine
+                        ? 'You'
+                        : msg.sender_name || counterpartyName;
+
+                    return (
+                      <div
+                        key={msg.id}
+                        className={`flex flex-col max-w-[88%] ${isMine ? 'items-end ml-auto' : 'items-start'}`}
+                      >
+                        <div className={`flex items-end gap-2 ${isMine ? 'justify-end' : ''}`}>
+                          {!isMine && (
+                            <div className="w-7 h-7 rounded-full bg-[#171717] border border-[#262626] flex items-center justify-center shrink-0 mb-0.5">
+                              <span
+                                className={`text-[10px] font-bold ${
+                                  msg.sender_role === 'ADMIN' ? 'text-[#3FE397]' : 'text-[#F0B90B]'
+                                }`}
+                              >
+                                {senderName.charAt(0).toUpperCase()}
+                              </span>
+                            </div>
+                          )}
+                          <div
+                            className={`rounded-2xl px-3.5 py-2.5 text-xs space-y-2 ${
+                              msg.sender_role === 'ADMIN'
+                                ? 'bg-[#F0B90B] text-[#000000] font-medium rounded-bl-sm'
+                                : isMine
+                                ? 'bg-[#F0B90B]/12 border border-[#F0B90B]/25 text-[#E2E2EA] rounded-br-sm'
+                                : 'bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-bl-sm'
+                            }`}
+                          >
+                            {!isMine && msg.sender_role === 'ADMIN' && (
+                              <p className="text-[10px] font-bold uppercase tracking-wide opacity-70">Admin</p>
+                            )}
+                            {msg.body && (
+                              <p className="whitespace-pre-wrap break-words leading-relaxed">{msg.body}</p>
+                            )}
+                            {msg.attachment_data && (
+                              <button
+                                type="button"
+                                onClick={() => setPreviewImg(msg.attachment_data || null)}
+                                className="block overflow-hidden rounded-lg border border-[#262626] bg-[#000000]"
+                              >
+                                <img
+                                  src={msg.attachment_data}
+                                  alt="Payment receipt"
+                                  className="max-h-48 w-auto object-contain"
+                                />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <div className={`flex items-center gap-1 mt-1 px-1 ${isMine ? 'justify-end' : 'pl-9'}`}>
+                          <span className="text-[10px] text-[#9B8F79]">{formatDateTime(msg.created_at)}</span>
+                          {isMine && <CheckCheck className="w-3 h-3 text-[#F0B90B]" />}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Quick Replies + Composer */}
+              <div className="px-3 pt-2.5 pb-3 border-t border-[#262626] bg-[#0a0a0a] space-y-2.5 shrink-0">
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                  {quickReplies.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      disabled={sendingMsg}
+                      onClick={() => handleSendMessage(q)}
+                      className="shrink-0 text-[11px] leading-[14px] px-3 py-1.5 bg-[#171717] hover:bg-[#262626] border border-[#262626] hover:border-[#F0B90B]/60 text-[#D3C5AC] hover:text-[#E2E2EA] rounded-full transition-colors"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+
+                {chatImage && (
+                  <div className="flex items-center justify-between bg-[#171717] border border-[#262626] rounded-lg px-3 py-1.5 text-xs">
+                    <span className="text-[#E2E2EA] font-medium">Receipt image attached</span>
+                    <button
+                      type="button"
+                      onClick={() => setChatImage(null)}
+                      className="text-[#ff3b3b] hover:underline font-medium"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleSendMessage();
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <input
+                    ref={chatFileRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) readImageFile(f, setChatImage);
+                      e.target.value = '';
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => chatFileRef.current?.click()}
+                    title="Attach payment receipt screenshot"
+                    aria-label="Attach image"
+                    className="h-10 w-10 shrink-0 flex items-center justify-center bg-[#171717] border border-[#262626] hover:border-[#4A4D55] text-[#D3C5AC] hover:text-[#E2E2EA] rounded-lg transition-colors"
+                  >
+                    <ImagePlus className="w-4 h-4" />
+                  </button>
+                  <input
+                    ref={chatInputRef}
+                    type="text"
+                    value={chatText}
+                    onChange={(e) => setChatText(e.target.value)}
+                    placeholder="Type a message..."
+                    className="flex-1 min-w-0 h-10 px-3.5 text-xs bg-[#171717] text-[#E2E2EA] placeholder:text-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={sendingMsg || (!chatText.trim() && !chatImage)}
+                    aria-label="Send message"
+                    className="h-10 w-10 shrink-0 inline-flex items-center justify-center bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#000000] rounded-lg transition-colors"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                </form>
+              </div>
+    </>
+  );
+
   return (
     <>
       <div
@@ -751,7 +1048,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   type="button"
                   onClick={() => {
                     setShowDisputeView(false);
-                    requestAnimationFrame(() => focusChat());
+                    openChatFromScreen();
                   }}
                   className="w-full h-10 rounded-lg bg-[#171717] border border-[#262626] hover:bg-[#262626] text-[#E2E2EA] text-xs font-semibold transition-colors"
                 >
@@ -1281,8 +1578,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setShowCreatedView(false);
-                    requestAnimationFrame(() => focusChat());
+                    openChatFromScreen();
                   }}
                   className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-[#171717] border border-[#262626] hover:bg-[#262626] text-[#E2E2EA] text-sm font-semibold transition-colors"
                 >
@@ -1321,10 +1617,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 </h3>
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowReleasingView(false);
-                    requestAnimationFrame(() => focusChat());
-                  }}
+                  onClick={openChatFromScreen}
                   aria-label="Open seller chat"
                   className="relative w-9 h-9 -mr-1 flex items-center justify-center rounded-lg text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
@@ -1471,10 +1764,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowReleasingView(false);
-                    requestAnimationFrame(() => focusChat());
-                  }}
+                  onClick={openChatFromScreen}
                   className="w-full h-11 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-black text-sm font-bold flex items-center justify-center gap-2 transition-colors"
                 >
                   <MessageSquare className="w-4 h-4" />
@@ -1613,7 +1903,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
             {/* LEFT COLUMN */}
             <div
               ref={leftColRef}
-              className="lg:col-span-5 shrink-0 lg:shrink max-h-[42vh] lg:max-h-none overflow-y-auto p-4 space-y-3 border-b lg:border-b-0 lg:border-r border-[#262626]"
+              className="lg:col-span-5 flex-1 min-h-0 lg:flex-none overflow-y-auto p-4 space-y-3 border-b lg:border-b-0 lg:border-r border-[#262626]"
             >
               {/* Amount header */}
               <div className="rounded-xl border border-[#262626] bg-[#171717] px-3.5 py-3">
@@ -1720,7 +2010,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
-                          onClick={focusChat}
+                          onClick={openChat}
                           className="h-9 inline-flex items-center justify-center gap-1.5 bg-[#0d0d0d] border border-[#262626] hover:border-[#4A4D55] text-[#E2E2EA] font-medium rounded-lg transition-colors"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
@@ -1968,261 +2258,39 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               )}
             </div>
 
-            {/* RIGHT COLUMN: LIVE USER-TO-USER CHAT BOX */}
-            <div className="lg:col-span-7 flex flex-col flex-1 min-h-0 bg-[#0a0a0a]">
-              {/* Chat header: counterparty */}
-              <div className="px-3.5 py-2.5 border-b border-[#262626] flex items-center justify-between gap-2 bg-[#0d0d0d] shrink-0">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-[#171717] border border-[#262626] shrink-0">
-                    <span className="text-xs font-bold text-[#F0B90B]">
-                      {counterpartyName.charAt(0).toUpperCase()}
-                    </span>
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#3FE397] ring-2 ring-[#0d0d0d]" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1">
-                      <span className="text-xs font-bold text-[#E2E2EA] truncate">{counterpartyName}</span>
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
-                    </div>
-                    <p className="text-[11px] text-[#9B8F79] truncate">
-                      Escrow chat · {order.payment_method}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={scrollToPayment}
-                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] transition-colors shrink-0"
-                >
-                  <Info className="w-4 h-4" />
-                  <span className="hidden sm:inline">Details</span>
-                </button>
-              </div>
-
-              {/* Pinned order summary banner */}
-              <div className="px-3.5 py-2 bg-[#0d0d0d] border-b border-[#262626] shrink-0">
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-[#171717] border border-[#262626] px-3 py-2">
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-[#3FE397] font-mono-tabular">
-                        {amBuyer ? 'Buy' : 'Sell'} {formatUsd(order.amount_vusd)} USDT
-                      </span>
-                      {order.status === 'ESCROW_LOCKED' && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-semibold font-mono-tabular">
-                          <Clock className="w-3 h-3" />
-                          <span>{countdown.expired ? 'Expired' : countdown.label}</span>
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-[#9B8F79] truncate">
-                      <span className="text-[#E2E2EA] font-medium font-mono-tabular">
-                        {formatFiatAmount(order.fiat_total, cur)} {cur}
-                      </span>{' '}
-                      · {statusLabel}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={scrollToPayment}
-                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-[11px] font-bold transition-colors"
-                  >
-                    View Payment
-                  </button>
-                </div>
-              </div>
-
-              {/* Message Feed */}
-              <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#000000]/60">
-                <div className="flex items-start gap-2.5 rounded-xl bg-[#171717] border border-[#262626] px-3 py-2.5">
-                  <ShieldCheck className="w-4 h-4 text-[#F0B90B] shrink-0 mt-0.5" />
-                  <p className="text-[11px] leading-relaxed text-[#D3C5AC]">
-                    Protected by P2P Escrow. Never release or cancel orders outside the platform.
-                  </p>
-                </div>
-
-                {loadingChat ? (
-                  <div className="text-xs text-[#9B8F79] text-center py-8">Loading chat messages...</div>
-                ) : messages.length === 0 ? (
-                  <div className="text-xs text-[#9B8F79] text-center py-8">
-                    No messages yet. Say hello or confirm payment details below.
-                  </div>
-                ) : (
-                  messages.map((msg) => {
-                    if (msg.msg_type === 'RELEASE_REQUEST') {
-                      return (
-                        <div
-                          key={msg.id}
-                          className="border border-[#F0B90B]/30 bg-[#F0B90B]/10 rounded-xl px-3.5 py-2.5 text-xs space-y-1"
-                        >
-                          <div className="flex items-center justify-between gap-2 text-[#F0B90B] font-semibold">
-                            <span className="inline-flex items-center gap-1.5">
-                              <BellRing className="w-3.5 h-3.5 text-[#F0B90B]" />
-                              <span>Escrow Release Alert</span>
-                            </span>
-                            <span className="text-[10px] font-normal text-[#F0B90B]/80">
-                              {formatDateTime(msg.created_at)}
-                            </span>
-                          </div>
-                          <p className="text-[#E2E2EA] leading-relaxed line-clamp-3">{msg.body}</p>
-                        </div>
-                      );
-                    }
-
-                    if (msg.msg_type === 'SYSTEM' || msg.sender_role === 'SYSTEM') {
-                      return (
-                        <div key={msg.id} className="flex justify-center">
-                          <div className="max-w-[92%] rounded-full bg-[#171717] border border-[#262626] px-3 py-1.5 text-center">
-                            <p className="text-[11px] leading-snug text-[#9B8F79] line-clamp-2">{msg.body}</p>
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    const isMine = msg.sender_id === user.id;
-                    const senderName =
-                      msg.sender_role === 'ADMIN'
-                        ? 'Master Admin'
-                        : isMine
-                        ? 'You'
-                        : msg.sender_name || counterpartyName;
-
-                    return (
-                      <div
-                        key={msg.id}
-                        className={`flex flex-col max-w-[88%] ${isMine ? 'items-end ml-auto' : 'items-start'}`}
-                      >
-                        <div className={`flex items-end gap-2 ${isMine ? 'justify-end' : ''}`}>
-                          {!isMine && (
-                            <div className="w-7 h-7 rounded-full bg-[#171717] border border-[#262626] flex items-center justify-center shrink-0 mb-0.5">
-                              <span
-                                className={`text-[10px] font-bold ${
-                                  msg.sender_role === 'ADMIN' ? 'text-[#3FE397]' : 'text-[#F0B90B]'
-                                }`}
-                              >
-                                {senderName.charAt(0).toUpperCase()}
-                              </span>
-                            </div>
-                          )}
-                          <div
-                            className={`rounded-2xl px-3.5 py-2.5 text-xs space-y-2 ${
-                              msg.sender_role === 'ADMIN'
-                                ? 'bg-[#F0B90B] text-[#000000] font-medium rounded-bl-sm'
-                                : isMine
-                                ? 'bg-[#F0B90B]/12 border border-[#F0B90B]/25 text-[#E2E2EA] rounded-br-sm'
-                                : 'bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-bl-sm'
-                            }`}
-                          >
-                            {!isMine && msg.sender_role === 'ADMIN' && (
-                              <p className="text-[10px] font-bold uppercase tracking-wide opacity-70">Admin</p>
-                            )}
-                            {msg.body && (
-                              <p className="whitespace-pre-wrap break-words leading-relaxed">{msg.body}</p>
-                            )}
-                            {msg.attachment_data && (
-                              <button
-                                type="button"
-                                onClick={() => setPreviewImg(msg.attachment_data || null)}
-                                className="block overflow-hidden rounded-lg border border-[#262626] bg-[#000000]"
-                              >
-                                <img
-                                  src={msg.attachment_data}
-                                  alt="Payment receipt"
-                                  className="max-h-48 w-auto object-contain"
-                                />
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                        <div className={`flex items-center gap-1 mt-1 px-1 ${isMine ? 'justify-end' : 'pl-9'}`}>
-                          <span className="text-[10px] text-[#9B8F79]">{formatDateTime(msg.created_at)}</span>
-                          {isMine && <CheckCheck className="w-3 h-3 text-[#F0B90B]" />}
-                        </div>
-                      </div>
-                    );
-                  })
+            {/* Mobile chat entry (opens the full-screen chat sheet) */}
+            <div className="lg:hidden shrink-0 border-t border-[#262626] bg-[#0d0d0d] px-4 py-3">
+              <button
+                type="button"
+                onClick={openChat}
+                className="w-full h-11 rounded-lg bg-[#171717] border border-[#262626] hover:bg-[#262626] text-[#E2E2EA] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <MessageSquare className="w-4 h-4 text-[#F0B90B]" />
+                <span>Chat with {counterpartyName}</span>
+                {messages.length > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#F0B90B] text-[10px] font-bold text-black font-mono-tabular leading-none">
+                    {messages.length}
+                  </span>
                 )}
-              </div>
+              </button>
+            </div>
 
-              {/* Quick Replies + Composer */}
-              <div className="px-3 pt-2.5 pb-3 border-t border-[#262626] bg-[#0a0a0a] space-y-2.5 shrink-0">
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                  {quickReplies.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      disabled={sendingMsg}
-                      onClick={() => handleSendMessage(q)}
-                      className="shrink-0 text-[11px] leading-[14px] px-3 py-1.5 bg-[#171717] hover:bg-[#262626] border border-[#262626] hover:border-[#F0B90B]/60 text-[#D3C5AC] hover:text-[#E2E2EA] rounded-full transition-colors"
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-
-                {chatImage && (
-                  <div className="flex items-center justify-between bg-[#171717] border border-[#262626] rounded-lg px-3 py-1.5 text-xs">
-                    <span className="text-[#E2E2EA] font-medium">Receipt image attached</span>
-                    <button
-                      type="button"
-                      onClick={() => setChatImage(null)}
-                      className="text-[#ff3b3b] hover:underline font-medium"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                )}
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleSendMessage();
-                  }}
-                  className="flex items-center gap-2"
-                >
-                  <input
-                    ref={chatFileRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/gif"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) readImageFile(f, setChatImage);
-                      e.target.value = '';
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => chatFileRef.current?.click()}
-                    title="Attach payment receipt screenshot"
-                    aria-label="Attach image"
-                    className="h-10 w-10 shrink-0 flex items-center justify-center bg-[#171717] border border-[#262626] hover:border-[#4A4D55] text-[#D3C5AC] hover:text-[#E2E2EA] rounded-lg transition-colors"
-                  >
-                    <ImagePlus className="w-4 h-4" />
-                  </button>
-                  <input
-                    ref={chatInputRef}
-                    type="text"
-                    value={chatText}
-                    onChange={(e) => setChatText(e.target.value)}
-                    placeholder="Type a message..."
-                    className="flex-1 min-w-0 h-10 px-3.5 text-xs bg-[#171717] text-[#E2E2EA] placeholder:text-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={sendingMsg || (!chatText.trim() && !chatImage)}
-                    aria-label="Send message"
-                    className="h-10 w-10 shrink-0 inline-flex items-center justify-center bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#000000] rounded-lg transition-colors"
-                  >
-                    <Send className="w-4 h-4" />
-                  </button>
-                </form>
-              </div>
+            {/* RIGHT COLUMN: LIVE USER-TO-USER CHAT BOX (desktop split view) */}
+            <div className="hidden lg:flex lg:col-span-7 flex-col flex-1 min-h-0 bg-[#0a0a0a]">
+              {chatBody}
             </div>
           </div>
             </>
           )}
         </div>
       </div>
+
+      {/* Full-screen chat (mobile) — Back returns to the screen underneath */}
+      {showChatView && (
+        <div className="fixed inset-0 z-[65] bg-[#0a0a0a] flex flex-col lg:hidden">
+          <div className="flex-1 min-h-0 flex flex-col">{chatBody}</div>
+        </div>
+      )}
 
       {/* Success popup removed — replaced by the full Order Completed screen */}
 
