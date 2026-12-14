@@ -71,7 +71,11 @@ export function SelectDropdown<T extends string | number>({
   useEffect(() => {
     if (open && searchable) {
       setQuery('');
-      setTimeout(() => searchInputRef.current?.focus(), 0);
+      // Auto-focus only on desktop: on mobile it pops the keyboard and
+      // reflows the page the moment the dropdown opens.
+      if (typeof window === 'undefined' || window.matchMedia('(min-width: 1024px)').matches) {
+        setTimeout(() => searchInputRef.current?.focus(), 0);
+      }
     }
   }, [open, searchable]);
 
@@ -108,7 +112,7 @@ export function SelectDropdown<T extends string | number>({
         <div
           className={`absolute ${
             align === 'right' ? 'right-0' : 'left-0'
-          } top-full mt-1.5 min-w-full bg-[#0a0a0a] border border-[#262626] rounded-lg shadow-2xl z-50 overflow-hidden`}
+          } top-full mt-1.5 w-full bg-[#0a0a0a] border border-[#262626] rounded-lg shadow-2xl z-50 overflow-hidden`}
         >
           {searchable && (
             <div className="p-2 border-b border-[#262626] flex items-center gap-2 bg-[#171717]">

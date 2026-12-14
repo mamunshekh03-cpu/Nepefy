@@ -1535,7 +1535,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 role="textbox"
                 aria-readonly="true"
                 aria-label={`Total Available (USDT): ${offerTotal}`}
-                className="flex w-full h-9 items-center px-3 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg cursor-default select-none"
+                className="flex w-full h-9 items-center px-3 text-xs font-mono-tabular font-semibold bg-[#171717] border border-[#262626] text-[#F8F4E6] rounded-lg cursor-default select-none"
               >
                 {offerTotal}
               </div>
