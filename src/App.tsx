@@ -594,6 +594,22 @@ export default function App() {
             } else if (
               msg.type === 'P2P_CHAT_MESSAGE' &&
               msg.message &&
+              !msg.message.sender_id &&
+              String(msg.message.body || '').startsWith('Order Accepted') &&
+              uid &&
+              msg.order &&
+              msg.order.buyer_id === uid
+            ) {
+              setP2pAlert({
+                orderId: msg.orderId,
+                title: `Order Accepted — ${msg.orderId}`,
+                detail: msg.message.body,
+                ctaLabel: 'Open Order',
+                urgent: false,
+              });
+            } else if (
+              msg.type === 'P2P_CHAT_MESSAGE' &&
+              msg.message &&
               uid &&
               msg.message.sender_id &&
               msg.message.sender_id !== uid
@@ -1701,6 +1717,8 @@ export default function App() {
               setNewOrderAlert(null);
               setAcceptedOrderAlert(ord);
               playNotificationSound('success');
+              // Tell the buyer their order was accepted (system chat message + notification).
+              apiFetch(`/api/p2p/orders/${ord.id}/accept`, { method: 'POST' }).catch(() => {});
             }}
             onChat={() => {
               const id = newOrderAlert.id;

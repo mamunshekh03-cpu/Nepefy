@@ -3385,7 +3385,7 @@ async function startServer() {
   };
 
   const broadcastOrderMessage = (order: any, message: any) => {
-    const frame = { type: 'P2P_CHAT_MESSAGE', orderId: order.id, message };
+    const frame = { type: 'P2P_CHAT_MESSAGE', orderId: order.id, order, message };
     pushToUser(order.buyer_id, frame);
     pushToUser(order.seller_id, frame);
     if (order.status === 'DISPUTED') {
@@ -3576,6 +3576,71 @@ async function startServer() {
       res.status(201).json({ order: created.order, messages: created.messages });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to create P2P order' });
+    }
+  }));
+
+  app.post('/api/p2p/orders/:id/accept', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    try {
+      const result = await db.transaction(async () => {
+        const order = (await db.prepare('SELECT * FROM p2p_orders WHERE id = ?').get(req.params.id)) as any;
+        if (!order || order.seller_id !== userId) {
+          const authErr: any = new Error('Only the seller can accept this order');
+          authErr.status = 403;
+          throw authErr;
+        }
+        if (order.status !== 'ESCROW_LOCKED') {
+          throw new Error('Order can no longer be accepted');
+        }
+
+        // Idempotent: never spam the buyer if the seller taps Accept twice.
+        const existing = (await db
+          .prepare(
+            `SELECT id FROM p2p_messages WHERE order_id = ? AND sender_role = 'SYSTEM' AND msg_type = 'SYSTEM' AND body LIKE 'Order Accepted%' LIMIT 1`
+          )
+          .get(order.id)) as { id: string } | undefined;
+        if (existing) {
+          return { order: await getEnrichedP2POrder(order.id), messages: [] as any[], alreadyAccepted: true };
+        }
+
+        const seller = (await db.prepare('SELECT full_name FROM users WHERE id = ?').get(order.seller_id)) as {
+          full_name: string;
+        };
+        const fiatTotal = Number(order.fiat_total).toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+        const cur = String(order.fiat_currency || 'USD').toUpperCase();
+        const acceptedMsg = await insertP2PMessage({
+          orderId: order.id,
+          senderId: null,
+          senderRole: 'SYSTEM',
+          msgType: 'SYSTEM',
+          body: `Order Accepted: ${seller.full_name} accepted your order. Send ${fiatTotal} ${cur} via ${order.payment_method} within the time limit, then tap Transferred, Notify Seller.`,
+        });
+        await db
+          .prepare('UPDATE p2p_orders SET updated_at = ? WHERE id = ?')
+          .run(new Date().toISOString(), order.id);
+        return { order: await getEnrichedP2POrder(order.id), messages: [acceptedMsg], alreadyAccepted: false };
+      })();
+
+      if (!result.alreadyAccepted && result.order) {
+        broadcastOrderState(result.order, 'P2P_ORDER_UPDATED');
+        for (const m of result.messages) {
+          broadcastOrderMessage(result.order, m);
+        }
+        createUserNotification({
+          userId: result.order.buyer_id,
+          category: 'P2P',
+          title: `P2P Order Accepted — #${result.order.id}`,
+          message: `${result.order.seller_name} accepted your order. Send ${Number(result.order.fiat_total).toFixed(2)} ${String(result.order.fiat_currency || 'USD').toUpperCase()} via ${result.order.payment_method} and tap Transferred, Notify Seller.`,
+          linkTab: `p2p:${result.order.id}`,
+        }).catch(() => {});
+      }
+
+      res.json({ order: result.order, messages: result.messages, alreadyAccepted: result.alreadyAccepted });
+    } catch (err: any) {
+      res.status(err.status || 400).json({ error: err.message || 'Unable to accept order' });
     }
   }));
 
