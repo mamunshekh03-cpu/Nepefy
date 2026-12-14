@@ -47,7 +47,12 @@ import { NotificationBell } from './components/NotificationBell';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { initNotificationAudioUnlock, playNotificationSound, unlockNotificationAudio } from './lib/sound';
-import { notifyIncomingNotification, requestBrowserNotificationPermission } from './lib/browserNotifications';
+import {
+  ensureWebPushSubscription,
+  getBrowserNotificationPermission,
+  notifyIncomingNotification,
+  requestBrowserNotificationPermission,
+} from './lib/browserNotifications';
 
 import type { AdminNavBadgeMap, AdminTab } from './components/admin/adminTypes';
 
@@ -296,9 +301,16 @@ export default function App() {
   useEffect(() => {
     if (!user?.id) return;
     initNotificationAudioUnlock();
+    // If permission was granted in a previous session, (re)register the Web Push
+    // subscription right away so closed-app alerts keep working.
+    if (getBrowserNotificationPermission() === 'granted') {
+      void ensureWebPushSubscription();
+    }
     const enableOnGesture = () => {
       unlockNotificationAudio();
-      void requestBrowserNotificationPermission();
+      void requestBrowserNotificationPermission().then((permission) => {
+        if (permission === 'granted') void ensureWebPushSubscription();
+      });
     };
     const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'touchend'];
     events.forEach((event) => window.addEventListener(event, enableOnGesture, { once: true, passive: true }));
@@ -1027,6 +1039,20 @@ export default function App() {
     },
     [user?.role],
   );
+
+  // A tapped OS-level (Web Push) notification asks the service worker to focus
+  // this window and post the link — route the user to the linked tab/order.
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; linkTab?: string } | null;
+      if (data && data.type === 'NEPEFY_PUSH_CLICK' && typeof data.linkTab === 'string' && data.linkTab) {
+        navigateFromLinkTab(data.linkTab);
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', onMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
+  }, [navigateFromLinkTab]);
 
   if (booting) {
     return (

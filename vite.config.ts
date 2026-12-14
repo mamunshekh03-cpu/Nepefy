@@ -44,6 +44,9 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          // Load the Web Push handlers into the generated service worker so the
+          // app can show OS-level notifications while it is closed.
+          importScripts: ['/push-sw.js'],
           // Precache only the app shell (HTML/CSS/fonts/icons). The previous
           // glob {js,css,html,...} pulled every lazy route chunk (~2.3 MB in
           // total, including the admin console, trading and QR chunks nobody

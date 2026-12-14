@@ -1,4 +1,5 @@
 import type { UserNotification } from '../types';
+import { apiFetch } from './api';
 
 export type BrowserNotificationPermission = NotificationPermission | 'unsupported';
 
@@ -83,4 +84,67 @@ export async function notifyIncomingNotification(
   const force = options?.force !== false;
   if (!force && document.visibilityState !== 'hidden') return false;
   return showBrowserNotification(notification);
+}
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const output = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let i = 0; i < raw.length; i += 1) output[i] = raw.charCodeAt(i);
+  return output;
+}
+
+export function isWebPushSupported(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof navigator !== 'undefined' &&
+    'serviceWorker' in navigator &&
+    'PushManager' in window &&
+    'Notification' in window
+  );
+}
+
+/**
+ * Register this device for server-sent Web Push. This is what makes a P2P
+ * buy/sell request surface on the phone's screen while the app is closed:
+ * the server pushes to the stored subscription and the service worker shows
+ * the notification. Safe to call repeatedly and when unsupported (returns
+ * false instead of throwing).
+ */
+export async function ensureWebPushSubscription(): Promise<boolean> {
+  try {
+    if (!isWebPushSupported()) return false;
+    if (Notification.permission !== 'granted') return false;
+    if (typeof navigator.onLine === 'boolean' && !navigator.onLine) return false;
+
+    // Avoid awaiting `serviceWorker.ready`, which never resolves when no service
+    // worker is registered (e.g. dev with the PWA disabled).
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration) return false;
+
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      const keyRes = await apiFetch<{ publicKey?: string; enabled?: boolean }>('/api/push/public-key');
+      if (!keyRes?.publicKey || keyRes.enabled === false) return false;
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyRes.publicKey),
+      });
+    }
+
+    const json = subscription.toJSON();
+    const endpoint = json.endpoint || '';
+    const p256dh = json.keys?.p256dh || '';
+    const auth = json.keys?.auth || '';
+    if (!endpoint || !p256dh || !auth) return false;
+
+    await apiFetch('/api/push/subscribe', {
+      method: 'POST',
+      body: JSON.stringify({ endpoint, keys: { p256dh, auth } }),
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -1001,6 +1001,21 @@ export async function initDatabase(): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at);
 
+    -- Web Push (VAPID) subscriptions. One row per browser/device endpoint so the
+    -- server can deliver an OS-level notification even while the app is closed.
+    CREATE TABLE IF NOT EXISTS push_subscriptions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      endpoint TEXT NOT NULL UNIQUE,
+      p256dh TEXT NOT NULL,
+      auth TEXT NOT NULL,
+      user_agent TEXT,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user ON push_subscriptions(user_id);
+
     CREATE TABLE IF NOT EXISTS price_alerts (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,

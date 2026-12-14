@@ -8,6 +8,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import QRCode from 'qrcode';
 import { WebSocketServer, WebSocket } from 'ws';
+import webPush from 'web-push';
 import { db, getDatabaseMode, initDatabase, generateId, generateShortTicketId, generateUnique8DigitUid, appendLedger } from './server/db.ts';
 import { requireAuth, requireAdmin, signToken, verifyToken, hasConfiguredJwtSecret, type AuthenticatedRequest } from './server/auth.ts';
 import { buildOtpAuthUrl, generateBase32Secret, verifyTotpCode } from './server/totp.ts';
@@ -207,6 +208,101 @@ async function getPlatformSettings(): Promise<PlatformSettingsConfig> {
 let pushUserWsFn: ((userId: string, payload: unknown) => void) | null = null;
 let pushAdminsWsFn: ((payload: unknown) => void) | null = null;
 
+/**
+ * Web Push (VAPID). Keys come from the environment when provided; otherwise a
+ * keypair is generated once and persisted in platform_settings so existing
+ * device subscriptions stay valid across restarts and redeploys.
+ */
+let vapidReadyPromise: Promise<{ publicKey: string; configured: boolean }> | null = null;
+
+async function resolveVapidKeys(): Promise<{ publicKey: string; privateKey: string }> {
+  const envPublic = String(process.env.VAPID_PUBLIC_KEY || '').trim();
+  const envPrivate = String(process.env.VAPID_PRIVATE_KEY || '').trim();
+  if (envPublic && envPrivate) {
+    return { publicKey: envPublic, privateKey: envPrivate };
+  }
+
+  const rows = (await db
+    .prepare("SELECT key, value FROM platform_settings WHERE key IN ('vapid_public_key', 'vapid_private_key')")
+    .all()) as { key: string; value: string }[];
+  const map = new Map(rows.map((r) => [r.key, r.value]));
+  const storedPublic = String(map.get('vapid_public_key') || '').trim();
+  const storedPrivate = String(map.get('vapid_private_key') || '').trim();
+  if (storedPublic && storedPrivate) {
+    return { publicKey: storedPublic, privateKey: storedPrivate };
+  }
+
+  const generated = webPush.generateVAPIDKeys();
+  const now = new Date().toISOString();
+  const upsert = db.prepare(`
+    INSERT INTO platform_settings (key, value, updated_at) VALUES (?, ?, ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+  `);
+  await upsert.run('vapid_public_key', generated.publicKey, now);
+  await upsert.run('vapid_private_key', generated.privateKey, now);
+  return generated;
+}
+
+function ensureVapidReady(): Promise<{ publicKey: string; configured: boolean }> {
+  if (!vapidReadyPromise) {
+    vapidReadyPromise = (async () => {
+      try {
+        const keys = await resolveVapidKeys();
+        const subject = String(process.env.VAPID_SUBJECT || '').trim() || 'mailto:support@nepefy.app';
+        webPush.setVapidDetails(subject, keys.publicKey, keys.privateKey);
+        return { publicKey: keys.publicKey, configured: true };
+      } catch {
+        return { publicKey: '', configured: false };
+      }
+    })();
+  }
+  return vapidReadyPromise;
+}
+
+/**
+ * Deliver an OS-level push to every device the user has registered. Runs
+ * alongside the WebSocket push so a closed app still surfaces the alert.
+ * Expired endpoints (HTTP 404/410) are pruned automatically.
+ */
+async function sendWebPushToUser(
+  userId: string,
+  payload: { title: string; body: string; linkTab?: string | null; notificationId?: string | null }
+): Promise<void> {
+  try {
+    const ready = await ensureVapidReady();
+    if (!ready.configured) return;
+    const subs = (await db
+      .prepare('SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ?')
+      .all(userId)) as { id: string; endpoint: string; p256dh: string; auth: string }[];
+    if (!subs.length) return;
+
+    const body = JSON.stringify({
+      title: payload.title,
+      body: payload.body,
+      linkTab: payload.linkTab || null,
+      notificationId: payload.notificationId || null,
+    });
+
+    await Promise.all(
+      subs.map(async (sub) => {
+        try {
+          await webPush.sendNotification(
+            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+            body
+          );
+        } catch (err: any) {
+          const statusCode = Number(err?.statusCode || 0);
+          if (statusCode === 404 || statusCode === 410) {
+            await db.prepare('DELETE FROM push_subscriptions WHERE id = ?').run(sub.id).catch(() => {});
+          }
+        }
+      })
+    );
+  } catch {
+    // Web push is best-effort; it must never break the in-app notification flow.
+  }
+}
+
 async function createUserNotification(params: {
   userId: string;
   category: 'FUNDING' | 'TRADING' | 'STAKING' | 'KYC' | 'REWARDS' | 'SECURITY' | 'P2P' | 'SYSTEM' | 'PRICE_ALERT';
@@ -227,6 +323,14 @@ async function createUserNotification(params: {
     if (notification && pushUserWsFn) {
       pushUserWsFn(params.userId, { type: 'NOTIFICATION_NEW', notification });
     }
+    // Also deliver to the user's devices via Web Push so the alert surfaces even
+    // when the app/tab is closed.
+    void sendWebPushToUser(params.userId, {
+      title: params.title,
+      body: params.message,
+      linkTab: params.linkTab || null,
+      notificationId: id,
+    });
     return notification;
   } catch {
     return null;
@@ -815,6 +919,9 @@ async function startServer() {
 
   const bootSettings = await getPlatformSettings();
   setSpotFeeRates(bootSettings.spotMakerFeePct, bootSettings.spotTakerFeePct);
+  // Prepare Web Push keys at boot so the first subscriber gets a public key
+  // without racing a keypair generation.
+  await ensureVapidReady().catch(() => {});
   await initMarketEngine(wss);
 
   wss.on('connection', async (ws) => {
@@ -2374,6 +2481,49 @@ async function startServer() {
       .prepare('SELECT COUNT(*) as cnt FROM notifications WHERE user_id = ? AND is_read = 0')
       .get(userId)) as { cnt: number };
     res.json({ ok: true, unreadCount: Number(unreadRow?.cnt || 0) });
+  }));
+
+  // ---- Web Push subscriptions ----
+  // The client registers a PushSubscription here so OS-level alerts can be
+  // delivered while the app is closed (see sendWebPushToUser).
+  app.get('/api/push/public-key', requireAuth, ah(async (_req: AuthenticatedRequest, res) => {
+    const ready = await ensureVapidReady();
+    res.json({ publicKey: ready.publicKey, enabled: ready.configured });
+  }));
+
+  app.post('/api/push/subscribe', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    const endpoint = String(req.body?.endpoint || '').trim();
+    const p256dh = String(req.body?.keys?.p256dh || '').trim();
+    const auth = String(req.body?.keys?.auth || '').trim();
+    if (!endpoint || !p256dh || !auth || endpoint.length > 1200) {
+      res.status(400).json({ error: 'Invalid push subscription payload.' });
+      return;
+    }
+    const now = new Date().toISOString();
+    const userAgent = String(req.headers['user-agent'] || '').slice(0, 200);
+    await db
+      .prepare(`
+        INSERT INTO push_subscriptions (id, user_id, endpoint, p256dh, auth, user_agent, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(endpoint) DO UPDATE SET
+          user_id = excluded.user_id,
+          p256dh = excluded.p256dh,
+          auth = excluded.auth,
+          user_agent = excluded.user_agent
+      `)
+      .run(generateId('PUSH'), userId, endpoint, p256dh, auth, userAgent, now);
+    res.json({ ok: true });
+  }));
+
+  app.post('/api/push/unsubscribe', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const endpoint = String(req.body?.endpoint || '').trim();
+    if (endpoint) {
+      await db
+        .prepare('DELETE FROM push_subscriptions WHERE endpoint = ? AND user_id = ?')
+        .run(endpoint, req.auth!.userId);
+    }
+    res.json({ ok: true });
   }));
 
   // ---- Price Alerts ----
