@@ -20,6 +20,7 @@ import { formatFiatAmount } from '../lib/currencies';
 import type { P2PMessage, P2POrder, UserProfile } from '../types';
 import type { SensitiveActionAuthPayload } from './SecurityConfirmModal';
 import { P2PReleaseConfirmModal } from './P2PReleaseConfirmModal';
+import { FireworksOverlay } from './FireworksOverlay';
 import { playNotificationSound } from '../lib/sound';
 
 export interface P2PLiveSignal {
@@ -97,6 +98,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   );
   const isCompletedStatus = initialOrder.status === 'COMPLETED' || initialOrder.status === 'RESOLVED_BUYER';
   const [showCompletedView, setShowCompletedView] = useState(isCompletedStatus);
+  // Fireworks celebration when an order completes during this session
+  // (not when an old completed order is reopened from history).
+  const [celebrate, setCelebrate] = useState(false);
   const [showCancelledView, setShowCancelledView] = useState(initialOrder.status === 'CANCELLED');
   const [messages, setMessages] = useState<P2PMessage[]>([]);
   const [loadingChat, setLoadingChat] = useState(true);
@@ -393,6 +397,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       setShowChatView(false);
       setShowPayView(false);
       setShowCompletedView(true);
+      setCelebrate(true);
       playNotificationSound('success');
     }
     if (order.status === 'CANCELLED') {
@@ -2992,6 +2997,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
           </div>
         </div>
       )}
+
+      {/* Celebration fireworks on a successful P2P completion */}
+      <FireworksOverlay active={celebrate && showCompletedView} />
 
       {/* Confirm & Release Crypto sheet with verification + 2FA */}
       <P2PReleaseConfirmModal
