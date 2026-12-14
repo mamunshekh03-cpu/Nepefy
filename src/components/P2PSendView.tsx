@@ -50,6 +50,40 @@ interface P2PSendViewProps {
   onOpenSupportChat?: () => void;
 }
 
+type P2PSection =
+  | 'MARKET'
+  | 'ORDERS'
+  | 'USER_CENTER'
+  | 'HELP_USER_GUIDE'
+  | 'HELP_ESCROW_RULES'
+  | 'HELP_APPEALS_SUPPORT';
+
+/** Snapshot of the whole P2P flow, mirrored into one browser history entry. */
+type P2PHistorySnapshot = {
+  section: P2PSection;
+  post: boolean;
+  tradeId: string | null;
+  roomId: string | null;
+  createdRoomId: string | null;
+};
+
+const P2P_BASE_SNAPSHOT: P2PHistorySnapshot = {
+  section: 'MARKET',
+  post: false,
+  tradeId: null,
+  roomId: null,
+  createdRoomId: null,
+};
+
+function p2pSnapshotKey(s: P2PHistorySnapshot): string {
+  return `${s.section}|${s.post ? 1 : 0}|${s.tradeId || ''}|${s.roomId || ''}|${s.createdRoomId || ''}`;
+}
+
+/** Number of stacked P2P layers; used to decide push vs. pop in history. */
+function p2pSnapshotDepth(s: P2PHistorySnapshot): number {
+  return (s.section !== 'MARKET' ? 1 : 0) + (s.post ? 1 : 0) + (s.tradeId ? 1 : 0) + (s.roomId ? 1 : 0);
+}
+
 type PaymentFilterItem = {
   value: string;
   label: string;
@@ -637,9 +671,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const [orderSearchQuery, setOrderSearchQuery] = useState('');
 
   // Market navigation & filters (Binance-style: Buy tab shows SELL offers, Sell tab shows BUY offers)
-  const [activeSection, setActiveSection] = useState<
-    'MARKET' | 'ORDERS' | 'USER_CENTER' | 'HELP_USER_GUIDE' | 'HELP_ESCROW_RULES' | 'HELP_APPEALS_SUPPORT'
-  >('MARKET');
+  const [activeSection, setActiveSection] = useState<P2PSection>('MARKET');
   const [helpMenuOpen, setHelpMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [mobileMoreMenuOpen, setMobileMoreMenuOpen] = useState(false);
@@ -992,6 +1024,94 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setEditingOfferId(null);
   };
 
+  // ── Browser / Android hardware Back & Forward support for the whole P2P flow ──
+  // Every P2P step (Orders / User Center / Help sections, the post-offer form, the
+  // trade modal and the live escrow order room) is mirrored into a single browser
+  // history entry so Back walks the flow backwards and Forward restores it, instead
+  // of leaving the P2P tab from a deep step.
+  const offersRef = useRef<P2POffer[]>([]);
+  const ordersRef = useRef<P2POrder[]>([]);
+  offersRef.current = offers;
+  ordersRef.current = orders;
+
+  const p2pHistoryKeyRef = useRef<string | null>(null);
+  const p2pHistoryDepthRef = useRef(0);
+  const isPoppingP2PRef = useRef(false);
+  const replaceNextP2PRef = useRef(false);
+
+  const snapshot: P2PHistorySnapshot = {
+    section: activeSection,
+    post: showPostOffer,
+    tradeId: selectedOffer?.id || null,
+    roomId: activeOrderRoom?.id || null,
+    createdRoomId: createdOrderRoomId,
+  };
+  const snapshotKey = p2pSnapshotKey(snapshot);
+  const snapshotDepth = p2pSnapshotDepth(snapshot);
+
+  const applyP2PSnapshot = (target: P2PHistorySnapshot) => {
+    setActiveSection(target.section);
+    setShowPostOffer(target.post);
+    setSelectedOffer(target.tradeId ? offersRef.current.find((o) => o.id === target.tradeId) || null : null);
+    setActiveOrderRoom(target.roomId ? ordersRef.current.find((o) => o.id === target.roomId) || null : null);
+    setCreatedOrderRoomId(target.createdRoomId || null);
+  };
+
+  // Mirror the current P2P step into history (push when going deeper, pop when closing).
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const prevKey = p2pHistoryKeyRef.current;
+    if (isPoppingP2PRef.current) {
+      isPoppingP2PRef.current = false;
+      p2pHistoryKeyRef.current = snapshotKey;
+      p2pHistoryDepthRef.current = snapshotDepth;
+      return;
+    }
+    if (prevKey === null) {
+      // First render inside P2P: the tab entry already exists, so just remember the baseline.
+      p2pHistoryKeyRef.current = snapshotKey;
+      p2pHistoryDepthRef.current = snapshotDepth;
+      return;
+    }
+    if (prevKey === snapshotKey) return;
+
+    const prevDepth = p2pHistoryDepthRef.current;
+    p2pHistoryKeyRef.current = snapshotKey;
+    p2pHistoryDepthRef.current = snapshotDepth;
+    const nextState = { ...(window.history.state || {}), nepefyP2P: snapshot };
+
+    if (replaceNextP2PRef.current) {
+      replaceNextP2PRef.current = false;
+      window.history.replaceState(nextState, '', window.location.href);
+      return;
+    }
+    if (snapshotDepth > prevDepth) {
+      window.history.pushState(nextState, '', window.location.href);
+    } else if (snapshotDepth < prevDepth) {
+      window.history.back();
+    } else {
+      // Same depth but a different step (e.g. trading one offer then another).
+      window.history.replaceState(nextState, '', window.location.href);
+    }
+  }, [snapshotKey]);
+
+  // Restore the P2P step stored in the history entry we landed on (Back / Forward).
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = (event: PopStateEvent) => {
+      const state = (event.state || {}) as { nepefyP2P?: P2PHistorySnapshot };
+      const target = state.nepefyP2P || P2P_BASE_SNAPSHOT;
+      const key = p2pSnapshotKey(target);
+      if (p2pHistoryKeyRef.current === key) return;
+      p2pHistoryKeyRef.current = key;
+      p2pHistoryDepthRef.current = p2pSnapshotDepth(target);
+      isPoppingP2PRef.current = true;
+      applyP2PSnapshot(target);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const openTradeModal = (offer: P2POffer) => {
     setNotice(null);
     setSelectedOffer(offer);
@@ -1031,6 +1151,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       setTradeAmount('');
       setActiveSection('ORDERS');
       if (res?.order) {
+        // Replace the trade-modal history entry with the order-room entry so Back from
+        // the live room returns to the marketplace instead of re-opening the buy modal.
+        replaceNextP2PRef.current = true;
         setCreatedOrderRoomId(res.order.id);
         setActiveOrderRoom(res.order);
       }
@@ -1963,14 +2086,23 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         </div>
 
                         {isMine ? (
-                          <button
-                            type="button"
-                            disabled={closingOfferId === offer.id}
-                            onClick={() => handleCloseOffer(offer.id)}
-                            className="h-10 shrink-0 rounded-lg bg-surface-high px-5 text-[14px] leading-[20px] font-semibold text-on-surface transition-transform active:scale-95"
-                          >
-                            {closingOfferId === offer.id ? 'Closing...' : 'Close'}
-                          </button>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => startEditOffer(offer)}
+                              className="h-10 shrink-0 rounded-lg border border-outline-variant/60 px-4 text-[14px] leading-[20px] font-semibold text-primary transition-transform active:scale-95"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              disabled={closingOfferId === offer.id}
+                              onClick={() => handleCloseOffer(offer.id)}
+                              className="h-10 shrink-0 rounded-lg bg-surface-high px-5 text-[14px] leading-[20px] font-semibold text-on-surface transition-transform active:scale-95"
+                            >
+                              {closingOfferId === offer.id ? 'Closing...' : 'Close'}
+                            </button>
+                          </div>
                         ) : (
                           <button
                             type="button"
@@ -2166,14 +2298,23 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         {/* Trade Action */}
                         <td className="py-4 px-5 align-middle text-right whitespace-nowrap">
                           {isMine ? (
-                            <button
-                              type="button"
-                              disabled={closingOfferId === offer.id}
-                              onClick={() => handleCloseOffer(offer.id)}
-                              className="px-4 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#262626] disabled:opacity-60 transition-colors whitespace-nowrap"
-                            >
-                              {closingOfferId === offer.id ? 'Closing...' : 'Close Offer'}
-                            </button>
+                            <div className="inline-flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => startEditOffer(offer)}
+                                className="px-4 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#F0B90B] hover:bg-[#262626] transition-colors whitespace-nowrap"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                disabled={closingOfferId === offer.id}
+                                onClick={() => handleCloseOffer(offer.id)}
+                                className="px-4 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#262626] disabled:opacity-60 transition-colors whitespace-nowrap"
+                              >
+                                {closingOfferId === offer.id ? 'Closing...' : 'Close Offer'}
+                              </button>
+                            </div>
                           ) : (
                             <button
                               type="button"
@@ -2647,7 +2788,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         {myOffers.map((myAd) => {
                           const cur = String(myAd.fiat_currency || 'USD').toUpperCase();
                           return (
-                            <div key={`mob-ad-${myAd.id}`} className="p-4 flex items-center justify-between gap-3">
+                            <div
+                              key={`mob-ad-${myAd.id}`}
+                              onClick={() => startEditOffer(myAd)}
+                              className="p-4 flex items-center justify-between gap-3 cursor-pointer transition-colors hover:bg-[#171717]"
+                            >
                               <div className="min-w-0 space-y-0.5">
                                 <div className="text-xs font-bold">
                                   <span className={myAd.side === 'SELL' ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}>
@@ -2666,7 +2811,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               <div className="flex flex-col gap-2 shrink-0">
                                 <button
                                   type="button"
-                                  onClick={() => startEditOffer(myAd)}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    startEditOffer(myAd);
+                                  }}
                                   className="px-3 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#F0B90B]"
                                 >
                                   Edit
@@ -2674,7 +2822,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                 <button
                                   type="button"
                                   disabled={closingOfferId === myAd.id}
-                                  onClick={() => handleCloseOffer(myAd.id)}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleCloseOffer(myAd.id);
+                                  }}
                                   className="px-3 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC]"
                                 >
                                   {closingOfferId === myAd.id ? 'Closing...' : 'Close Ad'}
@@ -2700,7 +2851,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                           {myOffers.map((myAd) => {
                             const cur = String(myAd.fiat_currency || 'USD').toUpperCase();
                             return (
-                              <tr key={myAd.id} className="hover:bg-[#262626]/60">
+                              <tr
+                                key={myAd.id}
+                                onClick={() => startEditOffer(myAd)}
+                                className="hover:bg-[#262626]/60 cursor-pointer"
+                              >
                                 <td className="py-3.5 px-5 font-semibold">
                                   <span className={myAd.side === 'SELL' ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}>
                                     {myAd.side} USDT
@@ -2721,7 +2876,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                   <div className="inline-flex items-center gap-2">
                                     <button
                                       type="button"
-                                      onClick={() => startEditOffer(myAd)}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        startEditOffer(myAd);
+                                      }}
                                       className="px-3 py-1.5 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#F0B90B] hover:bg-[#262626]"
                                     >
                                       Edit
@@ -2729,7 +2887,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                     <button
                                       type="button"
                                       disabled={closingOfferId === myAd.id}
-                                      onClick={() => handleCloseOffer(myAd.id)}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleCloseOffer(myAd.id);
+                                      }}
                                       className="px-3 py-1.5 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#262626] disabled:opacity-60"
                                     >
                                       {closingOfferId === myAd.id ? 'Closing...' : 'Close Ad'}
