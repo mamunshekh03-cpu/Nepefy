@@ -248,19 +248,17 @@ public class NotificationService extends Service {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             return new Notification.Builder(this, CHANNEL_SERVICE)
-                    .setContentTitle("Nepefy Exchange")
-                    .setContentText("Keeping P2P trade alerts ready")
+                    .setContentTitle("P2P alerts active")
+                    .setContentText("Keeping Nepefy trade alerts ready")
                     .setSmallIcon(R.drawable.ic_stat_nepefy)
-                    .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
                     .setOngoing(true)
                     .setContentIntent(pending)
                     .build();
         }
         return new Notification.Builder(this)
-                .setContentTitle("Nepefy Exchange")
-                .setContentText("Keeping P2P trade alerts ready")
+                .setContentTitle("P2P alerts active")
+                .setContentText("Keeping Nepefy trade alerts ready")
                 .setSmallIcon(R.drawable.ic_stat_nepefy)
-                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
                 .setOngoing(true)
                 .setContentIntent(pending)
                 .build();
