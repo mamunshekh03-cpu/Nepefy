@@ -2785,41 +2785,115 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                       You have no active P2P advertisements. Click &ldquo;Post New Ad&rdquo; to publish one.
                     </div>
                   ) : (
-                    <>
-                      <div className="lg:hidden divide-y divide-[#1f1f1f]">
-                        {myOffers.map((myAd) => {
-                          const cur = String(myAd.fiat_currency || 'USD').toUpperCase();
-                          return (
-                            <div
-                              key={`mob-ad-${myAd.id}`}
-                              onClick={() => startEditOffer(myAd)}
-                              className="p-4 flex items-center justify-between gap-3 cursor-pointer transition-colors hover:bg-[#171717]"
-                            >
-                              <div className="min-w-0 space-y-0.5">
-                                <div className="text-xs font-bold">
-                                  <span className={myAd.side === 'SELL' ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}>
-                                    {myAd.side} USDT
-                                  </span>{' '}
-                                  <span className="font-mono-tabular text-[#E2E2EA]">
-                                    @ {formatFiatRate(myAd.rate_usd, cur)} {cur}
+                    <div className="grid grid-cols-1 gap-3 p-3 sm:p-4 lg:grid-cols-2">
+                      {myOffers.map((myAd) => {
+                        const cur = String(myAd.fiat_currency || 'USD').toUpperCase();
+                        const totalOrders = Number(myAd.creator_orders_count || 0);
+                        const completedOrders = Number(myAd.creator_completed_count || 0);
+                        const completionPct =
+                          totalOrders > 0
+                            ? ((completedOrders / totalOrders) * 100).toFixed(1)
+                            : '100.0';
+                        const paymentWindowMin = Number(myAd.payment_window_min || 15);
+                        const pricePerUsdt = offerPriceIn(myAd, cur);
+                        const priceSymbol = fiatSymbol(cur);
+                        const effectiveMax = Math.min(myAd.max_limit, myAd.available_amount);
+                        const initial = (user.full_name || user.email || 'U').trim().charAt(0).toUpperCase();
+                        const methods = parseOfferMethods(myAd.payment_method);
+                        return (
+                          <article
+                            key={`my-ad-${myAd.id}`}
+                            onClick={() => startEditOffer(myAd)}
+                            className="rounded-xl border border-outline-variant/60 bg-surface-container-low p-4 space-y-3 cursor-pointer transition-colors active:bg-surface-container"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex min-w-0 items-center gap-2">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-container/20 text-[12px] font-bold text-primary">
+                                  {initial}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="flex min-w-0 items-center gap-1.5">
+                                    <span className="truncate text-[16px] leading-[22px] font-semibold text-on-surface">
+                                      {user.full_name}
+                                    </span>
+                                    {user.kyc_status === 'VERIFIED' && (
+                                      <span
+                                        className="material-symbols-outlined shrink-0 text-[16px] leading-none text-primary-container"
+                                        style={{ fontVariationSettings: "'FILL' 1" }}
+                                      >
+                                        verified
+                                      </span>
+                                    )}
+                                  </div>
+                                  <span
+                                    className={`mt-0.5 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] leading-[13px] font-bold uppercase tracking-wide ${
+                                      myAd.side === 'SELL'
+                                        ? 'bg-tertiary-container/15 text-tertiary'
+                                        : 'bg-secondary-container/15 text-secondary'
+                                    }`}
+                                  >
+                                    {myAd.side === 'SELL' ? 'Sell Ad' : 'Buy Ad'}
                                   </span>
                                 </div>
-                                <div className="text-xs font-mono-tabular text-[#D3C5AC]">
-                                  Total {formatUsd(myAd.total_amount)} USDT · Avail {formatUsd(myAd.available_amount)} USDT ·{' '}
-                                  {Number(myAd.payment_window_min || 15)}m
-                                </div>
-                                <div className="text-xs text-[#9B8F79] truncate">{myAd.payment_method}</div>
                               </div>
-                              <div className="flex flex-col gap-2 shrink-0">
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums">
+                                  {totalOrders.toLocaleString('en-US')} trades
+                                  <span className="mx-1 text-outline-variant">|</span>
+                                  {completionPct}%
+                                </div>
+                                <span className="inline-flex items-center gap-1 rounded bg-secondary/10 px-2 py-0.5 text-[11px] leading-[14px] font-medium text-secondary">
+                                  <span className="material-symbols-outlined text-[13px] leading-none">schedule</span>
+                                  {paymentWindowMin}m
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-end justify-between gap-3">
+                              <div className="min-w-0 space-y-1.5">
+                                <div className="flex items-baseline gap-1">
+                                  <span className="text-[24px] leading-[32px] font-bold text-on-surface tabular-nums">
+                                    {priceSymbol}
+                                    {formatFiatRate(pricePerUsdt, cur)}
+                                  </span>
+                                  <span className="text-[12px] leading-[16px] text-on-surface-variant">/ {cur}</span>
+                                </div>
+                                <div className="space-y-0.5 text-[12px] leading-[16px]">
+                                  <div className="flex items-center gap-2">
+                                    <span className="w-14 shrink-0 text-on-surface-variant">Available</span>
+                                    <span className="font-medium text-on-surface tabular-nums">
+                                      {formatUsd(myAd.available_amount)} USDT
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-3">
+                                    <span className="flex items-center gap-1.5">
+                                      <span className="text-on-surface-variant">Min</span>
+                                      <span className="font-medium text-on-surface tabular-nums">
+                                        {priceSymbol}
+                                        {formatLimitNumber(P2P_MIN_ORDER_USDT * pricePerUsdt, cur)}
+                                      </span>
+                                    </span>
+                                    <span className="flex items-center gap-1.5">
+                                      <span className="text-on-surface-variant">Max</span>
+                                      <span className="font-medium text-on-surface tabular-nums">
+                                        {priceSymbol}
+                                        {formatLimitNumber(effectiveMax * pricePerUsdt, cur)}
+                                      </span>
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex shrink-0 flex-col items-end gap-1.5">
                                 <button
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     startEditOffer(myAd);
                                   }}
-                                  className="px-3 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#F0B90B]"
+                                  className="h-10 rounded-lg bg-primary-container px-5 text-[14px] leading-[20px] font-semibold text-on-primary-container transition-transform active:scale-95"
                                 >
-                                  Edit
+                                  Edit Ad
                                 </button>
                                 <button
                                   type="button"
@@ -2828,84 +2902,31 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                     e.stopPropagation();
                                     handleCloseOffer(myAd.id);
                                   }}
-                                  className="px-3 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC]"
+                                  className="text-[11px] font-medium text-on-surface-variant underline underline-offset-2 hover:text-on-surface disabled:opacity-60"
                                 >
                                   {closingOfferId === myAd.id ? 'Closing...' : 'Close Ad'}
                                 </button>
                               </div>
                             </div>
-                          );
-                        })}
-                      </div>
-                      <div className="hidden lg:block overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="border-b border-[#262626] bg-[#171717] text-xs font-medium text-[#9B8F79]">
-                            <th className="py-3 px-5">Side</th>
-                            <th className="py-3 px-4">Price</th>
-                            <th className="py-3 px-4">Total / Available</th>
-                            <th className="py-3 px-4">Payment Methods</th>
-                            <th className="py-3 px-4">Window</th>
-                            <th className="py-3 px-5 text-right">Action</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#262626] text-xs">
-                          {myOffers.map((myAd) => {
-                            const cur = String(myAd.fiat_currency || 'USD').toUpperCase();
-                            return (
-                              <tr
-                                key={myAd.id}
-                                onClick={() => startEditOffer(myAd)}
-                                className="hover:bg-[#262626]/60 cursor-pointer"
-                              >
-                                <td className="py-3.5 px-5 font-semibold">
-                                  <span className={myAd.side === 'SELL' ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}>
-                                    {myAd.side} USDT
-                                  </span>
-                                </td>
-                                <td className="py-3.5 px-4 font-mono-tabular font-semibold text-[#E2E2EA]">
-                                  {formatFiatRate(myAd.rate_usd, cur)} {cur}
-                                </td>
-                                <td className="py-3.5 px-4 font-mono-tabular text-[#D3C5AC]">
-                                  <div>{formatUsd(myAd.total_amount)} USDT</div>
-                                  <div className="text-[#9B8F79]">Avail {formatUsd(myAd.available_amount)} USDT</div>
-                                </td>
-                                <td className="py-3.5 px-4 text-[#D3C5AC]">{myAd.payment_method}</td>
-                                <td className="py-3.5 px-4 font-mono-tabular text-[#9B8F79]">
-                                  {Number(myAd.payment_window_min || 15)} min
-                                </td>
-                                <td className="py-3.5 px-5 text-right">
-                                  <div className="inline-flex items-center gap-2">
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        startEditOffer(myAd);
-                                      }}
-                                      className="px-3 py-1.5 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#F0B90B] hover:bg-[#262626]"
-                                    >
-                                      Edit
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={closingOfferId === myAd.id}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleCloseOffer(myAd.id);
-                                      }}
-                                      className="px-3 py-1.5 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#262626] disabled:opacity-60"
-                                    >
-                                      {closingOfferId === myAd.id ? 'Closing...' : 'Close Ad'}
-                                    </button>
-                                  </div>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
+
+                            <div className="flex flex-wrap items-center gap-2 border-t border-outline-variant/30 pt-2">
+                              {methods.map((method) => (
+                                <span
+                                  key={method}
+                                  className="inline-flex items-center gap-1.5 rounded bg-surface-container px-2 py-0.5 text-[11px] leading-[14px] font-medium text-on-surface-variant"
+                                >
+                                  <span
+                                    className="h-2.5 w-1 rounded-full"
+                                    style={{ backgroundColor: PAYMENT_ACCENT_COLOR[method] || '#9B8F79' }}
+                                  />
+                                  {method}
+                                </span>
+                              ))}
+                            </div>
+                          </article>
+                        );
+                      })}
                     </div>
-                    </>
                   )}
                 </div>
 
