@@ -67,6 +67,7 @@ const OverviewView = lazy(() => import('./components/OverviewView').then((m) => 
 const WalletFundingView = lazy(() => import('./components/WalletFundingView').then((m) => ({ default: m.WalletFundingView })));
 const P2PSendView = lazy(() => import('./components/P2PSendView').then((m) => ({ default: m.P2PSendView })));
 import { P2PNewOrderModal } from './components/P2PNewOrderModal';
+import { P2POrderAcceptedModal } from './components/P2POrderAcceptedModal';
 const SpotTradingView = lazy(() => import('./components/SpotTradingView').then((m) => ({ default: m.SpotTradingView })));
 const StakingView = lazy(() => import('./components/StakingView').then((m) => ({ default: m.StakingView })));
 const PresaleView = lazy(() => import('./components/PresaleView').then((m) => ({ default: m.PresaleView })));
@@ -257,6 +258,7 @@ export default function App() {
   }, [notifAlert]);
   const [focusP2pOrderId, setFocusP2pOrderId] = useState<string | null>(null);
   const [newOrderAlert, setNewOrderAlert] = useState<P2POrder | null>(null);
+  const [acceptedOrderAlert, setAcceptedOrderAlert] = useState<P2POrder | null>(null);
   const [focusP2pChat, setFocusP2pChat] = useState(false);
   const [notifications, setNotifications] = useState<UserNotification[]>([]);
   const [notifUnreadCount, setNotifUnreadCount] = useState(0);
@@ -1630,11 +1632,10 @@ export default function App() {
           <P2PNewOrderModal
             order={newOrderAlert}
             onAccept={() => {
-              const id = newOrderAlert.id;
+              const ord = newOrderAlert;
               setNewOrderAlert(null);
-              setFocusP2pChat(false);
-              setFocusP2pOrderId(id);
-              setActiveTab('p2p');
+              setAcceptedOrderAlert(ord);
+              playNotificationSound('success');
             }}
             onChat={() => {
               const id = newOrderAlert.id;
@@ -1644,6 +1645,31 @@ export default function App() {
               setActiveTab('p2p');
             }}
             onDismiss={() => setNewOrderAlert(null)}
+          />
+        )}
+
+        {acceptedOrderAlert && (
+          <P2POrderAcceptedModal
+            order={acceptedOrderAlert}
+            onViewDetails={() => {
+              const id = acceptedOrderAlert.id;
+              setAcceptedOrderAlert(null);
+              setFocusP2pChat(false);
+              setFocusP2pOrderId(id);
+              setActiveTab('p2p');
+            }}
+            onChat={() => {
+              const id = acceptedOrderAlert.id;
+              setAcceptedOrderAlert(null);
+              setFocusP2pChat(true);
+              setFocusP2pOrderId(id);
+              setActiveTab('p2p');
+            }}
+            onBackToOrders={() => {
+              setAcceptedOrderAlert(null);
+              setActiveTab('p2p');
+            }}
+            onDismiss={() => setAcceptedOrderAlert(null)}
           />
         )}
 
