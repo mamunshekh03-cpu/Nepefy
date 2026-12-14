@@ -3810,6 +3810,86 @@ async function startServer() {
     }
   }));
 
+  app.post('/api/p2p/orders/:id/decline', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    try {
+      const result = await db.transaction(async () => {
+        const order = (await db.prepare('SELECT * FROM p2p_orders WHERE id = ?').get(req.params.id)) as any;
+        if (!order || order.seller_id !== userId) {
+          const authErr: any = new Error('Only the seller can decline this order');
+          authErr.status = 403;
+          throw authErr;
+        }
+        if (order.status !== 'ESCROW_LOCKED') {
+          throw new Error('Order can no longer be declined');
+        }
+
+        const offer = (await db.prepare('SELECT * FROM p2p_offers WHERE id = ?').get(order.offer_id)) as any;
+        const seller = (await db.prepare('SELECT * FROM users WHERE id = ?').get(order.seller_id)) as any;
+        const sellerName = String(seller.full_name || 'Seller');
+        const p2pFee = Number(order.fee_usd || 0);
+        const totalLockedForOrder = Number((order.amount_vusd + p2pFee).toFixed(2));
+        const nextSellerLocked = Math.max(0, Number((seller.locked_balance - totalLockedForOrder).toFixed(2)));
+        const nextSellerMain = Number((seller.main_balance + totalLockedForOrder).toFixed(2));
+
+        await db.prepare('UPDATE users SET main_balance = ?, locked_balance = ? WHERE id = ?').run(
+          nextSellerMain,
+          nextSellerLocked,
+          seller.id
+        );
+
+        if (offer) {
+          const restoredAvail = Number((offer.available_amount + order.amount_vusd).toFixed(2));
+          const shouldReactivate = offer.status === 'ACTIVE' || Number(offer.available_amount) <= 0;
+          await db.prepare('UPDATE p2p_offers SET available_amount = ?, status = ? WHERE id = ?').run(
+            restoredAvail,
+            shouldReactivate ? 'ACTIVE' : offer.status,
+            offer.id
+          );
+        }
+
+        await db.prepare("UPDATE p2p_orders SET status = 'CANCELLED', fee_usd = 0, updated_at = ? WHERE id = ?").run(
+          new Date().toISOString(),
+          order.id
+        );
+
+        await appendLedger(
+          seller.id,
+          'MAIN',
+          'P2P_REFUND',
+          totalLockedForOrder,
+          nextSellerMain,
+          order.id,
+          `Seller declined P2P order ${order.id} - escrowed funds refunded`
+        );
+
+        const declineMsg = await insertP2PMessage({
+          orderId: order.id,
+          senderId: null,
+          senderRole: 'SYSTEM',
+          msgType: 'SYSTEM',
+          body: `Order Declined: ${sellerName} declined this order request. The ${Number(order.amount_vusd).toFixed(2)} USDT escrow has been refunded to the seller - no payment is needed from you. You can place a new order with another seller.`,
+        });
+
+        return { order: await getEnrichedP2POrder(order.id), message: declineMsg };
+      })();
+
+      broadcastOrderState(result.order, 'P2P_ORDER_UPDATED');
+      broadcastOrderMessage(result.order, result.message);
+      createUserNotification({
+        userId: result.order.buyer_id,
+        category: 'P2P',
+        title: `P2P Order Declined - #${result.order.id}`,
+        message: `${result.order.seller_name} declined your order request. No payment is needed - place a new order with another seller.`,
+        linkTab: `p2p:${result.order.id}`,
+      }).catch(() => {});
+
+      res.json({ order: result.order, message: result.message });
+    } catch (err: any) {
+      res.status(err.status || 400).json({ error: err.message || 'Unable to decline order' });
+    }
+  }));
+
   app.post('/api/p2p/orders/:id/cancel', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const userId = req.auth!.userId;
     try {

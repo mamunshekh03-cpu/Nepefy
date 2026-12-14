@@ -125,6 +125,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const [showBuyerAcceptedModal, setShowBuyerAcceptedModal] = useState(false);
   const buyerAcceptedShownRef = useRef<Set<string>>(new Set());
   const [acceptingOrder, setAcceptingOrder] = useState(false);
+  const [decliningOrder, setDecliningOrder] = useState(false);
 
   useEffect(() => {
     if (startInChatView) {
@@ -261,6 +262,27 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       setError(err?.message || 'Unable to accept this order.');
     } finally {
       setAcceptingOrder(false);
+    }
+  };
+
+  /** Seller: decline the request (refunds escrow, cancels the order, tells the buyer). */
+  const handleDeclineOrder = async () => {
+    if (decliningOrder) return;
+    setDecliningOrder(true);
+    setError(null);
+    try {
+      const res = await apiFetch<{ order?: P2POrder; message?: P2PMessage }>(
+        `/api/p2p/orders/${order.id}/decline`,
+        { method: 'POST' }
+      );
+      if (res.order) setOrder(res.order);
+      if (res.message) {
+        setMessages((prev) => (prev.some((m) => m.id === res.message!.id) ? prev : [...prev, res.message!]));
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Unable to decline this order.');
+    } finally {
+      setDecliningOrder(false);
     }
   };
 
@@ -2679,6 +2701,16 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     <Lock className="w-4 h-4" />
                     Confirm &amp; Release Crypto
                   </button>
+                  {!sellerAcceptedMessage && (
+                    <button
+                      type="button"
+                      disabled={decliningOrder}
+                      onClick={handleDeclineOrder}
+                      className="w-full py-1 text-center text-[11px] font-medium text-[#ff3b3b] hover:text-[#ff6b6b] transition-colors disabled:opacity-60"
+                    >
+                      {decliningOrder ? 'Declining...' : 'Decline Order'}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setShowDisputeView(true)}

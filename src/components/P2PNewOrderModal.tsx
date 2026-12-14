@@ -12,11 +12,17 @@ interface P2PNewOrderModalProps {
   onChat: () => void;
   /** Dismiss the modal (order stays in the Orders list). */
   onDismiss: () => void;
+  /**
+   * Decline the order request (seller only). The server refunds the escrow,
+   * cancels the order and sends the buyer an "Order Declined" message.
+   */
+  onDecline?: () => void;
 }
 
 /** Seller-facing "New P2P Order Request" modal shown the moment a buyer creates an order. */
-export const P2PNewOrderModal: React.FC<P2PNewOrderModalProps> = ({ order, onAccept, onChat, onDismiss }) => {
+export const P2PNewOrderModal: React.FC<P2PNewOrderModalProps> = ({ order, onAccept, onChat, onDismiss, onDecline }) => {
   const [copied, setCopied] = useState(false);
+  const [declining, setDeclining] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -165,10 +171,14 @@ export const P2PNewOrderModal: React.FC<P2PNewOrderModalProps> = ({ order, onAcc
           </button>
           <button
             type="button"
-            onClick={onDismiss}
-            className="w-full py-2 font-medium text-sm text-[#D3C5AC] hover:text-[#E2E2EA] transition-colors"
+            disabled={declining}
+            onClick={() => {
+              setDeclining(true);
+              (onDecline ?? onDismiss)();
+            }}
+            className="w-full py-2 font-medium text-sm text-[#D3C5AC] hover:text-[#E2E2EA] transition-colors disabled:opacity-60"
           >
-            Decline Order
+            {declining ? 'Declining...' : 'Decline Order'}
           </button>
         </div>
       </div>

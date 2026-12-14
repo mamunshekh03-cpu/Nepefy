@@ -1758,6 +1758,23 @@ export default function App() {
               setActiveTab('p2p');
             }}
             onDismiss={() => setNewOrderAlert(null)}
+            onDecline={() => {
+              const id = newOrderAlert.id;
+              setNewOrderAlert(null);
+              apiFetch(`/api/p2p/orders/${id}/decline`, { method: 'POST' })
+                .then(() => {
+                  refreshProfile().catch(() => {});
+                })
+                .catch((err: any) => {
+                  setP2pAlert({
+                    orderId: id,
+                    title: 'Could not decline order',
+                    detail: err?.message || 'Please try again from the order room.',
+                    ctaLabel: 'View Order',
+                    urgent: false,
+                  });
+                });
+            }}
           />
         )}
 
