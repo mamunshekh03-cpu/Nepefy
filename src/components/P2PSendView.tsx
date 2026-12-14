@@ -130,11 +130,13 @@ function getAccountCurrency(country?: string | null): string {
   return 'USD';
 }
 
-const CURRENCY_POST_OPTIONS = SUPPORTED_FIAT_CURRENCIES.map((c) => ({
-  value: c.code,
-  label: c.symbol.trim() ? `${c.code} (${c.symbol.trim()}) · ${c.region}` : `${c.code} · ${c.region}`,
-  searchText: `${c.code} ${c.name} ${c.region} ${getCurrencyCountries(c.code).join(' ')}`,
-}));
+const CURRENCY_POST_OPTIONS = [...SUPPORTED_FIAT_CURRENCIES]
+  .sort((a, b) => a.code.localeCompare(b.code))
+  .map((c) => ({
+    value: c.code,
+    label: c.symbol.trim() ? `${c.code} (${c.symbol.trim()}) · ${c.region}` : `${c.code} · ${c.region}`,
+    searchText: `${c.code} ${c.name} ${c.region} ${getCurrencyCountries(c.code).join(' ')}`,
+  }));
 
 const SORT_OPTIONS = [
   { value: 'PRICE_ASC', label: 'Price: Lowest to Highest' },
@@ -1513,6 +1515,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 options={CURRENCY_POST_OPTIONS}
                 searchable
                 searchPlaceholder="Search currency or country..."
+                align="right"
+                wideMenu
                 buttonClassName="w-full h-9 px-3 text-xs bg-[#171717] border border-[#262626] rounded-lg hover:border-[#4A4D55] text-[#E2E2EA]"
                 menuClassName="max-h-64 overflow-y-auto"
               />
