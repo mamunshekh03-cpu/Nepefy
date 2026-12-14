@@ -311,6 +311,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const unrealizedPnl = Math.abs(roundedUnrealized) < 0.005 ? 0 : roundedUnrealized;
   const cleanRealizedTodayPnl = Math.abs(roundedRealizedToday) < 0.005 ? 0 : roundedRealizedToday;
 
+  // Portfolio "Live PnL" mirrors the Spot page: mark-to-market gain/loss since
+  // purchase (spot holdings + escrowed limit sells + open positions) measured
+  // against cost basis, so both pages always agree.
+  const livePnlCostBasis =
+    holdings.reduce((acc, h) => acc + Number((h.quantity * h.avg_entry_price).toFixed(2)), 0) +
+    escrowedLimitSellOrders.reduce((acc, t) => acc + Number(t.quantity || 0) * Number(t.entry_price || 0), 0) +
+    openPositionCollateral;
+  const livePnl = unrealizedPnl;
+  const livePnlPct = livePnlCostBasis > 0 ? (livePnl / livePnlCostBasis) * 100 : 0;
+
   // "Today's Profit" / "24h PnL" must be the account's change over the last 24h,
   // not the whole unrealized gain since purchase. Open holdings, escrowed limit
   // sells and leveraged positions are therefore marked with each market's 24h
@@ -687,18 +697,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
 
           <div className="mt-3 flex items-center gap-2">
-            <span className="text-[12px] leading-[16px] text-on-surface-variant">24h PnL</span>
+            <span className="text-[12px] leading-[16px] text-on-surface-variant">Live PnL</span>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] leading-[16px] font-semibold font-mono-tabular ${
-                todayPnl >= 0 ? 'bg-secondary-container/15 text-secondary' : 'bg-error-container/30 text-error'
+                livePnl >= 0 ? 'bg-secondary-container/15 text-secondary' : 'bg-error-container/30 text-error'
               }`}
             >
               <span className="material-symbols-outlined text-[14px] leading-none">
-                {todayPnl >= 0 ? 'trending_up' : 'trending_down'}
+                {livePnl >= 0 ? 'trending_up' : 'trending_down'}
               </span>
               {hideBalance
                 ? '••••'
-                : `${formatSignedUsd(todayPnl)} (${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%)`}
+                : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
             </span>
           </div>
 
@@ -1028,17 +1038,17 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   </div>
                 )}
                 <div className="pt-1 flex items-center gap-1.5 text-xs">
-                  <span className="text-[#9B8F79]">24H PnL</span>
+                  <span className="text-[#9B8F79]">Live PnL</span>
                   <span
                     className={`inline-flex items-center gap-1 font-semibold font-mono-tabular ${
-                      todayPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                      livePnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                     }`}
                   >
-                    {todayPnl >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+                    {livePnl >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
                     <span>
                       {hideBalance
                         ? '••••'
-                        : `${formatSignedUsd(todayPnl)} (${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%)`}
+                        : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
                     </span>
                   </span>
                 </div>
