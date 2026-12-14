@@ -6,14 +6,18 @@ import {
   CheckCircle2,
   Copy,
   CreditCard,
+  Download,
   Eye,
   EyeOff,
   FileCheck2,
+  Info,
   Lock,
   LogOut,
   Monitor,
   Pencil,
+  RefreshCw,
   ShieldCheck,
+  Smartphone,
   Trash2,
   Upload,
   User as UserIcon,
@@ -21,6 +25,12 @@ import {
   XCircle,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, setStoredToken } from '../lib/api';
+import {
+  getInstalledAppVersion,
+  hasNewerAppVersion,
+  isInstalledAndroidApp,
+  triggerNativeUpdateCheck,
+} from '../lib/appVersion';
 import { getCountryShortCode } from '../lib/countries';
 import type { KycSubmission, LoginSession, UserPaymentMethod, UserPaymentMethodType, UserProfile } from '../types';
 import { GatewayLogo } from './CryptoIcon';
@@ -39,6 +49,10 @@ interface ProfileViewProps {
   onSubTabChange?: (tab: ProfileTab) => void;
   onBack?: () => void;
   onOpenSupport?: () => void;
+  /** Latest Android APK version advertised by the server. */
+  latestAppVersion?: string;
+  /** Download URL for the latest Android APK. */
+  apkDownloadUrl?: string;
 }
 
 const PAYMENT_METHOD_OPTIONS: UserPaymentMethodType[] = [
@@ -122,6 +136,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onSubTabChange,
   onBack,
   onOpenSupport,
+  latestAppVersion,
+  apkDownloadUrl,
 }) => {
   const [internalSubTab, setInternalSubTab] = useState<ProfileTab>(activeSubTab || 'PERSONAL');
   const subTab = activeSubTab ?? internalSubTab;
@@ -1909,6 +1925,109 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </div>
               </form>
             )}
+          </section>
+        );
+      })()}
+
+      {/* APP VERSION / ABOUT */}
+      {subTab === 'PERSONAL' && (() => {
+        const installedVersion = getInstalledAppVersion();
+        const onAndroidApp = isInstalledAndroidApp();
+        const latest = (latestAppVersion || '').trim();
+        const updateAvailable = hasNewerAppVersion(installedVersion, latest);
+        const versionText = installedVersion ? `v${installedVersion}` : 'Web';
+        const downloadLatest = () => {
+          const native = triggerNativeUpdateCheck();
+          if (native) return;
+          if (apkDownloadUrl) {
+            window.open(apkDownloadUrl, '_blank', 'noopener,noreferrer');
+            return;
+          }
+          setNotice({
+            type: 'ok',
+            text: onAndroidApp
+              ? 'You are already on the latest app version.'
+              : 'The web app always runs the latest build. Reload the page if an update just shipped.',
+          });
+        };
+        return (
+          <section className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#262626] flex items-center gap-2.5">
+              <Info className="w-4 h-4 text-[#F0B90B]" />
+              <div>
+                <h2 className="text-base font-semibold text-[#E2E2EA]">App Version</h2>
+                <p className="text-xs text-[#9B8F79]">Installed build and update status of your Nepefy app.</p>
+              </div>
+            </div>
+
+            <div className="p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3.5 py-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="w-9 h-9 rounded-lg bg-[#171717] border border-[#262626] flex items-center justify-center shrink-0">
+                    {onAndroidApp ? (
+                      <Smartphone className="w-4 h-4 text-[#F0B90B]" />
+                    ) : (
+                      <Monitor className="w-4 h-4 text-[#F0B90B]" />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[11px] uppercase tracking-wide text-[#9B8F79]">
+                      {onAndroidApp ? 'Nepefy Android App' : 'Nepefy Web App'}
+                    </div>
+                    <div className="text-sm font-bold font-mono-tabular text-[#E2E2EA]">{versionText}</div>
+                  </div>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                    updateAvailable
+                      ? 'bg-[#F0B90B]/12 text-[#F0B90B] border border-[#F0B90B]/35'
+                      : onAndroidApp
+                      ? 'bg-[#3FE397]/12 text-[#3FE397] border border-[#3FE397]/30'
+                      : 'bg-[#171717] text-[#9B8F79] border border-[#262626]'
+                  }`}
+                >
+                  {updateAvailable
+                    ? `v${latest} available`
+                    : onAndroidApp
+                    ? 'Up to date'
+                    : 'Always latest'}
+                </span>
+              </div>
+
+              {latest && (
+                <div className="flex items-center justify-between gap-3 px-1 text-xs">
+                  <span className="text-[#9B8F79]">Latest release</span>
+                  <span className="font-mono-tabular font-semibold text-[#E2E2EA]">v{latest}</span>
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={downloadLatest}
+                  className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg border border-[#262626] bg-[#171717] text-xs font-semibold text-[#E2E2EA] hover:border-[#F0B90B]/50 hover:text-[#F0B90B] transition-colors"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Check for Update</span>
+                </button>
+                {updateAvailable && (
+                  <button
+                    type="button"
+                    onClick={downloadLatest}
+                    className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-xs font-bold text-[#000000] transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Update to v{latest}</span>
+                  </button>
+                )}
+              </div>
+
+              {onAndroidApp && updateAvailable && (
+                <p className="text-[11px] leading-snug text-[#9B8F79]">
+                  Tap Update to download and install the new APK. Your account and trades stay intact.
+                </p>
+              )}
+            </div>
           </section>
         );
       })()}

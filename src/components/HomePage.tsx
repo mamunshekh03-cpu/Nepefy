@@ -1456,6 +1456,11 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="border-t border-white/[0.06]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#9B8F79]">
             <span>© {new Date().getFullYear()} Nepefy Exchange · All Rights Reserved</span>
+            {publicSettings?.androidApkVersion ? (
+              <span className="text-[11px] font-mono-tabular text-[#9B8F79]">
+                Android App v{publicSettings.androidApkVersion}
+              </span>
+            ) : null}
             <a
               href="#top"
               className="inline-flex items-center gap-1.5 text-[#9B8F79] hover:text-[#F0B90B] transition-colors"

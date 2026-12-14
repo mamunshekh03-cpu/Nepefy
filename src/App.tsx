@@ -34,6 +34,7 @@ import {
   QrCode,
 } from 'lucide-react';
 import { apiFetch, formatUsd, getStoredToken, setStoredToken, syncAndroidBackgroundAlerts } from './lib/api';
+import { getInstalledAppVersion, isInstalledAndroidApp } from './lib/appVersion';
 import { formatFiatAmount } from './lib/currencies';
 import type { CoinHolding, LedgerEntry, MarketPair, P2POrder, PlatformSettings, SupportLiveSignal, UserNotification, UserProfile } from './types';
 import type { P2PLiveSignal } from './components/P2POrderRoomModal';
@@ -1134,6 +1135,8 @@ export default function App() {
             onGoSignup={() => navigateGuestView('SIGNUP')}
             onAuthenticated={handleAuthenticated}
             hideBackHome={isAndroidAppShell}
+            latestAppVersion={publicSettings?.androidApkVersion}
+            apkDownloadUrl={publicSettings?.androidApkUrl}
           />
         )}
       </Suspense>
@@ -1264,6 +1267,9 @@ export default function App() {
               </span>
             </button>
           )}
+          <div className="pt-2 text-center text-[10px] font-medium text-[#9B8F79] font-mono-tabular">
+            Nepefy {isInstalledAndroidApp() ? `App v${getInstalledAppVersion() || ''}`.trim() : 'Web'}
+          </div>
         </nav>
       );
     }
@@ -1314,6 +1320,9 @@ export default function App() {
             </span>
           </button>
         )}
+        <div className="pt-3 text-center text-[10px] font-medium text-[#9B8F79] font-mono-tabular">
+          Nepefy {isInstalledAndroidApp() ? `App v${getInstalledAppVersion() || ''}`.trim() : 'Web'}
+        </div>
       </nav>
     );
   };
@@ -1567,6 +1576,9 @@ export default function App() {
                       <LogOut className="w-4 h-4 shrink-0" />
                       <span>Logout</span>
                     </button>
+                    <div className="pt-1 text-center text-[10px] font-medium text-[#9B8F79] font-mono-tabular">
+                      Nepefy {isInstalledAndroidApp() ? `App v${getInstalledAppVersion() || ''}`.trim() : 'Web'}
+                    </div>
                   </div>
                 </div>
               )}
@@ -1981,6 +1993,8 @@ export default function App() {
                 onSubTabChange={setProfileSubTab}
                 onBack={() => setActiveTab('overview')}
                 onOpenSupport={() => setActiveTab('support')}
+                latestAppVersion={publicSettings?.androidApkVersion}
+                apkDownloadUrl={publicSettings?.androidApkUrl}
               />
             )}
             {isAdmin && activeTab !== 'profile' && (

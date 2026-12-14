@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, AlertTriangle, CheckCircle2, Eye, EyeOff, KeyRound, Mail, QrCode, RefreshCw, ScanLine, ShieldCheck, User, X } from 'lucide-react';
 import { apiFetch, setStoredToken } from '../lib/api';
+import {
+  getInstalledAppVersion,
+  hasNewerAppVersion,
+  isInstalledAndroidApp,
+  triggerNativeUpdateCheck,
+} from '../lib/appVersion';
 import type { PlatformSettings, UserProfile } from '../types';
 import { NepefyLogo } from './NepefyLogo';
 import { LegalDocsModal, type LegalDocTab } from './LegalDocsModal';
@@ -31,6 +37,10 @@ interface LoginPageProps {
   onGoSignup: () => void;
   /** Installed Android app: the public landing page is not reachable. */
   hideBackHome?: boolean;
+  /** Latest Android APK version advertised by the server. */
+  latestAppVersion?: string;
+  /** Download URL for the latest Android APK. */
+  apkDownloadUrl?: string;
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({
@@ -38,6 +48,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onBackHome,
   onGoSignup,
   hideBackHome = false,
+  latestAppVersion,
+  apkDownloadUrl,
 }) => {
   const [mode, setMode] = useState<'LOGIN' | 'QR' | 'FORGOT' | 'RESET' | 'CLAIM_ADMIN'>('LOGIN');
   const [qrSession, setQrSession] = useState<{
@@ -907,6 +919,39 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               AML &amp; KYC
             </button>
           </div>
+
+          {(() => {
+            const installedVersion = getInstalledAppVersion();
+            const onAndroidApp = isInstalledAndroidApp();
+            const latest = (latestAppVersion || '').trim();
+            const updateAvailable = hasNewerAppVersion(installedVersion, latest);
+            const handleUpdate = () => {
+              if (triggerNativeUpdateCheck()) return;
+              if (apkDownloadUrl) window.open(apkDownloadUrl, '_blank', 'noopener,noreferrer');
+            };
+            return (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-[#9B8F79]">
+                <span className="font-medium">Nepefy Exchange</span>
+                <span className="text-[#4A4D55]">•</span>
+                <span className="font-mono-tabular font-semibold text-[#D3C5AC]">
+                  {onAndroidApp
+                    ? `App ${installedVersion ? `v${installedVersion}` : ''}`.trim()
+                    : 'Web App'}
+                </span>
+                {onAndroidApp && updateAvailable ? (
+                  <button
+                    type="button"
+                    onClick={handleUpdate}
+                    className="font-semibold text-[#F0B90B] hover:text-[#FFD87F] underline underline-offset-2"
+                  >
+                    Update to v{latest}
+                  </button>
+                ) : onAndroidApp && latest ? (
+                  <span className="text-[#3FE397]">• Up to date</span>
+                ) : null}
+              </div>
+            );
+          })()}
         </div>
         </main>
 
