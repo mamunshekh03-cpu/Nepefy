@@ -1876,7 +1876,7 @@ export default function App() {
         {notifAlert && (
           <div className="border-b px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#0a0a0a] border-[#F0B90B]/30 text-[#E2E2EA]">
             <div className="flex items-start gap-2.5 min-w-0">
-              <NepefyMark size={22} className="mt-0.5" />
+              <img src="/icon.svg" alt="" aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 rounded-[4px]" />
               <div className="min-w-0">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[#F0B90B]">
                   Nepefy Exchange
