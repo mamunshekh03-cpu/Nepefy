@@ -289,6 +289,8 @@ export default function App() {
   const adminTabRef = useRef<AdminTab>('DASHBOARD');
   const refreshInFlightRef = useRef<Promise<void> | null>(null);
   const refreshQueuedRef = useRef(false);
+  // Transient-failure retries while restoring a saved session at boot.
+  const refreshRetryRef = useRef(0);
   const lastAuxFeedsLoadedUserRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -403,6 +405,7 @@ export default function App() {
         do {
           refreshQueuedRef.current = false;
           const res = await apiFetch<{ user: UserProfile; holdings: CoinHolding[]; ledger: LedgerEntry[] }>('/api/auth/me');
+          refreshRetryRef.current = 0;
           setUser(res.user);
           if (res.user.role === 'ADMIN') {
             setActiveTab((prev) => (prev === 'profile' ? 'profile' : 'admin'));
@@ -425,10 +428,25 @@ export default function App() {
               .catch(() => {});
           }
         } while (refreshQueuedRef.current);
-      } catch {
-        setStoredToken(null);
-        setUser(null);
-        lastAuxFeedsLoadedUserRef.current = null;
+      } catch (err: any) {
+        const status = Number(err?.status || 0);
+        const sessionRejected = status === 401 || status === 403;
+        if (sessionRejected || !getStoredToken()) {
+          // Only a rejected/expired session (or an explicit logout) may clear
+          // the token. A network blip, cold start or 5xx must never sign the
+          // user out.
+          setStoredToken(null);
+          setUser(null);
+          lastAuxFeedsLoadedUserRef.current = null;
+          refreshRetryRef.current = 0;
+        } else if (!currentUserIdRef.current && refreshRetryRef.current < 20) {
+          // Boot with a saved session but the server is unreachable: keep the
+          // splash and retry instead of showing the login screen.
+          refreshRetryRef.current += 1;
+          window.setTimeout(() => {
+            refreshProfile().catch(() => {});
+          }, 3000);
+        }
       } finally {
         setBooting(false);
         refreshInFlightRef.current = null;
@@ -780,8 +798,20 @@ export default function App() {
   // Authenticate existing WebSocket immediately when user logs in
   useEffect(() => {
     const token = getStoredToken();
-    if (user && token && wsRef.current?.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: 'AUTH', token }));
+    const ws = wsRef.current;
+    if (!user || !token || !ws) return;
+    const sendAuth = () => {
+      try {
+        ws.send(JSON.stringify({ type: 'AUTH', token }));
+      } catch {
+        // The reconnect path will carry the token in the URL.
+      }
+    };
+    if (ws.readyState === WebSocket.OPEN) {
+      sendAuth();
+    } else if (ws.readyState === WebSocket.CONNECTING) {
+      // Login can finish while the first socket is still connecting.
+      ws.addEventListener('open', sendAuth, { once: true });
     }
   }, [user?.id]);
 

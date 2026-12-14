@@ -4020,6 +4020,33 @@ async function startServer() {
     await db.prepare('UPDATE p2p_orders SET updated_at = ? WHERE id = ?').run(new Date().toISOString(), order.id);
     broadcastOrderMessage(order, message);
 
+    // WS only reaches an open socket. Persist a notification too so the
+    // counterparty still hears about the message when the app is closed
+    // (Android native poller / Web Push) or briefly disconnected.
+    try {
+      const counterpartyId = order.buyer_id === userId ? order.seller_id : order.buyer_id;
+      const sender = (await db.prepare('SELECT full_name FROM users WHERE id = ?').get(userId)) as
+        | { full_name: string }
+        | undefined;
+      const senderName = sender?.full_name || (senderRole === 'ADMIN' ? 'Nepefy Support' : 'Counterparty');
+      const preview = validAttachment
+        ? 'Sent a payment receipt image.'
+        : cleanBody.length > 140
+        ? `${cleanBody.slice(0, 140)}…`
+        : cleanBody;
+      if (counterpartyId) {
+        await createUserNotification({
+          userId: counterpartyId,
+          category: 'P2P',
+          title: `New P2P Message from ${senderName}`,
+          message: `${preview} (Order #${order.id})`,
+          linkTab: `p2p:${order.id}`,
+        }).catch(() => {});
+      }
+    } catch {
+      // Notification fan-out is best-effort; the message itself is saved.
+    }
+
     res.status(201).json({ message });
   }));
 
