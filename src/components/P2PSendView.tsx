@@ -2884,14 +2884,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                 </div>
                               </div>
 
-                              <div className="flex shrink-0 flex-col items-end gap-1.5">
+                              <div className="flex w-[128px] shrink-0 flex-col gap-1.5">
                                 <button
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     startEditOffer(myAd);
                                   }}
-                                  className="h-10 rounded-lg bg-primary-container px-5 text-[14px] leading-[20px] font-semibold text-on-primary-container transition-transform active:scale-95"
+                                  className="h-10 w-full rounded-lg bg-primary-container px-4 text-[14px] leading-[20px] font-semibold text-on-primary-container transition-transform active:scale-95"
                                 >
                                   Edit Ad
                                 </button>
@@ -2902,7 +2902,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                     e.stopPropagation();
                                     handleCloseOffer(myAd.id);
                                   }}
-                                  className="text-[11px] font-medium text-on-surface-variant underline underline-offset-2 hover:text-on-surface disabled:opacity-60"
+                                  className="h-10 w-full rounded-lg border border-tertiary/40 bg-tertiary/10 px-4 text-[14px] leading-[20px] font-semibold text-tertiary transition-colors hover:bg-tertiary/20 active:scale-95 disabled:opacity-60"
                                 >
                                   {closingOfferId === myAd.id ? 'Closing...' : 'Close Ad'}
                                 </button>
