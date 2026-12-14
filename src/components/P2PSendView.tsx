@@ -909,6 +909,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     const amtNum = filterAmount.trim() ? Number(filterAmount) : null;
     const list = (offers ?? []).filter((offer) => {
       if (offer.side !== targetMakerSide) return false;
+      // The user's own ads live in "My P2P Ads", never in the public marketplace list.
+      if (user?.id && offer.creator_id === user.id) return false;
       const offerCur = String(offer.fiat_currency || 'USD').toUpperCase();
       if (filterCurrency !== ALL_CURRENCIES_VALUE && offerCur !== filterCurrency) return false;
       const methods = parseOfferMethods(offer.payment_method);
@@ -934,13 +936,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       sorted.sort((a, b) => b.available_amount - a.available_amount);
     }
     return sorted;
-  }, [offers, targetMakerSide, filterCurrency, filterPayments, filterAmount, sortBy, verifiedOnly]);
+  }, [offers, targetMakerSide, filterCurrency, filterPayments, filterAmount, sortBy, verifiedOnly, user?.id]);
 
   // If the account's local currency has no live offers yet, fall back to every currency.
   useEffect(() => {
     if (loading || autoCurrencyFallbackRef.current) return;
     autoCurrencyFallbackRef.current = true;
-    const list = offers ?? [];
+    // Ignore the user's own ads (they are not shown in the marketplace).
+    const list = (offers ?? []).filter((offer) => !(user?.id && offer.creator_id === user.id));
     const hasLocalSide = list.some(
       (offer) =>
         String(offer.fiat_currency || 'USD').toUpperCase() === accountCurrency && offer.side === targetMakerSide
@@ -953,7 +956,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
         text: `No live ${accountCurrency} offers right now — showing offers in all currencies.`,
       });
     }
-  }, [loading, offers, accountCurrency, targetMakerSide]);
+  }, [loading, offers, accountCurrency, targetMakerSide, user?.id]);
 
   const handleCreateOffer = async (e: React.FormEvent) => {
     e.preventDefault();
