@@ -1531,15 +1531,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             </div>
             <div>
               <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Total Available (USDT)</label>
-              <input
-                type="text"
-                readOnly
-                tabIndex={-1}
+              <div
+                role="textbox"
                 aria-readonly="true"
-                value={offerTotal}
-                onChange={(e) => setOfferTotal(e.target.value)}
-                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg cursor-default select-none focus:outline-none"
-              />
+                aria-label={`Total Available (USDT): ${offerTotal}`}
+                className="flex w-full h-9 items-center px-3 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg cursor-default select-none"
+              >
+                {offerTotal}
+              </div>
             </div>
             <div>
               <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Min Limit (USDT)</label>
