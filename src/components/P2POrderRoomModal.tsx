@@ -18,7 +18,8 @@ import {
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
 import { formatFiatAmount } from '../lib/currencies';
 import type { P2PMessage, P2POrder, UserProfile } from '../types';
-import { SecurityConfirmModal, type SensitiveActionAuthPayload } from './SecurityConfirmModal';
+import type { SensitiveActionAuthPayload } from './SecurityConfirmModal';
+import { P2PReleaseConfirmModal } from './P2PReleaseConfirmModal';
 import { playNotificationSound } from '../lib/sound';
 
 export interface P2PLiveSignal {
@@ -107,7 +108,6 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const [payReceiptData, setPayReceiptData] = useState<string | null>(null);
 
   // Seller Release security & confirmation
-  const [sellerConfirmedReceipt, setSellerConfirmedReceipt] = useState(false);
   const [showReleaseSecurity, setShowReleaseSecurity] = useState(false);
 
   // Dispute form
@@ -482,7 +482,6 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       setMessages((prev) => (prev.some((m) => m.id === res.message!.id) ? prev : [...prev, res.message!]));
     }
     setShowReleaseSecurity(false);
-    setSellerConfirmedReceipt(false);
     setSuccessMsg('Escrow released! USDT has been credited to the Buyer.');
     await onOrderUpdated(res.order);
   };
@@ -2637,25 +2636,12 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     )}
                   </div>
 
-                  <label className="flex items-start gap-2 cursor-pointer select-none bg-[#171717] border border-[#3FE397]/30 rounded-lg p-2.5">
-                    <input
-                      type="checkbox"
-                      checked={sellerConfirmedReceipt}
-                      onChange={(e) => setSellerConfirmedReceipt(e.target.checked)}
-                      className="mt-0.5 rounded border-[#4A4D55] bg-[#0d0d0d] text-[#3FE397] focus:ring-[#3FE397]"
-                    />
-                    <span className="text-[#E2E2EA] font-medium leading-snug">
-                      I have logged into my {order.payment_method} account and confirmed receipt of{' '}
-                      {formatFiatAmount(order.fiat_total, cur)} {cur}.
-                    </span>
-                  </label>
-
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      disabled={!sellerConfirmedReceipt || busyAction}
+                      disabled={busyAction}
                       onClick={() => setShowReleaseSecurity(true)}
-                      className="flex-1 h-10 px-4 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-50 text-white font-semibold rounded-lg transition-colors whitespace-nowrap"
+                      className="flex-1 h-10 px-4 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#111319] font-bold rounded-lg transition-colors whitespace-nowrap"
                     >
                       Confirm &amp; Release {formatUsd(order.amount_vusd)} USDT
                     </button>
@@ -2797,14 +2783,15 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
         </div>
       )}
 
-      {/* Security Verification Modal before Seller Releases Escrow */}
-      <SecurityConfirmModal
+      {/* Confirm & Release Crypto sheet with verification + 2FA */}
+      <P2PReleaseConfirmModal
         open={showReleaseSecurity}
-        title={`Release ${formatUsd(order.amount_vusd)} USDT from Escrow`}
-        description={`Verify your identity to permanently release ${formatUsd(order.amount_vusd)} USDT to ${order.buyer_name}. Make sure fiat funds are in your ${order.payment_method} account.`}
+        order={order}
+        cur={cur}
         authenticatorEnabled={Boolean(user.two_fa_enabled)}
+        buyerReceipt={buyerReceipt}
         onClose={() => setShowReleaseSecurity(false)}
-        onAuthorize={handleAuthorizeRelease}
+        onConfirm={handleAuthorizeRelease}
       />
     </>
   );
