@@ -117,6 +117,11 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   // Full-screen chat view (mobile): room screen stays behind, Back returns to it
   const [showChatView, setShowChatView] = useState(Boolean(startInChatView));
 
+  // Buyer-facing "Order Accepted" popup (shown the moment the seller accepts)
+  const [showBuyerAcceptedModal, setShowBuyerAcceptedModal] = useState(false);
+  const buyerAcceptedShownRef = useRef<Set<string>>(new Set());
+  const [acceptingOrder, setAcceptingOrder] = useState(false);
+
   useEffect(() => {
     if (startInChatView) {
       setShowChatView(true);
@@ -156,6 +161,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   // Live 1s UI clock for countdown display
   const [nowMs, setNowMs] = useState(() => Date.now());
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
+  const messagesRef = useRef<P2PMessage[]>([]);
   const chatInputRef = useRef<HTMLInputElement | null>(null);
   const chatFileRef = useRef<HTMLInputElement | null>(null);
   const payFileRef = useRef<HTMLInputElement | null>(null);
@@ -206,6 +212,54 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     requestAnimationFrame(() => scrollToPayment());
   };
 
+  // The seller-accepted system message (inserted by /api/p2p/orders/:id/accept).
+  const isAcceptedSystemMessage = (m: P2PMessage) =>
+    m.sender_role === 'SYSTEM' &&
+    m.msg_type === 'SYSTEM' &&
+    String(m.body || '').startsWith('Order Accepted:');
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  /** Buyer only: pop the "Order Accepted" sheet the moment acceptance arrives. */
+  const maybeShowBuyerAccepted = (candidates: P2PMessage[]) => {
+    if (initialOrder.buyer_id !== user.id) return;
+    for (const m of candidates) {
+      if (!isAcceptedSystemMessage(m)) continue;
+      if (buyerAcceptedShownRef.current.has(m.id)) continue;
+      buyerAcceptedShownRef.current.add(m.id);
+      setShowBuyerAcceptedModal(true);
+      playNotificationSound('success');
+      break;
+    }
+  };
+
+  /** Seller: accept the buyer's request from inside the room (notifies buyer). */
+  const handleAcceptOrder = async () => {
+    if (acceptingOrder) return;
+    setAcceptingOrder(true);
+    setError(null);
+    try {
+      const res = await apiFetch<{ order?: P2POrder; messages?: P2PMessage[] }>(
+        `/api/p2p/orders/${order.id}/accept`,
+        { method: 'POST' }
+      );
+      if (res.order) setOrder(res.order);
+      if (Array.isArray(res.messages) && res.messages.length) {
+        setMessages((prev) => [
+          ...prev,
+          ...res.messages!.filter((m) => !prev.some((p) => p.id === m.id)),
+        ]);
+      }
+      playNotificationSound('success');
+    } catch (err: any) {
+      setError(err?.message || 'Unable to accept this order.');
+    } finally {
+      setAcceptingOrder(false);
+    }
+  };
+
   const saveRating = (stars: number, tags: string[]) => {
     try {
       localStorage.setItem(`p2p-rating-${order.id}`, JSON.stringify({ stars, tags }));
@@ -251,7 +305,14 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       .then((res) => {
         if (!active) return;
         if (res.order) setOrder(res.order);
-        if (Array.isArray(res.messages)) setMessages(res.messages);
+        if (Array.isArray(res.messages)) {
+          setMessages(res.messages);
+          // Already-accepted orders must not re-pop the modal on open; the
+          // persistent banner in the room covers visibility instead.
+          res.messages.forEach((m) => {
+            if (isAcceptedSystemMessage(m)) buyerAcceptedShownRef.current.add(m.id);
+          });
+        }
       })
       .catch((err: any) => {
         if (active) setError(err?.message || 'Unable to load order chat history.');
@@ -270,6 +331,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     if (liveSignal.type === 'P2P_CHAT_MESSAGE' && liveSignal.orderId === order.id && liveSignal.message) {
       const incoming = liveSignal.message;
       setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
+      maybeShowBuyerAccepted([incoming]);
     }
     if (
       (liveSignal.type === 'P2P_ORDER_UPDATED' ||
@@ -301,11 +363,15 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
             );
           }
           if (Array.isArray(res.messages)) {
-            setMessages((prev) => {
-              const known = new Set(prev.map((m) => m.id));
-              const fresh = res.messages!.filter((m) => !known.has(m.id));
-              return fresh.length ? [...prev, ...fresh] : prev;
-            });
+            const known = new Set(messagesRef.current.map((m) => m.id));
+            const fresh = res.messages!.filter((m) => !known.has(m.id));
+            if (fresh.length) {
+              maybeShowBuyerAccepted(fresh);
+              setMessages((prev) => [
+                ...prev,
+                ...fresh.filter((m) => !prev.some((p) => p.id === m.id)),
+              ]);
+            }
           }
         })
         .catch(() => {
@@ -373,6 +439,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
   const amBuyer = order.buyer_id === user.id;
   const amSeller = order.seller_id === user.id;
+  const sellerAcceptedMessage = messages.find((m) => isAcceptedSystemMessage(m));
+  const showSellerAcceptedBanner = Boolean(
+    amBuyer && sellerAcceptedMessage && order.status === 'ESCROW_LOCKED'
+  );
   const counterpartyName = amBuyer ? order.seller_name : order.buyer_name;
   const cur = String(order.fiat_currency || 'USD').toUpperCase();
   // Escrow fee captured on the order. It is funded from the seller's
@@ -2515,6 +2585,21 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 </div>
               )}
 
+              {/* Seller Accepted banner (buyer-facing, persistent until paid) */}
+              {showSellerAcceptedBanner && (
+                <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl border border-[#3FE397]/35 bg-[#3FE397]/10">
+                  <CheckCircle2 className="w-4 h-4 text-[#3FE397] shrink-0 mt-0.5" />
+                  <span className="text-[11px] leading-snug text-[#D3C5AC]">
+                    <span className="font-bold text-[#3FE397]">Order Accepted</span> — {order.seller_name} accepted
+                    your order. Send{' '}
+                    <span className="font-bold text-[#E2E2EA]">
+                      {formatFiatAmount(order.fiat_total, cur)} {cur}
+                    </span>{' '}
+                    via {order.payment_method} and tap Transferred, Notify Seller below.
+                  </span>
+                </div>
+              )}
+
               {/* ROLE-SPECIFIC ESCROW CONTROLS */}
               {amBuyer && order.status === 'ESCROW_LOCKED' && (
                 <div className="rounded-xl border border-[#262626] bg-[#171717] p-3.5 space-y-2.5 text-xs">
@@ -2562,6 +2647,25 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
               {amSeller && order.status === 'ESCROW_LOCKED' && (
                 <div className="space-y-2.5">
+                  {!sellerAcceptedMessage ? (
+                    <button
+                      type="button"
+                      disabled={acceptingOrder}
+                      onClick={handleAcceptOrder}
+                      className="w-full h-12 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] font-bold flex items-center justify-center gap-2 transition-colors active:scale-[0.99]"
+                    >
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>{acceptingOrder ? 'Accepting...' : 'Accept Order'}</span>
+                    </button>
+                  ) : (
+                    <p className="flex items-start gap-2 text-[11px] leading-snug text-[#3FE397]">
+                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>
+                        <span className="font-semibold">Order accepted.</span> Waiting for {order.buyer_name} to send
+                        payment.
+                      </span>
+                    </p>
+                  )}
                   <button
                     type="button"
                     disabled
@@ -2779,6 +2883,112 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               <X className="w-4 h-4" />
             </button>
             <img src={previewImg} alt="Receipt full view" className="w-full max-h-[80vh] object-contain rounded-lg" />
+          </div>
+        </div>
+      )}
+
+      {/* Buyer-facing "Order Accepted" popup — shown the moment the seller accepts */}
+      {showBuyerAcceptedModal && amBuyer && order.status === 'ESCROW_LOCKED' && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4"
+          onClick={() => setShowBuyerAcceptedModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Order accepted"
+            onClick={(e) => e.stopPropagation()}
+            className="nepefy-animate-modal-enter relative w-full max-w-sm bg-[#171717] border border-[#262626] rounded-xl p-5 shadow-2xl max-h-[92dvh] overflow-y-auto"
+          >
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => setShowBuyerAcceptedModal(false)}
+              className="absolute top-3 right-3 p-1.5 rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#262626] transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex flex-col items-center text-center mb-4">
+              <div className="w-14 h-14 rounded-full bg-[#3FE397]/15 border border-[#3FE397]/35 flex items-center justify-center mb-3.5">
+                <CheckCircle2 className="w-7 h-7 text-[#3FE397]" />
+              </div>
+              <h2 className="text-base font-bold text-[#E2E2EA] mb-1.5">Order Accepted</h2>
+              <p className="text-xs leading-relaxed text-[#9B8F79]">
+                Seller <span className="text-[#E2E2EA] font-medium">{order.seller_name}</span> accepted your order.
+                Send{' '}
+                <span className="text-[#E2E2EA] font-medium font-mono-tabular">
+                  {formatFiatAmount(order.fiat_total, cur)} {cur}
+                </span>{' '}
+                via <span className="text-[#E2E2EA] font-medium">{order.payment_method}</span> and tap Transferred,
+                Notify Seller.
+              </p>
+            </div>
+
+            <div className="bg-[#0d0d0d] border border-[#262626] rounded-lg p-3.5 space-y-2.5 text-xs mb-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#9B8F79]">Crypto Amount</span>
+                <span className="text-sm font-bold text-[#3FE397] font-mono-tabular">
+                  {formatUsd(order.amount_vusd)} USDT
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#9B8F79]">You Send</span>
+                <span className="text-sm font-bold text-[#F0B90B] font-mono-tabular">
+                  {formatFiatAmount(order.fiat_total, cur)} {cur}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#9B8F79]">Payment Method</span>
+                <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium">
+                  <span className="w-1.5 h-3.5 rounded-full bg-[#F0B90B]" />
+                  {order.payment_method}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#9B8F79]">Time Left</span>
+                <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium">
+                  <Clock className="w-3.5 h-3.5 text-[#F0B90B]" />
+                  <span className="font-semibold font-mono-tabular">
+                    {formatCountdown(order.expires_at, nowMs).label}
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowBuyerAcceptedModal(false);
+                  setShowChatView(false);
+                  setShowCreatedView(false);
+                  setShowReleasingView(false);
+                  setShowPayView(true);
+                }}
+                className="w-full h-12 rounded-lg bg-[#00C77E] hover:bg-[#00A96B] text-white text-sm font-bold transition-all active:scale-[0.98]"
+              >
+                Proceed to Pay
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowBuyerAcceptedModal(false);
+                  openChat();
+                }}
+                className="w-full h-12 rounded-lg bg-[#262626] hover:bg-[#333] border border-[#262626] text-[#E2E2EA] text-sm font-semibold transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>Chat with Seller</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowBuyerAcceptedModal(false)}
+                className="w-full py-2 font-medium text-sm text-[#D3C5AC] hover:text-[#E2E2EA] transition-colors"
+              >
+                Later
+              </button>
+            </div>
           </div>
         </div>
       )}
