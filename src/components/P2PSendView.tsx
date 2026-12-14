@@ -685,6 +685,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const [tradeAmount, setTradeAmount] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
   const [closingOfferId, setClosingOfferId] = useState<string | null>(null);
+  // When set, the offer form doubles as an editor for this offer id.
+  const [editingOfferId, setEditingOfferId] = useState<string | null>(null);
 
   // Active Order Room & Live Chat modal
   const [activeOrderRoom, setActiveOrderRoom] = useState<P2POrder | null>(null);
@@ -925,20 +927,32 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     e.preventDefault();
     setNotice(null);
     setPostingOffer(true);
+    const payload = {
+      side: offerSide,
+      total_amount: Number(offerTotal),
+      min_limit: Number(offerMin),
+      max_limit: Number(offerMax),
+      rate_usd: Number(offerRate),
+      fiat_currency: offerCurrency,
+      payment_method: offerMethods.length > 0 ? offerMethods.join(', ') : 'bKash',
+      payment_window_min: offerWindowMin,
+      terms: offerTerms,
+    };
     try {
+      if (editingOfferId) {
+        await apiFetch(`/api/p2p/offers/${editingOfferId}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+        setEditingOfferId(null);
+        setShowPostOffer(false);
+        setNotice({ type: 'ok', text: `Updated P2P ${offerSide} (${offerCurrency}) offer.` });
+        await loadP2P();
+        return;
+      }
       await apiFetch('/api/p2p/offers', {
         method: 'POST',
-        body: JSON.stringify({
-          side: offerSide,
-          total_amount: Number(offerTotal),
-          min_limit: Number(offerMin),
-          max_limit: Number(offerMax),
-          rate_usd: Number(offerRate),
-          fiat_currency: offerCurrency,
-          payment_method: offerMethods.length > 0 ? offerMethods.join(', ') : 'bKash',
-          payment_window_min: offerWindowMin,
-          terms: offerTerms,
-        }),
+        body: JSON.stringify(payload),
       });
       setShowPostOffer(false);
       // Switch view to the tab where the newly created offer appears
@@ -952,6 +966,30 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     } finally {
       setPostingOffer(false);
     }
+  };
+
+  // Load an existing offer into the form and switch it into edit mode.
+  const startEditOffer = (offer: P2POffer) => {
+    setNotice(null);
+    setEditingOfferId(offer.id);
+    setOfferSide(offer.side);
+    setOfferCurrency(String(offer.fiat_currency || 'USD').toUpperCase());
+    setOfferTotal(String(Number(offer.total_amount)));
+    setOfferMin(String(Number(offer.min_limit)));
+    setOfferMax(String(Number(offer.max_limit)));
+    setOfferRate(String(Number(offer.rate_usd)));
+    setOfferMethods(parseOfferMethods(offer.payment_method));
+    setOfferWindowMin(Number(offer.payment_window_min || 15));
+    setOfferTerms(offer.terms || '');
+    setShowPostOffer(true);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const cancelOfferForm = () => {
+    setShowPostOffer(false);
+    setEditingOfferId(null);
   };
 
   const openTradeModal = (offer: P2POffer) => {
@@ -1049,7 +1087,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           <button
             type="button"
             onClick={() => {
-              setShowPostOffer((v) => !v);
+              if (showPostOffer) {
+                cancelOfferForm();
+              } else {
+                setShowPostOffer(true);
+              }
               setNotice(null);
             }}
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-[#F0B90B] px-3 text-xs font-bold text-[#000000] transition-colors hover:bg-[#FFD87F]"
@@ -1122,7 +1164,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 {mobileMoreMenuOpen && (
                   <div className="absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container py-1 shadow-xl">
                     {[
-                      { label: 'Post New Offer', action: () => { setShowPostOffer(true); setActiveSection('MARKET'); } },
+                      { label: 'Post New Offer', action: () => { setEditingOfferId(null); setShowPostOffer(true); setActiveSection('MARKET'); } },
                       { label: 'My P2P Ads', action: () => setActiveSection('USER_CENTER') },
                       { label: "Beginner's Guide", action: () => setActiveSection('HELP_USER_GUIDE') },
                       { label: 'Escrow Rules', action: () => setActiveSection('HELP_ESCROW_RULES') },
@@ -1290,14 +1332,20 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
         >
           <div className="flex items-center justify-between border-b border-[#262626] pb-3">
             <div>
-              <h2 className="text-base font-semibold text-[#E2E2EA]">Post New P2P Offer</h2>
+              <h2 className="text-base font-semibold text-[#E2E2EA]">
+                {editingOfferId ? 'Edit P2P Offer' : 'Post New P2P Offer'}
+              </h2>
               <p className="text-xs text-[#9B8F79]">
-                Publish a Buy or Sell USDT offer to the live marketplace · Escrow fee ${formatUsd(p2pFeeUsd)} per filled order
+                {editingOfferId ? (
+                  'Update your live Buy or Sell USDT advertisement · Total Available, limits, price and terms can be edited'
+                ) : (
+                  <>Publish a Buy or Sell USDT offer to the live marketplace · Escrow fee ${formatUsd(p2pFeeUsd)} per filled order</>
+                )}
               </p>
             </div>
             <button
               type="button"
-              onClick={() => setShowPostOffer(false)}
+              onClick={cancelOfferForm}
               className="text-xs font-medium text-[#9B8F79] hover:text-[#E2E2EA] whitespace-nowrap"
             >
               Cancel
@@ -1469,7 +1517,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 disabled={postingOffer}
                 className="px-6 h-9 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-xs font-bold rounded-lg transition-colors whitespace-nowrap"
               >
-                {postingOffer ? 'Publishing...' : 'Publish Offer'}
+                {postingOffer
+                  ? editingOfferId
+                    ? 'Saving...'
+                    : 'Publishing...'
+                  : editingOfferId
+                  ? 'Update Offer'
+                  : 'Publish Offer'}
               </button>
             </div>
           </div>
@@ -2604,18 +2658,28 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                   </span>
                                 </div>
                                 <div className="text-xs font-mono-tabular text-[#D3C5AC]">
-                                  Avail {formatUsd(myAd.available_amount)} USDT · {Number(myAd.payment_window_min || 15)}m
+                                  Total {formatUsd(myAd.total_amount)} USDT · Avail {formatUsd(myAd.available_amount)} USDT ·{' '}
+                                  {Number(myAd.payment_window_min || 15)}m
                                 </div>
                                 <div className="text-xs text-[#9B8F79] truncate">{myAd.payment_method}</div>
                               </div>
-                              <button
-                                type="button"
-                                disabled={closingOfferId === myAd.id}
-                                onClick={() => handleCloseOffer(myAd.id)}
-                                className="px-3 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] shrink-0"
-                              >
-                                {closingOfferId === myAd.id ? 'Closing...' : 'Close Ad'}
-                              </button>
+                              <div className="flex flex-col gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => startEditOffer(myAd)}
+                                  className="px-3 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#F0B90B]"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={closingOfferId === myAd.id}
+                                  onClick={() => handleCloseOffer(myAd.id)}
+                                  className="px-3 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC]"
+                                >
+                                  {closingOfferId === myAd.id ? 'Closing...' : 'Close Ad'}
+                                </button>
+                              </div>
                             </div>
                           );
                         })}
@@ -2626,7 +2690,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                           <tr className="border-b border-[#262626] bg-[#171717] text-xs font-medium text-[#9B8F79]">
                             <th className="py-3 px-5">Side</th>
                             <th className="py-3 px-4">Price</th>
-                            <th className="py-3 px-4">Available</th>
+                            <th className="py-3 px-4">Total / Available</th>
                             <th className="py-3 px-4">Payment Methods</th>
                             <th className="py-3 px-4">Window</th>
                             <th className="py-3 px-5 text-right">Action</th>
@@ -2646,21 +2710,31 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                   {formatFiatRate(myAd.rate_usd, cur)} {cur}
                                 </td>
                                 <td className="py-3.5 px-4 font-mono-tabular text-[#D3C5AC]">
-                                  {formatUsd(myAd.available_amount)} USDT
+                                  <div>{formatUsd(myAd.total_amount)} USDT</div>
+                                  <div className="text-[#9B8F79]">Avail {formatUsd(myAd.available_amount)} USDT</div>
                                 </td>
                                 <td className="py-3.5 px-4 text-[#D3C5AC]">{myAd.payment_method}</td>
                                 <td className="py-3.5 px-4 font-mono-tabular text-[#9B8F79]">
                                   {Number(myAd.payment_window_min || 15)} min
                                 </td>
                                 <td className="py-3.5 px-5 text-right">
-                                  <button
-                                    type="button"
-                                    disabled={closingOfferId === myAd.id}
-                                    onClick={() => handleCloseOffer(myAd.id)}
-                                    className="px-3 py-1.5 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#262626] disabled:opacity-60"
-                                  >
-                                    {closingOfferId === myAd.id ? 'Closing...' : 'Close Ad'}
-                                  </button>
+                                  <div className="inline-flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => startEditOffer(myAd)}
+                                      className="px-3 py-1.5 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#F0B90B] hover:bg-[#262626]"
+                                    >
+                                      Edit
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={closingOfferId === myAd.id}
+                                      onClick={() => handleCloseOffer(myAd.id)}
+                                      className="px-3 py-1.5 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#262626] disabled:opacity-60"
+                                    >
+                                      {closingOfferId === myAd.id ? 'Closing...' : 'Close Ad'}
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             );

@@ -3091,6 +3091,90 @@ async function startServer() {
     res.json({ ok: true });
   }));
 
+  app.put('/api/p2p/offers/:id', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const offer = (await db.prepare('SELECT * FROM p2p_offers WHERE id = ?').get(req.params.id)) as any;
+    if (!offer || offer.creator_id !== req.auth!.userId) {
+      res.status(404).json({ error: 'Offer not found' });
+      return;
+    }
+    if (offer.status !== 'ACTIVE') {
+      res.status(400).json({ error: 'Only active offers can be edited.' });
+      return;
+    }
+
+    const { total_amount, min_limit, max_limit, rate_usd, fiat_currency, payment_method, payment_window_min, terms } = req.body || {};
+    const total = Number(total_amount);
+    const minL = Number(min_limit || 10);
+    const maxL = Number(max_limit || total);
+    const rate = Number(rate_usd || 1.0);
+    const currency = String(fiat_currency || offer.fiat_currency || 'USD').trim().toUpperCase();
+    const rawWindow = Number(payment_window_min || 15);
+    const windowMin = [15, 30, 45, 60].includes(rawWindow) ? rawWindow : 15;
+
+    if (!ALLOWED_P2P_CURRENCIES.has(currency)) {
+      res.status(400).json({ error: 'Unsupported fiat currency selected.' });
+      return;
+    }
+    if (!rate || !Number.isFinite(rate) || rate <= 0) {
+      res.status(400).json({ error: 'Price rate must be a finite number greater than 0' });
+      return;
+    }
+    if (!total || !Number.isFinite(total) || total < 10) {
+      res.status(400).json({ error: 'Offer total amount must be at least $10.00' });
+      return;
+    }
+    if (!Number.isFinite(minL) || !Number.isFinite(maxL) || minL < 10 || maxL < minL || maxL > total) {
+      res.status(400).json({ error: 'Invalid min/max order limits (minimum order is $10.00; max limit cannot exceed offer total)' });
+      return;
+    }
+
+    // Preserve the quantity already filled by live orders; the remainder becomes available.
+    const filled = Number((Number(offer.total_amount) - Number(offer.available_amount)).toFixed(2));
+    if (total < filled) {
+      res.status(400).json({ error: `Offer total cannot be lower than the $${filled.toFixed(2)} USDT already filled by orders.` });
+      return;
+    }
+    const nextAvailable = Number((total - filled).toFixed(2));
+
+    const rawMethods = String(payment_method || offer.payment_method || 'Binance Pay')
+      .split(',')
+      .map((m) => m.trim())
+      .filter((m) => ALLOWED_PAYMENT_METHODS.includes(m as any));
+    if (rawMethods.length === 0) {
+      res.status(400).json({ error: 'Select at least one valid supported payment method.' });
+      return;
+    }
+    const cleanPaymentMethods = Array.from(new Set(rawMethods)).join(', ');
+
+    if (offer.side === 'SELL' && total > Number(offer.total_amount)) {
+      const user = (await db.prepare('SELECT main_balance FROM users WHERE id = ?').get(req.auth!.userId)) as { main_balance: number };
+      if (user.main_balance < total) {
+        res.status(400).json({ error: 'Your Main Balance must cover the SELL offer total amount' });
+        return;
+      }
+    }
+
+    await db.prepare(`
+      UPDATE p2p_offers
+      SET total_amount = ?, available_amount = ?, min_limit = ?, max_limit = ?, rate_usd = ?, fiat_currency = ?, payment_method = ?, payment_window_min = ?, terms = ?
+      WHERE id = ?
+    `).run(
+      Number(total.toFixed(2)),
+      nextAvailable,
+      Number(minL.toFixed(2)),
+      Number(maxL.toFixed(2)),
+      Number(rate.toFixed(4)),
+      currency,
+      cleanPaymentMethods,
+      windowMin,
+      String(terms || offer.terms || `Fast settlement within ${windowMin} minutes.`).slice(0, 300),
+      offer.id
+    );
+
+    const updated = await db.prepare('SELECT * FROM p2p_offers WHERE id = ?').get(offer.id);
+    res.json({ offer: updated });
+  }));
+
   const getEnrichedP2POrder = async (orderId: string) => {
     return (await db
       .prepare(`
