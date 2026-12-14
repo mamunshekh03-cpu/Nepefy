@@ -59,10 +59,12 @@ public class MainActivity extends Activity {
     private static final String PREFS = "nepefy_prefs";
     private static final String KEY_SERVER_URL = "server_url";
     private static final String KEY_WEB_VERSION = "web_version";
+    private static final String KEY_AUTH_TOKEN = "auth_token";
     private static final long WEB_VERSION_POLL_MS = 30000L;
     private static final int FILE_CHOOSER_REQUEST = 4101;
     private static final int QR_SCAN_REQUEST = 4102;
     private static final int CAMERA_PERMISSION_REQUEST = 1001;
+    private static final int NOTIFICATION_PERMISSION_REQUEST = 1002;
     private static final String TAG = "NepefyWeb";
     private static final String BACKGROUND = "#000000";
     private static final String ACCENT = "#F0B90B";
@@ -73,6 +75,8 @@ public class MainActivity extends Activity {
     private String serverUrl;
     private boolean serverDialogOpen = false;
     private boolean pendingScanAfterPermission = false;
+    private boolean pendingStartAlerts = false;
+    private String pendingNotificationLink = null;
     private boolean updateCheckDone = false;
     private long updateDownloadId = -1;
     private BroadcastReceiver downloadReceiver;
@@ -126,9 +130,10 @@ public class MainActivity extends Activity {
 
         configureWebView();
         webView.addJavascriptInterface(new NepefyAndroidBridge(), "NepefyAndroid");
-        // The installed app always opens on the login screen — never the public
+        // The installed app always opens on the login screen - never the public
         // marketing landing page.
         webView.loadUrl(appEntryUrl());
+        handleNotificationIntent(getIntent());
     }
 
     @SuppressWarnings("deprecation")
@@ -184,6 +189,9 @@ public class MainActivity extends Activity {
                 if (!updateCheckDone) {
                     updateCheckDone = true;
                     checkForAppUpdate(false);
+                }
+                if (pendingNotificationLink != null) {
+                    webView.postDelayed(MainActivity.this::notifyWebPendingLink, 700);
                 }
             }
 
@@ -381,6 +389,73 @@ public class MainActivity extends Activity {
                 runJs("window.__nepefyQrError && window.__nepefyQrError('Camera permission is required to scan a QR code.')");
             }
         }
+        if (requestCode == NOTIFICATION_PERMISSION_REQUEST) {
+            pendingStartAlerts = false;
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                startBackgroundAlertsForCurrentUser(false);
+            }
+        }
+    }
+
+    // ---------------- Background trade/P2P alerts (native poller) ----------------
+
+    private boolean canPostNotifications() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void startBackgroundAlertsForCurrentUser(boolean allowPermissionPrompt) {
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        String token = prefs.getString(KEY_AUTH_TOKEN, "");
+        if (token == null || token.trim().isEmpty()) {
+            return;
+        }
+        if (!canPostNotifications()) {
+            if (allowPermissionPrompt && !pendingStartAlerts) {
+                pendingStartAlerts = true;
+                requestPermissions(
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        NOTIFICATION_PERMISSION_REQUEST);
+            }
+            return;
+        }
+        Intent serviceIntent = new Intent(this, NotificationService.class);
+        serviceIntent.putExtra(NotificationService.EXTRA_SERVER_URL, serverUrl);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent);
+        } else {
+            startService(serviceIntent);
+        }
+    }
+
+    private void stopBackgroundAlerts() {
+        try {
+            stopService(new Intent(this, NotificationService.class));
+        } catch (Exception e) {
+            Log.w(TAG, "Unable to stop notification service", e);
+        }
+    }
+
+    private void handleNotificationIntent(Intent intent) {
+        if (intent == null) return;
+        String linkTab = intent.getStringExtra("link_tab");
+        if (linkTab == null || linkTab.trim().isEmpty()) return;
+        pendingNotificationLink = linkTab.trim();
+        intent.removeExtra("link_tab");
+        webView.postDelayed(MainActivity.this::notifyWebPendingLink, 900);
+    }
+
+    private void notifyWebPendingLink() {
+        if (pendingNotificationLink == null) return;
+        runJs("window.__nepefyFlushPendingLink && window.__nepefyFlushPendingLink()");
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleNotificationIntent(intent);
     }
 
     private void runJs(String script) {
@@ -469,6 +544,42 @@ public class MainActivity extends Activity {
                     webView.reload();
                 }
             });
+        }
+
+        /**
+         * Called by the web app after login. Android WebView has no Web Push, so
+         * the JWT is handed to a native foreground poller that raises heads-up
+         * notifications (P2P trade requests etc.) while the app is closed.
+         */
+        @JavascriptInterface
+        public void startBackgroundAlerts(final String token) {
+            if (token == null || token.trim().isEmpty()) {
+                return;
+            }
+            final String cleanToken = token.trim();
+            getSharedPreferences(PREFS, MODE_PRIVATE)
+                    .edit()
+                    .putString(KEY_AUTH_TOKEN, cleanToken)
+                    .putString(KEY_SERVER_URL, serverUrl)
+                    .apply();
+            runOnUiThread(() -> startBackgroundAlertsForCurrentUser(true));
+        }
+
+        @JavascriptInterface
+        public void stopBackgroundAlerts() {
+            getSharedPreferences(PREFS, MODE_PRIVATE)
+                    .edit()
+                    .remove(KEY_AUTH_TOKEN)
+                    .apply();
+            runOnUiThread(MainActivity.this::stopBackgroundAlerts);
+        }
+
+        /** Link from a tapped native notification, consumed once by the web app. */
+        @JavascriptInterface
+        public String consumePendingLinkTab() {
+            String link = pendingNotificationLink;
+            pendingNotificationLink = null;
+            return link == null ? "" : link;
         }
     }
 
@@ -764,6 +875,7 @@ public class MainActivity extends Activity {
                             .putString(KEY_SERVER_URL, serverUrl)
                             .putString(KEY_WEB_VERSION, "")
                             .apply();
+                    startBackgroundAlertsForCurrentUser(false);
                     webView.loadUrl(appEntryUrl());
                 })
                 .setNeutralButton("Use default", (d, which) -> {
@@ -774,6 +886,7 @@ public class MainActivity extends Activity {
                             .putString(KEY_SERVER_URL, serverUrl)
                             .putString(KEY_WEB_VERSION, "")
                             .apply();
+                    startBackgroundAlertsForCurrentUser(false);
                     webView.loadUrl(appEntryUrl());
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -840,6 +953,7 @@ public class MainActivity extends Activity {
         // Re-check on every foreground so an update shipped while the app was
         // backgrounded is applied as soon as the user returns.
         startWebVersionPolling();
+        startBackgroundAlertsForCurrentUser(false);
     }
 
     @Override

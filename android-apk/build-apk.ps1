@@ -163,6 +163,7 @@ if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 Write-Host "Compiling Java sources..."
 $sources = @(
     (Join-Path $root "src\com\nepefy\exchange\MainActivity.java"),
+    (Join-Path $root "src\com\nepefy\exchange\NotificationService.java"),
     (Join-Path $root "src\com\nepefy\exchange\QrScanActivity.java"),
     (Join-Path $build "generated\com\nepefy\exchange\AppConfig.java")
 )

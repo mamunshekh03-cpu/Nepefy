@@ -13,6 +13,26 @@ export function setStoredToken(token: string | null): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(LEGACY_TOKEN_KEY);
   }
+  syncAndroidBackgroundAlerts(token);
+}
+
+/**
+ * Android WebView shell has no Web Push. Hand the JWT to the native
+ * foreground poller (NotificationService) so P2P alerts still arrive when the
+ * app is closed; pass null on logout to stop it.
+ */
+export function syncAndroidBackgroundAlerts(token: string | null): void {
+  try {
+    const bridge = (window as unknown as { NepefyAndroid?: any }).NepefyAndroid;
+    if (!bridge) return;
+    if (token) {
+      bridge.startBackgroundAlerts?.(token);
+    } else {
+      bridge.stopBackgroundAlerts?.();
+    }
+  } catch {
+    /* native bridge unavailable */
+  }
 }
 
 export async function apiFetch<T = any>(path: string, options: RequestInit = {}): Promise<T> {

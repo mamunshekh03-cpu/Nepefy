@@ -33,7 +33,7 @@ import {
   ChartLine,
   QrCode,
 } from 'lucide-react';
-import { apiFetch, formatUsd, getStoredToken, setStoredToken } from './lib/api';
+import { apiFetch, formatUsd, getStoredToken, setStoredToken, syncAndroidBackgroundAlerts } from './lib/api';
 import { formatFiatAmount } from './lib/currencies';
 import type { CoinHolding, LedgerEntry, MarketPair, P2POrder, PlatformSettings, SupportLiveSignal, UserNotification, UserProfile } from './types';
 import type { P2PLiveSignal } from './components/P2POrderRoomModal';
@@ -1053,6 +1053,33 @@ export default function App() {
     navigator.serviceWorker.addEventListener('message', onMessage);
     return () => navigator.serviceWorker.removeEventListener('message', onMessage);
   }, [navigateFromLinkTab]);
+
+  // Keep the Android shell's native background alert poller running while the
+  // user is signed in (and stop it after logout).
+  useEffect(() => {
+    syncAndroidBackgroundAlerts(getStoredToken());
+  }, [user?.id]);
+
+  // Android shell: consume the link from a tapped native notification once the
+  // signed-in shell is ready, and route to that tab / P2P order room.
+  useEffect(() => {
+    if (!user) return;
+    const flush = () => {
+      try {
+        const bridge = (window as unknown as { NepefyAndroid?: any }).NepefyAndroid;
+        const link = bridge?.consumePendingLinkTab?.();
+        if (typeof link === 'string' && link) navigateFromLinkTab(link);
+      } catch {
+        /* ignore */
+      }
+    };
+    (window as unknown as { __nepefyFlushPendingLink?: () => void }).__nepefyFlushPendingLink = flush;
+    flush();
+    return () => {
+      const w = window as unknown as { __nepefyFlushPendingLink?: () => void };
+      if (w.__nepefyFlushPendingLink === flush) delete w.__nepefyFlushPendingLink;
+    };
+  }, [navigateFromLinkTab, user?.id]);
 
   if (booting) {
     return (
