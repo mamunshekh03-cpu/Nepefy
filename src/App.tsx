@@ -1846,10 +1846,15 @@ export default function App() {
         {notifAlert && (
           <div className="border-b px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#0a0a0a] border-[#F0B90B]/30 text-[#E2E2EA]">
             <div className="flex items-start gap-2.5 min-w-0">
-              <BellRing className="w-4 h-4 shrink-0 mt-0.5 text-[#F0B90B]" />
+              <NepefyMark size={22} className="mt-0.5" />
               <div className="min-w-0">
-                <span className="font-semibold">{notifAlert.title}: </span>
-                <span className="text-[#D3C5AC]">{notifAlert.message}</span>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#F0B90B]">
+                  Nepefy Exchange
+                </div>
+                <div className="mt-0.5">
+                  <span className="font-semibold">{notifAlert.title}: </span>
+                  <span className="text-[#D3C5AC]">{notifAlert.message}</span>
+                </div>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">

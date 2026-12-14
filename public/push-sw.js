@@ -14,7 +14,7 @@ self.addEventListener('push', (event) => {
     payload = { body: event.data ? event.data.text() : '' };
   }
 
-  const title = (payload && payload.title) || 'Nepefy';
+  const title = (payload && payload.title) || 'Nepefy Exchange';
   const options = {
     body: (payload && payload.body) || '',
     icon: '/pwa-192x192.png',

@@ -36,7 +36,7 @@ export async function showBrowserNotification(notification: UserNotification): P
   if (typeof window === 'undefined' || !isBrowserNotificationSupported()) return false;
   if (Notification.permission !== 'granted') return false;
 
-  const title = notification.title?.trim() || 'Nepefy';
+  const title = notification.title?.trim() || 'Nepefy Exchange';
   const options: NotificationOptions = {
     body: notification.message,
     icon: '/pwa-192x192.png',

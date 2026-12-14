@@ -15,6 +15,7 @@ import {
   unlockNotificationAudio,
 } from '../lib/sound';
 import type { UserNotification } from '../types';
+import { NepefyMark } from './NepefyLogo';
 
 interface NotificationBellProps {
   notifications: UserNotification[];
@@ -263,8 +264,13 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             <span className="material-symbols-outlined text-[22px]">arrow_back</span>
           </button>
           <div className="min-w-0">
-            <h3 className="truncate text-[16px] font-semibold text-on-surface">Notifications</h3>
-            {unreadCount > 0 && <p className="text-[11px] text-[#9B8F79]">{unreadCount} unread</p>}
+            <h3 className="flex min-w-0 items-center gap-1.5 text-[16px] font-semibold text-on-surface">
+              <NepefyMark size={18} />
+              <span className="truncate">Nepefy Exchange</span>
+            </h3>
+            <p className="truncate text-[11px] text-[#9B8F79]">
+              Notifications{unreadCount > 0 ? ` · ${unreadCount} unread` : ''}
+            </p>
           </div>
         </div>
         <button
@@ -280,11 +286,15 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
       <div className="px-3 pb-6 pt-3 sm:px-4 sm:pb-8 sm:pt-4">
         {/* Desktop title row */}
         <div className="mb-3 hidden items-center justify-between gap-3 sm:flex">
-          <div>
-            <h3 className="text-sm font-semibold text-[#E2E2EA]">Notification &amp; Alert Center</h3>
-            <p className="mt-0.5 text-xs font-mono-tabular text-[#9B8F79]">
-              {unreadCount > 0 ? `${unreadCount} unread alert${unreadCount === 1 ? '' : 's'}` : 'All caught up'}
-            </p>
+          <div className="flex min-w-0 items-center gap-2">
+            <NepefyMark size={24} />
+            <div className="min-w-0">
+              <h3 className="truncate text-sm font-semibold text-[#E2E2EA]">Nepefy Exchange</h3>
+              <p className="mt-0.5 text-xs font-mono-tabular text-[#9B8F79]">
+                Notification &amp; Alert Center ·{' '}
+                {unreadCount > 0 ? `${unreadCount} unread alert${unreadCount === 1 ? '' : 's'}` : 'All caught up'}
+              </p>
+            </div>
           </div>
           <button
             type="button"

@@ -8,6 +8,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -173,8 +174,8 @@ public class NotificationService extends Service {
 
     private void showAlert(JSONObject row) {
         String id = row.optString("id", "");
-        String title = row.optString("title", "Nepefy");
-        if (title.isEmpty()) title = "Nepefy";
+        String title = row.optString("title", "Nepefy Exchange");
+        if (title.isEmpty()) title = "Nepefy Exchange";
         String message = row.optString("message", "");
         String linkTab = row.optString("link_tab", "");
 
@@ -194,7 +195,10 @@ public class NotificationService extends Service {
                     .setContentTitle(title)
                     .setContentText(message)
                     .setStyle(new Notification.BigTextStyle().bigText(message))
-                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_stat_nepefy)
+                    .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
+                    .setSubText("Nepefy Exchange")
+                    .setColor(0xFFF0B90B)
                     .setAutoCancel(true)
                     .setContentIntent(pending)
                     .build();
@@ -203,7 +207,10 @@ public class NotificationService extends Service {
                     .setContentTitle(title)
                     .setContentText(message)
                     .setStyle(new Notification.BigTextStyle().bigText(message))
-                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_stat_nepefy)
+                    .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
+                    .setSubText("Nepefy Exchange")
+                    .setColor(0xFFF0B90B)
                     .setAutoCancel(true)
                     .setContentIntent(pending)
                     .setDefaults(Notification.DEFAULT_ALL)
@@ -243,17 +250,19 @@ public class NotificationService extends Service {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             return new Notification.Builder(this, CHANNEL_SERVICE)
-                    .setContentTitle("Nepefy is active")
+                    .setContentTitle("Nepefy Exchange")
                     .setContentText("Keeping P2P trade alerts ready")
-                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_stat_nepefy)
+                    .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
                     .setOngoing(true)
                     .setContentIntent(pending)
                     .build();
         }
         return new Notification.Builder(this)
-                .setContentTitle("Nepefy is active")
+                .setContentTitle("Nepefy Exchange")
                 .setContentText("Keeping P2P trade alerts ready")
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_nepefy)
+                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
                 .setOngoing(true)
                 .setContentIntent(pending)
                 .build();
