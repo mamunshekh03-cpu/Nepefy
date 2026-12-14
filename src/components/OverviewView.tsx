@@ -647,7 +647,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <section className="rounded-xl border border-outline-variant/60 bg-surface-container p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">Total Balance</span>
+              <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">Total Portfolio Value</span>
               <button
                 type="button"
                 onClick={() => setHideBalance((v) => !v)}

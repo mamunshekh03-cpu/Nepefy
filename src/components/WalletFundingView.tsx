@@ -833,21 +833,13 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </div>
             )}
 
-            {/* Total Balance Card */}
+            {/* Available Balance Card */}
             {(() => {
-              const totalWalletEquity =
-                user.main_balance +
-                spotTradingBalance +
-                presalePrincipal +
-                activeStakePrincipal +
-                Number(user.profit_balance || 0) +
-                user.locked_balance +
-                user.claimable_balance;
               const profitVal = Number(user.profit_balance || 0);
               return (
                 <section className="bg-black rounded-xl p-4 border border-[#1a1a1a]">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Total Balance (USDT)</span>
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Available Balance (USDT)</span>
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary text-[11px] leading-[14px] font-medium tabular-nums font-mono-tabular">
                       <span className="material-symbols-outlined text-[14px]">trending_up</span>
                       {hideBalance ? '••••' : `+$${formatUsd(profitVal)} Profit`}
@@ -857,7 +849,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   <div className="mb-1">
                     <div className="flex items-baseline gap-2">
                       <span className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-on-surface tabular-nums font-mono-tabular">
-                        {hideBalance ? '••••••••' : `$${formatUsd(totalWalletEquity)}`}
+                        {hideBalance ? '••••••••' : `$${formatUsd(user.main_balance)}`}
                       </span>
                       <span className="text-[16px] leading-[22px] font-semibold text-on-surface-variant">USDT</span>
                     </div>
@@ -865,8 +857,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       {hideBalance
                         ? '••••••••'
                         : displayCurrency === 'USD'
-                          ? `≈ $${formatUsd(totalWalletEquity)} USD`
-                          : `≈ ${formatFiatAmount(totalWalletEquity * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
+                          ? `≈ $${formatUsd(user.main_balance)} USD`
+                          : `≈ ${formatFiatAmount(user.main_balance * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
                     </p>
                   </div>
 
