@@ -6360,6 +6360,17 @@ async function startServer() {
       `)
       .get()) as any;
 
+    // Jackpot ticket revenue for draws whose prizes are already booked as an
+    // expense (COMPLETED), so the retained house edge is matched against payouts.
+    const jackpotTicketAgg = (await db
+      .prepare(`
+        SELECT COALESCE(SUM(t.cost_usd), 0) as completed_ticket_revenue_usd
+        FROM jackpot_tickets t
+        JOIN lucky_draws d ON t.draw_id = d.id
+        WHERE d.status = 'COMPLETED'
+      `)
+      .get()) as any;
+
     const depositAgg = (await db
       .prepare(`
         SELECT
@@ -6424,6 +6435,7 @@ async function startServer() {
     const stakingDrawPaidUsd = Number(monthlyStakingDrawAgg?.draw_bonus_paid || 0);
     const referralCreditedUsd = Number(referralAgg.credited_usd || 0);
     const luckyDrawPrizesUsd = Number(luckyDrawAgg.completed_prizes_usd || 0);
+    const jackpotTicketRevenueUsd = Number(jackpotTicketAgg.completed_ticket_revenue_usd || 0);
 
     const spotPlatformNetPnl = Number(
       (spotTakerFeeUsd + spotMakerFeeUsd + spotLiquidationUsd - spotSettledTraderPnl).toFixed(2)
@@ -6436,7 +6448,7 @@ async function startServer() {
     const totalRewardsCostUsd = Number(
       (referralCreditedUsd + milestoneBonusPaidUsd + luckyDrawPrizesUsd).toFixed(2)
     );
-    const rewardsPlatformNetPnl = Number((-totalRewardsCostUsd).toFixed(2));
+    const rewardsPlatformNetPnl = Number((jackpotTicketRevenueUsd - totalRewardsCostUsd).toFixed(2));
 
     const withdrawFeesUsd = Number(withdrawAgg.approved_fees_usd || 0);
     const p2pFeesUsd = Number(p2pAgg.p2p_fees_usd || 0);
@@ -6452,6 +6464,7 @@ async function startServer() {
         p2pFeesUsd +
         sendFeesUsd +
         emergencyPenaltiesUsd +
+        jackpotTicketRevenueUsd +
         Math.max(0, -spotSettledTraderPnl)
       ).toFixed(2)
     );
@@ -6534,6 +6547,7 @@ async function startServer() {
         milestoneBonusPaidUsd,
         luckyDrawsCompletedCount: Number(luckyDrawAgg.completed_count || 0),
         luckyDrawPrizesPaidUsd: Number(luckyDrawAgg.completed_prizes_usd || 0),
+        luckyDrawTicketRevenueUsd: jackpotTicketRevenueUsd,
         luckyDrawOpenPoolUsd: Number(luckyDrawAgg.open_pool_usd || 0),
         platformNetPnl: rewardsPlatformNetPnl,
       },
