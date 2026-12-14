@@ -741,6 +741,14 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const projectedBalanceAfterSend = Math.max(0, user.main_balance - totalSendDebit);
   const maxWithdrawable = Math.max(0, Math.min(maxWithdrawUsd, Number((user.main_balance - withdrawFeeUsd).toFixed(2))));
   const maxSendable = Math.max(0, Number(user.main_balance.toFixed(2)));
+  const totalWalletEquity =
+    user.main_balance +
+    spotTradingBalance +
+    presalePrincipal +
+    activeStakePrincipal +
+    Number(user.profit_balance || 0) +
+    user.locked_balance +
+    user.claimable_balance;
   const mobileAssetRows: Array<{ bucket: string; value: number }> = [
     { bucket: 'Spot Trading', value: spotTradingBalance },
     { bucket: 'IPO', value: presalePrincipal },
@@ -833,21 +841,13 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </div>
             )}
 
-            {/* Total Balance Card */}
+            {/* Total Portfolio Value Card */}
             {(() => {
-              const totalWalletEquity =
-                user.main_balance +
-                spotTradingBalance +
-                presalePrincipal +
-                activeStakePrincipal +
-                Number(user.profit_balance || 0) +
-                user.locked_balance +
-                user.claimable_balance;
               const profitVal = Number(user.profit_balance || 0);
               return (
                 <section className="bg-black rounded-xl p-4 border border-[#1a1a1a]">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Total Balance (USDT)</span>
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Total Portfolio Value (USDT)</span>
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary text-[11px] leading-[14px] font-medium tabular-nums font-mono-tabular">
                       <span className="material-symbols-outlined text-[14px]">trending_up</span>
                       {hideBalance ? '••••' : `+$${formatUsd(profitVal)} Profit`}
@@ -868,6 +868,16 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           ? `≈ $${formatUsd(totalWalletEquity)} USD`
                           : `≈ ${formatFiatAmount(totalWalletEquity * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
                     </p>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#1a1a1a] bg-[#0a0a0a] px-3 py-2 mb-1">
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Available Balance</span>
+                    <span className="flex items-baseline gap-1">
+                      <span className="text-[14px] leading-[20px] font-bold text-secondary font-mono-tabular">
+                        {hideBalance ? '••••••' : `$${formatUsd(user.main_balance)}`}
+                      </span>
+                      <span className="text-[11px] leading-[14px] font-medium text-on-surface-variant">USDT</span>
+                    </span>
                   </div>
 
                   <div className="grid grid-cols-4 gap-y-3 gap-x-1 px-1 pt-4">
@@ -2201,6 +2211,41 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             Send
           </button>
         </div>
+      </div>
+
+      {/* Desktop portfolio summary: total portfolio value + available balance */}
+      <div className="hidden lg:grid grid-cols-2 gap-4">
+        <section className="rounded-lg border border-[#262626] bg-[#0a0a0a] px-4 py-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#9B8F79]">Total Portfolio Value</span>
+            <span className="rounded-full bg-[#171717] px-2 py-0.5 text-[10px] font-semibold text-[#9B8F79]">
+              USDT
+            </span>
+          </div>
+          <div className="mt-1 text-2xl font-bold font-mono-tabular tracking-tight text-[#E2E2EA]">
+            ${formatUsd(totalWalletEquity)}
+          </div>
+          <div className="mt-0.5 text-[11px] font-mono-tabular text-[#9B8F79]">
+            ≈{' '}
+            {displayCurrency === 'USD'
+              ? `$${formatUsd(totalWalletEquity)} USD`
+              : `${formatFiatAmount(totalWalletEquity * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
+          </div>
+        </section>
+
+        <section className="rounded-lg border border-[#3FE397]/25 bg-[#3FE397]/5 px-4 py-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#D3C5AC]">Available Balance</span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#3FE397]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#3FE397]" />
+              Ready
+            </span>
+          </div>
+          <div className="mt-1 text-2xl font-bold font-mono-tabular tracking-tight text-[#3FE397]">
+            ${formatUsd(user.main_balance)}
+          </div>
+          <div className="mt-0.5 text-[11px] text-[#9B8F79]">Ready to trade, send or withdraw</div>
+        </section>
       </div>
 
       {/* Wallet balance categories (Desktop >= 1024px) */}

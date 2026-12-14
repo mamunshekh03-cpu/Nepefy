@@ -647,7 +647,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <section className="rounded-xl border border-outline-variant/60 bg-surface-container p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">Total Balance</span>
+              <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">Total Portfolio Value</span>
               <button
                 type="button"
                 onClick={() => setHideBalance((v) => !v)}
@@ -683,6 +683,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
                     countryShortCode
                   )} ${countryShortCode}`}
+            </span>
+          </div>
+
+          <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-outline-variant/40 bg-surface-high px-3 py-2">
+            <span className="text-[12px] leading-[16px] text-on-surface-variant">Available Balance</span>
+            <span className="flex items-baseline gap-1">
+              <span className="text-[14px] leading-[20px] font-bold text-secondary font-mono-tabular">
+                {maskBalance(`$${formatUsd(user.main_balance)}`)}
+              </span>
+              <span className="text-[11px] leading-[14px] font-medium text-on-surface-variant">USDT</span>
             </span>
           </div>
 
@@ -999,7 +1009,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <section className="rounded-xl bg-[#0a0a0a] border border-[#262626] p-5 space-y-4">
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-medium text-[#9B8F79]">Estimated Total Equity</span>
+                  <span className="text-xs font-medium text-[#9B8F79]">Total Portfolio Value</span>
                   <button
                     type="button"
                     onClick={() => setHideBalance((v) => !v)}
@@ -1040,6 +1050,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         ? '••••'
                         : `${formatSignedUsd(todayPnl)} (${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%)`}
                     </span>
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#262626] text-xs">
+                  <span className="text-[#9B8F79]">Available Balance</span>
+                  <span className="inline-flex items-baseline gap-1">
+                    <span className="font-bold font-mono-tabular text-[#3FE397]">
+                      {maskBalance(`$${formatUsd(user.main_balance)}`)}
+                    </span>
+                    <span className="text-[10px] font-medium text-[#9B8F79]">USDT</span>
                   </span>
                 </div>
               </div>
