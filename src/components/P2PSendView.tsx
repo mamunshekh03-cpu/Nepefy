@@ -699,7 +699,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const [showPostOffer, setShowPostOffer] = useState(false);
   const [offerSide, setOfferSide] = useState<'BUY' | 'SELL'>('SELL');
   const [offerCurrency, setOfferCurrency] = useState(() => getAccountCurrency(user.country));
-  const [offerTotal, setOfferTotal] = useState('500');
+  const [offerTotal, setOfferTotal] = useState(() =>
+    String(Number(Number(user.main_balance || 0).toFixed(2)))
+  );
   const [offerMin, setOfferMin] = useState('10');
   const [offerMax, setOfferMax] = useState('500');
   const [offerRate, setOfferRate] = useState('130.00');
@@ -776,6 +778,12 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setFilterCurrency(getAccountCurrency(user.country));
     setOfferCurrency(getAccountCurrency(user.country));
   }, [user.country]);
+
+  // Total Available (USDT) is locked to the user's available (main) balance.
+  useEffect(() => {
+    if (!showPostOffer) return;
+    setOfferTotal(String(Number(Number(user.main_balance || 0).toFixed(2))));
+  }, [showPostOffer, user.main_balance]);
 
   const loadP2P = async (isManualRefresh = false) => {
     if (isManualRefresh) setRefreshing(true);
@@ -1524,12 +1532,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             <div>
               <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Total Available (USDT)</label>
               <input
-                type="number"
-                min="10"
-                step="1"
+                type="text"
+                readOnly
+                tabIndex={-1}
+                aria-readonly="true"
                 value={offerTotal}
                 onChange={(e) => setOfferTotal(e.target.value)}
-                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg cursor-default select-none focus:outline-none"
               />
             </div>
             <div>
