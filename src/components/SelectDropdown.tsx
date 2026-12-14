@@ -116,7 +116,7 @@ export function SelectDropdown<T extends string | number>({
           className={`absolute ${
             align === 'right' ? 'right-0' : 'left-0'
           } top-full mt-1.5 ${
-            wideMenu ? 'w-max min-w-full max-w-[min(22rem,calc(100vw_-_1rem))]' : 'w-full'
+            wideMenu ? 'w-max max-w-[min(22rem,calc(100vw_-_1rem))]' : 'w-full'
           } bg-[#0a0a0a] border border-[#262626] rounded-lg shadow-2xl z-50 overflow-hidden`}
         >
           {searchable && (
