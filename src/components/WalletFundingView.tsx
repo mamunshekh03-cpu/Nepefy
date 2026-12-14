@@ -787,33 +787,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       <div className="lg:hidden space-y-4 bg-black">
         {mobileWalletTab === 'HOME' ? (
           <div className="space-y-6 pb-4">
-            {/* Wallet Header */}
-            <div className="flex justify-between items-center h-12 -mt-1">
-              <div className="flex items-center gap-2">
-                <h2 className="text-[18px] leading-[24px] font-bold tracking-tight text-on-surface">Wallet</h2>
-                <button
-                  type="button"
-                  onClick={() => setHideBalance((v) => !v)}
-                  aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                  className="p-1.5 rounded-full text-on-surface-variant hover:bg-[#171717] hover:text-on-surface active:scale-95 transition-all duration-150 flex items-center justify-center"
-                >
-                  <span className="material-symbols-outlined text-[20px]">
-                    {hideBalance ? 'visibility_off' : 'visibility'}
-                  </span>
-                </button>
-              </div>
-              <button
-                type="button"
-                aria-label="Transaction History"
-                onClick={() => {
-                  openMobileHistory();
-                }}
-                className="p-2 rounded-full text-on-surface-variant hover:bg-[#171717] hover:text-on-surface active:scale-95 transition-all duration-150 flex items-center justify-center"
-              >
-                <span className="material-symbols-outlined text-[22px]">history</span>
-              </button>
-            </div>
-
             {notice && notice.type === 'ok' && (
               <div
                 className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
