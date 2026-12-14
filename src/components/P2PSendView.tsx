@@ -1009,7 +1009,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setEditingOfferId(offer.id);
     setOfferSide(offer.side);
     setOfferCurrency(String(offer.fiat_currency || 'USD').toUpperCase());
-    setOfferTotal(String(Number(offer.total_amount)));
+    // Default Total Available to the user's available (main) USDT balance.
+    const availableBalance = Number(Number(user.main_balance || 0).toFixed(2));
+    setOfferTotal(String(availableBalance));
     setOfferMin(String(Number(offer.min_limit)));
     setOfferMax(String(Number(offer.max_limit)));
     setOfferRate(String(Number(offer.rate_usd)));
@@ -1529,6 +1531,21 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 onChange={(e) => setOfferTotal(e.target.value)}
                 className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
+              <div className="mt-1 flex items-center justify-between gap-2 text-[10px] leading-[14px]">
+                <span className="text-[#9B8F79]">
+                  Default balance:{' '}
+                  <span className="font-mono-tabular font-semibold text-[#E2E2EA]">
+                    {formatUsd(user.main_balance)} USDT
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setOfferTotal(String(Number(Number(user.main_balance || 0).toFixed(2))))}
+                  className="font-semibold text-[#F0B90B] hover:text-[#FFD87F] whitespace-nowrap"
+                >
+                  Use
+                </button>
+              </div>
             </div>
             <div>
               <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Min Limit (USDT)</label>
