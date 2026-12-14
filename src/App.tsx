@@ -66,6 +66,7 @@ const SignupPage = lazy(() => import('./components/SignupPage').then((m) => ({ d
 const OverviewView = lazy(() => import('./components/OverviewView').then((m) => ({ default: m.OverviewView })));
 const WalletFundingView = lazy(() => import('./components/WalletFundingView').then((m) => ({ default: m.WalletFundingView })));
 const P2PSendView = lazy(() => import('./components/P2PSendView').then((m) => ({ default: m.P2PSendView })));
+import { P2PNewOrderModal } from './components/P2PNewOrderModal';
 const SpotTradingView = lazy(() => import('./components/SpotTradingView').then((m) => ({ default: m.SpotTradingView })));
 const StakingView = lazy(() => import('./components/StakingView').then((m) => ({ default: m.StakingView })));
 const PresaleView = lazy(() => import('./components/PresaleView').then((m) => ({ default: m.PresaleView })));
@@ -255,6 +256,8 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [notifAlert]);
   const [focusP2pOrderId, setFocusP2pOrderId] = useState<string | null>(null);
+  const [newOrderAlert, setNewOrderAlert] = useState<P2POrder | null>(null);
+  const [focusP2pChat, setFocusP2pChat] = useState(false);
   const [notifications, setNotifications] = useState<UserNotification[]>([]);
   const [notifUnreadCount, setNotifUnreadCount] = useState(0);
   const [publicSettings, setPublicSettings] = useState<PlatformSettings | null>(null);
@@ -552,14 +555,7 @@ export default function App() {
                 urgent: true,
               });
             } else if (msg.type === 'P2P_ORDER_CREATED' && ord && uid && ord.seller_id === uid) {
-              const cur = String(ord.fiat_currency || 'USD').toUpperCase();
-              setP2pAlert({
-                orderId: ord.id,
-                title: `New P2P Buy Order — ${ord.id}`,
-                detail: `${ord.buyer_name} wants to buy ${formatUsd(ord.amount_vusd)} USDT (${formatFiatAmount(ord.fiat_total, cur)} ${cur}). Escrow locked — open chat to coordinate payment.`,
-                ctaLabel: 'Open Order Chat',
-                urgent: false,
-              });
+              setNewOrderAlert((prev) => (prev?.id === ord.id ? prev : ord));
               refreshProfile().catch(() => {});
             } else if (msg.type === 'P2P_ORDER_UPDATED' && ord && uid) {
               refreshProfile().catch(() => {});
@@ -1630,6 +1626,27 @@ export default function App() {
           </div>
         )}
 
+        {newOrderAlert && (
+          <P2PNewOrderModal
+            order={newOrderAlert}
+            onAccept={() => {
+              const id = newOrderAlert.id;
+              setNewOrderAlert(null);
+              setFocusP2pChat(false);
+              setFocusP2pOrderId(id);
+              setActiveTab('p2p');
+            }}
+            onChat={() => {
+              const id = newOrderAlert.id;
+              setNewOrderAlert(null);
+              setFocusP2pChat(true);
+              setFocusP2pOrderId(id);
+              setActiveTab('p2p');
+            }}
+            onDismiss={() => setNewOrderAlert(null)}
+          />
+        )}
+
         {p2pAlert && (
           <div
             className={`border-b px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs ${
@@ -1824,6 +1841,8 @@ export default function App() {
                 liveSignal={p2pSignal}
                 focusOrderId={focusP2pOrderId}
                 onClearFocusOrder={() => setFocusP2pOrderId(null)}
+                focusChat={focusP2pChat}
+                onClearFocusChat={() => setFocusP2pChat(false)}
                 onOpenSupportChat={() => setActiveTab('support')}
               />
             )}

@@ -45,6 +45,8 @@ interface P2PSendViewProps {
   liveSignal?: P2PLiveSignal | null;
   focusOrderId?: string | null;
   onClearFocusOrder?: () => void;
+  focusChat?: boolean;
+  onClearFocusChat?: () => void;
   onOpenSupportChat?: () => void;
 }
 
@@ -617,6 +619,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   liveSignal = null,
   focusOrderId = null,
   onClearFocusOrder,
+  focusChat = false,
+  onClearFocusChat,
   onOpenSupportChat,
 }) => {
   const [offers, setOffers] = useState<P2POffer[]>([]);
@@ -686,6 +690,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const [activeOrderRoom, setActiveOrderRoom] = useState<P2POrder | null>(null);
   // Freshly created order → show the "Order Created" screen first
   const [createdOrderRoomId, setCreatedOrderRoomId] = useState<string | null>(null);
+  const [pendingChatOpen, setPendingChatOpen] = useState(false);
   const [p2pFeeUsd, setP2pFeeUsd] = useState<number>(0.1);
   // Live USDT→BDT rate so P2P prices can be shown in USD the same way as the rest of the app.
   const [usdtBdtRate, setUsdtBdtRate] = useState<number>(() => getCurrencyMeta('BDT').referenceRatePerUsdt);
@@ -784,17 +789,23 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     const existing = orders.find((o) => o.id === focusOrderId);
     if (existing) {
       setActiveOrderRoom(existing);
+      if (focusChat) setPendingChatOpen(true);
       onClearFocusOrder?.();
+      onClearFocusChat?.();
     } else {
       loadP2P()
         .then((fresh) => {
           const found = fresh?.find((o) => o.id === focusOrderId);
-          if (found) setActiveOrderRoom(found);
+          if (found) {
+            setActiveOrderRoom(found);
+            if (focusChat) setPendingChatOpen(true);
+          }
           onClearFocusOrder?.();
+          onClearFocusChat?.();
         })
         .catch(() => {});
     }
-  }, [focusOrderId, orders]);
+  }, [focusOrderId, orders, focusChat]);
 
   // Real-time WebSocket updates for orders list & active order room
   useEffect(() => {
@@ -2883,6 +2894,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           startInCreatedView={createdOrderRoomId === activeOrderRoom.id}
           onViewWallet={onOpenWallet}
           onContactSupport={onOpenSupportChat}
+          startInChatView={pendingChatOpen}
+          onStartInChatConsumed={() => setPendingChatOpen(false)}
           onClose={() => {
             setActiveOrderRoom(null);
             setCreatedOrderRoomId(null);

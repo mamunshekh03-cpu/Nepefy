@@ -40,6 +40,9 @@ interface P2POrderRoomModalProps {
   onViewWallet?: () => void;
   /** Open customer support (cancelled order helper). */
   onContactSupport?: () => void;
+  /** Open the full-screen chat immediately when the room mounts (mobile). */
+  startInChatView?: boolean;
+  onStartInChatConsumed?: () => void;
 }
 
 interface ParsedPaymentSnapshot {
@@ -82,6 +85,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   startInCreatedView = false,
   onViewWallet,
   onContactSupport,
+  startInChatView = false,
+  onStartInChatConsumed,
 }) => {
   const [order, setOrder] = useState<P2POrder>(initialOrder);
   const [showCreatedView, setShowCreatedView] = useState(Boolean(startInCreatedView));
@@ -109,7 +114,14 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const [disputeReason, setDisputeReason] = useState('');
 
   // Full-screen chat view (mobile): room screen stays behind, Back returns to it
-  const [showChatView, setShowChatView] = useState(false);
+  const [showChatView, setShowChatView] = useState(Boolean(startInChatView));
+
+  useEffect(() => {
+    if (startInChatView) {
+      setShowChatView(true);
+      onStartInChatConsumed?.();
+    }
+  }, [startInChatView, onStartInChatConsumed]);
 
   // Full Appeal / Dispute screen
   const [showDisputeView, setShowDisputeView] = useState(false);
