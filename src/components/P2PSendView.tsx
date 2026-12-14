@@ -2020,7 +2020,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   return (
                     <article
                       key={`mob-offer-${offer.id}`}
-                      className="rounded-xl border border-outline-variant/60 bg-surface-container-low p-4 space-y-3"
+                      onClick={isMine ? () => startEditOffer(offer) : undefined}
+                      className={`rounded-xl border border-outline-variant/60 bg-surface-container-low p-4 space-y-3${
+                        isMine ? ' cursor-pointer transition-colors active:bg-surface-container' : ''
+                      }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
@@ -2088,23 +2091,17 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         </div>
 
                         {isMine ? (
-                          <div className="flex shrink-0 items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => startEditOffer(offer)}
-                              className="h-10 shrink-0 rounded-lg border border-outline-variant/60 px-4 text-[14px] leading-[20px] font-semibold text-primary transition-transform active:scale-95"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              disabled={closingOfferId === offer.id}
-                              onClick={() => handleCloseOffer(offer.id)}
-                              className="h-10 shrink-0 rounded-lg bg-surface-high px-5 text-[14px] leading-[20px] font-semibold text-on-surface transition-transform active:scale-95"
-                            >
-                              {closingOfferId === offer.id ? 'Closing...' : 'Close'}
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            disabled={closingOfferId === offer.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCloseOffer(offer.id);
+                            }}
+                            className="h-10 shrink-0 rounded-lg bg-surface-high px-5 text-[14px] leading-[20px] font-semibold text-on-surface transition-transform active:scale-95"
+                          >
+                            {closingOfferId === offer.id ? 'Closing...' : 'Close'}
+                          </button>
                         ) : (
                           <button
                             type="button"
@@ -2202,7 +2199,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     const priceSymbol = fiatSymbol(priceCur);
 
                     return (
-                      <tr key={offer.id} className="hover:bg-[#262626]/60 transition-colors">
+                      <tr
+                        key={offer.id}
+                        onClick={isMine ? () => startEditOffer(offer) : undefined}
+                        className={`hover:bg-[#262626]/60 transition-colors${isMine ? ' cursor-pointer' : ''}`}
+                      >
                         {/* Advertiser: Avatar + Name + Badge / orders | completion / rating | min */}
                         <td className="py-4 px-5 align-middle">
                           <div className="flex items-start gap-3">
@@ -2302,23 +2303,17 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         {/* Trade Action */}
                         <td className="py-4 px-5 align-middle text-right whitespace-nowrap">
                           {isMine ? (
-                            <div className="inline-flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => startEditOffer(offer)}
-                                className="px-4 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#F0B90B] hover:bg-[#262626] transition-colors whitespace-nowrap"
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                disabled={closingOfferId === offer.id}
-                                onClick={() => handleCloseOffer(offer.id)}
-                                className="px-4 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#262626] disabled:opacity-60 transition-colors whitespace-nowrap"
-                              >
-                                {closingOfferId === offer.id ? 'Closing...' : 'Close Offer'}
-                              </button>
-                            </div>
+                            <button
+                              type="button"
+                              disabled={closingOfferId === offer.id}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCloseOffer(offer.id);
+                              }}
+                              className="px-4 py-2 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#262626] disabled:opacity-60 transition-colors whitespace-nowrap"
+                            >
+                              {closingOfferId === offer.id ? 'Closing...' : 'Close Offer'}
+                            </button>
                           ) : (
                             <button
                               type="button"
