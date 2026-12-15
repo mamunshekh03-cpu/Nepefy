@@ -3167,7 +3167,7 @@ async function startServer() {
           const walletCap = Math.max(0, Number((Number(creator_main_balance || 0) - p2pFee).toFixed(2)));
           return {
             ...rest,
-            available_amount: Math.min(Number(o.available_amount || 0), walletCap),
+            available_amount: walletCap,
           };
         }
         return rest;
@@ -3462,16 +3462,6 @@ async function startServer() {
         if (offer.creator_id === takerId) {
           throw new Error('Cannot accept your own P2P offer');
         }
-        const offerMin = Math.max(10, Number(offer.min_limit || 10));
-        const effectiveMaxOrder = Math.min(Number(offer.max_limit), Number(offer.available_amount));
-        const effectiveMinOrder = Math.min(offerMin, effectiveMaxOrder);
-        if (!Number.isFinite(amt) || amt < effectiveMinOrder) {
-          throw new Error(`Amount must be at least ${effectiveMinOrder.toFixed(2)} USDT`);
-        }
-        if (amt > effectiveMaxOrder) {
-          throw new Error(`Amount cannot exceed ${effectiveMaxOrder.toFixed(2)} USDT available limit`);
-        }
-
         // If offer.side === 'SELL', creator is seller and taker is buyer.
         // If offer.side === 'BUY', creator is buyer and taker is seller.
         const sellerId = offer.side === 'SELL' ? offer.creator_id : takerId;
@@ -3480,10 +3470,25 @@ async function startServer() {
         const seller = (await db.prepare('SELECT * FROM users WHERE id = ?').get(sellerId)) as any;
         const buyer = (await db.prepare('SELECT * FROM users WHERE id = ?').get(buyerId)) as any;
         const p2pFee = (await getPlatformSettings()).p2pFeeUsd;
+
+        const liveOfferAvail =
+          offer.side === 'SELL'
+            ? Math.max(0, Number((Number(seller.main_balance || 0) - p2pFee).toFixed(2)))
+            : Number(offer.available_amount);
+        const offerMin = Math.max(10, Number(offer.min_limit || 10));
+        const effectiveMaxOrder = Math.min(Number(offer.max_limit), liveOfferAvail);
+        const effectiveMinOrder = Math.min(offerMin, effectiveMaxOrder);
+        if (!Number.isFinite(amt) || amt < effectiveMinOrder) {
+          throw new Error(`Amount must be at least ${effectiveMinOrder.toFixed(2)} USDT`);
+        }
+        if (amt > effectiveMaxOrder) {
+          throw new Error(`Amount cannot exceed ${effectiveMaxOrder.toFixed(2)} USDT available limit`);
+        }
+
         const escrowTotal = Number((amt + p2pFee).toFixed(2));
         if (seller.main_balance < escrowTotal) {
           throw new Error(
-            `Seller has insufficient Main Balance to fund P2P escrow ($${escrowTotal.toFixed(2)} including $${p2pFee.toFixed(2)} fee)`
+            `Seller has insufficient Main Balance to fund P2P escrow (${escrowTotal.toFixed(2)} including ${p2pFee.toFixed(2)} fee)`
           );
         }
 
@@ -3495,12 +3500,20 @@ async function startServer() {
           sellerId
         );
 
-        const nextAvail = Number((offer.available_amount - amt).toFixed(2));
-        await db.prepare('UPDATE p2p_offers SET available_amount = ?, status = ? WHERE id = ?').run(
-          nextAvail,
-          nextAvail <= 0 ? 'CLOSED' : 'ACTIVE',
-          offer.id
-        );
+        if (offer.side === 'SELL') {
+          const nextSellAvail = Math.max(0, Number((nextSellerMain - p2pFee).toFixed(2)));
+          await db.prepare('UPDATE p2p_offers SET available_amount = ? WHERE id = ?').run(
+            nextSellAvail,
+            offer.id
+          );
+        } else {
+          const nextAvail = Number((offer.available_amount - amt).toFixed(2));
+          await db.prepare('UPDATE p2p_offers SET available_amount = ?, status = ? WHERE id = ?').run(
+            nextAvail,
+            nextAvail <= 0 ? 'CLOSED' : 'ACTIVE',
+            offer.id
+          );
+        }
 
         const allowedMethods = String(offer.payment_method || 'Binance Pay')
           .split(',')
