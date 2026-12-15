@@ -12,7 +12,7 @@ import webPush from 'web-push';
 import { db, getDatabaseMode, initDatabase, generateId, generateShortTicketId, generateUnique8DigitUid, appendLedger } from './server/db.ts';
 import { requireAuth, requireAdmin, signToken, verifyToken, hasConfiguredJwtSecret, type AuthenticatedRequest } from './server/auth.ts';
 import { buildOtpAuthUrl, generateBase32Secret, verifyTotpCode } from './server/totp.ts';
-import { isSupabaseStorageConfigured, uploadImageAsset } from './server/storage.ts';
+import { ensureStorageBucketPrivate, isSupabaseStorageConfigured, signStoredAssetsDeep, uploadImageAsset } from './server/storage.ts';
 import { isEmailProviderConfigured, sendOtpEmail } from './server/email.ts';
 import {
   initMarketEngine,
@@ -780,6 +780,11 @@ function verifyStrict2faAuth(
 async function startServer() {
   assertProductionConfiguration();
   await initDatabase();
+  if (isSupabaseStorageConfigured()) {
+    ensureStorageBucketPrivate().catch((err) => {
+      console.warn('[storage] Could not enforce private bucket:', err?.message || err);
+    });
+  }
 
   const app = express();
   app.disable('x-powered-by');
@@ -802,6 +807,19 @@ async function startServer() {
     next();
   });
   app.use(express.json({ limit: '10mb' }));
+  // Uploads live in a private bucket, but payloads carry stable object URLs.
+  // Rewrite them to short-lived signed URLs on the way out so <img> tags (which
+  // cannot send the Bearer token) keep working without exposing the bucket.
+  app.use((_req, res, next) => {
+    const originalJson = res.json.bind(res);
+    res.json = ((body: unknown) => {
+      signStoredAssetsDeep(body)
+        .then((signed) => originalJson(signed))
+        .catch(() => originalJson(body));
+      return res;
+    }) as express.Response['json'];
+    next();
+  });
 
   const ah =
     (fn: (req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) => Promise<any> | any) =>
