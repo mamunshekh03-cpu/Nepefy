@@ -2051,6 +2051,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </div>
               )}
             </section>
+
+            {/* Transaction History */}
+            <div id="overview-ledger">
+              <TransactionHistoryTable ledger={ledger} />
+            </div>
           </div>
 
           <aside className="col-span-4 space-y-5">
@@ -2391,10 +2396,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </aside>
         </section>
 
-        {/* FULL-WIDTH BOTTOM TRANSACTION LEDGER */}
-        <div id="overview-ledger">
-          <TransactionHistoryTable ledger={ledger} />
-        </div>
       </div>
 
     </>
