@@ -138,8 +138,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const [hoverPointIdx, setHoverPointIdx] = useState<number | null>(null);
   const [hideBalance, setHideBalance] = useState(false);
   const [usdtBdtRate, setUsdtBdtRate] = useState<number>(() => getCurrencyMeta('BDT').referenceRatePerUsdt);
-  const [mobileMarketTab, setMobileMarketTab] = useState<'HOT' | 'GAINERS' | 'LOSERS' | 'VOL'>('HOT');
-  const [showAllMobileMarkets, setShowAllMobileMarkets] = useState(false);
   const [holdingsTab, setHoldingsTab] = useState<HoldingsTab>('HOLDINGS');
   const [copiedRef, setCopiedRef] = useState(false);
   const [utcNowMs, setUtcNowMs] = useState(() => Date.now());
@@ -648,18 +646,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     return list.slice(0, 10);
   }, [markets, marketWatchFilter]);
 
-  const mobileMarkets = useMemo(() => {
-    const list = [...markets];
-    if (mobileMarketTab === 'GAINERS') {
-      list.sort((a, b) => b.change_24h_pct - a.change_24h_pct);
-    } else if (mobileMarketTab === 'LOSERS') {
-      list.sort((a, b) => a.change_24h_pct - b.change_24h_pct);
-    } else if (mobileMarketTab === 'VOL') {
-      list.sort((a, b) => Number(b.turnover_24h || 0) - Number(a.turnover_24h || 0));
-    }
-    return showAllMobileMarkets ? list : list.slice(0, 10);
-  }, [markets, mobileMarketTab, showAllMobileMarkets]);
-
   const maskBalance = (text: string) => (hideBalance ? '••••••' : text);
 
   const activeStakingPositions = stakingPositions.filter((p) => p.status === 'ACTIVE');
@@ -706,283 +692,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   return (
     <>
-      {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
-      <div className="lg:hidden flex flex-col w-full gap-4">
-        {/* Total Balance summary card */}
-        <section className="rounded-xl border border-outline-variant/60 bg-surface-container p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">Total Portfolio Value</span>
-              <button
-                type="button"
-                onClick={() => setHideBalance((v) => !v)}
-                aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                className="flex items-center justify-center text-on-surface-variant transition-colors active:scale-95 hover:text-on-surface"
-              >
-                <span className="material-symbols-outlined text-[16px] leading-none">
-                  {hideBalance ? 'visibility_off' : 'visibility'}
-                </span>
-              </button>
-            </div>
-            <span className="rounded-full bg-surface-high px-2 py-0.5 text-[11px] leading-[14px] font-medium text-on-surface-variant">
-              USDT
-            </span>
-          </div>
-
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-on-surface font-mono-tabular">
-              {maskBalance(`$${formatUsd(totalEquity)}`)}
-            </span>
-            <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">USDT</span>
-          </div>
-
-          <div className="mt-0.5 flex items-center gap-1 text-[12px] leading-[16px] text-on-surface-variant">
-            <span>≈</span>
-            <span className="font-semibold font-mono-tabular">
-              {hideBalance
-                ? '••••'
-                : `${formatFiatAmount(
-                    totalEquity *
-                      (countryShortCode === 'BDT'
-                        ? usdtBdtRate
-                        : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
-                    countryShortCode
-                  )} ${countryShortCode}`}
-            </span>
-          </div>
-
-          <div className="mt-3 flex items-center gap-2">
-            <span className="text-[12px] leading-[16px] text-on-surface-variant">Live PnL</span>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] leading-[16px] font-semibold font-mono-tabular ${
-                livePnl >= 0 ? 'bg-secondary-container/15 text-secondary' : 'bg-error-container/30 text-error'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[14px] leading-none">
-                {livePnl >= 0 ? 'trending_up' : 'trending_down'}
-              </span>
-              {hideBalance
-                ? '••••'
-                : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
-            </span>
-          </div>
-
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {(
-              [
-                {
-                  label: 'Deposit',
-                  tab: 'funding',
-                  arg: 'DEPOSIT',
-                  className: 'bg-primary-container text-on-primary-container',
-                },
-                {
-                  label: 'Withdraw',
-                  tab: 'funding',
-                  arg: 'WITHDRAW',
-                  className: 'bg-surface-high border border-outline-variant/60 text-on-surface',
-                },
-                {
-                  label: 'Send',
-                  tab: 'funding',
-                  arg: 'SEND',
-                  className: 'bg-surface-high border border-outline-variant/60 text-on-surface',
-                },
-              ] as Array<{ label: string; tab: string; arg?: string; className: string }>
-            ).map((action) => (
-              <button
-                key={action.label}
-                type="button"
-                onClick={() => onNavigate(action.tab, action.arg)}
-                className={`flex h-11 items-center justify-center rounded-lg text-[14px] leading-[20px] font-semibold transition-transform active:scale-95 ${action.className}`}
-              >
-                {action.label}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* Quick services */}
-        <section>
-          <h2 className="mb-3 text-[18px] leading-[24px] font-semibold text-on-surface">Quick Services</h2>
-          <div className="grid grid-cols-4 gap-3">
-            {(
-              [
-                { label: 'Staking', icon: 'savings', tab: 'staking' },
-                { label: 'IPO', icon: 'rocket_launch', tab: 'presale' },
-                { label: 'P2P Trading', icon: 'swap_horiz', tab: 'p2p' },
-                { label: 'Spot Trade', icon: 'candlestick_chart', tab: 'spot' },
-                { label: 'Lottery', icon: 'confirmation_number', tab: 'rewards', dot: true },
-                { label: 'Referral', icon: 'group_add', tab: 'referrals' },
-                { label: 'Markets', icon: 'grid_view', tab: 'market' },
-                { label: 'Wallet', icon: 'account_balance_wallet', tab: 'funding' },
-              ] as Array<{ label: string; icon: string; tab: string; dot?: boolean }>
-            ).map((service) => (
-              <button
-                key={service.label}
-                type="button"
-                onClick={() => onNavigate(service.tab)}
-                className="flex flex-col items-center gap-1.5 rounded-xl p-2 transition-transform active:scale-95 hover:bg-surface-container"
-              >
-                <div className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-outline-variant/50 bg-surface-container text-primary">
-                  <span className="material-symbols-outlined text-[22px] leading-none">{service.icon}</span>
-                  {service.dot && (
-                    <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary-container" />
-                  )}
-                </div>
-                <span className="text-center text-[11px] leading-[14px] font-medium text-on-surface">
-                  {service.label}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* Active investments & positions strip */}
-        <section className="rounded-xl border border-outline-variant/60 bg-surface-container p-4">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-secondary" />
-              <h2 className="truncate text-[16px] leading-[22px] font-semibold text-on-surface">Active Investments</h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('staking')}
-              className="flex shrink-0 items-center gap-0.5 text-[12px] leading-[16px] font-medium text-primary transition-opacity active:opacity-70"
-            >
-              View
-              <span className="material-symbols-outlined text-[16px] leading-none">chevron_right</span>
-            </button>
-          </div>
-          <div className="grid grid-cols-3 gap-2 border-t border-outline-variant/30 pt-3">
-            <div>
-              <p className="text-[12px] leading-[16px] text-on-surface-variant">Active Plans</p>
-              <p className="mt-0.5 text-[16px] leading-[22px] font-semibold text-on-surface font-mono-tabular">
-                {activeStakingPlans} Active
-              </p>
-            </div>
-            <div>
-              <p className="text-[12px] leading-[16px] text-on-surface-variant">Today&apos;s Profit</p>
-              <p
-                className={`mt-0.5 text-[16px] leading-[22px] font-semibold font-mono-tabular ${
-                  activeInvestmentPnl >= 0 ? 'text-secondary' : 'text-error'
-                }`}
-              >
-                {hideBalance ? '••••' : formatSignedUsd(activeInvestmentPnl)}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-[12px] leading-[16px] text-on-surface-variant">Open Positions</p>
-              <p className="mt-0.5 text-[16px] leading-[22px] font-semibold text-on-surface font-mono-tabular">
-                {openPositions.length}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Market movers */}
-        <section>
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-[18px] leading-[24px] font-semibold text-on-surface">Market Movers</h2>
-            <div className="flex shrink-0 items-center gap-1.5">
-              {(
-                [
-                  { key: 'HOT', label: 'Hot' },
-                  { key: 'GAINERS', label: 'Gainers' },
-                  { key: 'LOSERS', label: 'Losers' },
-                ] as const
-              ).map((tab) => {
-                const active = mobileMarketTab === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setMobileMarketTab(tab.key)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] leading-[14px] font-medium transition-colors active:scale-95 ${
-                      active
-                        ? 'border border-primary-container bg-surface-high text-primary'
-                        : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="divide-y divide-outline-variant/30 overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container">
-            {mobileMarkets.length === 0 ? (
-              <div className="px-4 py-6 text-center text-[12px] leading-[16px] text-on-surface-variant">
-                No markets available right now.
-              </div>
-            ) : (
-              mobileMarkets.map((m) => {
-                const pDec = getPriceDecimals(m.current_price);
-                const isUp = m.change_24h_pct >= 0;
-                return (
-                  <button
-                    key={`mob-mkt-${m.symbol}`}
-                    type="button"
-                    onClick={() => onNavigate('spot', m.symbol)}
-                    className="flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-surface-high"
-                  >
-                    <CryptoIcon symbol={m.base_asset} className="h-8 w-8 shrink-0 rounded-full" />
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline gap-0.5">
-                        <span className="text-[16px] leading-[22px] font-semibold text-on-surface">{m.base_asset}</span>
-                        <span className="text-[12px] leading-[16px] text-on-surface-variant">/USDT</span>
-                      </div>
-                      <span className="block truncate text-[12px] leading-[16px] text-on-surface-variant">
-                        {m.name || m.symbol}
-                      </span>
-                    </div>
-
-                    <MiniSparkline seed={m.symbol} up={isUp} />
-
-                    <div className="shrink-0 text-right">
-                      <p className="text-[16px] leading-[22px] font-semibold text-on-surface font-mono-tabular">
-                        ${formatUsd(m.current_price, pDec)}
-                      </p>
-                      <span
-                        className={`mt-0.5 inline-block rounded px-2 py-0.5 text-[11px] leading-[14px] font-medium font-mono-tabular ${
-                          isUp ? 'bg-secondary-container/15 text-secondary' : 'bg-error-container/40 text-error'
-                        }`}
-                      >
-                        {isUp ? '+' : ''}
-                        {m.change_24h_pct.toFixed(2)}%
-                      </span>
-                    </div>
-                  </button>
-                );
-              })
-            )}
-          </div>
-
-          {markets.length > 10 && (
-            <button
-              type="button"
-              onClick={() => setShowAllMobileMarkets((v) => !v)}
-              className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-outline-variant/40 bg-surface-container py-2 text-[12px] leading-[16px] font-medium text-on-surface-variant transition-colors active:scale-95 hover:text-on-surface"
-            >
-              {showAllMobileMarkets ? 'Show Less' : 'View All Markets'}
-              <span
-                className={`material-symbols-outlined text-[14px] leading-none transition-transform ${
-                  showAllMobileMarkets ? 'rotate-90' : ''
-                }`}
-              >
-                arrow_forward
-              </span>
-            </button>
-          )}
-        </section>
-      </div>
-
-{/* DESKTOP OVERVIEW (>= 1024px): AETHERX-STYLE WORKSPACE */}
-      <div className="hidden lg:block space-y-5">
+      {/* OVERVIEW (ALL SCREENS): AETHERX-STYLE WORKSPACE */}
+      <div className="space-y-4 lg:space-y-5">
         {/* Top Command Header */}
-        <header className="flex items-center justify-between gap-6">
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-3 lg:gap-6">
           <div className="min-w-0">
             <h1 className="text-[24px] leading-[32px] font-bold tracking-tight text-on-surface">Portfolio Overview</h1>
             <p className="text-[12px] leading-[16px] text-on-surface-variant mt-0.5">
@@ -1031,7 +744,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
             <div className="hidden xl:inline-flex items-center gap-2 bg-[#111111] border border-white/[0.08] rounded-lg px-3 py-2">
               <span className="w-2 h-2 rounded-full bg-[#3FE397]" />
               <span className="text-[12px] leading-[16px] font-semibold text-on-surface-variant whitespace-nowrap">Mainnet Operational</span>
@@ -1066,8 +779,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         )}
 
         {/* ROW 1: TOTAL BALANCE CARD + 2x2 STAT CARDS */}
-        <section className="grid grid-cols-12 gap-5 items-stretch">
-          <div className="col-span-6 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+          <div className="lg:col-span-6 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-4 sm:p-6 flex flex-col justify-between gap-4 lg:gap-5">
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -1148,10 +861,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:gap-3">
               <button
                 type="button"
-                onClick={() => onNavigate('funding')}
+                onClick={() => onNavigate('funding', 'DEPOSIT')}
                 className="h-11 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-[13px] font-bold transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
               >
                 <ArrowDownToLine className="w-4 h-4 shrink-0" />
@@ -1159,7 +872,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('funding')}
+                onClick={() => onNavigate('funding', 'WITHDRAW')}
                 className="h-11 rounded-lg bg-[#171717] hover:bg-[#262626] border border-white/[0.08] text-on-surface text-[13px] font-semibold transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
               >
                 <ArrowUpRight className="w-4 h-4 shrink-0" />
@@ -1184,7 +897,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <div className="col-span-6 grid grid-cols-2 gap-5 content-start">
+          <div className="lg:col-span-6 grid grid-cols-2 gap-3 lg:gap-5 content-start">
             <button
               type="button"
               onClick={() => onNavigate('staking')}
@@ -1274,9 +987,47 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
         </section>
 
+        <div className="lg:hidden">
+        {/* Quick services */}
+        <section>
+          <h2 className="mb-3 text-[18px] leading-[24px] font-semibold text-on-surface">Quick Services</h2>
+          <div className="grid grid-cols-4 gap-3">
+            {(
+              [
+                { label: 'Staking', icon: 'savings', tab: 'staking' },
+                { label: 'IPO', icon: 'rocket_launch', tab: 'presale' },
+                { label: 'P2P Trading', icon: 'swap_horiz', tab: 'p2p' },
+                { label: 'Spot Trade', icon: 'candlestick_chart', tab: 'spot' },
+                { label: 'Lottery', icon: 'confirmation_number', tab: 'rewards', dot: true },
+                { label: 'Referral', icon: 'group_add', tab: 'referrals' },
+                { label: 'Markets', icon: 'grid_view', tab: 'market' },
+                { label: 'Wallet', icon: 'account_balance_wallet', tab: 'funding' },
+              ] as Array<{ label: string; icon: string; tab: string; dot?: boolean }>
+            ).map((service) => (
+              <button
+                key={service.label}
+                type="button"
+                onClick={() => onNavigate(service.tab)}
+                className="flex flex-col items-center gap-1.5 rounded-xl p-2 transition-transform active:scale-95 hover:bg-surface-container"
+              >
+                <div className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-outline-variant/50 bg-surface-container text-primary">
+                  <span className="material-symbols-outlined text-[22px] leading-none">{service.icon}</span>
+                  {service.dot && (
+                    <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary-container" />
+                  )}
+                </div>
+                <span className="text-center text-[11px] leading-[14px] font-medium text-on-surface">
+                  {service.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+        </div>
+
         {/* ROW 2: MAIN COLUMN (8) + SIDEBAR (4) */}
-        <section className="grid grid-cols-12 gap-5 items-start">
-          <div className="col-span-8 space-y-5 min-w-0">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+          <div className="lg:col-span-8 space-y-4 lg:space-y-5 min-w-0">
             {/* Equity Trajectory Chart Card */}
             <section className="rounded-xl bg-[#0a0a0a] border border-[#262626] p-5 flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1609,7 +1360,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
 
               {/* Performance Strip Footer */}
-              <div className="pt-3.5 border-t border-[#262626] grid grid-cols-3 gap-4">
+              <div className="pt-3.5 border-t border-[#262626] grid grid-cols-3 gap-2 lg:gap-4">
                 <div>
                   <div className="text-xs text-[#9B8F79]">Unrealized PnL</div>
                   <div
@@ -1678,7 +1429,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </div>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full min-w-[640px] text-left border-collapse">
                   <thead>
                     <tr className="border-b border-white/[0.06] bg-[#111111] text-on-surface-variant">
                       <th className="py-3 px-5 text-[11px] leading-[14px] font-semibold uppercase tracking-wide">Pair</th>
@@ -2043,7 +1794,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <aside className="col-span-4 space-y-5">
+          <aside className="lg:col-span-4 space-y-4 lg:space-y-5">
             {/* Active Investment Plans */}
             <section className="rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
