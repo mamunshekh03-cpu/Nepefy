@@ -590,12 +590,30 @@ async function hardenSupabasePublicSchema(): Promise<void> {
         END LOOP;
       END $$;
     `);
+    // Views can leak the same columns even when the underlying tables are
+    // protected, so make them run with the caller's rights.
+    await db.exec(`
+      DO $$
+      DECLARE v RECORD;
+      BEGIN
+        FOR v IN SELECT viewname FROM pg_views WHERE schemaname = 'public'
+        LOOP
+          BEGIN
+            EXECUTE format('ALTER VIEW public.%I SET (security_invoker = true)', v.viewname);
+          EXCEPTION WHEN others THEN
+            NULL; -- older Postgres versions lack security_invoker
+          END;
+        END LOOP;
+      END $$;
+    `);
     for (const role of ['anon', 'authenticated']) {
       await db.exec(`
         REVOKE ALL ON ALL TABLES IN SCHEMA public FROM ${role};
         REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM ${role};
+        REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM ${role};
         ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM ${role};
         ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM ${role};
+        ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM ${role};
       `);
     }
   } catch (err: any) {
