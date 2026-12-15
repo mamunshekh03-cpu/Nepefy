@@ -2506,7 +2506,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
           </div>
 
           {/* BINANCE / BYBIT 3-COLUMN DESKTOP TERMINAL: Chart (Left) | Order Book (Middle) | Order Ticket (Right) */}
-          <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px_310px] xl:grid-cols-[minmax(0,1fr)_300px_340px] gap-2.5 items-stretch">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_225px_310px] xl:grid-cols-[minmax(0,1fr)_250px_340px] gap-2.5 items-stretch">
             {/* CHART PANEL */}
             <div ref={mobileChartRef} className="min-w-0 lg:order-1 border border-[#262626] rounded-xl bg-[#0a0a0a] flex flex-col overflow-hidden">
                 {/* Chart Top Sub-nav */}
