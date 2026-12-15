@@ -790,6 +790,14 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
     }
   };
 
+  const syncSliderPct = (pctValue: number) => {
+    if (!Number.isFinite(pctValue)) {
+      setSliderPct(0);
+      return;
+    }
+    setSliderPct(Math.min(100, Math.max(0, Math.round(pctValue / 5) * 5)));
+  };
+
   const handleSelectBookPrice = (clickedPrice: number) => {
     setTradeMode('SPOT');
     if (orderType === 'MARKET') setOrderType('LIMIT');
@@ -3677,9 +3685,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         5x Margin
                       </button>
                     </div>
-                    <span className="pb-2 text-xs font-mono-tabular font-semibold text-[#9B8F79]">
-                      {isMakerPreview ? `Maker ${makerPct.toFixed(2)}%` : `Taker ${takerPct.toFixed(2)}%`}
-                    </span>
                   </div>
 
                   {/* Buy / Sell Segmented Toggle */}
@@ -3716,7 +3721,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
                   {/* Order Type Tabs */}
                   {tradeMode === 'SPOT' && (
-                    <div className="flex items-center gap-1 max-lg:gap-0 text-xs lg:border-b lg:border-[#262626] max-lg:py-1">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="inline-flex items-center gap-0.5 p-0.5 rounded-md bg-[#171717] border border-[#262626]">
                       {(
                         [
                           ['LIMIT', 'Limit'],
@@ -3729,15 +3735,16 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           onClick={() => {
                             setOrderType(t);
                           }}
-                          className={`px-2 max-lg:px-2.5 lg:px-0 py-2 lg:py-0 lg:pb-1.5 rounded-md lg:rounded-none border-b-0 lg:border-b-2 text-xs transition-colors whitespace-nowrap ${
+                          className={`px-3.5 py-1.5 rounded text-xs transition-colors whitespace-nowrap ${
                             orderType === t
-                              ? `bg-[#1f1f1f] lg:bg-transparent text-[#EAECEF] font-semibold border-[#F0B90B]`
-                              : 'bg-transparent text-[#848E9C] border-transparent hover:text-[#E2E2EA]'
+                              ? 'bg-[#262626] text-[#EAECEF] font-semibold'
+                              : 'text-[#848E9C] hover:text-[#E2E2EA]'
                           }`}
                         >
                           {label}
                         </button>
                       ))}
+                      </div>
                       {/* Info icon */}
                       <button
                         type="button"
@@ -3763,11 +3770,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
                   {/* Avbl Row */}
                   <div className="hidden lg:flex items-center justify-between text-xs">
-                    <span className="text-[#9B8F79] font-medium">Avbl</span>
+                    <span className="text-[#9B8F79] font-medium">Available</span>
                     <button
                       type="button"
                       onClick={() => applySliderPercentage(100)}
-                      className="inline-flex items-center gap-1 font-mono-tabular font-semibold text-[#E2E2EA] hover:text-[#F0B90B] transition-colors"
+                      className="inline-flex items-center gap-1 font-mono-tabular font-semibold text-[#E2E2EA] hover:text-[#F0B90B] hover:underline underline-offset-2 transition-colors"
                       title="Click to use 100% available balance"
                     >
                       <span>
@@ -3775,7 +3782,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           ? `${availableCoin.toFixed(qtyDecimals)} ${pair.base_asset}`
                           : `${formatUsd(effectiveMainBalance)} USDT`}
                       </span>
-                      <Plus className="w-3 h-3 text-[#F0B90B]" />
                     </button>
                   </div>
 
@@ -3797,7 +3803,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           </span>
                         </div>
                       ) : (
-                        <div className="flex items-center justify-between max-lg:grid max-lg:grid-cols-[2rem_minmax(0,1fr)_2rem] gap-1.5 max-lg:gap-3 flex-1 min-w-0">
+                        <div className="flex items-center justify-between max-lg:grid max-lg:grid-cols-[2rem_minmax(0,1fr)_2rem] gap-2.5 max-lg:gap-3 flex-1 min-w-0">
                           <div className="flex lg:hidden items-center gap-2 shrink-0">
                             <button
                               type="button"
@@ -3815,25 +3821,30 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             onChange={(e) => handlePriceInputChange(e.target.value)}
                             className={`w-full min-w-0 flex-1 text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] bg-transparent ${noSpinInput}`}
                           />
-                          <button
-                            type="button"
-                            onClick={() => handlePriceInputChange(pair.current_price.toFixed(priceDecimals))}
-                            className="max-lg:hidden text-xs font-semibold text-[#F0B90B] hover:underline shrink-0"
-                            title="Fill Last Price"
-                          >
-                            Last
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handlePriceInputChange((isBuy ? pair.ask : pair.bid).toFixed(priceDecimals))
-                            }
-                            className="max-lg:hidden text-xs font-semibold text-[#9B8F79] hover:text-[#E2E2EA] hover:underline shrink-0"
-                            title="Fill Best Bid/Ask"
-                          >
-                            BBO
-                          </button>
-                          <span className="max-lg:hidden text-xs font-semibold text-[#D3C5AC] shrink-0">{pair.symbol.split('/')[1] || 'USDT'}</span>
+                          <span className="max-lg:hidden inline-flex items-center gap-2 shrink-0 text-[11px] leading-[14px]">
+                            <button
+                              type="button"
+                              onClick={() => handlePriceInputChange(pair.current_price.toFixed(priceDecimals))}
+                              className="font-semibold text-[#F0B90B] hover:underline underline-offset-2"
+                              title="Fill Last Price"
+                            >
+                              Last
+                            </button>
+                            <span className="text-[#4A4D55]" aria-hidden="true">|</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handlePriceInputChange((isBuy ? pair.ask : pair.bid).toFixed(priceDecimals))
+                              }
+                              className="font-medium text-[#9B8F79] hover:text-[#E2E2EA] hover:underline underline-offset-2"
+                              title="Fill Best Bid/Ask"
+                            >
+                              BBO
+                            </button>
+                            <span className="font-semibold text-[#848E9C] border-l border-[#262626] pl-2">
+                              {pair.symbol.split('/')[1] || 'USDT'}
+                            </span>
+                          </span>
                           <div className="flex lg:hidden items-center gap-2 shrink-0">
                             <button
                               type="button"
@@ -3873,12 +3884,18 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             placeholder="Enter amount"
                             value={qtyInput}
                             onChange={(e) => {
-                              setSliderPct(0);
+                              const q = Number(e.target.value);
+                              const px = activeQuotePrice > 0 ? activeQuotePrice : Number(priceInput) || 0;
+                              if (side === 'BUY') {
+                                syncSliderPct(effectiveMainBalance > 0 && px > 0 ? ((q * px) / effectiveMainBalance) * 100 : 0);
+                              } else {
+                                syncSliderPct(availableCoin > 0 ? (q / availableCoin) * 100 : 0);
+                              }
                               handleQtyChange(e.target.value);
                             }}
                             className={`w-full min-w-0 flex-1 text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] placeholder-[#848E9C] lg:placeholder-[#9B8F79] bg-transparent ${noSpinInput}`}
                           />
-                          <span className="max-lg:hidden text-xs font-semibold text-[#D3C5AC] shrink-0">{pair.base_asset}</span>
+                          <span className="max-lg:hidden text-xs font-semibold text-[#848E9C] border-l border-[#262626] pl-2.5 shrink-0">{pair.base_asset}</span>
                           <div className="flex lg:hidden items-center gap-2 shrink-0">
                             <button
                               type="button"
@@ -3975,12 +3992,18 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           placeholder="--"
                           value={orderValueInput}
                           onChange={(e) => {
-                            setSliderPct(0);
+                            const t = Number(e.target.value);
+                            const px = activeQuotePrice > 0 ? activeQuotePrice : Number(priceInput) || 0;
+                            if (tradeMode === 'POSITION' || side === 'BUY') {
+                              syncSliderPct(effectiveMainBalance > 0 ? (t / effectiveMainBalance) * 100 : 0);
+                            } else {
+                              syncSliderPct(availableCoin > 0 && px > 0 ? ((t / px) / availableCoin) * 100 : 0);
+                            }
                             handleOrderValueChange(e.target.value);
                           }}
                           className={`w-full min-w-0 flex-1 text-center lg:text-right text-[15px] lg:text-xs font-mono-tabular font-bold lg:font-semibold text-[#EAECEF] lg:text-[#E2E2EA] placeholder-[#848E9C] lg:placeholder-[#9B8F79] bg-transparent ${noSpinInput}`}
                         />
-                        <span className="max-lg:hidden text-xs font-semibold text-[#D3C5AC] shrink-0">USDT</span>
+                        <span className="max-lg:hidden text-xs font-semibold text-[#848E9C] border-l border-[#262626] pl-2.5 shrink-0">USDT</span>
                         <div className="flex lg:hidden items-center gap-2 shrink-0">
                           <button
                             type="button"
@@ -4036,7 +4059,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   )}
 
                   {/* Summary Breakdown Anchored Above CTA */}
-                  <div className="max-lg:hidden border-t border-[#262626] pt-2.5 space-y-1.5 text-xs">
+                  <div className="max-lg:hidden rounded-lg border border-[#262626] bg-[#111111] px-3 py-2.5 space-y-1.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[#9B8F79]">{isBuy ? 'Max Buy' : 'Max Sell'}</span>
                       <span className="font-mono-tabular font-semibold text-[#E2E2EA]">
@@ -4091,7 +4114,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   </button>
 
                   {/* Assets Footer */}
-                  <div className="max-lg:hidden mt-auto pt-3 border-t border-[#262626] space-y-1.5 text-xs">
+                  <div className="max-lg:hidden mt-3 rounded-lg border border-[#262626] bg-[#111111] px-3 py-2.5 space-y-1.5 text-xs">
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-[#E2E2EA]">Assets</span>
                       <span className="text-xs font-mono-tabular text-[#9B8F79]">
