@@ -1089,21 +1089,17 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     </span>
                     <span className="text-[14px] leading-[20px] font-semibold text-on-surface-variant">USDT</span>
                   </div>
-                  <div className="flex items-center gap-3 flex-wrap mt-2">
-                    {btcEquivalent > 0 && (
-                      <span className="text-[12px] leading-[16px] text-on-surface-variant font-mono-tabular">
-                        ≈ {hideBalance ? '••••••' : `${btcEquivalent.toFixed(6)} BTC`}
-                      </span>
-                    )}
+                  <div className="flex items-center gap-2 flex-wrap mt-2">
+                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Live PnL</span>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] leading-[16px] font-semibold font-mono-tabular ${
-                        todayPnl >= 0 ? 'bg-[#3FE397]/10 text-[#3FE397]' : 'bg-[#ff3b3b]/10 text-[#ff3b3b]'
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] leading-[16px] font-semibold font-mono-tabular ${
+                        livePnl >= 0 ? 'bg-[#3FE397]/10 text-[#3FE397]' : 'bg-[#ff3b3b]/10 text-[#ff3b3b]'
                       }`}
                     >
-                      {todayPnl >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+                      {livePnl >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
                       {hideBalance
                         ? '••••'
-                        : `${formatSignedUsd(todayPnl)} (${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%) 24h`}
+                        : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
                     </span>
                   </div>
                   {!hideBalance && countryShortCode && countryShortCode !== 'USD' && (
