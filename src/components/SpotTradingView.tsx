@@ -1270,6 +1270,26 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       : 0;
   const openOrders = useMemo(() => trades.filter((t) => t.status === 'OPEN'), [trades]);
   const activeHoldings = useMemo(() => holdings.filter((h) => Number(h.quantity) > 0), [holdings]);
+  const openOrdersTotalPnl = useMemo(() => {
+    let pnl = 0;
+    let cost = 0;
+    for (const h of activeHoldings) {
+      const m = markets.find((x) => x.base_asset === h.asset);
+      const liveP = m ? m.current_price : Number(h.avg_entry_price || 0);
+      const c = Number((Number(h.quantity) * Number(h.avg_entry_price || 0)).toFixed(2));
+      const v = Number((Number(h.quantity) * liveP).toFixed(2));
+      cost += c;
+      pnl += v - c;
+    }
+    for (const t of openOrders) {
+      if (t.order_mode !== 'POSITION') continue;
+      cost += Number(t.amount_usd || 0);
+      pnl += computeLivePnl(t);
+    }
+    const totalPnl = Number(pnl.toFixed(2));
+    const totalPct = cost > 0 ? (totalPnl / cost) * 100 : 0;
+    return { totalPnl, totalPct, hasPnl: cost > 0 };
+  }, [activeHoldings, openOrders, markets]);
   const pairOpenOrders = useMemo(
     () => (pair ? openOrders.filter((t) => t.symbol === pair.symbol) : []),
     [openOrders, pair]
@@ -2041,6 +2061,20 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   );
                 })}
               </div>
+              {bottomTab === 'OPEN_ORDERS' && openOrdersTotalPnl.hasPnl && (
+                <span className="flex items-center gap-1.5 whitespace-nowrap text-[11px] leading-[14px]">
+                  <span className="font-medium text-on-surface-variant">Total PnL</span>
+                  <span
+                    className={`font-bold font-mono-tabular ${
+                      openOrdersTotalPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                    }`}
+                  >
+                    {openOrdersTotalPnl.totalPnl >= 0
+                      ? `+$${formatUsd(openOrdersTotalPnl.totalPnl)}`
+                      : `-$${formatUsd(Math.abs(openOrdersTotalPnl.totalPnl))}`}
+                  </span>
+                </span>
+              )}
             </div>
 
             {bottomTab === 'OPEN_ORDERS' && (
@@ -4422,6 +4456,28 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               </button>
             ))}
           </div>
+          {bottomTab === 'OPEN_ORDERS' && openOrdersTotalPnl.hasPnl && (
+            <div className="flex items-center gap-2 whitespace-nowrap py-2">
+              <span className="text-xs font-medium text-[#9B8F79]">Total PnL</span>
+              <span
+                className={`text-sm font-bold font-mono-tabular ${
+                  openOrdersTotalPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                }`}
+              >
+                {openOrdersTotalPnl.totalPnl >= 0
+                  ? `+$${formatUsd(openOrdersTotalPnl.totalPnl)}`
+                  : `-$${formatUsd(Math.abs(openOrdersTotalPnl.totalPnl))}`}
+              </span>
+              <span
+                className={`text-xs font-mono-tabular ${
+                  openOrdersTotalPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                }`}
+              >
+                ({openOrdersTotalPnl.totalPnl >= 0 ? '+' : ''}
+                {openOrdersTotalPnl.totalPct.toFixed(2)}%)
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="overflow-x-auto">
