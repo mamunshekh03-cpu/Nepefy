@@ -10,6 +10,7 @@ import {
   ImagePlus,
   Info,
   Lock,
+  Maximize2,
   MessageSquare,
   Send,
   ShieldCheck,
@@ -544,7 +545,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       setPayReceiptData(null);
       setPayReceiptName('');
       setShowPayView(false);
-      setSuccessMsg('Marked as Paid! Automatic USDT Release request sent to the seller.');
+      setSuccessMsg('Payment has been completed. The seller has been notified to verify and release your USDT.');
       await onOrderUpdated(res.order);
     } catch (err: any) {
       setError(err?.message || 'Unable to mark order as paid.');
@@ -911,13 +912,18 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setPreviewImg(msg.attachment_data || null)}
-                                className="block overflow-hidden rounded-lg border border-[#262626] bg-[#000000]"
+                                aria-label="View payment receipt full screen"
+                                className="group relative block h-24 w-24 overflow-hidden rounded-lg border border-[#262626] bg-[#000000]"
                               >
                                 <img
                                   src={msg.attachment_data}
                                   alt="Payment receipt"
-                                  className="max-h-48 w-auto object-contain"
+                                  className="h-full w-full object-cover"
                                 />
+                                <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-gradient-to-t from-black/90 to-transparent pb-1 pt-3 text-[10px] font-semibold text-white">
+                                  <Maximize2 className="h-3 w-3" />
+                                  View
+                                </span>
                               </button>
                             )}
                           </div>
@@ -1909,9 +1915,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   <button
                     type="submit"
                     disabled={busyAction}
-                    className="w-full h-12 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-black text-sm font-bold transition-colors"
+                    className="w-full h-12 rounded-lg bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white text-sm font-bold transition-colors inline-flex items-center justify-center gap-2"
                   >
-                    {busyAction ? 'Notifying...' : 'Confirm & Notify Seller'}
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{busyAction ? 'Notifying Seller...' : 'Payment Has Been Completed'}</span>
                   </button>
                   <button
                     type="button"
@@ -1996,7 +2003,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     <div className="absolute top-3.5 left-[50%] right-[16%] h-[2px] bg-gradient-to-r from-[#3FE397] to-[#F0B90B]" />
                     {[
                       { step: 1, label: 'Order Created', done: true, active: false },
-                      { step: 2, label: 'Payment Sent', done: true, active: false },
+                      { step: 2, label: 'Payment Completed', done: true, active: false },
                       { step: 3, label: 'Releasing', done: false, active: true },
                     ].map((item) => (
                       <div key={item.step} className="relative z-10 flex flex-col items-center text-center w-1/3">
@@ -2082,9 +2089,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
               {/* Sticky actions */}
               <div className="shrink-0 bg-[#0d0d0d]/95 border-t border-[#262626] px-4 pt-3 pb-4 space-y-2.5 w-full max-w-md mx-auto">
-                <div className="w-full h-11 rounded-lg bg-[#F0B90B] text-black text-sm font-bold flex items-center justify-center gap-2">
+                <div className="w-full h-11 rounded-lg bg-[#00C77E] text-white text-sm font-bold flex items-center justify-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
-                  Payment Sent
+                  Payment Has Been Completed
                 </div>
                 <button
                   type="button"
@@ -2390,7 +2397,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     : order.status === 'PAID'
                     ? amBuyer
                       ? `Payment sent. ${order.seller_name} is verifying and will release your USDT shortly.`
-                      : `${order.buyer_name} marked payment sent. Verify receipt in your ${order.payment_method} account, then release.`
+                      : `${order.buyer_name} has completed the payment. Verify the receipt in your ${order.payment_method} account, then release.`
                     : order.status === 'DISPUTED'
                     ? 'Escrow is frozen while our support team reviews this order.'
                     : 'This order has been settled. Thank you for trading on Nepefy.'}
@@ -2437,7 +2444,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     {
                       step: 2,
                       label:
-                        order.status === 'PAID' || stepIndex >= 3 ? 'Payment Sent' : 'Payment Pending',
+                        order.status === 'PAID' || stepIndex >= 3 ? 'Payment Completed' : 'Payment Pending',
                     },
                     { step: 3, label: 'Crypto Released' },
                   ].map((item) => {
@@ -2640,7 +2647,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     <span className="font-bold text-[#E2E2EA]">
                       {formatFiatAmount(order.fiat_total, cur)} {cur}
                     </span>{' '}
-                    via {order.payment_method} and tap Transferred, Notify Seller below.
+                    via {order.payment_method} and tap Payment Has Been Completed below.
                   </span>
                 </div>
               )}
@@ -2653,9 +2660,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       type="button"
                       disabled={busyAction}
                       onClick={() => setShowPayView(true)}
-                      className="flex-[2.2] h-11 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors"
+                      className="flex-[2.2] h-11 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors inline-flex items-center justify-center gap-1.5"
                     >
-                      Transferred, Notify Seller
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>Payment Has Been Completed</span>
                     </button>
                     <button
                       type="button"
@@ -2744,7 +2752,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   <div className="flex items-start gap-2.5">
                     <BellRing className="w-4 h-4 text-[#3FE397] shrink-0 mt-0.5" />
                     <div>
-                      <div className="font-semibold text-[#E2E2EA]">Buyer marked payment sent</div>
+                      <div className="font-semibold text-[#E2E2EA]">Payment has been completed</div>
                       <p className="text-[#D3C5AC] mt-1 leading-relaxed">
                         {order.buyer_name} sent Ref:{' '}
                         <span className="font-mono-tabular font-bold text-[#F0B90B]">{order.payment_reference}</span>. Verify{' '}
@@ -2773,20 +2781,30 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       </button>
                     </div>
                     {buyerReceipt ? (
-                      <button
-                        type="button"
-                        onClick={() => setPreviewImg(buyerReceipt)}
-                        className="block w-full text-left group"
-                      >
-                        <img
-                          src={buyerReceipt}
-                          alt="Buyer payment receipt"
-                          className="w-full max-h-44 object-contain rounded-lg border border-[#262626] bg-black"
-                        />
-                        <span className="mt-1 block text-[10px] text-[#9B8F79] group-hover:text-[#F0B90B] transition-colors">
-                          Buyer receipt — tap to view full size
-                        </span>
-                      </button>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewImg(buyerReceipt)}
+                          aria-label="View buyer receipt full screen"
+                          className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-[#262626] bg-black"
+                        >
+                          <img
+                            src={buyerReceipt}
+                            alt="Buyer payment receipt"
+                            className="h-full w-full object-cover"
+                          />
+                          <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-gradient-to-t from-black/90 to-transparent pb-1 pt-3 text-[10px] font-semibold text-white">
+                            <Maximize2 className="h-3 w-3" />
+                            View
+                          </span>
+                        </button>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-semibold text-[#E2E2EA]">Payment screenshot</p>
+                          <p className="mt-0.5 text-[10px] leading-relaxed text-[#9B8F79]">
+                            Tap the thumbnail to open it full screen and verify the transfer details.
+                          </p>
+                        </div>
+                      </div>
                     ) : (
                       <p className="text-[11px] leading-relaxed text-[#9B8F79]">
                         No receipt uploaded by buyer. Match the TrxID above in your {order.payment_method}{' '}
@@ -2927,18 +2945,32 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       {previewImg && (
         <div
           onClick={() => setPreviewImg(null)}
-          className="fixed inset-0 z-[60] bg-black/85 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[120] bg-black/95 flex flex-col p-3"
         >
-          <div onClick={(e) => e.stopPropagation()} className="relative max-w-2xl w-full bg-[#0a0a0a] border border-[#262626] rounded-xl p-3">
+          <div className="flex items-center justify-between gap-2 px-1 pb-2 shrink-0">
+            <span className="text-xs font-semibold text-[#E2E2EA]">Payment screenshot</span>
             <button
               type="button"
               onClick={() => setPreviewImg(null)}
-              className="absolute top-3 right-3 p-1.5 bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg"
+              aria-label="Close full screen receipt"
+              className="p-2 -mr-1 rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] hover:bg-[#262626] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
-            <img src={previewImg} alt="Receipt full view" className="w-full max-h-[80vh] object-contain rounded-lg" />
           </div>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex-1 min-h-0 flex items-center justify-center overflow-auto"
+          >
+            <img
+              src={previewImg}
+              alt="Receipt full view"
+              className="max-h-full max-w-full object-contain rounded-lg"
+            />
+          </div>
+          <p className="shrink-0 pt-2 text-center text-[10px] text-[#9B8F79]">
+            Tap anywhere outside the image to close
+          </p>
         </div>
       )}
 
