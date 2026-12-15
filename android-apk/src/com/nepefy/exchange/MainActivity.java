@@ -944,6 +944,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        NotificationService.setAppInForeground(false);
         stopWebVersionPolling();
         if (webView != null) {
             webView.onPause();
@@ -953,6 +954,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        NotificationService.setAppInForeground(true);
         if (webView != null) {
             webView.onResume();
         }

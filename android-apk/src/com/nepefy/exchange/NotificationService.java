@@ -39,6 +39,17 @@ public class NotificationService extends Service {
 
     static final String EXTRA_SERVER_URL = "server_url";
 
+    /**
+     * True while the WebView app is visible: the app already shows the popup
+     * and plays the sound itself, so the poller must not post a notification
+     * seconds later (which would sound after the popup).
+     */
+    private static volatile boolean appInForeground = false;
+
+    static void setAppInForeground(boolean inForeground) {
+        appInForeground = inForeground;
+    }
+
     private static final String TAG = "NepefyNotify";
     private static final String PREFS = "nepefy_prefs";
     private static final String KEY_AUTH_TOKEN = "auth_token";
@@ -159,6 +170,9 @@ public class NotificationService extends Service {
             prefs.edit().putBoolean(KEY_BASELINE_DONE, true).apply();
         } else {
             for (JSONObject row : fresh) {
+                // The open app shows the popup and plays the sound in the same
+                // instant; a native notification now would ring again later.
+                if (appInForeground) continue;
                 showAlert(row);
             }
         }

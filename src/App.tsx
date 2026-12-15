@@ -48,6 +48,7 @@ import { NotificationBell } from './components/NotificationBell';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { initNotificationAudioUnlock, playNotificationSound, unlockNotificationAudio } from './lib/sound';
+import { markP2pPopup, wasP2pPopupRecent } from './lib/p2pAlertBus';
 import {
   ensureWebPushSubscription,
   getBrowserNotificationPermission,
@@ -589,6 +590,9 @@ export default function App() {
               });
             } else if (msg.type === 'P2P_ORDER_CREATED' && ord && uid && ord.seller_id === uid) {
               setNewOrderAlert((prev) => (prev?.id === ord.id ? prev : ord));
+              // Sound plays together with the popup, not from a later event.
+              playNotificationSound('info');
+              markP2pPopup(ord.id);
               refreshProfile().catch(() => {});
             } else if (msg.type === 'P2P_ORDER_UPDATED' && ord && uid) {
               refreshProfile().catch(() => {});
@@ -625,6 +629,10 @@ export default function App() {
                 ctaLabel: 'Open Order',
                 urgent: false,
               });
+              if (!wasP2pPopupRecent(msg.orderId)) {
+                playNotificationSound('success');
+                markP2pPopup(msg.orderId);
+              }
             } else if (
               msg.type === 'P2P_CHAT_MESSAGE' &&
               msg.message &&
@@ -739,10 +747,17 @@ export default function App() {
               return [incoming, ...prev.filter((n) => n.id !== incoming.id)].slice(0, 40);
             });
             const incomingTone = notificationTone(incoming.category, incoming.title);
+            // The matching P2P popup already played its sound in the same
+            // instant - don't play a second tone right after it.
+            const linkedOrderId =
+              typeof incoming.link_tab === 'string' && incoming.link_tab.startsWith('p2p:')
+                ? incoming.link_tab.slice(4)
+                : null;
+            const popupAlreadySounded = wasP2pPopupRecent(linkedOrderId);
             // Prefer the device default notification sound (system notification);
             // fall back to the bundled tone only when system alerts are unavailable.
             void notifyIncomingNotification(incoming).then((shown) => {
-              if (!shown) playNotificationSound(incomingTone);
+              if (!shown && !popupAlreadySounded) playNotificationSound(incomingTone);
             });
             knownNotificationIdsRef.current?.add(incoming.id);
             setNotifAlert({
