@@ -29,7 +29,18 @@ self.addEventListener('push', (event) => {
     },
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    (async () => {
+      // While the app is open on screen it shows the in-app popup and plays the
+      // alert itself - an OS notification here would ring a second time.
+      const clientsList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const appVisible = clientsList.some(
+        (client) => client.focused && client.visibilityState === 'visible'
+      );
+      if (appVisible) return;
+      await self.registration.showNotification(title, options);
+    })()
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {

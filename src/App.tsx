@@ -772,10 +772,20 @@ export default function App() {
                 ? incoming.link_tab.slice(4)
                 : null;
             const popupAlreadySounded = wasP2pPopupRecent(linkedOrderId);
+            if (popupAlreadySounded) {
+              // The popup already rang for this order - no OS notification, no
+              // second tone and no duplicate banner. The entry still lands in
+              // the notification list above.
+              knownNotificationIdsRef.current?.add(incoming.id);
+              if (['FUNDING', 'STAKING', 'REWARDS', 'TRADING', 'KYC', 'P2P'].includes(incoming.category)) {
+                refreshProfile().catch(() => {});
+              }
+              return;
+            }
             // Prefer the device default notification sound (system notification);
             // fall back to the bundled tone only when system alerts are unavailable.
             void notifyIncomingNotification(incoming).then((shown) => {
-              if (!shown && !popupAlreadySounded) playNotificationSound(incomingTone);
+              if (!shown) playNotificationSound(incomingTone);
             });
             knownNotificationIdsRef.current?.add(incoming.id);
             setNotifAlert({
@@ -1779,7 +1789,8 @@ export default function App() {
               const ord = newOrderAlert;
               setNewOrderAlert(null);
               setAcceptedOrderAlert(ord);
-              playNotificationSound('success');
+              // No extra tone here: the seller already heard the alert when the
+              // new-order popup appeared, and this is their own tap.
               // Accepting starts the payment countdown server-side; refresh the
               // order so the confirmation sheet shows the real timer.
               apiFetch<{ order?: P2POrder }>(`/api/p2p/orders/${ord.id}/accept`, { method: 'POST' })
