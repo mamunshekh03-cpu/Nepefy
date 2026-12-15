@@ -565,6 +565,44 @@ async function ensureColumn(tableName: string, columnName: string, columnDef: st
   }
 }
 
+/**
+ * Supabase exposes every table in the `public` schema through PostgREST using
+ * the public anon key. Tables created by the app have RLS disabled, so anyone
+ * holding that key could read or modify them. The app talks to Postgres
+ * directly as the table owner (which bypasses RLS), so enabling RLS with no
+ * policies (default-deny) and removing the anon/authenticated grants closes the
+ * public API surface without affecting the app itself.
+ */
+async function hardenSupabasePublicSchema(): Promise<void> {
+  if (!isPostgres) return;
+  const supabaseMarker = await db
+    .prepare("SELECT 1 AS present FROM pg_roles WHERE rolname = 'anon'")
+    .get();
+  if (!supabaseMarker) return; // plain Postgres, not Supabase
+  try {
+    await db.exec(`
+      DO $$
+      DECLARE t RECORD;
+      BEGIN
+        FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public'
+        LOOP
+          EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t.tablename);
+        END LOOP;
+      END $$;
+    `);
+    for (const role of ['anon', 'authenticated']) {
+      await db.exec(`
+        REVOKE ALL ON ALL TABLES IN SCHEMA public FROM ${role};
+        REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM ${role};
+        ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM ${role};
+        ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM ${role};
+      `);
+    }
+  } catch (err: any) {
+    console.warn('[db] Could not harden Supabase public schema:', err?.message || err);
+  }
+}
+
 export async function initDatabase(): Promise<void> {
   const isProduction = process.env.NODE_ENV === 'production';
   if (isProduction && !isPostgres) {
@@ -1593,6 +1631,10 @@ export async function initDatabase(): Promise<void> {
       )
     );
   }
+
+  // Lock down the Supabase PostgREST surface: every app table lives in the
+  // public schema, so RLS must be on (default-deny) for the anon key.
+  await hardenSupabasePublicSchema();
 
   await ensureCorePlatformBootstrap();
 }
