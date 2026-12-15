@@ -3127,8 +3127,9 @@ async function startServer() {
     });
   }));
 
-  app.get('/api/p2p/offers', requireAuth, ah(async (_req, res) => {
-    const offers = await db
+  app.get('/api/p2p/offers', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const p2pFee = (await getPlatformSettings()).p2pFeeUsd;
+    const rawOffers = (await db
       .prepare(`
         SELECT
           o.*,
@@ -3136,6 +3137,7 @@ async function startServer() {
           u.email as creator_email,
           u.uid as creator_uid,
           u.kyc_status as creator_kyc_status,
+          u.main_balance as creator_main_balance,
           (
             SELECT COUNT(*) FROM p2p_orders po
             WHERE po.buyer_id = o.creator_id OR po.seller_id = o.creator_id
@@ -3155,7 +3157,23 @@ async function startServer() {
         WHERE o.status = 'ACTIVE' AND o.available_amount > 0
         ORDER BY o.rate_usd ASC, o.created_at DESC
       `)
-      .all();
+      .all()) as any[];
+
+    const userId = req.auth!.userId;
+    const offers = rawOffers
+      .map((o) => {
+        const { creator_main_balance, ...rest } = o;
+        if (o.side === 'SELL') {
+          const walletCap = Math.max(0, Number((Number(creator_main_balance || 0) - p2pFee).toFixed(2)));
+          return {
+            ...rest,
+            available_amount: Math.min(Number(o.available_amount || 0), walletCap),
+          };
+        }
+        return rest;
+      })
+      .filter((o) => o.creator_id === userId || o.side === 'BUY' || Number(o.available_amount) >= 10);
+
     res.json({ offers });
   }));
 

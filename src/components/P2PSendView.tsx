@@ -2933,7 +2933,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         const paymentWindowMin = Number(myAd.payment_window_min || 15);
                         const pricePerUsdt = offerPriceIn(myAd, cur);
                         const priceSymbol = fiatSymbol(cur);
-                        const effectiveMax = Math.min(myAd.max_limit, myAd.available_amount);
+                        const { effectiveMin, effectiveMax } = getOfferBounds(myAd);
                         const initial = (user.full_name || user.email || 'U').trim().charAt(0).toUpperCase();
                         const methods = parseOfferMethods(myAd.payment_method);
                         return (
@@ -3006,7 +3006,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                       <span className="text-on-surface-variant">Min</span>
                                       <span className="font-medium text-on-surface tabular-nums">
                                         {priceSymbol}
-                                        {formatLimitNumber(P2P_MIN_ORDER_USDT * pricePerUsdt, cur)}
+                                        {formatLimitNumber(effectiveMin * pricePerUsdt, cur)}
                                       </span>
                                     </span>
                                     <span className="flex items-center gap-1.5">
