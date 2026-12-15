@@ -9105,23 +9105,37 @@ async function startServer() {
     res.json({ inquiry: updated });
   }));
 
+  // How long a seller may leave a new request unanswered before the escrow is
+  // refunded. The payment countdown only starts on accept, so unaccepted orders
+  // have expires_at = NULL and would otherwise lock the seller's USDT forever.
+  const SELLER_ACCEPT_WINDOW_MS = 30 * 60 * 1000;
+
   // Auto-expire unpaid P2P orders: buyers who never send fiat must not keep
   // seller escrow locked forever. Refund amount + fee and restore the offer.
   async function expireStaleP2POrders() {
+    const nowIso = new Date().toISOString();
+    const unacceptedCutoff = new Date(Date.now() - SELLER_ACCEPT_WINDOW_MS).toISOString();
     const stale = (await db
       .prepare(
         `SELECT id FROM p2p_orders
-         WHERE status = 'ESCROW_LOCKED' AND expires_at IS NOT NULL AND expires_at < ?
-         ORDER BY expires_at ASC LIMIT 20`
+         WHERE status = 'ESCROW_LOCKED'
+           AND (
+             (expires_at IS NOT NULL AND expires_at < ?)
+             OR (expires_at IS NULL AND created_at < ?)
+           )
+         ORDER BY created_at ASC LIMIT 20`
       )
-      .all(new Date().toISOString())) as Array<{ id: string }>;
+      .all(nowIso, unacceptedCutoff)) as Array<{ id: string }>;
 
     for (const row of stale) {
       try {
         const result = await db.transaction(async () => {
           const order = (await db.prepare('SELECT * FROM p2p_orders WHERE id = ?').get(row.id)) as any;
           if (!order || order.status !== 'ESCROW_LOCKED') return null;
-          if (!order.expires_at || Date.parse(order.expires_at) >= Date.now()) return null;
+          const expiredByPaymentWindow = order.expires_at && Date.parse(order.expires_at) < Date.now();
+          const sellerNeverAccepted =
+            !order.expires_at && Date.parse(order.created_at) < Date.now() - SELLER_ACCEPT_WINDOW_MS;
+          if (!expiredByPaymentWindow && !sellerNeverAccepted) return null;
 
           const seller = (await db.prepare('SELECT * FROM users WHERE id = ?').get(order.seller_id)) as any;
           if (!seller) return null;
@@ -9167,10 +9181,12 @@ async function startServer() {
             senderId: null,
             senderRole: 'SYSTEM',
             msgType: 'SYSTEM',
-            body: `Order Expired: Buyer did not send ${Number(order.fiat_total).toFixed(2)} ${order.fiat_currency || 'USD'} within the payment window. Escrowed ${Number(order.amount_vusd).toFixed(2)} USDT (+ $${p2pFee.toFixed(2)} fee) was refunded to Seller.`,
+            body: sellerNeverAccepted
+              ? `Order Cancelled: Seller did not respond within the response window. Escrowed ${Number(order.amount_vusd).toFixed(2)} USDT (+ $${p2pFee.toFixed(2)} fee) was refunded to Seller and this ad is available again.`
+              : `Order Expired: Buyer did not send ${Number(order.fiat_total).toFixed(2)} ${order.fiat_currency || 'USD'} within the payment window. Escrowed ${Number(order.amount_vusd).toFixed(2)} USDT (+ $${p2pFee.toFixed(2)} fee) was refunded to Seller.`,
           });
 
-          return { order: await getEnrichedP2POrder(order.id), message: expireMsg };
+          return { order: await getEnrichedP2POrder(order.id), message: expireMsg, sellerNeverAccepted };
         })();
 
         if (result?.order) {
@@ -9180,7 +9196,9 @@ async function startServer() {
             userId: result.order.buyer_id,
             category: 'P2P',
             title: `P2P Order Expired · #${result.order.id}`,
-            message: `Order was cancelled because fiat payment was not sent within the payment window.`,
+            message: result.sellerNeverAccepted
+              ? 'Order was cancelled because the seller did not respond in time. No payment is needed from you.'
+              : 'Order was cancelled because fiat payment was not sent within the payment window.',
             linkTab: `p2p:${result.order.id}`,
           }).catch(() => {});
           createUserNotification({
