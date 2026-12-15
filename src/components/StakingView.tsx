@@ -685,238 +685,68 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
         </MCard>
       </section>
 
-      {/* Staking vault overview */}
-      <section className="hidden lg:block border-b border-[#262626] pb-4 text-[#E2E2EA]">
-        <div className="space-y-4 p-4">
-          {/* Header */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex min-w-0 items-start gap-3">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#F0B90B]/25 bg-[#F0B90B]/10 text-[#F0B90B]">
-                <Layers className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-lg font-bold tracking-tight text-[#E2E2EA] sm:text-xl">
-                    Nepefy Stake Vaults
-                  </h1>
-                  <span className="rounded-full border border-[#3FE397]/25 bg-[#3FE397]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#3FE397]">
-                    USDT
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#9B8F79] sm:text-xs">
-                  Fixed-term yield · Daily accrual to Profit Balance · 30-day monthly unlocks
-                </p>
-              </div>
+      {/* Desktop Investment Plans Header & Live Summary Pills (>= 1024px) */}
+      <section className="hidden lg:block pb-2 text-[#E2E2EA]">
+        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#191B21] border border-[#33353B] mb-3">
+              <span className="w-2 h-2 rounded-full bg-[#3FE397]" />
+              <span className="text-[11px] font-medium text-[#D3C5AC]">Fixed-Yield USDT Vaults</span>
             </div>
-
-            <div className="flex items-stretch gap-2 sm:shrink-0">
-              <div className="flex-1 rounded-md border border-[#262626] bg-[#0a0a0a] px-3 py-2 sm:flex-none">
-                <div className="text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">Main</div>
-                <div className="mt-0.5 font-mono-tabular text-xs font-bold text-[#E2E2EA]">
-                  ${formatUsd(user.main_balance)}
-                </div>
-              </div>
-              <div className="flex-1 rounded-md border border-[#F0B90B]/20 bg-[#F0B90B]/[0.06] px-3 py-2 sm:flex-none">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <div className="text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
-                      Claimable
-                    </div>
-                    <div className="mt-0.5 font-mono-tabular text-xs font-bold text-[#F0B90B]">
-                      ${formatUsd(user.claimable_balance)}
-                    </div>
-                  </div>
-                  {user.claimable_balance > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleMoveClaimableToMain}
-                      disabled={movingClaimable}
-                      className="shrink-0 rounded-md border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2 py-1 text-[10px] font-semibold text-[#F0B90B] transition-colors hover:bg-[#F0B90B]/20 disabled:opacity-60"
-                    >
-                      {movingClaimable ? 'Moving…' : 'Move'}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
+            <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-[#E2E2EA]">
+              Investment Plans
+            </h1>
+            <p className="mt-1.5 text-sm text-[#9B8F79] max-w-2xl">
+              Fixed-yield USDT vaults with daily profit accruals, 30-day unlocks, and 100% principal protection.
+            </p>
           </div>
 
-          {/* Profit balance + vault metrics */}
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-            {/* Profit balance */}
-            <div className="relative order-1 flex flex-col justify-between gap-3 rounded-lg border border-[#262626] bg-[#0a0a0a] p-4 lg:order-2 lg:col-span-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#191B21] border border-[#33353B]">
+              <Wallet className="w-4 h-4 text-[#F0B90B] shrink-0" />
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#9B8F79]">
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        portfolioMetrics.unlockedProfit > 0 ? 'bg-[#3FE397]' : 'bg-[#F0B90B]'
-                      }`}
-                    />
-                    Global Profit Balance
-                  </div>
-                  <span
-                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                      portfolioMetrics.unlockedProfit > 0
-                        ? 'border-[#3FE397]/25 bg-[#3FE397]/10 text-[#3FE397]'
-                        : 'border-[#F0B90B]/25 bg-[#F0B90B]/10 text-[#F0B90B]'
-                    }`}
-                  >
-                    {portfolioMetrics.unlockedProfit > 0 ? 'Ready' : 'Accruing'}
-                  </span>
+                <div className="text-[11px] text-[#9B8F79]">Active Staked</div>
+                <div className="text-sm font-bold text-[#E2E2EA] font-mono-tabular">
+                  ${formatUsd(portfolioMetrics.activePrincipal)}
                 </div>
-
-                <div className="mt-1.5 font-mono-tabular text-3xl font-bold tracking-tight text-[#3FE397]">
-                  ${formatUsd(portfolioMetrics.totalProfitBalance)}
-                </div>
-
-                <div className="mt-2.5 grid grid-cols-2 gap-2">
-                  <div className="rounded-md border border-[#262626] bg-[#0d0d0d] px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 text-[10px] text-[#9B8F79]">
-                      <Lock className="h-3 w-3 text-[#F0B90B]" />
-                      Locked
-                    </div>
-                    <div className="mt-0.5 font-mono-tabular text-xs font-bold text-[#F0B90B]">
-                      ${formatUsd(portfolioMetrics.lockedDailyProfit)}
-                    </div>
-                  </div>
-                  <div className="rounded-md border border-[#262626] bg-[#0d0d0d] px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 text-[10px] text-[#9B8F79]">
-                      <Unlock className="h-3 w-3 text-[#3FE397]" />
-                      Unlocked
-                    </div>
-                    <div className="mt-0.5 font-mono-tabular text-xs font-bold text-[#3FE397]">
-                      ${formatUsd(portfolioMetrics.unlockedProfit)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  disabled={claimingAll || portfolioMetrics.unlockedProfit <= 0}
-                  onClick={handleClaimAllUnlocked}
-                  className={`flex h-10 w-full items-center justify-center gap-2 rounded-md text-xs font-bold transition-colors ${
-                    portfolioMetrics.unlockedProfit > 0
-                      ? 'bg-[#3FE397] text-[#000000] hover:bg-[#5BEBA9]'
-                      : 'cursor-not-allowed border border-[#1f1f1f] bg-white/[0.03] font-medium text-[#9B8F79]'
-                  }`}
-                >
-                  {portfolioMetrics.unlockedProfit > 0 ? (
-                    <>
-                      <Unlock className="h-3.5 w-3.5" />
-                      <span>
-                        {claimingAll
-                          ? 'Withdrawing Monthly Profit...'
-                          : `Withdraw Monthly Profit (+$${formatUsd(portfolioMetrics.unlockedProfit)})`}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="h-3.5 w-3.5" />
-                      <span>
-                        {portfolioMetrics.soonestUnlockDays > 0
-                          ? `Next unlock in ${portfolioMetrics.soonestUnlockDays} day${
-                              portfolioMetrics.soonestUnlockDays === 1 ? '' : 's'
-                            }`
-                          : 'Unlocks every 30 days'}
-                      </span>
-                    </>
-                  )}
-                </button>
-
-                {portfolioMetrics.unlockedProfit <= 0 && portfolioMetrics.soonestUnlockDays > 0 && (
-                  <div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#171717]">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#F0B90B] to-[#3FE397] transition-[width] duration-500"
-                        style={{
-                          width: `${Math.min(
-                            100,
-                            Math.max(
-                              4,
-                              ((30 - Math.min(29, portfolioMetrics.soonestUnlockDays)) / 30) * 100
-                            )
-                          )}%`,
-                        }}
-                      />
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[10px] font-mono-tabular text-[#9B8F79]">
-                      <span>Day {Math.max(1, 30 - portfolioMetrics.soonestUnlockDays)} of 30</span>
-                      <span className="text-[#F0B90B]">{portfolioMetrics.soonestUnlockDays}d left</span>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
 
-            {/* Vault metrics (Desktop) */}
-            <div className="hidden lg:grid order-2 grid-cols-2 gap-2.5 sm:grid-cols-4 lg:order-1 lg:col-span-7 lg:grid-cols-2">
-              {[
-                {
-                  label: 'Active Staked',
-                  value: `$${formatUsd(portfolioMetrics.activePrincipal)}`,
-                  meta: `${portfolioMetrics.activeCount} vault${portfolioMetrics.activeCount === 1 ? '' : 's'}`,
-                  icon: Wallet,
-                  iconClass: 'border-[#4A4D55]/40 bg-white/[0.04] text-[#C9CDD4]',
-                  valueClass: 'text-[#E2E2EA]',
-                },
-                {
-                  label: 'Daily Accrual',
-                  value: `+$${formatDailyRate(portfolioMetrics.dailyRateTotal)}/d`,
-                  meta: 'Daily at 12:00 AM',
-                  icon: TrendingUp,
-                  iconClass: 'border-[#3FE397]/25 bg-[#3FE397]/10 text-[#3FE397]',
-                  valueClass: 'text-[#3FE397]',
-                },
-                {
-                  label: 'Monthly Rate',
-                  value: `+$${formatUsd(portfolioMetrics.monthlyRateTotal)}/mo`,
-                  meta:
-                    portfolioMetrics.readyCount > 0
-                      ? `${portfolioMetrics.readyCount} ready to withdraw`
-                      : portfolioMetrics.soonestUnlockDays > 0
-                      ? `Unlock in ${portfolioMetrics.soonestUnlockDays}d`
-                      : '30-day cycle',
-                  icon: Calendar,
-                  iconClass: 'border-[#F0B90B]/25 bg-[#F0B90B]/10 text-[#F0B90B]',
-                  valueClass: 'text-[#F0B90B]',
-                },
-                {
-                  label: 'Total Withdrawn',
-                  value: `+$${formatUsd(portfolioMetrics.totalProfitPaid)}`,
-                  meta: `${portfolioMetrics.totalMonthsPaid} payouts · ${penaltyPctLabel} exit`,
-                  icon: CheckCircle2,
-                  iconClass: 'border-[#4A4D55]/40 bg-white/[0.04] text-[#C9CDD4]',
-                  valueClass: 'text-[#E2E2EA]',
-                },
-              ].map((metric) => {
-                const Icon = metric.icon;
-                return (
-                  <div
-                    key={metric.label}
-                    className="rounded-md border border-[#262626] bg-[#0a0a0a] p-3"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`inline-flex h-6 w-6 items-center justify-center rounded-md border ${metric.iconClass}`}
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                      </span>
-                      <span className="text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
-                        {metric.label}
-                      </span>
-                    </div>
-                    <div
-                      className={`mt-2 font-mono-tabular text-base font-bold leading-tight ${metric.valueClass}`}
-                    >
-                      {metric.value}
-                    </div>
-                    <div className="mt-0.5 text-[10px] text-[#9B8F79]">{metric.meta}</div>
+            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#191B21] border border-[#33353B]">
+              <TrendingUp className="w-4 h-4 text-[#3FE397] shrink-0" />
+              <div>
+                <div className="text-[11px] text-[#9B8F79]">Profit Balance</div>
+                <div className="text-sm font-bold text-[#3FE397] font-mono-tabular">
+                  +${formatUsd(portfolioMetrics.totalProfitBalance)}
+                </div>
+              </div>
+            </div>
+
+            {user.claimable_balance > 0 && (
+              <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#F0B90B]/10 border border-[#F0B90B]/30">
+                <div>
+                  <div className="text-[11px] text-[#D3C5AC]">Claimable</div>
+                  <div className="text-sm font-bold text-[#F0B90B] font-mono-tabular">
+                    ${formatUsd(user.claimable_balance)}
                   </div>
-                );
-              })}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleMoveClaimableToMain}
+                  disabled={movingClaimable}
+                  className="rounded-lg bg-[#F0B90B] px-2.5 py-1 text-[11px] font-bold text-[#111319] hover:bg-[#FFD87F] disabled:opacity-60"
+                >
+                  {movingClaimable ? 'Moving…' : 'Move'}
+                </button>
+              </div>
+            )}
+
+            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#191B21] border border-[#33353B]">
+              <ShieldAlert className="w-4 h-4 text-[#3FE397] shrink-0" />
+              <div>
+                <div className="text-[11px] text-[#9B8F79]">Principal Protection</div>
+                <div className="text-sm font-bold text-[#3FE397]">100% Protected</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1913,253 +1743,372 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
         )}
       </div>
 
-      {/* Plan selection and subscription */}
-      <div className="hidden lg:grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Plan selection */}
-        <div className="lg:col-span-8 lg:order-2 flex flex-col justify-between space-y-5">
-          {/* Compact mobile term selector */}
-          <div className="lg:hidden space-y-2.5">
-            <div className="flex items-center justify-between gap-3">
+      {/* Desktop 2-Column Workspace (~65% Left / ~35% Right) */}
+      <div className="hidden lg:grid grid-cols-12 gap-6 items-start">
+        {/* Left Column: Plan Selection (2x2) & Investment Calculator (8 cols) */}
+        <div className="col-span-8 flex flex-col gap-6">
+          {/* 1. Choose Your Investment Plan (2x2 Grid) */}
+          <section className="bg-[#191B21] border border-[#33353B] rounded-xl p-6">
+            <div className="flex items-center justify-between mb-5">
               <div>
-                <h2 className="text-sm font-semibold text-[#E2E2EA]">Choose a stake plan</h2>
-                <p className="mt-0.5 text-[10px] text-[#9B8F79]">Select a term to view its estimated returns</p>
-              </div>
-              <span className="shrink-0 text-[10px] text-[#9B8F79]">Min $50</span>
-            </div>
-
-            <div className="grid grid-cols-4 gap-1.5">
-              {PACKAGES.map((pkg) => {
-                const active = pkg.code === selectedPkg;
-                return (
-                  <button
-                    key={pkg.code}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSelectedPkg(pkg.code)}
-                    className={`rounded-md border px-1.5 py-2 text-center transition-colors ${
-                      active
-                        ? 'border-[#F0B90B] bg-[#171717]'
-                        : 'border-[#262626] bg-[#0a0a0a] hover:border-[#4A4D55]'
-                    }`}
-                  >
-                    <span className={`block text-xs font-semibold ${active ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'}`}>
-                      {pkg.code}
-                    </span>
-                    <span className="mt-0.5 block text-[10px] text-[#9B8F79]">{pkg.roi}% APR</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center justify-between gap-3 border-b border-[#262626] pb-2 text-[10px] text-[#9B8F79]">
-              <span>{activePkg.months} months · 30-day profit unlock</span>
-              <span className="shrink-0 font-mono-tabular text-[#3FE397]">
-                +${formatDailyRate(dailyPayout)}/day
-              </span>
-            </div>
-          </div>
-
-          <div className="hidden lg:block border border-[#262626] rounded-lg bg-[#0a0a0a] p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#262626]">
-              <div>
-                <h2 className="text-base font-semibold text-[#E2E2EA]">Select Fixed-Term Stake Plan</h2>
+                <h2 className="text-lg font-semibold text-[#E2E2EA]">Choose Your Investment Plan</h2>
                 <p className="text-xs text-[#9B8F79] mt-0.5">
-                  Daily profit adds automatically to Profit Balance · Full cycle unlocks every 30 days
+                  Select a lock-up duration to preview daily returns and maturity date.
                 </p>
               </div>
-              <span className="text-xs font-mono-tabular text-[#9B8F79]">USDT · Min $50.00</span>
+              <span className="text-xs font-medium text-[#D3C5AC] bg-[#1D1F26] px-3 py-1 rounded-full border border-[#33353B]">
+                USDT Vaults
+              </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               {PACKAGES.map((pkg) => {
                 const active = pkg.code === selectedPkg;
-                const estMonthlyExact = (principalNum * (pkg.roi / 100)) / 12;
-                const estMonthly = Number(estMonthlyExact.toFixed(2));
-                const estDaily = estMonthlyExact / 30;
+                const termProfitPct = Number(((pkg.roi * pkg.months) / 12).toFixed(0));
+                const dailyRatePct = (pkg.roi / 360).toFixed(3);
+                const badgeMap: Record<typeof pkg.code, string> = {
+                  '6M': 'Short Term',
+                  '12M': 'Most Popular',
+                  '24M': 'High Growth',
+                  '36M': 'Max Profit',
+                };
+                const badge = badgeMap[pkg.code];
+
                 return (
                   <button
                     key={pkg.code}
                     type="button"
                     onClick={() => setSelectedPkg(pkg.code)}
-                    className={`text-left p-3.5 rounded-lg border transition-colors duration-150 ${
+                    className={`text-left p-5 rounded-xl transition-all duration-150 relative group ${
                       active
-                        ? 'border-[#F0B90B] bg-[#171717] text-[#E2E2EA]'
-                        : 'border-[#262626] bg-[#0d0d0d] text-[#E2E2EA] hover:border-[#4A4D55] hover:bg-[#171717]'
+                        ? 'bg-[#282A30] border-2 border-[#F0B90B]'
+                        : 'bg-[#1D1F26] border border-[#33353B] hover:border-[#9B8F79]/60'
                     }`}
                   >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#E2E2EA]">
-                        {pkg.label}
-                      </span>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-base font-semibold text-[#E2E2EA]">{pkg.months} Months Vault</span>
                       <span
-                        className={`text-xs font-mono-tabular font-bold ${
-                          active ? 'text-[#F0B90B]' : 'text-[#9B8F79]'
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                          active
+                            ? 'bg-[#F0B90B] text-[#111319]'
+                            : 'bg-[#282A30] text-[#D3C5AC]'
                         }`}
                       >
-                        {pkg.code}
+                        {badge}
                       </span>
                     </div>
 
-                    <div className="mt-2.5 flex items-baseline justify-between gap-2">
-                      <div>
-                        <span className={`text-3xl font-bold font-mono-tabular ${active ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'}`}>
-                          {pkg.roi}%
-                        </span>
-                        <span className="ml-1.5 text-xs text-[#9B8F79]">APR</span>
-                      </div>
-                      <div className="text-right font-mono-tabular">
-                        <div className="text-sm font-bold text-[#3FE397]">
-                          +${formatDailyRate(estDaily)}/day
-                        </div>
-                        <div className="text-xs text-[#9B8F79]">
-                          +${formatUsd(estMonthly)}/mo
-                        </div>
-                      </div>
+                    <div className="flex items-baseline gap-2 mb-3">
+                      <span
+                        className={`text-[30px] leading-[36px] font-bold font-mono-tabular ${
+                          active ? 'text-[#FFD87F]' : 'text-[#3FE397]'
+                        }`}
+                      >
+                        +{termProfitPct}%
+                      </span>
+                      <span className={`text-sm font-semibold ${active ? 'text-[#FFD87F]' : 'text-[#3FE397]'}`}>
+                        Profit ({pkg.roi}% APR)
+                      </span>
                     </div>
 
-                    <div
-                      className="mt-3 pt-2.5 border-t border-[#262626] flex items-center justify-between text-xs text-[#9B8F79]"
-                    >
-                      <span>{pkg.audience}</span>
-                      <span className="font-mono-tabular">{pkg.months} monthly unlocks</span>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs mb-3 pt-2.5 border-t border-[#33353B]/70">
+                      <div className="text-[#9B8F79]">Min Investment</div>
+                      <div className="text-right text-[#E2E2EA] font-medium font-mono-tabular">${pkg.minUsd}+</div>
+                      <div className="text-[#9B8F79]">Payout Cycle</div>
+                      <div className="text-right text-[#E2E2EA] font-medium">Daily · 30d Unlock</div>
+                      <div className="text-[#9B8F79]">Principal</div>
+                      <div className="text-right text-[#3FE397] font-medium">100% Protected</div>
+                      <div className="text-[#9B8F79]">Early Exit Rule</div>
+                      <div className="text-right text-[#E2E2EA] font-medium font-mono-tabular">{penaltyPctLabel} Fee</div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[#9B8F79] text-xs pt-3 border-t border-[#33353B]">
+                      <span>{badge} • ~{dailyRatePct}% / day</span>
+                      {active ? (
+                        <CheckCircle2 className="w-4 h-4 text-[#F0B90B]" />
+                      ) : (
+                        <ArrowUpRight className="w-4 h-4 text-[#9B8F79] group-hover:text-[#E2E2EA]" />
+                      )}
                     </div>
                   </button>
                 );
               })}
             </div>
-          </div>
+          </section>
 
-          {/* Staking rules stay available without pushing the subscribe form down. */}
-          <details className="group overflow-hidden rounded-lg border border-[#262626] bg-[#0a0a0a]">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs">
-              <span className="font-semibold text-[#E2E2EA]">How Stake works</span>
-              <span className="text-right text-[10px] text-[#9B8F79]">
-                Daily accrual · 30-day unlock · {penaltyPctLabel} early exit
+          {/* 2. Investment Calculator & Amount Card */}
+          <form
+            onSubmit={handleSubscribe}
+            className="bg-[#191B21] border border-[#33353B] rounded-xl p-6"
+          >
+            <div className="flex items-center justify-between gap-2 mb-5">
+              <h2 className="text-lg font-semibold text-[#E2E2EA]">Investment Calculator &amp; Amount</h2>
+              <div className="flex items-center gap-1.5 text-xs text-[#9B8F79]">
+                <Wallet className="w-4 h-4 text-[#F0B90B]" />
+                <span>Available Balance:</span>
+                <span className="text-sm font-semibold text-[#E2E2EA] font-mono-tabular">
+                  ${formatUsd(user.main_balance)} USDT
+                </span>
+              </div>
+            </div>
+
+            <div className="mb-6">
+              <label htmlFor="stake-amount-input" className="block text-xs font-medium text-[#D3C5AC] mb-2">
+                Investment Amount (USDT)
+              </label>
+              <div className="relative flex items-center">
+                <input
+                  id="stake-amount-input"
+                  type="number"
+                  min={activePkg.minUsd}
+                  step="0.01"
+                  required
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="w-full h-12 pl-4 pr-28 rounded-lg bg-[#282A30] border border-[#33353B] text-[#E2E2EA] text-base font-semibold font-mono-tabular focus:outline-none focus:border-[#F0B90B] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                />
+                <div className="absolute right-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAmount(String(maxStakeAmount))}
+                    className="px-2 py-1 rounded bg-[#F0B90B]/15 text-[#F0B90B] text-[11px] font-semibold hover:bg-[#F0B90B]/25 transition-colors"
+                  >
+                    MAX
+                  </button>
+                  <span className="text-xs font-medium text-[#9B8F79]">USDT</span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 mt-3">
+                {[100, 500, 1000, 5000].map((preset) => {
+                  const isSel = Number(amount) === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setAmount(String(preset))}
+                      className={`px-3.5 py-1.5 rounded-full border text-xs font-medium transition-colors ${
+                        isSel
+                          ? 'bg-[#282A30] border-[#F0B90B] text-[#F0B90B]'
+                          : 'bg-[#1D1F26] border-[#33353B] text-[#D3C5AC] hover:border-[#F0B90B] hover:text-[#F0B90B]'
+                      }`}
+                    >
+                      ${preset.toLocaleString()}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Return Preview */}
+            <div className="rounded-xl bg-[#1D1F26] border border-[#33353B] p-5 mb-6">
+              <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#33353B]">
+                <div>
+                  <div className="text-[11px] text-[#9B8F79] mb-1">You Invest</div>
+                  <div className="text-xl font-bold text-[#E2E2EA] font-mono-tabular">
+                    ${formatUsd(principalNum)}
+                  </div>
+                </div>
+                <ArrowUpRight className="w-5 h-5 text-[#F0B90B]" />
+                <div className="text-right">
+                  <div className="text-[11px] text-[#9B8F79] mb-1">Total Return</div>
+                  <div className="flex items-baseline justify-end gap-2">
+                    <span className="text-2xl font-bold text-[#E2E2EA] font-mono-tabular">
+                      ${formatUsd(maturityTotal)}
+                    </span>
+                    <span className="text-sm font-semibold text-[#3FE397] font-mono-tabular">
+                      (+${formatUsd(totalYield)} Profit)
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 gap-4 pt-4">
+                <div>
+                  <div className="text-[11px] text-[#9B8F79]">Selected Plan</div>
+                  <div className="text-sm font-semibold text-[#E2E2EA] mt-0.5">{activePkg.months} Months Vault</div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-[#9B8F79]">Daily Profit</div>
+                  <div className="text-sm font-semibold text-[#3FE397] font-mono-tabular mt-0.5">
+                    +${formatDailyRate(dailyPayout)} / day
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-[#9B8F79]">Monthly Unlock</div>
+                  <div className="text-sm font-semibold text-[#F0B90B] font-mono-tabular mt-0.5">
+                    +${formatUsd(monthlyPayout)} / mo
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-[11px] text-[#9B8F79]">Maturity Date</div>
+                  <div className="text-sm font-semibold text-[#E2E2EA] mt-0.5">
+                    {(() => {
+                      const d = new Date();
+                      d.setMonth(d.getMonth() + activePkg.months);
+                      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    })()}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={busy || principalNum < activePkg.minUsd}
+              className="w-full h-12 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-sm font-bold transition-colors flex items-center justify-center gap-2"
+            >
+              <span>
+                {busy ? 'Starting Plan...' : `Start Investment Plan · $${formatUsd(principalNum)} USDT`}
               </span>
-              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#9B8F79] transition-transform group-open:rotate-180" />
-            </summary>
-            <div className="grid grid-cols-1 divide-y divide-[#262626] border-t border-[#262626] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="p-3 space-y-1">
-              <div className="text-xs font-semibold text-[#E2E2EA]">01. Daily Profit Accrual</div>
-              <p className="text-xs text-[#9B8F79] leading-relaxed">
-                Every night at 12:00 AM, daily APR yield is added automatically to your global Profit Balance across all vaults.
-              </p>
-            </div>
-            <div className="p-3 space-y-1">
-              <div className="text-xs font-semibold text-[#E2E2EA]">02. Monthly Unlock Rule</div>
-              <p className="text-xs text-[#9B8F79] leading-relaxed">
-                Daily stake rewards stay visible in Profit Balance (locked mid-month) and unlock for withdrawal every 30 days.
-              </p>
-            </div>
-            <div className="p-3 space-y-1">
-              <div className="text-xs font-semibold text-[#E2E2EA]">03. Instant Exit Policy</div>
-              <p className="text-xs text-[#9B8F79] leading-relaxed">
-                Need principal before term maturity? Trigger Emergency Payout anytime with a flat {penaltyPctLabel} exit fee.
-              </p>
-            </div>
-            </div>
-          </details>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </form>
         </div>
 
-        {/* Subscribe form */}
-        <form
-          onSubmit={handleSubscribe}
-          className="lg:col-span-4 lg:order-1 lg:sticky lg:top-20 border border-[#262626] rounded-lg bg-[#0a0a0a] p-3.5 lg:p-4 flex flex-col justify-between space-y-4"
-        >
-          <div className="space-y-4">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#262626]">
-              <div>
-                <h2 className="text-base font-semibold text-[#E2E2EA]">
-                  Subscribe · {activePkg.code} Vault
-                </h2>
-                <p className="text-xs text-[#9B8F79] mt-0.5">
-                  {activePkg.roi}% fixed APR · {activePkg.months} monthly unlocks
-                </p>
-              </div>
-              <span className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">
-                {activePkg.months} Months
+        {/* Right Column: My Active Plans & Daily Profit History (4 cols) */}
+        <div className="col-span-4 flex flex-col gap-6">
+          {/* 1. My Active Plans */}
+          <section className="bg-[#191B21] border border-[#33353B] rounded-xl p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-[#E2E2EA]">
+                My Active Plans ({activePlans.length})
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-semibold">
+                {activePlans.length > 0 ? 'Active' : 'None'}
               </span>
             </div>
 
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between text-xs">
-                <label htmlFor="stake-amount-input" className="font-medium text-[#D3C5AC]">
-                  Stake Amount (USDT)
-                </label>
-                <span className="text-[#3FE397] font-semibold font-mono-tabular">
-                  Avail: ${formatUsd(user.main_balance)}
-                </span>
+            {activePlans.length === 0 ? (
+              <div className="p-5 rounded-xl bg-[#1D1F26] border border-[#33353B] text-center space-y-2">
+                <p className="text-sm font-semibold text-[#E2E2EA]">No active investment plans</p>
+                <p className="text-xs text-[#9B8F79]">
+                  Select a vault plan on the left to start earning daily profits.
+                </p>
               </div>
+            ) : (
+              <div className="flex flex-col gap-4">
+                {activePlans.slice(0, 3).map((pos) => {
+                  const pct =
+                    pos.duration_months > 0
+                      ? Math.min(100, Math.round((Number(pos.months_paid || 0) / pos.duration_months) * 100))
+                      : 0;
+                  const canClaim = Boolean(pos.can_claim) && Number(pos.claimable_profit || 0) > 0;
+                  const isBusyClaim = claimingId === pos.id;
 
-              <input
-                id="stake-amount-input"
-                type="number"
-                min="50"
-                step="0.01"
-                required
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="w-full h-11 px-3.5 text-base font-semibold font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg focus:outline-none focus:border-[#F0B90B] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-              />
+                  return (
+                    <div key={`desk-act-${pos.id}`} className="p-4 rounded-xl bg-[#1D1F26] border border-[#33353B]">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-semibold text-[#E2E2EA]">
+                          {pos.duration_months} Months Vault
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-semibold font-mono-tabular">
+                          +{pos.annual_roi_pct}% APR
+                        </span>
+                      </div>
 
+                      <div className="flex items-baseline justify-between mb-3">
+                        <span className="text-xs text-[#9B8F79]">Staked Principal</span>
+                        <span className="text-sm font-bold text-[#E2E2EA] font-mono-tabular">
+                          ${formatUsd(pos.principal_amount)} USDT
+                        </span>
+                      </div>
+
+                      <div className="mb-3">
+                        <div className="flex items-center justify-between text-[11px] text-[#9B8F79] mb-1.5">
+                          <span>Progress: {pct}%</span>
+                          <span className="font-mono-tabular">
+                            {pos.months_paid || 0} / {pos.duration_months} Months
+                          </span>
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-[#282A30] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#F0B90B] transition-all"
+                            style={{ width: `${Math.max(4, pct)}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs text-[#9B8F79] mb-4">
+                        <span>Next Payout</span>
+                        <span className="text-[#F0B90B] font-medium font-mono-tabular">
+                          {typeof pos.days_until_next_payout === 'number' && pos.days_until_next_payout > 0
+                            ? `${pos.days_until_next_payout}d left`
+                            : canClaim
+                              ? 'Ready Now'
+                              : '30d cycle'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          disabled={!canClaim || isBusyClaim}
+                          onClick={() => handleClaimMonthlyProfit(pos)}
+                          className="h-9 rounded-lg bg-[#00C77E] text-[#002111] text-xs font-semibold hover:opacity-90 disabled:opacity-45 transition-opacity"
+                        >
+                          {isBusyClaim ? 'Withdrawing...' : 'Withdraw Profit'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEmergencyExit(pos)}
+                          className="h-9 rounded-lg bg-[#F6465D]/12 border border-[#F6465D]/35 text-[#F6465D] text-xs font-semibold hover:bg-[#F6465D]/20 transition-colors"
+                        >
+                          Early Exit
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* 2. Daily Profit History */}
+          <section className="bg-[#191B21] border border-[#33353B] rounded-xl p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-[#E2E2EA]">Daily Profit History</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setLedgerTab('DAILY_LOGS');
+                  document.getElementById('desktop-vault-activity')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="text-xs font-medium text-[#F0B90B] hover:underline"
+              >
+                View All
+              </button>
             </div>
 
-            {/* Clean Hairline Yield & Policy Breakdown */}
-            <div className="border-t border-[#262626] pt-3 divide-y divide-[#262626] text-xs">
-              <div className="py-2 flex justify-between items-center">
-                <span className="text-[#9B8F79]">Subscription Date</span>
-                <span className="font-mono-tabular font-medium text-[#E2E2EA]">
-                  {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} · First accrual +24h
-                </span>
+            {dailyLogs.length === 0 ? (
+              <div className="py-6 text-center text-xs text-[#9B8F79]">
+                No daily profit payouts yet. Profits accrue every 24 hours.
               </div>
-              <div className="py-2.5 flex justify-between items-center">
-                <span className="text-[#9B8F79]">Daily Profit (to Profit Balance)</span>
-                <span className="font-mono-tabular font-bold text-[#3FE397]">
-                  +${formatDailyRate(dailyPayout)} / day
-                </span>
+            ) : (
+              <div className="divide-y divide-[#33353B]">
+                {dailyLogs.slice(0, 5).map((log) => (
+                  <div key={`desk-log-${log.id}`} className="py-3 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[#3FE397] font-mono-tabular">
+                        +${formatDailyRate(Number(log.daily_amount || 0))} USDT
+                      </div>
+                      <div className="text-xs text-[#9B8F79] truncate">
+                        {log.package_code} Vault • {formatDateTime(log.credited_at)}
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-medium shrink-0">
+                      Credited
+                    </span>
+                  </div>
+                ))}
               </div>
-              <div className="py-2.5 flex justify-between items-center">
-                <span className="text-[#9B8F79]">Monthly Unlock (Every 30 days)</span>
-                <span className="font-mono-tabular font-bold text-[#F0B90B]">
-                  +${formatUsd(monthlyPayout)} / mo
-                </span>
-              </div>
-              <div className="py-2.5 flex justify-between items-center">
-                <span className="text-[#9B8F79]">Total Term Profit ({activePkg.months} mo)</span>
-                <span className="font-mono-tabular font-semibold text-[#E2E2EA]">
-                  +${formatUsd(totalYield)}
-                </span>
-              </div>
-              <div className="py-2.5 flex justify-between items-center">
-                <span className="text-[#9B8F79]">Maturity Total Return</span>
-                <span className="font-mono-tabular font-bold text-[#E2E2EA]">
-                  ${formatUsd(maturityTotal)}
-                </span>
-              </div>
-              <div className="py-2.5 flex justify-between items-center">
-                <span className="text-[#9B8F79]">Emergency Exit ({penaltyPctLabel} Fee)</span>
-                <span className="font-mono-tabular text-[#F0B90B] font-medium">
-                  -${formatUsd(previewEmergencyPenalty)} fee → ${formatUsd(previewEmergencyNet)} net
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={busy || principalNum < 50}
-            className="w-full h-11 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
-          >
-            <span>
-              {busy ? 'Locking Allocation...' : `Confirm & Stake $${formatUsd(principalNum)} USDT`}
-            </span>
-            {!busy && <ArrowUpRight className="w-4 h-4" />}
-          </button>
-        </form>
+            )}
+          </section>
+        </div>
       </div>
 
       {/* Vault positions and profit history */}
-      <section className="hidden lg:block space-y-3">
+      <section id="desktop-vault-activity" className="hidden lg:block space-y-3">
         <div className="rounded-lg border border-[#262626] bg-[#0a0a0a] p-3">
           <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
             <div>
