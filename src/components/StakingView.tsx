@@ -1744,9 +1744,9 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
       </div>
 
       {/* Desktop 2-Column Workspace (~65% Left / ~35% Right) */}
-      <div className="hidden lg:grid grid-cols-12 gap-6 items-start">
+      <div className="hidden lg:grid grid-cols-12 gap-5 items-stretch">
         {/* Left Column: Plan Selection (2x2) & Investment Calculator (8 cols) */}
-        <div className="col-span-8 flex flex-col gap-6">
+        <div className="col-span-8 flex flex-col gap-5">
           {/* 1. Choose Your Investment Plan (2x2 Grid) */}
           <section className="bg-[#191B21] border border-[#33353B] rounded-xl p-6">
             <div className="flex items-center justify-between mb-5">
@@ -1836,118 +1836,118 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
             </div>
           </section>
 
-          {/* 2. Investment Calculator & Amount Card */}
+          {/* 2. Investment Calculator & Amount Card (Compact) */}
           <form
             onSubmit={handleSubscribe}
-            className="bg-[#191B21] border border-[#33353B] rounded-xl p-6"
+            className="flex-1 flex flex-col justify-between bg-[#191B21] border border-[#33353B] rounded-xl p-4"
           >
-            <div className="flex items-center justify-between gap-2 mb-5">
-              <h2 className="text-lg font-semibold text-[#E2E2EA]">Investment Calculator &amp; Amount</h2>
-              <div className="flex items-center gap-1.5 text-xs text-[#9B8F79]">
-                <Wallet className="w-4 h-4 text-[#F0B90B]" />
-                <span>Available Balance:</span>
-                <span className="text-sm font-semibold text-[#E2E2EA] font-mono-tabular">
-                  ${formatUsd(user.main_balance)} USDT
-                </span>
-              </div>
-            </div>
-
-            <div className="mb-6">
-              <label htmlFor="stake-amount-input" className="block text-xs font-medium text-[#D3C5AC] mb-2">
-                Investment Amount (USDT)
-              </label>
-              <div className="relative flex items-center">
-                <input
-                  id="stake-amount-input"
-                  type="number"
-                  min={activePkg.minUsd}
-                  step="0.01"
-                  required
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="w-full h-12 pl-4 pr-28 rounded-lg bg-[#282A30] border border-[#33353B] text-[#E2E2EA] text-base font-semibold font-mono-tabular focus:outline-none focus:border-[#F0B90B] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                />
-                <div className="absolute right-3 flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setAmount(String(maxStakeAmount))}
-                    className="px-2 py-1 rounded bg-[#F0B90B]/15 text-[#F0B90B] text-[11px] font-semibold hover:bg-[#F0B90B]/25 transition-colors"
-                  >
-                    MAX
-                  </button>
-                  <span className="text-xs font-medium text-[#9B8F79]">USDT</span>
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h2 className="text-base font-semibold text-[#E2E2EA]">Investment Calculator &amp; Amount</h2>
+                <div className="flex items-center gap-1.5 text-xs text-[#9B8F79]">
+                  <Wallet className="w-3.5 h-3.5 text-[#F0B90B]" />
+                  <span>Available:</span>
+                  <span className="text-xs font-semibold text-[#E2E2EA] font-mono-tabular">
+                    ${formatUsd(user.main_balance)} USDT
+                  </span>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 mt-3">
-                {[100, 500, 1000, 5000].map((preset) => {
-                  const isSel = Number(amount) === preset;
-                  return (
+              <div className="grid grid-cols-12 gap-2.5 items-center mb-3">
+                <div className="col-span-7 relative flex items-center">
+                  <input
+                    id="stake-amount-input"
+                    aria-label="Investment Amount (USDT)"
+                    type="number"
+                    min={activePkg.minUsd}
+                    step="0.01"
+                    required
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    className="w-full h-10 pl-3.5 pr-24 rounded-lg bg-[#282A30] border border-[#33353B] text-[#E2E2EA] text-sm font-semibold font-mono-tabular focus:outline-none focus:border-[#F0B90B] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  />
+                  <div className="absolute right-2.5 flex items-center gap-1.5">
                     <button
-                      key={preset}
                       type="button"
-                      onClick={() => setAmount(String(preset))}
-                      className={`px-3.5 py-1.5 rounded-full border text-xs font-medium transition-colors ${
-                        isSel
-                          ? 'bg-[#282A30] border-[#F0B90B] text-[#F0B90B]'
-                          : 'bg-[#1D1F26] border-[#33353B] text-[#D3C5AC] hover:border-[#F0B90B] hover:text-[#F0B90B]'
-                      }`}
+                      onClick={() => setAmount(String(maxStakeAmount))}
+                      className="px-2 py-0.5 rounded bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-semibold hover:bg-[#F0B90B]/25 transition-colors"
                     >
-                      ${preset.toLocaleString()}
+                      MAX
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Return Preview */}
-            <div className="rounded-xl bg-[#1D1F26] border border-[#33353B] p-5 mb-6">
-              <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#33353B]">
-                <div>
-                  <div className="text-[11px] text-[#9B8F79] mb-1">You Invest</div>
-                  <div className="text-xl font-bold text-[#E2E2EA] font-mono-tabular">
-                    ${formatUsd(principalNum)}
+                    <span className="text-[11px] font-medium text-[#9B8F79]">USDT</span>
                   </div>
                 </div>
-                <ArrowUpRight className="w-5 h-5 text-[#F0B90B]" />
-                <div className="text-right">
-                  <div className="text-[11px] text-[#9B8F79] mb-1">Total Return</div>
-                  <div className="flex items-baseline justify-end gap-2">
-                    <span className="text-2xl font-bold text-[#E2E2EA] font-mono-tabular">
-                      ${formatUsd(maturityTotal)}
-                    </span>
-                    <span className="text-sm font-semibold text-[#3FE397] font-mono-tabular">
-                      (+${formatUsd(totalYield)} Profit)
-                    </span>
-                  </div>
+
+                <div className="col-span-5 flex items-center justify-end gap-1.5">
+                  {[100, 500, 1000, 5000].map((preset) => {
+                    const isSel = Number(amount) === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setAmount(String(preset))}
+                        className={`flex-1 h-10 rounded-lg border text-xs font-medium transition-colors font-mono-tabular ${
+                          isSel
+                            ? 'bg-[#282A30] border-[#F0B90B] text-[#F0B90B]'
+                            : 'bg-[#1D1F26] border-[#33353B] text-[#D3C5AC] hover:border-[#F0B90B] hover:text-[#F0B90B]'
+                        }`}
+                      >
+                        ${preset >= 1000 ? `${preset / 1000}k` : preset}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-4 pt-4">
-                <div>
-                  <div className="text-[11px] text-[#9B8F79]">Selected Plan</div>
-                  <div className="text-sm font-semibold text-[#E2E2EA] mt-0.5">{activePkg.months} Months Vault</div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-[#9B8F79]">Daily Profit</div>
-                  <div className="text-sm font-semibold text-[#3FE397] font-mono-tabular mt-0.5">
-                    +${formatDailyRate(dailyPayout)} / day
+              {/* Return Preview (Compact) */}
+              <div className="rounded-lg bg-[#1D1F26] border border-[#33353B] p-3.5 mb-3.5">
+                <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-[#33353B]">
+                  <div>
+                    <div className="text-[11px] text-[#9B8F79]">You Invest</div>
+                    <div className="text-lg font-bold text-[#E2E2EA] font-mono-tabular">
+                      ${formatUsd(principalNum)}
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-[#F0B90B]" />
+                  <div className="text-right">
+                    <div className="text-[11px] text-[#9B8F79]">Total Return</div>
+                    <div className="flex items-baseline justify-end gap-1.5">
+                      <span className="text-lg font-bold text-[#E2E2EA] font-mono-tabular">
+                        ${formatUsd(maturityTotal)}
+                      </span>
+                      <span className="text-xs font-semibold text-[#3FE397] font-mono-tabular">
+                        (+${formatUsd(totalYield)} Profit)
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <div className="text-[11px] text-[#9B8F79]">Monthly Unlock</div>
-                  <div className="text-sm font-semibold text-[#F0B90B] font-mono-tabular mt-0.5">
-                    +${formatUsd(monthlyPayout)} / mo
+
+                <div className="grid grid-cols-4 gap-3 pt-2.5">
+                  <div>
+                    <div className="text-[10px] text-[#9B8F79]">Selected Plan</div>
+                    <div className="text-xs font-semibold text-[#E2E2EA] mt-0.5">{activePkg.months} Months Vault</div>
                   </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-[11px] text-[#9B8F79]">Maturity Date</div>
-                  <div className="text-sm font-semibold text-[#E2E2EA] mt-0.5">
-                    {(() => {
-                      const d = new Date();
-                      d.setMonth(d.getMonth() + activePkg.months);
-                      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                    })()}
+                  <div>
+                    <div className="text-[10px] text-[#9B8F79]">Daily Profit</div>
+                    <div className="text-xs font-semibold text-[#3FE397] font-mono-tabular mt-0.5">
+                      +${formatDailyRate(dailyPayout)} / day
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-[#9B8F79]">Monthly Unlock</div>
+                    <div className="text-xs font-semibold text-[#F0B90B] font-mono-tabular mt-0.5">
+                      +${formatUsd(monthlyPayout)} / mo
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-[10px] text-[#9B8F79]">Maturity Date</div>
+                    <div className="text-xs font-semibold text-[#E2E2EA] mt-0.5">
+                      {(() => {
+                        const d = new Date();
+                        d.setMonth(d.getMonth() + activePkg.months);
+                        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                      })()}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1956,7 +1956,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
             <button
               type="submit"
               disabled={busy || principalNum < activePkg.minUsd}
-              className="w-full h-12 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-sm font-bold transition-colors flex items-center justify-center gap-2"
+              className="w-full h-10 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-sm font-bold transition-colors flex items-center justify-center gap-2"
             >
               <span>
                 {busy ? 'Starting Plan...' : `Start Investment Plan · $${formatUsd(principalNum)} USDT`}
@@ -1967,7 +1967,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
         </div>
 
         {/* Right Column: My Active Plans & Daily Profit History (4 cols) */}
-        <div className="col-span-4 flex flex-col gap-6">
+        <div className="col-span-4 flex flex-col gap-5">
           {/* 1. My Active Plans */}
           <section className="bg-[#191B21] border border-[#33353B] rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
@@ -2065,7 +2065,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
           </section>
 
           {/* 2. Daily Profit History */}
-          <section className="bg-[#191B21] border border-[#33353B] rounded-xl p-6">
+          <section className="flex-1 flex flex-col bg-[#191B21] border border-[#33353B] rounded-xl p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-[#E2E2EA]">Daily Profit History</h2>
               <button
