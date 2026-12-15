@@ -264,6 +264,9 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [notifAlert]);
   const [focusP2pOrderId, setFocusP2pOrderId] = useState<string | null>(null);
+  // Order object handed straight to the P2P page so the room opens instantly
+  // (no blank/stale step) after actions like "View Order Details".
+  const [focusP2pOrderSeed, setFocusP2pOrderSeed] = useState<P2POrder | null>(null);
   const [newOrderAlert, setNewOrderAlert] = useState<P2POrder | null>(null);
   const [acceptedOrderAlert, setAcceptedOrderAlert] = useState<P2POrder | null>(null);
   const [focusP2pChat, setFocusP2pChat] = useState(false);
@@ -1807,6 +1810,7 @@ export default function App() {
               const id = acceptedOrderAlert.id;
               setAcceptedOrderAlert(null);
               setFocusP2pChat(false);
+              setFocusP2pOrderSeed(acceptedOrderAlert);
               setFocusP2pOrderId(id);
               setActiveTab('p2p');
             }}
@@ -1814,6 +1818,7 @@ export default function App() {
               const id = acceptedOrderAlert.id;
               setAcceptedOrderAlert(null);
               setFocusP2pChat(true);
+              setFocusP2pOrderSeed(acceptedOrderAlert);
               setFocusP2pOrderId(id);
               setActiveTab('p2p');
             }}
@@ -2023,7 +2028,11 @@ export default function App() {
                 onOpenWallet={() => setActiveTab('funding')}
                 liveSignal={p2pSignal}
                 focusOrderId={focusP2pOrderId}
-                onClearFocusOrder={() => setFocusP2pOrderId(null)}
+                focusOrderSeed={focusP2pOrderSeed}
+                onClearFocusOrder={() => {
+                  setFocusP2pOrderId(null);
+                  setFocusP2pOrderSeed(null);
+                }}
                 focusChat={focusP2pChat}
                 onClearFocusChat={() => setFocusP2pChat(false)}
                 onOpenSupportChat={() => setActiveTab('support')}

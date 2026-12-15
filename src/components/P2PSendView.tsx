@@ -44,6 +44,8 @@ interface P2PSendViewProps {
   onOpenWallet?: () => void;
   liveSignal?: P2PLiveSignal | null;
   focusOrderId?: string | null;
+  /** Freshly known order (e.g. right after accepting) — opens the room instantly. */
+  focusOrderSeed?: P2POrder | null;
   onClearFocusOrder?: () => void;
   focusChat?: boolean;
   onClearFocusChat?: () => void;
@@ -654,6 +656,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   onOpenWallet,
   liveSignal = null,
   focusOrderId = null,
+  focusOrderSeed = null,
   onClearFocusOrder,
   focusChat = false,
   onClearFocusChat,
@@ -840,6 +843,21 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   useEffect(() => {
     if (!focusOrderId) return;
     setActiveSection('ORDERS');
+    // A freshly accepted/created order is already in hand: open the room with
+    // it immediately instead of waiting a network round trip, which otherwise
+    // showed a blank P2P page (or a stale order) right after "View Order Details".
+    if (focusOrderSeed && focusOrderSeed.id === focusOrderId) {
+      setActiveOrderRoom(focusOrderSeed);
+      setOrders((prev) =>
+        prev.some((o) => o.id === focusOrderSeed.id)
+          ? prev.map((o) => (o.id === focusOrderSeed.id ? focusOrderSeed : o))
+          : [focusOrderSeed, ...prev],
+      );
+      if (focusChat) setPendingChatOpen(true);
+      onClearFocusOrder?.();
+      onClearFocusChat?.();
+      return;
+    }
     const existing = orders.find((o) => o.id === focusOrderId);
     if (existing) {
       setActiveOrderRoom(existing);
@@ -859,7 +877,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
         })
         .catch(() => {});
     }
-  }, [focusOrderId, orders, focusChat]);
+  }, [focusOrderId, focusOrderSeed, orders, focusChat]);
 
   // Real-time WebSocket updates for orders list & active order room
   useEffect(() => {

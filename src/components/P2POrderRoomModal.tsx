@@ -474,6 +474,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const amBuyer = order.buyer_id === user.id;
   const amSeller = order.seller_id === user.id;
   const sellerAcceptedMessage = messages.find((m) => isAcceptedSystemMessage(m));
+  // The accept endpoint stamps expires_at, so a live timer means the order was
+  // already accepted even before the chat history finishes loading. Without
+  // this the seller briefly saw the "Accept Order" button again on open.
+  const sellerHasAccepted = Boolean(sellerAcceptedMessage) || Boolean(order.expires_at);
   const showSellerAcceptedBanner = Boolean(
     amBuyer && sellerAcceptedMessage && order.status === 'ESCROW_LOCKED'
   );
@@ -2700,7 +2704,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
               {amSeller && order.status === 'ESCROW_LOCKED' && (
                 <div className="space-y-2.5">
-                  {!sellerAcceptedMessage ? (
+                  {!sellerHasAccepted ? (
                     <button
                       type="button"
                       disabled={acceptingOrder}
@@ -2727,7 +2731,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     <Lock className="w-4 h-4" />
                     Confirm &amp; Release Crypto
                   </button>
-                  {!sellerAcceptedMessage && (
+                  {!sellerHasAccepted && (
                     <button
                       type="button"
                       disabled={decliningOrder}
@@ -2813,12 +2817,12 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-col gap-2">
                     <button
                       type="button"
                       disabled={busyAction}
                       onClick={() => setShowReleaseSecurity(true)}
-                      className="flex-1 h-10 px-4 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#111319] font-bold rounded-lg transition-colors whitespace-nowrap"
+                      className="w-full h-10 px-4 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 text-[#111319] font-bold rounded-lg transition-colors whitespace-nowrap"
                     >
                       Confirm &amp; Release {formatUsd(order.amount_vusd)} USDT
                     </button>
@@ -2826,7 +2830,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowDisputeView(true)}
-                        className="h-10 px-3.5 border border-[#ff3b3b]/40 bg-[#ff3b3b]/10 hover:bg-[#ff3b3b]/20 text-[#ff3b3b] font-semibold rounded-lg whitespace-nowrap"
+                        className="w-full h-10 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#ff3b3b] hover:bg-[#e22f2f] active:scale-[0.99] text-white text-xs font-bold transition-colors"
                       >
                         Not Received (Dispute)
                       </button>
