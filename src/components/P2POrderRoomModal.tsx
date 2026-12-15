@@ -3007,8 +3007,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <span className="text-[#E2E2EA] font-medium font-mono-tabular">
                   {formatFiatAmount(order.fiat_total, cur)} {cur}
                 </span>{' '}
-                via <span className="text-[#E2E2EA] font-medium">{order.payment_method}</span> and tap Transferred,
-                Notify Seller.
+                via <span className="text-[#E2E2EA] font-medium">{order.payment_method}</span> and tap Payment Has
+                Been Completed.
               </p>
             </div>
 
