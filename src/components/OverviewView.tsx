@@ -1089,7 +1089,20 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     </span>
                     <span className="text-[14px] leading-[20px] font-semibold text-on-surface-variant">USDT</span>
                   </div>
-                  <div className="flex items-center gap-2 flex-wrap mt-2">
+                  {!hideBalance && countryShortCode && countryShortCode !== 'USD' && (
+                    <div className="text-[12px] leading-[16px] font-mono-tabular text-on-surface-variant mt-2">
+                      ≈{' '}
+                      {formatFiatAmount(
+                        totalEquity *
+                          (countryShortCode === 'BDT'
+                            ? usdtBdtRate
+                            : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
+                        countryShortCode
+                      )}{' '}
+                      {countryShortCode}
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2 flex-wrap mt-1.5">
                     <span className="text-[12px] leading-[16px] text-on-surface-variant">Live PnL</span>
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] leading-[16px] font-semibold font-mono-tabular ${
@@ -1102,19 +1115,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
                     </span>
                   </div>
-                  {!hideBalance && countryShortCode && countryShortCode !== 'USD' && (
-                    <div className="text-[12px] leading-[16px] font-mono-tabular text-on-surface-variant mt-1.5">
-                      ≈{' '}
-                      {formatFiatAmount(
-                        totalEquity *
-                          (countryShortCode === 'BDT'
-                            ? usdtBdtRate
-                            : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
-                        countryShortCode
-                      )}{' '}
-                      {countryShortCode}
-                    </div>
-                  )}
                 </div>
                 <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#171717] border border-white/[0.08] shrink-0">
                   <span className="material-symbols-outlined text-[16px] text-[#F0B90B]">account_balance_wallet</span>
