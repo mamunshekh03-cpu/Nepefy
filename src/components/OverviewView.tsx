@@ -709,96 +709,118 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
       <div className="lg:hidden flex flex-col w-full gap-4">
         {/* Total Balance summary card */}
-        <section className="rounded-xl border border-outline-variant/60 bg-surface-container p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">Total Portfolio Value</span>
-              <button
-                type="button"
-                onClick={() => setHideBalance((v) => !v)}
-                aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                className="flex items-center justify-center text-on-surface-variant transition-colors active:scale-95 hover:text-on-surface"
-              >
-                <span className="material-symbols-outlined text-[16px] leading-none">
-                  {hideBalance ? 'visibility_off' : 'visibility'}
+        <section className="rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-[14px] leading-[20px] font-semibold text-on-surface-variant">Total Portfolio Balance</span>
+                <button
+                  type="button"
+                  onClick={() => setHideBalance((v) => !v)}
+                  aria-label={hideBalance ? 'Show balances' : 'Hide balances'}
+                  title={hideBalance ? 'Show balances' : 'Hide balances'}
+                  className="p-1 rounded-md text-on-surface-variant hover:text-[#F0B90B] hover:bg-[#171717] transition-colors cursor-pointer"
+                >
+                  {hideBalance ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <div className="flex items-baseline gap-2.5 mt-2">
+                <span className="text-[32px] leading-[40px] font-bold tracking-tight text-on-surface font-mono-tabular">
+                  {maskBalance(`$${formatUsd(totalEquity)}`)}
                 </span>
-              </button>
-            </div>
-            <span className="rounded-full bg-surface-high px-2 py-0.5 text-[11px] leading-[14px] font-medium text-on-surface-variant">
-              USDT
-            </span>
-          </div>
-
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-on-surface font-mono-tabular">
-              {maskBalance(`$${formatUsd(totalEquity)}`)}
-            </span>
-            <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">USDT</span>
-          </div>
-
-          <div className="mt-0.5 flex items-center gap-1 text-[12px] leading-[16px] text-on-surface-variant">
-            <span>≈</span>
-            <span className="font-semibold font-mono-tabular">
-              {hideBalance
-                ? '••••'
-                : `${formatFiatAmount(
+                <span className="text-[14px] leading-[20px] font-semibold text-on-surface-variant">USDT</span>
+              </div>
+              <div className="flex items-center gap-3 flex-wrap mt-2">
+                {btcEquivalent > 0 && (
+                  <span className="text-[12px] leading-[16px] text-on-surface-variant font-mono-tabular">
+                    ≈ {hideBalance ? '••••••' : `${btcEquivalent.toFixed(6)} BTC`}
+                  </span>
+                )}
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] leading-[16px] font-semibold font-mono-tabular ${
+                    todayPnl >= 0 ? 'bg-[#3FE397]/10 text-[#3FE397]' : 'bg-[#ff3b3b]/10 text-[#ff3b3b]'
+                  }`}
+                >
+                  {todayPnl >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+                  {hideBalance
+                    ? '••••'
+                    : `${formatSignedUsd(todayPnl)} (${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%) 24h`}
+                </span>
+              </div>
+              {!hideBalance && countryShortCode && countryShortCode !== 'USD' && (
+                <div className="text-[12px] leading-[16px] font-mono-tabular text-on-surface-variant mt-1.5">
+                  ≈{' '}
+                  {formatFiatAmount(
                     totalEquity *
                       (countryShortCode === 'BDT'
                         ? usdtBdtRate
                         : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
                     countryShortCode
-                  )} ${countryShortCode}`}
-            </span>
+                  )}{' '}
+                  {countryShortCode}
+                </div>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#171717] border border-white/[0.08] shrink-0">
+              <span className="material-symbols-outlined text-[16px] text-[#F0B90B]">account_balance_wallet</span>
+              <span className="text-[11px] leading-[14px] font-semibold text-on-surface whitespace-nowrap">Spot + Earn</span>
+            </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-2">
-            <span className="text-[12px] leading-[16px] text-on-surface-variant">Live PnL</span>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] leading-[16px] font-semibold font-mono-tabular ${
-                livePnl >= 0 ? 'bg-secondary-container/15 text-secondary' : 'bg-error-container/30 text-error'
-              }`}
+          <div className="grid grid-cols-3 gap-2 mt-4 py-3 px-3 rounded-xl bg-[#111111] border border-white/[0.06]">
+            <div className="min-w-0">
+              <div className="text-[11px] leading-[14px] font-semibold text-on-surface-variant truncate">Main Balance</div>
+              <div className="text-[14px] leading-[20px] font-semibold text-on-surface font-mono-tabular mt-0.5 truncate">
+                {maskBalance(`$${formatUsd(user.main_balance)}`)}
+              </div>
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] leading-[14px] font-semibold text-on-surface-variant truncate">Earn &amp; Vaults</div>
+              <div className="text-[14px] leading-[20px] font-semibold text-[#3FE397] font-mono-tabular mt-0.5 truncate">
+                {maskBalance(`$${formatUsd(activeStakedPrincipal + Number(user.profit_balance || 0))}`)}
+              </div>
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] leading-[14px] font-semibold text-on-surface-variant truncate">Escrow Hold</div>
+              <div className="text-[14px] leading-[20px] font-semibold text-[#F0B90B] font-mono-tabular mt-0.5 truncate">
+                {maskBalance(`$${formatUsd(user.locked_balance)}`)}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 mt-4">
+            <button
+              type="button"
+              onClick={() => onNavigate('funding', 'DEPOSIT')}
+              className="h-11 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-[13px] font-bold transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
             >
-              <span className="material-symbols-outlined text-[14px] leading-none">
-                {livePnl >= 0 ? 'trending_up' : 'trending_down'}
-              </span>
-              {hideBalance
-                ? '••••'
-                : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
-            </span>
-          </div>
-
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {(
-              [
-                {
-                  label: 'Deposit',
-                  tab: 'funding',
-                  arg: 'DEPOSIT',
-                  className: 'bg-primary-container text-on-primary-container',
-                },
-                {
-                  label: 'Withdraw',
-                  tab: 'funding',
-                  arg: 'WITHDRAW',
-                  className: 'bg-surface-high border border-outline-variant/60 text-on-surface',
-                },
-                {
-                  label: 'Send',
-                  tab: 'funding',
-                  arg: 'SEND',
-                  className: 'bg-surface-high border border-outline-variant/60 text-on-surface',
-                },
-              ] as Array<{ label: string; tab: string; arg?: string; className: string }>
-            ).map((action) => (
-              <button
-                key={action.label}
-                type="button"
-                onClick={() => onNavigate(action.tab, action.arg)}
-                className={`flex h-11 items-center justify-center rounded-lg text-[14px] leading-[20px] font-semibold transition-transform active:scale-95 ${action.className}`}
-              >
-                {action.label}
-              </button>
-            ))}
+              <ArrowDownToLine className="w-4 h-4 shrink-0" />
+              Deposit
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('funding', 'WITHDRAW')}
+              className="h-11 rounded-lg bg-[#171717] hover:bg-[#262626] border border-white/[0.08] text-on-surface text-[13px] font-semibold transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
+            >
+              <ArrowUpRight className="w-4 h-4 shrink-0" />
+              Withdraw
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('p2p')}
+              className="h-11 rounded-lg bg-[#171717] hover:bg-[#262626] border border-white/[0.08] text-on-surface text-[13px] font-semibold transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
+            >
+              <ArrowLeftRight className="w-4 h-4 shrink-0" />
+              P2P Escrow
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('spot')}
+              className="h-11 rounded-lg bg-[#171717] hover:bg-[#262626] border border-white/[0.08] text-on-surface text-[13px] font-semibold transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
+            >
+              <TrendingUp className="w-4 h-4 shrink-0" />
+              Spot Trade
+            </button>
           </div>
         </section>
 
@@ -1151,7 +1173,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="grid grid-cols-4 gap-3">
               <button
                 type="button"
-                onClick={() => onNavigate('funding')}
+                onClick={() => onNavigate('funding', 'DEPOSIT')}
                 className="h-11 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-[13px] font-bold transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
               >
                 <ArrowDownToLine className="w-4 h-4 shrink-0" />
@@ -1159,7 +1181,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('funding')}
+                onClick={() => onNavigate('funding', 'WITHDRAW')}
                 className="h-11 rounded-lg bg-[#171717] hover:bg-[#262626] border border-white/[0.08] text-on-surface text-[13px] font-semibold transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
               >
                 <ArrowUpRight className="w-4 h-4 shrink-0" />
