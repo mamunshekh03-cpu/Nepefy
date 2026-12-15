@@ -1072,7 +1072,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[14px] leading-[20px] font-semibold text-on-surface-variant">Total Portfolio Balance</span>
+                    <span className="text-[14px] leading-[20px] font-semibold text-on-surface-variant">Estimated Total Balance</span>
                     <button
                       type="button"
                       onClick={() => setHideBalance((v) => !v)}
@@ -1089,20 +1089,27 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     </span>
                     <span className="text-[14px] leading-[20px] font-semibold text-on-surface-variant">USDT</span>
                   </div>
-                  {!hideBalance && countryShortCode && countryShortCode !== 'USD' && (
-                    <div className="text-[12px] leading-[16px] font-mono-tabular text-on-surface-variant mt-2">
-                      ≈{' '}
-                      {formatFiatAmount(
-                        totalEquity *
-                          (countryShortCode === 'BDT'
-                            ? usdtBdtRate
-                            : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
-                        countryShortCode
-                      )}{' '}
-                      {countryShortCode}
-                    </div>
-                  )}
-                  <div className="flex items-center gap-2 flex-wrap mt-1.5">
+                  <div className="flex items-center gap-3 flex-wrap mt-2">
+                    {btcEquivalent > 0 && (
+                      <span className="text-[12px] leading-[16px] text-on-surface-variant font-mono-tabular">
+                        ≈ {hideBalance ? '••••••' : `${btcEquivalent.toFixed(6)} BTC`}
+                      </span>
+                    )}
+                    {!hideBalance && countryShortCode && countryShortCode !== 'USD' && (
+                      <span className="text-[12px] leading-[16px] font-semibold text-[#3FE397] font-mono-tabular">
+                        ≈{' '}
+                        {formatFiatAmount(
+                          totalEquity *
+                            (countryShortCode === 'BDT'
+                              ? usdtBdtRate
+                              : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
+                          countryShortCode
+                        )}{' '}
+                        {countryShortCode}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap mt-2">
                     <span className="text-[12px] leading-[16px] text-on-surface-variant">Live PnL</span>
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] leading-[16px] font-semibold font-mono-tabular ${
