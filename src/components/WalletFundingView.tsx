@@ -276,6 +276,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [depChannelTab, setDepChannelTab] = useState<'Binance' | 'Bybit' | 'On-Chain'>('Binance');
   const [hideSmallBalances, setHideSmallBalances] = useState(false);
   const [assetSearch, setAssetSearch] = useState('');
+  const [desktopAssetTab, setDesktopAssetTab] = useState<'OVERVIEW' | 'SPOT' | 'FUNDING' | 'EARN'>('OVERVIEW');
   const [showAllMobileTx, setShowAllMobileTx] = useState(false);
   const [submittedDepositReceipt, setSubmittedDepositReceipt] = useState<{
     amount: number;
@@ -2135,89 +2136,447 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         )}
       </div>
 
-      <div className="hidden lg:flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-[#E2E2EA]">Wallet</h2>
-          <p className="mt-1 text-xs text-[#9B8F79]">Manage your balances, funding and recent activity.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => switchMode('DEPOSIT')}
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-[#F0B90B] px-3.5 text-xs font-bold text-[#000000] hover:bg-[#FFD87F]"
-          >
-            <ArrowDownLeft className="h-4 w-4" />
-            Deposit
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode('WITHDRAW')}
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#262626] bg-[#0d0d0d] px-3.5 text-xs font-semibold text-[#E2E2EA] hover:border-[#F0B90B]/50"
-          >
-            <ArrowUpRight className="h-4 w-4 text-[#ff3b3b]" />
-            Withdraw
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode('SEND')}
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#262626] bg-[#0d0d0d] px-3.5 text-xs font-semibold text-[#E2E2EA] hover:border-[#F0B90B]/50"
-          >
-            <Send className="h-4 w-4 text-[#F0B90B]" />
-            Send
-          </button>
-        </div>
-      </div>
+      {/* DESKTOP WALLET PAGE (>= 1024px) */}
+      {(() => {
+        const totalWalletEquity =
+          user.main_balance +
+          spotTradingBalance +
+          presalePrincipal +
+          activeStakePrincipal +
+          Number(user.profit_balance || 0) +
+          user.locked_balance +
+          user.claimable_balance;
+        const fundingVal = user.main_balance + user.locked_balance + user.claimable_balance;
+        const earnVal = activeStakePrincipal + Number(user.profit_balance || 0);
+        const safeTotal = totalWalletEquity > 0 ? totalWalletEquity : 1;
+        const pctFunding = (fundingVal / safeTotal) * 100;
+        const pctSpot = (spotTradingBalance / safeTotal) * 100;
+        const pctEarn = (earnVal / safeTotal) * 100;
+        const pctIpo = (presalePrincipal / safeTotal) * 100;
+        const btcMarket = markets.find((m) => m.base_asset === 'BTC');
+        const btcPrice = Number(btcMarket?.current_price || 0);
+        const btcEquiv = btcPrice > 0 ? totalWalletEquity / btcPrice : 0;
 
-      {/* Wallet balance categories (Desktop >= 1024px) */}
-      <div className="hidden lg:grid grid-cols-5 border border-[#262626] rounded-lg bg-[#0a0a0a] divide-x divide-[#262626]">
-        <div className="px-4 py-3 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[#9B8F79]">
-              <CryptoIcon symbol="USDT" className="w-4 h-4 shrink-0" />
-              <span className="truncate">Spot Trading</span>
+        type DeskAssetRow = {
+          key: string;
+          symbol: string;
+          name: string;
+          network: string;
+          total: string;
+          available: string;
+          locked: string;
+          usdValue: number;
+          changePct: number | null;
+          category: 'SPOT' | 'FUNDING' | 'EARN';
+        };
+        const deskRows: DeskAssetRow[] = [
+          {
+            key: 'desk-usdt',
+            symbol: 'USDT',
+            name: 'TetherUS',
+            network: 'Binance Pay · Bybit Internal',
+            total: formatUsd(fundingVal),
+            available: formatUsd(user.main_balance),
+            locked: formatUsd(user.locked_balance),
+            usdValue: fundingVal,
+            changePct: 0,
+            category: 'FUNDING',
+          },
+          ...holdings.map((h) => {
+            const m = markets.find((x) => x.base_asset === h.asset);
+            const liveP = livePriceByAsset.get(h.asset) ?? h.avg_entry_price;
+            const usdVal = Number(h.quantity || 0) * Number(liveP || 0);
+            return {
+              key: `desk-spot-${h.asset}`,
+              symbol: h.asset,
+              name: m?.name || `${h.asset} Spot`,
+              network: `${h.asset} Spot Wallet`,
+              total: Number(h.quantity || 0).toFixed(4),
+              available: Number(h.quantity || 0).toFixed(4),
+              locked: '0.0000',
+              usdValue: usdVal,
+              changePct: m ? Number(m.change_24h_pct || 0) : 0,
+              category: 'SPOT' as const,
+            };
+          }),
+          ...(earnVal + presalePrincipal > 0
+            ? [
+                {
+                  key: 'desk-earn',
+                  symbol: 'USDT',
+                  name: 'Staking & IPO Vaults',
+                  network: 'Locked Principal & Accrued Yield',
+                  total: formatUsd(earnVal + presalePrincipal),
+                  available: formatUsd(Number(user.profit_balance || 0)),
+                  locked: formatUsd(activeStakePrincipal + presalePrincipal),
+                  usdValue: earnVal + presalePrincipal,
+                  changePct: null,
+                  category: 'EARN' as const,
+                },
+              ]
+            : []),
+        ];
+
+        const q = assetSearch.trim().toLowerCase();
+        const filteredDeskRows = deskRows.filter((row) => {
+          if (desktopAssetTab !== 'OVERVIEW' && row.category !== desktopAssetTab) return false;
+          if (q && !row.symbol.toLowerCase().includes(q) && !row.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const jumpToTerminal = (mode: 'DEPOSIT' | 'WITHDRAW' | 'SEND') => {
+          switchMode(mode);
+          document.getElementById('desktop-funding-terminal')?.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        return (
+          <div className="hidden lg:flex flex-col gap-5">
+            {/* Page Title & Action Bar */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-3">
+                  <h1 className="text-2xl font-bold text-[#E2E2EA]">Wallet &amp; Asset Vault</h1>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0d0d0d] border border-[#262626] text-[11px] font-medium ${
+                      user.kyc_status === 'VERIFIED' ? 'text-[#3FE397]' : 'text-[#F0B90B]'
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        user.kyc_status === 'VERIFIED' ? 'bg-[#3FE397]' : 'bg-[#F0B90B]'
+                      }`}
+                    />
+                    {user.kyc_status === 'VERIFIED' ? 'KYC Verified' : 'Standard Account'}
+                  </span>
+                </div>
+                <p className="text-xs text-[#9B8F79]">
+                  Unified custody across Main Wallet, Spot Trading, IPO, and Staking Vaults
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => jumpToTerminal('DEPOSIT')}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#F0B90B] text-[#000000] text-xs font-bold hover:bg-[#FFD87F] transition-colors"
+                >
+                  <ArrowDownLeft className="w-4 h-4" />
+                  <span>Deposit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => jumpToTerminal('WITHDRAW')}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] text-xs font-semibold hover:border-[#F0B90B]/50 transition-colors"
+                >
+                  <ArrowUpRight className="w-4 h-4 text-[#ff3b3b]" />
+                  <span>Withdraw</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => jumpToTerminal('SEND')}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] text-xs font-semibold hover:border-[#F0B90B]/50 transition-colors"
+                >
+                  <Send className="w-4 h-4 text-[#F0B90B]" />
+                  <span>Send UID</span>
+                </button>
+              </div>
             </div>
-            <div className="mt-1 text-lg font-bold font-mono-tabular text-[#E2E2EA]">
-              ${formatUsd(spotTradingBalance)}
-            </div>
-            <div className="mt-0.5 text-[10px] font-mono-tabular text-[#3FE397]">
-              Live market value
-            </div>
-          </div>
-          {displayCurrency !== 'USD' && (
-            <div className="text-xs font-mono-tabular text-[#9B8F79] text-right shrink-0">
-              ≈ {formatFiatAmount(spotTradingBalance * fiatRatePerUsdt, displayCurrency)} {displayCurrency}
-            </div>
-          )}
-        </div>
 
-        <div className="px-4 py-3">
-          <div className="text-xs font-medium text-[#9B8F79]">IPO</div>
-          <div className="mt-1 text-lg font-bold font-mono-tabular text-[#E2E2EA]">
-            ${formatUsd(presalePrincipal)}
-          </div>
-        </div>
+            {/* Top Summary Grid: Total Balance + Wallet Allocation + Limits & Security */}
+            <section className="grid grid-cols-12 gap-4 items-stretch">
+              {/* Total Balance Card */}
+              <div className="col-span-5 bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 flex flex-col justify-between gap-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-[#D3C5AC]">Estimated Total Balance</span>
+                      <button
+                        type="button"
+                        onClick={() => setHideBalance((v) => !v)}
+                        aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
+                        className="text-[#9B8F79] hover:text-[#E2E2EA] transition-colors"
+                      >
+                        {hideBalance ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-[30px] leading-[36px] font-bold text-[#E2E2EA] font-mono-tabular">
+                        {hideBalance ? '••••••••' : `$${formatUsd(totalWalletEquity)}`}
+                      </span>
+                      <span className="text-xs font-semibold text-[#9B8F79]">USDT</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs text-[#9B8F79] font-mono-tabular">
+                      <span>
+                        {hideBalance
+                          ? '≈ ••••••••'
+                          : btcEquiv > 0
+                            ? `≈ ${btcEquiv.toFixed(6)} BTC`
+                            : displayCurrency === 'USD'
+                              ? `≈ $${formatUsd(totalWalletEquity)} USD`
+                              : `≈ ${formatFiatAmount(totalWalletEquity * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
+                      </span>
+                      {displayCurrency !== 'USD' && !hideBalance && (
+                        <span className="text-[#3FE397]">
+                          ≈ {formatFiatAmount(totalWalletEquity * fiatRatePerUsdt, displayCurrency)} {displayCurrency}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <span className="w-10 h-10 rounded-lg bg-[#0d0d0d] border border-[#262626] flex items-center justify-center text-[#F0B90B] shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
+                  </span>
+                </div>
 
-        <div className="px-4 py-3 bg-[#3FE397]/5">
-          <div className="text-xs font-medium text-[#D3C5AC]">Stake</div>
-          <div className="mt-1 text-lg font-bold font-mono-tabular text-[#3FE397]">
-            ${formatUsd(activeStakePrincipal + Number(user.profit_balance || 0))}
-          </div>
-        </div>
+                <div className="grid grid-cols-3 gap-3 pt-3.5 border-t border-[#262626]">
+                  <div>
+                    <div className="text-[11px] text-[#9B8F79]">Available Now</div>
+                    <div className="text-sm font-semibold text-[#E2E2EA] font-mono-tabular mt-0.5">
+                      {hideBalance ? '••••••' : `$${formatUsd(user.main_balance)}`}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-[#9B8F79]">Locked / Escrow</div>
+                    <div className="text-sm font-semibold text-[#F0B90B] font-mono-tabular mt-0.5">
+                      {hideBalance ? '••••••' : `$${formatUsd(user.locked_balance)}`}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-[#9B8F79]">Profit &amp; Claimable</div>
+                    <div className="text-sm font-semibold text-[#3FE397] font-mono-tabular mt-0.5">
+                      {hideBalance
+                        ? '••••••'
+                        : `+$${formatUsd(Number(user.profit_balance || 0) + user.claimable_balance)}`}
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-        <div className="px-4 py-3 bg-[#0d0d0d]">
-          <div className="text-xs font-medium text-[#9B8F79]">Locked Funds</div>
-          <div className="mt-1 text-lg font-bold font-mono-tabular text-[#E2E2EA]">
-            ${formatUsd(user.locked_balance)}
-          </div>
-        </div>
+              {/* Wallet Allocation Breakdown */}
+              <div className="col-span-4 bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 flex flex-col justify-between gap-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-semibold text-[#E2E2EA]">Wallet Allocation</h2>
+                  <span className="text-[11px] text-[#9B8F79]">4 Accounts</span>
+                </div>
 
-        <div className="px-4 py-3">
-          <div className="text-xs font-medium text-[#9B8F79]">Claimable</div>
-          <div className="mt-1 text-lg font-bold font-mono-tabular text-[#F0B90B]">
-            ${formatUsd(user.claimable_balance)}
+                <div className="w-full h-2.5 rounded-full bg-[#262626] overflow-hidden flex">
+                  <div className="h-full bg-[#F0B90B]" style={{ width: `${pctFunding}%` }} />
+                  <div className="h-full bg-[#3FE397]" style={{ width: `${pctSpot}%` }} />
+                  <div className="h-full bg-[#FFD87F]" style={{ width: `${pctEarn}%` }} />
+                  <div className="h-full bg-[#9B8F79]" style={{ width: `${pctIpo}%` }} />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="p-2.5 rounded-lg bg-[#0d0d0d] border border-[#262626]">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#9B8F79]">Main &amp; Funding</span>
+                      <span className="text-[#F0B90B] font-mono-tabular">{pctFunding.toFixed(1)}%</span>
+                    </div>
+                    <div className="text-xs font-semibold text-[#E2E2EA] font-mono-tabular mt-0.5">
+                      {hideBalance ? '••••' : `$${formatUsd(fundingVal)}`}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#0d0d0d] border border-[#262626]">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#9B8F79]">Spot Trading</span>
+                      <span className="text-[#3FE397] font-mono-tabular">{pctSpot.toFixed(1)}%</span>
+                    </div>
+                    <div className="text-xs font-semibold text-[#E2E2EA] font-mono-tabular mt-0.5">
+                      {hideBalance ? '••••' : `$${formatUsd(spotTradingBalance)}`}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#0d0d0d] border border-[#262626]">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#9B8F79]">Earn &amp; Staking</span>
+                      <span className="text-[#FFD87F] font-mono-tabular">{pctEarn.toFixed(1)}%</span>
+                    </div>
+                    <div className="text-xs font-semibold text-[#E2E2EA] font-mono-tabular mt-0.5">
+                      {hideBalance ? '••••' : `$${formatUsd(earnVal)}`}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#0d0d0d] border border-[#262626]">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#9B8F79]">Coin IPO</span>
+                      <span className="text-[#9B8F79] font-mono-tabular">{pctIpo.toFixed(1)}%</span>
+                    </div>
+                    <div className="text-xs font-semibold text-[#E2E2EA] font-mono-tabular mt-0.5">
+                      {hideBalance ? '••••' : `$${formatUsd(presalePrincipal)}`}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Limits & Security Card */}
+              <div className="col-span-3 bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 flex flex-col justify-between gap-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-semibold text-[#E2E2EA]">Limits &amp; Security</h2>
+                  <ShieldCheck className="w-5 h-5 text-[#3FE397]" />
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#9B8F79]">Withdraw Range</span>
+                      <span className="text-[#E2E2EA] font-mono-tabular">
+                        ${formatUsd(minWithdrawUsd, 0)} – ${formatUsd(maxWithdrawUsd, 0)}
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-[#262626] overflow-hidden">
+                      <div className="h-full bg-[#3FE397]" style={{ width: '100%' }} />
+                    </div>
+                    <span className="text-[11px] text-[#9B8F79] font-mono-tabular">
+                      Withdraw Fee: ${formatUsd(withdrawFeeUsd)} · Send Fee: ${formatUsd(sendFeeUsd)}
+                    </span>
+                  </div>
+
+                  <div className="pt-3 border-t border-[#262626] flex flex-col gap-2 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#9B8F79]">2FA Authenticator</span>
+                      <span className={`font-medium ${user.two_fa_enabled ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}>
+                        {user.two_fa_enabled ? 'Active' : 'Not Enabled'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#9B8F79]">Account UID</span>
+                      <span className="font-medium text-[#E2E2EA] font-mono-tabular">{user.uid || user.id}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Asset Holdings Table */}
+            <section className="bg-[#0a0a0a] border border-[#262626] rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#262626] flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                  {(
+                    [
+                      { key: 'OVERVIEW', label: `All Assets (${deskRows.length})` },
+                      { key: 'SPOT', label: 'Spot' },
+                      { key: 'FUNDING', label: 'Funding / Main' },
+                      { key: 'EARN', label: 'Earn & Staking' },
+                    ] as const
+                  ).map((tab) => {
+                    const active = desktopAssetTab === tab.key;
+                    return (
+                      <button
+                        key={`desk-tab-${tab.key}`}
+                        type="button"
+                        onClick={() => setDesktopAssetTab(tab.key)}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                          active
+                            ? 'bg-[#171717] border border-[#F0B90B]/40 text-[#F0B90B]'
+                            : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <input
+                  type="text"
+                  value={assetSearch}
+                  onChange={(e) => setAssetSearch(e.target.value)}
+                  placeholder="Search coin (BTC, USDT...)"
+                  className="px-3.5 py-1.5 rounded-lg bg-[#0d0d0d] border border-[#262626] text-[#E2E2EA] placeholder:text-[#9B8F79] text-xs focus:outline-none focus:border-[#F0B90B] w-60"
+                />
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#262626] bg-[#0d0d0d] text-xs font-medium text-[#9B8F79]">
+                      <th className="px-5 py-3">Coin / Account</th>
+                      <th className="px-5 py-3 text-right">Total Balance</th>
+                      <th className="px-5 py-3 text-right">Available</th>
+                      <th className="px-5 py-3 text-right">Locked / Staked</th>
+                      <th className="px-5 py-3 text-right">USD Valuation</th>
+                      <th className="px-5 py-3 text-right">24h Change</th>
+                      <th className="px-5 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#262626] text-xs">
+                    {filteredDeskRows.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="px-5 py-8 text-center text-[#9B8F79]">
+                          No matching assets found.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredDeskRows.map((row) => (
+                        <tr key={row.key} className="hover:bg-[#0d0d0d] transition-colors">
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <CryptoIcon symbol={row.symbol} className="w-8 h-8 shrink-0" />
+                              <div>
+                                <div className="font-semibold text-[#E2E2EA] text-sm">{row.symbol}</div>
+                                <div className="text-[11px] text-[#9B8F79]">{row.network}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5 text-right font-mono-tabular text-[#E2E2EA]">
+                            {hideBalance ? '••••' : row.total}
+                          </td>
+                          <td className="px-5 py-3.5 text-right font-mono-tabular text-[#E2E2EA]">
+                            {hideBalance ? '••••' : row.available}
+                          </td>
+                          <td className="px-5 py-3.5 text-right font-mono-tabular text-[#9B8F79]">
+                            {hideBalance ? '••••' : row.locked}
+                          </td>
+                          <td className="px-5 py-3.5 text-right font-mono-tabular font-semibold text-[#E2E2EA]">
+                            {hideBalance ? '••••' : `$${formatUsd(row.usdValue)}`}
+                          </td>
+                          <td
+                            className={`px-5 py-3.5 text-right font-mono-tabular font-medium ${
+                              row.changePct === null
+                                ? 'text-[#9B8F79]'
+                                : row.changePct > 0
+                                  ? 'text-[#3FE397]'
+                                  : row.changePct < 0
+                                    ? 'text-[#ff3b3b]'
+                                    : 'text-[#9B8F79]'
+                            }`}
+                          >
+                            {row.changePct === null
+                              ? '—'
+                              : `${row.changePct > 0 ? '+' : ''}${row.changePct.toFixed(2)}%`}
+                          </td>
+                          <td className="px-5 py-3.5 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => jumpToTerminal('DEPOSIT')}
+                                className="px-2.5 py-1 rounded bg-[#171717] hover:bg-[#262626] text-[#F0B90B] text-[11px] font-semibold transition-colors"
+                              >
+                                Deposit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => jumpToTerminal('WITHDRAW')}
+                                className="px-2.5 py-1 rounded bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] text-[11px] font-semibold transition-colors"
+                              >
+                                Withdraw
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => jumpToTerminal('SEND')}
+                                className="px-2.5 py-1 rounded bg-[#171717] hover:bg-[#262626] text-[#9B8F79] hover:text-[#E2E2EA] text-[11px] font-semibold transition-colors"
+                              >
+                                Send
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           </div>
-        </div>
-      </div>
+        );
+      })()}
 
       {notice && notice.type === 'ok' && (
         <div
@@ -2239,7 +2598,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       )}
 
       {/* Two-column wallet terminal and settlement overview */}
-      <div className="hidden lg:grid lg:grid-cols-12 gap-4 items-start">
+      <div id="desktop-funding-terminal" className="hidden lg:grid lg:grid-cols-12 gap-4 items-start">
         {/* Funding terminal */}
         <section className="lg:col-span-7 border border-[#262626] rounded-lg bg-[#0a0a0a] overflow-hidden">
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d] gap-3">
