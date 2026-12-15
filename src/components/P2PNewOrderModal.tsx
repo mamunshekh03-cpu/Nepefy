@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { BellRing, Check, Clock, Copy, MessageSquare, ShieldCheck } from 'lucide-react';
+import React, { useState } from 'react';
+import { BellRing, Check, Copy, MessageSquare, ShieldCheck } from 'lucide-react';
 import { formatUsd } from '../lib/api';
 import { formatFiatAmount } from '../lib/currencies';
 import type { P2POrder } from '../types';
@@ -23,18 +23,8 @@ interface P2PNewOrderModalProps {
 export const P2PNewOrderModal: React.FC<P2PNewOrderModalProps> = ({ order, onAccept, onChat, onDismiss, onDecline }) => {
   const [copied, setCopied] = useState(false);
   const [declining, setDeclining] = useState(false);
-  const [nowMs, setNowMs] = useState(() => Date.now());
-
-  useEffect(() => {
-    const timer = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   const cur = String(order.fiat_currency || 'USD').toUpperCase();
-  const remainingMs = order.expires_at ? Math.max(0, Date.parse(order.expires_at) - nowMs) : 0;
-  const countdownLabel = `${String(Math.floor(remainingMs / 60000)).padStart(2, '0')}:${String(
-    Math.floor((remainingMs % 60000) / 1000),
-  ).padStart(2, '0')}`;
 
   const copyOrderId = () => {
     navigator.clipboard?.writeText(`#${order.id}`).catch(() => {});
@@ -129,14 +119,6 @@ export const P2PNewOrderModal: React.FC<P2PNewOrderModalProps> = ({ order, onAcc
             <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium">
               <span className="w-1.5 h-3.5 rounded-full bg-[#F0B90B]" />
               {order.payment_method}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[#9B8F79]">Time Limit</span>
-            <span className="inline-flex items-center gap-1.5 text-[#E2E2EA]">
-              <Clock className="w-3.5 h-3.5 text-[#F0B90B]" />
-              <span className="text-sm font-semibold font-mono-tabular">{countdownLabel}</span>
             </span>
           </div>
         </div>

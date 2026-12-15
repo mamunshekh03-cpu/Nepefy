@@ -790,7 +790,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       <span className="text-xs font-bold text-[#3FE397] font-mono-tabular">
                         {amBuyer ? 'Buy' : 'Sell'} {formatUsd(order.amount_vusd)} USDT
                       </span>
-                      {order.status === 'ESCROW_LOCKED' && (
+                      {order.status === 'ESCROW_LOCKED' && order.expires_at && (
                         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-semibold font-mono-tabular">
                           <Clock className="w-3 h-3" />
                           <span>{countdown.expired ? 'Expired' : countdown.label}</span>
@@ -2184,14 +2184,16 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0B90B]/15 border border-[#F0B90B]/30 text-[#F0B90B] text-[11px] font-semibold">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B] animate-pulse" />
-                        Awaiting Buyer Payment
+                        {order.expires_at ? 'Awaiting Buyer Payment' : 'Awaiting Your Acceptance'}
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#262626] text-[#F0B90B]">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span className="text-[11px] font-semibold font-mono-tabular">
-                          {countdown.expired ? '00:00' : countdown.label}
+                      {order.expires_at && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#262626] text-[#F0B90B]">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span className="text-[11px] font-semibold font-mono-tabular">
+                            {countdown.expired ? '00:00' : countdown.label}
+                          </span>
                         </span>
-                      </span>
+                      )}
                     </div>
                     <p className="text-xs leading-relaxed text-[#9B8F79]">
                       Waiting for{' '}
@@ -2539,7 +2541,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0B90B]/12 border border-[#F0B90B]/40 whitespace-nowrap">
                         <Clock className="w-3.5 h-3.5 text-[#F0B90B]" />
-                        {countdown.expired ? (
+                        {!order.expires_at ? (
+                          <span className="text-[11px] font-semibold text-[#F0B90B]">Starts after acceptance</span>
+                        ) : countdown.expired ? (
                           <span className="text-[11px] font-semibold text-[#F0B90B]">Window expired</span>
                         ) : (
                           <span className="text-[11px] text-[#D9B45B]">
@@ -2987,7 +2991,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <span className="inline-flex items-center gap-1.5 text-[#E2E2EA] font-medium">
                   <Clock className="w-3.5 h-3.5 text-[#F0B90B]" />
                   <span className="font-semibold font-mono-tabular">
-                    {formatCountdown(order.expires_at, nowMs).label}
+                    {order.expires_at ? formatCountdown(order.expires_at, nowMs).label : '--:--'}
                   </span>
                 </span>
               </div>

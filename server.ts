@@ -3500,7 +3500,8 @@ async function startServer() {
         const orderId = generateId('ORD');
         const now = new Date().toISOString();
         const windowMin = Number(offer.payment_window_min || 15);
-        const expiresAt = new Date(Date.now() + windowMin * 60 * 1000).toISOString();
+        // The payment countdown starts only when the seller accepts the request.
+        const expiresAt = null;
         const fiatTotal = Number((amt * offer.rate_usd).toFixed(2));
         const fiatCurrency = String(offer.fiat_currency || 'USD').toUpperCase();
         const paymentSnapshot = sellerPm ? JSON.stringify(sellerPm) : null;
@@ -3606,6 +3607,12 @@ async function startServer() {
         const seller = (await db.prepare('SELECT full_name FROM users WHERE id = ?').get(order.seller_id)) as {
           full_name: string;
         };
+        const offer = (await db.prepare('SELECT payment_window_min FROM p2p_offers WHERE id = ?').get(order.offer_id)) as
+          | { payment_window_min?: number }
+          | undefined;
+        const windowMin = Number(offer?.payment_window_min || 15);
+        const nowIso = new Date().toISOString();
+        const expiresAt = new Date(Date.now() + windowMin * 60 * 1000).toISOString();
         const fiatTotal = Number(order.fiat_total).toLocaleString('en-US', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
@@ -3616,11 +3623,11 @@ async function startServer() {
           senderId: null,
           senderRole: 'SYSTEM',
           msgType: 'SYSTEM',
-          body: `Order Accepted: ${seller.full_name} accepted your order. Send ${fiatTotal} ${cur} via ${order.payment_method} within the time limit, then tap Transferred, Notify Seller.`,
+          body: `Order Accepted: ${seller.full_name} accepted your order. Send ${fiatTotal} ${cur} via ${order.payment_method} within ${windowMin} minutes, then tap Transferred, Notify Seller.`,
         });
         await db
-          .prepare('UPDATE p2p_orders SET updated_at = ? WHERE id = ?')
-          .run(new Date().toISOString(), order.id);
+          .prepare('UPDATE p2p_orders SET expires_at = ?, updated_at = ? WHERE id = ?')
+          .run(expiresAt, nowIso, order.id);
         return { order: await getEnrichedP2POrder(order.id), messages: [acceptedMsg], alreadyAccepted: false };
       })();
 

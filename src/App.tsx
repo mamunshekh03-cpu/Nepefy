@@ -1747,8 +1747,15 @@ export default function App() {
               setNewOrderAlert(null);
               setAcceptedOrderAlert(ord);
               playNotificationSound('success');
-              // Tell the buyer their order was accepted (system chat message + notification).
-              apiFetch(`/api/p2p/orders/${ord.id}/accept`, { method: 'POST' }).catch(() => {});
+              // Accepting starts the payment countdown server-side; refresh the
+              // order so the confirmation sheet shows the real timer.
+              apiFetch<{ order?: P2POrder }>(`/api/p2p/orders/${ord.id}/accept`, { method: 'POST' })
+                .then((res) => {
+                  if (res.order) {
+                    setAcceptedOrderAlert((prev) => (prev && prev.id === ord.id ? res.order! : prev));
+                  }
+                })
+                .catch(() => {});
             }}
             onChat={() => {
               const id = newOrderAlert.id;
