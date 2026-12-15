@@ -2062,10 +2062,10 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 })}
               </div>
               {bottomTab === 'OPEN_ORDERS' && openOrdersTotalPnl.hasPnl && (
-                <span className="flex items-center gap-1.5 whitespace-nowrap text-[11px] leading-[14px]">
+                <span className="grid grid-cols-[64px_minmax(0,1fr)] items-baseline gap-1.5 whitespace-nowrap text-[11px] leading-[14px] min-w-[150px]">
                   <span className="font-medium text-on-surface-variant">Total PnL</span>
                   <span
-                    className={`font-bold font-mono-tabular ${
+                    className={`text-right font-bold font-mono-tabular ${
                       openOrdersTotalPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                     }`}
                   >
@@ -4457,10 +4457,10 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             ))}
           </div>
           {bottomTab === 'OPEN_ORDERS' && openOrdersTotalPnl.hasPnl && (
-            <div className="flex items-center gap-2 whitespace-nowrap py-2">
+            <div className="grid grid-cols-[70px_minmax(0,1fr)_60px] items-baseline gap-2 whitespace-nowrap py-2 min-w-[220px]">
               <span className="text-xs font-medium text-[#9B8F79]">Total PnL</span>
               <span
-                className={`text-sm font-bold font-mono-tabular ${
+                className={`text-right text-sm font-bold font-mono-tabular ${
                   openOrdersTotalPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                 }`}
               >
@@ -4469,7 +4469,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   : `-$${formatUsd(Math.abs(openOrdersTotalPnl.totalPnl))}`}
               </span>
               <span
-                className={`text-xs font-mono-tabular ${
+                className={`text-right text-xs font-mono-tabular ${
                   openOrdersTotalPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                 }`}
               >
@@ -4654,7 +4654,18 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 )}
               </div>
 
-              <table className="hidden md:table w-full text-left border-collapse">
+              <table className="hidden md:table w-full min-w-[1102px] table-fixed text-left border-collapse [&_td]:overflow-hidden">
+              <colgroup>
+                <col className="w-[140px]" />
+                <col className="w-[112px]" />
+                <col className="w-[58px]" />
+                <col className="w-[132px]" />
+                <col className="w-[124px]" />
+                <col className="w-[164px]" />
+                <col className="w-[112px]" />
+                <col className="w-[112px]" />
+                <col className="w-[148px]" />
+              </colgroup>
               <thead>
                 <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                   <th className="py-2.5 px-3.5">Date</th>
@@ -4777,7 +4788,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 type="button"
                                 disabled={isBusyRow}
                                 onClick={() => handleClosePosition(t.id)}
-                                className={`px-3 py-1.5 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 ${
+                                className={`w-[118px] truncate text-center px-3 py-1.5 text-white text-xs font-semibold font-mono-tabular rounded-lg transition-colors disabled:opacity-60 ${
                                   pnl >= 0
                                     ? 'bg-[#00C77E] hover:bg-[#00A96B]'
                                     : 'bg-[#ff3b3b] hover:bg-[#d92d2d]'
@@ -4869,7 +4880,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               type="button"
                               disabled={isBusyRow}
                               onClick={() => handleCloseSpotHolding(h.asset)}
-                              className={`px-3 py-1.5 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 ${
+                              className={`w-[118px] truncate text-center px-3 py-1.5 text-white text-xs font-semibold font-mono-tabular rounded-lg transition-colors disabled:opacity-60 ${
                                 livePnl >= 0
                                   ? 'bg-[#00C77E] hover:bg-[#00A96B]'
                                   : 'bg-[#ff3b3b] hover:bg-[#d92d2d]'
@@ -5135,7 +5146,16 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 })}
               </div>
 
-              <table className="hidden md:table w-full text-left border-collapse">
+              <table className="hidden md:table w-full min-w-[920px] table-fixed text-left border-collapse [&_td]:overflow-hidden">
+              <colgroup>
+                <col className="w-[168px]" />
+                <col className="w-[128px]" />
+                <col className="w-[108px]" />
+                <col className="w-[108px]" />
+                <col className="w-[124px]" />
+                <col className="w-[136px]" />
+                <col className="w-[148px]" />
+              </colgroup>
               <thead>
                 <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                   <th className="py-2.5 px-3.5">Asset</th>
@@ -5213,7 +5233,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           type="button"
                           disabled={isBusyRow}
                           onClick={() => handleCloseSpotHolding(h.asset)}
-                          className={`px-3 py-1 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 ${
+                          className={`w-[118px] truncate text-center px-3 py-1 text-white text-xs font-semibold font-mono-tabular rounded-lg transition-colors disabled:opacity-60 ${
                             livePnl >= 0
                               ? 'bg-[#00C77E] hover:bg-[#00A96B]'
                               : 'bg-[#ff3b3b] hover:bg-[#d92d2d]'
