@@ -87,7 +87,7 @@ const EndedCountdown: React.FC<{ date: string; upcoming?: boolean }> = ({ date, 
             }`}
           >
             <span
-              className={`text-[19px] leading-[23px] font-extrabold font-mono-tabular ${
+              className={`text-[19px] leading-[23px] font-bold font-mono-tabular ${
                 i === units.length - 1 ? 'text-[#F0B90B]' : 'text-on-surface'
               }`}
             >
@@ -198,13 +198,13 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
             <span className="material-symbols-outlined text-[19px] text-[#F0B90B]">savings</span>
           </span>
           <span className="min-w-0">
-            <span className="block text-[9px] leading-[12px] font-bold uppercase tracking-[0.14em] text-[#F0B90B]/80">
+            <span className="block text-[10px] leading-[14px] font-bold uppercase tracking-[0.14em] text-[#F0B90B]/80">
               Hard Cap
             </span>
             <span className="block text-[11px] leading-[14px] text-on-surface-variant truncate">Total Issue Size</span>
           </span>
         </span>
-        <span className="text-[17px] leading-[21px] font-extrabold font-mono-tabular text-[#F0B90B] shrink-0">
+        <span className="text-[17px] leading-[21px] font-bold font-mono-tabular text-[#F0B90B] shrink-0">
           ${formatUsd(hardCap, 0)}
         </span>
       </div>
@@ -453,19 +453,19 @@ const StatTile: React.FC<{ label: string; value: string; hint?: string; accent?:
   accent,
 }) => (
   <div className="min-w-0 rounded-xl border border-white/[0.06] bg-[#111111] px-3.5 py-3">
-    <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-on-surface-variant truncate">{label}</span>
-    <div className={`mt-1 text-[20px] leading-[25px] font-extrabold font-mono-tabular truncate ${accent ? 'text-[#3FE397]' : 'text-on-surface'}`}>
+    <span className="block text-[10px] leading-[14px] font-semibold uppercase tracking-[0.12em] text-on-surface-variant truncate">{label}</span>
+    <div className={`mt-1 text-[20px] leading-[25px] font-bold font-mono-tabular truncate ${accent ? 'text-[#3FE397]' : 'text-on-surface'}`}>
       {value}
     </div>
-    {hint && <span className="mt-0.5 block text-[10px] text-on-surface-variant truncate">{hint}</span>}
+    {hint && <span className="mt-0.5 block text-[10px] leading-[14px] text-on-surface-variant truncate">{hint}</span>}
   </div>
 );
 
 const Metric: React.FC<{ label: string; value: string; valueClass?: string }> = ({ label, value, valueClass }) => (
   <div className="min-w-0">
-    <span className="block text-[10px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant truncate">{label}</span>
+    <span className="block text-[10px] leading-[14px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant truncate">{label}</span>
     <div
-      className={`mt-0.5 text-[12.5px] leading-[17px] font-bold font-mono-tabular truncate ${valueClass || 'text-on-surface'}`}
+      className={`mt-0.5 text-[13px] leading-[17px] font-bold font-mono-tabular truncate ${valueClass || 'text-on-surface'}`}
       title={value}
     >
       {value}
@@ -609,7 +609,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
                   }`}
                 >
                   <div
-                    className={`flex items-center gap-1.5 text-[10.5px] font-bold ${
+                    className={`flex items-center gap-1.5 text-[11px] leading-[15px] font-bold ${
                       done ? 'text-[#3FE397]' : active ? 'text-[#F0B90B]' : 'text-on-surface-variant'
                     }`}
                   >
@@ -618,7 +618,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
                     </span>
                     {index}. {s.title}
                   </div>
-                  <p className="mt-1 text-[10.5px] leading-[14px] text-on-surface-variant truncate">{s.hint}</p>
+                  <p className="mt-1 text-[11px] leading-[14px] text-on-surface-variant truncate">{s.hint}</p>
                 </div>
               );
             })}
@@ -629,7 +629,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
       <aside className="lg:col-span-4 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-4 sm:p-5 flex flex-col justify-between gap-5">
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[15px] font-bold text-on-surface">Commit Allocation</h3>
+            <h3 className="text-[15px] leading-[20px] font-bold text-on-surface">Commit Allocation</h3>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
                 kycVerified ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#F0B90B]/15 text-[#F0B90B]'
@@ -730,10 +730,10 @@ const UpcomingOfferingRow: React.FC<{ round: PresaleRound }> = ({ round: r }) =>
         <CryptoIcon symbol={r.token_symbol} size="lg" />
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-[15px] font-bold text-on-surface truncate">{r.token_name}</h3>
+            <h3 className="text-[15px] leading-[20px] font-bold text-on-surface truncate">{r.token_name}</h3>
             <span className="px-2 py-0.5 rounded bg-[#1d1f26] text-[#F0B90B] text-[10px] font-bold shrink-0">{r.token_symbol}</span>
           </div>
-          <p className="text-[11.5px] text-on-surface-variant truncate">
+          <p className="text-[12px] text-on-surface-variant truncate">
             {lotSizeOf(r)} {r.token_symbol} per lot · Upcoming token offering
           </p>
         </div>
@@ -764,8 +764,8 @@ const TrackRecordTable: React.FC<{
   <section className="rounded-2xl border border-white/[0.08] bg-[#0d0d0d] overflow-hidden">
     <div className="p-4 sm:p-5 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h2 className="text-[15px] font-bold text-on-surface">Past Track Record</h2>
-        <p className="text-[11.5px] text-on-surface-variant mt-0.5">Historical performance from completed Nepefy IPOs</p>
+        <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Past Track Record</h2>
+        <p className="text-[12px] text-on-surface-variant mt-0.5">Historical performance from completed Nepefy IPOs</p>
       </div>
       <span className="text-[11px] font-semibold text-[#3FE397] font-mono-tabular">{rounds.length} Projects Settled</span>
     </div>
@@ -805,7 +805,7 @@ const TrackRecordTable: React.FC<{
                     <CryptoIcon symbol={r.token_symbol} size="md" />
                     <div className="min-w-0">
                       <div className="text-[13px] font-semibold text-on-surface truncate">{r.token_name}</div>
-                      <div className="text-[10.5px] text-on-surface-variant truncate">
+                      <div className="text-[11px] text-on-surface-variant truncate">
                         {r.token_symbol} · {r.winning_number ? `Winning #${r.winning_number}` : r.status}
                       </div>
                     </div>
@@ -836,8 +836,8 @@ const ParticipationSteps: React.FC = () => (
           {i + 1}
         </span>
         <div className="min-w-0">
-          <h3 className="text-[13px] font-bold text-on-surface">{s.title}</h3>
-          <p className="mt-1 text-[11.5px] leading-[16px] text-on-surface-variant">{s.text}</p>
+          <h3 className="text-[13px] leading-[17px] font-bold text-on-surface">{s.title}</h3>
+          <p className="mt-1 text-[12px] leading-[16px] text-on-surface-variant">{s.text}</p>
         </div>
       </div>
     ))}
@@ -1029,7 +1029,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#F0B90B]">Token Launch Platform</span>
           </span>
           <h2 className="text-[20px] sm:text-[23px] leading-[29px] font-bold text-on-surface">IPO Subscription</h2>
-          <p className="text-[12.5px] leading-[18px] text-on-surface-variant">
+          <p className="text-[13px] leading-[18px] text-on-surface-variant">
             Early access to vetted token offerings with transparent lot allocation, automatic refunds for non-winning lots and no manual claim.
           </p>
         </div>
@@ -1079,7 +1079,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             );
           })}
         </div>
-        <span className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant">
+        <span className="text-[11px] leading-[15px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant">
           Draws settle automatically · No manual claim
         </span>
       </div>
@@ -1115,7 +1115,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[#F0B90B] text-[19px]">schedule</span>
-                  <h2 className="text-[15px] font-bold text-on-surface">Upcoming Token Offerings</h2>
+                  <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Upcoming Token Offerings</h2>
                 </div>
                 <button
                   type="button"
@@ -1142,7 +1142,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         <div className="space-y-3">
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#3FE397] animate-pulse" />
-            <h2 className="text-[15px] font-bold text-on-surface">Active IPOs</h2>
+            <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Active IPOs</h2>
             <span className="text-[12px] text-on-surface-variant font-mono-tabular">({activeRounds.length})</span>
           </div>
           {renderRoundList(activeRounds, 'ACTIVE')}
@@ -1154,7 +1154,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         <div className="space-y-3">
           <div className="flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[#F0B90B] text-[19px]">schedule</span>
-            <h2 className="text-[15px] font-bold text-on-surface">Upcoming IPOs</h2>
+            <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Upcoming IPOs</h2>
             <span className="text-[12px] text-on-surface-variant font-mono-tabular">({upcomingRounds.length})</span>
           </div>
           {upcomingRounds.length === 0 ? (
@@ -1186,7 +1186,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[#F0B90B] text-[20px]">confirmation_number</span>
-              <h2 className="text-[15px] font-bold text-on-surface">My Lots</h2>
+              <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">My Lots</h2>
               <span className="text-[12px] text-on-surface-variant font-mono-tabular">({totalLotsHeld} lots)</span>
             </div>
             <button type="button" onClick={() => setTab('DASHBOARD')} className="text-[12px] font-semibold text-[#F0B90B] hover:underline">
