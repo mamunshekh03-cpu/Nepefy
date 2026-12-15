@@ -2104,7 +2104,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               <div className="shrink-0 bg-[#0d0d0d]/95 border-t border-[#262626] px-4 pt-3 pb-4 space-y-2.5 w-full max-w-md mx-auto">
                 <div className="w-full h-11 rounded-lg bg-[#00C77E] text-white text-sm font-bold flex items-center justify-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
-                  Payment Sent
+                  Payment Has Been Completed
                 </div>
                 <button
                   type="button"
