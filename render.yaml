@@ -1,6 +1,6 @@
-# Render Blueprint (ID exs-dceo14g473hc738jv7hg) — production service
-# "nepefy-exchange" (srv-dceo1h6k1f9s73auri60), live at
-# https://nepefy-exchange-dzl5.onrender.com.
+# Render Blueprint (ID exs-dcgn93cs728c73ditnk0) - production service
+# "nepefy-exchange" (srv-dcgn9o0473hc73av5s70), live at
+# https://nepefy-exchange-aue6.onrender.com.
 # The blueprint matches services by `name`, so do NOT rename the service in the
 # dashboard: a rename makes the next sync create a duplicate service that boots
 # without the `sync: false` secrets and fails its health check.

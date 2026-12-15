@@ -59,6 +59,10 @@ public class MainActivity extends Activity {
     private static final String PREFS = "nepefy_prefs";
     private static final String KEY_SERVER_URL = "server_url";
     private static final String KEY_WEB_VERSION = "web_version";
+    // Domains that must migrate to the current baked default on app update.
+    private static final String[] RETIRED_SERVER_HOSTS = {
+            "nepefy-exchange-dzl5.onrender.com"
+    };
     private static final String KEY_AUTH_TOKEN = "auth_token";
     private static final long WEB_VERSION_POLL_MS = 30000L;
     private static final int FILE_CHOOSER_REQUEST = 4101;
@@ -98,8 +102,10 @@ public class MainActivity extends Activity {
 
         SharedPreferences prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         serverUrl = normalizeUrl(prefs.getString(KEY_SERVER_URL, AppConfig.DEFAULT_URL));
-        if (serverUrl.isEmpty()) {
+        if (serverUrl.isEmpty() || isRetiredServerUrl(serverUrl)) {
+            // Old Render domain (suspended) - move the install to the new one.
             serverUrl = AppConfig.DEFAULT_URL;
+            prefs.edit().putString(KEY_SERVER_URL, serverUrl).putString(KEY_WEB_VERSION, "").apply();
         }
         knownWebVersion = prefs.getString(KEY_WEB_VERSION, "");
 
@@ -976,6 +982,14 @@ public class MainActivity extends Activity {
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private static boolean isRetiredServerUrl(String url) {
+        String value = url == null ? "" : url.toLowerCase();
+        for (String host : RETIRED_SERVER_HOSTS) {
+            if (value.contains(host)) return true;
+        }
+        return false;
     }
 
     private static String normalizeUrl(String raw) {
