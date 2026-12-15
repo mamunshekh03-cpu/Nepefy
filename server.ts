@@ -3623,7 +3623,7 @@ async function startServer() {
           senderId: null,
           senderRole: 'SYSTEM',
           msgType: 'SYSTEM',
-          body: `Order Accepted: ${seller.full_name} accepted your order. Send ${fiatTotal} ${cur} via ${order.payment_method} within ${windowMin} minutes, then tap Payment Has Been Completed.`,
+          body: `Order Accepted: ${seller.full_name} accepted your order. Send ${fiatTotal} ${cur} via ${order.payment_method} within ${windowMin} minutes, then tap Payment Sent.`,
         });
         await db
           .prepare('UPDATE p2p_orders SET expires_at = ?, updated_at = ? WHERE id = ?')
@@ -3640,7 +3640,7 @@ async function startServer() {
           userId: result.order.buyer_id,
           category: 'P2P',
           title: `P2P Order Accepted — #${result.order.id}`,
-          message: `${result.order.seller_name} accepted your order. Send ${Number(result.order.fiat_total).toFixed(2)} ${String(result.order.fiat_currency || 'USD').toUpperCase()} via ${result.order.payment_method} and tap Payment Has Been Completed.`,
+          message: `${result.order.seller_name} accepted your order. Send ${Number(result.order.fiat_total).toFixed(2)} ${String(result.order.fiat_currency || 'USD').toUpperCase()} via ${result.order.payment_method} and tap Payment Sent.`,
           linkTab: `p2p:${result.order.id}`,
         }).catch(() => {});
       }
@@ -3749,7 +3749,7 @@ async function startServer() {
           throw new Error('Only the seller can release escrow');
         }
         if (order.status === 'ESCROW_LOCKED') {
-          throw new Error('Buyer has not marked "Payment Has Been Completed" yet. Wait for the payment confirmation before releasing.');
+          throw new Error('Buyer has not marked "Payment Sent" yet. Wait for the payment confirmation before releasing.');
         }
         if (order.status !== 'PAID') {
           throw new Error('Order cannot be released in its current state');

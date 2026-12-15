@@ -1922,7 +1922,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     className="w-full h-12 rounded-lg bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white text-sm font-bold transition-colors inline-flex items-center justify-center gap-2"
                   >
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>{busyAction ? 'Notifying Seller...' : 'Payment Has Been Completed'}</span>
+                    <span>{busyAction ? 'Notifying Seller...' : 'Payment Sent'}</span>
                   </button>
                   <button
                     type="button"
@@ -2095,7 +2095,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               <div className="shrink-0 bg-[#0d0d0d]/95 border-t border-[#262626] px-4 pt-3 pb-4 space-y-2.5 w-full max-w-md mx-auto">
                 <div className="w-full h-11 rounded-lg bg-[#00C77E] text-white text-sm font-bold flex items-center justify-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
-                  Payment Has Been Completed
+                  Payment Sent
                 </div>
                 <button
                   type="button"
@@ -2651,7 +2651,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     <span className="font-bold text-[#E2E2EA]">
                       {formatFiatAmount(order.fiat_total, cur)} {cur}
                     </span>{' '}
-                    via {order.payment_method} and tap Payment Has Been Completed below.
+                    via {order.payment_method} and tap Payment Sent below.
                   </span>
                 </div>
               )}
@@ -2667,7 +2667,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       className="flex-[2.2] h-11 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors inline-flex items-center justify-center gap-1.5"
                     >
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
-                      <span>Payment Has Been Completed</span>
+                      <span>Payment Sent</span>
                     </button>
                     <button
                       type="button"
@@ -3011,8 +3011,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <span className="text-[#E2E2EA] font-medium font-mono-tabular">
                   {formatFiatAmount(order.fiat_total, cur)} {cur}
                 </span>{' '}
-                via <span className="text-[#E2E2EA] font-medium">{order.payment_method}</span> and tap Payment Has
-                Been Completed.
+                via <span className="text-[#E2E2EA] font-medium">{order.payment_method}</span> and tap Payment Sent.
               </p>
             </div>
 
