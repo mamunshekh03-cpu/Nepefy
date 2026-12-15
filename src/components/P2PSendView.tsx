@@ -2177,13 +2177,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                   {formatLimitNumber(effectiveMin * pricePerUsdt, priceCur)}
                                 </span>
                               </span>
-                              <span className="flex items-center gap-1.5">
-                                <span className="text-on-surface-variant">Max</span>
-                                <span className="font-medium text-on-surface tabular-nums">
-                                  {priceSymbol}
-                                  {formatLimitNumber(effectiveMax * pricePerUsdt, priceCur)}
-                                </span>
-                              </span>
                             </div>
                           </div>
                         </div>
@@ -2367,10 +2360,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               <span>
                                 Min {priceSymbol}
                                 {formatLimitNumber(effectiveMin * pricePerUsdt, priceCur)}
-                              </span>
-                              <span>
-                                Max {priceSymbol}
-                                {formatLimitNumber(effectiveMax * pricePerUsdt, priceCur)}
                               </span>
                             </div>
                           </div>
@@ -3007,13 +2996,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                       <span className="font-medium text-on-surface tabular-nums">
                                         {priceSymbol}
                                         {formatLimitNumber(effectiveMin * pricePerUsdt, cur)}
-                                      </span>
-                                    </span>
-                                    <span className="flex items-center gap-1.5">
-                                      <span className="text-on-surface-variant">Max</span>
-                                      <span className="font-medium text-on-surface tabular-nums">
-                                        {priceSymbol}
-                                        {formatLimitNumber(effectiveMax * pricePerUsdt, cur)}
                                       </span>
                                     </span>
                                   </div>
