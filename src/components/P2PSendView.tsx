@@ -32,7 +32,7 @@ import {
   getCurrencyMeta,
 } from '../lib/currencies';
 import type { P2POffer, P2POrder, UserPaymentMethod, UserProfile } from '../types';
-import { GatewayLogo } from './CryptoIcon';
+import { CryptoIcon, GatewayLogo } from './CryptoIcon';
 import { P2PAppealsSupportPage, P2PEscrowRulesPage, P2PUserGuidePage } from './P2PHelpPages';
 import { P2POrderRoomModal, type P2PLiveSignal } from './P2POrderRoomModal';
 import { SelectDropdown, useClickOutside } from './SelectDropdown';
@@ -1234,22 +1234,35 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           : ''
       }`}
     >
-      <header className="hidden lg:flex flex-col gap-3 border-b border-[#262626] pb-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-lg font-bold tracking-tight text-[#E2E2EA]">P2P Market</h1>
-          <p className="mt-0.5 text-xs text-[#9B8F79]">Buy or sell USDT with escrow-protected local payments.</p>
+      <header className="hidden lg:flex flex-col gap-3 border-b border-[#262626] pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl font-bold tracking-tight text-[#E2E2EA]">P2P Trading</h1>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0d0d0d] border border-[#262626] text-[#F0B90B] text-[11px] font-semibold">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Zero Fees
+            </span>
+          </div>
+          <p className="text-xs text-[#9B8F79]">
+            Buy and sell USDT directly with zero fees and escrow protection · Main Balance:{' '}
+            <strong className="text-[#E2E2EA] font-mono-tabular">${formatUsd(user.main_balance)}</strong>
+          </p>
         </div>
 
-        <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-end">
-          <span className="min-w-0 truncate text-xs text-[#9B8F79] font-mono-tabular">
-            <span className="sm:hidden">Balance </span>
-            <span className="hidden sm:inline">Main Balance </span>
-            <strong className="text-[#E2E2EA] font-semibold">${formatUsd(user.main_balance)}</strong>
-            <span className="hidden sm:inline">
-              <span className="mx-2 text-[#262626]" aria-hidden="true">|</span>
-              UID: <span className="text-[#D3C5AC]">{user.uid || user.id}</span>
-            </span>
-          </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setActiveSection('ORDERS')}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0d0d0d] border border-[#262626] px-3.5 text-xs font-semibold text-[#E2E2EA] hover:border-[#F0B90B]/50 transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5 text-[#9B8F79]" />
+            <span>P2P Orders</span>
+            {activeOrdersCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-[#F0B90B] text-[#000000] text-[10px] font-bold">
+                {activeOrdersCount}
+              </span>
+            )}
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -1260,10 +1273,18 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               }
               setNotice(null);
             }}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-[#F0B90B] px-3 text-xs font-bold text-[#000000] transition-colors hover:bg-[#FFD87F]"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#F0B90B] px-3.5 text-xs font-bold text-[#000000] transition-colors hover:bg-[#FFD87F]"
           >
             {showPostOffer ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-            <span>{showPostOffer ? 'Close Form' : 'Post Offer'}</span>
+            <span>{showPostOffer ? 'Close Form' : 'Post New Ad'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveSection('HELP_USER_GUIDE')}
+            className="inline-flex h-9 items-center gap-1.5 px-2.5 text-xs font-semibold text-[#9B8F79] hover:text-[#F0B90B] transition-colors"
+          >
+            <HelpCircle className="w-4 h-4" />
+            <span>P2P Help</span>
           </button>
         </div>
       </header>
@@ -1905,37 +1926,48 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           {/* LEFT 9 COLS: MARKET TOGGLE, FILTERS & OFFER TABLE */}
           <div className="min-w-0 space-y-4 xl:col-span-9">
           {/* Buy / Sell Segmented Toggle & Asset Indicator */}
-          <div className="hidden flex-wrap items-center gap-3 lg:flex">
-            <div className="inline-flex items-center rounded-md border border-[#262626] bg-[#0d0d0d] p-1">
-              <button
-                type="button"
-                onClick={() => setTradeIntent('BUY')}
-                className={`min-h-[36px] px-5 text-xs font-semibold rounded-sm transition-colors whitespace-nowrap ${
-                  tradeIntent === 'BUY'
-                    ? 'bg-[#00C77E] text-white'
-                    : 'text-[#9B8F79] hover:text-[#E2E2EA]'
-                }`}
-              >
-                Buy
-              </button>
-              <button
-                type="button"
-                onClick={() => setTradeIntent('SELL')}
-                className={`min-h-[36px] px-5 text-xs font-semibold rounded-sm transition-colors whitespace-nowrap ${
-                  tradeIntent === 'SELL'
-                    ? 'bg-[#ff3b3b] text-white'
-                    : 'text-[#9B8F79] hover:text-[#E2E2EA]'
-                }`}
-              >
-                Sell
-              </button>
+          <div className="hidden lg:flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#262626]">
+            <div className="flex items-center gap-4">
+              <div className="inline-flex items-center rounded-md border border-[#262626] bg-[#0d0d0d] p-1">
+                <button
+                  type="button"
+                  onClick={() => setTradeIntent('BUY')}
+                  className={`min-h-[34px] px-5 text-xs font-semibold rounded-sm transition-colors whitespace-nowrap ${
+                    tradeIntent === 'BUY'
+                      ? 'bg-[#00C77E] text-[#002111] font-bold'
+                      : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  }`}
+                >
+                  Buy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTradeIntent('SELL')}
+                  className={`min-h-[34px] px-5 text-xs font-semibold rounded-sm transition-colors whitespace-nowrap ${
+                    tradeIntent === 'SELL'
+                      ? 'bg-[#ff3b3b] text-white font-bold'
+                      : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  }`}
+                >
+                  Sell
+                </button>
+              </div>
+
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#171717] border border-[#F0B90B]/50 text-[#F0B90B] text-xs font-semibold">
+                <CryptoIcon symbol="USDT" className="w-4 h-4 shrink-0" />
+                USDT
+              </span>
             </div>
 
-            <span className="text-xs text-[#9B8F79] font-normal">
-              {tradeIntent === 'BUY'
-                ? 'Showing advertisers selling USDT'
-                : 'Showing advertisers buying USDT'}
-            </span>
+            <div className="flex items-center gap-2 text-xs text-[#9B8F79]">
+              <span className="w-2 h-2 rounded-full bg-[#3FE397]" />
+              <span>
+                Live P2P Liquidity:{' '}
+                <strong className="text-[#E2E2EA] font-mono-tabular">
+                  ${formatUsd(filteredOffers.reduce((sum, o) => sum + Number(o.available_amount || 0), 0))}
+                </strong>
+              </span>
+            </div>
           </div>
 
           {/* Payment Filter Chips Slider (Mobile) */}
@@ -2380,6 +2412,47 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               </tbody>
             </table>
           </div>
+
+          {/* How P2P Trading Works (Desktop >= 1024px) */}
+          <section className="hidden lg:block bg-[#0a0a0a] border border-[#262626] rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-[#E2E2EA]">How P2P Trading Works</h2>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0d0d0d] border border-[#F0B90B]/50 text-[#F0B90B] text-xs font-semibold">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Escrow Protected
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              {[
+                {
+                  step: '1',
+                  title: '1. Place an Order',
+                  desc: "Select a verified merchant offer and enter the USDT amount. Nepefy locks the seller's crypto safely in escrow.",
+                },
+                {
+                  step: '2',
+                  title: '2. Pay the Seller',
+                  desc: 'Transfer fiat directly using the listed payment method (Bank, Wise, bKash, or Nagad) within the time limit.',
+                },
+                {
+                  step: '3',
+                  title: '3. Receive Crypto',
+                  desc: 'Once the seller confirms payment receipt, the escrowed USDT is released instantly to your wallet.',
+                },
+              ].map((item) => (
+                <div key={item.step} className="p-4 rounded-lg bg-[#0d0d0d] border border-[#262626] space-y-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-6 h-6 rounded-full bg-[#F0B90B] text-[#000000] flex items-center justify-center text-xs font-bold shrink-0">
+                      {item.step}
+                    </span>
+                    <h3 className="text-xs font-semibold text-[#E2E2EA]">{item.title}</h3>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-[#9B8F79]">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
           </div>
 
           {/* RIGHT 3 COLS: STICKY ACTIVE ESCROW ORDERS & GUARDRAILS SIDEBAR */}
