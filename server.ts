@@ -3146,7 +3146,6 @@ async function startServer() {
   }));
 
   app.get('/api/p2p/offers', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
-    const p2pFee = (await getPlatformSettings()).p2pFeeUsd;
     const rawOffers = (await db
       .prepare(`
         SELECT
@@ -3182,7 +3181,13 @@ async function startServer() {
       .map((o) => {
         const { creator_main_balance, ...rest } = o;
         if (o.side === 'SELL') {
-          const walletCap = Math.max(0, Number((Number(creator_main_balance || 0) - p2pFee).toFixed(2)));
+          // Available = advertiser's actual available wallet balance, capped by the
+          // offer total. The P2P escrow fee is charged on top at order time and must
+          // not reduce the displayed available balance.
+          const walletCap = Math.max(
+            0,
+            Number(Math.min(Number(o.total_amount || o.available_amount || 0), Number(creator_main_balance || 0)).toFixed(2))
+          );
           return {
             ...rest,
             available_amount: walletCap,
@@ -3491,7 +3496,10 @@ async function startServer() {
 
         const liveOfferAvail =
           offer.side === 'SELL'
-            ? Math.max(0, Number((Number(seller.main_balance || 0) - p2pFee).toFixed(2)))
+            ? Math.max(
+                0,
+                Number(Math.min(Number(offer.available_amount || 0), Number(seller.main_balance || 0)).toFixed(2))
+              )
             : Number(offer.available_amount);
         const offerMin = Math.max(10, Number(offer.min_limit || 10));
         const effectiveMaxOrder = Math.min(Number(offer.max_limit), liveOfferAvail);
@@ -3518,20 +3526,12 @@ async function startServer() {
           sellerId
         );
 
-        if (offer.side === 'SELL') {
-          const nextSellAvail = Math.max(0, Number((nextSellerMain - p2pFee).toFixed(2)));
-          await db.prepare('UPDATE p2p_offers SET available_amount = ? WHERE id = ?').run(
-            nextSellAvail,
-            offer.id
-          );
-        } else {
-          const nextAvail = Number((offer.available_amount - amt).toFixed(2));
-          await db.prepare('UPDATE p2p_offers SET available_amount = ?, status = ? WHERE id = ?').run(
-            nextAvail,
-            nextAvail <= 0 ? 'CLOSED' : 'ACTIVE',
-            offer.id
-          );
-        }
+        const nextAvail = Number((offer.available_amount - amt).toFixed(2));
+        await db.prepare('UPDATE p2p_offers SET available_amount = ?, status = ? WHERE id = ?').run(
+          nextAvail,
+          nextAvail <= 0 ? 'CLOSED' : 'ACTIVE',
+          offer.id
+        );
 
         const allowedMethods = String(offer.payment_method || 'Binance Pay')
           .split(',')
