@@ -1119,21 +1119,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       {countryShortCode}
                     </div>
                   )}
-                  <div className="flex items-center gap-1.5 text-[12px] leading-[16px] mt-1.5">
-                    <span className="text-on-surface-variant">Live PnL</span>
-                    <span
-                      className={`inline-flex items-center gap-1 font-semibold font-mono-tabular ${
-                        livePnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
-                      }`}
-                    >
-                      {livePnl >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
-                      <span>
-                        {hideBalance
-                          ? '••••'
-                          : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
-                      </span>
-                    </span>
-                  </div>
                 </div>
                 <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#171717] border border-white/[0.08] shrink-0">
                   <span className="material-symbols-outlined text-[16px] text-[#F0B90B]">account_balance_wallet</span>
