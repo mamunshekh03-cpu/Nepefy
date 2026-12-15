@@ -101,7 +101,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-[#1d1f26] border border-[#4f4633]/50 rounded-xl shadow-2xl px-4 pt-4 pb-5 flex flex-col gap-4"
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-[#0d0d0d] border border-[#4f4633]/50 rounded-xl shadow-2xl px-4 pt-4 pb-5 flex flex-col gap-4"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3">
@@ -111,7 +111,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
             disabled={busy}
             onClick={onClose}
             aria-label="Close"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#9B8F79] hover:bg-[#282a30] hover:text-[#E2E2EA] active:scale-95 transition-all"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#9B8F79] hover:bg-[#171717] hover:text-[#E2E2EA] active:scale-95 transition-all"
           >
             <X className="w-4.5 h-4.5" />
           </button>
@@ -136,7 +136,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
         </div>
 
         {/* Order summary */}
-        <div className="bg-[#191b21] border border-[#4f4633]/40 rounded-xl p-3.5 space-y-2.5">
+        <div className="bg-[#0a0a0a] border border-[#4f4633]/40 rounded-xl p-3.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <span className="text-[#9B8F79]">Order ID</span>
             <span className="text-[#E2E2EA] font-mono-tabular truncate">#{order.id}</span>
@@ -241,7 +241,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="Enter 6-digit code"
-                className="w-full h-12 bg-[#282a30] border border-[#4f4633]/60 rounded-lg pl-3.5 pr-16 text-sm text-[#E2E2EA] placeholder:text-[#9B8F79]/60 focus:outline-none focus:border-[#F0B90B] font-mono-tabular tracking-widest transition-colors"
+                className="w-full h-12 bg-[#171717] border border-[#4f4633]/60 rounded-lg pl-3.5 pr-16 text-sm text-[#E2E2EA] placeholder:text-[#9B8F79]/60 focus:outline-none focus:border-[#F0B90B] font-mono-tabular tracking-widest transition-colors"
               />
             ) : (
               <input
@@ -249,7 +249,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter account password"
-                className="w-full h-12 bg-[#282a30] border border-[#4f4633]/60 rounded-lg pl-3.5 pr-16 text-sm text-[#E2E2EA] placeholder:text-[#9B8F79]/60 focus:outline-none focus:border-[#F0B90B] transition-colors"
+                className="w-full h-12 bg-[#171717] border border-[#4f4633]/60 rounded-lg pl-3.5 pr-16 text-sm text-[#E2E2EA] placeholder:text-[#9B8F79]/60 focus:outline-none focus:border-[#F0B90B] transition-colors"
               />
             )}
             {authenticatorEnabled && (
@@ -288,7 +288,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="w-full h-10 rounded-lg text-sm font-semibold text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#282a30] active:scale-[0.98] transition-all"
+            className="w-full h-10 rounded-lg text-sm font-semibold text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-[0.98] transition-all"
           >
             Cancel
           </button>

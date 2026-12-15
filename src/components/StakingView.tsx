@@ -689,7 +689,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
       <section className="hidden lg:block pb-2 text-[#E2E2EA]">
         <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#191B21] border border-[#33353B] mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0a0a0a] border border-[#262626] mb-3">
               <span className="w-2 h-2 rounded-full bg-[#3FE397]" />
               <span className="text-[11px] font-medium text-[#D3C5AC]">Fixed-Yield USDT Vaults</span>
             </div>
@@ -702,7 +702,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#191B21] border border-[#33353B]">
+            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-[#262626]">
               <Wallet className="w-4 h-4 text-[#F0B90B] shrink-0" />
               <div>
                 <div className="text-[11px] text-[#9B8F79]">Active Staked</div>
@@ -712,7 +712,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#191B21] border border-[#33353B]">
+            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-[#262626]">
               <TrendingUp className="w-4 h-4 text-[#3FE397] shrink-0" />
               <div>
                 <div className="text-[11px] text-[#9B8F79]">Profit Balance</div>
@@ -741,7 +741,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </div>
             )}
 
-            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#191B21] border border-[#33353B]">
+            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-[#262626]">
               <ShieldAlert className="w-4 h-4 text-[#3FE397] shrink-0" />
               <div>
                 <div className="text-[11px] text-[#9B8F79]">Principal Protection</div>
@@ -1748,7 +1748,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
         {/* Left Column: Plan Selection (2x2) & Investment Calculator (8 cols) */}
         <div className="col-span-8 flex flex-col gap-5">
           {/* 1. Choose Your Investment Plan (2x2 Grid) */}
-          <section className="bg-[#191B21] border border-[#33353B] rounded-xl p-6">
+          <section className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-6">
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h2 className="text-lg font-semibold text-[#E2E2EA]">Choose Your Investment Plan</h2>
@@ -1756,7 +1756,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                   Select a lock-up duration to preview daily returns and maturity date.
                 </p>
               </div>
-              <span className="text-xs font-medium text-[#D3C5AC] bg-[#1D1F26] px-3 py-1 rounded-full border border-[#33353B]">
+              <span className="text-xs font-medium text-[#D3C5AC] bg-[#0d0d0d] px-3 py-1 rounded-full border border-[#262626]">
                 USDT Vaults
               </span>
             </div>
@@ -1781,8 +1781,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     onClick={() => setSelectedPkg(pkg.code)}
                     className={`text-left p-5 rounded-xl transition-all duration-150 relative group ${
                       active
-                        ? 'bg-[#282A30] border-2 border-[#F0B90B]'
-                        : 'bg-[#1D1F26] border border-[#33353B] hover:border-[#9B8F79]/60'
+                        ? 'bg-[#171717] border-2 border-[#F0B90B]'
+                        : 'bg-[#0d0d0d] border border-[#262626] hover:border-[#9B8F79]/60'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-3">
@@ -1791,7 +1791,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                         className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                           active
                             ? 'bg-[#F0B90B] text-[#111319]'
-                            : 'bg-[#282A30] text-[#D3C5AC]'
+                            : 'bg-[#171717] text-[#D3C5AC]'
                         }`}
                       >
                         {badge}
@@ -1811,7 +1811,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs mb-3 pt-2.5 border-t border-[#33353B]/70">
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs mb-3 pt-2.5 border-t border-[#262626]/70">
                       <div className="text-[#9B8F79]">Min Investment</div>
                       <div className="text-right text-[#E2E2EA] font-medium font-mono-tabular">${pkg.minUsd}+</div>
                       <div className="text-[#9B8F79]">Payout Cycle</div>
@@ -1822,7 +1822,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                       <div className="text-right text-[#E2E2EA] font-medium font-mono-tabular">{penaltyPctLabel} Fee</div>
                     </div>
 
-                    <div className="flex items-center justify-between text-[#9B8F79] text-xs pt-3 border-t border-[#33353B]">
+                    <div className="flex items-center justify-between text-[#9B8F79] text-xs pt-3 border-t border-[#262626]">
                       <span>{badge} • ~{dailyRatePct}% / day</span>
                       {active ? (
                         <CheckCircle2 className="w-4 h-4 text-[#F0B90B]" />
@@ -1839,7 +1839,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
           {/* 2. Investment Calculator & Amount Card (Compact) */}
           <form
             onSubmit={handleSubscribe}
-            className="flex-1 flex flex-col justify-between bg-[#191B21] border border-[#33353B] rounded-xl p-4"
+            className="flex-1 flex flex-col justify-between bg-[#0a0a0a] border border-[#262626] rounded-xl p-4"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
@@ -1864,7 +1864,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     required
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="w-full h-10 pl-3.5 pr-24 rounded-lg bg-[#282A30] border border-[#33353B] text-[#E2E2EA] text-sm font-semibold font-mono-tabular focus:outline-none focus:border-[#F0B90B] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    className="w-full h-10 pl-3.5 pr-24 rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] text-sm font-semibold font-mono-tabular focus:outline-none focus:border-[#F0B90B] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
                   <div className="absolute right-2.5 flex items-center gap-1.5">
                     <button
@@ -1888,8 +1888,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                         onClick={() => setAmount(String(preset))}
                         className={`flex-1 h-10 rounded-lg border text-xs font-medium transition-colors font-mono-tabular ${
                           isSel
-                            ? 'bg-[#282A30] border-[#F0B90B] text-[#F0B90B]'
-                            : 'bg-[#1D1F26] border-[#33353B] text-[#D3C5AC] hover:border-[#F0B90B] hover:text-[#F0B90B]'
+                            ? 'bg-[#171717] border-[#F0B90B] text-[#F0B90B]'
+                            : 'bg-[#0d0d0d] border-[#262626] text-[#D3C5AC] hover:border-[#F0B90B] hover:text-[#F0B90B]'
                         }`}
                       >
                         ${preset >= 1000 ? `${preset / 1000}k` : preset}
@@ -1900,8 +1900,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </div>
 
               {/* Return Preview (Compact) */}
-              <div className="rounded-lg bg-[#1D1F26] border border-[#33353B] p-3.5 mb-3.5">
-                <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-[#33353B]">
+              <div className="rounded-lg bg-[#0d0d0d] border border-[#262626] p-3.5 mb-3.5">
+                <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-[#262626]">
                   <div>
                     <div className="text-[11px] text-[#9B8F79]">You Invest</div>
                     <div className="text-lg font-bold text-[#E2E2EA] font-mono-tabular">
@@ -1969,7 +1969,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
         {/* Right Column: My Active Plans & Daily Profit History (4 cols) */}
         <div className="col-span-4 flex flex-col gap-5">
           {/* 1. My Active Plans */}
-          <section className="bg-[#191B21] border border-[#33353B] rounded-xl p-6">
+          <section className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-[#E2E2EA]">
                 My Active Plans ({activePlans.length})
@@ -1980,7 +1980,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
             </div>
 
             {activePlans.length === 0 ? (
-              <div className="p-5 rounded-xl bg-[#1D1F26] border border-[#33353B] text-center space-y-2">
+              <div className="p-5 rounded-xl bg-[#0d0d0d] border border-[#262626] text-center space-y-2">
                 <p className="text-sm font-semibold text-[#E2E2EA]">No active investment plans</p>
                 <p className="text-xs text-[#9B8F79]">
                   Select a vault plan on the left to start earning daily profits.
@@ -1997,7 +1997,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                   const isBusyClaim = claimingId === pos.id;
 
                   return (
-                    <div key={`desk-act-${pos.id}`} className="p-4 rounded-xl bg-[#1D1F26] border border-[#33353B]">
+                    <div key={`desk-act-${pos.id}`} className="p-4 rounded-xl bg-[#0d0d0d] border border-[#262626]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-semibold text-[#E2E2EA]">
                           {pos.duration_months} Months Vault
@@ -2021,7 +2021,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                             {pos.months_paid || 0} / {pos.duration_months} Months
                           </span>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-[#282A30] overflow-hidden">
+                        <div className="w-full h-2 rounded-full bg-[#171717] overflow-hidden">
                           <div
                             className="h-full rounded-full bg-[#F0B90B] transition-all"
                             style={{ width: `${Math.max(4, pct)}%` }}
@@ -2065,7 +2065,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
           </section>
 
           {/* 2. Daily Profit History */}
-          <section className="flex-1 flex flex-col bg-[#191B21] border border-[#33353B] rounded-xl p-5">
+          <section className="flex-1 flex flex-col bg-[#0a0a0a] border border-[#262626] rounded-xl p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-[#E2E2EA]">Daily Profit History</h2>
               <button
@@ -2085,7 +2085,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 No daily profit payouts yet. Profits accrue every 24 hours.
               </div>
             ) : (
-              <div className="divide-y divide-[#33353B]">
+              <div className="divide-y divide-[#262626]">
                 {dailyLogs.slice(0, 5).map((log) => (
                   <div key={`desk-log-${log.id}`} className="py-3 flex items-center justify-between gap-2">
                     <div className="min-w-0">
