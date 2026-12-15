@@ -3308,11 +3308,12 @@ async function startServer() {
 
     await db.prepare(`
       UPDATE p2p_offers
-      SET total_amount = ?, available_amount = ?, min_limit = ?, max_limit = ?, rate_usd = ?, fiat_currency = ?, payment_method = ?, payment_window_min = ?, terms = ?
+      SET total_amount = ?, available_amount = ?, status = ?, min_limit = ?, max_limit = ?, rate_usd = ?, fiat_currency = ?, payment_method = ?, payment_window_min = ?, terms = ?
       WHERE id = ?
     `).run(
       Number(total.toFixed(2)),
       nextAvailable,
+      nextAvailable <= 0 ? 'CLOSED' : 'ACTIVE',
       Number(minL.toFixed(2)),
       Number(maxL.toFixed(2)),
       Number(rate.toFixed(4)),
@@ -3443,9 +3444,14 @@ async function startServer() {
         if (offer.creator_id === takerId) {
           throw new Error('Cannot accept your own P2P offer');
         }
-        const effectiveMinOrder = 10;
-        if (!Number.isFinite(amt) || amt < effectiveMinOrder || amt > offer.max_limit || amt > offer.available_amount) {
-          throw new Error(`Amount must be at least $${effectiveMinOrder.toFixed(2)} USDT`);
+        const offerMin = Math.max(10, Number(offer.min_limit || 10));
+        const effectiveMaxOrder = Math.min(Number(offer.max_limit), Number(offer.available_amount));
+        const effectiveMinOrder = Math.min(offerMin, effectiveMaxOrder);
+        if (!Number.isFinite(amt) || amt < effectiveMinOrder) {
+          throw new Error(`Amount must be at least ${effectiveMinOrder.toFixed(2)} USDT`);
+        }
+        if (amt > effectiveMaxOrder) {
+          throw new Error(`Amount cannot exceed ${effectiveMaxOrder.toFixed(2)} USDT available limit`);
         }
 
         // If offer.side === 'SELL', creator is seller and taker is buyer.
@@ -7365,7 +7371,7 @@ async function startServer() {
 
     const activeOrder = (await db
       .prepare(
-        `SELECT id FROM p2p_orders WHERE (buyer_id = ? OR seller_id = ?) AND status IN ('ESCROW_LOCKED', 'PAYMENT_SENT', 'DISPUTED') LIMIT 1`
+        `SELECT id FROM p2p_orders WHERE (buyer_id = ? OR seller_id = ?) AND status IN ('ESCROW_LOCKED', 'PAID', 'DISPUTED') LIMIT 1`
       )
       .get(targetId, targetId)) as { id: string } | undefined;
 

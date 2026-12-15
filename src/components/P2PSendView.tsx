@@ -784,11 +784,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setOfferCurrency(getAccountCurrency(user.country));
   }, [user.country]);
 
-  // Total Available (USDT) is locked to the user's available (main) balance.
-  useEffect(() => {
-    if (!showPostOffer) return;
-    setOfferTotal(String(Number(Number(user.main_balance || 0).toFixed(2))));
-  }, [showPostOffer, user.main_balance]);
+  // Helper: effective min/max USDT bounds for an offer (respecting min_limit, max_limit, and remaining available).
+  const getOfferBounds = (offer: P2POffer) => {
+    const effectiveMax = Math.max(0, Math.min(Number(offer.max_limit), Number(offer.available_amount)));
+    const rawMin = Math.max(P2P_MIN_ORDER_USDT, Number(offer.min_limit || P2P_MIN_ORDER_USDT));
+    const effectiveMin = Math.min(rawMin, effectiveMax || rawMin);
+    return { effectiveMin, effectiveMax };
+  };
 
   const loadP2P = async (isManualRefresh = false) => {
     if (isManualRefresh) setRefreshing(true);
@@ -955,12 +957,15 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       if (filterPayments.length > 0 && !methods.some((method) => filterPayments.includes(method))) return false;
       if (verifiedOnly && offer.creator_kyc_status !== 'VERIFIED') return false;
       if (amtNum !== null && Number.isFinite(amtNum) && amtNum > 0) {
-        const effectiveMax = Math.min(offer.max_limit, offer.available_amount);
-        // The amount box is always fiat (Binance-style): compare against the offer's fiat limits.
-        const offerRate = Number(offer.rate_usd) || 0;
-        const minFiat = P2P_MIN_ORDER_USDT * offerRate;
-        const maxFiat = effectiveMax * offerRate;
-        if (amtNum < minFiat || amtNum > maxFiat) return false;
+        const { effectiveMin, effectiveMax } = getOfferBounds(offer);
+        if (filterCurrency === ALL_CURRENCIES_VALUE) {
+          if (amtNum < effectiveMin || amtNum > effectiveMax) return false;
+        } else {
+          const displayRate = offerPriceIn(offer, filterCurrency) || Number(offer.rate_usd) || 0;
+          const minFiat = effectiveMin * displayRate;
+          const maxFiat = effectiveMax * displayRate;
+          if (amtNum < minFiat || amtNum > maxFiat) return false;
+        }
       }
       return true;
     });
@@ -1047,9 +1052,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setEditingOfferId(offer.id);
     setOfferSide(offer.side);
     setOfferCurrency(String(offer.fiat_currency || 'USD').toUpperCase());
-    // Default Total Available to the user's available (main) USDT balance.
-    const availableBalance = Number(Number(user.main_balance || 0).toFixed(2));
-    setOfferTotal(String(availableBalance));
+    // Preserve the offer's actual total_amount when editing (especially important for BUY ads or partially filled ads).
+    setOfferTotal(String(Number(Number(offer.total_amount || 0).toFixed(2))));
     setOfferMin(String(Number(offer.min_limit)));
     setOfferMax(String(Number(offer.max_limit)));
     setOfferRate(String(Number(offer.rate_usd)));
@@ -1160,16 +1164,19 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setSelectedOffer(offer);
     const methods = parseOfferMethods(offer.payment_method);
     setSelectedTradeMethod(methods[0] || 'bKash');
-    const effectiveMax = Math.min(offer.max_limit, offer.available_amount);
-    const effectiveMin = P2P_MIN_ORDER_USDT;
-    let defaultAmt = Math.min(effectiveMin, offer.available_amount);
+    const { effectiveMin, effectiveMax } = getOfferBounds(offer);
+    const maxAffordableSell =
+      offer.side === 'BUY'
+        ? Math.max(0, Number((Number(user.main_balance || 0) - p2pFeeUsd).toFixed(2)))
+        : effectiveMax;
+    const capMax = offer.side === 'BUY' ? Math.min(effectiveMax, maxAffordableSell || effectiveMax) : effectiveMax;
+    let defaultAmt = Math.min(effectiveMin, capMax || effectiveMax);
     if (filterAmount.trim() && Number(filterAmount) > 0) {
-      const convertedUsdt =
-        filterCurrency === ALL_CURRENCIES_VALUE
-          ? Number(filterAmount)
-          : Number(filterAmount) / Math.max(offer.rate_usd, 0.0001);
+      const displayRate =
+        filterCurrency === ALL_CURRENCIES_VALUE ? 1 : offerPriceIn(offer, filterCurrency);
+      const convertedUsdt = Number(filterAmount) / Math.max(displayRate, 0.0001);
       if (convertedUsdt >= effectiveMin) {
-        defaultAmt = Math.min(convertedUsdt, effectiveMax);
+        defaultAmt = Math.min(convertedUsdt, capMax || effectiveMax);
       }
     }
     setTradeAmount(String(Number(defaultAmt.toFixed(2))));
@@ -1269,6 +1276,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               if (showPostOffer) {
                 cancelOfferForm();
               } else {
+                setEditingOfferId(null);
+                setOfferTotal(String(Math.max(10, Number(Number(user.main_balance || 0).toFixed(2)))));
                 setShowPostOffer(true);
               }
               setNotice(null);
@@ -1583,15 +1592,27 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Total Available (USDT)</label>
-              <div
-                role="textbox"
-                aria-readonly="true"
-                aria-label={`Total Available (USDT): ${offerTotal}`}
-                className="flex w-full h-9 items-center px-3 text-xs font-mono-tabular font-semibold bg-[#171717] border border-[#262626] text-[#F8F4E6] rounded-lg cursor-default select-none"
-              >
-                {offerTotal}
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-medium text-[#D3C5AC]">Total Available (USDT)</label>
+                {offerSide === 'SELL' && (
+                  <button
+                    type="button"
+                    onClick={() => setOfferTotal(String(Number(Number(user.main_balance || 0).toFixed(2))))}
+                    className="text-[11px] font-semibold text-[#F0B90B] hover:underline"
+                  >
+                    Max
+                  </button>
+                )}
               </div>
+              <input
+                type="number"
+                min="10"
+                step="0.01"
+                required
+                value={offerTotal}
+                onChange={(e) => setOfferTotal(e.target.value)}
+                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Min Limit (USDT)</label>
@@ -2085,7 +2106,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     totalOrders > 0
                       ? Math.max(0, ((totalOrders - disputedOrders) / totalOrders) * 100).toFixed(1)
                       : '100.0';
-                  const effectiveMax = Math.min(offer.max_limit, offer.available_amount);
+                  const { effectiveMin, effectiveMax } = getOfferBounds(offer);
                   const initial = (offer.creator_name || 'U').trim().charAt(0).toUpperCase();
                   const cur = String(offer.fiat_currency || 'USD').toUpperCase();
                   const methods = parseOfferMethods(offer.payment_method);
@@ -2153,7 +2174,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                 <span className="text-on-surface-variant">Min</span>
                                 <span className="font-medium text-on-surface tabular-nums">
                                   {priceSymbol}
-                                  {formatLimitNumber(P2P_MIN_ORDER_USDT * pricePerUsdt, priceCur)}
+                                  {formatLimitNumber(effectiveMin * pricePerUsdt, priceCur)}
                                 </span>
                               </span>
                               <span className="flex items-center gap-1.5">
@@ -2267,7 +2288,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         ? Math.max(0, ((totalOrders - disputedOrders) / totalOrders) * 100).toFixed(2)
                         : '100.00';
                     const paymentWindowMin = Number(offer.payment_window_min || 15);
-                    const effectiveMax = Math.min(offer.max_limit, offer.available_amount);
+                    const { effectiveMin, effectiveMax } = getOfferBounds(offer);
                     const initial = (offer.creator_name || 'U').trim().charAt(0).toUpperCase();
                     const cur = String(offer.fiat_currency || 'USD').toUpperCase();
                     const methods = parseOfferMethods(offer.payment_method);
@@ -2345,7 +2366,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             <div className="flex items-center gap-3 text-sm font-mono-tabular text-[#9B8F79]">
                               <span>
                                 Min {priceSymbol}
-                                {formatLimitNumber(P2P_MIN_ORDER_USDT * pricePerUsdt, priceCur)}
+                                {formatLimitNumber(effectiveMin * pricePerUsdt, priceCur)}
                               </span>
                               <span>
                                 Max {priceSymbol}
@@ -3134,7 +3155,12 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             <form onSubmit={handleConfirmTrade}>
               {(() => {
                 const cur = String(selectedOffer.fiat_currency || 'USD').toUpperCase();
-                const effectiveMax = Math.min(selectedOffer.max_limit, selectedOffer.available_amount);
+                const { effectiveMin, effectiveMax } = getOfferBounds(selectedOffer);
+                const maxSellable =
+                  selectedOffer.side === 'BUY'
+                    ? Math.max(0, Number((Number(user.main_balance || 0) - p2pFeeUsd).toFixed(2)))
+                    : effectiveMax;
+                const allCap = selectedOffer.side === 'BUY' ? Math.min(effectiveMax, maxSellable) : effectiveMax;
                 const methodCount = parseOfferMethods(selectedOffer.payment_method).length;
                 const enteredAmount = Number(tradeAmount || 0);
                 return (
@@ -3154,7 +3180,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         </label>
                         <button
                           type="button"
-                          onClick={() => setTradeAmount(String(effectiveMax))}
+                          onClick={() => setTradeAmount(String(allCap))}
                           className="text-xs font-semibold text-[#F0B90B] hover:underline"
                         >
                           All
@@ -3164,13 +3190,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         <input
                           type="number"
                           required
-                          min={P2P_MIN_ORDER_USDT}
+                          min={effectiveMin}
                           max={effectiveMax}
                           step="0.01"
                           autoFocus
                           value={tradeAmount}
                           onChange={(e) => setTradeAmount(e.target.value)}
-                          placeholder={String(P2P_MIN_ORDER_USDT)}
+                          placeholder={String(effectiveMin)}
                           className="w-full h-12 pl-3 pr-14 text-base font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#9B8F79]">
@@ -3178,9 +3204,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         </span>
                       </div>
                       <p className="mt-1.5 text-[11px] leading-[14px] text-[#9B8F79] font-mono-tabular">
-                        Min {formatUsd(P2P_MIN_ORDER_USDT)} USDT · pay within{' '}
+                        Limit {formatUsd(effectiveMin)} – {formatUsd(effectiveMax)} USDT · pay within{' '}
                         {Number(selectedOffer.payment_window_min || 15)} min
                       </p>
+                      {selectedOffer.side === 'BUY' && enteredAmount + p2pFeeUsd > Number(user.main_balance || 0) && (
+                        <p className="mt-1 text-[11px] text-[#ffb4ab]">
+                          Insufficient Main Balance (${formatUsd(user.main_balance)} USDT available, need ${formatUsd(enteredAmount + p2pFeeUsd)} incl. fee).
+                        </p>
+                      )}
                     </div>
 
                     {methodCount > 1 && (
