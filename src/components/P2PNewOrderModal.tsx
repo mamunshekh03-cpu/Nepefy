@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BellRing, Check, Copy, MessageSquare, ShieldCheck } from 'lucide-react';
+import { BellRing, Check, Copy, MessageSquare, ShieldCheck, X } from 'lucide-react';
 import { formatUsd } from '../lib/api';
 import { formatFiatAmount } from '../lib/currencies';
 import type { P2POrder } from '../types';
@@ -34,7 +34,7 @@ export const P2PNewOrderModal: React.FC<P2PNewOrderModalProps> = ({ order, onAcc
 
   return (
     <div
-      className="fixed inset-0 z-[80] bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[80] bg-black/75 backdrop-blur-[2px] flex items-stretch sm:items-center justify-center p-0 sm:p-4"
       onClick={onDismiss}
     >
       <div
@@ -42,8 +42,20 @@ export const P2PNewOrderModal: React.FC<P2PNewOrderModalProps> = ({ order, onAcc
         aria-modal="true"
         aria-label="New P2P order request"
         onClick={(e) => e.stopPropagation()}
-        className="nepefy-animate-modal-enter w-full max-w-sm bg-[#171717] border border-[#262626] rounded-xl p-5 shadow-2xl max-h-[92dvh] overflow-y-auto"
+        className="nepefy-animate-modal-enter w-full max-w-sm bg-[#171717] border-0 sm:border border-[#262626] rounded-none sm:rounded-xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-5 shadow-2xl h-full sm:h-auto max-h-none sm:max-h-[92dvh] overflow-y-auto flex flex-col"
       >
+        {/* Mobile full-screen header */}
+        <div className="flex items-center justify-between gap-2 -mt-1 mb-3 sm:hidden">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#9B8F79]">Order Request</span>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onDismiss}
+            className="-mr-1.5 flex h-9 w-9 items-center justify-center rounded-full text-[#9B8F79] transition-colors hover:bg-[#262626] hover:text-[#E2E2EA]"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
         {/* Icon + heading */}
         <div className="flex flex-col items-center text-center mb-4">
           <div className="relative mb-3.5">
@@ -135,7 +147,7 @@ export const P2PNewOrderModal: React.FC<P2PNewOrderModalProps> = ({ order, onAcc
         </div>
 
         {/* Actions */}
-        <div className="flex flex-col gap-2.5">
+        <div className="mt-auto flex flex-col gap-2.5 pt-2">
           <button
             type="button"
             onClick={onAccept}
