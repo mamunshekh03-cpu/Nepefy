@@ -826,6 +826,16 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       .catch(() => {});
   }, []);
 
+  // Keep the marketplace + order list fresh even when the WebSocket drops:
+  // the seller must see "Releasing" the moment the buyer confirms payment.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      loadP2P().catch(() => {});
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   // Open specific order room when navigated from top-level live notification
   useEffect(() => {
     if (!focusOrderId) return;

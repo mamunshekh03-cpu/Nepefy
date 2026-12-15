@@ -2434,11 +2434,19 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   </div>
                   {[
                     { step: 1, label: 'Order Created' },
-                    { step: 2, label: 'Payment Pending' },
+                    {
+                      step: 2,
+                      label:
+                        order.status === 'PAID' || stepIndex >= 3 ? 'Payment Sent' : 'Payment Pending',
+                    },
                     { step: 3, label: 'Crypto Released' },
                   ].map((item) => {
-                    const done = stepIndex > item.step || (item.step === 3 && stepIndex >= 3);
-                    const active = stepIndex === item.step && !done;
+                    const done =
+                      stepIndex > item.step ||
+                      (item.step === 2 && stepIndex >= 2) ||
+                      (item.step === 3 && stepIndex >= 3);
+                    const active =
+                      !done && (stepIndex === item.step || (order.status === 'PAID' && item.step === 3));
                     return (
                       <div key={item.step} className="relative z-10 flex flex-col items-center text-center w-1/3">
                         <div
