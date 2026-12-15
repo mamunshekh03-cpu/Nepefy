@@ -650,30 +650,6 @@ export default function App() {
             } else if (
               msg.type === 'P2P_CHAT_MESSAGE' &&
               msg.message &&
-              !msg.message.sender_id &&
-              String(msg.message.body || '').startsWith('Order Accepted') &&
-              uid &&
-              msg.order &&
-              msg.order.buyer_id === uid
-            ) {
-              const acceptedKey = `accepted:${msg.orderId}`;
-              if (!p2pAlertedKeysRef.current.has(acceptedKey)) {
-                p2pAlertedKeysRef.current.add(acceptedKey);
-                setP2pAlert({
-                  orderId: msg.orderId,
-                  title: `Order Accepted — ${msg.orderId}`,
-                  detail: msg.message.body,
-                  ctaLabel: 'Open Order',
-                  urgent: false,
-                });
-              }
-              if (!wasP2pPopupRecent(msg.orderId)) {
-                playNotificationSound('success');
-                markP2pPopup(msg.orderId);
-              }
-            } else if (
-              msg.type === 'P2P_CHAT_MESSAGE' &&
-              msg.message &&
               uid &&
               msg.message.sender_id &&
               msg.message.sender_id !== uid
@@ -2064,7 +2040,14 @@ export default function App() {
                 user={user}
                 onRefresh={refreshProfile}
                 onBackToApp={() => setActiveTab('overview')}
-                onOpenWallet={() => setActiveTab('funding')}
+                onOpenWallet={() => {
+                  // "View Wallet" from a P2P order screen: land directly on the
+                  // Wallet page for both buyer and seller, with no P2P focus left.
+                  setFocusP2pOrderId(null);
+                  setFocusP2pOrderSeed(null);
+                  setFocusP2pChat(false);
+                  setActiveTab('funding');
+                }}
                 liveSignal={p2pSignal}
                 focusOrderId={focusP2pOrderId}
                 focusOrderSeed={focusP2pOrderSeed}

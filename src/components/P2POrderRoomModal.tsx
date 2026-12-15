@@ -453,9 +453,11 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
   const handleViewWallet = () => {
     setShowCompletedView(false);
-    void onOrderUpdated(order);
-    onViewWallet?.();
+    // Close the room first, then jump straight to the Wallet page. Refreshing
+    // the order afterwards must not re-open the room (see onOrderUpdated).
     onClose();
+    onViewWallet?.();
+    void onOrderUpdated(order);
   };
 
   const handleCancelledDismiss = () => {

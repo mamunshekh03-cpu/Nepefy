@@ -3212,7 +3212,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             setCreatedOrderRoomId(null);
           }}
           onOrderUpdated={async (updated) => {
-            setActiveOrderRoom(updated);
+            // Only keep the room in sync when it is still open. Updating a
+            // closed room would re-open it right after actions like "View Wallet".
+            setActiveOrderRoom((prev) => (prev && prev.id === updated.id ? updated : prev));
             setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
             await Promise.all([loadP2P(), onRefresh()]);
           }}
