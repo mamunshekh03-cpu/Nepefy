@@ -23,7 +23,7 @@ import type { SensitiveActionAuthPayload } from './SecurityConfirmModal';
 import { P2PReleaseConfirmModal } from './P2PReleaseConfirmModal';
 import { FireworksOverlay } from './FireworksOverlay';
 import { playNotificationSound } from '../lib/sound';
-import { markP2pPopup, wasP2pPopupRecent } from '../lib/p2pAlertBus';
+import { markP2pPopup, wasP2pPopupRecent, markP2pCompletionHandled } from '../lib/p2pAlertBus';
 
 export interface P2PLiveSignal {
   seq: number;
@@ -443,6 +443,13 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     void onOrderUpdated(order);
     onClose();
   };
+
+  // The room itself already announced the completion (success screen / refund
+  // screen). Remember that so the app-wide banner does not repeat it later.
+  useEffect(() => {
+    if (showCompletedView) markP2pCompletionHandled(order.id);
+    if (order.status === 'RESOLVED_SELLER') markP2pCompletionHandled(order.id);
+  }, [showCompletedView, order.id, order.status]);
 
   const handleViewWallet = () => {
     setShowCompletedView(false);

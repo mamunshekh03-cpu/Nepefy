@@ -48,7 +48,7 @@ import { NotificationBell } from './components/NotificationBell';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { initNotificationAudioUnlock, playNotificationSound, unlockNotificationAudio } from './lib/sound';
-import { markP2pPopup, wasP2pPopupRecent } from './lib/p2pAlertBus';
+import { markP2pPopup, wasP2pPopupRecent, wasP2pCompletionHandled } from './lib/p2pAlertBus';
 import {
   ensureWebPushSubscription,
   getBrowserNotificationPermission,
@@ -282,6 +282,9 @@ export default function App() {
     ctaLabel: string;
     urgent: boolean;
   } | null>(null);
+  // One banner per event/order. Without this the same completion banner could
+  // pop back up on every repeated P2P state frame (or after it was dismissed).
+  const p2pAlertedKeysRef = useRef<Set<string>>(new Set());
 
   const wsRef = useRef<WebSocket | null>(null);
   const latestMarketTimestampRef = useRef(0);
@@ -584,13 +587,19 @@ export default function App() {
 
             if (msg.type === 'P2P_RELEASE_REQUEST' && ord && uid && ord.seller_id === uid) {
               const cur = String(ord.fiat_currency || 'USD').toUpperCase();
-              setP2pAlert({
-                orderId: ord.id,
-                title: `Release USDT Request — Order ${ord.id}`,
-                detail: `${ord.buyer_name} marked ${formatFiatAmount(ord.fiat_total, cur)} ${cur} (${ord.payment_method}) as PAID (Ref: ${ord.payment_reference || 'Paid'}). Verify receipt & release ${formatUsd(ord.amount_vusd)} USDT.`,
-                ctaLabel: 'Open Order & Release USDT',
-                urgent: true,
-              });
+              const releaseKey = `release:${ord.id}`;
+              if (p2pAlertedKeysRef.current.has(releaseKey)) {
+                // already announced to this session
+              } else {
+                p2pAlertedKeysRef.current.add(releaseKey);
+                setP2pAlert({
+                  orderId: ord.id,
+                  title: `Release USDT Request — Order ${ord.id}`,
+                  detail: `${ord.buyer_name} marked ${formatFiatAmount(ord.fiat_total, cur)} ${cur} (${ord.payment_method}) as PAID (Ref: ${ord.payment_reference || 'Paid'}). Verify receipt & release ${formatUsd(ord.amount_vusd)} USDT.`,
+                  ctaLabel: 'Open Order & Release USDT',
+                  urgent: true,
+                });
+              }
             } else if (msg.type === 'P2P_ORDER_CREATED' && ord && uid && ord.seller_id === uid) {
               setNewOrderAlert((prev) => (prev?.id === ord.id ? prev : ord));
               // Sound plays together with the popup, not from a later event.
@@ -600,21 +609,43 @@ export default function App() {
             } else if (msg.type === 'P2P_ORDER_UPDATED' && ord && uid) {
               refreshProfile().catch(() => {});
               if ((ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER') && ord.buyer_id === uid) {
-                setP2pAlert({
-                  orderId: ord.id,
-                  title: `USDT Released — Order ${ord.id}`,
-                  detail: `${ord.seller_name} released ${formatUsd(ord.amount_vusd)} USDT into your Main Balance.`,
-                  ctaLabel: 'View Order',
-                  urgent: false,
-                });
+                const completedKey = `completed:${ord.id}`;
+                if (!p2pAlertedKeysRef.current.has(completedKey)) {
+                  p2pAlertedKeysRef.current.add(completedKey);
+                  // If the order room is open the buyer already watched the
+                  // success screen — don't show the same message again after.
+                  window.setTimeout(() => {
+                    if (wasP2pCompletionHandled(ord.id)) return;
+                    setP2pAlert({
+                      orderId: ord.id,
+                      title: `USDT Released — Order ${ord.id}`,
+                      detail: `${ord.seller_name} released ${formatUsd(ord.amount_vusd)} USDT into your Main Balance.`,
+                      ctaLabel: 'View Order',
+                      urgent: false,
+                    });
+                    window.setTimeout(() => {
+                      setP2pAlert((prev) => (prev?.orderId === ord.id ? null : prev));
+                    }, 12_000);
+                  }, 1_200);
+                }
               } else if (ord.status === 'RESOLVED_SELLER' && ord.seller_id === uid) {
-                setP2pAlert({
-                  orderId: ord.id,
-                  title: `Escrow Refunded — Order ${ord.id}`,
-                  detail: `Admin refunded ${formatUsd(ord.amount_vusd)} USDT escrow to your Main Balance.`,
-                  ctaLabel: 'View Order',
-                  urgent: false,
-                });
+                const refundKey = `refunded:${ord.id}`;
+                if (!p2pAlertedKeysRef.current.has(refundKey)) {
+                  p2pAlertedKeysRef.current.add(refundKey);
+                  window.setTimeout(() => {
+                    if (wasP2pCompletionHandled(ord.id)) return;
+                    setP2pAlert({
+                      orderId: ord.id,
+                      title: `Escrow Refunded — Order ${ord.id}`,
+                      detail: `Admin refunded ${formatUsd(ord.amount_vusd)} USDT escrow to your Main Balance.`,
+                      ctaLabel: 'View Order',
+                      urgent: false,
+                    });
+                    window.setTimeout(() => {
+                      setP2pAlert((prev) => (prev?.orderId === ord.id ? null : prev));
+                    }, 12_000);
+                  }, 1_200);
+                }
               }
             } else if (
               msg.type === 'P2P_CHAT_MESSAGE' &&
@@ -625,13 +656,17 @@ export default function App() {
               msg.order &&
               msg.order.buyer_id === uid
             ) {
-              setP2pAlert({
-                orderId: msg.orderId,
-                title: `Order Accepted — ${msg.orderId}`,
-                detail: msg.message.body,
-                ctaLabel: 'Open Order',
-                urgent: false,
-              });
+              const acceptedKey = `accepted:${msg.orderId}`;
+              if (!p2pAlertedKeysRef.current.has(acceptedKey)) {
+                p2pAlertedKeysRef.current.add(acceptedKey);
+                setP2pAlert({
+                  orderId: msg.orderId,
+                  title: `Order Accepted — ${msg.orderId}`,
+                  detail: msg.message.body,
+                  ctaLabel: 'Open Order',
+                  urgent: false,
+                });
+              }
               if (!wasP2pPopupRecent(msg.orderId)) {
                 playNotificationSound('success');
                 markP2pPopup(msg.orderId);
@@ -643,13 +678,17 @@ export default function App() {
               msg.message.sender_id &&
               msg.message.sender_id !== uid
             ) {
-                setP2pAlert({
-                  orderId: msg.orderId,
-                  title: `New P2P Message from ${msg.message.sender_name || 'Counterparty'}`,
-                  detail: msg.message.body || 'Sent a payment receipt image.',
-                  ctaLabel: 'Reply in Order Chat',
-                  urgent: false,
-                });
+                const chatKey = `chat:${msg.message.id}`;
+                if (!p2pAlertedKeysRef.current.has(chatKey)) {
+                  p2pAlertedKeysRef.current.add(chatKey);
+                  setP2pAlert({
+                    orderId: msg.orderId,
+                    title: `New P2P Message from ${msg.message.sender_name || 'Counterparty'}`,
+                    detail: msg.message.body || 'Sent a payment receipt image.',
+                    ctaLabel: 'Reply in Order Chat',
+                    urgent: false,
+                  });
+                }
             }
           }
 

@@ -23,3 +23,26 @@ export function wasP2pPopupRecent(orderId?: string | null): boolean {
   const at = recentPopups.get(orderId);
   return Boolean(at && Date.now() - at < RECENT_POPUP_TTL_MS);
 }
+
+/**
+ * Orders whose completion (success screen / receipt released) was already shown
+ * inside the order room. The top-level banner checks this so the buyer is not
+ * told "USDT Released" twice for the same order.
+ */
+const COMPLETION_SEEN_TTL_MS = 10 * 60_000;
+const completionSeen = new Map<string, number>();
+
+export function markP2pCompletionHandled(orderId?: string | null): void {
+  if (!orderId) return;
+  const now = Date.now();
+  completionSeen.set(orderId, now);
+  for (const [id, at] of completionSeen) {
+    if (now - at > COMPLETION_SEEN_TTL_MS) completionSeen.delete(id);
+  }
+}
+
+export function wasP2pCompletionHandled(orderId?: string | null): boolean {
+  if (!orderId) return false;
+  const at = completionSeen.get(orderId);
+  return Boolean(at && Date.now() - at < COMPLETION_SEEN_TTL_MS);
+}
