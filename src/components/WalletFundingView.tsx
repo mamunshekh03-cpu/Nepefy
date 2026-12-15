@@ -2289,7 +2289,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-[#D3C5AC]">Estimated Total Balance</span>
+                      <span className="text-xs font-semibold text-[#D3C5AC]">Available Balance (USDT)</span>
                       <button
                         type="button"
                         onClick={() => setHideBalance((v) => !v)}
@@ -2301,37 +2301,29 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </div>
                     <div className="flex items-baseline gap-2">
                       <span className="text-[30px] leading-[36px] font-bold text-[#E2E2EA] font-mono-tabular">
-                        {hideBalance ? '••••••••' : `$${formatUsd(totalWalletEquity)}`}
+                        {hideBalance ? '••••••••' : `$${formatUsd(user.main_balance)}`}
                       </span>
                       <span className="text-xs font-semibold text-[#9B8F79]">USDT</span>
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-[#9B8F79] font-mono-tabular">
-                      <span>
-                        {hideBalance
-                          ? '≈ ••••••••'
-                          : btcEquiv > 0
-                            ? `≈ ${btcEquiv.toFixed(6)} BTC`
-                            : displayCurrency === 'USD'
-                              ? `≈ $${formatUsd(totalWalletEquity)} USD`
-                              : `≈ ${formatFiatAmount(totalWalletEquity * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
-                      </span>
-                      {displayCurrency !== 'USD' && !hideBalance && (
-                        <span className="text-[#3FE397]">
-                          ≈ {formatFiatAmount(totalWalletEquity * fiatRatePerUsdt, displayCurrency)} {displayCurrency}
-                        </span>
-                      )}
-                    </div>
+                    <p className="text-[14px] leading-[20px] text-on-surface-variant tabular-nums font-mono-tabular">
+                      {hideBalance
+                        ? '••••••••'
+                        : displayCurrency === 'USD'
+                          ? `≈ $${formatUsd(user.main_balance)} USD`
+                          : `≈ ${formatFiatAmount(user.main_balance * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
+                    </p>
                   </div>
-                  <span className="w-10 h-10 rounded-lg bg-[#0d0d0d] border border-[#262626] flex items-center justify-center text-[#F0B90B] shrink-0">
-                    <ShieldCheck className="w-5 h-5" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary text-[11px] leading-[14px] font-medium tabular-nums font-mono-tabular shrink-0">
+                    <span className="material-symbols-outlined text-[14px]">trending_up</span>
+                    {hideBalance ? '••••' : `+$${formatUsd(Number(user.profit_balance || 0))} Profit`}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3 pt-3.5 border-t border-[#262626]">
                   <div>
-                    <div className="text-[11px] text-[#9B8F79]">Available Now</div>
+                    <div className="text-[11px] text-[#9B8F79]">Total Equity</div>
                     <div className="text-sm font-semibold text-[#E2E2EA] font-mono-tabular mt-0.5">
-                      {hideBalance ? '••••••' : `$${formatUsd(user.main_balance)}`}
+                      {hideBalance ? '••••••' : `$${formatUsd(totalWalletEquity)}`}
                     </div>
                   </div>
                   <div>
