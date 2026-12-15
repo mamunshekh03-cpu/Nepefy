@@ -482,8 +482,8 @@ const EmptyCard: React.FC<{ text: string; action?: React.ReactNode }> = ({ text,
 
 const PIPELINE_STEPS = [
   { icon: 'check_circle', title: 'Snapshot', hint: 'Balance verified' },
-  { icon: 'radio_button_checked', title: 'Subscription', hint: 'Commit window open' },
-  { icon: 'calculate', title: 'Allocation', hint: 'Ratio calculation' },
+  { icon: 'how_to_vote', title: 'Subscription', hint: 'Commit window open' },
+  { icon: 'insert_chart', title: 'Allocation', hint: 'Ratio calculation' },
   { icon: 'account_balance_wallet', title: 'Distribution', hint: 'Tokens + refund' },
 ];
 
@@ -613,7 +613,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
                       done ? 'text-[#3FE397]' : active ? 'text-[#F0B90B]' : 'text-on-surface-variant'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[15px]">
+                    <span className="material-symbols-outlined text-[15px] w-[15px] text-center shrink-0 overflow-hidden">
                       {done ? 'check_circle' : s.icon}
                     </span>
                     {index}. {s.title}
