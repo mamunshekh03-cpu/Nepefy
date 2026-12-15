@@ -58,6 +58,7 @@ public class NotificationService extends Service {
     private static final String KEY_BASELINE_DONE = "notif_baseline_done";
 
     private static final String CHANNEL_ALERTS = "nepefy_alerts";
+    private static final String CHANNEL_SILENT = "nepefy_silent";
     private static final String CHANNEL_SERVICE = "nepefy_service";
     private static final int SERVICE_NOTIFICATION_ID = 990001;
     private static final long POLL_INTERVAL_MS = 20000L;
@@ -173,7 +174,7 @@ public class NotificationService extends Service {
                 // The open app shows the popup and plays the sound in the same
                 // instant; a native notification now would ring again later.
                 if (appInForeground) continue;
-                showAlert(row);
+                showAlert(row, isSilentP2PAlert(row));
             }
         }
 
@@ -186,7 +187,7 @@ public class NotificationService extends Service {
         prefs.edit().putStringSet(KEY_SEEN_IDS, next).apply();
     }
 
-    private void showAlert(JSONObject row) {
+    private void showAlert(JSONObject row, boolean silent) {
         String id = row.optString("id", "");
         String title = row.optString("title", "Nepefy Exchange");
         if (title.isEmpty()) title = "Nepefy Exchange";
@@ -205,7 +206,7 @@ public class NotificationService extends Service {
 
         Notification notification;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            notification = new Notification.Builder(this, CHANNEL_ALERTS)
+            notification = new Notification.Builder(this, silent ? CHANNEL_SILENT : CHANNEL_ALERTS)
                     .setContentTitle(title)
                     .setContentText(message)
                     .setStyle(new Notification.BigTextStyle().bigText(message))
@@ -216,7 +217,7 @@ public class NotificationService extends Service {
                     .setContentIntent(pending)
                     .build();
         } else {
-            notification = new Notification.Builder(this)
+            Notification.Builder builder = new Notification.Builder(this)
                     .setContentTitle(title)
                     .setContentText(message)
                     .setStyle(new Notification.BigTextStyle().bigText(message))
@@ -224,9 +225,13 @@ public class NotificationService extends Service {
                     .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
                     .setColor(0xFFF0B90B)
                     .setAutoCancel(true)
-                    .setContentIntent(pending)
-                    .setDefaults(Notification.DEFAULT_ALL)
-                    .build();
+                    .setContentIntent(pending);
+            if (silent) {
+                builder.setPriority(Notification.PRIORITY_LOW);
+            } else {
+                builder.setDefaults(Notification.DEFAULT_ALL);
+            }
+            notification = builder.build();
         }
 
         NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
@@ -245,6 +250,15 @@ public class NotificationService extends Service {
         alerts.setDescription("P2P buy/sell requests and account alerts");
         alerts.enableVibration(true);
         manager.createNotificationChannel(alerts);
+
+        // Every P2P event after the new-order popup (payment sent, accept,
+        // release, chat, ...) is shown here so it never rings the device.
+        NotificationChannel silent = new NotificationChannel(
+                CHANNEL_SILENT, "P2P updates (silent)", NotificationManager.IMPORTANCE_LOW);
+        silent.setDescription("Order updates that do not play a sound");
+        silent.enableVibration(false);
+        silent.setShowBadge(false);
+        manager.createNotificationChannel(silent);
 
         NotificationChannel service = new NotificationChannel(
                 CHANNEL_SERVICE, "Background alerts service", NotificationManager.IMPORTANCE_LOW);
@@ -276,6 +290,17 @@ public class NotificationService extends Service {
                 .setOngoing(true)
                 .setContentIntent(pending)
                 .build();
+    }
+
+    /**
+     * The seller's new-order popup is the only P2P alert allowed to ring.
+     * All other P2P notifications are delivered silently to the shade.
+     */
+    private static boolean isSilentP2PAlert(JSONObject row) {
+        String linkTab = row.optString("link_tab", "");
+        String title = row.optString("title", "");
+        boolean isP2P = linkTab.startsWith("p2p:") || title.toLowerCase().contains("p2p");
+        return isP2P && !title.startsWith("New P2P Escrow Order");
     }
 
     private static String normalize(String raw) {

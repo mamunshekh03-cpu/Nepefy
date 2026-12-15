@@ -15,15 +15,21 @@ self.addEventListener('push', (event) => {
   }
 
   const title = (payload && payload.title) || 'Nepefy Exchange';
+  const linkTab = (payload && payload.linkTab) || '';
+  const isP2P =
+    String(linkTab).startsWith('p2p:') || String(title).toLowerCase().indexOf('p2p') !== -1;
+  const isNewP2POrder = String(title).indexOf('New P2P Escrow Order') !== -1;
   const options = {
     body: (payload && payload.body) || '',
     icon: '/pwa-192x192.png',
     badge: '/pwa-192x192.png',
     tag: payload && payload.notificationId ? 'nepefy-' + payload.notificationId : 'nepefy',
     renotify: true,
-    silent: false,
+    // P2P rule: only the seller's new-order popup is allowed to ring. Accept,
+    // payment sent, release, chat and every other P2P event stay silent.
+    silent: Boolean(isP2P && !isNewP2POrder),
     data: {
-      linkTab: (payload && payload.linkTab) || null,
+      linkTab: linkTab || null,
       notificationId: (payload && payload.notificationId) || null,
       url: '/',
     },

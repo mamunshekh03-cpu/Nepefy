@@ -22,8 +22,7 @@ import type { P2PMessage, P2POrder, UserProfile } from '../types';
 import type { SensitiveActionAuthPayload } from './SecurityConfirmModal';
 import { P2PReleaseConfirmModal } from './P2PReleaseConfirmModal';
 import { FireworksOverlay } from './FireworksOverlay';
-import { playNotificationSound } from '../lib/sound';
-import { markP2pPopup, wasP2pPopupRecent, markP2pCompletionHandled } from '../lib/p2pAlertBus';
+import { markP2pCompletionHandled } from '../lib/p2pAlertBus';
 
 export interface P2PLiveSignal {
   seq: number;
@@ -237,12 +236,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       if (buyerAcceptedShownRef.current.has(m.id)) continue;
       buyerAcceptedShownRef.current.add(m.id);
       setShowBuyerAcceptedModal(true);
-      // One sound, exactly when the popup appears (App-level banner may have
-      // already played it for this order - then stay silent).
-      if (!wasP2pPopupRecent(order.id)) {
-        playNotificationSound('success');
-        markP2pPopup(order.id);
-      }
+      // The seller-side "new order" popup is the only alert sound in the P2P
+      // flow. No sound here (and no sound on button clicks).
       break;
     }
   };
@@ -264,7 +259,6 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
           ...res.messages!.filter((m) => !prev.some((p) => p.id === m.id)),
         ]);
       }
-      playNotificationSound('success');
     } catch (err: any) {
       setError(err?.message || 'Unable to accept this order.');
     } finally {
@@ -427,7 +421,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       setShowPayView(false);
       setShowCompletedView(true);
       setCelebrate(true);
-      playNotificationSound('success');
+      // No sound here: the only P2P sound is the seller's new-order popup.
     }
     if (order.status === 'CANCELLED') {
       setShowCreatedView(false);
