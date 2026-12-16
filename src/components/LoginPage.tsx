@@ -33,19 +33,6 @@ function parseClaimQrPayload(raw: string): { sessionId: string; secret: string }
 
 const EMAIL_TYPING_PLACEHOLDERS = ['name@domain.com', 'trader@gmail.com', 'you@example.com'];
 const PASSWORD_TYPING_PLACEHOLDERS = ['Enter password', 'Minimum 6 characters'];
-const CANDLE_LOADER_BARS: Array<{ h: number; up: boolean; delay: number; dur: number }> = [
-  { h: 20, up: true, delay: 0, dur: 1200 },
-  { h: 34, up: true, delay: 90, dur: 1350 },
-  { h: 26, up: false, delay: 160, dur: 1150 },
-  { h: 48, up: true, delay: 230, dur: 1400 },
-  { h: 40, up: false, delay: 300, dur: 1250 },
-  { h: 62, up: true, delay: 370, dur: 1320 },
-  { h: 50, up: false, delay: 440, dur: 1180 },
-  { h: 74, up: true, delay: 510, dur: 1420 },
-  { h: 58, up: false, delay: 580, dur: 1280 },
-  { h: 68, up: true, delay: 650, dur: 1360 },
-  { h: 80, up: true, delay: 720, dur: 1460 },
-];
 
 /** Typewriter placeholder: types/erases phrases while the field is empty & unfocused. */
 function TypingPlaceholder({
@@ -461,45 +448,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
         <main className="flex-1 flex items-center justify-center px-4 pt-2 pb-8 lg:py-10">
           <div className="w-full max-w-[440px]">
-            <div className="auth-form-shell relative lg:bg-[#0a0a0a] lg:border lg:border-[#262626] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
-              {loading && mode === 'LOGIN' && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="nepefy-loader-fade-in absolute inset-0 z-30 rounded-2xl bg-[#0a0a0a]/95 backdrop-blur-sm border border-[#262626] flex flex-col items-center justify-center gap-4 px-6 text-center"
-                >
-                  <div className="relative w-[200px] h-[118px] flex items-end justify-center gap-1.5 pb-2.5 pt-2.5" aria-hidden="true">
-                    <div className="nepefy-candle-scan" />
-                    {CANDLE_LOADER_BARS.map((bar, i) => (
-                      <span
-                        key={i}
-                        className={`nepefy-candle ${bar.up ? 'bg-[#3FE397] text-[#3FE397]' : 'bg-[#ff3b3b] text-[#ff3b3b]'}`}
-                        style={{
-                          height: `${bar.h}px`,
-                          animationDelay: `${bar.delay}ms`,
-                          animationDuration: `${bar.dur}ms`,
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold text-[#E2E2EA]">
-                      {needs2fa ? 'Verifying authenticator code' : 'Signing you in'}
-                      <span className="inline-flex w-5 justify-start">
-                        <span className="animate-pulse">...</span>
-                      </span>
-                    </div>
-                    <div className="text-xs text-[#9B8F79] mt-1">
-                      {email.trim() ? `Securing ${email.trim()} session` : 'Loading your trading workspace'}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-1.5 w-6 rounded-full bg-[#F0B90B] animate-pulse" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#F0B90B]/60 animate-pulse [animation-delay:150ms]" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#F0B90B]/40 animate-pulse [animation-delay:300ms]" />
-                  </div>
-                </div>
-              )}
+            <div className="auth-form-shell lg:bg-[#0a0a0a] lg:border lg:border-[#262626] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
               <div className="mb-7 text-center lg:mb-6 lg:text-left">
                 <div className="lg:hidden flex justify-center mb-5">
                   <NepefyLogo size="lg" markSize={34} />
@@ -799,8 +748,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <>
                   <div>
                     <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Email Address</label>
-                    <div className="relative nepefy-field-shell rounded-2xl">
-                      <Mail className="w-4 h-4 text-[#9B8F79] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-[#9B8F79] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="email"
                         required
@@ -810,7 +759,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         onFocus={() => setEmailFocused(true)}
                         onBlur={() => setEmailFocused(false)}
                         aria-label="Email Address"
-                        className="w-full h-13 lg:h-10 pl-10 pr-4 text-base lg:text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border-0 rounded-[15px] focus:outline-none focus:ring-0"
+                        className="w-full h-13 lg:h-10 pl-10 pr-4 text-base lg:text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                       />
                       <TypingPlaceholder
                         phrases={EMAIL_TYPING_PLACEHOLDERS}
@@ -838,8 +787,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         Forgot password?
                       </button>
                     </div>
-                    <div className="relative nepefy-field-shell rounded-2xl">
-                      <KeyRound className="w-4 h-4 text-[#9B8F79] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+                    <div className="relative">
+                      <KeyRound className="w-4 h-4 text-[#9B8F79] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type={showPassword ? 'text' : 'password'}
                         minLength={6}
@@ -851,7 +800,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         onFocus={() => setPasswordFocused(true)}
                         onBlur={() => setPasswordFocused(false)}
                         aria-label="Password"
-                        className="w-full h-13 lg:h-10 pl-10 pr-11 text-base lg:text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border-0 rounded-[15px] focus:outline-none focus:ring-0"
+                        className="w-full h-13 lg:h-10 pl-10 pr-11 text-base lg:text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                       />
                       <TypingPlaceholder
                         phrases={PASSWORD_TYPING_PLACEHOLDERS}
@@ -863,7 +812,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#9B8F79] hover:text-[#E2E2EA] cursor-pointer z-10"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#9B8F79] hover:text-[#E2E2EA] cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
