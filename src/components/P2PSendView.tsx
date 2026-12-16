@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   UserCheck,
   X,
+  Zap,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
 import { getCountryShortCode } from '../lib/countries';
@@ -955,6 +956,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       const methods = parseOfferMethods(offer.payment_method);
       if (filterPayments.length > 0 && !methods.some((method) => filterPayments.includes(method))) return false;
       if (verifiedOnly && offer.creator_kyc_status !== 'VERIFIED') return false;
+      if (fastWindowOnly && Number(offer.payment_window_min || 15) > 15) return false;
       if (amtNum !== null && Number.isFinite(amtNum) && amtNum > 0) {
         const { effectiveMin, effectiveMax } = getOfferBounds(offer);
         if (filterCurrency === ALL_CURRENCIES_VALUE) {
@@ -978,7 +980,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       sorted.sort((a, b) => b.available_amount - a.available_amount);
     }
     return sorted;
-  }, [offers, targetMakerSide, filterCurrency, filterPayments, filterAmount, sortBy, verifiedOnly, user?.id]);
+  }, [offers, targetMakerSide, filterCurrency, filterPayments, filterAmount, sortBy, verifiedOnly, fastWindowOnly, user?.id]);
 
   // If the account's local currency has no live offers yet, fall back to every currency.
   useEffect(() => {
@@ -1257,13 +1259,15 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           </div>
           <p className="max-w-2xl text-sm leading-5 text-on-surface-variant">
             Buy and sell USDT directly with verified local merchants using zero trading fees and automated escrow.
-            <span className="ml-2 text-outline">
-              Main Balance:{' '}
-              <strong className="font-mono-tabular font-semibold text-on-surface">
-                ${formatUsd(user.main_balance)}
-              </strong>
-            </span>
           </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-outline">
+            {['Verified local merchants', 'Automated escrow lock', 'Instant USDT release'].map((item) => (
+              <span key={item} className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-secondary" />
+                {item}
+              </span>
+            ))}
+          </div>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-3">
@@ -2006,29 +2010,33 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="hidden items-center gap-2 text-xs text-on-surface-variant xl:flex">
-                  <span className="h-2 w-2 rounded-full bg-secondary" />
-                  <span>
-                    Live P2P Liquidity:{' '}
-                    <strong className="font-mono-tabular text-on-surface">
-                      ${formatUsd(filteredOffers.reduce((sum, o) => sum + Number(o.available_amount || 0), 0))}
-                    </strong>
-                  </span>
-                </div>
-                {(filterAmount || filterCurrency !== ALL_CURRENCIES_VALUE || filterPayments.length > 0) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFilterAmount('');
-                      setFilterCurrency(accountCurrency);
-                      setFilterPayments([]);
-                    }}
-                    className="rounded-md border border-outline-variant bg-surface-lowest px-3 py-1.5 text-xs font-medium text-on-surface-variant transition-colors hover:text-on-surface"
-                  >
-                    Reset
-                  </button>
-                )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFastWindowOnly((value) => !value)}
+                  aria-pressed={fastWindowOnly}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    fastWindowOnly
+                      ? 'border-primary-container bg-primary-container/10 text-primary'
+                      : 'border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  <Zap className="h-3.5 w-3.5" />
+                  <span>Fast (≤15m)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVerifiedOnly((value) => !value)}
+                  aria-pressed={verifiedOnly}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    verifiedOnly
+                      ? 'border-primary-container bg-primary-container/10 text-primary'
+                      : 'border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  <BadgeCheck className="h-3.5 w-3.5" />
+                  <span>Verified only</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => loadP2P(true)}
