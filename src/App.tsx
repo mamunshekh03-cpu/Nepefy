@@ -2125,7 +2125,13 @@ export default function App() {
                 }}
               />
             )}
-            {!isAdmin && activeTab === 'presale' && <PresaleView user={user} onRefresh={refreshProfile} />}
+            {!isAdmin && activeTab === 'presale' && (
+              <PresaleView
+                user={user}
+                onRefresh={refreshProfile}
+                onNavigate={(tab) => setActiveTab(tab as NavKey)}
+              />
+            )}
             {!isAdmin && activeTab === 'rewards' && <JackpotView user={user} onRefreshUser={refreshProfile} />}
             {!isAdmin && activeTab === 'referrals' && <ReferralRewardsView user={user} onRefreshUser={refreshProfile} />}
             {!isAdmin && activeTab === 'support' && (

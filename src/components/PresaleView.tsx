@@ -7,6 +7,7 @@ import { CryptoIcon } from './CryptoIcon';
 interface PresaleViewProps {
   user: UserProfile;
   onRefresh: () => Promise<void>;
+  onNavigate?: (tab: string) => void;
 }
 
 type TabKey = 'DASHBOARD' | 'ACTIVE' | 'ENDED' | 'UPCOMING' | 'LOTS';
@@ -969,7 +970,306 @@ const OfferingRulesRow: React.FC<{
   );
 };
 
-export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => {
+const CompactCountdown: React.FC<{ date: string }> = ({ date }) => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const target = Date.parse(date);
+  if (!Number.isFinite(target)) return null;
+  const diff = Math.max(0, target - now);
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  return (
+    <span className="inline-flex items-center gap-1 font-mono-tabular tabular-nums">
+      <span className="material-symbols-outlined text-[14px]">schedule</span>
+      {d}d {String(h).padStart(2, '0')}h {String(m).padStart(2, '0')}m
+    </span>
+  );
+};
+
+const MobileIpoCard: React.FC<{ round: PresaleRound; onApply: (r: PresaleRound) => void }> = ({
+  round: r,
+  onApply,
+}) => {
+  const perLot = perLotPriceOf(r);
+  const upcoming = r.status.toUpperCase() === 'UPCOMING';
+  const ended = isEndedStatus(r.status);
+  const totalLotsPool = Math.max(0, Number(r.total_lots || 0));
+  const demand = totalLotsPool > 0 ? Number(r.sold_lots || 0) / totalLotsPool : 0;
+  const minLots = Math.max(1, Math.floor(Number(r.min_lots || 1)) || 1);
+
+  return (
+    <article className="space-y-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
+      <header className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <CryptoIcon symbol={r.token_symbol} size="md" />
+          <div className="min-w-0">
+            <h3 className="truncate text-[15px] leading-[20px] font-bold text-on-surface">{r.token_name}</h3>
+            <p className="truncate text-[11px] leading-[15px] text-on-surface-variant">
+              {r.token_symbol} · Token Launch
+            </p>
+          </div>
+        </div>
+        <span
+          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+            ended
+              ? 'bg-[#262626] text-on-surface-variant'
+              : upcoming
+                ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                : 'bg-[#3FE397]/15 text-[#3FE397]'
+          }`}
+        >
+          {!ended && !upcoming && <span className="h-1.5 w-1.5 rounded-full bg-[#3FE397] animate-pulse" />}
+          {upcoming ? 'Upcoming' : ended ? 'Ended' : 'Live'}
+        </span>
+      </header>
+
+      <div className="grid grid-cols-3 gap-2 rounded-lg border border-white/[0.05] bg-[#111111] p-2.5 font-mono-tabular">
+        <div className="min-w-0">
+          <span className="block text-[10px] leading-[13px] text-on-surface-variant">Offer Price</span>
+          <span className="block truncate text-[12px] leading-[16px] font-semibold text-on-surface">
+            ${formatUsd(r.lot_price)}
+          </span>
+        </div>
+        <div className="min-w-0">
+          <span className="block text-[10px] leading-[13px] text-on-surface-variant">Subscribed</span>
+          <span className="block truncate text-[12px] leading-[16px] font-semibold text-[#3FE397]">
+            {demand.toFixed(1)}x
+          </span>
+        </div>
+        <div className="min-w-0">
+          <span className="block text-[10px] leading-[13px] text-on-surface-variant">Min Lot</span>
+          <span className="block truncate text-[12px] leading-[16px] font-semibold text-on-surface">
+            ${formatUsd(minLots * perLot, 0)}
+          </span>
+        </div>
+      </div>
+
+      <footer className="flex items-center justify-between gap-2">
+        <span className="text-[11px] leading-[15px] text-on-surface-variant">
+          {ended ? `Ended ${formatShortDate(r.draw_date)}` : <CompactCountdown date={r.draw_date} />}
+        </span>
+        {upcoming ? (
+          <button
+            type="button"
+            disabled
+            className="h-8 shrink-0 rounded-lg border border-[#262626] bg-[#171717] px-4 text-[11px] font-semibold text-on-surface-variant"
+          >
+            Opens Soon
+          </button>
+        ) : ended ? (
+          <span className="text-[11px] font-semibold text-on-surface-variant">Settled</span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onApply(r)}
+            className="h-8 shrink-0 rounded-lg bg-[#F0B90B] px-4 text-[11px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
+          >
+            Subscribe
+          </button>
+        )}
+      </footer>
+    </article>
+  );
+};
+
+const MobileIpoHome: React.FC<{
+  activeRounds: PresaleRound[];
+  upcomingRounds: PresaleRound[];
+  tickets: PresaleTicket[];
+  totalRaised: number;
+  roiPct: number | null;
+  totalLotsHeld: number;
+  balance: number;
+  featuredRound: PresaleRound | null;
+  onApply: (r: PresaleRound) => void;
+  onNavigate?: (tab: string) => void;
+  onViewAll: (tab: TabKey) => void;
+}> = ({ activeRounds, upcomingRounds, tickets, totalRaised, roiPct, totalLotsHeld, balance, featuredRound, onApply, onNavigate, onViewAll }) => {
+  const [feed, setFeed] = useState<'LIVE' | 'UPCOMING'>('LIVE');
+  const recent = useMemo(
+    () => [...tickets].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 3),
+    [tickets]
+  );
+  const list = feed === 'LIVE' ? activeRounds : upcomingRounds;
+
+  const pulse = [
+    { label: 'Total Raised', value: `$${formatUsd(totalRaised, 0)}`, sub: 'All IPOs', cls: 'text-[#3FE397]' },
+    {
+      label: 'Live IPOs',
+      value: String(activeRounds.length),
+      sub: `${upcomingRounds.length} upcoming`,
+      cls: 'text-[#F0B90B]',
+    },
+    {
+      label: 'Your ROI',
+      value: roiPct !== null ? `${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%` : '—',
+      sub: `${totalLotsHeld} lots`,
+      cls: roiPct !== null && roiPct >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]',
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Market pulse */}
+      <section aria-label="IPO market pulse" className="grid grid-cols-3 gap-2">
+        {pulse.map((p) => (
+          <div key={p.label} className="flex min-w-0 flex-col gap-0.5 rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5">
+            <span className="truncate text-[10px] leading-[13px] text-on-surface-variant">{p.label}</span>
+            <span className="truncate text-[12px] leading-[16px] font-semibold text-on-surface font-mono-tabular tabular-nums">
+              {p.value}
+            </span>
+            <span className={`truncate text-[10px] leading-[13px] font-medium ${p.cls}`}>{p.sub}</span>
+          </div>
+        ))}
+      </section>
+
+      {/* Balance card */}
+      <article className="space-y-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
+        <header className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <span className="text-[11px] leading-[15px] text-on-surface-variant">USDT Main Balance</span>
+            <h2 className="mt-0.5 truncate text-[28px] leading-[34px] font-bold text-on-surface font-mono-tabular">
+              {formatUsd(balance)}{' '}
+              <span className="text-[13px] font-semibold text-on-surface-variant">USDT</span>
+            </h2>
+          </div>
+          {roiPct !== null && (
+            <span
+              className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold font-mono-tabular ${
+                roiPct >= 0 ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
+              }`}
+            >
+              {roiPct >= 0 ? '+' : ''}
+              {roiPct.toFixed(2)}%
+            </span>
+          )}
+        </header>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={!featuredRound}
+            onClick={() => featuredRound && onApply(featuredRound)}
+            className="h-10 rounded-lg bg-[#F0B90B] text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F] disabled:opacity-40"
+          >
+            Apply IPO
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate?.('funding')}
+            className="h-10 rounded-lg border border-[#262626] bg-[#171717] text-[13px] font-semibold text-on-surface transition-colors hover:bg-[#262626]"
+          >
+            Deposit USDT
+          </button>
+        </div>
+      </article>
+
+      {/* Segmented feed */}
+      <section className="space-y-3">
+        <div role="tablist" aria-label="IPO feed" className="grid grid-cols-2 gap-1 rounded-lg border border-[#262626] bg-[#0d0d0d] p-1">
+          {(
+            [
+              ['LIVE', `Live IPOs (${activeRounds.length})`],
+              ['UPCOMING', `Upcoming (${upcomingRounds.length})`],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={feed === key}
+              onClick={() => setFeed(key)}
+              className={`h-9 rounded-md text-[12px] font-semibold transition-colors ${
+                feed === key ? 'bg-[#F0B90B] text-[#1a1200]' : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Featured Launchpad</h2>
+          <button
+            type="button"
+            onClick={() => onViewAll(feed === 'LIVE' ? 'ACTIVE' : 'UPCOMING')}
+            className="text-[11px] font-semibold text-[#F0B90B] hover:underline"
+          >
+            View all IPOs
+          </button>
+        </div>
+
+        <div className="space-y-3">
+          {list.length === 0 ? (
+            <EmptyCard
+              text={
+                feed === 'LIVE'
+                  ? 'No live IPO offering right now. Check upcoming offerings.'
+                  : 'No upcoming IPOs scheduled right now.'
+              }
+            />
+          ) : (
+            list.slice(0, 2).map((r) => <MobileIpoCard key={r.id} round={r} onApply={onApply} />)
+          )}
+        </div>
+      </section>
+
+      {/* Recent applications */}
+      {recent.length > 0 && (
+        <section className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Your Recent Applications</h2>
+            <button
+              type="button"
+              onClick={() => onViewAll('LOTS')}
+              className="text-[11px] font-semibold text-[#F0B90B] hover:underline"
+            >
+              My lots
+            </button>
+          </div>
+          <div className="divide-y divide-[#262626] overflow-hidden rounded-xl border border-[#262626] bg-[#0d0d0d]">
+            {recent.map((t) => {
+              const pending = t.result === 'PENDING';
+              const won = t.result === 'WIN';
+              return (
+                <div key={t.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <CryptoIcon symbol={t.token_symbol} size="sm" />
+                    <div className="min-w-0">
+                      <div className="truncate text-[12px] leading-[16px] font-semibold text-on-surface">
+                        {t.token_name || t.token_symbol} · {t.lots_count} lot{Number(t.lots_count) === 1 ? '' : 's'}
+                      </div>
+                      <div className="truncate text-[10px] leading-[14px] text-on-surface-variant">
+                        {formatShortDate(t.created_at)}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right font-mono-tabular">
+                    <div className="text-[12px] leading-[16px] font-semibold text-on-surface">
+                      ${formatUsd(Number(t.principal_paid || 0))}
+                    </div>
+                    <span
+                      className={`text-[10px] leading-[14px] font-semibold ${
+                        pending ? 'text-[#F0B90B]' : won ? 'text-[#3FE397]' : 'text-on-surface-variant'
+                      }`}
+                    >
+                      {pending ? 'Pending' : won ? 'Won' : 'Refunded'}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};
+
+export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNavigate }) => {
   const [rounds, setRounds] = useState<PresaleRound[]>([]);
   const [tickets, setTickets] = useState<PresaleTicket[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -1147,7 +1447,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
       )}
 
       {/* Hero summary */}
-      <section className="rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <section className="hidden lg:flex rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-4 sm:p-6 flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-2 max-w-xl">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#111111] px-2.5 py-1">
             <span className="material-symbols-outlined text-[15px] text-[#F0B90B]">rocket_launch</span>
@@ -1211,7 +1511,23 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
 
       {/* ================= OVERVIEW ================= */}
       {tab === 'DASHBOARD' && (
-        <div className="space-y-5">
+        <>
+        <div className="lg:hidden">
+          <MobileIpoHome
+            activeRounds={activeRounds}
+            upcomingRounds={upcomingRounds}
+            tickets={tickets}
+            totalRaised={totalRaised}
+            roiPct={roiPct}
+            totalLotsHeld={totalLotsHeld}
+            balance={Number(user.main_balance || 0)}
+            featuredRound={featuredRound}
+            onApply={(r) => setApplyRequest({ round: r })}
+            onNavigate={onNavigate}
+            onViewAll={(t) => setTab(t)}
+          />
+        </div>
+        <div className="hidden lg:block space-y-5">
           {featuredRound ? (
             <FeaturedSpotlight
               round={featuredRound}
@@ -1268,6 +1584,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
 
           <ParticipationSteps />
         </div>
+        </>
       )}
 
       {/* ================= ACTIVE ================= */}
