@@ -1855,7 +1855,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
 
               <div className="grid grid-cols-12 gap-4 items-stretch mb-3.5">
                 {/* Left: Investment Calculator */}
-                <div className="col-span-5 flex flex-col gap-3">
+                <div className="col-span-6 flex flex-col gap-3">
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label
@@ -1934,7 +1934,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 </div>
 
                 {/* Right: Return Summary */}
-                <div className="col-span-7 rounded-lg bg-[#0d0d0d] border border-[#262626] p-3.5 flex flex-col gap-3">
+                <div className="col-span-6 rounded-lg bg-[#0d0d0d] border border-[#262626] p-3.5 flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-[#262626]">
                     <div>
                       <div className="text-[11px] text-[#9B8F79]">You Invest</div>
