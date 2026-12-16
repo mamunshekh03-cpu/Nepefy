@@ -1488,7 +1488,7 @@ export default function App() {
             </button>
 
             {!isAdmin && (
-              <nav aria-label="Desktop primary navigation" className="flex items-center gap-1">
+              <nav aria-label="Desktop primary navigation" className="flex items-center gap-2">
                 {(
                   [
                     { key: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -1510,13 +1510,13 @@ export default function App() {
                       onClick={() => setActiveTab(item.key)}
                       aria-label={item.label}
                       title={item.label}
-                      className={`h-14 px-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                      className={`group h-14 px-3 text-sm font-semibold border-b-2 transition-all duration-200 ease-out whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer hover:-translate-y-0.5 active:translate-y-0 ${
                         isActive
                           ? 'border-[#F0B90B] text-[#F0B90B]'
-                          : 'border-transparent text-[#D3C5AC] hover:text-[#E2E2EA]'
+                          : 'border-transparent text-[#D3C5AC] hover:text-[#F0B90B] hover:bg-[#F0B90B]/[0.05]'
                       }`}
                     >
-                      <ItemIcon className="w-4 h-4 shrink-0" />
+                      <ItemIcon className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
                       <span className="hidden xl:inline">{item.label}</span>
                     </button>
                   );
