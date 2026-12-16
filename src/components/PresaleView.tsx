@@ -1705,6 +1705,338 @@ const MobileIpoList: React.FC<{
   );
 };
 
+const shortAppNo = (id: string) => id.replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase();
+
+const MobileAllocationView: React.FC<{
+  tickets: PresaleTicket[];
+  accountId: string;
+  onRefresh: () => Promise<void>;
+}> = ({ tickets, accountId, onRefresh }) => {
+  const [filter, setFilter] = useState<'all' | 'allotted' | 'pending' | 'not-allotted'>('all');
+  const [slip, setSlip] = useState<PresaleTicket | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [syncedAt, setSyncedAt] = useState(() => new Date());
+
+  const kindOf = (t: PresaleTicket): 'allotted' | 'pending' | 'not-allotted' =>
+    t.result === 'WIN' ? 'allotted' : t.result === 'LOSS' ? 'not-allotted' : 'pending';
+
+  const counts = {
+    all: tickets.length,
+    allotted: tickets.filter((t) => kindOf(t) === 'allotted').length,
+    pending: tickets.filter((t) => kindOf(t) === 'pending').length,
+    'not-allotted': tickets.filter((t) => kindOf(t) === 'not-allotted').length,
+  };
+
+  const sorted = [...tickets].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  const visible = sorted.filter((t) => filter === 'all' || kindOf(t) === filter);
+
+  const allottedShares = tickets
+    .filter((t) => t.result === 'WIN')
+    .reduce((s, t) => s + Number(t.lots_count || 0) * Number(t.tokens_per_lot || 0), 0);
+  const nextResultDate = tickets
+    .filter((t) => t.result === 'PENDING')
+    .map((t) => t.draw_date || '')
+    .filter(Boolean)
+    .sort()[0];
+  const releasedUsdt = tickets
+    .filter((t) => t.result === 'LOSS')
+    .reduce((s, t) => s + Number(t.payout_amount || 0), 0);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await onRefresh();
+      setSyncedAt(new Date());
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const chips: { key: 'all' | 'allotted' | 'pending' | 'not-allotted'; label: string }[] = [
+    { key: 'all', label: `All (${counts.all})` },
+    { key: 'allotted', label: `Allotted (${counts.allotted})` },
+    { key: 'pending', label: `Pending (${counts.pending})` },
+    { key: 'not-allotted', label: `Not Allotted (${counts['not-allotted']})` },
+  ];
+
+  const badge = (t: PresaleTicket) => {
+    const kind = kindOf(t);
+    return (
+      <span
+        className={`inline-flex shrink-0 items-center rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+          kind === 'allotted'
+            ? 'bg-[#3FE397]/15 text-[#3FE397]'
+            : kind === 'pending'
+              ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
+              : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
+        }`}
+      >
+        {kind === 'allotted' ? 'Allotted' : kind === 'pending' ? 'Pending' : 'Not Allotted'}
+      </span>
+    );
+  };
+
+  return (
+    <div className="space-y-3">
+      {/* Summary strip */}
+      <section aria-label="Allocation summary" className="grid grid-cols-3 gap-2">
+        <div className="flex min-w-0 flex-col gap-0.5 rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5">
+          <span className="truncate text-[10px] leading-[13px] text-on-surface-variant">Allotted</span>
+          <div className="flex items-baseline justify-between gap-1">
+            <span className="text-[16px] leading-[21px] font-bold text-[#3FE397] font-mono-tabular">{counts.allotted}</span>
+            <span className="truncate text-[10px] text-on-surface-variant font-mono-tabular">{formatUsd(allottedShares, 0)} Tok.</span>
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-0.5 rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5">
+          <span className="truncate text-[10px] leading-[13px] text-on-surface-variant">Pending</span>
+          <div className="flex items-baseline justify-between gap-1">
+            <span className="text-[16px] leading-[21px] font-bold text-[#F0B90B] font-mono-tabular">{counts.pending}</span>
+            <span className="truncate text-[10px] text-on-surface-variant">
+              {nextResultDate ? formatShortDate(nextResultDate) : '—'}
+            </span>
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-0.5 rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5">
+          <span className="truncate text-[10px] leading-[13px] text-on-surface-variant">Released</span>
+          <div className="flex items-baseline justify-between gap-1">
+            <span className="truncate text-[16px] leading-[21px] font-bold text-on-surface font-mono-tabular">
+              ${formatUsd(releasedUsdt)}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Account / refresh */}
+      <section className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="material-symbols-outlined text-[18px] text-[#F0B90B]">badge</span>
+          <div className="min-w-0">
+            <span className="block text-[10px] leading-[13px] text-on-surface-variant">Account ID</span>
+            <span className="block truncate text-[12px] leading-[16px] font-semibold text-on-surface font-mono-tabular">
+              {accountId}
+            </span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleRefresh}
+          disabled={refreshing}
+          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#262626] bg-[#171717] px-3 text-[11px] font-semibold text-[#F0B90B] transition-colors hover:bg-[#262626] disabled:opacity-50"
+        >
+          <span className={`material-symbols-outlined text-[15px] ${refreshing ? 'animate-spin' : ''}`}>sync</span>
+          {refreshing ? 'Syncing' : 'Refresh'}
+        </button>
+      </section>
+
+      {/* Status pills */}
+      <div className="flex items-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Allocation status filter">
+        {chips.map((c) => (
+          <button
+            key={c.key}
+            type="button"
+            aria-pressed={filter === c.key}
+            onClick={() => setFilter(c.key)}
+            className={`h-8 shrink-0 rounded-full px-3.5 text-[11px] font-semibold transition-colors ${
+              filter === c.key
+                ? 'bg-[#F0B90B] text-[#1a1200]'
+                : 'border border-[#262626] bg-[#0d0d0d] text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Applications */}
+      <section className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[14px] leading-[19px] font-bold text-on-surface">Your Applications</h2>
+          <span className="text-[10px] text-on-surface-variant font-mono-tabular">
+            Updated{' '}
+            {syncedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
+          </span>
+        </div>
+
+        {visible.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-6 text-center text-[12px] text-on-surface-variant">
+            {tickets.length === 0
+              ? 'No applications yet. Apply for lots in the Live IPOs tab.'
+              : 'No applications match this filter.'}
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {visible.map((t) => {
+              const kind = kindOf(t);
+              const shares = Number(t.lots_count || 0) * Number(t.tokens_per_lot || 0);
+              const gain = Number(t.payout_amount || 0) - Number(t.principal_paid || 0);
+              return (
+                <article key={t.id} className="space-y-2.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-3.5">
+                  <header className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="truncate text-[13px] leading-[18px] font-bold text-on-surface">
+                        {t.token_name || t.token_symbol}
+                      </h3>
+                      <p className="truncate text-[10px] leading-[14px] text-on-surface-variant font-mono-tabular">
+                        App #{shortAppNo(t.id)} · {t.lots_count} lot{Number(t.lots_count) === 1 ? '' : 's'}
+                      </p>
+                    </div>
+                    {badge(t)}
+                  </header>
+
+                  <div className="grid grid-cols-3 gap-2 border-y border-white/[0.06] py-2 font-mono-tabular">
+                    {kind === 'allotted' ? (
+                      <>
+                        <div className="min-w-0">
+                          <p className="text-[10px] leading-[13px] text-on-surface-variant">Tokens</p>
+                          <p className="truncate text-[11px] font-semibold text-on-surface">{formatUsd(shares, 0)}</p>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[10px] leading-[13px] text-on-surface-variant">Amount</p>
+                          <p className="truncate text-[11px] font-semibold text-on-surface">
+                            ${formatUsd(Number(t.principal_paid || 0))}
+                          </p>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[10px] leading-[13px] text-on-surface-variant">Est. Gain</p>
+                          <p className={`truncate text-[11px] font-semibold ${gain >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
+                            {gain >= 0 ? '+' : '-'}${formatUsd(Math.abs(gain))}
+                          </p>
+                        </div>
+                      </>
+                    ) : kind === 'pending' ? (
+                      <>
+                        <div className="min-w-0">
+                          <p className="text-[10px] leading-[13px] text-on-surface-variant">Applied</p>
+                          <p className="truncate text-[11px] font-semibold text-on-surface">{formatUsd(shares, 0)} Tok.</p>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[10px] leading-[13px] text-on-surface-variant">Escrowed</p>
+                          <p className="truncate text-[11px] font-semibold text-on-surface">
+                            ${formatUsd(Number(t.principal_paid || 0))}
+                          </p>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[10px] leading-[13px] text-on-surface-variant">Result On</p>
+                          <p className="truncate text-[11px] font-semibold text-on-surface">
+                            {formatShortDate(t.draw_date || t.created_at)}
+                          </p>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="min-w-0">
+                          <p className="text-[10px] leading-[13px] text-on-surface-variant">Tokens</p>
+                          <p className="truncate text-[11px] font-semibold text-on-surface">0 / {formatUsd(shares, 0)}</p>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[10px] leading-[13px] text-on-surface-variant">Released</p>
+                          <p className="truncate text-[11px] font-semibold text-on-surface">
+                            ${formatUsd(Number(t.payout_amount || 0))}
+                          </p>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[10px] leading-[13px] text-on-surface-variant">Refunded</p>
+                          <p className="truncate text-[11px] font-semibold text-on-surface">
+                            {formatShortDate(t.settled_at || t.created_at)}
+                          </p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <footer className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] leading-[14px] text-on-surface-variant">
+                      {kind === 'allotted'
+                        ? `Allocated ${formatShortDate(t.settled_at || t.created_at)}`
+                        : kind === 'pending'
+                          ? 'USDT escrow approved'
+                          : 'USDT refunded to wallet'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSlip(t)}
+                      className="inline-flex h-7 shrink-0 items-center rounded-md border border-[#262626] bg-[#171717] px-3 text-[10px] font-semibold text-[#F0B90B] transition-colors hover:bg-[#262626]"
+                    >
+                      View Slip
+                    </button>
+                  </footer>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Allotment slip */}
+      {slip && (
+        <div className="fixed inset-0 z-[95] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="slip-title">
+          <button type="button" aria-label="Close slip" onClick={() => setSlip(null)} className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />
+          <div className="relative flex w-full flex-col gap-3 rounded-t-3xl border border-white/[0.08] bg-[#0d0d0d] p-5 pb-7 shadow-2xl sm:max-w-md sm:rounded-3xl">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wide text-[#F0B90B]">Allotment Slip</span>
+                <h3 id="slip-title" className="truncate text-[16px] leading-[21px] font-bold text-on-surface">
+                  {slip.token_name || slip.token_symbol}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSlip(null)}
+                aria-label="Close allotment slip"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface-variant hover:text-on-surface"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <div className="space-y-2 rounded-xl border border-[#262626] bg-[#111111] p-3.5 text-[12px] font-mono-tabular">
+              {[
+                ['Application No.', `#${shortAppNo(slip.id)}`],
+                [
+                  slip.result === 'WIN' ? 'Allotted Tokens' : 'Applied Tokens',
+                  formatUsd(Number(slip.lots_count || 0) * Number(slip.tokens_per_lot || 0), 0),
+                ],
+                ['Settled Amount', `$${formatUsd(Number(slip.payout_amount || slip.principal_paid || 0))}`],
+              ].map(([label, value]) => (
+                <div key={label} className="flex items-center justify-between gap-2">
+                  <span className="text-on-surface-variant">{label}</span>
+                  <span className="font-semibold text-on-surface">{value}</span>
+                </div>
+              ))}
+              <div className="flex items-center justify-between gap-2 border-t border-[#262626] pt-2">
+                <span className="text-on-surface-variant">Status</span>
+                <span
+                  className={`font-semibold ${
+                    slip.result === 'WIN'
+                      ? 'text-[#3FE397]'
+                      : slip.result === 'LOSS'
+                        ? 'text-[#ff3b3b]'
+                        : 'text-[#F0B90B]'
+                  }`}
+                >
+                  {slip.result === 'WIN'
+                    ? 'Allotted'
+                    : slip.result === 'LOSS'
+                      ? 'Not Allotted · Refunded'
+                      : 'Pending Draw'}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSlip(null)}
+              className="h-11 w-full rounded-lg bg-[#F0B90B] text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNavigate }) => {
   const [rounds, setRounds] = useState<PresaleRound[]>([]);
   const [tickets, setTickets] = useState<PresaleTicket[]>([]);
@@ -2084,7 +2416,18 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
 
       {/* ================= MY LOTS ================= */}
       {tab === 'LOTS' && (
-        <div className="space-y-3">
+        <>
+          <div className="lg:hidden">
+            <MobileAllocationView
+              tickets={tickets}
+              accountId={user.uid || user.id}
+              onRefresh={async () => {
+                await loadPresale().catch(() => {});
+                await onRefresh().catch(() => {});
+              }}
+            />
+          </div>
+          <div className="hidden lg:block space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[#F0B90B] text-[20px]">confirmation_number</span>
@@ -2145,7 +2488,8 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
               ))}
             </div>
           )}
-        </div>
+          </div>
+        </>
       )}
 
       {/* Lot application modal */}
