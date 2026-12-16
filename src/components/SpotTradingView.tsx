@@ -664,6 +664,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
     return Math.min(histMin, pair.current_price);
   }, [pair]);
 
+  const range24hPct = useMemo(() => {
+    if (!pair || high24h <= low24h) return 50;
+    return Math.min(100, Math.max(0, ((pair.current_price - low24h) / (high24h - low24h)) * 100));
+  }, [pair, high24h, low24h]);
+
   const turnover24h = useMemo(() => {
     if (!pair) return 0;
     if (pair.turnover_24h && pair.turnover_24h > 0) return pair.turnover_24h;
@@ -2461,6 +2466,22 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 <div className="text-xs font-mono-tabular text-[#9B8F79]">
                   ≈${formatUsd(pair.current_price, priceDecimals)} USD
                 </div>
+              </div>
+            </div>
+
+            {/* 24H Range */}
+            <div className="hidden xl:flex flex-col justify-center gap-1.5 flex-1 min-w-[160px] max-w-[300px] mx-1">
+              <div className="relative h-1.5 rounded-full bg-[#262626]">
+                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff3b3b]/50 via-[#F0B90B]/50 to-[#3FE397]/50" />
+                <span
+                  className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#0a0a0a] bg-[#E2E2EA]"
+                  style={{ left: `${range24hPct}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[10px] leading-[12px] font-mono-tabular text-[#9B8F79]">
+                <span className="text-[#ff3b3b]">{formatUsd(low24h, priceDecimals)}</span>
+                <span className="text-[#D3C5AC]">24H Range · {range24hPct.toFixed(0)}%</span>
+                <span className="text-[#3FE397]">{formatUsd(high24h, priceDecimals)}</span>
               </div>
             </div>
 
