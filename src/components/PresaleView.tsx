@@ -1328,8 +1328,10 @@ const MobileIpoList: React.FC<{
     const payout = Number(r.projected_win_payout || 0);
     const gain = payout - perLot;
     const pct = perLot > 0 ? (gain / perLot) * 100 : 0;
-    return { gain, pct, ok: payout > 0 };
+    return { gain, pct, ok: payout > 0, positive: gain >= 0 };
   };
+  const signedUsd = (v: number) => `${v >= 0 ? '+' : '-'}$${formatUsd(Math.abs(v))}`;
+  const signedPct = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
   const byStage = (kind: 'open' | 'upcoming' | 'listed') =>
     rounds.filter((r) => kindOf(r) === kind).filter(matches);
 
@@ -1551,9 +1553,9 @@ const MobileIpoList: React.FC<{
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] leading-[13px] text-on-surface-variant">Est. GMP</p>
-                <p className={`truncate text-[12px] font-semibold ${featuredGain && featuredGain.ok ? 'text-[#3FE397]' : 'text-on-surface'}`}>
+                <p className={`truncate text-[12px] font-semibold ${featuredGain && featuredGain.ok ? (featuredGain.positive ? 'text-[#3FE397]' : 'text-[#ff6b6b]') : 'text-on-surface'}`}>
                   {featuredGain && featuredGain.ok
-                    ? `+$${formatUsd(featuredGain.gain)} (${featuredGain.pct.toFixed(0)}%)`
+                    ? `${signedUsd(featuredGain.gain)} (${featuredGain.pct.toFixed(0)}%)`
                     : 'Pending'}
                 </p>
               </div>
@@ -1638,9 +1640,9 @@ const MobileIpoList: React.FC<{
                         Token Launch · Closes {formatShortDate(r.draw_date)}
                       </p>
                     </div>
-                    <span className="shrink-0 font-mono-tabular text-[10px] font-semibold text-[#3FE397]">
+                    <span className={`shrink-0 font-mono-tabular text-[10px] font-semibold ${estGainOf(r).ok && !estGainOf(r).positive ? 'text-[#ff6b6b]' : 'text-[#3FE397]'}`}>
                       {estGainOf(r).ok
-                        ? `+$${formatUsd(estGainOf(r).gain)} GMP`
+                        ? `${signedUsd(estGainOf(r).gain)} GMP`
                         : `${demandOf(r).toFixed(2)}x Subscribed`}
                     </span>
                   </header>
@@ -1703,8 +1705,8 @@ const MobileIpoList: React.FC<{
                       <span className="rounded bg-[#171717] px-1.5 py-0.5 text-[10px] font-semibold text-on-surface-variant">
                         {formatShortDate(r.draw_date)}
                       </span>
-                      <span className="font-mono-tabular text-[10px] font-semibold text-[#3FE397]">
-                        {estGainOf(r).ok ? `+${estGainOf(r).pct.toFixed(1)}% GMP` : `Lot $${formatUsd(perLotPriceOf(r), 0)}`}
+                      <span className={`font-mono-tabular text-[10px] font-semibold ${estGainOf(r).ok && !estGainOf(r).positive ? 'text-[#ff6b6b]' : 'text-[#3FE397]'}`}>
+                        {estGainOf(r).ok ? `${signedPct(estGainOf(r).pct)} GMP` : `Lot $${formatUsd(perLotPriceOf(r), 0)}`}
                       </span>
                     </div>
                     <h3 className="truncate text-[13px] leading-[17px] font-bold text-on-surface">{r.token_name}</h3>
