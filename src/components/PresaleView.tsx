@@ -516,6 +516,10 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
   const lots = perLot > 0 ? Math.floor(amount / perLot) : 0;
   const estTokens = lots * lotSize;
   const totalCost = amount + lots * feePerLot;
+  const soldLots = Math.max(0, Number(r.sold_lots || 0));
+  const totalLotsPool = Math.max(0, Number(r.total_lots || 0));
+  const demandPct = totalLotsPool > 0 ? (soldLots / totalLotsPool) * 100 : 0;
+  const demandX = totalLotsPool > 0 ? soldLots / totalLotsPool : 0;
 
   const invalidReason =
     maxLots <= 0
@@ -531,8 +535,6 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
               : totalCost > balance
                 ? 'Insufficient Main Balance.'
                 : null;
-
-  const totalTokens = Number(r.total_lots || 0) * lotSize;
 
   return (
     <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
@@ -576,13 +578,42 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl border border-white/[0.06] bg-[#111111] p-3.5">
-          <Metric label="Sale Price" value={`1 ${r.token_symbol} = $${formatUsd(r.lot_price)}`} />
+          <Metric label="IPO Token Price" value={`1 ${r.token_symbol} = $${formatUsd(r.lot_price)}`} />
+          <Metric label="Entry Range & Min Lot" value={`${minLots}–${maxLots} lots`} />
           <Metric
-            label="Total Allocation"
-            value={`${formatUsd(totalTokens, 0)} ${r.token_symbol}`}
+            label="Total Issue Size"
+            value={`$${formatUsd(
+              Number(r.total_issue_size || 0) > 0 ? Number(r.total_issue_size) : Number(r.total_lots || 0) * perLot,
+              0
+            )}`}
           />
-          <Metric label="User Hard Cap" value={`$${formatUsd(maxUsd, 0)}`} valueClass="text-[#F0B90B]" />
-          <Metric label="Commit Pair" value="USDT" valueClass="text-[#F0B90B]" />
+          <Metric label="Lot Size" value={`${formatUsd(lotSize, 0)} ${r.token_symbol}`} />
+          <Metric
+            label="Demand (Oversubscribed)"
+            value={`${demandX.toFixed(1)}x`}
+            valueClass="text-[#3FE397]"
+          />
+          <Metric label="Lots Offered" value={formatUsd(Number(r.total_lots || 0), 0)} />
+          <Metric label="Projected Win Payout" value={`$${formatUsd(r.projected_win_payout)}`} />
+          <Metric label="Your Max Buy Limit" value={`$${formatUsd(maxUsd, 0)}`} valueClass="text-[#F0B90B]" />
+        </div>
+
+        {/* Pool subscription progress */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-on-surface-variant">
+            <span>
+              {formatUsd(Number(r.sold_lots || 0), 0)} / {formatUsd(Number(r.total_lots || 0), 0)} lots subscribed
+            </span>
+            <span className={demandPct >= 100 ? 'text-[#3FE397] font-semibold' : 'text-[#F0B90B] font-semibold'}>
+              {demandPct.toFixed(1)}%
+            </span>
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-[#171717] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#F0B90B] to-[#3FE397] transition-all"
+              style={{ width: `${Math.min(100, demandPct)}%` }}
+            />
+          </div>
         </div>
 
         <div className="space-y-2.5">
@@ -629,7 +660,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
       <aside className="lg:col-span-4 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-4 sm:p-5 flex flex-col justify-between gap-5">
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[15px] leading-[20px] font-bold text-on-surface">Commit Allocation</h3>
+            <h3 className="text-[15px] leading-[20px] font-bold text-on-surface">Apply for IPO</h3>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
                 kycVerified ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#F0B90B]/15 text-[#F0B90B]'
@@ -642,11 +673,11 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
 
           <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/[0.06] bg-[#111111] p-3.5">
             <div>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant">Your Committed</span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant">Your Applied</span>
               <div className="mt-0.5 text-[14px] font-bold font-mono-tabular text-on-surface">${formatUsd(committedUsd)}</div>
             </div>
             <div className="text-right">
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant">Max Eligible</span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant">Max Limit</span>
               <div className="mt-0.5 text-[14px] font-bold font-mono-tabular text-[#F0B90B]">${formatUsd(maxUsd)}</div>
             </div>
           </div>
@@ -654,7 +685,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="commit-amount" className="text-[12px] font-medium text-on-surface-variant">
-                Additional Amount (USDT)
+                Amount to Invest (USDT)
               </label>
               <span className="text-[10px] text-on-surface-variant font-mono-tabular">Avail: ${formatUsd(balance)}</span>
             </div>
@@ -702,7 +733,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
             className="w-full h-12 rounded-lg bg-gradient-to-b from-[#FFD87F] to-[#F0B90B] hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-40 disabled:pointer-events-none text-[#1a1200] text-[14px] font-bold flex items-center justify-center gap-2"
           >
             <span className="material-symbols-outlined text-[18px]">lock</span>
-            {upcoming ? `Opens ${formatShortDate(r.draw_date)}` : ended ? 'Offering Ended' : 'Commit USDT'}
+            {upcoming ? `Opens ${formatShortDate(r.draw_date)}` : ended ? 'Offering Ended' : 'Apply with USDT'}
           </button>
           <div className="flex items-start gap-2 text-on-surface-variant">
             <span className="material-symbols-outlined text-[16px] text-[#F0B90B] shrink-0">info</span>
@@ -843,6 +874,100 @@ const ParticipationSteps: React.FC = () => (
     ))}
   </section>
 );
+
+const OfferingRulesRow: React.FC<{
+  round: PresaleRound;
+  kycVerified: boolean;
+  mine?: { lots: number; committed: number; winPayout: number; refunded: number } | null;
+}> = ({ round: r, kycVerified, mine }) => {
+  const perLot = perLotPriceOf(r);
+  const minLots = Math.max(1, Math.floor(Number(r.min_lots || 1)) || 1);
+  const maxLots = maxLotsFor(r);
+  const feePerLot = Number(r.network_fee || 0);
+  const listingDate = r.listing_date || r.draw_date;
+  const rules = [
+    { label: 'Min / Max per user', value: `${minLots}–${maxLots} lots` },
+    { label: 'Lot value', value: `$${formatUsd(perLot)}` },
+    { label: 'Network fee', value: `$${formatUsd(feePerLot)} / lot` },
+    { label: 'Commit pair', value: 'USDT' },
+    { label: 'Draw / settlement', value: formatShortDate(r.draw_date) },
+    { label: 'Listing', value: formatShortDate(listingDate) },
+    { label: 'Non-winning lots', value: 'Principal auto-refunded' },
+    { label: 'Eligibility', value: kycVerified ? 'KYC verified' : 'KYC required' },
+  ];
+
+  const lotsHeld = Number(mine?.lots || 0);
+  const sharePct = Number(r.total_lots || 0) > 0 ? (lotsHeld / Number(r.total_lots)) * 100 : 0;
+
+  return (
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+      <div className="lg:col-span-7 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-4 sm:p-5 flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.06]">
+          <div>
+            <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Offering Rules &amp; Lock-up</h2>
+            <p className="text-[12px] text-on-surface-variant mt-0.5">How this round settles and when tokens unlock</p>
+          </div>
+          <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#111111] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#3FE397]">
+            <span className="material-symbols-outlined text-[12px]">verified_user</span>
+            Audited
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {rules.map((rule) => (
+            <div key={rule.label} className="rounded-lg border border-white/[0.06] bg-[#111111] px-3 py-2.5 min-w-0">
+              <div className="text-[10px] leading-[14px] uppercase tracking-wide text-on-surface-variant truncate">{rule.label}</div>
+              <div className="mt-0.5 text-[12px] leading-[16px] font-semibold text-on-surface truncate">{rule.value}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-start gap-2 pt-1 text-on-surface-variant">
+          <span className="material-symbols-outlined text-[16px] text-[#F0B90B] shrink-0">info</span>
+          <span className="text-[11px] leading-[15px]">
+            Tokens are distributed after the draw settles. Locked lots cannot be withdrawn before distribution; losing
+            principal returns to Claimable automatically.
+          </span>
+        </div>
+      </div>
+
+      <div className="lg:col-span-5 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-4 sm:p-5 flex flex-col justify-between gap-3">
+        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.06]">
+          <div>
+            <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Your Position</h2>
+            <p className="text-[12px] text-on-surface-variant mt-0.5">{r.token_symbol} allocation in this round</p>
+          </div>
+          <span className="font-mono-tabular text-[11px] font-semibold text-[#F0B90B]">{sharePct.toFixed(2)}% of pool</span>
+        </div>
+
+        {lotsHeld > 0 ? (
+          <div className="divide-y divide-white/[0.05] text-[12px]">
+            {[
+              { label: 'Lots applied', value: `${formatUsd(lotsHeld, 0)} lots`, cls: 'text-on-surface' },
+              { label: 'Principal committed', value: `$${formatUsd(Number(mine?.committed || 0))}`, cls: 'text-on-surface' },
+              { label: 'Win payouts', value: `+$${formatUsd(Number(mine?.winPayout || 0))}`, cls: 'text-[#3FE397]' },
+              { label: 'Refunded principal', value: `$${formatUsd(Number(mine?.refunded || 0))}`, cls: 'text-[#F0B90B]' },
+            ].map((row) => (
+              <div key={row.label} className="flex items-center justify-between gap-2 py-2">
+                <span className="text-on-surface-variant">{row.label}</span>
+                <span className={`font-mono-tabular font-semibold ${row.cls}`}>{row.value}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="py-6 text-center text-[12px] leading-[16px] text-on-surface-variant">
+            No application yet in this round. Commit USDT above to receive lot ticket numbers.
+          </div>
+        )}
+
+        <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2 text-[11px] text-on-surface-variant">
+          <span>Win chance scales with lots held</span>
+          <span className="font-mono-tabular text-on-surface">{formatUsd(Number(r.projected_win_payout), 0)} USDT / win lot</span>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => {
   const [rounds, setRounds] = useState<PresaleRound[]>([]);
@@ -1131,6 +1256,14 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                 ))}
               </div>
             </section>
+          )}
+
+          {featuredRound && (
+            <OfferingRulesRow
+              round={featuredRound}
+              kycVerified={kycVerified}
+              mine={mySummaryByRound.get(featuredRound.id) || null}
+            />
           )}
 
           <ParticipationSteps />
