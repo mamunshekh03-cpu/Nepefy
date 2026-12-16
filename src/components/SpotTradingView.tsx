@@ -2465,7 +2465,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             </div>
 
             {/* 24H Stats */}
-            <div className="flex flex-wrap items-center gap-6 text-xs">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
               <div>
                 <div className="text-xs text-[#9B8F79]">24H Change</div>
                 <div
@@ -2475,6 +2475,17 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 >
                   {pair.change_24h_pct >= 0 ? '+' : ''}
                   {pair.change_24h_pct.toFixed(2)}%
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-[#9B8F79]">24H Open</div>
+                <div className="font-mono-tabular font-medium text-[#E2E2EA]">
+                  {formatUsd(
+                    pair.change_24h_pct > -100
+                      ? pair.current_price / (1 + pair.change_24h_pct / 100)
+                      : pair.current_price,
+                    priceDecimals
+                  )}
                 </div>
               </div>
               <div>
@@ -2490,9 +2501,27 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 </div>
               </div>
               <div>
+                <div className="text-xs text-[#9B8F79]">24H Vol({pair.base_asset})</div>
+                <div className="font-mono-tabular font-medium text-[#E2E2EA]">
+                  {formatCompactNumber(pair.current_price > 0 ? turnover24h / pair.current_price : 0)}
+                </div>
+              </div>
+              <div>
                 <div className="text-xs text-[#9B8F79]">24H Turnover(USDT)</div>
                 <div className="font-mono-tabular font-medium text-[#E2E2EA]">
                   {formatUsd(turnover24h, 0)}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-[#9B8F79]">Best Bid</div>
+                <div className="font-mono-tabular font-medium text-[#3FE397]">
+                  {formatUsd(pair.bid, priceDecimals)}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-[#9B8F79]">Best Ask</div>
+                <div className="font-mono-tabular font-medium text-[#ff3b3b]">
+                  {formatUsd(pair.ask, priceDecimals)}
                 </div>
               </div>
               <div>

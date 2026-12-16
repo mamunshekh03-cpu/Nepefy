@@ -1005,15 +1005,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">Estimated Total Balance</span>
-                  <span
-                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] leading-[14px] font-semibold font-mono-tabular ${
-                      livePnl >= 0 ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
-                    }`}
-                  >
-                    {livePnl >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                    Live PnL{' '}
-                    {hideBalance ? '••••' : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
-                  </span>
                   <button
                     type="button"
                     onClick={() => setHideBalance((v) => !v)}
@@ -1063,6 +1054,17 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   {hideBalance ? '••••' : formatSignedUsd(stakingProfitToday)}
                 </div>
                 <div className="text-[10px] leading-[14px] text-on-surface-variant">00:00 UTC</div>
+                <div className="mt-1.5 flex justify-end">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] leading-[14px] font-semibold font-mono-tabular ${
+                      livePnl >= 0 ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
+                    }`}
+                  >
+                    {livePnl >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                    Live PnL{' '}
+                    {hideBalance ? '••••' : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
+                  </span>
+                </div>
               </div>
             </div>
 
