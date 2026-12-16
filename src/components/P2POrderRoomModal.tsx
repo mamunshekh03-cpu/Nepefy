@@ -2158,14 +2158,24 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <span className="font-mono-tabular">{order.id}</span>
               </p>
             </div>
-            <button
-              type="button"
-              onClick={scrollToPayment}
-              aria-label="Payment details"
-              className="w-9 h-9 -mr-1 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
-            >
-              <Info className="w-5 h-5" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1 -mr-1">
+              <button
+                type="button"
+                onClick={scrollToPayment}
+                aria-label="Payment details"
+                className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+              >
+                <Info className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close order room"
+                className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
           {/* Alerts */}
