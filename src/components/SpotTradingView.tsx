@@ -3748,6 +3748,29 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         5x Margin
                       </button>
                     </div>
+                    {tradeMode === 'SPOT' && (
+                      <div className="flex items-center gap-3 pb-2 text-xs">
+                        {(
+                          [
+                            ['LIMIT', 'Limit'],
+                            ['MARKET', 'Market'],
+                          ] as [OrderType, string][]
+                        ).map(([t, label]) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => setOrderType(t)}
+                            className={`font-semibold transition-colors whitespace-nowrap ${
+                              orderType === t
+                                ? 'text-[#F0B90B]'
+                                : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Buy / Sell Segmented Toggle */}
@@ -3782,10 +3805,10 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     </button>
                   </div>
 
-                  {/* Order Type Tabs */}
+                  {/* Order Type Tabs (mobile) */}
                   {tradeMode === 'SPOT' && (
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <div className="inline-flex items-center gap-0.5 p-0.5 rounded-md bg-[#171717] border border-[#262626]">
+                    <div className="flex lg:hidden items-center justify-between gap-2 text-xs">
+                      <div className="inline-flex items-center gap-3">
                       {(
                         [
                           ['LIMIT', 'Limit'],
@@ -3798,9 +3821,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           onClick={() => {
                             setOrderType(t);
                           }}
-                          className={`px-3.5 py-1.5 rounded text-xs transition-colors whitespace-nowrap ${
+                          className={`text-xs font-semibold transition-colors whitespace-nowrap ${
                             orderType === t
-                              ? 'bg-[#262626] text-[#EAECEF] font-semibold'
+                              ? 'text-[#F0B90B]'
                               : 'text-[#848E9C] hover:text-[#E2E2EA]'
                           }`}
                         >
