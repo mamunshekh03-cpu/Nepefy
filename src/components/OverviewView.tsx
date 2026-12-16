@@ -656,7 +656,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">USDT</span>
           </div>
 
-          <div className="mt-0.5 flex items-center gap-1 text-[12px] leading-[16px] text-on-surface-variant">
+          <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[12px] leading-[16px] text-on-surface-variant">
+            {btcEquivalent > 0 && (
+              <>
+                <span>≈</span>
+                <span className="font-semibold font-mono-tabular">
+                  {hideBalance ? '••••' : `${btcEquivalent.toFixed(6)} BTC`}
+                </span>
+                <span aria-hidden="true">•</span>
+              </>
+            )}
             <span>≈</span>
             <span className="font-semibold font-mono-tabular">
               {hideBalance
@@ -674,8 +683,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="mt-3 flex items-center gap-2">
             <span className="text-[12px] leading-[16px] text-on-surface-variant">Live PnL</span>
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] leading-[16px] font-semibold font-mono-tabular ${
-                livePnl >= 0 ? 'bg-secondary-container/15 text-secondary' : 'bg-error-container/30 text-error'
+              className={`inline-flex items-center gap-1 text-[12px] leading-[16px] font-semibold font-mono-tabular ${
+                livePnl >= 0 ? 'text-secondary' : 'text-error'
               }`}
             >
               <span className="material-symbols-outlined text-[14px] leading-none">
