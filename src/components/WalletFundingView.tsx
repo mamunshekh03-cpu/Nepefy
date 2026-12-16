@@ -5,6 +5,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Check,
+  Clock,
   Copy,
   Eye,
   EyeOff,
@@ -2356,8 +2357,16 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           : `≈ ${formatFiatAmount(user.main_balance * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#3FE397]/15 text-[#3FE397] text-[11px] leading-[14px] font-medium font-mono-tabular shrink-0">
-                    <span className="material-symbols-outlined text-[14px]">trending_up</span>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] leading-[14px] font-medium font-mono-tabular shrink-0 ${
+                      todayNet >= 0
+                        ? 'bg-[#3FE397]/15 text-[#3FE397]'
+                        : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[14px]">
+                      {todayNet >= 0 ? 'trending_up' : 'trending_down'}
+                    </span>
                     {hideBalance
                       ? '••••'
                       : `${todayNet >= 0 ? '+' : '-'}$${formatUsd(Math.abs(todayNet))} Today`}
@@ -3083,9 +3092,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     Escrow Custody
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[14px] text-[#3FE397]">
-                      support_agent
-                    </span>
+                    <Clock className="w-3.5 h-3.5 text-[#3FE397]" />
                     24/7 Verification
                   </span>
                 </div>
