@@ -1021,27 +1021,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   </span>
                   <span className="text-[14px] leading-[20px] font-semibold text-primary">USDT</span>
                 </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px] leading-[16px] text-on-surface-variant font-mono-tabular">
-                  {btcEquivalent > 0 && (
-                    <span>≈ {hideBalance ? '••••' : `${btcEquivalent.toFixed(6)} BTC`}</span>
-                  )}
-                  {!hideBalance && countryShortCode !== 'USD' && (
-                    <>
-                      <span aria-hidden="true">•</span>
-                      <span className="font-semibold text-on-surface">
-                        ≈{' '}
-                        {formatFiatAmount(
-                          totalEquity *
-                            (countryShortCode === 'BDT'
-                              ? usdtBdtRate
-                              : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
-                          countryShortCode
-                        )}{' '}
-                        {countryShortCode}
-                      </span>
-                    </>
-                  )}
-                </div>
               </div>
 
               <div className="shrink-0 text-right">
@@ -1054,18 +1033,41 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   {hideBalance ? '••••' : formatSignedUsd(stakingProfitToday)}
                 </div>
                 <div className="text-[10px] leading-[14px] text-on-surface-variant">00:00 UTC</div>
-                <div className="mt-1.5 flex justify-end">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] leading-[14px] font-semibold font-mono-tabular ${
-                      livePnl >= 0 ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
-                    }`}
-                  >
-                    {livePnl >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                    Live PnL{' '}
-                    {hideBalance ? '••••' : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
-                  </span>
-                </div>
               </div>
+            </div>
+
+            {/* Equivalent value + Live PnL (single line) */}
+            <div className="-mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] leading-[16px] text-on-surface-variant font-mono-tabular">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {btcEquivalent > 0 && (
+                  <span>≈ {hideBalance ? '••••' : `${btcEquivalent.toFixed(6)} BTC`}</span>
+                )}
+                {!hideBalance && countryShortCode !== 'USD' && (
+                  <>
+                    <span aria-hidden="true">•</span>
+                    <span className="font-semibold text-on-surface">
+                      ≈{' '}
+                      {formatFiatAmount(
+                        totalEquity *
+                          (countryShortCode === 'BDT'
+                            ? usdtBdtRate
+                            : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
+                        countryShortCode
+                      )}{' '}
+                      {countryShortCode}
+                    </span>
+                  </>
+                )}
+              </div>
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] leading-[14px] font-semibold font-mono-tabular ${
+                  livePnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                }`}
+              >
+                {livePnl >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                Live PnL{' '}
+                {hideBalance ? '••••' : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
+              </span>
             </div>
 
             {/* Custody accounts */}
