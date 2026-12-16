@@ -10,7 +10,7 @@ interface PresaleViewProps {
   onNavigate?: (tab: string) => void;
 }
 
-type TabKey = 'DASHBOARD' | 'ACTIVE' | 'ENDED' | 'UPCOMING' | 'LOTS';
+type TabKey = 'DASHBOARD' | 'CALENDAR' | 'ACTIVE' | 'ENDED' | 'UPCOMING' | 'LOTS';
 
 const ENDED_STATUSES = ['SETTLED', 'COMPLETED', 'ENDED', 'CLOSED'];
 
@@ -2584,6 +2584,278 @@ const AllocationStatusView: React.FC<{
   );
 };
 
+type CalendarEventKind = 'close' | 'open' | 'milestone';
+
+interface CalendarEventItem {
+  id: string;
+  round: PresaleRound;
+  kind: CalendarEventKind;
+  badge: string;
+  dateIso: string;
+  subtitle: string;
+  demandLabel?: string;
+}
+
+const IpoCalendarView: React.FC<{
+  rounds: PresaleRound[];
+  onSelectRound: (r: PresaleRound) => void;
+}> = ({ rounds, onSelectRound }) => {
+  const [filter, setFilter] = useState<'all' | CalendarEventKind>('all');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [alertIds, setAlertIds] = useState<Record<string, boolean>>({});
+
+  const events = useMemo<CalendarEventItem[]>(() => {
+    const items: CalendarEventItem[] = [];
+    const now = Date.now();
+
+    for (const r of rounds) {
+      const status = String(r.status || '').toUpperCase();
+      const perLot = perLotPriceOf(r);
+      const payout = Number(r.projected_win_payout || 0);
+      const gainPct = perLot > 0 ? ((payout - perLot) / perLot) * 100 : 0;
+      const totalLots = Math.max(1, Number(r.total_lots || 1));
+      const soldLots = Math.max(0, Number(r.sold_lots || 0));
+      const subPct = Math.min(100, (soldLots / totalLots) * 100);
+      const drawMs = Date.parse(r.draw_date || '');
+      const closesSoon = Number.isFinite(drawMs) && drawMs >= now && drawMs - now <= 86400000;
+
+      if (status === 'OPEN') {
+        items.push({
+          id: `${r.id}-close`,
+          round: r,
+          kind: 'close',
+          badge: closesSoon ? 'CLOSES TODAY' : 'CLOSES',
+          dateIso: r.draw_date,
+          subtitle: `$${formatUsd(perLot)} / lot · ${gainPct >= 0 ? '+' : ''}${gainPct.toFixed(0)}% Est.`,
+          demandLabel: `${subPct.toFixed(0)}% Sub.`,
+        });
+        items.push({
+          id: `${r.id}-allot`,
+          round: r,
+          kind: 'milestone',
+          badge: 'ALLOTMENT',
+          dateIso: r.draw_date,
+          subtitle: `Basis of allotment finalized · ${r.token_symbol}`,
+        });
+      } else if (status === 'UPCOMING') {
+        items.push({
+          id: `${r.id}-open`,
+          round: r,
+          kind: 'open',
+          badge: 'OPENS',
+          dateIso: r.draw_date,
+          subtitle: `$${formatUsd(perLot)} / lot · ${lotSizeOf(r)} ${r.token_symbol}`,
+        });
+      } else {
+        items.push({
+          id: `${r.id}-ended`,
+          round: r,
+          kind: 'milestone',
+          badge: 'LISTING',
+          dateIso: r.listing_date || r.draw_date,
+          subtitle: `Payout $${formatUsd(payout)} vs Issue $${formatUsd(perLot)}`,
+        });
+      }
+
+      if (r.listing_date && (status === 'OPEN' || status === 'UPCOMING')) {
+        items.push({
+          id: `${r.id}-list`,
+          round: r,
+          kind: 'milestone',
+          badge: 'LISTING',
+          dateIso: r.listing_date,
+          subtitle: `Market debut · Est. $${formatUsd(payout)}`,
+        });
+      }
+    }
+
+    return items.sort((a, b) => (Date.parse(a.dateIso) || 0) - (Date.parse(b.dateIso) || 0));
+  }, [rounds]);
+
+  const counts = {
+    all: events.length,
+    close: events.filter((e) => e.kind === 'close').length,
+    open: events.filter((e) => e.kind === 'open').length,
+    milestone: events.filter((e) => e.kind === 'milestone').length,
+  };
+
+  const q = searchQuery.trim().toLowerCase();
+  const visible = events.filter((ev) => {
+    if (filter !== 'all' && ev.kind !== filter) return false;
+    if (!q) return true;
+    const name = `${ev.round.token_name || ''} ${ev.round.token_symbol || ''}`.toLowerCase();
+    return name.includes(q);
+  });
+
+  const pills: { key: 'all' | CalendarEventKind; label: string }[] = [
+    { key: 'all', label: `All (${counts.all})` },
+    { key: 'close', label: `Closes (${counts.close})` },
+    { key: 'open', label: `Opens (${counts.open})` },
+    { key: 'milestone', label: `Allot & List (${counts.milestone})` },
+  ];
+
+  const formatCalDate = (iso: string) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return 'TBA';
+    return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', weekday: 'short' });
+  };
+
+  const badgeStyle = (badge: string) => {
+    if (badge === 'CLOSES TODAY') return 'bg-[#ff3b3b]/15 text-[#ff3b3b]';
+    if (badge === 'CLOSES') return 'bg-[#F0B90B]/15 text-[#F0B90B]';
+    if (badge === 'OPENS') return 'bg-[#3FE397]/15 text-[#3FE397]';
+    if (badge === 'LISTING') return 'bg-[#F0B90B]/15 text-[#F0B90B]';
+    return 'bg-[#262626] text-on-surface-variant';
+  };
+
+  return (
+    <div className="space-y-3">
+      {/* Header & Search Toggle */}
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">IPO Schedule</h2>
+          <p className="text-[11px] text-on-surface-variant font-mono-tabular">{events.length} Key Dates</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setSearchOpen((v) => !v)}
+          aria-label="Search calendar events"
+          aria-expanded={searchOpen}
+          className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+            searchOpen || q
+              ? 'border-[#F0B90B]/50 bg-[#F0B90B]/15 text-[#F0B90B]'
+              : 'border-[#262626] bg-[#171717] text-on-surface-variant hover:text-on-surface'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[17px]">search</span>
+        </button>
+      </div>
+
+      {searchOpen && (
+        <div className="flex items-center gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3 py-2">
+          <span className="material-symbols-outlined text-[17px] text-on-surface-variant">search</span>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Filter by company or symbol..."
+            aria-label="Filter calendar by company"
+            autoFocus
+            className="w-full bg-transparent text-[12px] text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="text-on-surface-variant hover:text-on-surface"
+            >
+              <span className="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Filter Pills */}
+      <div
+        className="flex items-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        role="group"
+        aria-label="Event Type Filter"
+      >
+        {pills.map((p) => (
+          <button
+            key={p.key}
+            type="button"
+            aria-pressed={filter === p.key}
+            onClick={() => setFilter(p.key)}
+            className={`h-8 shrink-0 rounded-full px-3.5 text-[11px] font-semibold transition-colors ${
+              filter === p.key
+                ? 'bg-[#F0B90B] text-[#1a1200]'
+                : 'border border-[#262626] bg-[#0d0d0d] text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Timeline Events */}
+      {visible.length === 0 ? (
+        <EmptyCard text="No calendar events match your filter." />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+          {visible.map((ev) => {
+            const isAlertOn = Boolean(alertIds[ev.round.id]);
+            return (
+              <article
+                key={ev.id}
+                onClick={() => onSelectRound(ev.round)}
+                className="cursor-pointer space-y-2 rounded-xl border border-[#262626] bg-[#0d0d0d] p-3.5 transition-colors hover:border-[#F0B90B]/40"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-on-surface font-mono-tabular">
+                    {formatCalDate(ev.dateIso)}
+                  </span>
+                  <span className={`inline-flex items-center rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${badgeStyle(ev.badge)}`}>
+                    {ev.badge}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-[13px] leading-[18px] font-bold text-on-surface">
+                      {ev.round.token_name || ev.round.token_symbol}
+                    </h3>
+                    <p className="truncate text-[11px] leading-[15px] text-on-surface-variant font-mono-tabular">
+                      {ev.subtitle}
+                    </p>
+                  </div>
+
+                  {ev.badge === 'CLOSES TODAY' ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectRound(ev.round);
+                      }}
+                      className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#F0B90B] px-3 text-[11px] font-bold text-[#1a1200] hover:bg-[#FFD87F]"
+                    >
+                      View
+                    </button>
+                  ) : ev.kind === 'open' ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setAlertIds((prev) => ({ ...prev, [ev.round.id]: !prev[ev.round.id] }));
+                      }}
+                      className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors ${
+                        isAlertOn
+                          ? 'border-[#3FE397]/40 bg-[#3FE397]/15 text-[#3FE397]'
+                          : 'border-[#262626] bg-[#171717] text-[#F0B90B] hover:bg-[#262626]'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[14px]">
+                        {isAlertOn ? 'notifications_active' : 'notifications'}
+                      </span>
+                      {isAlertOn ? 'Alert Active' : 'Set Alert'}
+                    </button>
+                  ) : ev.demandLabel ? (
+                    <span className="shrink-0 text-[12px] font-semibold text-[#3FE397] font-mono-tabular">
+                      {ev.demandLabel}
+                    </span>
+                  ) : null}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const IpoDetailModal: React.FC<{
   round: PresaleRound;
   saved: boolean;
@@ -3010,6 +3282,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
 
   const tabs: { key: TabKey; label: string; count?: number }[] = [
     { key: 'DASHBOARD', label: 'Overview' },
+    { key: 'CALENDAR', label: 'Calendar' },
     { key: 'ACTIVE', label: 'Active', count: activeRounds.length },
     { key: 'UPCOMING', label: 'Upcoming', count: upcomingRounds.length },
     { key: 'ENDED', label: 'Past Track Record', count: endedRounds.length },
@@ -3160,6 +3433,11 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
           onSelectRound={(r) => setDetailRound(r)}
           onViewAll={(t) => setTab(t)}
         />
+      )}
+
+      {/* ================= CALENDAR ================= */}
+      {tab === 'CALENDAR' && (
+        <IpoCalendarView rounds={rounds} onSelectRound={(r) => setDetailRound(r)} />
       )}
 
       {/* ================= ACTIVE ================= */}
