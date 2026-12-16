@@ -1916,27 +1916,19 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     </div>
                   </div>
 
-                  <div className="mt-auto rounded-lg bg-[#0d0d0d] border border-[#262626] px-3 py-2.5">
+                  <div className="mt-auto rounded-lg bg-[#0d0d0d] border border-[#262626] px-3 py-2.5 space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="text-[#9B8F79]">Selected Plan</span>
+                      <span className="text-[#9B8F79]">Profit Unlocks</span>
+                      <span className="font-semibold text-[#3FE397]">Every 30 days</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-[#9B8F79]">Principal Lock</span>
                       <span className="font-semibold text-[#E2E2EA]">
-                        {activePkg.months} Months Vault
+                        Until {activePkg.months}M maturity
                       </span>
                     </div>
-                    <div className="mt-1.5 h-1.5 rounded-full bg-[#171717] overflow-hidden">
-                      <div
-                        className="h-full bg-[#F0B90B] transition-all"
-                        style={{
-                          width: `${
-                            maxStakeAmount > 0
-                              ? Math.min(100, Math.max(0, (principalNum / maxStakeAmount) * 100))
-                              : 0
-                          }%`,
-                        }}
-                      />
-                    </div>
-                    <div className="mt-1.5 text-[10px] text-[#9B8F79]">
-                      Profit unlocks every 30 days
+                    <div className="pt-1.5 border-t border-[#262626] text-[10px] text-[#9B8F79]">
+                      Capital is returned with the final unlock.
                     </div>
                   </div>
                 </div>
