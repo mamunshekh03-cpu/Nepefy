@@ -2169,7 +2169,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               {priceSymbol}
                               {formatFiatRate(pricePerUsdt, priceCur)}
                             </span>
-                            <span className="text-[12px] leading-[16px] text-on-surface-variant">/ {priceCur}</span>
                           </div>
                           <div className="space-y-0.5 text-[12px] leading-[16px]">
                             <div className="flex items-center gap-2">
