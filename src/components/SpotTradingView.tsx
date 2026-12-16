@@ -3855,7 +3855,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   )}
 
                   {/* Avbl Row */}
-                  <div className="hidden lg:flex items-center justify-between text-xs">
+                  <div className="hidden lg:flex items-center justify-between text-xs my-3">
                     <span className="text-[#9B8F79] font-medium">Available</span>
                     <button
                       type="button"
