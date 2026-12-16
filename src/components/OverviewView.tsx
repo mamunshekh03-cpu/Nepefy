@@ -29,6 +29,7 @@ import type {
   CoinHolding,
   LedgerEntry,
   MarketPair,
+  PresaleTicket,
   SpotTrade,
   StakingDailyLog,
   StakingPosition,
@@ -132,6 +133,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const [trades, setTrades] = useState<SpotTrade[]>([]);
   const [stakingPositions, setStakingPositions] = useState<StakingPosition[]>([]);
   const [stakingDailyLogs, setStakingDailyLogs] = useState<StakingDailyLog[]>([]);
+  const [presaleTickets, setPresaleTickets] = useState<PresaleTicket[]>([]);
   const [liveJackpotPool, setLiveJackpotPool] = useState<number | null>(null);
   const [chartRange, setChartRange] = useState<EquityRange>('7D');
   const [hoverPointIdx, setHoverPointIdx] = useState<number | null>(null);
@@ -169,11 +171,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       apiFetch<{ activeDraw?: { prize_pool?: number } | null }>('/api/jackpot/overview').catch(() => ({
         activeDraw: null,
       })),
-    ]).then(([tRes, sRes, jRes]) => {
+      apiFetch<{ tickets?: PresaleTicket[] }>('/api/presale/rounds').catch(() => ({
+        tickets: [],
+      })),
+    ]).then(([tRes, sRes, jRes, pRes]) => {
       if (!active) return;
       setTrades(Array.isArray(tRes?.trades) ? tRes.trades : []);
       setStakingPositions(Array.isArray(sRes?.positions) ? sRes.positions : []);
       setStakingDailyLogs(Array.isArray(sRes?.dailyLogs) ? sRes.dailyLogs : []);
+      setPresaleTickets(Array.isArray(pRes?.tickets) ? pRes.tickets : []);
       const pool = Number(jRes?.activeDraw?.prize_pool || 0);
       setLiveJackpotPool(Number.isFinite(pool) && pool > 0 ? pool : null);
     });
@@ -385,6 +391,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     .filter((p) => p.status === 'ACTIVE')
     .reduce((acc, p) => acc + Number(p.principal_amount || 0), 0);
 
+  const presalePrincipal = presaleTickets
+    .filter((t) => t.result === 'PENDING')
+    .reduce((acc, t) => acc + Number(t.principal_paid || 0), 0);
+
   const openPositionEquity = openPositionCollateral + openPositionsPnl;
   const totalOpenExposure = portfolioValue + escrowedLimitSellValue + openPositionEquity;
   const cashAndClaimable = user.main_balance + user.claimable_balance + Number(user.profit_balance || 0);
@@ -392,6 +402,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     cashAndClaimable +
     user.locked_balance +
     activeStakedPrincipal +
+    presalePrincipal +
     portfolioValue +
     escrowedLimitSellValue +
     openPositionEquity;
@@ -554,14 +565,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         amount: stakingTotal,
         barClass: 'bg-[#3FE397]',
       },
-      { key: 'other', label: 'Escrow & Claimable', amount: Math.max(0, user.locked_balance + user.claimable_balance + openPositionEquity), barClass: 'bg-[#4A4D55]' },
+      { key: 'other', label: 'Escrow & Claimable', amount: Math.max(0, user.locked_balance + user.claimable_balance + presalePrincipal + openPositionEquity), barClass: 'bg-[#4A4D55]' },
     ];
     const sum = items.reduce((s, it) => s + it.amount, 0);
     return items.map((it) => ({
       ...it,
       pct: sum > 0 ? (it.amount / sum) * 100 : 0,
     }));
-  }, [user.main_balance, user.profit_balance, user.locked_balance, user.claimable_balance, activeStakedPrincipal, portfolioValue, escrowedLimitSellValue, openPositionEquity]);
+  }, [user.main_balance, user.profit_balance, user.locked_balance, user.claimable_balance, activeStakedPrincipal, presalePrincipal, portfolioValue, escrowedLimitSellValue, openPositionEquity]);
 
   const desktopWatchMarkets = useMemo(() => markets.slice(0, 10), [markets]);
 

@@ -26,6 +26,7 @@ import type {
   MarketPair,
   PlatformSettings,
   PresaleTicket,
+  SpotTrade,
   StakingPosition,
   UserProfile,
   WithdrawRequest,
@@ -388,6 +389,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [platformSettings, setPlatformSettings] = useState<PlatformSettings | null>(null);
   const [presalePrincipal, setPresalePrincipal] = useState(0);
   const [activeStakePrincipal, setActiveStakePrincipal] = useState(0);
+  const [trades, setTrades] = useState<SpotTrade[]>([]);
   // Live Binance P2P USDT/BDT rate (same endpoint/source as the Overview page) so both pages show the same value.
   const [usdtBdtRate, setUsdtBdtRate] = useState<number>(() => getCurrencyMeta('BDT').referenceRatePerUsdt);
   useEffect(() => {
@@ -414,15 +416,49 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
     () => new Map(markets.map((market) => [market.base_asset, market.current_price])),
     [markets],
   );
+  const livePriceBySymbol = useMemo(
+    () => new Map(markets.map((market) => [market.symbol, market.current_price])),
+    [markets],
+  );
   const tradeAssetBalance = useMemo(
     () =>
       holdings.reduce((total, holding) => {
         const livePrice = livePriceByAsset.get(holding.asset) ?? holding.avg_entry_price;
-        return total + Number(holding.quantity || 0) * Number(livePrice || 0);
+        return total + Number((Number(holding.quantity || 0) * Number(livePrice || 0)).toFixed(2));
       }, 0),
     [holdings, livePriceByAsset],
   );
-  const spotTradingBalance = Number(tradeAssetBalance.toFixed(2));
+  const escrowedLimitSellValue = useMemo(
+    () =>
+      trades
+        .filter((t) => t.order_mode === 'LIMIT' && t.side === 'SELL' && t.status === 'OPEN')
+        .reduce((acc, t) => {
+          const livePrice = livePriceBySymbol.get(t.symbol) ?? t.entry_price;
+          return acc + Number(t.quantity || 0) * Number(livePrice || 0);
+        }, 0),
+    [trades, livePriceBySymbol],
+  );
+  const openPositionEquity = useMemo(
+    () =>
+      trades
+        .filter((t) => t.order_mode === 'POSITION' && t.status === 'OPEN')
+        .reduce((acc, t) => {
+          let pnl = 0;
+          if (t.admin_override === 'FORCE_WIN') {
+            pnl = Number((t.amount_usd * 0.35).toFixed(2));
+          } else if (t.admin_override === 'FORCE_LOSS') {
+            pnl = Number((-t.amount_usd * 0.45).toFixed(2));
+          } else if (t.entry_price) {
+            const marketPrice = livePriceBySymbol.get(t.symbol) ?? t.entry_price;
+            const priceMovePct = (marketPrice - t.entry_price) / t.entry_price;
+            const directional = t.side === 'LONG' ? priceMovePct : -priceMovePct;
+            pnl = Number(Math.max(-t.amount_usd, t.amount_usd * directional * 5).toFixed(2));
+          }
+          return acc + Number(t.amount_usd || 0) + pnl;
+        }, 0),
+    [trades, livePriceBySymbol],
+  );
+  const spotTradingBalance = Number((tradeAssetBalance + escrowedLimitSellValue + openPositionEquity).toFixed(2));
 
   const handleCopyOfficeId = async (value: string) => {
     try {
@@ -468,28 +504,30 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   useEffect(() => {
     let cancelled = false;
     const loadAssetBalances = async () => {
-      const [presaleData, stakingData] = await Promise.all([
-        apiFetch<{ tickets: PresaleTicket[] }>('/api/presale/rounds'),
-        apiFetch<{ positions: StakingPosition[] }>('/api/staking/positions'),
+      const [presaleData, stakingData, tradesData] = await Promise.all([
+        apiFetch<{ tickets: PresaleTicket[] }>('/api/presale/rounds').catch(() => ({ tickets: [] as PresaleTicket[] })),
+        apiFetch<{ positions: StakingPosition[] }>('/api/staking/positions').catch(() => ({ positions: [] as StakingPosition[] })),
+        apiFetch<{ trades?: SpotTrade[] }>('/api/trades').catch(() => ({ trades: [] as SpotTrade[] })),
       ]);
       if (cancelled) return;
 
-      const pendingPrincipal = presaleData.tickets
+      const pendingPrincipal = (presaleData.tickets || [])
         .filter((ticket) => ticket.result === 'PENDING')
         .reduce((sum, ticket) => sum + Number(ticket.principal_paid || 0), 0);
-      const activePrincipal = stakingData.positions
+      const activePrincipal = (stakingData.positions || [])
         .filter((position) => position.status === 'ACTIVE')
         .reduce((sum, position) => sum + Number(position.principal_amount || 0), 0);
 
       setPresalePrincipal(Number(pendingPrincipal.toFixed(2)));
       setActiveStakePrincipal(Number(activePrincipal.toFixed(2)));
+      setTrades(Array.isArray(tradesData?.trades) ? tradesData.trades : []);
     };
 
     loadAssetBalances().catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [user.id]);
+  }, [user.id, ledger.length]);
 
   const switchMode = (tab: 'DEPOSIT' | 'WITHDRAW' | 'SEND') => {
     setActiveTab(tab);
