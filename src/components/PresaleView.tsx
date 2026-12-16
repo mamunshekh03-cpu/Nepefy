@@ -255,16 +255,34 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
   );
 };
 
+interface ConfirmReceipt {
+  ticketId?: string;
+  createdAt?: string;
+}
+
 interface LotModalProps {
   round: PresaleRound;
   balance: number;
+  accountId: string;
   busy: boolean;
   initialLots?: number;
   onClose: () => void;
-  onConfirm: (round: PresaleRound, lots: number) => Promise<boolean>;
+  onTrackAllotment: () => void;
+  onBackToOverview: () => void;
+  onConfirm: (round: PresaleRound, lots: number) => Promise<ConfirmReceipt | null>;
 }
 
-const LotApplyModal: React.FC<LotModalProps> = ({ round: r, balance, busy, initialLots, onClose, onConfirm }) => {
+const LotApplyModal: React.FC<LotModalProps> = ({
+  round: r,
+  balance,
+  accountId,
+  busy,
+  initialLots,
+  onClose,
+  onTrackAllotment,
+  onBackToOverview,
+  onConfirm,
+}) => {
   const remaining = Math.max(0, r.total_lots - r.sold_lots);
   const minLots = Math.max(1, Math.floor(Number(r.min_lots || 1)) || 1);
   const schemaMax = r.max_lots && Number(r.max_lots) >= minLots ? Math.floor(Number(r.max_lots)) : remaining;
@@ -279,7 +297,8 @@ const LotApplyModal: React.FC<LotModalProps> = ({ round: r, balance, busy, initi
     const seeded = requested > 0 ? requested : Math.min(minLots, Math.max(1, maxAllowed));
     return String(Number((Math.min(maxAllowed, Math.max(minLots, seeded)) * perLot).toFixed(2)));
   });
-  const [confirmed, setConfirmed] = useState(false);
+  const [receipt, setReceipt] = useState<ConfirmReceipt | null>(null);
+  const [copiedApp, setCopiedApp] = useState(false);
 
   const amount = Math.max(0, Number(amountText) || 0);
   const lots = perLot > 0 ? Math.floor(amount / perLot) : 0;
@@ -308,28 +327,160 @@ const LotApplyModal: React.FC<LotModalProps> = ({ round: r, balance, busy, initi
     )
   );
 
-  if (confirmed) {
+  if (receipt) {
+    const appNo = receipt.ticketId ? shortAppNo(receipt.ticketId) : 'CONFIRMED';
+    const confirmedAt = receipt.createdAt || new Date().toISOString();
+    const handleCopyApp = () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(appNo).catch(() => {});
+      }
+      setCopiedApp(true);
+      setTimeout(() => setCopiedApp(false), 2500);
+    };
+
     return (
-      <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
-        <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />
-        <div className="relative flex w-full flex-col items-center gap-4 rounded-t-3xl border border-white/[0.08] bg-[#0d0d0d] p-6 pb-8 text-center shadow-2xl sm:max-w-md sm:rounded-3xl">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#3FE397]/10 text-[#3FE397]">
-            <span className="material-symbols-outlined text-[28px]">check_circle</span>
+      <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="payment-confirm-title">
+        <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/75 backdrop-blur-[2px]" />
+        <div className="relative max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-white/[0.08] bg-[#0d0d0d] shadow-2xl sm:max-w-md sm:rounded-3xl">
+          {/* Focused Task-Flow Header */}
+          <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-[#262626] bg-[#0d0d0d] px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Back to IPO Overview"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface hover:bg-[#262626]"
+              >
+                <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              </button>
+              <h3 id="payment-confirm-title" className="text-[15px] leading-[20px] font-bold text-on-surface">
+                Payment Confirmation
+              </h3>
+            </div>
+            <span className="text-[12px] font-semibold text-on-surface-variant font-mono-tabular">#{appNo}</span>
+          </header>
+
+          <div className="space-y-3 p-4 pb-6">
+            {/* Confirmation Status Hero */}
+            <section aria-label="Payment Status" className="flex flex-col items-center gap-2 rounded-xl border border-[#262626] bg-[#111111] p-4 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#3FE397]/15 text-[#3FE397]">
+                <span className="material-symbols-outlined text-[28px]">check_circle</span>
+              </div>
+              <div className="space-y-0.5">
+                <h4 className="text-[16px] leading-[21px] font-bold text-on-surface">IPO Bid Submitted</h4>
+                <p className="text-[12px] leading-[16px] text-on-surface-variant">
+                  {r.token_name || r.token_symbol} · {r.token_symbol}
+                </p>
+              </div>
+              <p className="text-[26px] leading-[32px] font-bold text-on-surface font-mono-tabular">
+                {formatUsd(totalCost)} USDT
+              </p>
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#3FE397]/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#3FE397]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#3FE397]" />
+                USDT Payment Confirmed
+              </span>
+            </section>
+
+            {/* Transaction Details */}
+            <section className="space-y-2 rounded-xl border border-[#262626] bg-[#111111] p-3.5 text-[12px]">
+              <h4 className="border-b border-[#262626] pb-2 text-[13px] font-bold text-on-surface">
+                Transaction Details
+              </h4>
+              <div className="flex items-center justify-between gap-2 py-0.5">
+                <span className="text-on-surface-variant">Application No.</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-on-surface font-mono-tabular">{appNo}</span>
+                  <button
+                    type="button"
+                    onClick={handleCopyApp}
+                    aria-label="Copy application number"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#262626] bg-[#171717] text-[#F0B90B] hover:bg-[#262626]"
+                  >
+                    <span className="material-symbols-outlined text-[13px]">content_copy</span>
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2">
+                <span className="text-on-surface-variant">Bid Price</span>
+                <span className="font-semibold text-on-surface font-mono-tabular">
+                  ${formatUsd(r.lot_price)} USDT / token
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2">
+                <span className="text-on-surface-variant">Quantity</span>
+                <span className="font-semibold text-on-surface font-mono-tabular">
+                  {formatUsd(estTokens, 0)} {r.token_symbol} ({lots} Lot{lots === 1 ? '' : 's'})
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2">
+                <span className="text-on-surface-variant">Payment Wallet</span>
+                <span className="font-semibold text-on-surface font-mono-tabular">Main USDT Balance</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2">
+                <span className="text-on-surface-variant">Custody Account</span>
+                <span className="truncate font-semibold text-on-surface font-mono-tabular">{accountId}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2">
+                <span className="text-on-surface-variant">Timestamp</span>
+                <span className="font-semibold text-on-surface font-mono-tabular">
+                  {formatDateTime(confirmedAt)}
+                </span>
+              </div>
+              {copiedApp && (
+                <p className="pt-1 text-[11px] font-semibold text-[#3FE397]">Application number copied.</p>
+              )}
+            </section>
+
+            {/* Settlement Timeline */}
+            <section className="space-y-2.5 rounded-xl border border-[#262626] bg-[#111111] p-3.5">
+              <h4 className="text-[13px] font-bold text-on-surface">Settlement Timeline</h4>
+              <div className="space-y-2.5 text-[12px]">
+                <div className="flex items-start gap-2.5">
+                  <span className="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-[#3FE397]">check_circle</span>
+                  <div>
+                    <div className="font-semibold text-on-surface">Exchange Bid Registered</div>
+                    <div className="text-[11px] text-on-surface-variant">Confirmed on exchange order book</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <span className="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-[#3FE397]">lock</span>
+                  <div>
+                    <div className="font-semibold text-on-surface">USDT Escrowed for Bid</div>
+                    <div className="text-[11px] text-on-surface-variant font-mono-tabular">
+                      {formatUsd(totalCost)} USDT held until allotment
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <span className="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-[#F0B90B]">schedule</span>
+                  <div>
+                    <div className="font-semibold text-on-surface">Allotment Finalization</div>
+                    <div className="text-[11px] text-on-surface-variant">
+                      Scheduled for {formatShortDate(r.draw_date)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Action Dock */}
+            <div className="space-y-2 pt-1">
+              <button
+                type="button"
+                onClick={onTrackAllotment}
+                className="h-11 w-full rounded-lg bg-[#F0B90B] text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
+              >
+                Track Allotment Status
+              </button>
+              <button
+                type="button"
+                onClick={onBackToOverview}
+                className="h-11 w-full rounded-lg border border-[#262626] bg-[#171717] text-[13px] font-semibold text-on-surface transition-colors hover:bg-[#262626]"
+              >
+                Back to IPO Overview
+              </button>
+            </div>
           </div>
-          <div className="space-y-1">
-            <h3 className="text-[17px] leading-[22px] font-bold text-on-surface">Subscription Confirmed</h3>
-            <p className="text-[12px] leading-[17px] text-on-surface-variant">
-              ${formatUsd(totalCost)} USDT has been reserved from your USDT Main Balance for {r.token_name} (
-              {r.token_symbol}).
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-11 w-full rounded-lg bg-[#F0B90B] text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
-          >
-            Done
-          </button>
         </div>
       </div>
     );
@@ -463,8 +614,8 @@ const LotApplyModal: React.FC<LotModalProps> = ({ round: r, balance, busy, initi
           type="button"
           disabled={busy || !!invalidReason}
           onClick={async () => {
-            const ok = await onConfirm(r, lots);
-            if (ok) setConfirmed(true);
+            const res = await onConfirm(r, lots);
+            if (res) setReceipt(res);
           }}
           className="mt-4 flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-[#F0B90B] text-[14px] font-bold text-[#1a1200] transition-all hover:bg-[#FFD87F] active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
         >
@@ -2432,14 +2583,14 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
     loadPresale().catch(() => {});
   }, []);
 
-  const handleBuyLots = async (round: PresaleRound, lotsCount: number): Promise<boolean> => {
+  const handleBuyLots = async (round: PresaleRound, lotsCount: number): Promise<ConfirmReceipt | null> => {
     setNotice(null);
     setBusyId(round.id);
     const lots = Math.max(1, Math.floor(lotsCount));
     const lotSize = lotSizeOf(round);
     const feePerLot = Number(round.network_fee || 0);
     try {
-      await apiFetch('/api/presale/buy', {
+      const res = await apiFetch<{ ticket?: PresaleTicket; tickets?: PresaleTicket[] }>('/api/presale/buy', {
         method: 'POST',
         body: JSON.stringify({ round_id: round.id, lots_count: lots }),
       });
@@ -2448,10 +2599,13 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
         text: `Applied for ${lots} lot${lots === 1 ? '' : 's'} of ${round.token_symbol} ($${formatUsd(lots * lotSize * round.lot_price)} lot value + $${formatUsd(lots * feePerLot)} network fee).`,
       });
       await Promise.all([loadPresale(), onRefresh()]);
-      return true;
+      return {
+        ticketId: res?.ticket?.id,
+        createdAt: res?.ticket?.created_at,
+      };
     } catch (err: any) {
       setNotice({ type: 'err', text: err.message });
-      return false;
+      return null;
     } finally {
       setBusyId(null);
     }
@@ -2744,8 +2898,17 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
           round={applyRequest.round}
           initialLots={applyRequest.initialLots}
           balance={Number(user.main_balance || 0)}
+          accountId={user.uid || user.id}
           busy={busyId === applyRequest.round.id}
           onClose={() => setApplyRequest(null)}
+          onTrackAllotment={() => {
+            setApplyRequest(null);
+            setTab('LOTS');
+          }}
+          onBackToOverview={() => {
+            setApplyRequest(null);
+            setTab('DASHBOARD');
+          }}
           onConfirm={handleBuyLots}
         />
       )}
