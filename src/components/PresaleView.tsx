@@ -1781,14 +1781,18 @@ const MobileIpoList: React.FC<{
 
 const shortAppNo = (id: string) => id.replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase();
 
-const MobileAllocationView: React.FC<{
+const AllocationStatusView: React.FC<{
   tickets: PresaleTicket[];
   accountId: string;
   onRefresh: () => Promise<void>;
-}> = ({ tickets, accountId, onRefresh }) => {
+  onBrowseActive?: () => void;
+}> = ({ tickets, accountId, onRefresh, onBrowseActive }) => {
   const [filter, setFilter] = useState<'all' | 'allotted' | 'pending' | 'not-allotted'>('all');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [slip, setSlip] = useState<PresaleTicket | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [justSynced, setJustSynced] = useState(false);
   const [syncedAt, setSyncedAt] = useState(() => new Date());
 
   const kindOf = (t: PresaleTicket): 'allotted' | 'pending' | 'not-allotted' =>
@@ -1801,8 +1805,22 @@ const MobileAllocationView: React.FC<{
     'not-allotted': tickets.filter((t) => kindOf(t) === 'not-allotted').length,
   };
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
   const sorted = [...tickets].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-  const visible = sorted.filter((t) => filter === 'all' || kindOf(t) === filter);
+  const visible = sorted.filter((t) => {
+    if (filter !== 'all' && kindOf(t) !== filter) return false;
+    if (!normalizedQuery) return true;
+    const haystack = [
+      t.token_name || '',
+      t.token_symbol || '',
+      shortAppNo(t.id),
+      t.id,
+      ...(t.ticket_numbers || []),
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(normalizedQuery);
+  });
 
   const allottedShares = tickets
     .filter((t) => t.result === 'WIN')
@@ -1821,6 +1839,7 @@ const MobileAllocationView: React.FC<{
     try {
       await onRefresh();
       setSyncedAt(new Date());
+      setJustSynced(true);
     } finally {
       setRefreshing(false);
     }
@@ -1880,7 +1899,7 @@ const MobileAllocationView: React.FC<{
         </div>
       </section>
 
-      {/* Account / refresh */}
+      {/* Account / search / refresh */}
       <section className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <span className="material-symbols-outlined text-[18px] text-[#F0B90B]">badge</span>
@@ -1891,16 +1910,56 @@ const MobileAllocationView: React.FC<{
             </span>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#262626] bg-[#171717] px-3 text-[11px] font-semibold text-[#F0B90B] transition-colors hover:bg-[#262626] disabled:opacity-50"
-        >
-          <span className={`material-symbols-outlined text-[15px] ${refreshing ? 'animate-spin' : ''}`}>sync</span>
-          {refreshing ? 'Syncing' : 'Refresh'}
-        </button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSearchOpen((prev) => !prev)}
+            aria-label="Search applications"
+            aria-expanded={searchOpen}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+              searchOpen || normalizedQuery
+                ? 'border-[#F0B90B]/50 bg-[#F0B90B]/15 text-[#F0B90B]'
+                : 'border-[#262626] bg-[#171717] text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[16px]">search</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#262626] bg-[#171717] px-3 text-[11px] font-semibold text-[#F0B90B] transition-colors hover:bg-[#262626] disabled:opacity-50"
+          >
+            <span className={`material-symbols-outlined text-[15px] ${refreshing ? 'animate-spin' : ''}`}>sync</span>
+            {refreshing ? 'Syncing' : 'Refresh'}
+          </button>
+        </div>
       </section>
+
+      {searchOpen && (
+        <div className="flex items-center gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3 py-2">
+          <span className="material-symbols-outlined text-[17px] text-on-surface-variant">search</span>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search token, symbol, or app #..."
+            aria-label="Search IPO applications"
+            autoFocus
+            className="w-full bg-transparent text-[12px] text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="text-on-surface-variant hover:text-on-surface"
+            >
+              <span className="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Status pills */}
       <div className="flex items-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Allocation status filter">
@@ -1926,19 +1985,31 @@ const MobileAllocationView: React.FC<{
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[14px] leading-[19px] font-bold text-on-surface">Your Applications</h2>
           <span className="text-[10px] text-on-surface-variant font-mono-tabular">
-            Updated{' '}
-            {syncedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
+            {justSynced
+              ? 'Synced just now'
+              : `Updated ${syncedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}`}
           </span>
         </div>
 
         {visible.length === 0 ? (
           <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-6 text-center text-[12px] text-on-surface-variant">
-            {tickets.length === 0
-              ? 'No applications yet. Apply for lots in the Live IPOs tab.'
-              : 'No applications match this filter.'}
+            {tickets.length === 0 ? (
+              <>
+                No applications yet.{' '}
+                {onBrowseActive ? (
+                  <button type="button" onClick={onBrowseActive} className="text-[#F0B90B] font-semibold hover:underline">
+                    Browse Active IPOs
+                  </button>
+                ) : (
+                  'Apply for lots in the Active tab.'
+                )}
+              </>
+            ) : (
+              'No applications match your filter or search.'
+            )}
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
             {visible.map((t) => {
               const kind = kindOf(t);
               const shares = Number(t.lots_count || 0) * Number(t.tokens_per_lot || 0);
@@ -2066,6 +2137,9 @@ const MobileAllocationView: React.FC<{
             <div className="space-y-2 rounded-xl border border-[#262626] bg-[#111111] p-3.5 text-[12px] font-mono-tabular">
               {[
                 ['Application No.', `#${shortAppNo(slip.id)}`],
+                ...(slip.ticket_numbers && slip.ticket_numbers.length > 0
+                  ? [['Lot Numbers', `#${slip.ticket_numbers.join(' · #')}`]]
+                  : []),
                 [
                   slip.result === 'WIN' ? 'Allotted Tokens' : 'Applied Tokens',
                   formatUsd(Number(slip.lots_count || 0) * Number(slip.tokens_per_lot || 0), 0),
@@ -2488,82 +2562,17 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
         </div>
       )}
 
-      {/* ================= MY LOTS ================= */}
+      {/* ================= MY LOTS / ALLOCATION ================= */}
       {tab === 'LOTS' && (
-        <>
-          <div className="lg:hidden">
-            <MobileAllocationView
-              tickets={tickets}
-              accountId={user.uid || user.id}
-              onRefresh={async () => {
-                await loadPresale().catch(() => {});
-                await onRefresh().catch(() => {});
-              }}
-            />
-          </div>
-          <div className="hidden lg:block space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[#F0B90B] text-[20px]">confirmation_number</span>
-              <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">My Lots</h2>
-              <span className="text-[12px] text-on-surface-variant font-mono-tabular">({totalLotsHeld} lots)</span>
-            </div>
-            <button type="button" onClick={() => setTab('DASHBOARD')} className="text-[12px] font-semibold text-[#F0B90B] hover:underline">
-              Back to Overview
-            </button>
-          </div>
-          {tickets.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-8 text-center text-sm text-on-surface-variant">
-              No lots applied yet. Browse the{' '}
-              <button type="button" onClick={() => setTab('ACTIVE')} className="text-[#F0B90B] font-semibold hover:underline">
-                Active IPOs
-              </button>{' '}
-              and apply for your first lot.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
-              {tickets.map((t) => (
-                <div key={t.id} className="bg-[#0d0d0d] border border-white/[0.07] rounded-2xl p-3.5 flex items-center gap-3">
-                  <CryptoIcon symbol={t.token_symbol} size="md" />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[14px] font-bold text-on-surface truncate">
-                      {t.token_symbol}{' '}
-                      <span className="text-on-surface-variant font-normal text-[12px] font-mono-tabular">
-                        · {t.lots_count} lot{t.lots_count === 1 ? '' : 's'}
-                      </span>
-                    </div>
-                    {t.ticket_numbers && t.ticket_numbers.length > 0 && (
-                      <div className="truncate font-mono-tabular text-[11px] text-[#F0B90B]">
-                        #{t.ticket_numbers.join(' · #')}
-                      </div>
-                    )}
-                    <div className="text-[11px] text-on-surface-variant font-mono-tabular">{formatDateTime(t.created_at)}</div>
-                    <div className="text-[11px] text-on-surface-variant font-mono-tabular">
-                      Paid ${formatUsd(t.principal_paid)} · Fee ${formatUsd(t.fee_paid)}
-                    </div>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <span
-                      className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                        t.result === 'WIN'
-                          ? 'bg-[#3FE397]/15 text-[#3FE397]'
-                          : t.result === 'LOSS'
-                            ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
-                            : 'bg-[#262626] text-on-surface-variant'
-                      }`}
-                    >
-                      {t.result === 'WIN' ? 'Won' : t.result === 'LOSS' ? 'Refunded' : 'Pending'}
-                    </span>
-                    <div className="mt-1 font-bold text-on-surface font-mono-tabular text-[13px]">
-                      {t.result === 'PENDING' ? `$${formatUsd(t.principal_paid)}` : `$${formatUsd(t.payout_amount)}`}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          </div>
-        </>
+        <AllocationStatusView
+          tickets={tickets}
+          accountId={user.uid || user.id}
+          onBrowseActive={() => setTab('ACTIVE')}
+          onRefresh={async () => {
+            await loadPresale().catch(() => {});
+            await onRefresh().catch(() => {});
+          }}
+        />
       )}
 
       {/* Lot application modal */}
