@@ -1313,6 +1313,7 @@ const MobileIpoList: React.FC<{
 }> = ({ rounds, initialFilter = 'all', onApply }) => {
   const [filter, setFilter] = useState<'all' | 'open' | 'upcoming' | 'listed'>(initialFilter);
   const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [notifiedIds, setNotifiedIds] = useState<string[]>([]);
 
   const kindOf = (r: PresaleRound): 'open' | 'upcoming' | 'listed' =>
@@ -1321,6 +1322,13 @@ const MobileIpoList: React.FC<{
   const matches = (r: PresaleRound) => {
     const q = query.trim().toLowerCase();
     return !q || `${r.token_name} ${r.token_symbol}`.toLowerCase().includes(q);
+  };
+  const estGainOf = (r: PresaleRound) => {
+    const perLot = perLotPriceOf(r);
+    const payout = Number(r.projected_win_payout || 0);
+    const gain = payout - perLot;
+    const pct = perLot > 0 ? (gain / perLot) * 100 : 0;
+    return { gain, pct, ok: payout > 0 };
   };
   const byStage = (kind: 'open' | 'upcoming' | 'listed') =>
     rounds.filter((r) => kindOf(r) === kind).filter(matches);
@@ -1335,6 +1343,7 @@ const MobileIpoList: React.FC<{
   const featured = [...openRounds].sort((a, b) => Date.parse(a.draw_date) - Date.parse(b.draw_date))[0] || null;
   const featuredCloseMs = featured ? Date.parse(featured.draw_date) - Date.now() : 0;
   const featuredClosesToday = featuredCloseMs > 0 && featuredCloseMs < 86400000;
+  const featuredGain = featured ? estGainOf(featured) : null;
 
   const avgDemand = openRounds.length
     ? openRounds.reduce((s, r) => {
@@ -1386,20 +1395,41 @@ const MobileIpoList: React.FC<{
     return total > 0 ? Number(r.sold_lots || 0) / total : 0;
   };
   const minLotUsd = (r: PresaleRound) => (Math.max(1, Math.floor(Number(r.min_lots || 1)) || 1)) * perLotPriceOf(r);
+  const poolOf = (r: PresaleRound) => Math.max(0, Number(r.total_lots || 0)) * perLotPriceOf(r);
+  const searching = query.trim().length > 0;
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-0.5">
-        <div className="flex items-center gap-2">
-          <h1 className="text-[20px] leading-[26px] font-bold text-on-surface">IPO Launchpad</h1>
-          <span className="inline-flex items-center gap-1 rounded bg-[#3FE397]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#3FE397]">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#F0B90B] text-[#1a1200]">
+            <span className="material-symbols-outlined text-[18px]">candlestick_chart</span>
+          </span>
+          <h1 className="truncate text-[18px] leading-[24px] font-bold text-on-surface">IPO Overview</h1>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded bg-[#3FE397]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#3FE397]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#3FE397]" />
             LIVE
           </span>
         </div>
-        <p className="text-[12px] leading-[16px] text-on-surface-variant">
-          Subscribe to vetted pre-IPO tranches directly with your USDT Main Balance.
-        </p>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            aria-label="Search IPOs"
+            aria-expanded={searchOpen}
+            onClick={() => setSearchOpen((v) => !v)}
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#0d0d0d] text-on-surface-variant transition-colors hover:text-on-surface"
+          >
+            <span className="material-symbols-outlined text-[18px]">search</span>
+          </button>
+          <button
+            type="button"
+            aria-label="IPO alerts"
+            className="relative flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#0d0d0d] text-on-surface-variant transition-colors hover:text-on-surface"
+          >
+            <span className="material-symbols-outlined text-[18px]">notifications</span>
+            <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#ff3b3b]" />
+          </button>
+        </div>
       </div>
 
       {/* Market pulse */}
@@ -1431,17 +1461,31 @@ const MobileIpoList: React.FC<{
       </section>
 
       {/* Search */}
-      <div className="relative flex items-center">
-        <span className="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-variant">search</span>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search company or ticker (e.g. STRX)"
-          aria-label="Search IPOs"
-          className="h-10 w-full rounded-lg border border-[#262626] bg-[#0d0d0d] pl-10 pr-3 text-[12px] text-on-surface placeholder:text-on-surface-variant focus:border-[#F0B90B] focus:outline-none"
-        />
-      </div>
+      {searchOpen && (
+        <div className="relative flex items-center">
+          <span className="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-variant">search</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter by company or ticker..."
+            aria-label="Search IPOs"
+            autoFocus
+            className="h-10 w-full rounded-lg border border-[#262626] bg-[#0d0d0d] pl-10 pr-10 text-[12px] text-on-surface placeholder:text-on-surface-variant focus:border-[#F0B90B] focus:outline-none"
+          />
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setQuery('');
+              setSearchOpen(false);
+            }}
+            className="absolute right-2 flex h-6 w-6 items-center justify-center rounded text-on-surface-variant hover:text-on-surface"
+          >
+            <span className="material-symbols-outlined text-[16px]">close</span>
+          </button>
+        </div>
+      )}
 
       {/* Stage pills */}
       <div className="flex items-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="IPO stage filter">
@@ -1462,7 +1506,7 @@ const MobileIpoList: React.FC<{
         ))}
       </div>
 
-      {visibleTotal === 0 && (
+      {visibleTotal === 0 && searching && (
         <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-6 text-center text-[12px] text-on-surface-variant">
           No IPOs match your search.
         </div>
@@ -1491,18 +1535,26 @@ const MobileIpoList: React.FC<{
                   </p>
                 </div>
               </div>
-              {statusChip(featured)}
+              {featuredClosesToday ? (
+                <span className="inline-flex shrink-0 items-center rounded bg-[#ff3b3b]/15 px-2 py-0.5 text-[10px] font-bold text-[#ff6b6b]">
+                  CLOSES {new Date(featured.draw_date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
+                </span>
+              ) : (
+                statusChip(featured)
+              )}
             </header>
 
             <div className="grid grid-cols-3 gap-2 border-y border-white/[0.06] py-2.5 font-mono-tabular">
               <div className="min-w-0">
-                <p className="text-[10px] leading-[13px] text-on-surface-variant">Offer Price</p>
+                <p className="text-[10px] leading-[13px] text-on-surface-variant">Price</p>
                 <p className="truncate text-[12px] font-semibold text-on-surface">${formatUsd(featured.lot_price)}</p>
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] leading-[13px] text-on-surface-variant">Win Payout</p>
-                <p className="truncate text-[12px] font-semibold text-[#3FE397]">
-                  ${formatUsd(featured.projected_win_payout)}
+                <p className="text-[10px] leading-[13px] text-on-surface-variant">Est. GMP</p>
+                <p className={`truncate text-[12px] font-semibold ${featuredGain && featuredGain.ok ? 'text-[#3FE397]' : 'text-on-surface'}`}>
+                  {featuredGain && featuredGain.ok
+                    ? `+$${formatUsd(featuredGain.gain)} (${featuredGain.pct.toFixed(0)}%)`
+                    : 'Pending'}
                 </p>
               </div>
               <div className="min-w-0">
@@ -1559,6 +1611,12 @@ const MobileIpoList: React.FC<{
         </section>
       )}
 
+      {show('open') && openRounds.length === 0 && !searching && (
+        <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-5 text-center text-[12px] text-on-surface-variant">
+          No open IPOs right now. New offerings appear here when bidding opens.
+        </div>
+      )}
+
       {/* Open for bidding */}
       {show('open') && openRounds.filter((r) => r.id !== featured?.id).length > 0 && (
         <section aria-label="Open for bidding" className="space-y-2">
@@ -1581,7 +1639,9 @@ const MobileIpoList: React.FC<{
                       </p>
                     </div>
                     <span className="shrink-0 font-mono-tabular text-[10px] font-semibold text-[#3FE397]">
-                      {demandOf(r).toFixed(2)}x Subscribed
+                      {estGainOf(r).ok
+                        ? `+$${formatUsd(estGainOf(r).gain)} GMP`
+                        : `${demandOf(r).toFixed(2)}x Subscribed`}
                     </span>
                   </header>
                   <div className="grid grid-cols-3 gap-2 border-y border-white/[0.06] py-2 font-mono-tabular">
@@ -1619,12 +1679,17 @@ const MobileIpoList: React.FC<{
       )}
 
       {/* Upcoming pipeline */}
-      {show('upcoming') && upcomingRounds.length > 0 && (
+      {show('upcoming') && (upcomingRounds.length > 0 || !searching) && (
         <section aria-label="Upcoming pipeline" className="space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="text-[14px] leading-[19px] font-bold text-on-surface">Upcoming Pipeline</h2>
             <span className="text-[10px] text-on-surface-variant">Next 14 Days</span>
           </div>
+          {upcomingRounds.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-5 text-center text-[12px] text-on-surface-variant">
+              No upcoming IPOs. New tranches will be announced here.
+            </div>
+          ) : (
           <div className="flex items-stretch gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {upcomingRounds.map((r) => {
               const notified = notifiedIds.includes(r.id);
@@ -1639,12 +1704,12 @@ const MobileIpoList: React.FC<{
                         {formatShortDate(r.draw_date)}
                       </span>
                       <span className="font-mono-tabular text-[10px] font-semibold text-[#3FE397]">
-                        Lot ${formatUsd(perLotPriceOf(r), 0)}
+                        {estGainOf(r).ok ? `+${estGainOf(r).pct.toFixed(1)}% GMP` : `Lot $${formatUsd(perLotPriceOf(r), 0)}`}
                       </span>
                     </div>
                     <h3 className="truncate text-[13px] leading-[17px] font-bold text-on-surface">{r.token_name}</h3>
                     <p className="truncate font-mono-tabular text-[10px] text-on-surface-variant">
-                      ${formatUsd(r.lot_price)} • {formatUsd(Number(r.total_lots || 0), 0)} lots
+                      ${formatUsd(r.lot_price)} USDT • ${formatUsd(poolOf(r), 0)} Pool
                     </p>
                   </div>
                   <button
@@ -1663,16 +1728,22 @@ const MobileIpoList: React.FC<{
               );
             })}
           </div>
+          )}
         </section>
       )}
 
       {/* Recently listed */}
-      {show('listed') && listedRounds.length > 0 && (
+      {show('listed') && (listedRounds.length > 0 || !searching) && (
         <section aria-label="Recently listed" className="space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="text-[14px] leading-[19px] font-bold text-on-surface">Recently Listed</h2>
-            <span className="text-[10px] text-on-surface-variant">Win vs Issue</span>
+            <span className="text-[10px] text-on-surface-variant">Est. vs Issue</span>
           </div>
+          {listedRounds.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-5 text-center text-[12px] text-on-surface-variant">
+              No listed IPOs yet. Completed offerings will appear here.
+            </div>
+          ) : (
           <div className="space-y-2">
             {listedRounds.map((r) => {
               const perLot = perLotPriceOf(r);
@@ -1685,7 +1756,7 @@ const MobileIpoList: React.FC<{
                   <div className="min-w-0">
                     <h3 className="truncate text-[13px] leading-[18px] font-bold text-on-surface">{r.token_name}</h3>
                     <p className="truncate text-[10px] text-on-surface-variant font-mono-tabular">
-                      Ended {formatShortDate(r.draw_date)} • Issue ${formatUsd(r.lot_price)} USDT
+                      Listed {formatShortDate(r.draw_date)} • Issue ${formatUsd(r.lot_price)} USDT
                     </p>
                   </div>
                   <div className="shrink-0 text-right font-mono-tabular">
@@ -1699,6 +1770,7 @@ const MobileIpoList: React.FC<{
               );
             })}
           </div>
+          )}
         </section>
       )}
     </div>
