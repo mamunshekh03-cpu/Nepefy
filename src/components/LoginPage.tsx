@@ -31,6 +31,69 @@ function parseClaimQrPayload(raw: string): { sessionId: string; secret: string }
   return null;
 }
 
+const EMAIL_TYPING_PLACEHOLDERS = ['name@domain.com', 'trader@gmail.com', 'you@example.com'];
+const PASSWORD_TYPING_PLACEHOLDERS = ['Enter password', 'Minimum 6 characters'];
+
+/** Typewriter placeholder: types/erases phrases while the field is empty & unfocused. */
+function TypingPlaceholder({
+  phrases,
+  focused,
+  value,
+  className = '',
+}: {
+  phrases: readonly string[];
+  focused: boolean;
+  value: string;
+  className?: string;
+}) {
+  const [text, setText] = useState('');
+  const [index, setIndex] = useState(0);
+  const [deleting, setDeleting] = useState(false);
+  const active = !focused && !value;
+
+  useEffect(() => {
+    if (!active) return;
+    const phrase = phrases[index % phrases.length] || '';
+    let timer: number;
+    if (!deleting) {
+      if (text.length < phrase.length) {
+        timer = window.setTimeout(() => setText(phrase.slice(0, text.length + 1)), 60 + Math.random() * 60);
+      } else {
+        timer = window.setTimeout(() => setDeleting(true), 1400);
+      }
+    } else if (text.length > 0) {
+      timer = window.setTimeout(() => setText(phrase.slice(0, text.length - 1)), 28);
+    } else {
+      timer = window.setTimeout(() => {
+        setDeleting(false);
+        setIndex((i) => (i + 1) % phrases.length);
+      }, 280);
+    }
+    return () => window.clearTimeout(timer);
+  }, [active, deleting, index, phrases, text]);
+
+  if (value) return null;
+  if (!active) {
+    return (
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none select-none absolute top-1/2 -translate-y-1/2 truncate text-base lg:text-sm leading-none text-[#9B8F79] ${className}`}
+      >
+        {phrases[0]}
+      </span>
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none select-none absolute top-1/2 -translate-y-1/2 truncate text-base lg:text-sm leading-none text-[#9B8F79] ${className}`}
+    >
+      {text}
+      <span className="ml-[1px] inline-block h-[1.05em] w-[1.5px] translate-y-[0.18em] bg-current animate-pulse" />
+    </span>
+  );
+}
+
 interface LoginPageProps {
   onAuthenticated: (user: UserProfile) => void;
   onBackHome: () => void;
@@ -75,6 +138,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [emailFocused, setEmailFocused] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
   const [totpCode, setTotpCode] = useState('');
   const [needs2fa, setNeeds2fa] = useState(false);
 
@@ -684,15 +749,23 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <div>
                     <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Email Address</label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Mail className="w-4 h-4 text-[#9B8F79] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="email"
                         required
                         autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="name@domain.com"
-                        className="w-full h-11 lg:h-10 pl-9 pr-3 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                        onFocus={() => setEmailFocused(true)}
+                        onBlur={() => setEmailFocused(false)}
+                        aria-label="Email Address"
+                        className="w-full h-13 lg:h-10 pl-10 pr-4 text-base lg:text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      />
+                      <TypingPlaceholder
+                        phrases={EMAIL_TYPING_PLACEHOLDERS}
+                        focused={emailFocused}
+                        value={email}
+                        className="left-10 right-4"
                       />
                     </div>
                   </div>
@@ -715,7 +788,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       </button>
                     </div>
                     <div className="relative">
-                      <KeyRound className="w-4 h-4 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <KeyRound className="w-4 h-4 text-[#9B8F79] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type={showPassword ? 'text' : 'password'}
                         minLength={6}
@@ -724,8 +797,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         autoComplete="current-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter password"
-                        className="w-full h-11 lg:h-10 pl-9 pr-10 text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                        onFocus={() => setPasswordFocused(true)}
+                        onBlur={() => setPasswordFocused(false)}
+                        aria-label="Password"
+                        className="w-full h-13 lg:h-10 pl-10 pr-11 text-base lg:text-sm bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      />
+                      <TypingPlaceholder
+                        phrases={PASSWORD_TYPING_PLACEHOLDERS}
+                        focused={passwordFocused}
+                        value={password}
+                        className="left-10 right-11"
                       />
                       <button
                         type="button"
