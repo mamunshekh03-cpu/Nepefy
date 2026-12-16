@@ -2339,9 +2339,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               {priceSymbol}
                               {formatFiatRate(pricePerUsdt, priceCur)}
                             </div>
-                            <span className="text-[11px] leading-4 text-on-surface-variant">
-                              / USDT ({priceCur})
-                            </span>
                           </td>
 
                           {/* Available / Order Limit */}
