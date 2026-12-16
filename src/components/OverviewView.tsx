@@ -1028,7 +1028,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   {!hideBalance && countryShortCode !== 'USD' && (
                     <>
                       <span aria-hidden="true">•</span>
-                      <span className="font-semibold text-[#3FE397]">
+                      <span className="font-semibold text-on-surface">
                         ≈{' '}
                         {formatFiatAmount(
                           totalEquity *
