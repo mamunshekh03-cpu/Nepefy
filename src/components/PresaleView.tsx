@@ -1270,8 +1270,9 @@ const IpoOverviewDashboard: React.FC<{
   endedRounds: PresaleRound[];
   featuredRound: PresaleRound | null;
   onApply: (r: PresaleRound) => void;
+  onSelectRound: (r: PresaleRound) => void;
   onViewAll: (tab: TabKey) => void;
-}> = ({ activeRounds, upcomingRounds, endedRounds, featuredRound, onApply, onViewAll }) => {
+}> = ({ activeRounds, upcomingRounds, endedRounds, featuredRound, onApply, onSelectRound, onViewAll }) => {
   const [filter, setFilter] = useState<'all' | 'open' | 'upcoming' | 'listed'>('all');
   const [alertIds, setAlertIds] = useState<Record<string, boolean>>({});
 
@@ -1408,7 +1409,10 @@ const IpoOverviewDashboard: React.FC<{
               <span className="text-[11px] font-medium text-on-surface-variant">High Demand</span>
             </div>
 
-            <article className="space-y-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
+            <article
+              onClick={() => onSelectRound(featuredRound)}
+              className="cursor-pointer space-y-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 transition-colors hover:border-[#F0B90B]/40"
+            >
               <header className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <CryptoIcon symbol={featuredRound.token_symbol} size="md" />
@@ -1483,7 +1487,10 @@ const IpoOverviewDashboard: React.FC<{
                 </div>
                 <button
                   type="button"
-                  onClick={() => onApply(featuredRound)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onApply(featuredRound);
+                  }}
                   className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-[#F0B90B] px-4 text-[12px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
                 >
                   Apply Now
@@ -1517,7 +1524,11 @@ const IpoOverviewDashboard: React.FC<{
               const minLots = Math.max(1, Math.floor(Number(r.min_lots || 1)) || 1);
 
               return (
-                <article key={r.id} className="space-y-2.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-3.5">
+                <article
+                  key={r.id}
+                  onClick={() => onSelectRound(r)}
+                  className="cursor-pointer space-y-2.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-3.5 transition-colors hover:border-[#F0B90B]/40"
+                >
                   <header className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h3 className="truncate text-[13px] leading-[18px] font-bold text-on-surface">
@@ -1555,7 +1566,10 @@ const IpoOverviewDashboard: React.FC<{
                     </span>
                     <button
                       type="button"
-                      onClick={() => onApply(r)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onApply(r);
+                      }}
                       className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#F0B90B] px-3.5 text-[11px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
                     >
                       Apply Now
@@ -1590,7 +1604,8 @@ const IpoOverviewDashboard: React.FC<{
               return (
                 <article
                   key={r.id}
-                  className="min-w-[235px] lg:min-w-0 shrink-0 space-y-2.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-3.5"
+                  onClick={() => onSelectRound(r)}
+                  className="min-w-[235px] lg:min-w-0 shrink-0 cursor-pointer space-y-2.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-3.5 transition-colors hover:border-[#F0B90B]/40"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex rounded bg-[#171717] border border-[#262626] px-2 py-0.5 text-[10px] font-semibold text-on-surface font-mono-tabular">
@@ -1611,7 +1626,10 @@ const IpoOverviewDashboard: React.FC<{
                   </div>
                   <button
                     type="button"
-                    onClick={() => toggleAlert(r.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleAlert(r.id);
+                    }}
                     className={`inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border text-[11px] font-semibold transition-colors ${
                       isAlertOn
                         ? 'border-[#F0B90B]/50 bg-[#F0B90B]/15 text-[#F0B90B]'
@@ -1649,7 +1667,8 @@ const IpoOverviewDashboard: React.FC<{
               return (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-3"
+                  onClick={() => onSelectRound(r)}
+                  className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-3 transition-colors hover:border-[#F0B90B]/40"
                 >
                   <div className="min-w-0">
                     <h3 className="truncate text-[13px] leading-[18px] font-bold text-on-surface">
@@ -2565,12 +2584,334 @@ const AllocationStatusView: React.FC<{
   );
 };
 
+const IpoDetailModal: React.FC<{
+  round: PresaleRound;
+  saved: boolean;
+  onToggleSave: () => void;
+  onClose: () => void;
+  onApply: (round: PresaleRound, lots: number) => void;
+}> = ({ round: r, saved, onToggleSave, onClose, onApply }) => {
+  const [detailTab, setDetailTab] = useState<'overview' | 'financials' | 'subscription'>('overview');
+  const minLots = Math.max(1, Math.floor(Number(r.min_lots || 1)) || 1);
+  const maxLots = Math.max(minLots, maxLotsFor(r) || minLots);
+  const [lots, setLots] = useState(minLots);
+
+  const lotSize = lotSizeOf(r);
+  const perLot = perLotPriceOf(r);
+  const feePerLot = Number(r.network_fee || 0);
+  const totalLots = Math.max(1, Number(r.total_lots || 1));
+  const soldLots = Math.max(0, Number(r.sold_lots || 0));
+  const remainingLots = Math.max(0, totalLots - soldLots);
+  const subPct = Math.min(100, (soldLots / totalLots) * 100);
+  const hardCap = Number(r.total_issue_size || 0) > 0 ? Number(r.total_issue_size) : totalLots * perLot;
+  const payoutPerLot = Number(r.projected_win_payout || 0);
+  const gainUsd = payoutPerLot - perLot;
+  const gainPct = perLot > 0 ? (gainUsd / perLot) * 100 : 0;
+
+  const isOpen = String(r.status || '').toUpperCase() === 'OPEN';
+  const isUpcoming = String(r.status || '').toUpperCase() === 'UPCOMING';
+  const canApply = isOpen && maxLotsFor(r) >= minLots;
+  const totalPayable = lots * (perLot + feePerLot);
+  const estPayoutTotal = lots * payoutPerLot;
+
+  return (
+    <div className="fixed inset-0 z-[85] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="ipo-detail-title">
+      <button type="button" aria-label="Close IPO detail" onClick={onClose} className="absolute inset-0 bg-black/75 backdrop-blur-[2px]" />
+      <div className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-white/[0.08] bg-[#0d0d0d] shadow-2xl sm:max-w-lg sm:rounded-3xl">
+        {/* Contextual Detail Header */}
+        <header className="flex items-center justify-between gap-2 border-b border-[#262626] bg-[#0d0d0d] px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Back to IPO Overview"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface hover:bg-[#262626]"
+            >
+              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+            </button>
+            <div className="min-w-0">
+              <h3 id="ipo-detail-title" className="truncate text-[15px] leading-[20px] font-bold text-on-surface">
+                {r.token_name || r.token_symbol}
+              </h3>
+              <span className="block truncate text-[11px] leading-[14px] text-on-surface-variant font-mono-tabular">
+                {r.token_symbol} · {isOpen ? 'Live Offering' : isUpcoming ? 'Upcoming' : 'Ended'}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onToggleSave}
+            aria-label="Save to watchlist"
+            aria-pressed={saved}
+            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] transition-colors ${
+              saved ? 'text-[#F0B90B]' : 'text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[18px]">{saved ? 'bookmark' : 'bookmark_border'}</span>
+          </button>
+        </header>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          {/* Issue Summary Card */}
+          <section className="space-y-3 rounded-xl border border-[#262626] bg-[#111111] p-3.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <CryptoIcon symbol={r.token_symbol} size="md" />
+                <div className="min-w-0">
+                  <p className="truncate text-[14px] font-bold text-on-surface">{r.token_symbol} Offering</p>
+                  <p className="truncate text-[11px] text-on-surface-variant font-mono-tabular">
+                    Issue Size: ${formatUsd(hardCap, 0)} · {totalLots} Lots
+                  </p>
+                </div>
+              </div>
+              <span
+                className={`inline-flex shrink-0 items-center rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                  isOpen
+                    ? 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
+                    : isUpcoming
+                      ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                      : 'bg-[#262626] text-on-surface-variant'
+                }`}
+              >
+                {isOpen ? `CLOSES ${formatShortDate(r.draw_date)}` : isUpcoming ? 'UPCOMING' : 'ENDED'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-2.5 font-mono-tabular">
+              <div className="rounded-lg border border-white/[0.05] bg-[#171717] p-2.5">
+                <p className="text-[10px] text-on-surface-variant">Lot Price</p>
+                <p className="truncate text-[12px] font-semibold text-on-surface">
+                  ${formatUsd(perLot)} (${formatUsd(r.lot_price)}/tok)
+                </p>
+              </div>
+              <div className="rounded-lg border border-white/[0.05] bg-[#171717] p-2.5">
+                <p className="text-[10px] text-on-surface-variant">Est. Gain</p>
+                <p className={`truncate text-[12px] font-semibold ${gainUsd >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
+                  {gainUsd >= 0 ? '+' : '-'}${formatUsd(Math.abs(gainUsd))} ({gainPct.toFixed(0)}%)
+                </p>
+              </div>
+              <div className="rounded-lg border border-white/[0.05] bg-[#171717] p-2.5">
+                <p className="text-[10px] text-on-surface-variant">Lot Size</p>
+                <p className="truncate text-[12px] font-semibold text-on-surface">
+                  {lotSize} {r.token_symbol}
+                </p>
+              </div>
+              <div className="rounded-lg border border-white/[0.05] bg-[#171717] p-2.5">
+                <p className="text-[10px] text-on-surface-variant">Subscription</p>
+                <p className="truncate text-[12px] font-semibold text-[#F0B90B]">
+                  {subPct.toFixed(1)}% ({soldLots}/{totalLots})
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* Detail Tabs */}
+          <section className="space-y-2.5">
+            <div role="tablist" aria-label="IPO detail sections" className="flex items-center gap-5 border-b border-[#262626]">
+              {(
+                [
+                  ['overview', 'Overview'],
+                  ['financials', 'Financials'],
+                  ['subscription', 'Subscription'],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={detailTab === key}
+                  onClick={() => setDetailTab(key)}
+                  className={`border-b-2 pb-2 text-[12px] font-semibold transition-colors ${
+                    detailTab === key
+                      ? 'border-[#F0B90B] text-[#F0B90B]'
+                      : 'border-transparent text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {detailTab === 'overview' && (
+              <div className="space-y-2.5">
+                <div className="rounded-xl border border-[#262626] bg-[#111111] p-3.5 space-y-2">
+                  <h4 className="text-[13px] font-bold text-on-surface">Issue Timeline</h4>
+                  <div className="grid grid-cols-4 gap-1.5 text-center font-mono-tabular">
+                    <div className="rounded-lg bg-[#171717] p-2">
+                      <p className="text-[10px] text-on-surface-variant">Open</p>
+                      <p className="truncate text-[11px] font-semibold text-on-surface">{formatShortDate(r.created_at)}</p>
+                    </div>
+                    <div className="rounded-lg bg-[#ff3b3b]/15 p-2">
+                      <p className="text-[10px] text-[#ff3b3b]">Draw</p>
+                      <p className="truncate text-[11px] font-semibold text-[#ff3b3b]">{formatShortDate(r.draw_date)}</p>
+                    </div>
+                    <div className="rounded-lg bg-[#171717] p-2">
+                      <p className="text-[10px] text-on-surface-variant">Allot.</p>
+                      <p className="truncate text-[11px] font-semibold text-on-surface">{formatShortDate(r.draw_date)}</p>
+                    </div>
+                    <div className="rounded-lg bg-[#171717] p-2">
+                      <p className="text-[10px] text-on-surface-variant">Listing</p>
+                      <p className="truncate text-[11px] font-semibold text-on-surface">
+                        {r.listing_date ? formatShortDate(r.listing_date) : 'TBA'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-[#262626] bg-[#111111] p-3.5 space-y-2 text-[12px]">
+                  <h4 className="text-[13px] font-bold text-on-surface">Offering Parameters</h4>
+                  <div className="flex justify-between gap-2 border-t border-white/[0.06] pt-2">
+                    <span className="text-on-surface-variant">Min / Max Lots</span>
+                    <span className="font-semibold text-on-surface font-mono-tabular">
+                      {minLots} – {maxLots} Lots
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2 border-t border-white/[0.06] pt-2">
+                    <span className="text-on-surface-variant">Network Fee</span>
+                    <span className="font-semibold text-on-surface font-mono-tabular">${formatUsd(feePerLot)} / lot</span>
+                  </div>
+                  <div className="flex justify-between gap-2 border-t border-white/[0.06] pt-2">
+                    <span className="text-on-surface-variant">Projected Win Payout</span>
+                    <span className="font-semibold text-[#3FE397] font-mono-tabular">${formatUsd(payoutPerLot)} / lot</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {detailTab === 'financials' && (
+              <div className="rounded-xl border border-[#262626] bg-[#111111] p-3.5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-[13px] font-bold text-on-surface">Allocation &amp; Yield</h4>
+                  <span className="text-[11px] font-semibold text-[#3FE397] font-mono-tabular">
+                    {gainPct >= 0 ? '+' : ''}
+                    {gainPct.toFixed(1)}% Est. Return
+                  </span>
+                </div>
+                <div className="space-y-2 text-[11px] font-mono-tabular">
+                  <div>
+                    <div className="mb-1 flex justify-between text-on-surface-variant">
+                      <span>Lot Pool Filled</span>
+                      <span className="text-on-surface">{soldLots} / {totalLots} Lots</span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#262626]">
+                      <div className="h-full rounded-full bg-[#F0B90B]" style={{ width: `${subPct}%` }} />
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2 border-t border-white/[0.06] pt-2.5 font-mono-tabular">
+                  <div>
+                    <p className="text-[10px] text-on-surface-variant">Lot Value</p>
+                    <p className="text-[12px] font-semibold text-on-surface">${formatUsd(perLot)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-on-surface-variant">Win Payout</p>
+                    <p className="text-[12px] font-semibold text-[#3FE397]">${formatUsd(payoutPerLot)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-on-surface-variant">Fee / Lot</p>
+                    <p className="text-[12px] font-semibold text-on-surface">${formatUsd(feePerLot)}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {detailTab === 'subscription' && (
+              <div className="rounded-xl border border-[#262626] bg-[#111111] p-3.5 space-y-2 text-[12px]">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-[13px] font-bold text-on-surface">Live Book Demand</h4>
+                  <span className="font-semibold text-[#F0B90B] font-mono-tabular">{subPct.toFixed(1)}% Filled</span>
+                </div>
+                <div className="flex justify-between gap-2 border-t border-white/[0.06] pt-2">
+                  <span className="text-on-surface-variant">Sold Lots</span>
+                  <span className="font-semibold text-on-surface font-mono-tabular">{soldLots}</span>
+                </div>
+                <div className="flex justify-between gap-2 border-t border-white/[0.06] pt-2">
+                  <span className="text-on-surface-variant">Remaining Lots</span>
+                  <span className="font-semibold text-on-surface font-mono-tabular">{remainingLots}</span>
+                </div>
+                <div className="flex justify-between gap-2 border-t border-white/[0.06] pt-2">
+                  <span className="text-on-surface-variant">Total Issue Cap</span>
+                  <span className="font-semibold text-on-surface font-mono-tabular">${formatUsd(hardCap, 0)}</span>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* USDT Lot Calculator */}
+          <section className="space-y-2.5 rounded-xl border border-[#262626] bg-[#111111] p-3.5">
+            <div className="flex items-center justify-between">
+              <h4 className="text-[13px] font-bold text-on-surface">USDT Lot Calculator</h4>
+              <span className="text-[11px] text-on-surface-variant font-mono-tabular">
+                1 Lot = {lotSize} {r.token_symbol}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between rounded-lg border border-[#262626] bg-[#171717] px-3 py-2">
+              <div>
+                <span className="block text-[10px] text-on-surface-variant">Number of Lots</span>
+                <span className="text-[12px] font-semibold text-on-surface font-mono-tabular">
+                  {formatUsd(lots * lotSize, 0)} {r.token_symbol}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setLots((n) => Math.max(minLots, n - 1))}
+                  aria-label="Decrease lots"
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#0d0d0d] text-on-surface hover:bg-[#262626]"
+                >
+                  -
+                </button>
+                <span className="w-7 text-center text-[15px] font-bold text-on-surface font-mono-tabular">{lots}</span>
+                <button
+                  type="button"
+                  onClick={() => setLots((n) => Math.min(maxLots, n + 1))}
+                  aria-label="Increase lots"
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#0d0d0d] text-on-surface hover:bg-[#262626]"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-white/[0.06] pt-2 text-[12px]">
+              <span className="text-on-surface-variant">Est. Win Payout ({gainPct.toFixed(0)}%)</span>
+              <span className="font-semibold text-[#3FE397] font-mono-tabular">${formatUsd(estPayoutTotal)} USDT</span>
+            </div>
+          </section>
+        </div>
+
+        {/* Sticky Bottom Action Dock */}
+        <footer className="flex items-center justify-between gap-3 border-t border-[#262626] bg-[#0d0d0d] px-4 py-3">
+          <div>
+            <span className="block text-[10px] text-on-surface-variant">Total Payable</span>
+            <span className="text-[16px] font-bold text-on-surface font-mono-tabular">
+              ${formatUsd(totalPayable)} USDT
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={!canApply}
+            onClick={() => onApply(r, lots)}
+            className="h-10 flex-1 rounded-lg bg-[#F0B90B] text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F] disabled:opacity-40"
+          >
+            {isOpen ? 'Apply for IPO' : isUpcoming ? 'Upcoming' : 'Offering Ended'}
+          </button>
+        </footer>
+      </div>
+    </div>
+  );
+};
+
 export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNavigate }) => {
   const [rounds, setRounds] = useState<PresaleRound[]>([]);
   const [tickets, setTickets] = useState<PresaleTicket[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [tab, setTab] = useState<TabKey>('DASHBOARD');
+  const [detailRound, setDetailRound] = useState<PresaleRound | null>(null);
+  const [watchlistIds, setWatchlistIds] = useState<Record<string, boolean>>({});
   const [applyRequest, setApplyRequest] = useState<{ round: PresaleRound; initialLots?: number } | null>(null);
 
   const loadPresale = async () => {
@@ -2816,6 +3157,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
           endedRounds={endedRounds}
           featuredRound={featuredRound}
           onApply={(r) => setApplyRequest({ round: r })}
+          onSelectRound={(r) => setDetailRound(r)}
           onViewAll={(t) => setTab(t)}
         />
       )}
@@ -2888,6 +3230,22 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
           onRefresh={async () => {
             await loadPresale().catch(() => {});
             await onRefresh().catch(() => {});
+          }}
+        />
+      )}
+
+      {/* IPO Detail modal */}
+      {detailRound && (
+        <IpoDetailModal
+          round={detailRound}
+          saved={Boolean(watchlistIds[detailRound.id])}
+          onToggleSave={() =>
+            setWatchlistIds((prev) => ({ ...prev, [detailRound.id]: !prev[detailRound.id] }))
+          }
+          onClose={() => setDetailRound(null)}
+          onApply={(round, lots) => {
+            setDetailRound(null);
+            setApplyRequest({ round, initialLots: lots });
           }}
         />
       )}
