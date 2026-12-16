@@ -1934,7 +1934,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 </div>
 
                 {/* Right: Return Summary */}
-                <div className="col-span-7 rounded-lg bg-[#0d0d0d] border border-[#262626] p-3.5 flex flex-col justify-between">
+                <div className="col-span-7 rounded-lg bg-[#0d0d0d] border border-[#262626] p-3.5 flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-[#262626]">
                     <div>
                       <div className="text-[11px] text-[#9B8F79]">You Invest</div>
@@ -1956,7 +1956,38 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 pt-2.5">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-[10px] text-[#9B8F79] mb-1.5">
+                      <span>Principal + Profit</span>
+                      <span>{activePkg.months}M term</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[#171717] overflow-hidden flex gap-0.5">
+                      <div
+                        className="h-full bg-[#F0B90B]"
+                        style={{
+                          width: `${maturityTotal > 0 ? (principalNum / maturityTotal) * 100 : 0}%`,
+                        }}
+                      />
+                      <div
+                        className="h-full bg-[#3FE397]"
+                        style={{
+                          width: `${maturityTotal > 0 ? (totalYield / maturityTotal) * 100 : 0}%`,
+                        }}
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-[10px] text-[#9B8F79] font-mono-tabular">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B]" />
+                        Principal ${formatUsd(principalNum)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#3FE397]" />
+                        Profit ${formatUsd(totalYield)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
                     <div>
                       <div className="text-[10px] text-[#9B8F79]">Selected Plan</div>
                       <div className="text-xs font-semibold text-[#E2E2EA] mt-0.5">
