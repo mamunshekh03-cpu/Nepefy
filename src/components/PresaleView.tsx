@@ -2480,17 +2480,26 @@ const shortAppNo = (id: string) => id.replace(/[^a-zA-Z0-9]/g, '').slice(-8).toU
 
 const AllocationStatusView: React.FC<{
   tickets: PresaleTicket[];
+  rounds: PresaleRound[];
   accountId: string;
   onRefresh: () => Promise<void>;
+  onSelectRound: (r: PresaleRound) => void;
   onBrowseActive?: () => void;
-}> = ({ tickets, accountId, onRefresh, onBrowseActive }) => {
+}> = ({ tickets, rounds, accountId, onRefresh, onSelectRound, onBrowseActive }) => {
   const [filter, setFilter] = useState<'all' | 'allotted' | 'pending' | 'not-allotted'>('all');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [slip, setSlip] = useState<PresaleTicket | null>(null);
+  const [inspectedId, setInspectedId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [justSynced, setJustSynced] = useState(false);
   const [syncedAt, setSyncedAt] = useState(() => new Date());
+
+  const roundById = useMemo(() => {
+    const m = new Map<string, PresaleRound>();
+    for (const r of rounds) m.set(r.id, r);
+    return m;
+  }, [rounds]);
 
   const kindOf = (t: PresaleTicket): 'allotted' | 'pending' | 'not-allotted' =>
     t.result === 'WIN' ? 'allotted' : t.result === 'LOSS' ? 'not-allotted' : 'pending';
@@ -2566,10 +2575,64 @@ const AllocationStatusView: React.FC<{
     );
   };
 
+  const inspected = visible.find((t) => t.id === inspectedId) || visible[0] || null;
+  const inspectedRound = inspected ? roundById.get(inspected.round_id) : undefined;
+
   return (
     <div className="space-y-3">
-      {/* Summary strip */}
-      <section aria-label="Allocation summary" className="grid grid-cols-3 gap-2">
+      {/* Desktop Top Summary + Search Row */}
+      <div className="hidden lg:flex items-center justify-between gap-3 flex-wrap">
+        <section aria-label="Allocation summary" className="grid grid-cols-4 gap-2.5">
+          <div className="flex items-baseline gap-2 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-2">
+            <span className="text-[11px] text-on-surface-variant">Allotted</span>
+            <span className="text-[16px] font-bold text-[#3FE397] font-mono-tabular">{counts.allotted}</span>
+            <span className="text-[11px] text-on-surface-variant font-mono-tabular">{formatUsd(allottedShares, 0)} Tok.</span>
+          </div>
+          <div className="flex items-baseline gap-2 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-2">
+            <span className="text-[11px] text-on-surface-variant">Pending</span>
+            <span className="text-[16px] font-bold text-[#F0B90B] font-mono-tabular">{counts.pending}</span>
+            <span className="text-[11px] text-on-surface-variant">
+              {nextResultDate ? formatShortDate(nextResultDate) : '—'}
+            </span>
+          </div>
+          <div className="flex items-baseline gap-2 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-2">
+            <span className="text-[11px] text-on-surface-variant">Released</span>
+            <span className="text-[16px] font-bold text-on-surface font-mono-tabular">${formatUsd(releasedUsdt)}</span>
+          </div>
+          <div className="flex items-baseline gap-2 rounded-xl border border-[#262626] bg-[#111111] px-3.5 py-2">
+            <span className="text-[11px] text-on-surface-variant">Account</span>
+            <span className="truncate max-w-[110px] text-[12px] font-semibold text-on-surface font-mono-tabular">
+              {accountId}
+            </span>
+          </div>
+        </section>
+
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3 py-1.5 w-60">
+            <span className="material-symbols-outlined text-[17px] text-on-surface-variant">search</span>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search company or App #..."
+              aria-label="Search applications"
+              className="w-full bg-transparent text-[12px] text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border border-[#262626] bg-[#171717] px-3 text-[11px] font-semibold text-[#F0B90B] transition-colors hover:bg-[#262626] disabled:opacity-50"
+          >
+            <span className={`material-symbols-outlined text-[15px] ${refreshing ? 'animate-spin' : ''}`}>sync</span>
+            {refreshing ? 'Syncing' : 'Refresh'}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Summary strip */}
+      <section aria-label="Allocation summary" className="grid grid-cols-3 gap-2 lg:hidden">
         <div className="flex min-w-0 flex-col gap-0.5 rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5">
           <span className="truncate text-[10px] leading-[13px] text-on-surface-variant">Allotted</span>
           <div className="flex items-baseline justify-between gap-1">
@@ -2596,8 +2659,8 @@ const AllocationStatusView: React.FC<{
         </div>
       </section>
 
-      {/* Account / search / refresh */}
-      <section className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5">
+      {/* Mobile Account / search / refresh */}
+      <section className="flex lg:hidden items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <span className="material-symbols-outlined text-[18px] text-[#F0B90B]">badge</span>
           <div className="min-w-0">
@@ -2677,11 +2740,13 @@ const AllocationStatusView: React.FC<{
         ))}
       </div>
 
-      {/* Applications */}
-      <section className="space-y-2">
+      {/* Applications (12-Column Grid on Desktop) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <section className="lg:col-span-8 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[14px] leading-[19px] font-bold text-on-surface">Your Applications</h2>
-          <span className="text-[10px] text-on-surface-variant font-mono-tabular">
+          <span className="hidden lg:inline text-[11px] text-on-surface-variant">Click a row to inspect slip</span>
+          <span className="lg:hidden text-[10px] text-on-surface-variant font-mono-tabular">
             {justSynced
               ? 'Synced just now'
               : `Updated ${syncedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}`}
@@ -2706,7 +2771,64 @@ const AllocationStatusView: React.FC<{
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+          <>
+          {/* Desktop Compact Rows */}
+          <div className="hidden lg:flex flex-col gap-2">
+            {visible.map((t) => {
+              const kind = kindOf(t);
+              const gain = Number(t.payout_amount || 0) - Number(t.principal_paid || 0);
+              const isSelected = inspected?.id === t.id;
+              return (
+                <article
+                  key={t.id}
+                  onClick={() => setInspectedId(t.id)}
+                  className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl border bg-[#0d0d0d] px-4 py-3 transition-colors ${
+                    isSelected ? 'border-[#F0B90B]/60 bg-[#111111]' : 'border-[#262626] hover:border-[#F0B90B]/30'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <h3 className="truncate text-[13px] font-bold text-on-surface">
+                      {t.token_name || t.token_symbol}
+                    </h3>
+                    <p className="truncate text-[11px] text-on-surface-variant font-mono-tabular">
+                      App #{shortAppNo(t.id)} · {t.lots_count} lot{Number(t.lots_count) === 1 ? '' : 's'} ·{' '}
+                      {kind === 'allotted'
+                        ? `Allocated ${formatShortDate(t.settled_at || t.created_at)}`
+                        : kind === 'pending'
+                          ? `Result ${formatShortDate(t.draw_date || t.created_at)}`
+                          : `Refunded ${formatShortDate(t.settled_at || t.created_at)}`}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <div className="text-right font-mono-tabular">
+                      <p className="text-[12px] font-semibold text-on-surface">
+                        ${formatUsd(kind === 'allotted' ? Number(t.payout_amount || t.principal_paid || 0) : Number(t.principal_paid || 0))}
+                      </p>
+                      <p
+                        className={`text-[11px] ${
+                          kind === 'allotted'
+                            ? gain >= 0
+                              ? 'text-[#3FE397]'
+                              : 'text-[#ff3b3b]'
+                            : 'text-on-surface-variant'
+                        }`}
+                      >
+                        {kind === 'allotted'
+                          ? `${gain >= 0 ? '+' : '-'}$${formatUsd(Math.abs(gain))}`
+                          : kind === 'pending'
+                            ? 'Escrowed'
+                            : 'Refunded'}
+                      </p>
+                    </div>
+                    {badge(t)}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Mobile Cards */}
+          <div className="grid grid-cols-1 gap-2.5 lg:hidden">
             {visible.map((t) => {
               const kind = kindOf(t);
               const shares = Number(t.lots_count || 0) * Number(t.tokens_per_lot || 0);
@@ -2806,8 +2928,84 @@ const AllocationStatusView: React.FC<{
               );
             })}
           </div>
+          </>
         )}
       </section>
+
+      {/* Desktop Right 4 Columns: Allotment Slip Inspector */}
+      <aside className="hidden lg:flex lg:col-span-4 flex-col gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
+        <div>
+          <span className="text-[10px] font-bold uppercase tracking-wide text-[#F0B90B]">Allotment Slip</span>
+          <h3 className="truncate text-[16px] font-bold text-on-surface">
+            {inspected ? inspected.token_name || inspected.token_symbol : 'No Application Selected'}
+          </h3>
+        </div>
+
+        {inspected ? (
+          <>
+            <div className="space-y-2 rounded-xl border border-[#262626] bg-[#111111] p-3.5 text-[12px] font-mono-tabular">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-on-surface-variant">Application No.</span>
+                <span className="font-semibold text-on-surface">#{shortAppNo(inspected.id)}</span>
+              </div>
+              {inspected.ticket_numbers && inspected.ticket_numbers.length > 0 && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-on-surface-variant">Lot Numbers</span>
+                  <span className="truncate font-semibold text-[#F0B90B]">
+                    #{inspected.ticket_numbers.join(' · #')}
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-on-surface-variant">
+                  {inspected.result === 'WIN' ? 'Allotted Tokens' : 'Applied Tokens'}
+                </span>
+                <span className="font-semibold text-on-surface">
+                  {formatUsd(Number(inspected.lots_count || 0) * Number(inspected.tokens_per_lot || 0), 0)}{' '}
+                  {inspected.token_symbol}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-on-surface-variant">Settled Amount</span>
+                <span className="font-semibold text-on-surface">
+                  ${formatUsd(Number(inspected.payout_amount || inspected.principal_paid || 0))}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-[#262626] pt-2">
+                <span className="text-on-surface-variant">Status</span>
+                <span
+                  className={`font-semibold ${
+                    inspected.result === 'WIN'
+                      ? 'text-[#3FE397]'
+                      : inspected.result === 'LOSS'
+                        ? 'text-[#ff3b3b]'
+                        : 'text-[#F0B90B]'
+                  }`}
+                >
+                  {inspected.result === 'WIN'
+                    ? 'Allotted'
+                    : inspected.result === 'LOSS'
+                      ? 'Not Allotted · Refunded'
+                      : 'Pending Draw'}
+                </span>
+              </div>
+            </div>
+
+            {inspectedRound && (
+              <button
+                type="button"
+                onClick={() => onSelectRound(inspectedRound)}
+                className="h-10 w-full rounded-lg bg-[#F0B90B] text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
+              >
+                View IPO Details
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="text-[12px] text-on-surface-variant">Select an application on the left to inspect its slip.</p>
+        )}
+      </aside>
+      </div>
 
       {/* Allotment slip */}
       {slip && (
@@ -4288,7 +4486,9 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
       {tab === 'LOTS' && (
         <AllocationStatusView
           tickets={tickets}
+          rounds={rounds}
           accountId={user.uid || user.id}
+          onSelectRound={(r) => setDetailRound(r)}
           onBrowseActive={() => setTab('ACTIVE')}
           onRefresh={async () => {
             await loadPresale().catch(() => {});
