@@ -10,7 +10,7 @@ interface PresaleViewProps {
   onNavigate?: (tab: string) => void;
 }
 
-type TabKey = 'DASHBOARD' | 'CALENDAR' | 'ACTIVE' | 'ENDED' | 'UPCOMING' | 'LOTS';
+type TabKey = 'DASHBOARD' | 'CALENDAR' | 'BIDS' | 'ACTIVE' | 'ENDED' | 'UPCOMING' | 'LOTS';
 
 const ENDED_STATUSES = ['SETTLED', 'COMPLETED', 'ENDED', 'CLOSED'];
 
@@ -2856,6 +2856,340 @@ const IpoCalendarView: React.FC<{
   );
 };
 
+const MyBidsView: React.FC<{
+  tickets: PresaleTicket[];
+  rounds: PresaleRound[];
+  onViewAllotment: () => void;
+  onSelectRound: (r: PresaleRound) => void;
+  onBrowseActive: () => void;
+}> = ({ tickets, rounds, onViewAllotment, onSelectRound, onBrowseActive }) => {
+  const [filter, setFilter] = useState<'all' | 'active' | 'settled'>('all');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [receiptTicket, setReceiptTicket] = useState<PresaleTicket | null>(null);
+
+  const roundById = useMemo(() => {
+    const m = new Map<string, PresaleRound>();
+    for (const r of rounds) m.set(r.id, r);
+    return m;
+  }, [rounds]);
+
+  const activeBids = useMemo(() => tickets.filter((t) => t.result === 'PENDING'), [tickets]);
+  const settledBids = useMemo(() => tickets.filter((t) => t.result === 'WIN' || t.result === 'LOSS'), [tickets]);
+
+  const escrowedTotal = useMemo(
+    () => activeBids.reduce((s, t) => s + Number(t.principal_paid || 0), 0),
+    [activeBids]
+  );
+  const settledTotal = useMemo(
+    () => settledBids.reduce((s, t) => s + Number(t.payout_amount || 0), 0),
+    [settledBids]
+  );
+
+  const q = searchQuery.trim().toLowerCase();
+  const sorted = useMemo(
+    () => [...tickets].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)),
+    [tickets]
+  );
+  const visible = sorted.filter((t) => {
+    const isSettled = t.result === 'WIN' || t.result === 'LOSS';
+    if (filter === 'active' && isSettled) return false;
+    if (filter === 'settled' && !isSettled) return false;
+    if (!q) return true;
+    const hay = `${t.token_name || ''} ${t.token_symbol || ''} ${shortAppNo(t.id)} ${t.id}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  const pills: { key: 'all' | 'active' | 'settled'; label: string }[] = [
+    { key: 'all', label: `All (${tickets.length})` },
+    { key: 'active', label: `Active (${activeBids.length})` },
+    { key: 'settled', label: `Settled (${settledBids.length})` },
+  ];
+
+  return (
+    <div className="space-y-3">
+      {/* Header & Search */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">My Bids</h2>
+          <span className="inline-flex items-center gap-1 rounded bg-[#3FE397]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#3FE397]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#3FE397]" />
+            LIVE
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setSearchOpen((v) => !v)}
+          aria-label="Search bids"
+          aria-expanded={searchOpen}
+          className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+            searchOpen || q
+              ? 'border-[#F0B90B]/50 bg-[#F0B90B]/15 text-[#F0B90B]'
+              : 'border-[#262626] bg-[#171717] text-on-surface-variant hover:text-on-surface'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[17px]">search</span>
+        </button>
+      </div>
+
+      {searchOpen && (
+        <div className="flex items-center gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3 py-2">
+          <span className="material-symbols-outlined text-[17px] text-on-surface-variant">search</span>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search bid by company, symbol, or ID..."
+            aria-label="Search bids"
+            autoFocus
+            className="w-full bg-transparent text-[12px] text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="text-on-surface-variant hover:text-on-surface"
+            >
+              <span className="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Bid Portfolio Summary */}
+      <section aria-label="Bid Summary" className="grid grid-cols-3 gap-2">
+        <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-2.5">
+          <span className="truncate text-[10px] leading-[13px] text-on-surface-variant">Active Bids</span>
+          <span className="text-[17px] leading-[22px] font-bold text-[#F0B90B] font-mono-tabular">
+            {activeBids.length}
+          </span>
+        </div>
+        <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-2.5">
+          <span className="truncate text-[10px] leading-[13px] text-on-surface-variant">Escrowed</span>
+          <span className="truncate text-[17px] leading-[22px] font-bold text-on-surface font-mono-tabular">
+            ${formatUsd(escrowedTotal)}
+          </span>
+        </div>
+        <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-2.5">
+          <span className="truncate text-[10px] leading-[13px] text-on-surface-variant">Settled</span>
+          <span className="truncate text-[17px] leading-[22px] font-bold text-[#3FE397] font-mono-tabular">
+            ${formatUsd(settledTotal)}
+          </span>
+        </div>
+      </section>
+
+      {/* Filter Pills */}
+      <div
+        className="flex items-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        role="group"
+        aria-label="Bid Status Filter"
+      >
+        {pills.map((p) => (
+          <button
+            key={p.key}
+            type="button"
+            aria-pressed={filter === p.key}
+            onClick={() => setFilter(p.key)}
+            className={`h-8 shrink-0 rounded-full px-3.5 text-[11px] font-semibold transition-colors ${
+              filter === p.key
+                ? 'bg-[#F0B90B] text-[#1a1200]'
+                : 'border border-[#262626] bg-[#0d0d0d] text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Bid Cards */}
+      {visible.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-6 text-center text-[12px] text-on-surface-variant">
+          {tickets.length === 0 ? (
+            <>
+              No bids submitted yet.{' '}
+              <button type="button" onClick={onBrowseActive} className="text-[#F0B90B] font-semibold hover:underline">
+                Browse Active IPOs
+              </button>
+            </>
+          ) : (
+            'No bids match your filter or search.'
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+          {visible.map((t) => {
+            const isPending = t.result === 'PENDING';
+            const isWin = t.result === 'WIN';
+            const shares = Number(t.lots_count || 0) * Number(t.tokens_per_lot || 0);
+            const principal = Number(t.principal_paid || 0);
+            const payout = Number(t.payout_amount || 0);
+            const retPct = principal > 0 ? ((payout - principal) / principal) * 100 : 0;
+            const round = roundById.get(t.round_id);
+
+            return (
+              <article key={t.id} className="space-y-2.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-3.5">
+                <header className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-[13px] leading-[18px] font-bold text-on-surface">
+                      {t.token_name || t.token_symbol}
+                    </h3>
+                    <p className="truncate text-[10px] leading-[14px] text-on-surface-variant font-mono-tabular">
+                      App #{shortAppNo(t.id)} ·{' '}
+                      {isPending
+                        ? `Draw ${formatShortDate(t.draw_date || t.created_at)}`
+                        : `Settled ${formatShortDate(t.settled_at || t.created_at)}`}
+                    </p>
+                  </div>
+                  <span
+                    className={`inline-flex shrink-0 items-center rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                      isPending
+                        ? 'bg-[#3FE397]/15 text-[#3FE397]'
+                        : isWin
+                          ? 'bg-[#3FE397]/15 text-[#3FE397]'
+                          : 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                    }`}
+                  >
+                    {isPending ? 'ESCROWED' : isWin ? 'ALLOTTED' : 'REFUNDED'}
+                  </span>
+                </header>
+
+                <div className="grid grid-cols-3 gap-2 border-y border-white/[0.06] py-2 font-mono-tabular">
+                  {isPending ? (
+                    <>
+                      <div className="min-w-0">
+                        <p className="text-[10px] text-on-surface-variant">Lots</p>
+                        <p className="truncate text-[11px] font-semibold text-on-surface">
+                          {t.lots_count} ({formatUsd(shares, 0)} Tok.)
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] text-on-surface-variant">Price / Tok</p>
+                        <p className="truncate text-[11px] font-semibold text-on-surface">
+                          ${formatUsd(Number(t.lot_price || 0))}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] text-on-surface-variant">Total</p>
+                        <p className="truncate text-[11px] font-semibold text-on-surface">${formatUsd(principal)}</p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="min-w-0">
+                        <p className="text-[10px] text-on-surface-variant">Tokens</p>
+                        <p className="truncate text-[11px] font-semibold text-on-surface">
+                          {formatUsd(shares, 0)} {t.token_symbol}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] text-on-surface-variant">Settled</p>
+                        <p className="truncate text-[11px] font-semibold text-on-surface">${formatUsd(payout)}</p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] text-on-surface-variant">Return</p>
+                        <p
+                          className={`truncate text-[11px] font-semibold ${
+                            retPct >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                          }`}
+                        >
+                          {retPct >= 0 ? '+' : ''}
+                          {retPct.toFixed(1)}%
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <footer className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setReceiptTicket(t)}
+                    className="text-[11px] font-semibold text-[#F0B90B] hover:underline"
+                  >
+                    View Receipt
+                  </button>
+                  {isPending && round ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelectRound(round)}
+                      className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#F0B90B] px-3 text-[11px] font-bold text-[#1a1200] hover:bg-[#FFD87F]"
+                    >
+                      View IPO
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onViewAllotment}
+                      className="text-[11px] font-semibold text-[#3FE397] hover:underline"
+                    >
+                      View Allotment
+                    </button>
+                  )}
+                </footer>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Bid Receipt Modal */}
+      {receiptTicket && (
+        <div className="fixed inset-0 z-[95] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="bid-receipt-title">
+          <button type="button" aria-label="Close receipt" onClick={() => setReceiptTicket(null)} className="absolute inset-0 bg-black/75 backdrop-blur-[2px]" />
+          <div className="relative flex w-full flex-col gap-3 rounded-t-3xl border border-white/[0.08] bg-[#0d0d0d] p-5 pb-7 shadow-2xl sm:max-w-md sm:rounded-3xl">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wide text-[#F0B90B]">Bid Receipt</span>
+                <h3 id="bid-receipt-title" className="text-[16px] font-bold text-on-surface">
+                  {receiptTicket.token_name || receiptTicket.token_symbol}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReceiptTicket(null)}
+                aria-label="Close receipt"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface-variant hover:text-on-surface"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+            <div className="space-y-2 rounded-xl border border-[#262626] bg-[#111111] p-3.5 text-[12px] font-mono-tabular">
+              <div className="flex justify-between gap-2">
+                <span className="text-on-surface-variant">Application No.</span>
+                <span className="font-semibold text-on-surface">#{shortAppNo(receiptTicket.id)}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-on-surface-variant">Lots / Tokens</span>
+                <span className="font-semibold text-on-surface">
+                  {receiptTicket.lots_count} ({formatUsd(Number(receiptTicket.lots_count || 0) * Number(receiptTicket.tokens_per_lot || 0), 0)} {receiptTicket.token_symbol})
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-on-surface-variant">Principal + Fee</span>
+                <span className="font-semibold text-on-surface">
+                  ${formatUsd(receiptTicket.principal_paid)} + ${formatUsd(receiptTicket.fee_paid)}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-on-surface-variant">Submitted</span>
+                <span className="font-semibold text-on-surface">{formatDateTime(receiptTicket.created_at)}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReceiptTicket(null)}
+              className="h-11 w-full rounded-lg bg-[#F0B90B] text-[13px] font-bold text-[#1a1200] hover:bg-[#FFD87F]"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const IpoDetailModal: React.FC<{
   round: PresaleRound;
   saved: boolean;
@@ -3283,6 +3617,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
   const tabs: { key: TabKey; label: string; count?: number }[] = [
     { key: 'DASHBOARD', label: 'Overview' },
     { key: 'CALENDAR', label: 'Calendar' },
+    { key: 'BIDS', label: 'My Bids', count: tickets.filter((t) => t.result === 'PENDING').length },
     { key: 'ACTIVE', label: 'Active', count: activeRounds.length },
     { key: 'UPCOMING', label: 'Upcoming', count: upcomingRounds.length },
     { key: 'ENDED', label: 'Past Track Record', count: endedRounds.length },
@@ -3438,6 +3773,17 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
       {/* ================= CALENDAR ================= */}
       {tab === 'CALENDAR' && (
         <IpoCalendarView rounds={rounds} onSelectRound={(r) => setDetailRound(r)} />
+      )}
+
+      {/* ================= MY BIDS ================= */}
+      {tab === 'BIDS' && (
+        <MyBidsView
+          tickets={tickets}
+          rounds={rounds}
+          onViewAllotment={() => setTab('LOTS')}
+          onSelectRound={(r) => setDetailRound(r)}
+          onBrowseActive={() => setTab('ACTIVE')}
+        />
       )}
 
       {/* ================= ACTIVE ================= */}
