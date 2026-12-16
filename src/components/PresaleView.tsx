@@ -269,154 +269,185 @@ const LotApplyModal: React.FC<LotModalProps> = ({ round: r, balance, busy, initi
   const minLots = Math.max(1, Math.floor(Number(r.min_lots || 1)) || 1);
   const schemaMax = r.max_lots && Number(r.max_lots) >= minLots ? Math.floor(Number(r.max_lots)) : remaining;
   const maxAllowed = Math.max(0, Math.min(remaining, schemaMax));
-  const [lotsText, setLotsText] = useState(() => {
-    const requested = Math.floor(Number(initialLots) || 0);
-    const seeded = requested > 0 ? requested : Math.min(minLots, Math.max(1, maxAllowed));
-    return String(Math.min(Math.max(1, maxAllowed), Math.max(minLots, seeded)));
-  });
-
-  const lots = Math.max(0, Math.floor(Number(lotsText) || 0));
   const perLot = perLotPriceOf(r);
   const feePerLot = Number(r.network_fee || 0);
+  const lotSize = lotSizeOf(r);
+  const maxPrincipal = maxAllowed * perLot;
+
+  const [amountText, setAmountText] = useState(() => {
+    const requested = Math.floor(Number(initialLots) || 0);
+    const seeded = requested > 0 ? requested : Math.min(minLots, Math.max(1, maxAllowed));
+    return String(Number((Math.min(maxAllowed, Math.max(minLots, seeded)) * perLot).toFixed(2)));
+  });
+  const [confirmed, setConfirmed] = useState(false);
+
+  const amount = Math.max(0, Number(amountText) || 0);
+  const lots = perLot > 0 ? Math.floor(amount / perLot) : 0;
   const lotValueTotal = lots * perLot;
   const feeTotal = lots * feePerLot;
   const totalCost = lotValueTotal + feeTotal;
+  const estTokens = lots * lotSize;
+  const remainingBalance = Math.max(0, balance - totalCost);
 
   const invalidReason =
     maxAllowed <= 0
       ? 'This IPO is sold out.'
       : lots < minLots
-        ? `Minimum ${minLots} lot${minLots === 1 ? '' : 's'} per application.`
+        ? `Minimum ${minLots} lot${minLots === 1 ? '' : 's'} ($${formatUsd(minLots * perLot)}).`
         : lots > maxAllowed
           ? `Maximum ${maxAllowed} lot${maxAllowed === 1 ? '' : 's'} available for you.`
           : totalCost > balance
             ? 'Insufficient Main Balance.'
             : null;
 
-  const clampLots = (n: number) => {
-    const upper = Math.max(minLots, maxAllowed);
-    return String(Math.min(upper, Math.max(minLots, Math.floor(n) || minLots)));
-  };
+  const chipValues = Array.from(new Set([100, 500, 1000, maxPrincipal].filter((v) => v > 0 && v <= maxPrincipal + 0.005)));
 
-  return (
-    <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />
-      <div className="relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-white/[0.08] bg-[#0d0d0d] p-5 pb-7 shadow-2xl">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15 sm:hidden" />
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <CryptoIcon symbol={r.token_symbol} size="lg" />
-            <div className="min-w-0">
-              <h3 className="text-[17px] leading-[22px] font-bold text-on-surface truncate">Apply for Lots</h3>
-              <p className="text-[12px] text-on-surface-variant truncate">
-                {r.token_name} · {r.token_symbol}
-              </p>
-            </div>
+  if (confirmed) {
+    return (
+      <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
+        <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />
+        <div className="relative flex w-full flex-col items-center gap-4 rounded-t-3xl border border-white/[0.08] bg-[#0d0d0d] p-6 pb-8 text-center shadow-2xl sm:max-w-md sm:rounded-3xl">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#3FE397]/10 text-[#3FE397]">
+            <span className="material-symbols-outlined text-[28px]">check_circle</span>
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-[17px] leading-[22px] font-bold text-on-surface">Subscription Confirmed</h3>
+            <p className="text-[12px] leading-[17px] text-on-surface-variant">
+              ${formatUsd(totalCost)} USDT has been reserved from your USDT Main Balance for {r.token_name} (
+              {r.token_symbol}).
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
+            className="h-11 w-full rounded-lg bg-[#F0B90B] text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />
+      <div className="relative max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-white/[0.08] bg-[#0d0d0d] p-5 pb-7 shadow-2xl sm:max-w-md sm:rounded-3xl">
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15 sm:hidden" />
+
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-[16px] leading-[21px] font-bold text-on-surface">IPO Subscription</h3>
+          <button
+            type="button"
+            onClick={onClose}
             aria-label="Close application"
-            className="w-9 h-9 shrink-0 rounded-lg bg-[#171717] border border-white/[0.06] flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.06] bg-[#171717] text-on-surface-variant hover:text-on-surface"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5 bg-[#111111] border border-white/[0.05] rounded-xl p-3">
-          <SpecItem label="Unit Price" value={`$${formatUsd(r.lot_price)}`} />
-          <SpecItem label="Lot Value" value={`$${formatUsd(perLot)}`} />
-          <SpecItem label="Lot Size" value={`${lotSizeOf(r)} ${r.token_symbol}`} />
-          <SpecItem label="Win Lot Price" value={`$${formatUsd(r.projected_win_payout)}`} accent />
-          <SpecItem label="Draw Date" value={formatShortDate(r.draw_date)} />
+        {/* Target IPO summary */}
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#111111] p-3.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <CryptoIcon symbol={r.token_symbol} size="lg" />
+            <div className="min-w-0">
+              <h4 className="truncate text-[14px] leading-[19px] font-bold text-on-surface">
+                {r.token_name} ({r.token_symbol})
+              </h4>
+              <p className="truncate text-[11px] leading-[15px] text-on-surface-variant font-mono-tabular">
+                ${formatUsd(r.lot_price)} USDT / token
+              </p>
+            </div>
+          </div>
+          <span className="shrink-0 rounded-full bg-[#3FE397]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#3FE397]">
+            Live
+          </span>
         </div>
 
-        <div className="mt-4">
-          <label htmlFor="ipo-lots-count" className="text-[12px] font-medium text-on-surface-variant">
-            Number of Lots
-          </label>
-          <div className="mt-1.5 flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Decrease lots"
-              onClick={() => setLotsText(clampLots(lots - 1))}
-              className="w-11 h-12 shrink-0 rounded-xl bg-[#171717] border border-white/[0.06] text-on-surface text-lg font-bold flex items-center justify-center hover:border-[#F0B90B]/40"
-            >
-              −
-            </button>
-            <input
-              id="ipo-lots-count"
-              type="number"
-              inputMode="numeric"
-              min={minLots}
-              max={Math.max(1, maxAllowed)}
-              value={lotsText}
-              onChange={(e) => setLotsText(e.target.value)}
-              className="h-12 flex-1 min-w-0 rounded-xl bg-[#111111] border border-white/[0.08] focus:border-[#F0B90B] focus:outline-none text-center text-on-surface font-bold text-[17px] font-mono-tabular [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0"
-            />
-            <button
-              type="button"
-              aria-label="Increase lots"
-              onClick={() => setLotsText(clampLots(lots + 1))}
-              className="w-11 h-12 shrink-0 rounded-xl bg-[#171717] border border-white/[0.06] text-on-surface text-lg font-bold flex items-center justify-center hover:border-[#F0B90B]/40"
-            >
-              +
-            </button>
+        {/* Funding source */}
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#111111] p-3.5">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F0B90B] text-[#1a1200]">
+              <span className="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+            </span>
+            <div>
+              <span className="block text-[10px] leading-[13px] uppercase tracking-wide text-on-surface-variant">
+                Funding Source
+              </span>
+              <span className="text-[13px] leading-[18px] font-semibold text-on-surface">USDT Main Balance</span>
+            </div>
           </div>
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {[1, 2, 5, 10].map((n) => (
+          <div className="shrink-0 text-right font-mono-tabular">
+            <span className="block text-[12px] leading-[16px] font-semibold text-on-surface">${formatUsd(balance)}</span>
+            <span className="text-[10px] leading-[13px] text-[#3FE397]">Available USDT</span>
+          </div>
+        </div>
+
+        {/* Amount input */}
+        <div className="mt-4">
+          <label htmlFor="ipo-usdt-amount" className="text-[12px] font-medium text-on-surface">
+            Subscription Amount (USDT)
+          </label>
+          <input
+            id="ipo-usdt-amount"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={maxPrincipal}
+            step="any"
+            value={amountText}
+            onChange={(e) => setAmountText(e.target.value)}
+            className="mt-1.5 h-12 w-full rounded-lg border border-white/[0.08] bg-[#111111] px-4 text-[17px] font-bold text-on-surface font-mono-tabular focus:border-[#F0B90B] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          />
+          <p className="mt-1 text-[11px] leading-[15px] text-on-surface-variant">
+            Minimum lot: ${formatUsd(minLots * perLot)} · Network fee ${formatUsd(feePerLot)} per lot
+          </p>
+        </div>
+
+        {/* Quick amount chips */}
+        <div className="mt-2.5 grid grid-cols-4 gap-1.5" role="group" aria-label="Quick USDT amounts">
+          {chipValues.map((v) => {
+            const isMax = Math.abs(v - maxPrincipal) < 0.005;
+            const active = Math.abs(amount - v) < 0.005;
+            return (
               <button
-                key={n}
+                key={isMax ? 'max' : v}
                 type="button"
-                onClick={() => setLotsText(clampLots(n))}
-                className={`px-3.5 h-8 rounded-full border text-[12px] font-semibold font-mono-tabular transition-colors ${
-                  lots === n
-                    ? 'border-[#F0B90B] bg-[#F0B90B]/15 text-[#F0B90B]'
-                    : 'border-white/[0.08] bg-[#171717] text-on-surface-variant hover:text-on-surface'
+                onClick={() => setAmountText(String(Number(v.toFixed(2))))}
+                className={`h-8 rounded-full text-[11px] font-semibold font-mono-tabular transition-colors ${
+                  active
+                    ? 'bg-[#F0B90B] text-[#1a1200]'
+                    : 'border border-white/[0.08] bg-[#171717] text-on-surface hover:bg-[#262626]'
                 }`}
               >
-                {n} Lot{n === 1 ? '' : 's'}
+                {isMax ? 'Max' : formatUsd(v, 0)}
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setLotsText(clampLots(maxAllowed))}
-              className={`px-3.5 h-8 rounded-full border text-[12px] font-semibold transition-colors ${
-                lots === maxAllowed && maxAllowed > 0
-                  ? 'border-[#F0B90B] bg-[#F0B90B]/15 text-[#F0B90B]'
-                  : 'border-white/[0.08] bg-[#171717] text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              Max
-            </button>
-          </div>
-          {(minLots > 1 || (r.max_lots && Number(r.max_lots) > 0)) && (
-            <p className="mt-2 text-[11px] text-on-surface-variant font-mono-tabular">
-              Min {minLots} · Max {r.max_lots && Number(r.max_lots) > 0 ? r.max_lots : remaining} lots per application
-            </p>
-          )}
+            );
+          })}
         </div>
 
-        <div className="mt-4 space-y-1.5 text-[13px] font-mono-tabular bg-[#111111] border border-white/[0.05] rounded-xl p-3">
-          <div className="flex justify-between text-on-surface-variant">
-            <span>
+        {/* Order summary */}
+        <div className="mt-4 space-y-2 rounded-xl border border-white/[0.07] bg-[#111111] p-3.5 text-[12px] font-mono-tabular">
+          <div className="flex justify-between gap-2">
+            <span className="text-on-surface-variant">Estimated Allocation</span>
+            <span className="font-semibold text-on-surface">
+              {formatUsd(estTokens, 0)} {r.token_symbol}
+            </span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-on-surface-variant">
               Lot Value ({lots} × ${formatUsd(perLot)})
             </span>
             <span className="text-on-surface">${formatUsd(lotValueTotal)}</span>
           </div>
-          <div className="flex justify-between text-on-surface-variant">
-            <span>
-              Network Fee ({lots} × ${formatUsd(feePerLot)}, non-refundable)
-            </span>
-            <span className="text-on-surface">${formatUsd(feeTotal)}</span>
+          <div className="flex justify-between gap-2">
+            <span className="text-on-surface-variant">Subscription Fee</span>
+            <span className="text-[#3FE397]">${formatUsd(feeTotal)}</span>
           </div>
-          <div className="flex justify-between border-t border-white/[0.06] pt-2 font-semibold">
-            <span className="text-on-surface">Total Deduction</span>
-            <span className="text-[#F0B90B]">${formatUsd(totalCost)}</span>
-          </div>
-          <div className="flex justify-between text-on-surface-variant">
-            <span>Available Balance</span>
-            <span className="text-on-surface">${formatUsd(balance)}</span>
+          <div className="flex justify-between gap-2 border-t border-white/[0.06] pt-2">
+            <span className="font-semibold text-on-surface">Remaining Balance</span>
+            <span className="font-semibold text-on-surface">${formatUsd(remainingBalance)} USDT</span>
           </div>
         </div>
 
@@ -427,15 +458,15 @@ const LotApplyModal: React.FC<LotModalProps> = ({ round: r, balance, busy, initi
           disabled={busy || !!invalidReason}
           onClick={async () => {
             const ok = await onConfirm(r, lots);
-            if (ok) onClose();
+            if (ok) setConfirmed(true);
           }}
-          className="mt-4 w-full h-12 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] active:scale-[0.99] transition-all disabled:opacity-40 disabled:pointer-events-none text-[#1a1200] text-[14px] font-bold flex items-center justify-center gap-1.5"
+          className="mt-4 flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-[#F0B90B] text-[14px] font-bold text-[#1a1200] transition-all hover:bg-[#FFD87F] active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
         >
           <span className="material-symbols-outlined text-[20px]">how_to_vote</span>
-          {busy ? 'Submitting…' : 'Confirm Application'}
+          {busy ? 'Submitting…' : `Subscribe ${formatUsd(totalCost)} USDT`}
         </button>
         <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11px] text-on-surface-variant">
-          <span className="material-symbols-outlined text-[14px] text-primary shrink-0 mt-px">info</span>
+          <span className="material-symbols-outlined mt-px shrink-0 text-[14px] text-primary">info</span>
           Winning lots are credited after the draw. Non-winning principal refunds to Claimable automatically.
         </p>
       </div>
