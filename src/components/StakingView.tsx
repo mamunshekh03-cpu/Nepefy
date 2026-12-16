@@ -71,6 +71,8 @@ const PACKAGES = [
 
 const EXIT_PENALTY_RATE = 0.05;
 
+type PositionFilter = 'ALL' | 'ACTIVE' | 'COMPLETED' | 'EMERGENCY_WITHDRAWN';
+
 const formatDailyRate = (val: number): string => {
   if (!Number.isFinite(val) || val <= 0) return '0.00';
   return val < 0.1 ? val.toFixed(3) : formatUsd(val);
@@ -94,6 +96,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
   const [helpSheetOpen, setHelpSheetOpen] = useState(false);
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [mobilePlanFilter, setMobilePlanFilter] = useState<'ACTIVE' | 'MATURITY' | 'COMPLETED'>('ACTIVE');
+  const [statusFilter, setStatusFilter] = useState<PositionFilter>('ACTIVE');
+  const [searchQuery, setSearchQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [claimingAll, setClaimingAll] = useState(false);
@@ -411,6 +415,19 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
     cutoff.setDate(cutoff.getDate() - (days - 1));
     return groupedDailyLogs.filter((grp) => grp.dateObj >= cutoff);
   }, [groupedDailyLogs, profitRange]);
+
+  const filteredPositions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return positions.filter((p) => {
+      if (statusFilter !== 'ALL' && p.status !== statusFilter) return false;
+      if (q) {
+        const matchesId = p.id.toLowerCase().includes(q);
+        const matchesPkg = p.package_code.toLowerCase().includes(q);
+        if (!matchesId && !matchesPkg) return false;
+      }
+      return true;
+    });
+  }, [positions, statusFilter, searchQuery]);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -2148,6 +2165,358 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
           </section>
         </div>
       </div>
+
+      {/* Vault positions */}
+      <section id="desktop-vault-activity" className="hidden lg:block">
+        <div className="overflow-hidden rounded-lg border border-[#262626] bg-[#0a0a0a]">
+          <div className="grid grid-cols-1 gap-2.5 border-b border-[#262626] bg-[#0d0d0d] p-3 sm:grid-cols-[minmax(0,1fr)_240px] sm:items-center">
+            <div className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-md border border-[#262626] bg-[#000000] p-1">
+              {(
+                [
+                  ['ACTIVE', 'Active'],
+                  ['COMPLETED', 'Completed'],
+                  ['EMERGENCY_WITHDRAWN', 'Emergency'],
+                  ['ALL', 'All'],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setStatusFilter(key)}
+                  className={`min-h-8 rounded px-2.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    statusFilter === key
+                      ? 'bg-[#171717] text-[#F0B90B] font-semibold'
+                      : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className={`${positions.length > 4 ? 'block' : 'hidden sm:block'} relative w-full min-w-0`}>
+              <Search className="w-3.5 h-3.5 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search plan or ID..."
+                aria-label="Search stake positions"
+                className="h-10 w-full rounded-md border border-[#262626] bg-[#171717] pl-8 pr-3 text-xs text-[#E2E2EA] placeholder-[#9B8F79] focus:border-[#F0B90B] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Mobile Card List (< 768px) */}
+          <div className="md:hidden divide-y divide-[#1f1f1f]">
+            {loading ? (
+              Array.from({ length: 2 }).map((_, idx) => (
+                  <div key={idx} className="p-3.5">
+                  <div className="h-24 rounded-md bg-[#171717] animate-pulse" />
+                </div>
+              ))
+            ) : filteredPositions.length === 0 ? (
+              <div className="py-10 px-4 text-center text-xs text-[#9B8F79]">
+                {positions.length === 0
+                  ? 'No stake positions yet. Subscribe above to receive daily stake rewards.'
+                  : 'No stake positions match the selected filter.'}
+              </div>
+            ) : (
+              filteredPositions.map((pos) => {
+                const monthlyUnit =
+                  pos.monthly_profit ?? Number(((pos.principal_amount * (pos.annual_roi_pct / 100)) / 12).toFixed(2));
+                const dailyUnit =
+                  pos.daily_profit ?? (pos.principal_amount * (pos.annual_roi_pct / 100)) / 360;
+                const monthsPaid =
+                  pos.months_paid ?? Math.min(pos.duration_months, (pos.quarters_paid || 0) * 3);
+                const cycleDay = pos.cycle_day ?? 0;
+                const cyclePct = Math.min(100, Math.round((cycleDay / 30) * 100));
+                const accruedProfit = Number(pos.accrued_profit || 0);
+                const canClaim = Boolean(pos.can_claim && (pos.claimable_profit || 0) > 0);
+                const isEmergency = pos.status === 'EMERGENCY_WITHDRAWN';
+                const isCompleted = pos.status === 'COMPLETED';
+                const daysLeft = pos.days_until_next_payout ?? 0;
+
+                return (
+                  <div key={`mob-${pos.id}`} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="text-sm font-bold text-[#E2E2EA]">
+                          {pos.package_code} · {pos.annual_roi_pct}% APR
+                        </div>
+                        <div className="text-xs font-mono-tabular text-[#9B8F79]">
+                          {new Date(pos.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} · {monthsPaid}/{pos.duration_months} mo
+                        </div>
+                      </div>
+                      <div className="text-right font-mono-tabular">
+                        <div className="text-sm font-bold text-[#E2E2EA]">${formatUsd(pos.principal_amount)}</div>
+                        <div className="text-xs font-semibold text-[#3FE397]">+${formatDailyRate(dailyUnit)}/day</div>
+                      </div>
+                    </div>
+
+                    {!isCompleted && !isEmergency ? (
+                      <div className="space-y-1.5">
+                        <div className="h-1.5 w-full bg-[#171717] rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${canClaim ? 'bg-[#3FE397]' : 'bg-[#F0B90B]'}`}
+                            style={{ width: `${cyclePct}%` }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-xs font-mono-tabular text-[#9B8F79]">
+                          <span>Day {cycleDay}/30 · {canClaim ? 'Unlocked' : `${daysLeft}d left`}</span>
+                          <span className={canClaim ? 'text-[#3FE397] font-semibold' : 'text-[#F0B90B] font-semibold'}>
+                            Profit +${formatUsd(canClaim ? pos.claimable_profit || 0 : accruedProfit)}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between text-xs font-semibold">
+                        {isCompleted ? (
+                          <span className="inline-flex items-center gap-1 text-[#3FE397]">
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Matured
+                          </span>
+                        ) : (
+                          <span className="text-[#F0B90B]">Exited early (-{penaltyPctLabel})</span>
+                        )}
+                        <span className="font-mono-tabular text-[#E2E2EA]">Paid +${formatUsd(pos.total_profit_paid)}</span>
+                      </div>
+                    )}
+
+                    {!isCompleted && !isEmergency && (
+                      <div className="grid grid-cols-2 gap-2">
+                        {canClaim ? (
+                          <button
+                            type="button"
+                            onClick={() => handleClaimMonthlyProfit(pos)}
+                            disabled={claimingId === pos.id}
+                            className="min-h-[40px] rounded-md bg-[#00C77E] px-3 py-2 text-xs font-semibold text-white hover:bg-[#00A96B] disabled:opacity-60"
+                          >
+                            {claimingId === pos.id ? 'Withdrawing...' : `Withdraw +$${formatUsd(pos.claimable_profit || monthlyUnit)}`}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-md border border-[#262626] bg-[#171717] px-3 py-2 text-xs font-medium text-[#9B8F79] cursor-not-allowed"
+                          >
+                            <Lock className="w-3 h-3" />
+                            <span>{daysLeft > 0 ? `Locked (${daysLeft}d)` : 'Locked (30d)'}</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openEmergencyExit(pos)}
+                          className="min-h-[40px] rounded-md border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 px-3 py-2 text-xs font-semibold text-[#ff3b3b]"
+                        >
+                          Emergency Payout
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
+                  <th className="py-3 px-4 whitespace-nowrap">Vault &amp; Plan</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Subscribed</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Principal</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Daily / Monthly</th>
+                  <th className="py-3 px-4 whitespace-nowrap">30d Cycle &amp; Term</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Profit Balance</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Paid Total</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#262626] text-xs">
+                {loading ? (
+                  Array.from({ length: 3 }).map((_, idx) => (
+                    <tr key={idx}>
+                      <td colSpan={8} className="py-4 px-4">
+                        <div className="h-5 bg-[#171717] rounded animate-pulse w-full" />
+                      </td>
+                    </tr>
+                  ))
+                ) : filteredPositions.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="py-10 px-4 text-center text-[#9B8F79]">
+                      {positions.length === 0
+                        ? 'No stake positions yet. Subscribe above to receive daily stake rewards.'
+                        : 'No stake positions match the selected filter.'}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredPositions.map((pos) => {
+                    const monthlyUnit =
+                      pos.monthly_profit ?? Number(((pos.principal_amount * (pos.annual_roi_pct / 100)) / 12).toFixed(2));
+                    const dailyUnit =
+                      pos.daily_profit ?? (pos.principal_amount * (pos.annual_roi_pct / 100)) / 360;
+                    const monthsPaid =
+                      pos.months_paid ?? Math.min(pos.duration_months, (pos.quarters_paid || 0) * 3);
+                    const cycleDay = pos.cycle_day ?? 0;
+                    const cyclePct = Math.min(100, Math.round((cycleDay / 30) * 100));
+                    const accruedProfit = Number(pos.accrued_profit || 0);
+                    const lockedDaily = Number(pos.locked_daily_profit ?? accruedProfit);
+                    const canClaim = Boolean(pos.can_claim && (pos.claimable_profit || 0) > 0);
+                    const isEmergency = pos.status === 'EMERGENCY_WITHDRAWN';
+                    const isCompleted = pos.status === 'COMPLETED';
+                    const daysLeft = pos.days_until_next_payout ?? 0;
+
+                    return (
+                      <tr key={pos.id} className="hover:bg-[#171717]/70 transition-colors">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <div className="font-semibold text-[#E2E2EA]">
+                            {pos.package_code} · {pos.annual_roi_pct}% APR
+                          </div>
+                          <div className="text-[#9B8F79] font-mono-tabular text-xs">{pos.id}</div>
+                        </td>
+
+                        <td className="py-3.5 px-4 whitespace-nowrap font-mono-tabular text-[#D3C5AC]">
+                          <div>
+                            {new Date(pos.created_at).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                            })}
+                          </div>
+                          <div className="text-xs text-[#9B8F79]">
+                            {new Date(pos.created_at).toLocaleTimeString('en-US', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right font-mono-tabular font-semibold text-[#E2E2EA] whitespace-nowrap">
+                          ${formatUsd(pos.principal_amount)}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right font-mono-tabular whitespace-nowrap">
+                          <div className="font-semibold text-[#3FE397]">+${formatDailyRate(dailyUnit)}/day</div>
+                          <div className="text-xs text-[#9B8F79]">+${formatUsd(monthlyUnit)}/mo</div>
+                        </td>
+
+                        <td className="py-3.5 px-4 min-w-[165px]">
+                          {isCompleted ? (
+                            <div className="inline-flex items-center gap-1 text-[#3FE397] font-semibold">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>
+                                Matured ({monthsPaid}/{pos.duration_months} mo)
+                              </span>
+                            </div>
+                          ) : isEmergency ? (
+                            <div className="text-[#F0B90B] font-medium">
+                              Exited early ({monthsPaid}/{pos.duration_months} mo)
+                            </div>
+                          ) : (
+                            <>
+                              <div className="flex items-center justify-between text-xs font-mono-tabular text-[#D3C5AC] mb-1">
+                                <span>
+                                  Cycle: Day {cycleDay}/30
+                                </span>
+                                <span>
+                                  {monthsPaid}/{pos.duration_months} mo
+                                </span>
+                              </div>
+                              <div className="h-1.5 w-full bg-[#0d0d0d] rounded-full overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${canClaim ? 'bg-[#3FE397]' : 'bg-[#F0B90B]'}`}
+                                  style={{ width: `${cyclePct}%` }}
+                                />
+                              </div>
+                              <div className="mt-1 text-xs text-[#9B8F79] font-mono-tabular flex items-center gap-1">
+                                <Calendar className="w-3 h-3" />
+                                {canClaim
+                                  ? `Unlocked (${pos.claimable_months} mo ready)`
+                                  : `Unlocks in ${daysLeft}d (${formatDateTime(pos.next_payout_at).split(',')[0]})`}
+                              </div>
+                            </>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right font-mono-tabular whitespace-nowrap">
+                          {pos.status !== 'ACTIVE' ? (
+                            <span className="text-[#9B8F79]">$0.00</span>
+                          ) : canClaim ? (
+                            <div>
+                              <div className="font-bold text-[#3FE397]">
+                                +${formatUsd(pos.claimable_profit || 0)}
+                              </div>
+                              <div className="text-xs text-[#3FE397]">
+                                Unlocked{lockedDaily > 0 ? ` · +$${formatUsd(lockedDaily)} locked` : ''}
+                              </div>
+                            </div>
+                          ) : (
+                            <div>
+                              <div className="font-semibold text-[#F0B90B]">
+                                +${formatUsd(accruedProfit)}
+                              </div>
+                              <div className="text-xs text-[#9B8F79] inline-flex items-center gap-1 justify-end">
+                                <Lock className="w-2.5 h-2.5" />
+                                <span>Locked until Day 30</span>
+                              </div>
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right font-mono-tabular font-semibold text-[#E2E2EA] whitespace-nowrap">
+                          +${formatUsd(pos.total_profit_paid)}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          {isCompleted ? (
+                            <span className="font-semibold text-[#3FE397]">Principal Returned</span>
+                          ) : isEmergency ? (
+                            <span className="font-medium text-[#F0B90B]">
+                              Exited (-{penaltyPctLabel})
+                            </span>
+                          ) : (
+                            <div className="inline-flex items-center gap-2 justify-end">
+                              {canClaim ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleClaimMonthlyProfit(pos)}
+                                  disabled={claimingId === pos.id}
+                                  className="px-3 py-1.5 bg-[#00C77E] hover:bg-[#00A96B] disabled:opacity-60 text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
+                                >
+                                  {claimingId === pos.id
+                                    ? 'Withdrawing...'
+                                    : `Withdraw +$${formatUsd(pos.claimable_profit || monthlyUnit)}`}
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled
+                                  title="Daily profits accumulate visibly in Profit Balance and unlock for withdrawal every 30 days."
+                                  className="px-3 py-1.5 bg-[#171717] text-[#9B8F79] border border-[#262626] text-xs font-medium rounded-lg inline-flex items-center gap-1 cursor-not-allowed whitespace-nowrap shrink-0"
+                                >
+                                  <Lock className="w-3 h-3" />
+                                  <span>{daysLeft > 0 ? `Locked (${daysLeft}d)` : 'Locked (30d)'}</span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => openEmergencyExit(pos)}
+                                className="px-3 py-1.5 border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 hover:bg-[#ff3b3b]/20 text-[#ff3b3b] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
+                              >
+                                Emergency Payout
+                              </button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
       {/* MOBILE INVESTMENT PLAN HELP SHEET (< 1024px) */}
       {helpSheetOpen && (
