@@ -18,6 +18,7 @@ import {
   RotateCw,
   Search,
   ShieldCheck,
+  Star,
   UserCheck,
   X,
   Zap,
@@ -177,6 +178,12 @@ const WINDOW_OPTIONS = [
   { value: 45, label: '45 min' },
   { value: 60, label: '60 min' },
 ];
+
+/** Convert a positive-feedback percentage into a 5-point rating score. */
+function ratingScoreFromPct(pct: string | number): string {
+  const value = Math.max(0, Math.min(100, Number(pct) || 0));
+  return (value / 20).toFixed(1);
+}
 
 function parseOfferMethods(rawMethod?: string | null): string[] {
   const parts = String(rawMethod || 'Binance Pay')
@@ -2115,6 +2122,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     totalOrders > 0
                       ? Math.max(0, ((totalOrders - disputedOrders) / totalOrders) * 100).toFixed(1)
                       : '100.0';
+                  const ratingScore = ratingScoreFromPct(ratingPct);
                   const { effectiveMin, effectiveMax } = getOfferBounds(offer);
                   const initial = (offer.creator_name || 'U').trim().charAt(0).toUpperCase();
                   const cur = String(offer.fiat_currency || 'USD').toUpperCase();
@@ -2150,10 +2158,18 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                           )}
                         </div>
                         <div className="flex shrink-0 items-center gap-1.5">
-                          <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums">
-                            {totalOrders.toLocaleString('en-US')} trades
-                            <span className="mx-1 text-outline-variant">|</span>
-                            {ratingPct}%
+                          <div className="flex items-center gap-1 text-[12px] leading-[16px] text-on-surface-variant tabular-nums">
+                            <span>{totalOrders.toLocaleString('en-US')} trades</span>
+                            <span className="mx-0.5 text-outline-variant">|</span>
+                            <span
+                              className="inline-flex items-center gap-0.5 font-semibold text-primary"
+                              title={`Rating ${ratingScore} / 5 · ${ratingPct}% positive feedback`}
+                            >
+                              <Star className="h-3 w-3 fill-primary-container text-primary-container" />
+                              {ratingScore}
+                            </span>
+                            <span className="mx-0.5 text-outline-variant">|</span>
+                            <span>{ratingPct}%</span>
                           </div>
                           <span className="inline-flex items-center gap-1 rounded bg-secondary/10 px-2 py-0.5 text-[11px] leading-[14px] font-medium text-secondary">
                             <span className="material-symbols-outlined text-[13px] leading-none">schedule</span>
@@ -2282,6 +2298,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         totalOrders > 0
                           ? Math.max(0, ((totalOrders - disputedOrders) / totalOrders) * 100).toFixed(2)
                           : '100.00';
+                      const ratingScore = ratingScoreFromPct(ratingPct);
                       const paymentWindowMin = Number(offer.payment_window_min || 15);
                       const { effectiveMin } = getOfferBounds(offer);
                       const initial = (offer.creator_name || 'U').trim().charAt(0).toUpperCase();
@@ -2322,6 +2339,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
                                 <div className="flex flex-wrap items-center gap-2 whitespace-nowrap font-mono-tabular text-xs leading-4 text-on-surface-variant">
                                   <span>{totalOrders.toLocaleString('en-US')} orders</span>
+                                  <span aria-hidden="true">•</span>
+                                  <span
+                                    className="inline-flex items-center gap-1 rounded-md bg-primary-container/10 px-1.5 py-0.5 text-[11px] leading-none font-semibold text-primary"
+                                    title={`Rating ${ratingScore} / 5 · ${ratingPct}% positive feedback`}
+                                  >
+                                    <Star className="h-3 w-3 fill-primary-container text-primary-container" />
+                                    {ratingScore} rating
+                                  </span>
                                   <span aria-hidden="true">•</span>
                                   <span className="text-secondary">{ratingPct}%</span>
                                   <span aria-hidden="true">•</span>
