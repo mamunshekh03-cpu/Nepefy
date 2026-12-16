@@ -37,6 +37,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -61,7 +62,9 @@ public class MainActivity extends Activity {
     private static final String KEY_WEB_VERSION = "web_version";
     // Domains that must migrate to the current baked default on app update.
     private static final String[] RETIRED_SERVER_HOSTS = {
-            "nepefy-exchange-dzl5.onrender.com"
+            "nepefy-exchange-dzl5.onrender.com",
+            "nepefy-exchange-aue6.onrender.com",
+            "nepefy-exchange.onrender.com"
     };
     private static final String KEY_AUTH_TOKEN = "auth_token";
     private static final long WEB_VERSION_POLL_MS = 30000L;
@@ -205,6 +208,15 @@ public class MainActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) {
                     Log.w(TAG, "Main frame load error: " + error.getDescription());
+                    progressBar.setVisibility(View.GONE);
+                    showServerDialog();
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse errorResponse) {
+                if (request.isForMainFrame() && errorResponse != null && errorResponse.getStatusCode() >= 400) {
+                    Log.w(TAG, "Main frame HTTP error: " + errorResponse.getStatusCode());
                     progressBar.setVisibility(View.GONE);
                     showServerDialog();
                 }
