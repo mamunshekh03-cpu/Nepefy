@@ -3823,7 +3823,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   <div className="space-y-2">
                     {/* 1. Price Row */}
                     <div
-                      className={`rounded-xl lg:rounded-lg lg:h-9 border border-[#454850] bg-[#141414] lg:bg-[#1C1C20] px-3 lg:px-2.5 py-2 lg:py-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-center lg:justify-between gap-0.5 lg:gap-2 transition-colors ${
+                      className={`rounded-xl lg:rounded-lg lg:h-11 border border-[#454850] bg-[#141414] lg:bg-[#1C1C20] px-3 lg:px-2.5 py-2 lg:py-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-center lg:justify-between gap-0.5 lg:gap-2 transition-colors ${
                         orderType === 'MARKET' || tradeMode === 'POSITION' ? 'lg:bg-[#131315]' : focusRing
                       }`}
                     >
@@ -3896,7 +3896,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     {/* 2. Amount Row (Spot Mode) */}
                     {tradeMode === 'SPOT' && (
                       <div
-                        className={`rounded-xl lg:rounded-lg lg:h-9 border border-[#454850] bg-[#141414] lg:bg-[#1C1C20] px-3 lg:px-2.5 py-2 lg:py-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-center lg:justify-between gap-0.5 lg:gap-2 transition-colors ${focusRing}`}
+                        className={`rounded-xl lg:rounded-lg lg:h-11 border border-[#454850] bg-[#141414] lg:bg-[#1C1C20] px-3 lg:px-2.5 py-2 lg:py-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-center lg:justify-between gap-0.5 lg:gap-2 transition-colors ${focusRing}`}
                       >
                         <span className="text-[11px] lg:text-xs font-medium text-[#848E9C] lg:text-[#9B8F79] shrink-0">
                           Amount ({pair.base_asset})
@@ -4004,7 +4004,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
                     {/* 4. Total / Margin Row */}
                     <div
-                      className={`rounded-xl lg:rounded-lg lg:h-9 border border-[#454850] bg-[#141414] lg:bg-[#1C1C20] px-3 lg:px-2.5 py-2 lg:py-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-center lg:justify-between gap-0.5 lg:gap-2 transition-colors ${focusRing}`}
+                      className={`rounded-xl lg:rounded-lg lg:h-11 border border-[#454850] bg-[#141414] lg:bg-[#1C1C20] px-3 lg:px-2.5 py-2 lg:py-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-center lg:justify-between gap-0.5 lg:gap-2 transition-colors ${focusRing}`}
                     >
                       <span className="text-[11px] lg:text-xs font-medium text-[#848E9C] lg:text-[#9B8F79] shrink-0">
                         {tradeMode === 'SPOT' ? 'Total (USDT)' : 'Margin (USDT)'}
