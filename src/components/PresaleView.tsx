@@ -300,7 +300,13 @@ const LotApplyModal: React.FC<LotModalProps> = ({ round: r, balance, busy, initi
             ? 'Insufficient Main Balance.'
             : null;
 
-  const chipValues = Array.from(new Set([100, 500, 1000, maxPrincipal].filter((v) => v > 0 && v <= maxPrincipal + 0.005)));
+  const chipValues = Array.from(
+    new Set(
+      [100, 500, 1000]
+        .filter((v) => v >= minLots * perLot && v <= maxPrincipal + 0.005)
+        .concat(maxPrincipal > 0 ? [maxPrincipal] : [])
+    )
+  );
 
   if (confirmed) {
     return (
@@ -406,7 +412,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({ round: r, balance, busy, initi
         </div>
 
         {/* Quick amount chips */}
-        <div className="mt-2.5 grid grid-cols-4 gap-1.5" role="group" aria-label="Quick USDT amounts">
+        <div className="mt-2.5 flex gap-1.5" role="group" aria-label="Quick USDT amounts">
           {chipValues.map((v) => {
             const isMax = Math.abs(v - maxPrincipal) < 0.005;
             const active = Math.abs(amount - v) < 0.005;
@@ -415,7 +421,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({ round: r, balance, busy, initi
                 key={isMax ? 'max' : v}
                 type="button"
                 onClick={() => setAmountText(String(Number(v.toFixed(2))))}
-                className={`h-8 rounded-full text-[11px] font-semibold font-mono-tabular transition-colors ${
+                className={`h-8 flex-1 rounded-full text-[11px] font-semibold font-mono-tabular transition-colors ${
                   active
                     ? 'bg-[#F0B90B] text-[#1a1200]'
                     : 'border border-white/[0.08] bg-[#171717] text-on-surface hover:bg-[#262626]'
