@@ -1984,30 +1984,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     Sell
                   </button>
                 </div>
-
-                {/* Asset Selector */}
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-primary-container bg-surface-container px-3.5 py-1.5 text-xs font-medium text-primary">
-                    <CryptoIcon symbol="USDT" className="h-4 w-4 shrink-0" />
-                    USDT
-                  </span>
-                  <button
-                    type="button"
-                    disabled
-                    title="BTC P2P coming soon"
-                    className="inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-outline-variant bg-surface-lowest px-3.5 py-1.5 text-xs font-medium text-on-surface-variant opacity-50"
-                  >
-                    BTC
-                  </button>
-                  <button
-                    type="button"
-                    disabled
-                    title="ETH P2P coming soon"
-                    className="inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-outline-variant bg-surface-lowest px-3.5 py-1.5 text-xs font-medium text-on-surface-variant opacity-50"
-                  >
-                    ETH
-                  </button>
-                </div>
               </div>
 
               <div className="flex items-center gap-2">
