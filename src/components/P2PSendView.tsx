@@ -2557,13 +2557,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                           </div>
                           </div>
                           {ord.status === 'PAID' && (
-                            <div className="flex w-full items-start gap-1.5 rounded-md border border-[#ff3b3b]/40 bg-[#ff3b3b]/10 px-2.5 py-2 text-[11px] leading-4 text-[#ff6b6b]">
+                            <div className="flex w-full items-start gap-1.5 rounded-md border border-[#ff3b3b] bg-[#ff3b3b] px-2.5 py-2 text-[11px] font-medium leading-4 text-white">
                               <span className="material-symbols-outlined mt-px shrink-0 text-[14px] leading-none">
                                 warning
                               </span>
                               <span>
                                 {amSeller
-                                  ? 'Warning: Buyer has paid. Verify the payment and release USDT now. Failure to release may result in account freeze.'
+                                  ? 'Warning: Buyer has paid. Please Release the Payment. Failure to release may result in account freeze.'
                                   : 'Warning: Seller has not released your USDT yet. Request release in chat. Unreleased escrow may lead to the seller account being frozen.'}
                               </span>
                             </div>
