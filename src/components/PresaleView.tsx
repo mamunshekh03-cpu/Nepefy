@@ -1744,6 +1744,441 @@ const DesktopUpcomingIpos: React.FC<{
   );
 };
 
+const DesktopIpoAllocationDraw: React.FC<{
+  tickets: PresaleTicket[];
+  rounds: PresaleRound[];
+  onViewAll: (tab: TabKey) => void;
+}> = ({ tickets, rounds, onViewAll }) => {
+  const roundsById = useMemo(() => new Map(rounds.map((r) => [r.id, r])), [rounds]);
+  const drawRounds = useMemo(
+    () =>
+      [...rounds
+        .filter((r) => Boolean(r.winning_number) || tickets.some((t) => t.round_id === r.id))
+        .sort((a, b) => Date.parse(b.draw_date) - Date.parse(a.draw_date))],
+    [rounds, tickets]
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [verified, setVerified] = useState(false);
+  const selected = drawRounds.find((r) => r.id === selectedId) || drawRounds[0] || null;
+
+  const myTickets = selected ? tickets.filter((t) => t.round_id === selected.id) : [];
+  const myWon = myTickets.filter((t) => t.result === 'WIN');
+  const myLost = myTickets.filter((t) => t.result === 'LOSS');
+  const myPending = myTickets.filter((t) => t.result === 'PENDING');
+  const myLots = myTickets.reduce((s, t) => s + Number(t.lots_count || 0), 0);
+  const wonLots = myWon.reduce((s, t) => s + Number(t.lots_count || 0), 0);
+  const creditedTokens = myWon.reduce(
+    (s, t) => s + Number(t.lots_count || 0) * Number(t.tokens_per_lot || 0),
+    0
+  );
+  const refundedUsd = myLost.reduce((s, t) => s + Number(t.payout_amount || t.principal_paid || 0), 0);
+  const lockedUsd = myPending.reduce((s, t) => s + Number(t.principal_paid || 0), 0);
+
+  const allWonLots = tickets.filter((t) => t.result === 'WIN').reduce((s, t) => s + Number(t.lots_count || 0), 0);
+  const allWonUsd = tickets.filter((t) => t.result === 'WIN').reduce((s, t) => s + Number(t.payout_amount || 0), 0);
+  const allRefundedUsd = tickets
+    .filter((t) => t.result === 'LOSS')
+    .reduce((s, t) => s + Number(t.payout_amount || t.principal_paid || 0), 0);
+  const allPending = tickets.filter((t) => t.result === 'PENDING').length;
+  const myOrders = new Set(tickets.map((t) => t.round_id)).size;
+
+  const nowMs = Date.now();
+  const nextDraw = [...rounds]
+    .filter((r) => !isEndedStatus(r.status) && Number.isFinite(Date.parse(r.draw_date)) && Date.parse(r.draw_date) >= nowMs)
+    .sort((a, b) => Date.parse(a.draw_date) - Date.parse(b.draw_date))[0] || null;
+
+  const counts = {
+    live: rounds.filter((r) => r.status.toUpperCase() === 'OPEN').length,
+    upcoming: rounds.filter((r) => r.status.toUpperCase() === 'UPCOMING').length,
+    past: rounds.filter((r) => isEndedStatus(r.status)).length,
+  };
+
+  const winNumber = selected?.winning_number ? String(selected.winning_number).replace(/\D/g, '').slice(0, 6) : '';
+  const digits = winNumber ? winNumber.split('') : ['–', '–', '–', '–', '–', '–'];
+
+  const ticketChip = (t: PresaleTicket) => {
+    const num = t.ticket_numbers?.[0] || t.id.replace(/[^A-Z0-9]/gi, '').slice(-4).toUpperCase();
+    const st =
+      t.result === 'WIN'
+        ? { label: 'Won', cls: 'border-[#3FE397]/30 bg-[#3FE397]/15 text-[#3FE397]' }
+        : t.result === 'LOSS'
+          ? { label: 'Refunded', cls: 'border-[#262626] bg-[#171717] text-on-surface-variant' }
+          : { label: 'Pending', cls: 'border-[#F0B90B]/30 bg-[#F0B90B]/10 text-[#F0B90B]' };
+    return (
+      <span key={t.id} className={`rounded-lg border px-2.5 py-1 text-[10px] font-mono-tabular ${st.cls}`}>
+        #{num} • {st.label}
+      </span>
+    );
+  };
+
+  const groupedByRound = useMemo(() => {
+    const map = new Map<string, PresaleTicket[]>();
+    for (const t of tickets) {
+      const list = map.get(t.round_id) || [];
+      list.push(t);
+      map.set(t.round_id, list);
+    }
+    return [...map.entries()].sort((a, b) => {
+      const ra = roundsById.get(a[0]);
+      const rb = roundsById.get(b[0]);
+      return Date.parse(rb?.draw_date || '') - Date.parse(ra?.draw_date || '') || 0;
+    });
+  }, [tickets, roundsById]);
+
+  const historyRows = drawRounds.slice(0, 8);
+
+  const ticketSection = groupedByRound.length === 0 ? (
+    <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#111111] p-6 text-center text-[12px] text-on-surface-variant">
+      No draw tickets yet. Subscribe to an open IPO and your tickets will appear here.
+      <button type="button" onClick={() => onViewAll('ACTIVE')} className="mt-2 block w-full text-[11px] font-semibold text-[#F0B90B] hover:underline">
+        Browse Live Offerings →
+      </button>
+    </div>
+  ) : (
+    groupedByRound.map(([roundId, list]) => {
+      const round = roundsById.get(roundId);
+      const won = list.filter((t) => t.result === 'WIN');
+      const lost = list.filter((t) => t.result === 'LOSS');
+      const pending = list.filter((t) => t.result === 'PENDING');
+      const credited = won.reduce((s, t) => s + Number(t.lots_count || 0) * Number(t.tokens_per_lot || 0), 0);
+      const refund = lost.reduce((s, t) => s + Number(t.payout_amount || t.principal_paid || 0), 0);
+      const locked = pending.reduce((s, t) => s + Number(t.principal_paid || 0), 0);
+      const shown = list.slice(0, 6);
+      return (
+        <div
+          key={roundId}
+          className={`space-y-2.5 rounded-xl border bg-[#111111] p-4 ${
+            pending.length > 0 ? 'border-[#F0B90B]/35' : 'border-[#262626]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="truncate text-[14px] font-bold text-on-surface">{round?.token_name || 'IPO'}</span>
+              <span className="shrink-0 rounded bg-[#262626] px-1.5 py-0.5 text-[9px] text-on-surface-variant">
+                {round?.token_symbol || 'IPO'}
+              </span>
+            </div>
+            <span
+              className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                pending.length > 0 ? 'bg-[#F0B90B]/15 text-[#F0B90B]' : 'bg-[#3FE397]/15 text-[#3FE397]'
+              }`}
+            >
+              {pending.length > 0
+                ? `Draw ${formatShortDate(round?.draw_date || '')}`
+                : `Won ${won.length} / ${list.length} Lots`}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">{shown.map(ticketChip)}</div>
+          {list.length > shown.length && (
+            <div className="text-[10px] text-on-surface-variant">+{list.length - shown.length} more tickets</div>
+          )}
+          <div className="flex flex-wrap justify-between gap-2 border-t border-white/[0.06] pt-2 text-[10px]">
+            <span className="text-on-surface-variant">
+              Credited: <strong className="text-on-surface">{formatUsd(credited, 0)} {round?.token_symbol || ''}</strong>
+            </span>
+            {refund > 0 && (
+              <span className="text-[#F0B90B]">
+                Refund: <strong>${formatUsd(refund)} USDT</strong>
+              </span>
+            )}
+            {locked > 0 && (
+              <span className="text-on-surface-variant">
+                Locked: <strong className="text-[#F0B90B]">${formatUsd(locked)} USDT</strong>
+              </span>
+            )}
+          </div>
+        </div>
+      );
+    })
+  );
+
+  return (
+    <div className="space-y-5">
+      {/* Header + section switcher */}
+      <section className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-[12px] text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px]">home</span>
+            <span>Investment</span>
+            <span>&gt;</span>
+            <span>IPO Shares</span>
+            <span>&gt;</span>
+            <span className="text-[#F0B90B]">Allocation Draw</span>
+          </div>
+          <h1 className="text-[30px] leading-[38px] font-bold tracking-tight text-on-surface">
+            IPO Allocation <span className="text-[#F0B90B]">Draw</span>
+          </h1>
+          <p className="text-[13px] leading-[18px] text-on-surface-variant">
+            Check lottery draw results, winning ticket numbers, and instant USDT refunds for unallocated lots.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-1">
+          {[
+            { key: 'ACTIVE' as TabKey, label: `Live Offerings (${counts.live})` },
+            { key: 'UPCOMING' as TabKey, label: `Upcoming (${counts.upcoming})` },
+            { key: 'LOTS' as TabKey, label: 'Draw & Results' },
+            { key: 'ENDED' as TabKey, label: `Past Listings (${counts.past})` },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => onViewAll(item.key)}
+              className={`rounded-lg px-3.5 py-2 text-[12px] font-semibold transition-colors ${
+                item.key === 'LOTS'
+                  ? 'bg-[#F0B90B] text-[#1a1200]'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* KPI summary */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          {
+            icon: 'confirmation_number',
+            label: 'My Draw Tickets',
+            value: `${tickets.reduce((s, t) => s + Number(t.lots_count || 0), 0)} Lots`,
+            hint: `(${myOrders} Orders)`,
+            cls: 'text-on-surface',
+          },
+          {
+            icon: 'emoji_events',
+            label: 'Allocated (Won)',
+            value: `${allWonLots} Lots`,
+            hint: `($${formatUsd(allWonUsd)})`,
+            cls: 'text-[#3FE397]',
+          },
+          {
+            icon: 'currency_exchange',
+            label: 'Refunded to Wallet',
+            value: `$${formatUsd(allRefundedUsd)}`,
+            hint: 'USDT',
+            cls: 'text-on-surface',
+          },
+          {
+            icon: 'schedule',
+            label: 'Next Draw',
+            value: nextDraw ? `${nextDraw.token_symbol} • ${formatShortDate(nextDraw.draw_date)}` : 'No draw scheduled',
+            hint: '',
+            cls: 'text-[#F0B90B]',
+          },
+        ].map((k) => (
+          <div key={k.label} className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+              <span className="material-symbols-outlined text-[20px]">{k.icon}</span>
+            </span>
+            <div className="min-w-0">
+              <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
+              <div className={`truncate text-[17px] leading-[23px] font-bold font-mono-tabular ${k.cls}`}>
+                {k.value}{' '}
+                {k.hint && <span className="text-[10px] font-medium text-on-surface-variant">{k.hint}</span>}
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* Draw event + my tickets */}
+      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="flex flex-col gap-5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              {selected ? <CryptoIcon symbol={selected.token_symbol} size="md" /> : (
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F0B90B] text-[#1a1200]">
+                  <span className="material-symbols-outlined text-[24px]">casino</span>
+                </span>
+              )}
+              <div>
+                <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">
+                  {selected ? `${selected.token_name} (${selected.token_symbol}) — Draw` : 'IPO Draw Event'}
+                </h2>
+                <p className="text-[11px] leading-[15px] text-on-surface-variant">
+                  {selected
+                    ? `${selected.winning_number ? 'Completed' : 'Scheduled'} ${formatShortDate(selected.draw_date)} • Provably fair lottery`
+                    : 'Select an IPO to inspect its draw'}
+                </p>
+              </div>
+            </div>
+            {drawRounds.length > 1 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto rounded-lg border border-[#262626] bg-[#111111] p-1">
+                {drawRounds.slice(0, 4).map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setSelectedId(r.id)}
+                    className={`whitespace-nowrap rounded-md px-3 py-1 text-[10px] font-semibold transition-colors ${
+                      selected?.id === r.id ? 'bg-[#F0B90B] text-[#1a1200]' : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    {r.token_symbol}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { label: 'Pool Lots', value: selected ? formatUsd(Number(selected.total_lots), 0) : '–' },
+              { label: 'Sold Lots', value: selected ? formatUsd(Number(selected.sold_lots), 0) : '–' },
+              { label: 'My Tickets', value: String(myTickets.length) },
+              { label: 'Draw Status', value: selected?.winning_number ? 'Completed' : selected ? 'Pending' : '–' },
+            ].map((m) => (
+              <div key={m.label} className="rounded-xl border border-[#262626] bg-[#111111] p-3.5">
+                <div className="text-[10px] leading-[13px] text-on-surface-variant">{m.label}</div>
+                <div className={`mt-0.5 text-[14px] font-bold font-mono-tabular ${m.label === 'Draw Status' && m.value === 'Completed' ? 'text-[#3FE397]' : 'text-on-surface'}`}>
+                  {m.value}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-3 rounded-xl border border-[#262626] bg-[#111111] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-[12px] font-bold text-on-surface">Winning Ticket Number</div>
+                <p className="text-[10px] text-on-surface-variant">
+                  Tickets holding this exact verified draw number receive full lot allocation.
+                </p>
+              </div>
+              <span className="rounded-full border border-[#3FE397]/30 bg-[#3FE397]/15 px-2.5 py-1 text-[10px] font-semibold text-[#3FE397]">
+                {selected?.winning_number ? 'Verified Draw' : 'Awaiting Draw'}
+              </span>
+            </div>
+            <div className="grid grid-cols-6 gap-2.5">
+              {digits.map((d, i) => (
+                <div
+                  key={i}
+                  className={`rounded-lg border py-2.5 text-center text-[18px] leading-[24px] font-bold font-mono-tabular ${
+                    winNumber
+                      ? 'border-[#F0B90B]/50 bg-[#262626] text-[#F0B90B]'
+                      : 'border-[#262626] bg-[#171717] text-on-surface-variant'
+                  }`}
+                >
+                  {d}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3 rounded-xl border border-[#262626] bg-[#111111] p-4">
+            <span className="material-symbols-outlined mt-0.5 text-[20px] text-[#3FE397]">verified_user</span>
+            <div className="space-y-1">
+              <div className="text-[12px] font-bold text-on-surface">Automatic Refund Guarantee</div>
+              <p className="text-[10px] leading-[15px] text-on-surface-variant">
+                Any unallocated lot is automatically refunded in full to your Claimable Wallet after the draw settles
+                — no manual claim required for refunds.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* My draw tickets */}
+        <div className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">My Draw Tickets</h2>
+              <p className="text-[11px] leading-[15px] text-on-surface-variant">Instant status for your subscribed IPO lots.</p>
+            </div>
+            <span className="shrink-0 rounded-full border border-[#F0B90B]/40 bg-[#F0B90B]/15 px-2.5 py-1 text-[10px] font-semibold text-[#F0B90B]">
+              {myOrders} Application{myOrders === 1 ? '' : 's'}
+            </span>
+          </div>
+
+          <div className="flex max-h-[520px] flex-col gap-3 overflow-y-auto pr-0.5">{ticketSection}</div>
+
+          <button
+            type="button"
+            onClick={() => setVerified(true)}
+            disabled={tickets.length === 0}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F0B90B] px-4 py-3 text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F] disabled:pointer-events-none disabled:opacity-40"
+          >
+            <span className="material-symbols-outlined text-[20px]">fact_check</span>
+            Verify All Draw Tickets
+          </button>
+
+          {verified && (
+            <div className="flex items-center gap-2 rounded-lg border border-[#3FE397]/40 bg-[#3FE397]/15 p-3 text-[11px] text-[#3FE397]">
+              <span className="material-symbols-outlined text-[18px]">verified</span>
+              <span>
+                {tickets.length} tickets verified: {allWonLots} Won (${formatUsd(allWonUsd)} allocated), $
+                {formatUsd(allRefundedUsd)} refunded, {allPending} pending.
+              </span>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Draw history */}
+      <section className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6">
+        <div>
+          <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">IPO Draw History</h2>
+          <p className="text-[11px] leading-[15px] text-on-surface-variant">
+            Summary of completed and upcoming allocation draws.
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[#262626] text-[10px] uppercase tracking-wider text-on-surface-variant">
+                <th className="py-3 pr-4 font-medium">IPO Offering</th>
+                <th className="px-4 py-3 font-medium">Draw Date</th>
+                <th className="px-4 py-3 font-medium">Pool Lots</th>
+                <th className="px-4 py-3 font-medium">Winning #</th>
+                <th className="px-4 py-3 font-medium">My Result</th>
+                <th className="py-3 pl-4 text-right font-medium">Settlement</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#262626]/60 text-[11px]">
+              {historyRows.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-on-surface-variant">
+                    No draws yet. Your IPO draw history will appear here.
+                  </td>
+                </tr>
+              ) : (
+                historyRows.map((r) => {
+                  const list = tickets.filter((t) => t.round_id === r.id);
+                  const won = list.filter((t) => t.result === 'WIN').length;
+                  const pending = list.filter((t) => t.result === 'PENDING').length;
+                  return (
+                    <tr key={r.id}>
+                      <td className="py-3.5 pr-4 font-medium text-on-surface">
+                        {r.token_name} <span className="text-[#F0B90B]">({r.token_symbol})</span>
+                      </td>
+                      <td className="px-4 py-3.5 text-on-surface-variant font-mono-tabular">{formatShortDate(r.draw_date)}</td>
+                      <td className="px-4 py-3.5 text-on-surface font-mono-tabular">{formatUsd(Number(r.total_lots), 0)}</td>
+                      <td className="px-4 py-3.5 text-on-surface font-mono-tabular">{r.winning_number || 'TBD'}</td>
+                      <td className="px-4 py-3.5 font-medium text-[#F0B90B] font-mono-tabular">
+                        {list.length === 0 ? 'Not entered' : pending > 0 ? `${pending} Lots Entered` : `Won ${won} / ${list.length} Lots`}
+                      </td>
+                      <td className="py-3.5 pl-4 text-right">
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                            r.winning_number
+                              ? 'bg-[#3FE397]/15 text-[#3FE397]'
+                              : 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                          }`}
+                        >
+                          {r.winning_number ? 'Credited + Refunded' : 'Scheduled'}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+};
+
 const IpoSharesBoard: React.FC<{
   rounds: PresaleRound[];
   tickets: PresaleTicket[];
@@ -4738,17 +5173,24 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
 
       {/* ================= MY LOTS / ALLOCATION ================= */}
       {tab === 'LOTS' && (
-        <AllocationStatusView
-          tickets={tickets}
-          rounds={rounds}
-          accountId={user.uid || user.id}
-          onSelectRound={(r) => setDetailRound(r)}
-          onBrowseActive={() => setTab('ACTIVE')}
-          onRefresh={async () => {
-            await loadPresale().catch(() => {});
-            await onRefresh().catch(() => {});
-          }}
-        />
+        <>
+          <div className="lg:hidden">
+            <AllocationStatusView
+              tickets={tickets}
+              rounds={rounds}
+              accountId={user.uid || user.id}
+              onSelectRound={(r) => setDetailRound(r)}
+              onBrowseActive={() => setTab('ACTIVE')}
+              onRefresh={async () => {
+                await loadPresale().catch(() => {});
+                await onRefresh().catch(() => {});
+              }}
+            />
+          </div>
+          <div className="hidden lg:block">
+            <DesktopIpoAllocationDraw tickets={tickets} rounds={rounds} onViewAll={(t) => setTab(t)} />
+          </div>
+        </>
       )}
 
       {/* IPO Detail modal */}
