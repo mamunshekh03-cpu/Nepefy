@@ -88,7 +88,7 @@ function formatSimpleDescription(entry: LedgerEntry): string {
   if (presaleMatch) {
     const [, lots, sym] = presaleMatch;
     const n = Number(lots);
-    return `Bought ${lots} ${sym} IPO ${n === 1 ? 'lot' : 'lots'}`;
+    return `Bought ${lots} ${sym} Token Launch ${n === 1 ? 'lot' : 'lots'}`;
   }
 
   // Staking subscription

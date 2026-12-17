@@ -92,7 +92,7 @@ const NAV_ITEMS: { key: NavKey; label: string; icon: React.ComponentType<{ class
   { key: 'p2p', label: 'P2P Market', icon: Users },
   { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
   { key: 'staking', label: 'Stake', icon: Layers },
-  { key: 'presale', label: 'IPO', icon: Sparkles },
+  { key: 'presale', label: 'Token Launch', icon: Sparkles },
   { key: 'rewards', label: 'Jackpot', icon: Trophy },
   { key: 'referrals', label: 'Referral Rewards', icon: Gift },
   { key: 'support', label: 'Support Chat', icon: Headphones },
@@ -121,7 +121,7 @@ const ADMIN_NAV_GROUPS: {
       { id: 'P2P', label: 'P2P Escrow', icon: Scale },
       { id: 'SPOT', label: 'Spot Markets', icon: TrendingUp },
       { id: 'STAKING', label: 'Stake', icon: Layers },
-      { id: 'PRESALE', label: 'IPO', icon: Sparkles },
+      { id: 'PRESALE', label: 'Token Launch', icon: Sparkles },
     ],
   },
   {
@@ -1496,7 +1496,7 @@ export default function App() {
                     { key: 'p2p', label: 'P2P', icon: Users },
                     { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
                     { key: 'staking', label: 'Stake', icon: Layers },
-                    { key: 'presale', label: 'IPO', icon: Sparkles },
+                    { key: 'presale', label: 'Token Launch', icon: Sparkles },
                     { key: 'rewards', label: 'Jackpot', icon: Trophy },
                     { key: 'referrals', label: 'Referrals', icon: Gift },
                   ] as const

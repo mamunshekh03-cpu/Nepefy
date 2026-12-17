@@ -749,7 +749,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {(
               [
                 { label: 'Staking', icon: 'savings', tab: 'staking' },
-                { label: 'IPO', icon: 'rocket_launch', tab: 'presale' },
+                { label: 'Token Launch', icon: 'rocket_launch', tab: 'presale' },
                 { label: 'P2P Trading', icon: 'swap_horiz', tab: 'p2p' },
                 { label: 'Spot Trade', icon: 'candlestick_chart', tab: 'spot' },
                 { label: 'Lottery', icon: 'confirmation_number', tab: 'rewards', dot: true },
@@ -1812,7 +1812,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   [
                     { label: 'Spot', icon: TrendingUp, tab: 'spot' },
                     { label: 'Stake', icon: Layers, tab: 'staking' },
-                    { label: 'IPO', icon: Coins, tab: 'presale' },
+                    { label: 'Token Launch', icon: Coins, tab: 'presale' },
                     { label: 'Jackpot', icon: Trophy, tab: 'rewards' },
                   ] as const
                 ).map((item) => {

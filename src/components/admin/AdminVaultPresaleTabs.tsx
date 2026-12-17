@@ -591,12 +591,12 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
         }),
       });
       setEditRound(null);
-      return `IPO round ${round.token_symbol} updated.`;
+      return `Token Launch round ${round.token_symbol} updated.`;
     });
   };
   return (
     <div className="space-y-5">
-      {/* Launch New IPO Round Form */}
+      {/* Launch New Token Launch Round Form */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -619,13 +619,13 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             const createdSym = newTokenSym.toUpperCase();
             setNewTokenSym('');
             setNewTokenName('');
-            return `Published new IPO round (${createdSym}).`;
+            return `Published new Token Launch round (${createdSym}).`;
           });
         }}
         className="border border-[#262626] rounded-xl bg-[#0a0a0a] p-5 space-y-4"
       >
         <div className="pb-3 border-b border-[#262626]">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">Launch New IPO Round</h2>
+          <h2 className="text-sm font-semibold text-[#E2E2EA]">Launch New Token Launch Round</h2>
           <p className="text-xs text-[#9B8F79] mt-0.5">
             Configure per-share price, shares per lot and total allocation ({formatUsd(data.platformSettings?.presaleNetworkFeeUsd ?? 0.5)} USD fixed
             network fee per ticket).
@@ -768,17 +768,17 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             type="submit"
             className="h-9 px-5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg whitespace-nowrap"
           >
-            Publish IPO
+            Publish Token Launch
           </button>
         </div>
       </form>
 
-      {/* Edit IPO Round */}
+      {/* Edit Token Launch Round */}
       {editRound && (
         <div className="border border-[#F0B90B]/40 rounded-xl bg-[#0a0a0a] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#262626]">
             <div>
-              <h2 className="text-sm font-semibold text-[#E2E2EA]">Edit IPO Round · {editRound.token_symbol}</h2>
+              <h2 className="text-sm font-semibold text-[#E2E2EA]">Edit Token Launch Round · {editRound.token_symbol}</h2>
               <p className="text-xs text-[#9B8F79] mt-0.5">{editRound.token_name} · sold {editRound.sold_lots} lots (config changes apply to new subscriptions)</p>
             </div>
             <button
@@ -960,7 +960,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
       {/* Active & Historical Presale Rounds */}
       <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
         <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d]">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">Active &amp; Historical IPO Rounds</h2>
+          <h2 className="text-sm font-semibold text-[#E2E2EA]">Active &amp; Historical Token Launch Rounds</h2>
         </div>
         {/* Mobile: Presale round cards (< md) */}
         <div className="md:hidden divide-y divide-[#262626]">
@@ -1027,7 +1027,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                         method: 'POST',
                         body: JSON.stringify({ status: next }),
                       });
-                      return `IPO round ${r.token_symbol} set to ${next}.`;
+                      return `Token Launch round ${r.token_symbol} set to ${next}.`;
                     })
                   }
                   className="inline-flex flex-1 items-center justify-center min-h-[44px] px-3 border border-[#262626] bg-[#171717] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
@@ -1099,7 +1099,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                               method: 'POST',
                               body: JSON.stringify({ status: next }),
                             });
-                            return `IPO round ${r.token_symbol} set to ${next}.`;
+                            return `Token Launch round ${r.token_symbol} set to ${next}.`;
                           })
                         }
                         className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
@@ -1115,10 +1115,10 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
         </div>
       </div>
 
-      {/* IPO Draw Tickets Settlement Queue */}
+      {/* Token Launch Draw Tickets Settlement Queue */}
       <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
         <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">IPO Draw Tickets — Settle Win / Loss Results</h2>
+          <h2 className="text-sm font-semibold text-[#E2E2EA]">Token Launch Draw Tickets — Settle Win / Loss Results</h2>
           <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
             {(['ALL', 'PENDING', 'WIN', 'LOSS'] as const).map((st) => (
               <button
@@ -1137,7 +1137,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
         {/* Mobile: Presale ticket cards (< md) */}
         <div className="md:hidden divide-y divide-[#262626]">
           {filteredPresaleTickets.length === 0 ? (
-            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No IPO tickets match this filter.</div>
+            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No Token Launch tickets match this filter.</div>
           ) : (
             filteredPresaleTickets.map((t) => (
               <div key={t.id} className="p-4 space-y-3">
@@ -1229,7 +1229,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
               {filteredPresaleTickets.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 px-4 text-center text-[#9B8F79]">
-                    No IPO tickets match this filter.
+                    No Token Launch tickets match this filter.
                   </td>
                 </tr>
               ) : (

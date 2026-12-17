@@ -79,7 +79,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 <p className="mt-1.5">
                   By registering or operating an account on Nepefy, you confirm that you are at least 18 years old and
                   legally permitted to access digital asset spot markets, peer-to-peer (P2P) escrow settlement, stake
-                  vaults, and token IPO allocations under your jurisdiction&apos;s laws.
+                  vaults, and Token Launch allocations under your jurisdiction&apos;s laws.
                 </p>
               </div>
               <div>
@@ -153,9 +153,9 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#E2E2EA]">2. Stake &amp; IPO Offerings</h3>
+                <h3 className="text-sm font-bold text-[#E2E2EA]">2. Stake &amp; Token Launch Offerings</h3>
                 <p className="mt-1.5">
-                  Token IPO allocations and stake vault yields depend on active offering parameters. Early
+                  Token Launch allocations and stake vault yields depend on active offering parameters. Early
                   withdrawal from fixed-term stake vaults forfeits remaining unaccrued rewards and deducts the
                   applicable emergency exit fee from locked principal.
                 </p>

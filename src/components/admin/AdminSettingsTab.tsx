@@ -138,7 +138,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
           <div>
             <h2 className="text-base font-semibold text-[#E2E2EA]">System Settings &amp; Treasury Gateways</h2>
             <p className="text-xs text-[#9B8F79] mt-0.5">
-              Changes apply immediately across Wallet Deposit/Withdraw/Send, P2P Escrow, Stake Emergency Exit, and IPO Rounds.
+              Changes apply immediately across Wallet Deposit/Withdraw/Send, P2P Escrow, Stake Emergency Exit, and Token Launch Rounds.
             </p>
           </div>
         </div>
@@ -353,7 +353,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">IPO Network Fee (USDT)</label>
+              <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Token Launch Network Fee (USDT)</label>
               <input
                 type="number"
                 min="0"

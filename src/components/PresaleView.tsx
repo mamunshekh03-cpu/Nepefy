@@ -220,7 +220,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
 
   const invalidReason =
     maxAllowed <= 0
-      ? 'This IPO is sold out.'
+      ? 'This Token Launch is sold out.'
       : lots < minLots
         ? `Minimum ${minLots} lot${minLots === 1 ? '' : 's'} ($${formatUsd(minLots * perLot)}).`
         : lots > maxAllowed
@@ -258,7 +258,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Back to IPO Overview"
+                aria-label="Back to Token Launch Overview"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface hover:bg-[#262626]"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
@@ -277,7 +277,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
                 <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
               </div>
               <div className="space-y-0.5">
-                <h4 className="text-[16px] leading-[21px] font-bold text-on-surface">IPO Bid Submitted</h4>
+                <h4 className="text-[16px] leading-[21px] font-bold text-on-surface">Token Launch Bid Submitted</h4>
                 <p className="text-[12px] leading-[16px] text-on-surface-variant">
                   {r.token_name || r.token_symbol} · {r.token_symbol}
                 </p>
@@ -387,7 +387,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
                 onClick={onBackToOverview}
                 className="h-11 w-full rounded-lg border border-[#262626] bg-[#171717] text-[13px] font-semibold text-on-surface transition-colors hover:bg-[#262626]"
               >
-                Back to IPO Overview
+                Back to Token Launch Overview
               </button>
             </div>
           </div>
@@ -512,7 +512,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15 sm:hidden" />
 
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-[16px] leading-[21px] font-bold text-on-surface">IPO Subscription</h3>
+          <h3 className="text-[16px] leading-[21px] font-bold text-on-surface">Token Launch Subscription</h3>
           <button
             type="button"
             onClick={onClose}
@@ -912,7 +912,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
 
   const invalidReason =
     maxLots <= 0
-      ? 'This IPO is sold out.'
+      ? 'This Token Launch is sold out.'
       : amount > maxUsd
         ? `Maximum $${formatUsd(maxUsd)} available for you.`
         : lots > maxLots
@@ -967,7 +967,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl border border-white/[0.06] bg-[#111111] p-3.5">
-          <Metric label="IPO Token Price" value={`1 ${r.token_symbol} = $${formatUsd(r.lot_price)}`} />
+          <Metric label="Token Launch Price" value={`1 ${r.token_symbol} = $${formatUsd(r.lot_price)}`} />
           <Metric label="Entry Range & Min Lot" value={`${minLots}–${maxLots} lots`} />
           <Metric
             label="Total Issue Size"
@@ -1047,7 +1047,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
       <aside className="lg:col-span-4 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-4 sm:p-5 flex flex-col justify-between gap-5">
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[15px] leading-[20px] font-bold text-on-surface">Apply for IPO</h3>
+            <h3 className="text-[15px] leading-[20px] font-bold text-on-surface">Apply for Token Launch</h3>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
                 kycVerified ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#F0B90B]/15 text-[#F0B90B]'
@@ -1183,7 +1183,7 @@ const TrackRecordTable: React.FC<{
     <div className="p-4 sm:p-5 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Past Track Record</h2>
-        <p className="text-[12px] text-on-surface-variant mt-0.5">Historical performance from completed Nepefy IPOs</p>
+        <p className="text-[12px] text-on-surface-variant mt-0.5">Historical performance from completed Nepefy Token Launches</p>
       </div>
       <span className="text-[11px] font-semibold text-[#3FE397] font-mono-tabular">{rounds.length} Projects Settled</span>
     </div>
@@ -1466,7 +1466,7 @@ const DesktopUpcomingIpos: React.FC<{
       {/* Featured next launch */}
       {!featured && upcomingRounds.length === 0 && (
         <EmptyCard
-          text="No upcoming IPOs right now. New offerings will appear here before their subscription opens."
+          text="No upcoming Token Launches right now. New offerings will appear here before their subscription opens."
           action={
             <button
               type="button"
@@ -1499,7 +1499,7 @@ const DesktopUpcomingIpos: React.FC<{
             </div>
 
             <p className="max-w-2xl text-[12px] leading-[18px] text-on-surface-variant">
-              IPO subscription for {featured.token_name} shares at ${formatUsd(featured.lot_price)} per share.{' '}
+              Token Launch subscription for {featured.token_name} shares at ${formatUsd(featured.lot_price)} per share.{' '}
               {formatUsd(lotSizeOf(featured), 0)} shares per lot, {Math.max(1, Math.floor(Number(featured.min_lots || 1)))}–
               {Math.max(1, Math.floor(Number(featured.max_lots || 1)))} lots per application.
             </p>
@@ -1568,8 +1568,8 @@ const DesktopUpcomingIpos: React.FC<{
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search upcoming IPOs..."
-                  aria-label="Search upcoming IPOs"
+                  placeholder="Search upcoming Token Launches..."
+                  aria-label="Search upcoming Token Launches"
                   className="w-44 bg-transparent text-[11px] text-on-surface placeholder:text-on-surface-variant focus:outline-none"
                 />
               </div>
@@ -1599,7 +1599,7 @@ const DesktopUpcomingIpos: React.FC<{
                   </div>
 
                   <p className="text-[11px] leading-[16px] text-on-surface-variant">
-                    Subscribe to {r.token_name} IPO shares at ${formatUsd(r.lot_price)} per share.{" "}
+                    Subscribe to {r.token_name} Token Launch shares at ${formatUsd(r.lot_price)} per share.{" "}
                     {formatUsd(lotSizeOf(r), 0)} shares per lot.
                   </p>
 
@@ -1663,7 +1663,7 @@ const DesktopUpcomingIpos: React.FC<{
               {sorted.length === 0 && (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-on-surface-variant">
-                    No upcoming IPOs scheduled yet.
+                    No upcoming Token Launches scheduled yet.
                   </td>
                 </tr>
               )}
@@ -1776,7 +1776,7 @@ const DesktopIpoAllocationDraw: React.FC<{
 
   const ticketSection = groupedByRound.length === 0 ? (
     <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#111111] p-6 text-center text-[12px] text-on-surface-variant">
-      No draw tickets yet. Subscribe to an open IPO and your tickets will appear here.
+      No draw tickets yet. Subscribe to an open Token Launch and your tickets will appear here.
       <button type="button" onClick={() => onViewAll('ACTIVE')} className="mt-2 block w-full text-[11px] font-semibold text-[#F0B90B] hover:underline">
         Browse Live Offerings →
       </button>
@@ -1800,9 +1800,9 @@ const DesktopIpoAllocationDraw: React.FC<{
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-[14px] font-bold text-on-surface">{round?.token_name || 'IPO'}</span>
+              <span className="truncate text-[14px] font-bold text-on-surface">{round?.token_name || 'Token Launch'}</span>
               <span className="shrink-0 rounded bg-[#262626] px-1.5 py-0.5 text-[9px] text-on-surface-variant">
-                {round?.token_symbol || 'IPO'}
+                {round?.token_symbol || 'Token Launch'}
               </span>
             </div>
             <span
@@ -1900,12 +1900,12 @@ const DesktopIpoAllocationDraw: React.FC<{
               )}
               <div>
                 <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">
-                  {selected ? `${selected.token_name} (${selected.token_symbol}) — Draw` : 'IPO Draw Event'}
+                  {selected ? `${selected.token_name} (${selected.token_symbol}) — Draw` : 'Token Launch Draw Event'}
                 </h2>
                 <p className="text-[11px] leading-[15px] text-on-surface-variant">
                   {selected
                     ? `${selected.winning_number ? 'Completed' : 'Scheduled'} ${formatShortDate(selected.draw_date)} • Provably fair lottery`
-                    : 'Select an IPO to inspect its draw'}
+                    : 'Select a Token Launch to inspect its draw'}
                 </p>
               </div>
             </div>
@@ -1988,7 +1988,7 @@ const DesktopIpoAllocationDraw: React.FC<{
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">My Draw Tickets</h2>
-              <p className="text-[11px] leading-[15px] text-on-surface-variant">Instant status for your subscribed IPO lots.</p>
+              <p className="text-[11px] leading-[15px] text-on-surface-variant">Instant status for your subscribed Token Launch lots.</p>
             </div>
             <span className="shrink-0 rounded-full border border-[#F0B90B]/40 bg-[#F0B90B]/15 px-2.5 py-1 text-[10px] font-semibold text-[#F0B90B]">
               {myOrders} Application{myOrders === 1 ? '' : 's'}
@@ -2022,7 +2022,7 @@ const DesktopIpoAllocationDraw: React.FC<{
       {/* Draw history */}
       <section className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6">
         <div>
-          <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">IPO Draw History</h2>
+          <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">Token Launch Draw History</h2>
           <p className="text-[11px] leading-[15px] text-on-surface-variant">
             Summary of completed and upcoming allocation draws.
           </p>
@@ -2031,7 +2031,7 @@ const DesktopIpoAllocationDraw: React.FC<{
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-[#262626] text-[10px] uppercase tracking-wider text-on-surface-variant">
-                <th className="py-3 pr-4 font-medium">IPO Offering</th>
+                <th className="py-3 pr-4 font-medium">Token Launch Offering</th>
                 <th className="px-4 py-3 font-medium">Draw Date</th>
                 <th className="px-4 py-3 font-medium">Pool Lots</th>
                 <th className="px-4 py-3 font-medium">Winning #</th>
@@ -2043,7 +2043,7 @@ const DesktopIpoAllocationDraw: React.FC<{
               {historyRows.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-on-surface-variant">
-                    No draws yet. Your IPO draw history will appear here.
+                    No draws yet. Your Token Launch draw history will appear here.
                   </td>
                 </tr>
               ) : (
@@ -2141,7 +2141,7 @@ const DesktopPastIpoListings: React.FC<{
         {[
           {
             icon: 'rocket_launch',
-            label: 'Completed IPOs',
+            label: 'Completed Token Launches',
             value: String(endedRounds.length),
             hint: 'Launches',
             cls: 'text-on-surface',
@@ -2189,7 +2189,7 @@ const DesktopPastIpoListings: React.FC<{
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">Top Performing Graduates</h2>
             <span className="text-[11px] text-on-surface-variant">
-              ROI measured from IPO issue price to current / projected spot price
+              ROI measured from Token Launch issue price to current / projected spot price
             </span>
           </div>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -2232,7 +2232,7 @@ const DesktopPastIpoListings: React.FC<{
 
                 <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#262626] bg-[#111111] p-3">
                   <div>
-                    <div className="text-[10px] leading-[13px] text-on-surface-variant">IPO Price</div>
+                    <div className="text-[10px] leading-[13px] text-on-surface-variant">Token Launch Price</div>
                     <div className="text-[13px] font-semibold text-on-surface font-mono-tabular">
                       ${formatUsd(x.r.lot_price)}
                     </div>
@@ -2256,7 +2256,7 @@ const DesktopPastIpoListings: React.FC<{
       <section className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">All Past IPO Listings</h2>
+            <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">All Past Token Launch Listings</h2>
             <p className="text-[11px] leading-[15px] text-on-surface-variant">
               Compare historical returns across completed offerings.
             </p>
@@ -2285,7 +2285,7 @@ const DesktopPastIpoListings: React.FC<{
               <tr className="border-b border-[#262626] text-[10px] uppercase tracking-wider text-on-surface-variant">
                 <th className="py-3 pr-4 font-medium">Company</th>
                 <th className="px-4 py-3 font-medium">Listed Date</th>
-                <th className="px-4 py-3 font-medium">IPO Price</th>
+                <th className="px-4 py-3 font-medium">Token Launch Price</th>
                 <th className="px-4 py-3 font-medium">Est. Price</th>
                 <th className="px-4 py-3 font-medium">Est. ROI</th>
                 <th className="px-4 py-3 font-medium">Total Raised</th>
@@ -2296,7 +2296,7 @@ const DesktopPastIpoListings: React.FC<{
               {visible.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-on-surface-variant">
-                    No completed IPO listings yet.
+                    No completed Token Launch listings yet.
                   </td>
                 </tr>
               ) : (
@@ -2363,7 +2363,7 @@ const IpoSharesBoard: React.FC<{
 
   if (!selected) {
     return (
-      <EmptyCard text="No live IPO offerings right now. Check the Upcoming tab for the next subscription window." />
+      <EmptyCard text="No live Token Launch offerings right now. Check the Upcoming tab for the next subscription window." />
     );
   }
 
@@ -2444,7 +2444,7 @@ const IpoSharesBoard: React.FC<{
       {/* Overview + Subscribe */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-[4fr_4fr_3fr]">
       {/* Left column: live offerings list */}
-      <section aria-label="Select an IPO offering" className="flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 lg:min-h-0 lg:overflow-y-auto">
+      <section aria-label="Select a Token Launch offering" className="flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 lg:min-h-0 lg:overflow-y-auto">
         <div className="flex items-center justify-between gap-2 pb-1">
           <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">Live Offerings</h2>
           <span className="rounded-full bg-[#F0B90B]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#F0B90B] font-mono-tabular">
@@ -2564,7 +2564,7 @@ const IpoSharesBoard: React.FC<{
         <div className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-1">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">Subscribe to IPO</h2>
+              <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">Subscribe to Token Launch</h2>
               <p className="text-[11px] leading-[15px] text-on-surface-variant">
                 Applying for <span className="font-semibold text-[#F0B90B]">{selected.token_name} ({selected.token_symbol})</span>
               </p>
@@ -2687,9 +2687,9 @@ const IpoSharesBoard: React.FC<{
       <section className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">My IPO Subscriptions</h2>
+            <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">My Token Launch Subscriptions</h2>
             <p className="text-[11px] leading-[15px] text-on-surface-variant">
-              Track your applications across all active IPO launches in one place.
+              Track your applications across all active Token Launch offerings in one place.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -2718,7 +2718,7 @@ const IpoSharesBoard: React.FC<{
             <thead>
               <tr className="border-b border-[#262626] text-[10px] uppercase tracking-wider text-on-surface-variant">
                 <th className="py-3 pr-4 font-medium">Order ID</th>
-                <th className="px-4 py-3 font-medium">IPO Offering</th>
+                <th className="px-4 py-3 font-medium">Token Launch Offering</th>
                 <th className="px-4 py-3 font-medium">Lots</th>
                 <th className="px-4 py-3 font-medium">Shares</th>
                 <th className="px-4 py-3 font-medium">Amount (USDT)</th>
@@ -2730,7 +2730,7 @@ const IpoSharesBoard: React.FC<{
               {visibleTickets.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-[11px] text-on-surface-variant">
-                    No IPO subscriptions yet. Subscribe above to see your applications here.
+                    No Token Launch subscriptions yet. Subscribe above to see your applications here.
                   </td>
                 </tr>
               ) : (
@@ -2887,7 +2887,7 @@ const MobileIpoList: React.FC<{
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#F0B90B] text-[#1a1200]">
             <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5v4"/><rect width="4" height="6" x="7" y="9" rx="1"/><path d="M9 15v2"/><path d="M17 3v2"/><rect width="4" height="8" x="15" y="5" rx="1"/><path d="M17 13v3"/></svg>
           </span>
-          <h1 className="truncate text-[18px] leading-[24px] font-bold text-on-surface">IPO Overview</h1>
+          <h1 className="truncate text-[18px] leading-[24px] font-bold text-on-surface">Token Launch Overview</h1>
           <span className="inline-flex shrink-0 items-center gap-1 rounded bg-[#3FE397]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#3FE397]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#3FE397]" />
             LIVE
@@ -2896,7 +2896,7 @@ const MobileIpoList: React.FC<{
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
-            aria-label="Search IPOs"
+            aria-label="Search Token Launches"
             aria-expanded={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
             className="flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#0d0d0d] text-on-surface-variant transition-colors hover:text-on-surface"
@@ -2905,7 +2905,7 @@ const MobileIpoList: React.FC<{
           </button>
           <button
             type="button"
-            aria-label="IPO alerts"
+            aria-label="Token Launch alerts"
             className="relative flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#0d0d0d] text-on-surface-variant transition-colors hover:text-on-surface"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -2915,7 +2915,7 @@ const MobileIpoList: React.FC<{
       </div>
 
       {/* Market pulse */}
-      <section aria-label="IPO market pulse" className="grid grid-cols-3 gap-2">
+      <section aria-label="Token Launch market pulse" className="grid grid-cols-3 gap-2">
         <div className="flex min-w-0 flex-col gap-0.5 rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5">
           <span className="truncate text-[10px] leading-[13px] text-on-surface-variant">Open Issues</span>
           <div className="flex items-baseline justify-between gap-1">
@@ -2951,7 +2951,7 @@ const MobileIpoList: React.FC<{
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by company or ticker..."
-            aria-label="Search IPOs"
+            aria-label="Search Token Launches"
             autoFocus
             className="h-10 w-full rounded-lg border border-[#262626] bg-[#0d0d0d] pl-10 pr-10 text-[12px] text-on-surface placeholder:text-on-surface-variant focus:border-[#F0B90B] focus:outline-none"
           />
@@ -2970,7 +2970,7 @@ const MobileIpoList: React.FC<{
       )}
 
       {/* Stage pills */}
-      <div className="flex items-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="IPO stage filter">
+      <div className="flex items-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Token Launch stage filter">
         {chips.map((c) => (
           <button
             key={c.key}
@@ -2990,16 +2990,16 @@ const MobileIpoList: React.FC<{
 
       {visibleTotal === 0 && searching && (
         <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-6 text-center text-[12px] text-on-surface-variant">
-          No IPOs match your search.
+          No Token Launches match your search.
         </div>
       )}
 
       {/* Featured closing today */}
       {show('open') && featured && (
-        <section aria-label="Featured IPO" className="space-y-2">
+        <section aria-label="Featured Token Launch" className="space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="text-[14px] leading-[19px] font-bold text-on-surface">
-              {featuredClosesToday ? 'Featured Closing Today' : 'Featured IPO'}
+              {featuredClosesToday ? 'Featured Closing Today' : 'Featured Token Launch'}
             </h2>
             <span className="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">
               {featuredClosesToday ? 'High Demand' : 'Soonest Close'}
@@ -3095,7 +3095,7 @@ const MobileIpoList: React.FC<{
 
       {show('open') && openRounds.length === 0 && !searching && (
         <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-5 text-center text-[12px] text-on-surface-variant">
-          No open IPOs right now. New offerings appear here when bidding opens.
+          No open Token Launches right now. New offerings appear here when bidding opens.
         </div>
       )}
 
@@ -3169,7 +3169,7 @@ const MobileIpoList: React.FC<{
           </div>
           {upcomingRounds.length === 0 ? (
             <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-5 text-center text-[12px] text-on-surface-variant">
-              No upcoming IPOs. New tranches will be announced here.
+              No upcoming Token Launches. New tranches will be announced here.
             </div>
           ) : (
           <div className="flex items-stretch gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -3223,7 +3223,7 @@ const MobileIpoList: React.FC<{
           </div>
           {listedRounds.length === 0 ? (
             <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-5 text-center text-[12px] text-on-surface-variant">
-              No listed IPOs yet. Completed offerings will appear here.
+              No listed Token Launches yet. Completed offerings will appear here.
             </div>
           ) : (
           <div className="space-y-2">
@@ -3487,7 +3487,7 @@ const AllocationStatusView: React.FC<{
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search token, symbol, or app #..."
-            aria-label="Search IPO applications"
+            aria-label="Search Token Launch applications"
             autoFocus
             className="w-full bg-transparent text-[12px] text-on-surface placeholder:text-on-surface-variant focus:outline-none"
           />
@@ -3543,7 +3543,7 @@ const AllocationStatusView: React.FC<{
                 No applications yet.{' '}
                 {onBrowseActive ? (
                   <button type="button" onClick={onBrowseActive} className="text-[#F0B90B] font-semibold hover:underline">
-                    Browse Active IPOs
+                    Browse Active Token Launches
                   </button>
                 ) : (
                   'Apply for lots in the Active tab.'
@@ -3780,7 +3780,7 @@ const AllocationStatusView: React.FC<{
                 onClick={() => onSelectRound(inspectedRound)}
                 className="h-10 w-full rounded-lg bg-[#F0B90B] text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
               >
-                View IPO Details
+                View Token Launch Details
               </button>
             )}
           </>
@@ -3993,7 +3993,7 @@ const IpoCalendarView: React.FC<{
       {/* Header & Search Toggle */}
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">IPO Schedule</h2>
+          <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Token Launch Schedule</h2>
           <p className="text-[11px] text-on-surface-variant font-mono-tabular">{events.length} Key Dates</p>
         </div>
         <button
@@ -4286,7 +4286,7 @@ const MyBidsView: React.FC<{
             <>
               No bids submitted yet.{' '}
               <button type="button" onClick={onBrowseActive} className="text-[#F0B90B] font-semibold hover:underline">
-                Browse Active IPOs
+                Browse Active Token Launches
               </button>
             </>
           ) : (
@@ -4392,7 +4392,7 @@ const MyBidsView: React.FC<{
                       onClick={() => onSelectRound(round)}
                       className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#F0B90B] px-3 text-[11px] font-bold text-[#1a1200] hover:bg-[#FFD87F]"
                     >
-                      View IPO
+                      View Token Launch
                     </button>
                   ) : (
                     <button
@@ -4499,7 +4499,7 @@ const IpoDetailModal: React.FC<{
 
   return (
     <div className="fixed inset-0 z-[85] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="ipo-detail-title">
-      <button type="button" aria-label="Close IPO detail" onClick={onClose} className="absolute inset-0 bg-black/75 backdrop-blur-[2px]" />
+      <button type="button" aria-label="Close Token Launch detail" onClick={onClose} className="absolute inset-0 bg-black/75 backdrop-blur-[2px]" />
       <div className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-white/[0.08] bg-[#0d0d0d] shadow-2xl sm:max-w-lg lg:max-w-5xl sm:rounded-3xl">
         {/* Contextual Detail Header */}
         <header className="flex items-center justify-between gap-2 border-b border-[#262626] bg-[#0d0d0d] px-4 py-3">
@@ -4507,7 +4507,7 @@ const IpoDetailModal: React.FC<{
             <button
               type="button"
               onClick={onClose}
-              aria-label="Back to IPO Overview"
+              aria-label="Back to Token Launch Overview"
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface hover:bg-[#262626]"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
@@ -4593,7 +4593,7 @@ const IpoDetailModal: React.FC<{
 
           {/* Mobile Detail Tabs */}
           <section className="space-y-2.5 lg:hidden">
-            <div role="tablist" aria-label="IPO detail sections" className="flex items-center gap-5 border-b border-[#262626]">
+            <div role="tablist" aria-label="Token Launch detail sections" className="flex items-center gap-5 border-b border-[#262626]">
               {(
                 [
                   ['overview', 'Overview'],
@@ -4874,7 +4874,7 @@ const IpoDetailModal: React.FC<{
               onClick={() => onApply(r, lots)}
               className="hidden lg:flex h-10 w-full items-center justify-center rounded-lg bg-[#F0B90B] text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F] disabled:opacity-40"
             >
-              {isOpen ? 'Apply for IPO' : isUpcoming ? 'Upcoming' : 'Offering Ended'}
+              {isOpen ? 'Apply for Token Launch' : isUpcoming ? 'Upcoming' : 'Offering Ended'}
             </button>
           </section>
 
@@ -4918,7 +4918,7 @@ const IpoDetailModal: React.FC<{
             onClick={() => onApply(r, lots)}
             className="h-10 flex-1 rounded-lg bg-[#F0B90B] text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F] disabled:opacity-40"
           >
-            {isOpen ? 'Apply for IPO' : isUpcoming ? 'Upcoming' : 'Offering Ended'}
+            {isOpen ? 'Apply for Token Launch' : isUpcoming ? 'Upcoming' : 'Offering Ended'}
           </button>
         </footer>
       </div>
@@ -4927,7 +4927,7 @@ const IpoDetailModal: React.FC<{
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
-   IpoDashboard — IPO Financial Overview
+   IpoDashboard — Token Launch Financial Overview
 ───────────────────────────────────────────────────────────────────────── */
 interface IpoDashboardProps {
   tickets: PresaleTicket[];
@@ -5006,7 +5006,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
       {/* ── Featured IPO + Apply (single section) ── */}
       {featuredRound ? (
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* IPO Overview card */}
+          {/* Token Launch Overview card */}
           <div className="lg:col-span-7 rounded-2xl border border-white/[0.08] bg-[#111111] p-5 flex flex-col gap-4">
             {/* Header */}
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -5066,7 +5066,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
             {/* Key Metrics grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px] font-mono-tabular">
               {[
-                { label: 'IPO Token Price', val: `1 ${featuredRound.token_symbol} = $${formatUsd(featuredRound.lot_price)}` },
+                { label: 'Token Launch Price', val: `1 ${featuredRound.token_symbol} = $${formatUsd(featuredRound.lot_price)}` },
                 { label: 'Entry Range & Min Lot', val: `${Math.max(1, Math.floor(Number(featuredRound.min_lots||1)))}–${Math.max(1, Math.floor(Number(featuredRound.max_lots||1)))} lots` },
                 { label: 'Total Issue Size', val: `$${formatUsd(Number(featuredRound.total_issue_size||0) > 0 ? Number(featuredRound.total_issue_size) : Number(featuredRound.total_lots||0) * perLotPriceOf(featuredRound), 0)}` },
                 { label: 'Projected Win Payout', val: `$${formatUsd(featuredRound.projected_win_payout)}` },
@@ -5079,10 +5079,10 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
             </div>
           </div>
 
-          {/* Apply for IPO (right panel) */}
+          {/* Apply for Token Launch (right panel) */}
           <div className="lg:col-span-5 rounded-2xl border border-[#F0B90B]/20 bg-gradient-to-b from-[#1a1200] to-[#111111] p-5 flex flex-col gap-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-[16px] font-bold text-on-surface">Apply for IPO</h3>
+              <h3 className="text-[16px] font-bold text-on-surface">Apply for Token Launch</h3>
               <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${kycVerified ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#F0B90B]/15 text-[#F0B90B]'}`}>
                 {kycVerified ? '✓ KYC Verified' : '⏳ KYC Pending'}
               </span>
@@ -5165,12 +5165,12 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
               <span className="inline-flex items-center gap-2 rounded-full bg-[#1d1f26] border border-white/[0.08] px-3 py-1 text-[10px] font-bold text-on-surface-variant">
                 No Live Offering
               </span>
-              <h2 className="mt-3 text-[18px] font-bold text-on-surface">Check the next IPO before it opens</h2>
+              <h2 className="mt-3 text-[18px] font-bold text-on-surface">Check the next Token Launch before it opens</h2>
               <p className="mt-1 text-[12px] text-on-surface-variant">Live subscriptions appear here as soon as a round opens.</p>
             </div>
             <button type="button" onClick={onViewUpcoming}
               className="shrink-0 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#F0B90B] px-5 text-[13px] font-bold text-[#1a1200] hover:brightness-105 active:scale-[0.99] transition-all">
-              Browse Upcoming IPOs
+              Browse Upcoming Token Launches
             </button>
           </div>
         </section>
@@ -5182,7 +5182,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
         <div className="lg:col-span-7 rounded-2xl border border-white/[0.08] bg-[#111111] p-4 sm:p-5 flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-[16px] font-bold text-on-surface">My IPO Shares &amp; Profit / Loss</h2>
+              <h2 className="text-[16px] font-bold text-on-surface">My Token Launch Shares &amp; Profit / Loss</h2>
               <p className="text-[12px] text-on-surface-variant mt-0.5">Allocations, draw status and realized gains in one view.</p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -5203,7 +5203,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
                 <Trophy className="h-5 w-5" />
               </div>
               <p className="mt-3 text-[13px] font-semibold text-on-surface">
-                {tickets.length === 0 ? 'No IPO subscriptions yet' : 'No entries match this filter'}
+                {tickets.length === 0 ? 'No Token Launch subscriptions yet' : 'No entries match this filter'}
               </p>
               <p className="mt-1 text-[12px] text-on-surface-variant">
                 {tickets.length === 0
@@ -5314,7 +5314,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
               <div className="mt-3 rounded-xl border border-dashed border-white/[0.1] bg-[#0a0a0a]/80 px-4 py-6 text-center">
                 <p className="text-[13px] font-semibold text-on-surface">No pending draws</p>
                 <p className="mt-1 text-[12px] text-on-surface-variant">Your applied lots settle here after the draw.</p>
-                <button type="button" onClick={onViewUpcoming} className="mt-2 text-[11px] font-semibold text-[#F0B90B] hover:underline">View upcoming IPOs →</button>
+                <button type="button" onClick={onViewUpcoming} className="mt-2 text-[11px] font-semibold text-[#F0B90B] hover:underline">View upcoming Token Launches →</button>
               </div>
             )}
           </div>
@@ -5352,11 +5352,11 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
             <h2 className="text-[14px] font-bold text-on-surface">Financial Cashflow</h2>
             <div className="space-y-2 text-[12px]">
               {[
-                { label: 'Total Applied Across IPOs', val: `$${formatUsd(totalInvested)}`, cls: 'text-on-surface' },
+                { label: 'Total Applied Across Token Launches', val: `$${formatUsd(totalInvested)}`, cls: 'text-on-surface' },
                 { label: 'Confirmed Share Allocations', val: `$${formatUsd(confirmedAlloc)}`, cls: 'text-on-surface' },
                 { label: 'Refunded (Unallocated Lots)', val: totalRefunded > 0 ? `+$${formatUsd(totalRefunded)}` : '—', cls: totalRefunded > 0 ? 'text-[#F0B90B]' : 'text-on-surface-variant' },
                 { label: 'Locked in Pending Draw', val: totalLocked > 0 ? `$${formatUsd(totalLocked)}` : '—', cls: 'text-on-surface' },
-                { label: 'Realized Gains (Won IPOs)', val: realizedGain !== 0 ? `${realizedGain>0?'+':''}$${formatUsd(realizedGain)}` : '—', cls: pnlColor(realizedGain) },
+                { label: 'Realized Gains (Won Token Launches)', val: realizedGain !== 0 ? `${realizedGain>0?'+':''}$${formatUsd(realizedGain)}` : '—', cls: pnlColor(realizedGain) },
                 { label: 'Unrealized P&L (Open Lots)', val: unrealizedPnl !== 0 ? `${unrealizedPnl>0?'+':''}$${formatUsd(unrealizedPnl)}` : '—', cls: pnlColor(unrealizedPnl) },
               ].map(({ label, val, cls }) => (
                 <div key={label} className="flex items-center justify-between gap-2">
@@ -5405,8 +5405,8 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
       <section className="rounded-2xl border border-white/[0.08] bg-[#111111] p-4 sm:p-5 flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-[16px] font-bold text-on-surface">IPO Buy, Allocation &amp; Refund History</h2>
-            <p className="text-[12px] text-on-surface-variant mt-0.5">Complete financial activity log for all IPO subscriptions and refunds.</p>
+            <h2 className="text-[16px] font-bold text-on-surface">Token Launch Buy, Allocation &amp; Refund History</h2>
+            <p className="text-[12px] text-on-surface-variant mt-0.5">Complete financial activity log for all Token Launch subscriptions and refunds.</p>
           </div>
           <button type="button" onClick={onViewBids} className="text-[11px] font-semibold text-[#F0B90B] hover:underline shrink-0">View all bids →</button>
         </div>
@@ -5414,14 +5414,14 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
           <table className="w-full text-left border-collapse min-w-[640px]">
             <thead>
               <tr className="border-b border-white/[0.08] bg-[#111111] text-[10px] uppercase tracking-wider text-on-surface-variant">
-                {['Date','Type','IPO Share','Lots / Qty','Lot Price','Total (USDT)','P&L / Status'].map((h, i) => (
+                {['Date','Type','Token Launch Share','Lots / Qty','Lot Price','Total (USDT)','P&L / Status'].map((h, i) => (
                   <th key={h} className={`px-4 py-3 font-semibold ${i === 6 ? 'text-right' : ''}`}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.05] text-[12px]">
               {ledgerRows.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-10 text-center text-on-surface-variant">No IPO activity yet.</td></tr>
+                <tr><td colSpan={7} className="px-4 py-10 text-center text-on-surface-variant">No Token Launch activity yet.</td></tr>
               ) : ledgerRows.map((t) => {
                 const r = roundById.get(t.round_id);
                 const isWin = t.result === 'WIN'; const isLoss = t.result === 'LOSS';
@@ -5435,7 +5435,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
                     <td className="px-4 py-3.5">
                       {isLoss ? <span className="px-2 py-0.5 rounded bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-bold">Refund</span>
                       : isWin ? <span className="px-2 py-0.5 rounded bg-[#3FE397]/15 text-[#3FE397] text-[10px] font-bold">Allotted</span>
-                      : <span className="px-2 py-0.5 rounded bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-bold">Buy (IPO)</span>}
+                      : <span className="px-2 py-0.5 rounded bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-bold">Buy (Token Launch)</span>}
                     </td>
                     <td className="px-4 py-3.5 font-medium text-on-surface">{t.token_name || r?.token_name || sym} ({sym})</td>
                     <td className="px-4 py-3.5 font-mono-tabular text-on-surface whitespace-nowrap">{t.lots_count} Lot{Number(t.lots_count)>1?'s':''} ({Number(t.lots_count) * Number(t.tokens_per_lot||0)} {sym})</td>
@@ -5579,48 +5579,48 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
   const headerMeta: Record<TabKey, { crumb: string; title: React.ReactNode; desc: string }> = {
     DASHBOARD: {
       crumb: 'Overview',
-      title: <>IPO Financial <span className="text-primary">Overview</span></>,
-      desc: 'Complete summary of your IPO buys, sells, profit & loss, draw dates, allocations, and refunds.',
+      title: <>Token Launch Financial <span className="text-primary">Overview</span></>,
+      desc: 'Complete summary of your Token Launch buys, sells, profit & loss, draw dates, allocations, and refunds.',
     },
     ACTIVE: {
       crumb: 'Live Offerings',
       title: <>Live <span className="text-primary">Offerings</span></>,
-      desc: 'Subscribe to open IPO offerings directly with your USDT Main Balance.',
+      desc: 'Subscribe to open Token Launch offerings directly with your USDT Main Balance.',
     },
     UPCOMING: {
       crumb: 'Upcoming',
-      title: <>Upcoming <span className="text-primary">IPOs</span></>,
+      title: <>Upcoming <span className="text-primary">Token Launches</span></>,
       desc: 'Preview verified offerings preparing to launch and set alerts before subscriptions open.',
     },
     LOTS: {
       crumb: 'Draw & Results',
-      title: <>IPO Allocation <span className="text-primary">Draw</span></>,
+      title: <>Token Launch Allocation <span className="text-primary">Draw</span></>,
       desc: 'Check lottery draw results, winning ticket numbers, and instant USDT refunds for unallocated lots.',
     },
     ENDED: {
       crumb: 'Past Listings',
-      title: <>Past IPO <span className="text-primary">Listings</span></>,
+      title: <>Past Token Launch <span className="text-primary">Listings</span></>,
       desc: 'Track historical launch performance, post-listing ROI, and trade listed shares on Spot.',
     },
     CALENDAR: {
       crumb: 'Calendar',
-      title: <>IPO <span className="text-primary">Calendar</span></>,
-      desc: 'Key subscription, draw and listing dates for every IPO.',
+      title: <>Token Launch <span className="text-primary">Calendar</span></>,
+      desc: 'Key subscription, draw and listing dates for every Token Launch.',
     },
     BIDS: {
       crumb: 'My Bids',
       title: <>My <span className="text-primary">Bids</span></>,
-      desc: 'All your IPO applications and their live status.',
+      desc: 'All your Token Launch applications and their live status.',
     },
   };
   const head = headerMeta[tab];
 
   const emptyFor = (key: TabKey): string =>
     key === 'ACTIVE'
-      ? 'No live IPO offerings right now. New lot offerings will appear here once launched.'
+      ? 'No live Token Launch offerings right now. New lot offerings will appear here once launched.'
       : key === 'UPCOMING'
-        ? 'No upcoming IPOs scheduled right now.'
-        : 'No ended IPOs yet.';
+        ? 'No upcoming Token Launches scheduled right now.'
+        : 'No ended Token Launches yet.';
 
   const renderRoundList = (list: PresaleRound[], emptyKey: TabKey) =>
     list.length === 0 ? (
@@ -5647,7 +5647,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
           <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           <span>Investment</span>
           <span className="text-on-surface-variant/50">›</span>
-          <span>IPO Shares</span>
+          <span>Token Launch Shares</span>
           <span className="text-on-surface-variant/50">›</span>
           <span className="text-primary font-semibold">{head.crumb}</span>
         </div>

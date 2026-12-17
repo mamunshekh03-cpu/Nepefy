@@ -272,7 +272,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const faqItems = [
     {
       q: '1. How does Nepefy dual-wallet custody separate trading capital and yield?',
-      a: 'Your Main Balance stores active liquid USDT for Spot orders, 5x positions, P2P trades, and withdrawals. Automated Stake profits, IPO refunds, Quarterly Jackpot prizes, and referral commissions settle separately into your Claimable Wallet for one-click sweep to Main.',
+      a: 'Your Main Balance stores active liquid USDT for Spot orders, 5x positions, P2P trades, and withdrawals. Automated Stake profits, Token Launch refunds, Quarterly Jackpot prizes, and referral commissions settle separately into your Claimable Wallet for one-click sweep to Main.',
     },
     {
       q: '2. Which local fiat currencies are supported in P2P Escrow?',
@@ -283,8 +283,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       a: 'Select 6M (18% APR), 12M (20% APR), 24M (22% APR), or 36M (25% APR) stake vaults. Rewards settle automatically every 30 days into your Claimable Wallet while principal returns cleanly upon vault completion.',
     },
     {
-      q: '4. What makes IPO lots principal-safe?',
-      a: 'During monthly IPO lot offerings, non-winning lots receive a full principal return automatically so participants never lose base USDT allocation on unallocated draws.',
+      q: '4. What makes Token Launch lots principal-safe?',
+      a: 'During monthly Token Launch lot offerings, non-winning lots receive a full principal return automatically so participants never lose base USDT allocation on unallocated draws.',
     },
     {
       q: '5. What security controls protect withdrawals and account access?',
@@ -931,7 +931,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </p>
               </div>
               <div className="border-t border-white/[0.09] pt-6 space-y-2.5">
-                <div className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">02 · IPO &amp; jackpot</div>
+                <div className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">02 · Token Launch &amp; jackpot</div>
                 <h3 className="text-lg font-bold text-white">Principal-safe lot offerings</h3>
                 <p className="text-sm text-[#9B8F79] leading-relaxed">
                   Join monthly token lots with full principal protection on unallocated draws,
@@ -1378,7 +1378,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <NepefyLogo size="sm" darkMode />
             <p className="text-xs sm:text-sm text-[#9B8F79] leading-relaxed max-w-sm">
               Global digital asset exchange supporting live USDT spot markets, {SUPPORTED_FIAT_CODES.length}-currency
-              P2P escrow, fixed-APR stake vaults, and principal-safe IPOs.
+              P2P escrow, fixed-APR stake vaults, and principal-safe Token Launches.
             </p>
           </div>
 

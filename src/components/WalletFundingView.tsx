@@ -782,7 +782,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const maxSendable = Math.max(0, Number(user.main_balance.toFixed(2)));
   const mobileAssetRows: Array<{ bucket: string; value: number }> = [
     { bucket: 'Spot Trading', value: spotTradingBalance },
-    { bucket: 'IPO', value: presalePrincipal },
+    { bucket: 'Token Launch', value: presalePrincipal },
     { bucket: 'Stake', value: activeStakePrincipal + Number(user.profit_balance || 0) },
     { bucket: 'Locked Funds', value: user.locked_balance },
     { bucket: 'Claimable', value: user.claimable_balance },
@@ -1030,7 +1030,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   bucket('available', 'Available Balance', user.main_balance),
                   ...coinItems,
                   bucket('stake', 'Stake', activeStakePrincipal),
-                  bucket('ipo', 'IPO', presalePrincipal),
+                  bucket('ipo', 'Token Launch', presalePrincipal),
                   bucket('profit', 'Profit', profitBalance),
                   ...(user.locked_balance > 0
                     ? [bucket('locked', 'Locked Funds', user.locked_balance)]
@@ -2258,7 +2258,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 {
                   key: 'desk-earn',
                   symbol: 'USDT',
-                  name: 'Staking & IPO Vaults',
+                  name: 'Staking & Token Launch Vaults',
                   network: 'Locked Principal & Accrued Yield',
                   total: formatUsd(earnVal + presalePrincipal),
                   available: formatUsd(Number(user.profit_balance || 0)),
@@ -2332,7 +2332,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </span>
                 </div>
                 <p className="text-sm text-[#D3C5AC] text-pretty">
-                  Unified custody across Main Wallet, Spot Trading, IPO, and Staking Vaults.
+                  Unified custody across Main Wallet, Spot Trading, Token Launch, and Staking Vaults.
                 </p>
               </div>
 
@@ -2492,7 +2492,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </div>
                   <div className="p-3 rounded-lg bg-[#0d0d0d] border border-[#262626]">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-[#9B8F79]">Coin IPO</span>
+                      <span className="text-[#9B8F79]">Token Launch</span>
                       <span className="text-[#9B8F79]">{pctIpo.toFixed(1)}%</span>
                     </div>
                     <div className="text-sm font-semibold text-[#E2E2EA] mt-1">

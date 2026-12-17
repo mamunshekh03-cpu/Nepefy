@@ -352,7 +352,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                     target: 'SPOT',
                   },
                   {
-                    name: 'IPO (Lot Fees & Payouts)',
+                    name: 'Token Launch (Lot Fees & Payouts)',
                     meta: `${ps.presale.totalTickets} ticket(s) · Fee $${formatUsd(ps.presale.networkFeesUsd)} · Win bonus $${formatUsd(
                       ps.presale.winBonusCostUsd
                     )}`,
@@ -553,7 +553,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
 
                 <div className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-[#E2E2EA]">IPO Lot Settlements</div>
+                    <div className="font-semibold text-[#E2E2EA]">Token Launch Lot Settlements</div>
                     <div className="text-[#9B8F79] font-mono-tabular">
                       {data.projectSummary.presale.winCount} WIN (${formatUsd(data.projectSummary.presale.winPayoutsUsd)}) ·{' '}
                       {data.projectSummary.presale.lossCount} refunded (${formatUsd(data.projectSummary.presale.lossRefundsUsd)})
@@ -642,9 +642,9 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
               target: 'SPOT' as AdminTab,
             },
             {
-              title: 'Stake, IPO & Referrals',
+              title: 'Stake, Token Launch & Referrals',
               meta: `Stake profits paid: $${formatUsd(metrics.totalStakingProfitPaid)}`,
-              statusText: `${metrics.pendingPresaleTickets} IPO ticket(s) · ${metrics.pendingReferrals} pending referral(s)`,
+              statusText: `${metrics.pendingPresaleTickets} Token Launch ticket(s) · ${metrics.pendingReferrals} pending referral(s)`,
               urgent: metrics.pendingPresaleTickets > 0 || metrics.pendingReferrals > 0,
               target: metrics.pendingPresaleTickets > 0 ? ('PRESALE' as AdminTab) : ('REWARDS' as AdminTab),
             },
