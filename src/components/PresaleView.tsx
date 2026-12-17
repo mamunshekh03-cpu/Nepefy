@@ -2402,15 +2402,29 @@ const IpoSharesBoard: React.FC<{
         ? { label: 'Refunded', cls: 'bg-[#262626] text-on-surface-variant' }
         : { label: 'Pending', cls: 'bg-[#F0B90B]/15 text-[#F0B90B]' };
 
+  const pendingLots = tickets
+    .filter((t) => t.result === 'PENDING')
+    .reduce((s, t) => s + Number(t.lots_count || 0), 0);
+  const totalSubscribed = tickets.reduce(
+    (s, t) => s + Number(t.principal_paid || 0) + Number(t.fee_paid || 0),
+    0
+  );
+  const wonPayout = tickets
+    .filter((t) => t.result === 'WIN')
+    .reduce((s, t) => s + Number(t.payout_amount || 0), 0);
+  const refundedPrincipal = tickets
+    .filter((t) => t.result === 'LOSS')
+    .reduce((s, t) => s + Number(t.principal_paid || 0), 0);
+
   const kpis = [
-    { icon: 'sell', label: 'Share Price', value: `$${formatUsd(selected.lot_price)}`, unit: 'USDT' },
-    { icon: 'layers', label: '1 Lot =', value: formatUsd(sharesPerLot, 0), unit: 'Shares' },
-    { icon: 'calculate', label: 'Price per Lot', value: `$${formatUsd(perLot)}`, unit: 'USDT' },
+    { icon: 'account_balance_wallet', label: 'Available Balance', value: `$${formatUsd(balance)}`, unit: 'USDT' },
+    { icon: 'trending_up', label: 'Total Subscribed', value: `$${formatUsd(totalSubscribed)}`, unit: 'USDT' },
+    { icon: 'schedule', label: 'Pending Lots', value: formatUsd(pendingLots, 0), unit: 'Lots' },
     {
-      icon: 'calendar_month',
-      label: 'Subscription Period',
-      value: `${formatShortDate(selected.start_at || selected.created_at)} – ${formatShortDate(selected.end_at || selected.draw_date)}`,
-      unit: '',
+      icon: 'emoji_events',
+      label: 'Won + Refunded',
+      value: `$${formatUsd(wonPayout + refundedPrincipal)}`,
+      unit: 'USDT',
     },
   ];
 
