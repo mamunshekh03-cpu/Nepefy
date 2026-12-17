@@ -2347,10 +2347,12 @@ const IpoSharesBoard: React.FC<{
   onApply: (r: PresaleRound, lots?: number) => void;
   onSelectRound: (r: PresaleRound) => void;
   onViewBids: () => void;
-  tabsSlot?: React.ReactNode;
-}> = ({ rounds, tickets, balance, onApply, onSelectRound, onViewBids, tabsSlot }) => {
+}> = ({ rounds, tickets, balance, onApply, onSelectRound, onViewBids }) => {
   const openRounds = rounds.filter((r) => r.status.toUpperCase() === 'OPEN');
+  const upcomingList = rounds.filter((r) => r.status.toUpperCase() === 'UPCOMING');
+  const endedList = rounds.filter((r) => isEndedStatus(r.status));
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [boardTab, setBoardTab] = useState<'ACTIVE' | 'UPCOMING' | 'LOTS' | 'ENDED'>('ACTIVE');
   const [lots, setLots] = useState(1);
   const [subFilter, setSubFilter] = useState('all');
 
@@ -2446,37 +2448,143 @@ const IpoSharesBoard: React.FC<{
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-[4fr_4fr_3fr]">
       {/* Left column: live offerings list */}
       <section aria-label="Select a Token Launch offering" className="flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 lg:min-h-0 lg:overflow-y-auto">
-        {tabsSlot}
-        <div className="flex items-center justify-between gap-2 pb-1">
-          <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">Live Offerings</h2>
-          <span className="rounded-full bg-[#F0B90B]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#F0B90B] font-mono-tabular">
-            {openRounds.length}
-          </span>
-        </div>
-        {openRounds.map((r) => {
-          const isSel = r.id === selected.id;
+        {(() => {
+          const boardTabs: { key: 'ACTIVE' | 'UPCOMING' | 'LOTS' | 'ENDED'; label: string; count: number }[] = [
+            { key: 'ACTIVE', label: 'Active', count: openRounds.length },
+            { key: 'UPCOMING', label: 'Upcoming', count: upcomingList.length },
+            { key: 'LOTS', label: 'Draw & Results', count: tickets.length },
+            { key: 'ENDED', label: 'Ended', count: endedList.length },
+          ];
+          const boardTitle =
+            boardTab === 'ACTIVE' ? 'Live Offerings' : boardTab === 'UPCOMING' ? 'Upcoming' : boardTab === 'LOTS' ? 'Draw & Results' : 'Past Listings';
+          const boardCount = boardTabs.find((t) => t.key === boardTab)?.count ?? 0;
           return (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => setSelectedId(r.id)}
-              className={`flex items-center justify-between gap-2 rounded-xl p-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F0B90B] ${
-                isSel
-                  ? 'border-2 border-[#F0B90B] bg-[#171717]'
-                  : 'border border-[#262626] bg-[#0d0d0d] hover:border-[#4A4D55]'
-              }`}
-            >
-              <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
-              {isSel && (
-                <span className="inline-flex shrink-0 items-center justify-center text-[#3FE397]">
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m5 12 5 5L20 7" />
-                  </svg>
+            <>
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-xl border border-white/[0.08] bg-[#111111] p-1">
+                {boardTabs.map((t) => {
+                  const active = boardTab === t.key;
+                  return (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => setBoardTab(t.key)}
+                      className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                        active
+                          ? 'bg-gradient-to-b from-[#FFD87F] to-[#F0B90B] text-[#1a1200]'
+                          : 'text-on-surface-variant hover:text-on-surface hover:bg-white/[0.04]'
+                      }`}
+                    >
+                      {t.label}
+                      <span
+                        className={`inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                          active ? 'bg-[#1a1200]/15 text-[#1a1200]' : 'bg-[#262626] text-on-surface-variant'
+                        }`}
+                      >
+                        {t.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pb-1">
+                <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">{boardTitle}</h2>
+                <span className="rounded-full bg-[#F0B90B]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#F0B90B] font-mono-tabular">
+                  {boardCount}
                 </span>
-              )}
-            </button>
+              </div>
+
+              {boardTab === 'ACTIVE' &&
+                openRounds.map((r) => {
+                  const isSel = r.id === selected.id;
+                  return (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => setSelectedId(r.id)}
+                      className={`flex items-center justify-between gap-2 rounded-xl p-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F0B90B] ${
+                        isSel
+                          ? 'border-2 border-[#F0B90B] bg-[#171717]'
+                          : 'border border-[#262626] bg-[#0d0d0d] hover:border-[#4A4D55]'
+                      }`}
+                    >
+                      <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
+                      {isSel && (
+                        <span className="inline-flex shrink-0 items-center justify-center text-[#3FE397]">
+                          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="m5 12 5 5L20 7" />
+                          </svg>
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+
+              {boardTab === 'UPCOMING' &&
+                (upcomingList.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-white/[0.1] p-4 text-center text-[11px] text-on-surface-variant">
+                    No upcoming offerings right now.
+                  </p>
+                ) : (
+                  upcomingList.map((r) => (
+                    <div key={r.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#262626] bg-[#0d0d0d] p-2.5">
+                      <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
+                      <span className="shrink-0 rounded-full bg-[#F0B90B]/15 px-2 py-0.5 text-[10px] font-bold uppercase text-[#F0B90B]">
+                        Upcoming
+                      </span>
+                    </div>
+                  ))
+                ))}
+
+              {boardTab === 'LOTS' &&
+                (tickets.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-white/[0.1] p-4 text-center text-[11px] text-on-surface-variant">
+                    No draw results yet.
+                  </p>
+                ) : (
+                  tickets.map((t) => (
+                    <div key={t.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#262626] bg-[#0d0d0d] p-2.5">
+                      <div className="min-w-0">
+                        <div className="truncate text-[12px] leading-[16px] font-bold text-on-surface">
+                          {t.token_symbol}
+                        </div>
+                        <div className="text-[10px] leading-[13px] text-on-surface-variant font-mono-tabular">
+                          {t.lots_count} lot{t.lots_count === 1 ? '' : 's'}
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          t.result === 'WIN'
+                            ? 'bg-[#3FE397]/15 text-[#3FE397]'
+                            : t.result === 'LOSS'
+                              ? 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
+                              : 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                        }`}
+                      >
+                        {t.result === 'WIN' ? 'Won' : t.result === 'LOSS' ? 'Refunded' : 'Pending'}
+                      </span>
+                    </div>
+                  ))
+                ))}
+
+              {boardTab === 'ENDED' &&
+                (endedList.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-white/[0.1] p-4 text-center text-[11px] text-on-surface-variant">
+                    No past listings yet.
+                  </p>
+                ) : (
+                  endedList.map((r) => (
+                    <div key={r.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#262626] bg-[#0d0d0d] p-2.5">
+                      <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
+                      <span className="shrink-0 rounded-full bg-[#262626] px-2 py-0.5 text-[10px] font-bold uppercase text-on-surface-variant">
+                        Ended
+                      </span>
+                    </div>
+                  ))
+                ))}
+            </>
           );
-        })}
+        })()}
       </section>
         {/* Middle column: offering overview */}
         <div className="flex flex-col gap-5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-1">
@@ -5691,8 +5799,10 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
             <p className="text-[12px] text-on-surface-variant mt-0.5">{head.desc}</p>
           </div>
 
-          {/* Tab switcher (on desktop it lives inside the Live Offerings board) */}
-          <div className={`${tab === 'ACTIVE' ? 'lg:hidden' : ''} shrink-0 max-w-full`}>{renderTabSwitcher()}</div>
+          {/* Tab switcher (only rendered when more than one page tab exists) */}
+          {tabs.length > 1 && (
+            <div className={`${tab === 'ACTIVE' ? 'lg:hidden' : ''} shrink-0 max-w-full`}>{renderTabSwitcher()}</div>
+          )}
         </div>
 
         {/* Row 3: 4 KPI cards — only shown on DASHBOARD tab */}
@@ -5863,7 +5973,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
               onApply={(r, lots) => setApplyRequest({ round: r, initialLots: lots })}
               onSelectRound={(r) => setDetailRound(r)}
               onViewBids={() => setTab('BIDS')}
-              tabsSlot={renderTabSwitcher(true)}
             />
           </div>
         </>
