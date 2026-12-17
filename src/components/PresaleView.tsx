@@ -133,11 +133,6 @@ interface IpoCardProps {
 const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummary }) => {
   const ended = isEndedStatus(r.status);
   const upcoming = r.status.toUpperCase() === 'UPCOMING';
-  const perLot = perLotPriceOf(r);
-  const lotSize = lotSizeOf(r);
-  const minLots = Math.max(1, Math.floor(Number(r.min_lots || 1)) || 1);
-  const maxLots = maxLotsFor(r);
-  const demandPct = Number(r.total_lots) > 0 ? Math.min(100, (Number(r.sold_lots) / Number(r.total_lots)) * 100) : 0;
 
   return (
     <article
@@ -147,7 +142,7 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
           : 'border border-white/[0.07] bg-[#0f0f0f]'
       }`}
     >
-      {/* Header row */}
+      {/* Token name + status */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <CryptoIcon symbol={r.token_symbol} size="md" />
@@ -156,9 +151,6 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
               <h3 className="text-[15px] font-bold text-on-surface truncate">{r.token_name}</h3>
               <span className="px-1.5 py-0.5 rounded bg-[#1d1f26] text-[#F0B90B] text-[10px] font-bold shrink-0">{r.token_symbol}</span>
             </div>
-            <p className="text-[11px] text-on-surface-variant mt-0.5">
-              {lotSizeOf(r)} {r.token_symbol} per lot · Lot-based token offering
-            </p>
           </div>
         </div>
         <span className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
@@ -170,55 +162,6 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
           {ended ? 'Ended' : upcoming ? 'Upcoming' : 'Live'}
         </span>
       </div>
-
-      {/* Key stats row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-mono-tabular">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-on-surface-variant">Share:</span>
-          <span className="font-semibold text-on-surface">${formatUsd(r.lot_price)} <span className="text-on-surface-variant font-normal">USDT</span></span>
-        </div>
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-on-surface-variant">Lot:</span>
-          <span className="font-semibold text-[#F0B90B]">${formatUsd(perLot)}</span>
-        </div>
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-on-surface-variant">Win:</span>
-          <span className="font-semibold text-[#3FE397]">${formatUsd(r.projected_win_payout)}</span>
-        </div>
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-on-surface-variant">Draw:</span>
-          <span className="font-semibold text-on-surface">{formatShortDate(r.draw_date)}</span>
-        </div>
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-on-surface-variant">Range:</span>
-          <span className="font-semibold text-on-surface">{minLots}–{maxLots}</span>
-        </div>
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-on-surface-variant">Demand:</span>
-          <span className={`font-semibold ${demandPct >= 80 ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}>{demandPct.toFixed(1)}x</span>
-        </div>
-      </div>
-
-      {/* Progress bar */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-[11px] font-mono-tabular">
-          <span className="text-on-surface-variant">{formatUsd(Number(r.sold_lots||0),0)} / {formatUsd(Number(r.total_lots||0),0)} lots</span>
-          <span className={`font-semibold ${demandPct >= 80 ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}>{demandPct.toFixed(0)}% Filled</span>
-        </div>
-        <div className="h-1.5 w-full rounded-full bg-[#1d1f26] overflow-hidden">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#F0B90B] to-[#3FE397]" style={{ width: `${Math.max(2, demandPct)}%` }} />
-        </div>
-      </div>
-
-      {/* Countdown (live/upcoming only) */}
-      {!ended && <EndedCountdown date={r.draw_date} upcoming={upcoming} />}
-
-      {/* Win number badge */}
-      {r.winning_number && (
-        <div className="inline-flex items-center gap-2 rounded-lg border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2.5 py-1.5 text-[11px] font-mono-tabular text-[#F0B90B]">
-          Winning Draw · #{r.winning_number}
-        </div>
-      )}
 
       {/* My summary (ended) */}
       {ended && mySummary && mySummary.lots > 0 && (
@@ -236,18 +179,17 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
       {!ended && !upcoming && (
         <button type="button" onClick={() => onApply(r)}
           className="w-full h-11 rounded-xl bg-gradient-to-b from-[#FFD87F] to-[#F0B90B] text-[#1a1200] text-[13px] font-bold flex items-center justify-center gap-1.5 hover:brightness-105 active:scale-[0.99] transition-all shadow-[0_6px_18px_-8px_rgba(240,185,11,0.5)]">
-          Apply Lot · ${formatUsd(perLot)} / Lot
+          Apply Lot
         </button>
       )}
       {upcoming && (
-        <button type="button" disabled
-          className="w-full h-10 rounded-xl bg-[#161616] border border-white/[0.06] text-on-surface-variant text-[13px] font-semibold flex items-center justify-center cursor-not-allowed">
-          Opens Soon · {formatShortDate(r.draw_date)}
-        </button>
+        <div className="text-center text-[11px] text-on-surface-variant py-0.5">
+          Opens Soon
+        </div>
       )}
       {ended && (
         <div className="text-center text-[11px] text-on-surface-variant py-0.5">
-          Subscription ended · {formatShortDate(r.draw_date)}
+          Ended
         </div>
       )}
     </article>
