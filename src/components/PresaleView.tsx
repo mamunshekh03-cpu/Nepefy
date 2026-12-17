@@ -136,62 +136,28 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
 
   return (
     <article
-      className={`rounded-2xl p-4 flex flex-col gap-3 ${
+      onClick={() => !ended && !upcoming && onApply(r)}
+      className={`rounded-2xl p-4 cursor-pointer hover:border-[#F0B90B]/30 transition-colors ${
         featured
           ? 'border border-[#F0B90B]/50 bg-[#111111]'
           : 'border border-white/[0.07] bg-[#0f0f0f]'
       }`}
     >
-      {/* Token name + status */}
+      {/* Token name + status checkmark */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <CryptoIcon symbol={r.token_symbol} size="md" />
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h3 className="text-[15px] font-bold text-on-surface truncate">{r.token_name}</h3>
-              <span className="px-1.5 py-0.5 rounded bg-[#1d1f26] text-[#F0B90B] text-[10px] font-bold shrink-0">{r.token_symbol}</span>
-            </div>
+            <h3 className="text-[15px] font-bold text-on-surface truncate">{r.token_name}</h3>
           </div>
         </div>
-        <span className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
-          ended ? 'bg-[#1d1f26] text-on-surface-variant'
-          : upcoming ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
-          : 'bg-[#3FE397]/15 text-[#3FE397]'
-        }`}>
-          {!ended && !upcoming && <span className="w-1.5 h-1.5 rounded-full bg-[#3FE397] animate-pulse" />}
-          {ended ? 'Ended' : upcoming ? 'Upcoming' : 'Live'}
-        </span>
+        {!ended && !upcoming && (
+          <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#3FE397]/15 px-2.5 py-1 text-[10px] font-bold uppercase text-[#3FE397]">
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            BETTING
+          </span>
+        )}
       </div>
-
-      {/* My summary (ended) */}
-      {ended && mySummary && mySummary.lots > 0 && (
-        <div className="flex items-center justify-between gap-2 text-[12px] rounded-lg border border-white/[0.06] bg-[#161616] px-3 py-2.5 font-mono-tabular">
-          <span className="text-on-surface-variant">Your lots: <strong className="text-on-surface">{mySummary.lots}</strong></span>
-          {mySummary.winPayout > 0
-            ? <span className="font-semibold text-[#3FE397]">Won ${formatUsd(mySummary.winPayout)}</span>
-            : mySummary.refunded > 0
-              ? <span className="font-semibold text-[#F0B90B]">Refunded ${formatUsd(mySummary.refunded)}</span>
-              : <span className="text-on-surface-variant">Invested ${formatUsd(mySummary.committed)}</span>}
-        </div>
-      )}
-
-      {/* CTA */}
-      {!ended && !upcoming && (
-        <button type="button" onClick={() => onApply(r)}
-          className="w-full h-11 rounded-xl bg-gradient-to-b from-[#FFD87F] to-[#F0B90B] text-[#1a1200] text-[13px] font-bold flex items-center justify-center gap-1.5 hover:brightness-105 active:scale-[0.99] transition-all shadow-[0_6px_18px_-8px_rgba(240,185,11,0.5)]">
-          Apply Lot
-        </button>
-      )}
-      {upcoming && (
-        <div className="text-center text-[11px] text-on-surface-variant py-0.5">
-          Opens Soon
-        </div>
-      )}
-      {ended && (
-        <div className="text-center text-[11px] text-on-surface-variant py-0.5">
-          Ended
-        </div>
-      )}
     </article>
   );
 };
