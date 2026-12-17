@@ -5239,21 +5239,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
               <p className="text-[12px] leading-[16px] text-on-surface-variant">Lot-based token offerings · subscription, allocation &amp; distribution</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setTab(tab === 'LOTS' ? 'DASHBOARD' : 'LOTS')}
-            className={`inline-flex shrink-0 items-center gap-1.5 h-10 px-3.5 rounded-xl border text-[13px] font-semibold transition-colors ${
-              tab === 'LOTS'
-                ? 'border-[#F0B90B]/50 bg-[#F0B90B]/15 text-[#F0B90B]'
-                : 'border-white/[0.07] bg-[#171717] text-on-surface hover:border-[#F0B90B]/40'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[19px]">confirmation_number</span>
-            My Lots
-            <span className="inline-flex min-w-[20px] h-5 items-center justify-center rounded-full bg-[#F0B90B] px-1 text-[11px] font-bold text-[#1a1200] font-mono-tabular">
-              {totalLotsHeld}
-            </span>
-          </button>
+
         </div>
 
         {/* Tabs row — sits directly under header, full width */}
