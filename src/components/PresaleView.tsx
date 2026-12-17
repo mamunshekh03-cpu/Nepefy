@@ -5517,9 +5517,10 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
 
   const tabs: { key: TabKey; label: string; count?: number }[] = [
     { key: 'DASHBOARD', label: 'Overview' },
-    { key: 'BIDS', label: 'My Bids', count: tickets.filter((t) => t.result === 'PENDING').length },
+    { key: 'BIDS', label: 'Live Offerings', count: activeRounds.length },
     { key: 'UPCOMING', label: 'Upcoming', count: upcomingRounds.length },
-    { key: 'ENDED', label: 'Past Track Record', count: endedRounds.length },
+    { key: 'ENDED', label: 'Draw & Results' },
+    { key: 'LOTS', label: 'Past Listings', count: endedRounds.length },
   ];
 
   const emptyFor = (key: TabKey): string =>
