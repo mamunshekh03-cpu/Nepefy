@@ -1561,9 +1561,7 @@ const MobileIpoCard: React.FC<{ round: PresaleRound; onApply: (r: PresaleRound) 
 
 const DesktopUpcomingIpos: React.FC<{
   upcomingRounds: PresaleRound[];
-  counts: { live: number; upcoming: number; past: number };
-  onViewAll: (tab: TabKey) => void;
-}> = ({ upcomingRounds, counts, onViewAll }) => {
+}> = ({ upcomingRounds }) => {
   const [query, setQuery] = useState('');
   const [reminders, setReminders] = useState<Record<string, boolean>>({});
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -1643,27 +1641,7 @@ const DesktopUpcomingIpos: React.FC<{
             Preview verified offerings preparing to launch and set alerts before subscriptions open.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-1">
-          {[
-            { key: 'ACTIVE' as TabKey, label: `Live Offerings (${counts.live})` },
-            { key: 'UPCOMING' as TabKey, label: `Upcoming (${counts.upcoming})` },
-            { key: 'ENDED' as TabKey, label: `Past Listings (${counts.past})` },
-          ].map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => onViewAll(item.key)}
-              className={`rounded-lg px-3.5 py-2 text-[12px] font-semibold transition-colors ${
-                item.key === 'UPCOMING'
-                  ? 'bg-[#F0B90B] text-[#1a1200]'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </section>
+        </section>
 
       {/* Featured next launch */}
       {!featured && upcomingRounds.length === 0 && (
@@ -1931,12 +1909,6 @@ const DesktopIpoAllocationDraw: React.FC<{
     .filter((r) => !isEndedStatus(r.status) && Number.isFinite(Date.parse(r.draw_date)) && Date.parse(r.draw_date) >= nowMs)
     .sort((a, b) => Date.parse(a.draw_date) - Date.parse(b.draw_date))[0] || null;
 
-  const counts = {
-    live: rounds.filter((r) => r.status.toUpperCase() === 'OPEN').length,
-    upcoming: rounds.filter((r) => r.status.toUpperCase() === 'UPCOMING').length,
-    past: rounds.filter((r) => isEndedStatus(r.status)).length,
-  };
-
   const winNumber = selected?.winning_number ? String(selected.winning_number).replace(/\D/g, '').slice(0, 6) : '';
   const digits = winNumber ? winNumber.split('') : ['–', '–', '–', '–', '–', '–'];
 
@@ -2056,28 +2028,7 @@ const DesktopIpoAllocationDraw: React.FC<{
             Check lottery draw results, winning ticket numbers, and instant USDT refunds for unallocated lots.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-1">
-          {[
-            { key: 'ACTIVE' as TabKey, label: `Live Offerings (${counts.live})` },
-            { key: 'UPCOMING' as TabKey, label: `Upcoming (${counts.upcoming})` },
-            { key: 'LOTS' as TabKey, label: 'Draw & Results' },
-            { key: 'ENDED' as TabKey, label: `Past Listings (${counts.past})` },
-          ].map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => onViewAll(item.key)}
-              className={`rounded-lg px-3.5 py-2 text-[12px] font-semibold transition-colors ${
-                item.key === 'LOTS'
-                  ? 'bg-[#F0B90B] text-[#1a1200]'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </section>
+        </section>
 
       {/* KPI summary */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -2326,10 +2277,8 @@ const DesktopIpoAllocationDraw: React.FC<{
 const DesktopPastIpoListings: React.FC<{
   endedRounds: PresaleRound[];
   markets: MarketPair[];
-  counts: { live: number; upcoming: number; past: number };
-  onViewAll: (tab: TabKey) => void;
   onTrade: () => void;
-}> = ({ endedRounds, markets, counts, onViewAll, onTrade }) => {
+}> = ({ endedRounds, markets, onTrade }) => {
   const [filter, setFilter] = useState('all');
 
   const priceBySymbol = useMemo(() => {
@@ -2394,28 +2343,7 @@ const DesktopPastIpoListings: React.FC<{
             Track historical launch performance, post-listing ROI, and trade listed shares on Spot.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-1">
-          {[
-            { key: 'ACTIVE' as TabKey, label: `Live Offerings (${counts.live})` },
-            { key: 'UPCOMING' as TabKey, label: `Upcoming (${counts.upcoming})` },
-            { key: 'LOTS' as TabKey, label: 'Draw & Results' },
-            { key: 'ENDED' as TabKey, label: `Past Listings (${counts.past})` },
-          ].map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => onViewAll(item.key)}
-              className={`rounded-lg px-3.5 py-2 text-[12px] font-semibold transition-colors ${
-                item.key === 'ENDED'
-                  ? 'bg-[#F0B90B] text-[#1a1200]'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </section>
+        </section>
 
       {/* KPI summary */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -5951,11 +5879,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
             />
           </div>
           <div className="hidden lg:block">
-            <DesktopUpcomingIpos
-              upcomingRounds={upcomingRounds}
-              counts={{ live: activeRounds.length, upcoming: upcomingRounds.length, past: endedRounds.length }}
-              onViewAll={(t) => setTab(t)}
-            />
+            <DesktopUpcomingIpos upcomingRounds={upcomingRounds} />
           </div>
         </>
       )}
@@ -5973,8 +5897,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
             <DesktopPastIpoListings
               endedRounds={endedRounds}
               markets={markets}
-              counts={{ live: activeRounds.length, upcoming: upcomingRounds.length, past: endedRounds.length }}
-              onViewAll={(t) => setTab(t)}
               onTrade={() => onNavigate?.('spot')}
             />
           </div>
