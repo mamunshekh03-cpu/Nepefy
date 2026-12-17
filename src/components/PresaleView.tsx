@@ -2509,13 +2509,18 @@ const IpoSharesBoard: React.FC<{
                       }`}
                     >
                       <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
-                      {isSel && (
-                        <span className="inline-flex shrink-0 items-center justify-center text-[#3FE397]">
-                          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="m5 12 5 5L20 7" />
-                          </svg>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <span className="rounded-full bg-[#3FE397]/15 px-2 py-0.5 text-[10px] font-bold uppercase text-[#3FE397]">
+                          Open
                         </span>
-                      )}
+                        {isSel && (
+                          <span className="inline-flex items-center justify-center text-[#3FE397]">
+                            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="m5 12 5 5L20 7" />
+                            </svg>
+                          </span>
+                        )}
+                      </span>
                     </button>
                   );
                 })}
