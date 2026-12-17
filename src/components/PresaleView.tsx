@@ -5220,38 +5220,71 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
 
   return (
     <div className="w-full pb-10 space-y-4 sm:space-y-5">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FFD87F] to-[#F0B90B] text-[#1a1200] shrink-0">
-            <span className="material-symbols-outlined text-[24px]">rocket_launch</span>
-          </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-[21px] leading-[26px] font-bold tracking-tight text-on-surface">Launchpad &amp; IPO</h1>
-              <span className="hidden min-[430px]:inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#171717] px-2 py-0.5 text-[10px] font-semibold text-on-surface-variant">
-                <span className="material-symbols-outlined text-[12px]">language</span>
-                Global
-              </span>
+      {/* Header: icon+title left · tabs centre · My Lots right */}
+      <div className="flex flex-col gap-3">
+        {/* Top row: icon+title + My Lots */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FFD87F] to-[#F0B90B] text-[#1a1200] shrink-0">
+              <span className="material-symbols-outlined text-[24px]">rocket_launch</span>
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-[21px] leading-[26px] font-bold tracking-tight text-on-surface">Launchpad &amp; IPO</h1>
+                <span className="hidden min-[430px]:inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#171717] px-2 py-0.5 text-[10px] font-semibold text-on-surface-variant">
+                  <span className="material-symbols-outlined text-[12px]">language</span>
+                  Global
+                </span>
+              </div>
+              <p className="text-[12px] leading-[16px] text-on-surface-variant">Lot-based token offerings · subscription, allocation &amp; distribution</p>
             </div>
-            <p className="text-[12px] leading-[16px] text-on-surface-variant">Lot-based token offerings · subscription, allocation &amp; distribution</p>
           </div>
+          <button
+            type="button"
+            onClick={() => setTab(tab === 'LOTS' ? 'DASHBOARD' : 'LOTS')}
+            className={`inline-flex shrink-0 items-center gap-1.5 h-10 px-3.5 rounded-xl border text-[13px] font-semibold transition-colors ${
+              tab === 'LOTS'
+                ? 'border-[#F0B90B]/50 bg-[#F0B90B]/15 text-[#F0B90B]'
+                : 'border-white/[0.07] bg-[#171717] text-on-surface hover:border-[#F0B90B]/40'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[19px]">confirmation_number</span>
+            My Lots
+            <span className="inline-flex min-w-[20px] h-5 items-center justify-center rounded-full bg-[#F0B90B] px-1 text-[11px] font-bold text-[#1a1200] font-mono-tabular">
+              {totalLotsHeld}
+            </span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setTab(tab === 'LOTS' ? 'DASHBOARD' : 'LOTS')}
-          className={`inline-flex shrink-0 items-center gap-1.5 h-10 px-3.5 rounded-xl border text-[13px] font-semibold transition-colors ${
-            tab === 'LOTS'
-              ? 'border-[#F0B90B]/50 bg-[#F0B90B]/15 text-[#F0B90B]'
-              : 'border-white/[0.07] bg-[#171717] text-on-surface hover:border-[#F0B90B]/40'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[19px]">confirmation_number</span>
-          My Lots
-          <span className="inline-flex min-w-[20px] h-5 items-center justify-center rounded-full bg-[#F0B90B] px-1 text-[11px] font-bold text-[#1a1200] font-mono-tabular">
-            {totalLotsHeld}
-          </span>
-        </button>
+
+        {/* Tabs row — sits directly under header, full width */}
+        <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#0d0d0d] border border-white/[0.07] overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {tabs.map((t) => {
+            const active = tab === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setTab(t.key)}
+                className={`shrink-0 px-3 sm:px-4 h-9 rounded-lg text-[12px] font-semibold transition-colors flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-[#1d1f26] text-[#F0B90B] border border-[#F0B90B]/30'
+                    : 'text-on-surface-variant hover:text-on-surface border border-transparent'
+                }`}
+              >
+                {t.label}
+                {typeof t.count === 'number' && (
+                  <span
+                    className={`inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold font-mono-tabular ${
+                      active ? 'bg-[#F0B90B] text-[#1a1200]' : 'bg-[#262626] text-on-surface-variant'
+                    }`}
+                  >
+                    {t.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Error popup (project-wide) */}
@@ -5303,38 +5336,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
           Draws settle automatically · No manual claim
         </span>
       </section>
-
-      {/* Tabs */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#0d0d0d] border border-white/[0.07] overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {tabs.map((t) => {
-            const active = tab === t.key;
-            return (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                className={`shrink-0 px-3 sm:px-4 h-9 rounded-lg text-[12px] font-semibold transition-colors flex items-center gap-1.5 ${
-                  active
-                    ? 'bg-[#1d1f26] text-[#F0B90B] border border-[#F0B90B]/30'
-                    : 'text-on-surface-variant hover:text-on-surface border border-transparent'
-                }`}
-              >
-                {t.label}
-                {typeof t.count === 'number' && (
-                  <span
-                    className={`inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold font-mono-tabular ${
-                      active ? 'bg-[#F0B90B] text-[#1a1200]' : 'bg-[#262626] text-on-surface-variant'
-                    }`}
-                  >
-                    {t.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
 
       {/* ================= OVERVIEW ================= */}
       {tab === 'DASHBOARD' && (
