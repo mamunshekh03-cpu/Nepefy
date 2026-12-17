@@ -2581,6 +2581,27 @@ const IpoSharesBoard: React.FC<{
 
   return (
     <div className="space-y-5">
+      {/* Offering KPI strip */}
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {kpis.map((k) => (
+          <div
+            key={k.label}
+            className="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-3"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+              <Ico name={k.icon} className="h-[18px] w-[18px]" />
+            </span>
+            <div className="min-w-0">
+              <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
+              <div className="truncate text-[15px] leading-[20px] font-bold text-on-surface font-mono-tabular">
+                {k.value}{' '}
+                {k.unit && <span className="text-[10px] font-medium text-on-surface-variant">{k.unit}</span>}
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+
       {/* Offering selector cards */}
       <section aria-label="Select an IPO offering" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         {openRounds.map((r) => {
@@ -2647,31 +2668,10 @@ const IpoSharesBoard: React.FC<{
         })}
       </section>
 
-      {/* Offering KPI strip */}
-      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {kpis.map((k) => (
-          <div
-            key={k.label}
-            className="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-3"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-              <Ico name={k.icon} className="h-[18px] w-[18px]" />
-            </span>
-            <div className="min-w-0">
-              <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
-              <div className="truncate text-[15px] leading-[20px] font-bold text-on-surface font-mono-tabular">
-                {k.value}{' '}
-                {k.unit && <span className="text-[10px] font-medium text-on-surface-variant">{k.unit}</span>}
-              </div>
-            </div>
-          </div>
-        ))}
-      </section>
-
       {/* Overview + Subscribe */}
-      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {/* Left: offering overview */}
-        <div className="flex flex-col gap-5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-7">
+        <div className="flex flex-col gap-5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <CryptoIcon symbol={selected.token_symbol} size="md" />
@@ -2767,7 +2767,7 @@ const IpoSharesBoard: React.FC<{
         </div>
 
         {/* Right: subscribe form */}
-        <div className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-5">
+        <div className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-1">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">Subscribe to IPO</h2>
