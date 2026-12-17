@@ -5470,7 +5470,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
   const [tickets, setTickets] = useState<PresaleTicket[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const [tab, setTab] = useState<TabKey>('DASHBOARD');
+  const [tab, setTab] = useState<TabKey>('ACTIVE');
   const [detailRound, setDetailRound] = useState<PresaleRound | null>(null);
   const [watchlistIds, setWatchlistIds] = useState<Record<string, boolean>>({});
   const [applyRequest, setApplyRequest] = useState<{ round: PresaleRound; initialLots?: number } | null>(null);
@@ -5574,11 +5574,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
   const kycVerified = (user.kyc_status || '').toUpperCase() === 'VERIFIED';
 
   const tabs: { key: TabKey; label: string; count?: number }[] = [
-    { key: 'DASHBOARD', label: 'Overview' },
     { key: 'ACTIVE', label: 'Live Offerings', count: activeRounds.length },
-    { key: 'UPCOMING', label: 'Upcoming', count: upcomingRounds.length },
-    { key: 'LOTS', label: 'Draw & Results', count: totalLotsHeld },
-    { key: 'ENDED', label: 'Past Listings', count: endedRounds.length },
   ];
 
   const renderTabSwitcher = (compact = false) => (
