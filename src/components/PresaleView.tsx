@@ -2483,7 +2483,7 @@ const IpoSharesBoard: React.FC<{
               <CryptoIcon symbol={selected.token_symbol} size="md" />
               <div>
                 <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">
-                  {selected.token_name} ({selected.token_symbol}) — Overview
+                  {selected.token_name} ({selected.token_symbol}) — Summary
                 </h2>
                 <p className="text-[11px] leading-[15px] text-on-surface-variant">
                   {selected.token_symbol} • Token Launch • {selected.status}
@@ -2507,7 +2507,7 @@ const IpoSharesBoard: React.FC<{
 
           <div className="space-y-2.5 rounded-xl border border-[#262626] bg-[#111111] p-4">
             <div className="flex items-center justify-between">
-              <span className="text-[12px] text-on-surface-variant">Subscription Progress</span>
+              <span className="text-[12px] font-bold text-on-surface">Offering Summary</span>
               <span className="text-[13px] font-bold text-[#F0B90B] font-mono-tabular">
                 {soldPct.toFixed(0)}% Subscribed
               </span>
@@ -2515,46 +2515,34 @@ const IpoSharesBoard: React.FC<{
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#262626]">
               <div className="h-full rounded-full bg-[#F0B90B] transition-all duration-300" style={{ width: `${Math.max(2, soldPct)}%` }} />
             </div>
-            <div className="grid grid-cols-3 gap-3 pt-1">
-              <div>
-                <div className="text-[10px] leading-[13px] text-on-surface-variant">Total Offering</div>
-                <div className="text-[12px] font-semibold text-on-surface font-mono-tabular">
-                  {formatUsd(Number(selected.total_lots) * sharesPerLot, 0)} {selected.token_symbol}
+            <div className="flex items-center justify-between text-[9px] leading-[12px] text-on-surface-variant font-mono-tabular">
+              <span>{formatUsd(Number(selected.sold_lots || 0), 0)} / {formatUsd(Number(selected.total_lots || 0), 0)} Lots Filled</span>
+              <span>Ends {formatShortDate(selected.end_at || selected.draw_date)}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              {[
+                { label: 'Share Price', value: `$${formatUsd(selected.lot_price)} USDT` },
+                { label: 'Price per Lot', value: `$${formatUsd(perLot)}` },
+                { label: 'Shares per Lot', value: `${formatUsd(sharesPerLot, 0)} ${selected.token_symbol}` },
+                { label: 'Total Offering', value: `${formatUsd(Number(selected.total_lots) * sharesPerLot, 0)} ${selected.token_symbol}` },
+                { label: 'Payout per Win', value: `$${formatUsd(Number(selected.projected_win_payout || 0))}` },
+                { label: 'Subscription Fee', value: `$${formatUsd(feePerLot)}` },
+                { label: 'Min. Allocation', value: `${minLots} Lot${minLots === 1 ? '' : 's'} ($${formatUsd(minLots * perLot, 0)})` },
+                { label: 'Max. Allocation', value: `${maxLots} Lots ($${formatUsd(maxLots * perLot, 0)})` },
+                { label: 'Settlement Currency', value: 'USDT' },
+                { label: 'Lock-up Period', value: 'None' },
+                { label: 'Allocation Method', value: 'Guaranteed + Pro-Rata' },
+                { label: 'Subscription Ends', value: formatShortDate(selected.end_at || selected.draw_date) },
+              ].map((row) => (
+                <div key={row.label} className="rounded-lg border border-[#262626] bg-[#0d0d0d] px-2.5 py-2">
+                  <div className="text-[9px] leading-[12px] text-on-surface-variant">{row.label}</div>
+                  <div className="truncate text-[11px] leading-[15px] font-semibold text-on-surface font-mono-tabular">{row.value}</div>
                 </div>
-              </div>
-              <div>
-                <div className="text-[10px] leading-[13px] text-on-surface-variant">Min. Allocation</div>
-                <div className="text-[12px] font-semibold text-on-surface font-mono-tabular">
-                  {minLots} Lot{minLots === 1 ? '' : 's'} (${formatUsd(minLots * perLot, 0)})
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] leading-[13px] text-on-surface-variant">Max. Allocation</div>
-                <div className="text-[12px] font-semibold text-on-surface font-mono-tabular">
-                  {maxLots} Lots (${formatUsd(maxLots * perLot, 0)})
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4">
-            <div className="space-y-2.5 rounded-xl border border-[#262626] bg-[#111111] p-4">
-              <div className="text-[12px] font-bold text-on-surface">Key Offering Terms</div>
-              <div className="space-y-2 text-[11px]">
-                {[
-                  { label: 'Settlement Currency', value: 'USDT', accent: false },
-                  { label: 'Shares per Lot', value: `${formatUsd(sharesPerLot, 0)} ${selected.token_symbol}`, accent: false },
-                  { label: 'Lock-up Period', value: 'None (Trade at Listing)', accent: false },
-                  { label: 'Allocation Method', value: 'Guaranteed + Pro-Rata', accent: true },
-                ].map((row) => (
-                  <div key={row.label} className="flex justify-between gap-2">
-                    <span className="shrink-0 text-on-surface-variant">{row.label}</span>
-                    <span className={`whitespace-nowrap text-right font-medium ${row.accent ? 'text-[#3FE397]' : 'text-on-surface'}`}>{row.value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
             <div className="space-y-2.5 rounded-xl border border-[#262626] bg-[#111111] p-4">
               <div className="text-[12px] font-bold text-on-surface">Launch Timeline</div>
               <div className="space-y-2 text-[11px]">
