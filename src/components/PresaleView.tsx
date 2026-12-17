@@ -817,6 +817,155 @@ const EmptyCard: React.FC<{ text: string; action?: React.ReactNode }> = ({ text,
   </div>
 );
 
+const ICO_NODES: Record<string, React.ReactNode> = {
+  check_circle: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  how_to_vote: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  insert_chart: (
+    <>
+      <path d="M3 3v18h18" />
+      <path d="M18 17V9" />
+      <path d="M13 17V5" />
+      <path d="M8 17v-3" />
+    </>
+  ),
+  account_balance_wallet: (
+    <>
+      <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+      <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+      <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+    </>
+  ),
+  confirmation_number: (
+    <>
+      <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+      <path d="M13 5v2" />
+      <path d="M13 17v2" />
+      <path d="M13 11v2" />
+    </>
+  ),
+  emoji_events: (
+    <>
+      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+      <path d="M4 22h16" />
+      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+    </>
+  ),
+  currency_exchange: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+      <path d="M12 18V6" />
+    </>
+  ),
+  schedule: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </>
+  ),
+  rocket_launch: (
+    <>
+      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+      <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+      <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+    </>
+  ),
+  trending_up: (
+    <>
+      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+      <polyline points="16 7 22 7 22 13" />
+    </>
+  ),
+  workspace_premium: (
+    <>
+      <circle cx="12" cy="8" r="6" />
+      <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+    </>
+  ),
+  account_balance: (
+    <>
+      <line x1="3" x2="21" y1="22" y2="22" />
+      <line x1="6" x2="6" y1="18" y2="11" />
+      <line x1="10" x2="10" y1="18" y2="11" />
+      <line x1="14" x2="14" y1="18" y2="11" />
+      <line x1="18" x2="18" y1="18" y2="11" />
+      <polygon points="12 2 20 7 4 7" />
+    </>
+  ),
+  sell: (
+    <>
+      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+      <circle cx="7.5" cy="7.5" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  layers: (
+    <>
+      <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+      <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+      <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+    </>
+  ),
+  calculate: (
+    <>
+      <rect x="4" y="2" width="16" height="20" rx="2" />
+      <line x1="8" x2="16" y1="6" y2="6" />
+      <line x1="16" x2="16" y1="14" y2="18" />
+      <path d="M16 10h.01" />
+      <path d="M12 10h.01" />
+      <path d="M8 10h.01" />
+      <path d="M12 14h.01" />
+      <path d="M8 14h.01" />
+      <path d="M12 18h.01" />
+      <path d="M8 18h.01" />
+    </>
+  ),
+  calendar_month: (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <line x1="16" x2="16" y1="2" y2="6" />
+      <line x1="8" x2="8" y1="2" y2="6" />
+      <line x1="3" x2="21" y1="10" y2="10" />
+    </>
+  ),
+  casino: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    </>
+  ),
+};
+
+const Ico: React.FC<{ name: string; className?: string }> = ({ name, className = 'h-5 w-5' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    {ICO_NODES[name] || ICO_NODES.check_circle}
+  </svg>
+);
+
 const PIPELINE_STEPS = [
   { icon: 'check_circle', title: 'Snapshot', hint: 'Balance verified' },
   { icon: 'how_to_vote', title: 'Subscription', hint: 'Commit window open' },
@@ -981,7 +1130,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
                       done ? 'text-[#3FE397]' : active ? 'text-[#F0B90B]' : 'text-on-surface-variant'
                     }`}
                   >
-
+                    <Ico name={s.icon} className="h-3.5 w-3.5 shrink-0" />
                     {index}. {s.title}
                   </div>
                   <p className="mt-1 text-[11px] leading-[14px] text-on-surface-variant truncate">{s.hint}</p>
@@ -1964,7 +2113,7 @@ const DesktopIpoAllocationDraw: React.FC<{
         ].map((k) => (
           <div key={k.label} className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-
+              <Ico name={k.icon} className="h-5 w-5" />
             </span>
             <div className="min-w-0">
               <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
@@ -1984,7 +2133,7 @@ const DesktopIpoAllocationDraw: React.FC<{
             <div className="flex items-center gap-3">
               {selected ? <CryptoIcon symbol={selected.token_symbol} size="md" /> : (
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F0B90B] text-[#1a1200]">
-
+                  <Ico name="casino" className="h-6 w-6" />
                 </span>
               )}
               <div>
@@ -2302,7 +2451,7 @@ const DesktopPastIpoListings: React.FC<{
         ].map((k) => (
           <div key={k.label} className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-
+              <Ico name={k.icon} className="h-5 w-5" />
             </span>
             <div className="min-w-0">
               <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
@@ -2626,7 +2775,7 @@ const IpoSharesBoard: React.FC<{
             className="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-3"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-
+              <Ico name={k.icon} className="h-[18px] w-[18px]" />
             </span>
             <div className="min-w-0">
               <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
