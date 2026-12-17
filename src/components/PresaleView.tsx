@@ -3,6 +3,7 @@ import { ErrorPopupModal } from './ErrorPopup';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
 import type { MarketPair, PresaleRound, PresaleTicket, UserProfile } from '../types';
 import { CryptoIcon } from './CryptoIcon';
+import { ShoppingBag, Wallet, TrendingUp, TrendingDown, RefreshCcw, Calendar, Trophy, Undo2 } from 'lucide-react';
 
 interface PresaleViewProps {
   user: UserProfile;
@@ -5140,7 +5141,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
         {/* Total Invested */}
         <div className="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center gap-3.5">
           <span className="w-10 h-10 rounded-lg bg-surface-container border border-outline-variant text-primary flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
+            <ShoppingBag className="w-5 h-5" />
           </span>
           <div>
             <div className="text-[11px] text-on-surface-variant">Total Invested (Buy)</div>
@@ -5150,7 +5151,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
         {/* Holdings Value */}
         <div className="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center gap-3.5">
           <span className="w-10 h-10 rounded-lg bg-surface-container border border-outline-variant text-[#3FE397] flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+            <Wallet className="w-5 h-5" />
           </span>
           <div>
             <div className="text-[11px] text-on-surface-variant">Won Allocation Value</div>
@@ -5167,7 +5168,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
         {/* Net P&L */}
         <div className="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center gap-3.5">
           <span className={`w-10 h-10 rounded-lg bg-surface-container border border-outline-variant flex items-center justify-center shrink-0 ${pnlColor(netPnl)}`}>
-            <span className="material-symbols-outlined text-[20px]">{netPnl >= 0 ? 'trending_up' : 'trending_down'}</span>
+            {netPnl >= 0 ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
           </span>
           <div>
             <div className="text-[11px] text-on-surface-variant">Net Profit / Loss</div>
@@ -5179,7 +5180,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
         {/* Refund / Pending */}
         <div className="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center gap-3.5">
           <span className="w-10 h-10 rounded-lg bg-surface-container border border-outline-variant text-primary flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[20px]">currency_exchange</span>
+            <RefreshCcw className="w-5 h-5" />
           </span>
           <div>
             <div className="text-[11px] text-on-surface-variant">Refunded / Pending Draw</div>
@@ -5307,7 +5308,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
               <div className="p-3.5 rounded-xl bg-surface-container border border-primary/40 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="w-9 h-9 rounded-lg bg-[#F0B90B] text-[#1a1200] flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[18px]">event</span>
+                    <Calendar className="w-4 h-4" />
                   </span>
                   <div className="min-w-0">
                     <div className="text-[13px] font-bold text-on-surface truncate">Next Draw: {nextPendingRound.token_name} ({nextPendingRound.token_symbol})</div>
@@ -5331,7 +5332,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
             <div className="p-3.5 rounded-xl bg-surface-container border border-outline-variant flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-9 h-9 rounded-lg bg-[#3FE397]/15 text-[#3FE397] flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[18px]">emoji_events</span>
+                  <Trophy className="w-4 h-4" />
                 </span>
                 <div className="min-w-0">
                   <div className="text-[13px] font-bold text-on-surface">Allocated Shares Won</div>
@@ -5349,7 +5350,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
             <div className="p-3.5 rounded-xl bg-surface-container border border-outline-variant flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant text-primary flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[18px]">assignment_return</span>
+                  <Undo2 className="w-4 h-4" />
                 </span>
                 <div className="min-w-0">
                   <div className="text-[13px] font-bold text-on-surface">Auto-Refund Credited</div>
