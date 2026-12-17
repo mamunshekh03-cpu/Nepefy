@@ -5078,6 +5078,391 @@ const IpoDetailModal: React.FC<{
   );
 };
 
+/* ─────────────────────────────────────────────────────────────────────────
+   IpoDashboard — IPO Financial Overview (hubs real ticket + round data)
+───────────────────────────────────────────────────────────────────────── */
+interface IpoDashboardProps {
+  tickets: PresaleTicket[];
+  rounds: PresaleRound[];
+  roundById: Map<string, PresaleRound>;
+  wonTickets: PresaleTicket[];
+  lostTickets: PresaleTicket[];
+  pendingTickets: PresaleTicket[];
+  totalInvested: number;
+  totalAllocated: number;
+  totalRefunded: number;
+  totalLocked: number;
+  netPnl: number;
+  holdingsValue: number;
+  nextPending: PresaleTicket | null;
+  nextPendingRound: PresaleRound | null;
+  daysUntilDraw: number | null;
+  onViewBids: () => void;
+  onViewUpcoming: () => void;
+  onApply: (r: PresaleRound) => void;
+  balance: number;
+}
+
+const IpoDashboard: React.FC<IpoDashboardProps> = ({
+  tickets, rounds, roundById, wonTickets, lostTickets, pendingTickets,
+  totalInvested, totalAllocated, totalRefunded, totalLocked, netPnl,
+  holdingsValue, nextPending, nextPendingRound, daysUntilDraw,
+  onViewBids, onViewUpcoming, onApply, balance,
+}) => {
+  const [holdingFilter, setHoldingFilter] = useState<'all' | 'profit' | 'loss' | 'pending'>('all');
+
+  const holdingRows = useMemo(() => {
+    return [...tickets]
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+      .filter((t) => {
+        if (holdingFilter === 'all') return true;
+        if (holdingFilter === 'profit') return t.result === 'WIN';
+        if (holdingFilter === 'loss')   return t.result === 'LOSS';
+        if (holdingFilter === 'pending') return t.result === 'PENDING';
+        return true;
+      });
+  }, [tickets, holdingFilter]);
+
+  // Cashflow for right panel
+  const confirmedAlloc = wonTickets.reduce((s, t) => s + Number(t.principal_paid || 0), 0);
+  const realizedGain   = wonTickets.reduce((s, t) => s + (Number(t.payout_amount || 0) - Number(t.principal_paid || 0)), 0);
+  const unrealizedPnl  = holdingsValue - confirmedAlloc;
+
+  // Ledger rows = all tickets sorted newest first
+  const ledgerRows = [...tickets].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 20);
+
+  const pnlColor = (v: number) => v > 0 ? 'text-[#3FE397]' : v < 0 ? 'text-[#F6465D]' : 'text-on-surface-variant';
+
+  return (
+    <div className="space-y-5">
+      {/* ── 4 KPI Cards ── */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Total Invested */}
+        <div className="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center gap-3.5">
+          <span className="w-10 h-10 rounded-lg bg-surface-container border border-outline-variant text-primary flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
+          </span>
+          <div>
+            <div className="text-[11px] text-on-surface-variant">Total Invested (Buy)</div>
+            <div className="text-[18px] font-bold font-mono-tabular text-on-surface">${formatUsd(totalInvested)} <span className="text-[11px] font-normal text-on-surface-variant">USDT</span></div>
+          </div>
+        </div>
+        {/* Holdings Value */}
+        <div className="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center gap-3.5">
+          <span className="w-10 h-10 rounded-lg bg-surface-container border border-outline-variant text-[#3FE397] flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+          </span>
+          <div>
+            <div className="text-[11px] text-on-surface-variant">Won Allocation Value</div>
+            <div className="text-[18px] font-bold font-mono-tabular text-on-surface">
+              ${formatUsd(totalAllocated)}
+              {totalInvested > 0 && (
+                <span className={`ml-1.5 text-[11px] font-semibold ${pnlColor(totalAllocated - totalInvested)}`}>
+                  ({totalAllocated - totalInvested >= 0 ? '+' : ''}{totalInvested > 0 ? (((totalAllocated - totalInvested) / totalInvested) * 100).toFixed(1) : '0.0'}%)
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+        {/* Net P&L */}
+        <div className="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center gap-3.5">
+          <span className={`w-10 h-10 rounded-lg bg-surface-container border border-outline-variant flex items-center justify-center shrink-0 ${pnlColor(netPnl)}`}>
+            <span className="material-symbols-outlined text-[20px]">{netPnl >= 0 ? 'trending_up' : 'trending_down'}</span>
+          </span>
+          <div>
+            <div className="text-[11px] text-on-surface-variant">Net Profit / Loss</div>
+            <div className={`text-[18px] font-bold font-mono-tabular ${pnlColor(netPnl)}`}>
+              {netPnl >= 0 ? '+' : ''}{formatUsd(netPnl)} <span className="text-[11px] font-normal text-on-surface-variant">Net P&amp;L</span>
+            </div>
+          </div>
+        </div>
+        {/* Refund / Pending */}
+        <div className="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center gap-3.5">
+          <span className="w-10 h-10 rounded-lg bg-surface-container border border-outline-variant text-primary flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]">currency_exchange</span>
+          </span>
+          <div>
+            <div className="text-[11px] text-on-surface-variant">Refunded / Pending Draw</div>
+            <div className="text-[15px] font-bold font-mono-tabular text-primary">
+              {totalRefunded > 0 ? `$${formatUsd(totalRefunded)} Refund` : 'No Refund'}
+              {totalLocked > 0 && ` • $${formatUsd(totalLocked)} Draw`}
+              {totalRefunded === 0 && totalLocked === 0 && <span className="text-on-surface-variant text-[13px] font-normal"> —</span>}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 2-column main section ── */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left: Holdings & P&L */}
+        <div className="lg:col-span-7 bg-surface-container-low border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-[16px] font-bold text-on-surface">My IPO Shares &amp; Profit / Loss</h2>
+              <p className="text-[12px] text-on-surface-variant mt-0.5">Shares bought, draw status, current value, and net gain or loss.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['all','profit','loss','pending'] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setHoldingFilter(f)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+                    holdingFilter === f
+                      ? 'bg-[#F0B90B] text-[#1a1200]'
+                      : 'bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  {f === 'all' ? 'All' : f === 'profit' ? 'Won' : f === 'loss' ? 'Not Won' : 'Draw Pending'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {holdingRows.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-outline-variant p-8 text-center text-[12px] text-on-surface-variant">
+              {tickets.length === 0
+                ? 'No IPO subscriptions yet. Subscribe to a live offering to see your holdings here.'
+                : 'No entries match this filter.'}
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {holdingRows.map((t) => {
+                const r = roundById.get(t.round_id);
+                const isWin = t.result === 'WIN';
+                const isLoss = t.result === 'LOSS';
+                const paid = Number(t.principal_paid || 0) + Number(t.fee_paid || 0);
+                const payout = Number(t.payout_amount || 0);
+                const pnlAmt = isWin ? payout - paid : isLoss ? (payout || Number(t.principal_paid||0)) - paid : 0;
+                const pnlPct = paid > 0 && (isWin || isLoss) ? (pnlAmt / paid) * 100 : null;
+                const sym = t.token_symbol || r?.token_symbol || '?';
+                const drawDate = r?.draw_date || t.draw_date || '';
+
+                return (
+                  <div
+                    key={t.id}
+                    className={`p-4 rounded-xl bg-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-3 border ${
+                      isWin ? 'border-[#3FE397]/25'
+                      : isLoss ? 'border-[#F6465D]/25'
+                      : 'border-primary/25'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <CryptoIcon symbol={sym} size="md" />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[14px] font-bold text-on-surface">{t.token_name || r?.token_name || sym}</span>
+                          <span className="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant text-[10px] font-semibold">{sym}</span>
+                          {isWin && <span className="px-2 py-0.5 rounded-full bg-[#3FE397]/15 text-[#3FE397] text-[10px] font-bold">✓ Allotted {t.lots_count} Lot{Number(t.lots_count)>1?'s':''}</span>}
+                          {isLoss && <span className="px-2 py-0.5 rounded-full bg-[#F6465D]/15 text-[#F6465D] text-[10px] font-bold">✗ Not Won</span>}
+                          {!isWin && !isLoss && (
+                            <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-bold flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                              Draw: {formatShortDate(drawDate)}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-on-surface-variant mt-0.5">
+                          {t.lots_count} lot{Number(t.lots_count)>1?'s':''} · Paid ${formatUsd(paid)}
+                          {isLoss && payout > 0 && ` · Refunded $${formatUsd(payout)}`}
+                          {!isWin && !isLoss && daysUntilDraw !== null && r?.id === t.round_id && ` · In ${daysUntilDraw}d`}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-left sm:text-right shrink-0">
+                      {(isWin || isLoss) && pnlPct !== null ? (
+                        <>
+                          <div className={`text-[14px] font-bold font-mono-tabular ${pnlColor(pnlAmt)}`}>
+                            {pnlAmt >= 0 ? '+' : ''}{formatUsd(pnlAmt)} ({pnlPct >= 0 ? '+' : ''}{pnlPct.toFixed(1)}%)
+                          </div>
+                          <div className="text-[11px] text-on-surface-variant">
+                            {isWin ? `Value: $${formatUsd(payout)}` : `Refunded: $${formatUsd(payout || Number(t.principal_paid||0))}`}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-[14px] font-bold font-mono-tabular text-primary">${formatUsd(Number(t.principal_paid||0))} Locked</div>
+                          <div className="text-[11px] text-on-surface-variant">Awaiting Draw Result</div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Right: Draw / Allocation / Refund + Cashflow */}
+        <div className="lg:col-span-5 flex flex-col gap-4">
+          {/* Draw, Allocation & Refunds */}
+          <div className="bg-surface-container-low border border-outline-variant rounded-xl p-5 flex flex-col gap-3.5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[16px] font-bold text-on-surface">Draw, Allocation &amp; Refunds</h2>
+              <span className="px-2.5 py-1 rounded-full bg-primary/10 border border-primary/40 text-primary text-[10px] font-semibold">Live Sync</span>
+            </div>
+
+            {/* Next Draw */}
+            {nextPendingRound ? (
+              <div className="p-3.5 rounded-xl bg-surface-container border border-primary/40 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-9 h-9 rounded-lg bg-[#F0B90B] text-[#1a1200] flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-[18px]">event</span>
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-bold text-on-surface truncate">Next Draw: {nextPendingRound.token_name} ({nextPendingRound.token_symbol})</div>
+                    <div className="text-[11px] text-on-surface-variant">{formatShortDate(nextPendingRound.draw_date)} · {nextPending!.lots_count} Lot{Number(nextPending!.lots_count)>1?'s':''} (${formatUsd(Number(nextPending!.principal_paid||0))})</div>
+                  </div>
+                </div>
+                {daysUntilDraw !== null && (
+                  <span className="px-2.5 py-1 rounded-full bg-primary/15 text-primary text-[11px] font-bold shrink-0">
+                    {daysUntilDraw === 0 ? 'Today!' : `In ${daysUntilDraw}d`}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <div className="p-3.5 rounded-xl bg-surface-container border border-outline-variant text-[12px] text-on-surface-variant">
+                No pending draws.{' '}
+                <button type="button" onClick={onViewUpcoming} className="text-primary font-semibold hover:underline">View Upcoming IPOs →</button>
+              </div>
+            )}
+
+            {/* Won Shares */}
+            <div className="p-3.5 rounded-xl bg-surface-container border border-outline-variant flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-9 h-9 rounded-lg bg-[#3FE397]/15 text-[#3FE397] flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[18px]">emoji_events</span>
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[13px] font-bold text-on-surface">Allocated Shares Won</div>
+                  <div className="text-[11px] text-on-surface-variant truncate">
+                    {wonTickets.length > 0
+                      ? wonTickets.map((t) => `${t.token_symbol} (${t.lots_count} lot${Number(t.lots_count)>1?'s':''})`).join(' · ')
+                      : 'No allotments yet'}
+                  </div>
+                </div>
+              </div>
+              <span className="text-[14px] font-bold text-[#3FE397] shrink-0">{wonTickets.length} IPO{wonTickets.length !== 1 ? 's' : ''}</span>
+            </div>
+
+            {/* Refund */}
+            <div className="p-3.5 rounded-xl bg-surface-container border border-outline-variant flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant text-primary flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[18px]">assignment_return</span>
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[13px] font-bold text-on-surface">Auto-Refund Credited</div>
+                  <div className="text-[11px] text-on-surface-variant truncate">
+                    {lostTickets.length > 0
+                      ? lostTickets.map((t) => `${t.token_symbol} · ${formatShortDate(roundById.get(t.round_id)?.draw_date||'')}`).join(' · ')
+                      : 'No refunds yet'}
+                  </div>
+                </div>
+              </div>
+              <span className={`text-[14px] font-bold shrink-0 ${totalRefunded > 0 ? 'text-primary' : 'text-on-surface-variant'}`}>
+                {totalRefunded > 0 ? `+$${formatUsd(totalRefunded)}` : '—'}
+              </span>
+            </div>
+          </div>
+
+          {/* Financial Cashflow Summary */}
+          <div className="bg-surface-container-low border border-outline-variant rounded-xl p-5 flex flex-col gap-3">
+            <h3 className="text-[14px] font-bold text-on-surface">Financial Cashflow Summary</h3>
+            <div className="space-y-2.5 text-[12px]">
+              {[
+                { label: 'Total Applied Across IPOs', val: `$${formatUsd(totalInvested)} USDT`, cls: 'text-on-surface' },
+                { label: 'Confirmed Share Allocations', val: `$${formatUsd(confirmedAlloc)} USDT`, cls: 'text-on-surface' },
+                { label: 'Refunded (Unallocated Lots)', val: totalRefunded > 0 ? `+$${formatUsd(totalRefunded)} USDT` : '—', cls: totalRefunded > 0 ? 'text-primary' : 'text-on-surface-variant' },
+                { label: 'Locked in Pending Draw', val: totalLocked > 0 ? `$${formatUsd(totalLocked)} USDT` : '—', cls: 'text-on-surface' },
+                { label: 'Realized Gains (Won IPOs)', val: realizedGain > 0 ? `+$${formatUsd(realizedGain)} USDT` : realizedGain < 0 ? `-$${formatUsd(Math.abs(realizedGain))} USDT` : '—', cls: pnlColor(realizedGain) },
+                { label: 'Unrealized P&L (Open Lots)', val: unrealizedPnl !== 0 ? `${unrealizedPnl>0?'+':''}$${formatUsd(unrealizedPnl)} USDT` : '—', cls: pnlColor(unrealizedPnl) },
+              ].map(({ label, val, cls }) => (
+                <div key={label} className="flex justify-between gap-2">
+                  <span className="text-on-surface-variant">{label}</span>
+                  <span className={`font-medium font-mono-tabular ${cls}`}>{val}</span>
+                </div>
+              ))}
+              <div className="pt-2.5 border-t border-outline-variant flex justify-between items-center">
+                <span className="text-[13px] font-bold text-on-surface">Total Net Profit / Loss</span>
+                <span className={`text-[18px] font-bold font-mono-tabular ${pnlColor(netPnl)}`}>
+                  {netPnl >= 0 ? '+' : ''}{formatUsd(netPnl)}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── IPO Buy / Sell & Refund Ledger ── */}
+      <section className="bg-surface-container-low border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[16px] font-bold text-on-surface">IPO Buy, Allocation &amp; Refund History</h2>
+            <p className="text-[12px] text-on-surface-variant mt-0.5">Complete financial activity log for all IPO subscriptions and refunds.</p>
+          </div>
+          <button type="button" onClick={onViewBids} className="text-[11px] font-semibold text-primary hover:underline shrink-0">View all bids →</button>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr className="border-b border-outline-variant text-on-surface-variant text-[10px] uppercase tracking-wider">
+                <th className="py-3 pr-4 font-medium">Date</th>
+                <th className="py-3 px-4 font-medium">Type</th>
+                <th className="py-3 px-4 font-medium">IPO Share</th>
+                <th className="py-3 px-4 font-medium">Lots / Qty</th>
+                <th className="py-3 px-4 font-medium">Lot Price</th>
+                <th className="py-3 px-4 font-medium">Total (USDT)</th>
+                <th className="py-3 pl-4 text-right font-medium">P&amp;L / Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant/40 text-[12px]">
+              {ledgerRows.length === 0 ? (
+                <tr><td colSpan={7} className="py-8 text-center text-on-surface-variant">No IPO activity yet.</td></tr>
+              ) : ledgerRows.map((t) => {
+                const r = roundById.get(t.round_id);
+                const isWin = t.result === 'WIN';
+                const isLoss = t.result === 'LOSS';
+                const paid = Number(t.principal_paid || 0) + Number(t.fee_paid || 0);
+                const payout = Number(t.payout_amount || 0);
+                const pnlAmt = isWin ? payout - paid : 0;
+                const sym = t.token_symbol || r?.token_symbol || '?';
+                return (
+                  <tr key={t.id} className="hover:bg-surface-container/60">
+                    <td className="py-3.5 pr-4 text-on-surface-variant">{formatShortDate(t.created_at)}</td>
+                    <td className="py-3.5 px-4">
+                      {isLoss
+                        ? <span className="px-2 py-0.5 rounded bg-[#3FE397]/15 text-[#3FE397] text-[10px] font-semibold">Refund</span>
+                        : isWin
+                          ? <span className="px-2 py-0.5 rounded bg-[#3FE397]/15 text-[#3FE397] text-[10px] font-semibold">Allotted</span>
+                          : <span className="px-2 py-0.5 rounded bg-primary/15 text-primary text-[10px] font-semibold">Buy (IPO)</span>}
+                    </td>
+                    <td className="py-3.5 px-4 font-medium text-on-surface">{t.token_name || r?.token_name || sym} ({sym})</td>
+                    <td className="py-3.5 px-4 text-on-surface font-mono-tabular">{t.lots_count} Lot{Number(t.lots_count)>1?'s':''} ({Number(t.lots_count) * Number(t.tokens_per_lot||0)} {sym})</td>
+                    <td className="py-3.5 px-4 text-on-surface font-mono-tabular">${formatUsd(r?.lot_price || 0)}</td>
+                    <td className="py-3.5 px-4 font-mono-tabular">
+                      {isLoss
+                        ? <span className="text-primary font-medium">+${formatUsd(payout || Number(t.principal_paid||0))}</span>
+                        : <span className="text-on-surface">${formatUsd(paid)}</span>}
+                    </td>
+                    <td className="py-3.5 pl-4 text-right font-mono-tabular">
+                      {isWin
+                        ? <span className={`font-semibold ${pnlColor(pnlAmt)}`}>{pnlAmt>=0?'+':''}{formatUsd(pnlAmt)} P&amp;L</span>
+                        : isLoss
+                          ? <span className="text-[#3FE397] font-medium">Credited to Wallet</span>
+                          : <span className="text-primary font-medium">Draw {formatShortDate(r?.draw_date||'')}</span>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+};
+
 export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], onRefresh, onNavigate }) => {
   const [rounds, setRounds] = useState<PresaleRound[]>([]);
   const [tickets, setTickets] = useState<PresaleTicket[]>([]);
@@ -5299,156 +5684,53 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
       )}
 
       {/* ================= OVERVIEW ================= */}
+      {/* ================= OVERVIEW / DASHBOARD ================= */}
       {tab === 'DASHBOARD' && (() => {
-        // Financial summary stats
-        const totalInvested = tickets.reduce((s, t) => s + Number(t.principal_paid || 0) + Number(t.fee_paid || 0), 0);
-        const wonTickets = tickets.filter((t) => t.result === 'WIN');
-        const lostTickets = tickets.filter((t) => t.result === 'LOSS');
-        const pendingTickets = tickets.filter((t) => t.result === 'PENDING');
-        const totalWon = wonTickets.reduce((s, t) => s + Number(t.payout_amount || 0), 0);
-        const totalRefunded = lostTickets.reduce((s, t) => s + Number(t.payout_amount || t.principal_paid || 0), 0);
-        const totalLocked = pendingTickets.reduce((s, t) => s + Number(t.principal_paid || 0), 0);
         const roundById = new Map(rounds.map((r) => [r.id, r]));
+        const wonTickets   = tickets.filter((t) => t.result === 'WIN');
+        const lostTickets  = tickets.filter((t) => t.result === 'LOSS');
+        const pendingTickets = tickets.filter((t) => t.result === 'PENDING');
 
-        return (
-          <div className="space-y-5">
-            {/* ── Financial Summary ── */}
-            <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-2xl border border-white/[0.07] bg-[#0d0d0d] px-4 py-3 space-y-1">
-                <div className="text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Total Invested</div>
-                <div className="text-[20px] font-bold font-mono-tabular text-on-surface">${formatUsd(totalInvested)}</div>
-                <div className="text-[11px] text-on-surface-variant">{tickets.length} subscription{tickets.length !== 1 ? 's' : ''}</div>
-              </div>
-              <div className="rounded-2xl border border-[#3FE397]/25 bg-[#3FE397]/[0.04] px-4 py-3 space-y-1">
-                <div className="text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Won / Allotted</div>
-                <div className="text-[20px] font-bold font-mono-tabular text-[#3FE397]">${formatUsd(totalWon)}</div>
-                <div className="text-[11px] text-[#3FE397]/70">{wonTickets.length} lot{wonTickets.length !== 1 ? 's' : ''} allotted</div>
-              </div>
-              <div className="rounded-2xl border border-[#F0B90B]/25 bg-[#F0B90B]/[0.04] px-4 py-3 space-y-1">
-                <div className="text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Refunded</div>
-                <div className="text-[20px] font-bold font-mono-tabular text-[#F0B90B]">${formatUsd(totalRefunded)}</div>
-                <div className="text-[11px] text-[#F0B90B]/70">{lostTickets.length} non-winning lot{lostTickets.length !== 1 ? 's' : ''}</div>
-              </div>
-              <div className="rounded-2xl border border-white/[0.07] bg-[#0d0d0d] px-4 py-3 space-y-1">
-                <div className="text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Locked / Pending</div>
-                <div className="text-[20px] font-bold font-mono-tabular text-on-surface">${formatUsd(totalLocked)}</div>
-                <div className="text-[11px] text-on-surface-variant">{pendingTickets.length} pending draw</div>
-              </div>
-            </section>
+        const totalInvested  = tickets.reduce((s, t) => s + Number(t.principal_paid || 0) + Number(t.fee_paid || 0), 0);
+        const totalAllocated = wonTickets.reduce((s, t) => s + Number(t.payout_amount || 0), 0);
+        const totalRefunded  = lostTickets.reduce((s, t) => s + Number(t.payout_amount || t.principal_paid || 0), 0);
+        const totalLocked    = pendingTickets.reduce((s, t) => s + Number(t.principal_paid || 0), 0);
+        const netPnl         = totalAllocated + totalRefunded - totalInvested;
+        const holdingsValue  = totalAllocated; // simplification — market value not tracked per token here
 
-            {/* ── My IPO Subscriptions (tickets history) ── */}
-            {tickets.length > 0 && (
-              <section className="rounded-2xl border border-white/[0.08] bg-[#0d0d0d] overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-[14px] font-bold text-on-surface">My IPO Subscriptions</h2>
-                    <p className="text-[11px] text-on-surface-variant mt-0.5">কোন শেয়ার কিনেছেন, ড্র কবে, ফলাফল ও রিফান্ড</p>
-                  </div>
-                  <button type="button" onClick={() => setTab('BIDS')} className="text-[11px] font-semibold text-[#F0B90B] hover:underline shrink-0">
-                    View all →
-                  </button>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse min-w-[640px]">
-                    <thead>
-                      <tr className="border-b border-white/[0.06] bg-[#111111] text-[10px] uppercase tracking-[0.1em] text-on-surface-variant">
-                        <th className="px-4 py-2.5 font-medium">IPO / Symbol</th>
-                        <th className="px-4 py-2.5 font-medium text-right">Lots</th>
-                        <th className="px-4 py-2.5 font-medium text-right">Amount Paid</th>
-                        <th className="px-4 py-2.5 font-medium text-right">Draw Date</th>
-                        <th className="px-4 py-2.5 font-medium text-right">Result</th>
-                        <th className="px-4 py-2.5 font-medium text-right">Payout / Refund</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/[0.04] text-[12px]">
-                      {[...tickets].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 10).map((t) => {
-                        const r = roundById.get(t.round_id);
-                        const drawDate = r?.draw_date || t.draw_date || '';
-                        const isWin = t.result === 'WIN';
-                        const isLoss = t.result === 'LOSS';
-                        const isPending = t.result === 'PENDING';
-                        const paid = Number(t.principal_paid || 0) + Number(t.fee_paid || 0);
-                        const payout = Number(t.payout_amount || 0);
-                        return (
-                          <tr key={t.id} className="hover:bg-white/[0.02]">
-                            <td className="px-4 py-3">
-                              <div className="flex items-center gap-2">
-                                <CryptoIcon symbol={t.token_symbol || r?.token_symbol || ''} size="sm" />
-                                <div>
-                                  <div className="font-semibold text-on-surface">{t.token_name || r?.token_name || t.token_symbol}</div>
-                                  <div className="text-[10px] text-on-surface-variant font-mono-tabular">#{t.id.replace(/[^A-Z0-9]/gi,'').slice(-6).toUpperCase()}</div>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="px-4 py-3 text-right font-mono-tabular text-on-surface">{t.lots_count}</td>
-                            <td className="px-4 py-3 text-right font-mono-tabular text-[#F0B90B]">${formatUsd(paid)}</td>
-                            <td className="px-4 py-3 text-right font-mono-tabular text-on-surface-variant">{formatShortDate(drawDate)}</td>
-                            <td className="px-4 py-3 text-right">
-                              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                                isWin ? 'bg-[#3FE397]/15 text-[#3FE397]' : isLoss ? 'bg-[#ff3b3b]/15 text-[#ff6b6b]' : 'bg-[#F0B90B]/15 text-[#F0B90B]'
-                              }`}>
-                                {isPending && <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B] animate-pulse" />}
-                                {isWin ? '✓ Allotted' : isLoss ? '✗ Not Won' : 'Draw Pending'}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-right font-mono-tabular font-semibold">
-                              {isWin ? <span className="text-[#3FE397]">+${formatUsd(payout)}</span>
-                              : isLoss ? <span className="text-[#F0B90B]">↩ ${formatUsd(payout || Number(t.principal_paid||0))}</span>
-                              : <span className="text-on-surface-variant">—</span>}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            )}
+        // Next draw (earliest pending)
+        const nextPending = [...pendingTickets].sort((a, b) => {
+          const ra = roundById.get(a.round_id), rb = roundById.get(b.round_id);
+          return Date.parse(ra?.draw_date || '') - Date.parse(rb?.draw_date || '');
+        })[0] || null;
+        const nextPendingRound = nextPending ? (roundById.get(nextPending.round_id) ?? null) : null;
+        const daysUntilDraw = nextPendingRound
+          ? Math.max(0, Math.ceil((Date.parse(nextPendingRound.draw_date) - Date.now()) / 86400000))
+          : null;
 
-            {tickets.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-6 text-center text-[12px] text-on-surface-variant">
-                এখনও কোনো IPO-তে সাবস্ক্রাইব করা হয়নি। নিচের Live IPO-তে আবেদন করুন।
-              </div>
-            )}
-
-            {/* ── Active / Live IPOs ── */}
-            {activeRounds.length > 0 && (
-              <section className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#3FE397] animate-pulse" />
-                  <h2 className="text-[14px] font-bold text-on-surface">Live IPO Offerings</h2>
-                  <span className="text-[11px] text-on-surface-variant font-mono-tabular">({activeRounds.length})</span>
-                </div>
-                <div className="lg:hidden">
-                  <MobileIpoList
-                    rounds={activeRounds}
-                    initialFilter="open"
-                    onApply={(r) => setApplyRequest({ round: r })}
-                  />
-                </div>
-                <div className="hidden lg:block">
-                  <IpoSharesBoard
-                    rounds={[...activeRounds, ...upcomingRounds, ...endedRounds]}
-                    tickets={tickets}
-                    balance={Number(user.main_balance || 0)}
-                    onApply={(r, lots) => setApplyRequest({ round: r, initialLots: lots })}
-                    onSelectRound={(r) => setDetailRound(r)}
-                    onViewBids={() => setTab('BIDS')}
-                  />
-                </div>
-              </section>
-            )}
-
-            {activeRounds.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-6 text-center text-[12px] text-on-surface-variant">
-                এই মুহূর্তে কোনো Live IPO নেই।{' '}
-                <button type="button" onClick={() => setTab('UPCOMING')} className="text-[#F0B90B] font-semibold hover:underline">
-                  Upcoming IPOs দেখুন →
-                </button>
-              </div>
-            )}
-          </div>
-        );
+        // Holdings filter state lives inside IIFE — use a React.useState via sub-component trick
+        // We render a named inner component to allow hooks
+        return <IpoDashboard
+          tickets={tickets}
+          rounds={rounds}
+          roundById={roundById}
+          wonTickets={wonTickets}
+          lostTickets={lostTickets}
+          pendingTickets={pendingTickets}
+          totalInvested={totalInvested}
+          totalAllocated={totalAllocated}
+          totalRefunded={totalRefunded}
+          totalLocked={totalLocked}
+          netPnl={netPnl}
+          holdingsValue={holdingsValue}
+          nextPending={nextPending}
+          nextPendingRound={nextPendingRound}
+          daysUntilDraw={daysUntilDraw}
+          onViewBids={() => setTab('BIDS')}
+          onViewUpcoming={() => setTab('UPCOMING')}
+          onApply={(r) => setApplyRequest({ round: r })}
+          balance={Number(user.main_balance || 0)}
+        />;
       })()}
 
       {/* ================= CALENDAR tab removed ================= */}
