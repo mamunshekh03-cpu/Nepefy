@@ -1624,26 +1624,6 @@ const DesktopUpcomingIpos: React.FC<{
 
   return (
     <div className="space-y-5">
-      {/* Header + section switcher */}
-      <section className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-[12px] text-on-surface-variant">
-            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <span>Investment</span>
-            <span>&gt;</span>
-            <span>IPO Shares</span>
-            <span>&gt;</span>
-            <span className="text-[#F0B90B]">Upcoming</span>
-          </div>
-          <h1 className="text-[30px] leading-[38px] font-bold tracking-tight text-on-surface">
-            Upcoming <span className="text-[#F0B90B]">IPOs</span>
-          </h1>
-          <p className="text-[13px] leading-[18px] text-on-surface-variant">
-            Preview verified offerings preparing to launch and set alerts before subscriptions open.
-          </p>
-        </div>
-        </section>
-
       {/* Featured next launch */}
       {!featured && upcomingRounds.length === 0 && (
         <EmptyCard
@@ -2022,26 +2002,6 @@ const DesktopIpoAllocationDraw: React.FC<{
 
   return (
     <div className="space-y-5">
-      {/* Header + section switcher */}
-      <section className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-[12px] text-on-surface-variant">
-            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <span>Investment</span>
-            <span>&gt;</span>
-            <span>IPO Shares</span>
-            <span>&gt;</span>
-            <span className="text-[#F0B90B]">Allocation Draw</span>
-          </div>
-          <h1 className="text-[30px] leading-[38px] font-bold tracking-tight text-on-surface">
-            IPO Allocation <span className="text-[#F0B90B]">Draw</span>
-          </h1>
-          <p className="text-[13px] leading-[18px] text-on-surface-variant">
-            Check lottery draw results, winning ticket numbers, and instant USDT refunds for unallocated lots.
-          </p>
-        </div>
-        </section>
-
       {/* KPI summary */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
@@ -2337,26 +2297,6 @@ const DesktopPastIpoListings: React.FC<{
 
   return (
     <div className="space-y-5">
-      {/* Header + switcher */}
-      <section className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-[12px] text-on-surface-variant">
-            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <span>Investment</span>
-            <span>&gt;</span>
-            <span>IPO Shares</span>
-            <span>&gt;</span>
-            <span className="text-[#F0B90B]">Past Listings</span>
-          </div>
-          <h1 className="text-[30px] leading-[38px] font-bold tracking-tight text-on-surface">
-            Past IPO <span className="text-[#F0B90B]">Listings</span>
-          </h1>
-          <p className="text-[13px] leading-[18px] text-on-surface-variant">
-            Track historical launch performance, post-listing ROI, and trade listed shares on Spot.
-          </p>
-        </div>
-        </section>
-
       {/* KPI summary */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
@@ -5636,6 +5576,45 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
     { key: 'ENDED', label: 'Past Listings', count: endedRounds.length },
   ];
 
+  const headerMeta: Record<TabKey, { crumb: string; title: React.ReactNode; desc: string }> = {
+    DASHBOARD: {
+      crumb: 'Overview',
+      title: <>IPO Financial <span className="text-primary">Overview</span></>,
+      desc: 'Complete summary of your IPO buys, sells, profit & loss, draw dates, allocations, and refunds.',
+    },
+    ACTIVE: {
+      crumb: 'Live Offerings',
+      title: <>Live <span className="text-primary">Offerings</span></>,
+      desc: 'Subscribe to open IPO offerings directly with your USDT Main Balance.',
+    },
+    UPCOMING: {
+      crumb: 'Upcoming',
+      title: <>Upcoming <span className="text-primary">IPOs</span></>,
+      desc: 'Preview verified offerings preparing to launch and set alerts before subscriptions open.',
+    },
+    LOTS: {
+      crumb: 'Draw & Results',
+      title: <>IPO Allocation <span className="text-primary">Draw</span></>,
+      desc: 'Check lottery draw results, winning ticket numbers, and instant USDT refunds for unallocated lots.',
+    },
+    ENDED: {
+      crumb: 'Past Listings',
+      title: <>Past IPO <span className="text-primary">Listings</span></>,
+      desc: 'Track historical launch performance, post-listing ROI, and trade listed shares on Spot.',
+    },
+    CALENDAR: {
+      crumb: 'Calendar',
+      title: <>IPO <span className="text-primary">Calendar</span></>,
+      desc: 'Key subscription, draw and listing dates for every IPO.',
+    },
+    BIDS: {
+      crumb: 'My Bids',
+      title: <>My <span className="text-primary">Bids</span></>,
+      desc: 'All your IPO applications and their live status.',
+    },
+  };
+  const head = headerMeta[tab];
+
   const emptyFor = (key: TabKey): string =>
     key === 'ACTIVE'
       ? 'No live IPO offerings right now. New lot offerings will appear here once launched.'
@@ -5670,18 +5649,14 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
           <span className="text-on-surface-variant/50">›</span>
           <span>IPO Shares</span>
           <span className="text-on-surface-variant/50">›</span>
-          <span className="text-primary font-semibold">Overview</span>
+          <span className="text-primary font-semibold">{head.crumb}</span>
         </div>
 
         {/* Row 2: title + tabs (same row on lg) */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div>
-            <h1 className="text-[26px] leading-[32px] font-bold tracking-tight text-on-surface">
-              IPO Financial <span className="text-primary">Overview</span>
-            </h1>
-            <p className="text-[12px] text-on-surface-variant mt-0.5">
-              Complete summary of your IPO buys, sells, profit &amp; loss, draw dates, allocations, and refunds.
-            </p>
+            <h1 className="text-[26px] leading-[32px] font-bold tracking-tight text-on-surface">{head.title}</h1>
+            <p className="text-[12px] text-on-surface-variant mt-0.5">{head.desc}</p>
           </div>
 
           {/* Tab switcher */}
