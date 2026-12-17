@@ -1415,6 +1415,335 @@ const MobileIpoCard: React.FC<{ round: PresaleRound; onApply: (r: PresaleRound) 
   );
 };
 
+const DesktopUpcomingIpos: React.FC<{
+  upcomingRounds: PresaleRound[];
+  counts: { live: number; upcoming: number; past: number };
+  onViewAll: (tab: TabKey) => void;
+}> = ({ upcomingRounds, counts, onViewAll }) => {
+  const [query, setQuery] = useState('');
+  const [reminders, setReminders] = useState<Record<string, boolean>>({});
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const q = query.trim().toLowerCase();
+  const matches = (r: PresaleRound) => !q || `${r.token_name} ${r.token_symbol}`.toLowerCase().includes(q);
+  const sorted = [...upcomingRounds.filter(matches)].sort((a, b) => {
+    const ta = Date.parse(a.start_at || a.draw_date);
+    const tb = Date.parse(b.start_at || b.draw_date);
+    return (Number.isFinite(ta) ? ta : Infinity) - (Number.isFinite(tb) ? tb : Infinity);
+  });
+  const featured = sorted[0] || null;
+  const rest = sorted.slice(1);
+
+  const openLabel = (r: PresaleRound) => (r.start_at ? formatShortDate(r.start_at) : 'TBA');
+  const daysUntil = (r: PresaleRound) => {
+    const ms = Date.parse(r.start_at || r.draw_date) - nowMs;
+    if (!Number.isFinite(ms)) return 'TBA';
+    if (ms <= 0) return 'Opening Soon';
+    return `In ${Math.max(1, Math.ceil(ms / 86400000))} Days`;
+  };
+  const toggleReminder = (id: string) => setReminders((prev) => ({ ...prev, [id]: !prev[id] }));
+  const reminderCount = Object.values(reminders).filter(Boolean).length;
+
+  const featuredOpenMs = featured ? Date.parse(featured.start_at || featured.draw_date) : NaN;
+  const countdownMs = Number.isFinite(featuredOpenMs) ? Math.max(0, featuredOpenMs - nowMs) : 0;
+  const countdown = [
+    { label: 'Days', value: Math.floor(countdownMs / 86400000) },
+    { label: 'Hours', value: Math.floor((countdownMs % 86400000) / 3600000) },
+    { label: 'Mins', value: Math.floor((countdownMs % 3600000) / 60000) },
+  ];
+
+  const notifyButton = (r: PresaleRound, big = false) => {
+    const active = Boolean(reminders[r.id]);
+    return (
+      <button
+        type="button"
+        onClick={() => toggleReminder(r.id)}
+        className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-colors ${
+          big ? 'h-11 text-[13px]' : 'h-10 text-[12px]'
+        } ${
+          active
+            ? 'border border-[#3FE397]/40 bg-[#3FE397]/15 text-[#3FE397]'
+            : big
+              ? 'bg-[#F0B90B] text-[#1a1200] hover:bg-[#FFD87F]'
+              : 'border border-[#262626] bg-[#171717] text-on-surface hover:border-[#F0B90B] hover:text-[#F0B90B]'
+        }`}
+      >
+        <span className="material-symbols-outlined text-[18px]">{active ? 'check_circle' : 'notifications'}</span>
+        {active ? 'Reminder Set' : big ? 'Remind Me at Launch' : 'Notify Me'}
+      </button>
+    );
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Header + section switcher */}
+      <section className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-[12px] text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px]">home</span>
+            <span>Investment</span>
+            <span>&gt;</span>
+            <span>IPO Shares</span>
+            <span>&gt;</span>
+            <span className="text-[#F0B90B]">Upcoming</span>
+          </div>
+          <h1 className="text-[30px] leading-[38px] font-bold tracking-tight text-on-surface">
+            Upcoming <span className="text-[#F0B90B]">IPOs</span>
+          </h1>
+          <p className="text-[13px] leading-[18px] text-on-surface-variant">
+            Preview verified offerings preparing to launch and set alerts before subscriptions open.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-1">
+          {[
+            { key: 'ACTIVE' as TabKey, label: `Live Offerings (${counts.live})` },
+            { key: 'UPCOMING' as TabKey, label: `Upcoming (${counts.upcoming})` },
+            { key: 'ENDED' as TabKey, label: `Past Listings (${counts.past})` },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => onViewAll(item.key)}
+              className={`rounded-lg px-3.5 py-2 text-[12px] font-semibold transition-colors ${
+                item.key === 'UPCOMING'
+                  ? 'bg-[#F0B90B] text-[#1a1200]'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Featured next launch */}
+      {!featured && upcomingRounds.length === 0 && (
+        <EmptyCard text="No upcoming IPOs right now. New offerings will appear here before their subscription opens." />
+      )}
+      {featured && (
+        <section className="flex flex-col justify-between gap-6 rounded-xl border border-[#F0B90B]/40 bg-[#171717] p-6 xl:flex-row xl:items-center">
+          <div className="flex-1 space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <CryptoIcon symbol={featured.token_symbol} size="lg" />
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-[#F0B90B] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1a1200]">
+                    Next to Launch
+                  </span>
+                  <span className="rounded-full bg-[#262626] px-2.5 py-0.5 text-[10px] font-semibold text-on-surface-variant">
+                    {featured.status} • Verified
+                  </span>
+                </div>
+                <h2 className="mt-1 text-[22px] leading-[28px] font-bold text-on-surface">
+                  {featured.token_name} <span className="text-[#F0B90B]">({featured.token_symbol})</span>
+                </h2>
+              </div>
+            </div>
+
+            <p className="max-w-2xl text-[12px] leading-[18px] text-on-surface-variant">
+              IPO subscription for {featured.token_name} shares at ${formatUsd(featured.lot_price)} per share.{' '}
+              {formatUsd(lotSizeOf(featured), 0)} shares per lot, {Math.max(1, Math.floor(Number(featured.min_lots || 1)))}–
+              {Math.max(1, Math.floor(Number(featured.max_lots || 1)))} lots per application.
+            </p>
+
+            <div className="grid grid-cols-2 gap-4 pt-1 sm:grid-cols-4">
+              {[
+                { label: 'Est. Share Price', value: `$${formatUsd(featured.lot_price)} USDT`, cls: 'text-on-surface' },
+                { label: '1 Lot Size', value: `${formatUsd(lotSizeOf(featured), 0)} Shares ($${formatUsd(perLotPriceOf(featured))})`, cls: 'text-[#F0B90B]' },
+                { label: 'Target Raise', value: `$${formatUsd(Number(featured.total_lots) * perLotPriceOf(featured), 0)}`, cls: 'text-on-surface' },
+                { label: 'Opens On', value: openLabel(featured), cls: 'text-[#3FE397]' },
+              ].map((m) => (
+                <div key={m.label} className="rounded-lg border border-[#262626] bg-[#0d0d0d] p-3">
+                  <div className="text-[10px] leading-[13px] text-on-surface-variant">{m.label}</div>
+                  <div className={`mt-0.5 truncate text-[13px] font-semibold font-mono-tabular ${m.cls}`}>{m.value}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Countdown & notify */}
+          <div className="flex w-full shrink-0 flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-5 xl:w-80">
+            <div className="flex items-center justify-between">
+              <span className="text-[12px] font-medium text-on-surface-variant">
+                {featured.start_at ? 'Subscription Opens In' : 'Subscription Window'}
+              </span>
+              <span className="h-2 w-2 rounded-full bg-[#F0B90B]" />
+            </div>
+            <div className="grid grid-cols-3 gap-2.5 text-center">
+              {countdown.map((c) => (
+                <div key={c.label} className="rounded-lg border border-[#262626] bg-[#111111] p-2.5">
+                  <div className="text-[20px] leading-[26px] font-bold text-[#F0B90B] font-mono-tabular">
+                    {String(c.value).padStart(2, '0')}
+                  </div>
+                  <div className="text-[10px] text-on-surface-variant">{c.label}</div>
+                </div>
+              ))}
+            </div>
+            {notifyButton(featured, true)}
+            <div className="flex items-center justify-between text-[11px] text-on-surface-variant">
+              <span>Lots Available</span>
+              <span className="font-semibold text-[#3FE397] font-mono-tabular">
+                {formatUsd(Math.max(0, Number(featured.total_lots) - Number(featured.sold_lots)), 0)} / {formatUsd(Number(featured.total_lots), 0)}
+              </span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Upcoming grid */}
+      {rest.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">More Upcoming Offerings</h2>
+              <p className="text-[11px] leading-[15px] text-on-surface-variant">
+                Verified companies scheduled to open their subscription windows.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-[#F0B90B] px-3 py-1.5 text-[10px] font-semibold text-[#1a1200]">
+                All Upcoming ({rest.length})
+              </span>
+              <div className="flex items-center gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3 py-1.5">
+                <span className="material-symbols-outlined text-[16px] text-on-surface-variant">search</span>
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search upcoming IPOs..."
+                  aria-label="Search upcoming IPOs"
+                  className="w-44 bg-transparent text-[11px] text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {rest.map((r) => (
+              <article
+                key={r.id}
+                className="flex flex-col justify-between gap-5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-5"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <CryptoIcon symbol={r.token_symbol} size="md" />
+                      <div>
+                        <h3 className="text-[16px] leading-[21px] font-bold text-on-surface">{r.token_name}</h3>
+                        <span className="text-[10px] leading-[13px] text-on-surface-variant">
+                          {r.token_symbol} • Token Launch
+                        </span>
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-[#262626] bg-[#171717] px-2.5 py-1 text-[10px] font-semibold text-[#F0B90B]">
+                      {daysUntil(r)}
+                    </span>
+                  </div>
+
+                  <p className="text-[11px] leading-[16px] text-on-surface-variant">
+                    Subscribe to {r.token_name} IPO shares at ${formatUsd(r.lot_price)} per share.{" "}
+                    {formatUsd(lotSizeOf(r), 0)} shares per lot.
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#262626] bg-[#111111] p-3.5 font-mono-tabular">
+                    <div>
+                      <div className="text-[10px] leading-[13px] text-on-surface-variant">Share Price</div>
+                      <div className="text-[12px] font-semibold text-on-surface">${formatUsd(r.lot_price)} USDT</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] leading-[13px] text-on-surface-variant">
+                        1 Lot ({formatUsd(lotSizeOf(r), 0)} Shares)
+                      </div>
+                      <div className="text-[12px] font-semibold text-[#F0B90B]">${formatUsd(perLotPriceOf(r))}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] leading-[13px] text-on-surface-variant">Total Offering</div>
+                      <div className="text-[11px] font-semibold text-on-surface">
+                        {formatUsd(Number(r.total_lots) * lotSizeOf(r), 0)} {r.token_symbol}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] leading-[13px] text-on-surface-variant">Opens</div>
+                      <div className="text-[11px] font-semibold text-[#3FE397]">{openLabel(r)}</div>
+                    </div>
+                  </div>
+                </div>
+                {notifyButton(r)}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Launch schedule table */}
+      <section className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">Launch Schedule &amp; Key Dates</h2>
+            <p className="text-[11px] leading-[15px] text-on-surface-variant">
+              Plan your USDT allocation ahead of each offering window.
+            </p>
+          </div>
+          <span className="rounded-full border border-[#262626] bg-[#171717] px-3 py-1 text-[10px] text-on-surface-variant">
+            Reminders Active: <strong className="text-[#F0B90B]">{reminderCount}</strong>
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[#262626] text-[10px] uppercase tracking-wider text-on-surface-variant">
+                <th className="py-3 pr-4 font-medium">Company</th>
+                <th className="px-4 py-3 font-medium">Est. Price</th>
+                <th className="px-4 py-3 font-medium">Min. Lot</th>
+                <th className="px-4 py-3 font-medium">Subscription Window</th>
+                <th className="px-4 py-3 font-medium">Est. Listing</th>
+                <th className="py-3 pl-4 text-right font-medium">Readiness</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#262626]/60 text-[11px]">
+              {sorted.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-on-surface-variant">
+                    No upcoming IPOs scheduled yet.
+                  </td>
+                </tr>
+              )}
+              {sorted.map((r) => (
+                <tr key={r.id}>
+                  <td className="py-3.5 pr-4 font-medium text-on-surface">
+                    {r.token_name} <span className="text-[#F0B90B]">({r.token_symbol})</span>
+                  </td>
+                  <td className="px-4 py-3.5 text-on-surface font-mono-tabular">${formatUsd(r.lot_price)}</td>
+                  <td className="px-4 py-3.5 font-medium text-[#F0B90B] font-mono-tabular">
+                    ${formatUsd(Math.max(1, Math.floor(Number(r.min_lots || 1))) * perLotPriceOf(r))}
+                  </td>
+                  <td className="px-4 py-3.5 text-on-surface font-mono-tabular">
+                    {openLabel(r)} – {formatShortDate(r.end_at || r.draw_date)}
+                  </td>
+                  <td className="px-4 py-3.5 text-on-surface-variant font-mono-tabular">
+                    {formatShortDate(r.listing_date || r.draw_date)}
+                  </td>
+                  <td className="py-3.5 pl-4 text-right">
+                    <span className="rounded-full bg-[#F0B90B]/15 px-2.5 py-1 text-[10px] font-semibold text-[#F0B90B]">
+                      {r.start_at ? 'Scheduled' : 'Awaiting Schedule'}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+};
+
 const IpoSharesBoard: React.FC<{
   rounds: PresaleRound[];
   tickets: PresaleTicket[];
@@ -4387,21 +4716,12 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
               onApply={(r) => setApplyRequest({ round: r })}
             />
           </div>
-          <div className="hidden lg:block space-y-3">
-            <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[#F0B90B] text-[19px]">schedule</span>
-              <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Upcoming IPOs</h2>
-              <span className="text-[12px] text-on-surface-variant font-mono-tabular">({upcomingRounds.length})</span>
-            </div>
-            {upcomingRounds.length === 0 ? (
-              <EmptyCard text={emptyFor('UPCOMING')} />
-            ) : (
-              <div className="space-y-2.5">
-                {upcomingRounds.map((r) => (
-                  <UpcomingOfferingRow key={r.id} round={r} />
-                ))}
-              </div>
-            )}
+          <div className="hidden lg:block">
+            <DesktopUpcomingIpos
+              upcomingRounds={upcomingRounds}
+              counts={{ live: activeRounds.length, upcoming: upcomingRounds.length, past: endedRounds.length }}
+              onViewAll={(t) => setTab(t)}
+            />
           </div>
         </>
       )}
