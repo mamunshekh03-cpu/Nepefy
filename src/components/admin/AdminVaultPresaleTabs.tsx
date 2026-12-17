@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { apiFetch, formatDateTime, formatUsd } from '../../lib/api';
 import type { PresaleTicket, StakingExitRequest, StakingPosition } from '../../types';
 import type { AdminMetrics, AdminOverviewData, RunActionFn, StakingFilter } from './adminTypes';
@@ -482,6 +482,12 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
   filteredPresaleTickets,
   runAction,
 }) => {
+  const [newMinLots, setNewMinLots] = useState('1');
+  const [newMaxLots, setNewMaxLots] = useState('500');
+  const [newStartAt, setNewStartAt] = useState('');
+  const [newEndAt, setNewEndAt] = useState('');
+  const inputCls =
+    'w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]';
   return (
     <div className="space-y-5">
       {/* Launch New Presale Round Form */}
@@ -498,6 +504,10 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 tokens_per_lot: Number(newTokensPerLot),
                 projected_win_payout: Number(newWinPayout),
                 total_lots: Number(newTotalLots),
+                min_lots: Number(newMinLots) || 1,
+                max_lots: Number(newMaxLots) || undefined,
+                ...(newStartAt ? { start_at: new Date(newStartAt).toISOString() } : {}),
+                ...(newEndAt ? { end_at: new Date(newEndAt).toISOString() } : {}),
               }),
             });
             const createdSym = newTokenSym.toUpperCase();
@@ -589,6 +599,25 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             >
               Launch
             </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Min Lots</label>
+            <input type="number" min="1" value={newMinLots} onChange={(e) => setNewMinLots(e.target.value)} className={inputCls} />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Max Lots</label>
+            <input type="number" min="1" value={newMaxLots} onChange={(e) => setNewMaxLots(e.target.value)} className={inputCls} />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Subscription Start</label>
+            <input type="datetime-local" value={newStartAt} onChange={(e) => setNewStartAt(e.target.value)} className={inputCls} />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Subscription End</label>
+            <input type="datetime-local" value={newEndAt} onChange={(e) => setNewEndAt(e.target.value)} className={inputCls} />
           </div>
         </div>
       </form>

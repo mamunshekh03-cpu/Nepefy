@@ -5846,12 +5846,41 @@ async function startServer() {
   app.post('/api/presale/buy', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const { round_id, lots_count } = req.body || {};
     const lots = Math.floor(Number(lots_count));
+    const idemKey = String(req.body?.idempotency_key || req.headers['idempotency-key'] || '').trim().slice(0, 120);
     if (!round_id || !Number.isFinite(lots) || lots < 1 || lots > 100000) {
       res.status(400).json({ error: 'Select between 1 and 100,000 IPO lots' });
       return;
     }
 
     const userId = req.auth!.userId;
+
+    const loadPurchaseTickets = async (purchase: any) => {
+      const ids: string[] = (() => {
+        try {
+          return JSON.parse(purchase.ticket_ids || '[]');
+        } catch {
+          return [];
+        }
+      })();
+      const list: any[] = [];
+      for (const ticketId of ids) {
+        const tk = (await db.prepare('SELECT * FROM presale_tickets WHERE id = ?').get(ticketId)) as any;
+        if (tk) list.push({ ...tk, ticket_numbers: parseTicketNumbers(tk.ticket_numbers) });
+      }
+      return list;
+    };
+
+    // Idempotency: a retried request with the same key must never deduct USDT twice.
+    if (idemKey) {
+      const existing = (await db
+        .prepare('SELECT * FROM presale_purchases WHERE user_id = ? AND idempotency_key = ?')
+        .get(userId, idemKey)) as any;
+      if (existing) {
+        const tickets = await loadPurchaseTickets(existing);
+        res.status(200).json({ ticket: tickets[0], tickets, duplicate: true });
+        return;
+      }
+    }
     try {
       const createdTickets = await db.transaction(async () => {
         const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(round_id)) as any;
@@ -5860,6 +5889,21 @@ async function startServer() {
         }
         if (round.sold_lots + lots > round.total_lots) {
           throw new Error(`Only ${round.total_lots - round.sold_lots} lots remaining`);
+        }
+        const nowMs = Date.now();
+        if (round.start_at && Number.isFinite(Date.parse(round.start_at)) && nowMs < Date.parse(round.start_at)) {
+          throw new Error('IPO subscription has not started yet');
+        }
+        if (round.end_at && Number.isFinite(Date.parse(round.end_at)) && nowMs > Date.parse(round.end_at)) {
+          throw new Error('IPO subscription window has ended');
+        }
+        const roundMinLots = Math.max(1, Math.floor(Number(round.min_lots || 1)));
+        const roundMaxLots = Math.floor(Number(round.max_lots || 0));
+        if (lots < roundMinLots) {
+          throw new Error(`Minimum ${roundMinLots} lot${roundMinLots === 1 ? '' : 's'} per subscription`);
+        }
+        if (roundMaxLots >= roundMinLots && lots > roundMaxLots) {
+          throw new Error(`Maximum ${roundMaxLots} lot${roundMaxLots === 1 ? '' : 's'} per subscription`);
         }
 
         const lotSize = Math.max(1, Number(round.tokens_per_lot || round.lot_size || 1));
@@ -5962,11 +6006,40 @@ async function startServer() {
           `Purchased ${lots} lot(s) of ${round.token_symbol} (${createdList.length} tickets, $${principalPaid.toFixed(2)} + $${feePaid.toFixed(2)} fee) [${lotNumbers.join(', ')}]`
         );
 
+        if (idemKey) {
+          await db.prepare(`
+            INSERT INTO presale_purchases (id, round_id, user_id, idempotency_key, lots, principal_paid, fee_paid, total_paid, ticket_ids, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `).run(
+            generateId('PUR'),
+            round.id,
+            userId,
+            idemKey,
+            lots,
+            principalPaid,
+            feePaid,
+            totalCost,
+            JSON.stringify(createdList.map((t) => t.id)),
+            now
+          );
+        }
+
         return createdList;
       })();
 
       res.status(201).json({ ticket: createdTickets[0], tickets: createdTickets });
     } catch (err: any) {
+      // A concurrent retry may have won the unique (user, key) insert: return that purchase.
+      if (idemKey) {
+        const existing = (await db
+          .prepare('SELECT * FROM presale_purchases WHERE user_id = ? AND idempotency_key = ?')
+          .get(userId, idemKey)) as any;
+        if (existing) {
+          const tickets = await loadPurchaseTickets(existing);
+          res.status(200).json({ ticket: tickets[0], tickets, duplicate: true });
+          return;
+        }
+      }
       res.status(400).json({ error: err.message || 'IPO purchase failed' });
     }
   }));
@@ -8398,19 +8471,30 @@ async function startServer() {
       min_lots,
       max_lots,
       status,
+      start_at,
+      end_at,
     } = req.body || {};
 
     const cleanSym = String(token_symbol || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
     const cleanName = String(token_name || '').trim().slice(0, 80);
-    const numTokensPerLot = Math.floor(Number(tokens_per_lot || lot_size));
+    // Defaults per IPO spec: Share Price $1.00, Shares Per Lot 50.
+    const requestedTokensPerLot = Math.floor(Number(tokens_per_lot || lot_size));
+    const numTokensPerLot = Number.isFinite(requestedTokensPerLot) && requestedTokensPerLot > 0 ? requestedTokensPerLot : 50;
     const parsedOneLotPrice = Number(one_lot_price);
+    const rawLotPrice = Number(lot_price);
     const numLotPrice =
-      Number.isFinite(parsedOneLotPrice) && parsedOneLotPrice > 0 && Number.isFinite(numTokensPerLot) && numTokensPerLot > 0
+      Number.isFinite(parsedOneLotPrice) && parsedOneLotPrice > 0
         ? Number((parsedOneLotPrice / numTokensPerLot).toFixed(6))
-        : Number(lot_price);
+        : Number.isFinite(rawLotPrice) && rawLotPrice > 0
+          ? rawLotPrice
+          : 1;
     const numWinPayout = Number(projected_win_payout);
     const numTotalLots = Math.floor(Number(total_lots));
     const initialStatus = status === 'UPCOMING' ? 'UPCOMING' : 'OPEN';
+    const cleanStartAt = String(start_at || '').trim();
+    const cleanEndAt = String(end_at || '').trim();
+    const startMs = cleanStartAt ? Date.parse(cleanStartAt) : NaN;
+    const endMs = cleanEndAt ? Date.parse(cleanEndAt) : NaN;
 
     if (!cleanSym || cleanSym.length < 2 || !cleanName) {
       res.status(400).json({ error: 'Valid token symbol and name are required' });
@@ -8423,6 +8507,14 @@ async function startServer() {
       !Number.isFinite(numTotalLots) || numTotalLots < 1
     ) {
       res.status(400).json({ error: 'All IPO round numeric fields must be finite positive numbers' });
+      return;
+    }
+    if ((cleanStartAt && !Number.isFinite(startMs)) || (cleanEndAt && !Number.isFinite(endMs))) {
+      res.status(400).json({ error: 'Invalid subscription start/end date' });
+      return;
+    }
+    if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs <= startMs) {
+      res.status(400).json({ error: 'Subscription end date must be after start date' });
       return;
     }
 
@@ -8450,9 +8542,9 @@ async function startServer() {
         id, token_symbol, token_name, face_value, lot_size, issue_price,
         lot_price, network_fee, tokens_per_lot, projected_win_payout,
         total_lots, total_issue_size, sold_lots, draw_date, listing_date,
-        min_lots, max_lots, status, created_at
+        min_lots, max_lots, status, start_at, end_at, created_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       id,
       cleanSym,
@@ -8471,10 +8563,148 @@ async function startServer() {
       numMinLots,
       numMaxLots,
       initialStatus,
+      Number.isFinite(startMs) ? new Date(startMs).toISOString() : null,
+      Number.isFinite(endMs) ? new Date(endMs).toISOString() : null,
       new Date().toISOString()
     );
 
     res.status(201).json({ round: await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(id) });
+  }));
+
+  // Admin configuration changes only affect NEW subscriptions: existing tickets keep
+  // their stored principal_paid / fee_paid, and balances/records are never rewritten.
+  app.patch('/api/admin/presale/rounds/:id', requireAdmin, ah(async (req: AuthenticatedRequest, res) => {
+    const round = (await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(req.params.id)) as any;
+    if (!round) {
+      res.status(404).json({ error: 'IPO round not found' });
+      return;
+    }
+    const b = req.body || {};
+    const updates: Record<string, any> = {};
+
+    if (b.share_price !== undefined || b.lot_price !== undefined) {
+      const v = Number(b.share_price ?? b.lot_price);
+      if (!Number.isFinite(v) || v <= 0) {
+        res.status(400).json({ error: 'Share price must be a positive number' });
+        return;
+      }
+      updates.lot_price = Number(v.toFixed(6));
+      updates.issue_price = updates.lot_price;
+    }
+    if (b.shares_per_lot !== undefined || b.tokens_per_lot !== undefined || b.lot_size !== undefined) {
+      const v = Math.floor(Number(b.shares_per_lot ?? b.tokens_per_lot ?? b.lot_size));
+      if (!Number.isFinite(v) || v <= 0) {
+        res.status(400).json({ error: 'Shares per lot must be a positive integer' });
+        return;
+      }
+      updates.tokens_per_lot = v;
+      updates.lot_size = v;
+    }
+    if (b.min_lots !== undefined) {
+      const v = Math.floor(Number(b.min_lots));
+      if (!Number.isFinite(v) || v < 1) {
+        res.status(400).json({ error: 'Minimum lots must be at least 1' });
+        return;
+      }
+      updates.min_lots = v;
+    }
+    if (b.max_lots !== undefined) {
+      const v = Math.floor(Number(b.max_lots));
+      if (!Number.isFinite(v) || v < 1) {
+        res.status(400).json({ error: 'Maximum lots must be at least 1' });
+        return;
+      }
+      updates.max_lots = v;
+    }
+    const nextMinLots = updates.min_lots ?? Number(round.min_lots || 1);
+    const nextMaxLots = updates.max_lots ?? Number(round.max_lots || 0);
+    if (nextMaxLots > 0 && nextMaxLots < nextMinLots) {
+      res.status(400).json({ error: 'Maximum lots must be greater than or equal to minimum lots' });
+      return;
+    }
+    if (b.total_lots !== undefined) {
+      const v = Math.floor(Number(b.total_lots));
+      const sold = Math.max(0, Number(round.sold_lots || 0));
+      if (!Number.isFinite(v) || v < Math.max(1, sold)) {
+        res.status(400).json({ error: `Total lots cannot be below already sold lots (${sold})` });
+        return;
+      }
+      updates.total_lots = v;
+    }
+    if (b.status !== undefined) {
+      const s = String(b.status || '').toUpperCase();
+      if (!['OPEN', 'UPCOMING', 'CLOSED'].includes(s)) {
+        res.status(400).json({ error: 'Status must be OPEN, UPCOMING or CLOSED' });
+        return;
+      }
+      updates.status = s;
+    }
+    if (b.start_at !== undefined) {
+      const raw = String(b.start_at || '').trim();
+      if (!raw) {
+        updates.start_at = null;
+      } else {
+        const ms = Date.parse(raw);
+        if (!Number.isFinite(ms)) {
+          res.status(400).json({ error: 'Invalid subscription start date' });
+          return;
+        }
+        updates.start_at = new Date(ms).toISOString();
+      }
+    }
+    if (b.end_at !== undefined) {
+      const raw = String(b.end_at || '').trim();
+      if (!raw) {
+        updates.end_at = null;
+      } else {
+        const ms = Date.parse(raw);
+        if (!Number.isFinite(ms)) {
+          res.status(400).json({ error: 'Invalid subscription end date' });
+          return;
+        }
+        updates.end_at = new Date(ms).toISOString();
+      }
+    }
+    const nextStartAt = updates.start_at !== undefined ? updates.start_at : round.start_at;
+    const nextEndAt = updates.end_at !== undefined ? updates.end_at : round.end_at;
+    if (nextStartAt && nextEndAt && Date.parse(nextEndAt) <= Date.parse(nextStartAt)) {
+      res.status(400).json({ error: 'Subscription end date must be after start date' });
+      return;
+    }
+    if (b.network_fee !== undefined) {
+      const v = Number(b.network_fee);
+      if (!Number.isFinite(v) || v < 0) {
+        res.status(400).json({ error: 'Network fee must be zero or positive' });
+        return;
+      }
+      updates.network_fee = Number(v.toFixed(2));
+    }
+    if (b.projected_win_payout !== undefined) {
+      const v = Number(b.projected_win_payout);
+      if (!Number.isFinite(v) || v <= 0) {
+        res.status(400).json({ error: 'Projected win payout must be positive' });
+        return;
+      }
+      updates.projected_win_payout = Number(v.toFixed(2));
+    }
+
+    const keys = Object.keys(updates);
+    if (!keys.length) {
+      res.status(400).json({ error: 'No supported configuration fields provided' });
+      return;
+    }
+
+    const setSql = keys.map((k) => `${k} = ?`).join(', ');
+    await db.prepare(`UPDATE presale_rounds SET ${setSql} WHERE id = ?`).run(...keys.map((k) => updates[k]), round.id);
+    await recordAdminAuditLog({
+      req,
+      actionType: 'IPO_ROUND_CONFIG_UPDATE',
+      targetType: 'presale_round',
+      targetId: round.id,
+      summary: `Updated ${keys.join(', ')} for ${round.token_symbol}`,
+    });
+
+    res.json({ round: await db.prepare('SELECT * FROM presale_rounds WHERE id = ?').get(round.id) });
   }));
 
   async function settlePresaleTicketInTx(ticket: any, round: any, result: 'WIN' | 'LOSS', winningNumber?: string | null) {

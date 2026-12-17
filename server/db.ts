@@ -918,6 +918,20 @@ export async function initDatabase(): Promise<void> {
       FOREIGN KEY (user_id) REFERENCES users(id)
     );
 
+    CREATE TABLE IF NOT EXISTS presale_purchases (
+      id TEXT PRIMARY KEY,
+      round_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      idempotency_key TEXT NOT NULL,
+      lots INTEGER NOT NULL,
+      principal_paid DOUBLE PRECISION NOT NULL,
+      fee_paid DOUBLE PRECISION NOT NULL,
+      total_paid DOUBLE PRECISION NOT NULL,
+      ticket_ids TEXT NOT NULL DEFAULT '[]',
+      created_at TEXT NOT NULL,
+      UNIQUE (user_id, idempotency_key)
+    );
+
     CREATE TABLE IF NOT EXISTS lucky_draws (
       id TEXT PRIMARY KEY,
       quarter_label TEXT NOT NULL,
@@ -1510,6 +1524,8 @@ export async function initDatabase(): Promise<void> {
   await ensureColumn('presale_rounds', 'listing_date', 'TEXT');
   await ensureColumn('presale_rounds', 'min_lots', 'INTEGER NOT NULL DEFAULT 1');
   await ensureColumn('presale_rounds', 'max_lots', 'INTEGER NOT NULL DEFAULT 500');
+  await ensureColumn('presale_rounds', 'start_at', 'TEXT');
+  await ensureColumn('presale_rounds', 'end_at', 'TEXT');
   await ensureColumn('presale_rounds', 'winning_number', 'TEXT');
   await ensureColumn('presale_tickets', 'ticket_numbers', 'TEXT');
 

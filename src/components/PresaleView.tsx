@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorPopupModal } from './ErrorPopup';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
 import type { PresaleRound, PresaleTicket, UserProfile } from '../types';
@@ -269,7 +269,7 @@ interface LotModalProps {
   onClose: () => void;
   onTrackAllotment: () => void;
   onBackToOverview: () => void;
-  onConfirm: (round: PresaleRound, lots: number) => Promise<ConfirmReceipt | null>;
+  onConfirm: (round: PresaleRound, lots: number, idempotencyKey?: string) => Promise<ConfirmReceipt | null>;
 }
 
 const LotApplyModal: React.FC<LotModalProps> = ({
@@ -298,10 +298,20 @@ const LotApplyModal: React.FC<LotModalProps> = ({
     return String(Number((Math.min(maxAllowed, Math.max(minLots, seeded)) * perLot).toFixed(2)));
   });
   const [receipt, setReceipt] = useState<ConfirmReceipt | null>(null);
+  const [reviewing, setReviewing] = useState(false);
+  const idemRef = useRef<string>('');
   const [copiedApp, setCopiedApp] = useState(false);
 
   const amount = Math.max(0, Number(amountText) || 0);
   const lots = perLot > 0 ? Math.floor(amount / perLot) : 0;
+  const applyLots = (next: number) =>
+    setAmountText(String(Number((Math.max(0, Math.min(maxAllowed, next)) * perLot).toFixed(2))));
+  const openReview = () => {
+    // Stable per purchase intent: retrying the confirm reuses the key (no double charge),
+    // while editing the lot count creates a new intent.
+    idemRef.current = `${r.id}:${lots}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`;
+    setReviewing(true);
+  };
   const lotValueTotal = lots * perLot;
   const feeTotal = lots * feePerLot;
   const totalCost = lotValueTotal + feeTotal;
@@ -486,6 +496,115 @@ const LotApplyModal: React.FC<LotModalProps> = ({
     );
   }
 
+  if (reviewing) {
+    return (
+      <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="ipo-review-title">
+        <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />
+        <div className="relative max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-white/[0.08] bg-[#0d0d0d] p-5 pb-7 shadow-2xl sm:max-w-md sm:rounded-3xl">
+          <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15 sm:hidden" />
+          <div className="flex items-center justify-between gap-3">
+            <h3 id="ipo-review-title" className="text-[16px] leading-[21px] font-bold text-on-surface">
+              Confirm Subscription
+            </h3>
+            <button
+              type="button"
+              onClick={() => setReviewing(false)}
+              aria-label="Back to edit"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.06] bg-[#171717] text-on-surface-variant hover:text-on-surface"
+            >
+              <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+            </button>
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#111111] p-3.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <CryptoIcon symbol={r.token_symbol} size="lg" />
+              <div className="min-w-0">
+                <h4 className="truncate text-[14px] leading-[19px] font-bold text-on-surface">
+                  {r.token_name} ({r.token_symbol})
+                </h4>
+                <p className="truncate text-[11px] leading-[15px] text-on-surface-variant font-mono-tabular">
+                  ${formatUsd(r.lot_price)} USDT / share · {formatUsd(lotSize, 0)} shares / lot
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 rounded-full bg-[#3FE397]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#3FE397]">
+              Live
+            </span>
+          </div>
+
+          <div className="mt-3 space-y-2 rounded-xl border border-white/[0.07] bg-[#111111] p-3.5 text-[12px] font-mono-tabular">
+            <div className="flex justify-between gap-2">
+              <span className="text-on-surface-variant">Lots</span>
+              <span className="font-semibold text-on-surface">{lots}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-on-surface-variant">Total Shares</span>
+              <span className="font-semibold text-on-surface">
+                {formatUsd(estTokens, 0)} {r.token_symbol}
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-on-surface-variant">Share Price</span>
+              <span className="text-on-surface">${formatUsd(r.lot_price)}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-on-surface-variant">Lot Value</span>
+              <span className="text-on-surface">${formatUsd(lotValueTotal)}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-on-surface-variant">Subscription Fee</span>
+              <span className="text-[#3FE397]">${formatUsd(feeTotal)}</span>
+            </div>
+            <div className="flex justify-between gap-2 border-t border-white/[0.06] pt-2 text-[13px]">
+              <span className="font-semibold text-on-surface">Total Payable</span>
+              <span className="font-bold text-[#F0B90B]">${formatUsd(totalCost)} USDT</span>
+            </div>
+            <div className="flex justify-between gap-2 border-t border-white/[0.06] pt-2">
+              <span className="text-on-surface-variant">Available Balance</span>
+              <span className="text-on-surface">${formatUsd(balance)}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-on-surface-variant">Remaining After</span>
+              <span className="font-semibold text-on-surface">${formatUsd(remainingBalance)} USDT</span>
+            </div>
+          </div>
+
+          {(totalCost > balance || !!invalidReason) && (
+            <div className="mt-3 flex items-start gap-1.5 rounded-lg border border-[#ff3b3b]/40 bg-[#ff3b3b]/10 px-2.5 py-2 text-[11px] leading-4 text-[#ff6b6b]">
+              <span className="material-symbols-outlined mt-px shrink-0 text-[14px] leading-none">error</span>
+              <span>
+                {totalCost > balance
+                  ? `Insufficient Main Balance. You need $${formatUsd(Math.max(0, totalCost - balance))} more USDT.`
+                  : invalidReason}
+              </span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            disabled={busy || !!invalidReason || lots < 1}
+            onClick={async () => {
+              const res = await onConfirm(r, lots, idemRef.current);
+              if (res) setReceipt(res);
+            }}
+            className="mt-4 flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-[#F0B90B] text-[14px] font-bold text-[#1a1200] transition-all hover:bg-[#FFD87F] active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
+          >
+            <span className="material-symbols-outlined text-[20px]">check_circle</span>
+            {busy ? 'Submitting…' : `Confirm & Subscribe ${formatUsd(totalCost)} USDT`}
+          </button>
+          <button
+            type="button"
+            onClick={() => setReviewing(false)}
+            className="mt-2 h-10 w-full rounded-xl border border-[#262626] bg-[#171717] text-[12px] font-semibold text-on-surface transition-colors hover:bg-[#262626]"
+          >
+            Back to Edit
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />
@@ -558,8 +677,34 @@ const LotApplyModal: React.FC<LotModalProps> = ({
             className="mt-1.5 h-12 w-full rounded-lg border border-white/[0.08] bg-[#111111] px-4 text-[17px] font-bold text-on-surface font-mono-tabular focus:border-[#F0B90B] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
           <p className="mt-1 text-[11px] leading-[15px] text-on-surface-variant">
-            Minimum lot: ${formatUsd(minLots * perLot)} · Network fee ${formatUsd(feePerLot)} per lot
+            Share price ${formatUsd(r.lot_price)} · {formatUsd(lotSize, 0)} shares/lot · Min lot ${formatUsd(minLots * perLot)} · Fee ${formatUsd(feePerLot)}/lot
           </p>
+        </div>
+
+        {/* Lot quantity selector */}
+        <div className="mt-2.5 flex items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-[#111111] px-3 py-2">
+          <span className="text-[12px] font-medium text-on-surface">Lots</span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Decrease lots"
+              disabled={lots <= 0}
+              onClick={() => applyLots(lots - 1)}
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#262626] bg-[#171717] text-on-surface hover:bg-[#262626] disabled:opacity-30"
+            >
+              <span className="material-symbols-outlined text-[16px]">remove</span>
+            </button>
+            <span className="min-w-[2ch] text-center text-[14px] font-bold text-on-surface font-mono-tabular">{lots}</span>
+            <button
+              type="button"
+              aria-label="Increase lots"
+              disabled={lots >= maxAllowed}
+              onClick={() => applyLots(lots + 1)}
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#262626] bg-[#171717] text-on-surface hover:bg-[#262626] disabled:opacity-30"
+            >
+              <span className="material-symbols-outlined text-[16px]">add</span>
+            </button>
+          </div>
         </div>
 
         {/* Quick amount chips */}
@@ -608,15 +753,21 @@ const LotApplyModal: React.FC<LotModalProps> = ({
           </div>
         </div>
 
-        {invalidReason && <p className="mt-3 text-[12px] font-medium text-[#F0B90B]">{invalidReason}</p>}
+        {totalCost > balance ? (
+          <div className="mt-3 flex items-start gap-1.5 rounded-lg border border-[#ff3b3b]/40 bg-[#ff3b3b]/10 px-2.5 py-2 text-[11px] leading-4 text-[#ff6b6b]">
+            <span className="material-symbols-outlined mt-px shrink-0 text-[14px] leading-none">error</span>
+            <span>
+              Insufficient Main Balance. You need ${formatUsd(Math.max(0, totalCost - balance))} more USDT.
+            </span>
+          </div>
+        ) : invalidReason ? (
+          <p className="mt-3 text-[12px] font-medium text-[#F0B90B]">{invalidReason}</p>
+        ) : null}
 
         <button
           type="button"
           disabled={busy || !!invalidReason}
-          onClick={async () => {
-            const res = await onConfirm(r, lots);
-            if (res) setReceipt(res);
-          }}
+          onClick={openReview}
           className="mt-4 flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-[#F0B90B] text-[14px] font-bold text-[#1a1200] transition-all hover:bg-[#FFD87F] active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
         >
           <span className="material-symbols-outlined text-[20px]">how_to_vote</span>
@@ -4165,7 +4316,11 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
     loadPresale().catch(() => {});
   }, []);
 
-  const handleBuyLots = async (round: PresaleRound, lotsCount: number): Promise<ConfirmReceipt | null> => {
+  const handleBuyLots = async (
+    round: PresaleRound,
+    lotsCount: number,
+    idempotencyKey?: string
+  ): Promise<ConfirmReceipt | null> => {
     setNotice(null);
     setBusyId(round.id);
     const lots = Math.max(1, Math.floor(lotsCount));
@@ -4174,7 +4329,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
     try {
       const res = await apiFetch<{ ticket?: PresaleTicket; tickets?: PresaleTicket[] }>('/api/presale/buy', {
         method: 'POST',
-        body: JSON.stringify({ round_id: round.id, lots_count: lots }),
+        body: JSON.stringify({ round_id: round.id, lots_count: lots, idempotency_key: idempotencyKey || undefined }),
       });
       setNotice({
         type: 'ok',
