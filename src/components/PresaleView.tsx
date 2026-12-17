@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorPopupModal } from './ErrorPopup';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
 import type { MarketPair, PresaleRound, PresaleTicket, UserProfile } from '../types';
@@ -134,133 +134,108 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
   const ended = isEndedStatus(r.status);
   const upcoming = r.status.toUpperCase() === 'UPCOMING';
   const perLot = perLotPriceOf(r);
-  const hardCap = Number(r.total_issue_size || 0) > 0 ? Number(r.total_issue_size) : r.total_lots * perLot;
   const demandPct = Number(r.total_lots) > 0 ? Math.min(100, (Number(r.sold_lots) / Number(r.total_lots)) * 100) : 0;
 
   return (
     <article
-      className={`rounded-3xl p-4 space-y-3.5 ${
+      className={`rounded-2xl p-4 flex flex-col gap-3 ${
         featured
-          ? 'border border-[#F0B90B]/60 bg-gradient-to-b from-[#171307] via-[#0d0d0d] to-[#0d0d0d] shadow-[0_0_24px_-6px_rgba(240,185,11,0.35),0_18px_36px_-24px_rgba(0,0,0,0.9)]'
-          : 'border border-white/[0.07] bg-[#0d0d0d]'
+          ? 'border border-[#F0B90B]/50 bg-[#111111]'
+          : 'border border-white/[0.07] bg-[#0f0f0f]'
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-3">
-          <CryptoIcon symbol={r.token_symbol} size="lg" />
+      {/* Header row */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <CryptoIcon symbol={r.token_symbol} size="md" />
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <h3 className="text-[16px] leading-[21px] font-bold text-on-surface truncate">{r.token_name}</h3>
-              <span className="px-1.5 py-0.5 rounded bg-surface-highest text-primary text-[11px] font-bold shrink-0">
-                {r.token_symbol}
-              </span>
+            <div className="flex items-center gap-2">
+              <h3 className="text-[15px] font-bold text-on-surface truncate">{r.token_name}</h3>
+              <span className="px-1.5 py-0.5 rounded bg-[#1d1f26] text-[#F0B90B] text-[10px] font-bold shrink-0">{r.token_symbol}</span>
             </div>
-            <p className="text-[12px] leading-[16px] text-on-surface-variant truncate">
-              {lotSizeOf(r)} {r.token_symbol} per lot
+            <p className="text-[11px] text-on-surface-variant mt-0.5">
+              {lotSizeOf(r)} {r.token_symbol} per lot · Lot-based token offering
             </p>
           </div>
         </div>
-        <span
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${
-            ended
-              ? 'bg-[#262626] text-on-surface-variant'
-              : upcoming
-                ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
-                : 'bg-[#3FE397]/15 text-[#3FE397]'
-          }`}
-        >
+        <span className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
+          ended ? 'bg-[#1d1f26] text-on-surface-variant'
+          : upcoming ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
+          : 'bg-[#3FE397]/15 text-[#3FE397]'
+        }`}>
           {!ended && !upcoming && <span className="w-1.5 h-1.5 rounded-full bg-[#3FE397] animate-pulse" />}
-          {featured && !ended && !upcoming ? 'Live' : ended ? 'Ended' : upcoming ? 'Upcoming' : 'Live'}
+          {ended ? 'Ended' : upcoming ? 'Upcoming' : 'Live'}
         </span>
       </div>
 
+      {/* Key stats row */}
+      <div className="grid grid-cols-2 gap-2 text-[12px] font-mono-tabular">
+        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
+          <div className="text-[10px] text-on-surface-variant mb-0.5">Share Price</div>
+          <div className="font-semibold text-on-surface">${formatUsd(r.lot_price)} <span className="text-on-surface-variant font-normal">USDT</span></div>
+        </div>
+        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
+          <div className="text-[10px] text-on-surface-variant mb-0.5">1 Lot ({lotSizeOf(r)} shares)</div>
+          <div className="font-semibold text-[#F0B90B]">${formatUsd(perLot)}</div>
+        </div>
+        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
+          <div className="text-[10px] text-on-surface-variant mb-0.5">Win Payout</div>
+          <div className="font-semibold text-[#3FE397]">${formatUsd(r.projected_win_payout)}</div>
+        </div>
+        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
+          <div className="text-[10px] text-on-surface-variant mb-0.5">Draw Date</div>
+          <div className="font-semibold text-on-surface">{formatShortDate(r.draw_date)}</div>
+        </div>
+      </div>
+
+      {/* Progress bar */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-[11px] font-mono-tabular">
+          <span className="text-on-surface-variant">{formatUsd(Number(r.sold_lots||0),0)} / {formatUsd(Number(r.total_lots||0),0)} lots</span>
+          <span className={`font-semibold ${demandPct >= 80 ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}>{demandPct.toFixed(0)}% Filled</span>
+        </div>
+        <div className="h-1.5 w-full rounded-full bg-[#1d1f26] overflow-hidden">
+          <div className="h-full rounded-full bg-gradient-to-r from-[#F0B90B] to-[#3FE397]" style={{ width: `${Math.max(2, demandPct)}%` }} />
+        </div>
+      </div>
+
+      {/* Countdown (live/upcoming only) */}
       {!ended && <EndedCountdown date={r.draw_date} upcoming={upcoming} />}
 
+      {/* Win number badge */}
       {r.winning_number && (
-        <div className="inline-flex items-center gap-2 rounded-lg border border-[#F0B90B]/40 bg-[#F0B90B]/10 px-2.5 py-1 text-[11px] font-mono-tabular text-[#F0B90B]">
+        <div className="inline-flex items-center gap-2 rounded-lg border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2.5 py-1.5 text-[11px] font-mono-tabular text-[#F0B90B]">
           Winning Draw · #{r.winning_number}
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-x-2 gap-y-3 bg-[#111111] border border-white/[0.05] rounded-xl p-3">
-        <SpecItem label="Unit Price" value={`$${formatUsd(r.lot_price)}`} icon="payments" />
-        <SpecItem label="Lot Size" value={`${lotSizeOf(r)} ${r.token_symbol}`} icon="layers" />
-        <SpecItem label="Lot Value" value={`$${formatUsd(perLot)}`} icon="attach_money" />
-        <SpecItem label="Open Date" value={formatShortDate(r.created_at)} icon="event" />
-        <SpecItem label="Ended Date" value={formatShortDate(r.draw_date)} icon="event_busy" />
-        <SpecItem label="Win Lot Price" value={`$${formatUsd(r.projected_win_payout)}`} accent icon="emoji_events" />
-      </div>
-
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-on-surface-variant">
-          <span>{formatUsd(Number(r.sold_lots || 0), 0)} / {formatUsd(Number(r.total_lots || 0), 0)} lots subscribed</span>
-          <span className={demandPct >= 100 ? 'text-[#3FE397] font-semibold' : 'text-[#F0B90B] font-semibold'}>
-            {demandPct.toFixed(1)}%
-          </span>
-        </div>
-        <div className="h-1.5 w-full rounded-full bg-[#171717] overflow-hidden">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-[#F0B90B] to-[#3FE397] transition-all"
-            style={{ width: `${demandPct}%` }}
-          />
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#F0B90B]/20 bg-gradient-to-r from-[#F0B90B]/[0.10] via-[#F0B90B]/[0.04] to-transparent px-3.5 py-3">
-        <span className="flex items-center gap-2.5 min-w-0">
-          <span className="inline-flex w-9 h-9 rounded-full bg-[#F0B90B]/15 border border-[#F0B90B]/25 items-center justify-center shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h0"/></svg>
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[10px] leading-[14px] font-bold uppercase tracking-[0.14em] text-[#F0B90B]/80">
-              Hard Cap
-            </span>
-            <span className="block text-[11px] leading-[14px] text-on-surface-variant truncate">Total Issue Size</span>
-          </span>
-        </span>
-        <span className="text-[17px] leading-[21px] font-bold font-mono-tabular text-[#F0B90B] shrink-0">
-          ${formatUsd(hardCap, 0)}
-        </span>
-      </div>
-
+      {/* My summary (ended) */}
       {ended && mySummary && mySummary.lots > 0 && (
-        <div className="flex items-center justify-between gap-2 text-[12px] bg-[#111111] border border-white/[0.05] rounded-xl px-3 py-2.5">
-          <span className="text-on-surface-variant">
-            Your lots <strong className="text-on-surface font-mono-tabular">{mySummary.lots}</strong>
-          </span>
-          {mySummary.winPayout > 0 ? (
-            <span className="font-semibold text-[#3FE397] font-mono-tabular">Won ${formatUsd(mySummary.winPayout)}</span>
-          ) : mySummary.refunded > 0 ? (
-            <span className="font-semibold text-[#F0B90B] font-mono-tabular">Refunded ${formatUsd(mySummary.refunded)}</span>
-          ) : (
-            <span className="text-on-surface-variant font-mono-tabular">Invested ${formatUsd(mySummary.committed)}</span>
-          )}
+        <div className="flex items-center justify-between gap-2 text-[12px] rounded-lg border border-white/[0.06] bg-[#161616] px-3 py-2.5 font-mono-tabular">
+          <span className="text-on-surface-variant">Your lots: <strong className="text-on-surface">{mySummary.lots}</strong></span>
+          {mySummary.winPayout > 0
+            ? <span className="font-semibold text-[#3FE397]">Won ${formatUsd(mySummary.winPayout)}</span>
+            : mySummary.refunded > 0
+              ? <span className="font-semibold text-[#F0B90B]">Refunded ${formatUsd(mySummary.refunded)}</span>
+              : <span className="text-on-surface-variant">Invested ${formatUsd(mySummary.committed)}</span>}
         </div>
       )}
 
+      {/* CTA */}
       {!ended && !upcoming && (
-        <button
-          type="button"
-          onClick={() => onApply(r)}
-          className="w-full h-12 rounded-2xl bg-gradient-to-b from-[#FFD87F] to-[#F0B90B] hover:brightness-105 active:scale-[0.99] transition-all text-[#1a1200] text-[14px] font-bold flex items-center justify-center gap-1.5 shadow-[0_10px_22px_-10px_rgba(240,185,11,0.55)]"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
-          Apply Lot (${formatUsd(perLot)} / Lot)
+        <button type="button" onClick={() => onApply(r)}
+          className="w-full h-11 rounded-xl bg-gradient-to-b from-[#FFD87F] to-[#F0B90B] text-[#1a1200] text-[13px] font-bold flex items-center justify-center gap-1.5 hover:brightness-105 active:scale-[0.99] transition-all shadow-[0_6px_18px_-8px_rgba(240,185,11,0.5)]">
+          Apply Lot · ${formatUsd(perLot)} / Lot
         </button>
       )}
       {upcoming && (
-        <button
-          type="button"
-          disabled
-          className="w-full h-11 rounded-xl bg-[#171717] border border-white/[0.06] text-on-surface-variant text-[14px] font-semibold flex items-center justify-center gap-1.5 cursor-not-allowed"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Opens Soon · Draw {formatShortDate(r.draw_date)}
+        <button type="button" disabled
+          className="w-full h-10 rounded-xl bg-[#161616] border border-white/[0.06] text-on-surface-variant text-[13px] font-semibold flex items-center justify-center cursor-not-allowed">
+          Opens Soon · {formatShortDate(r.draw_date)}
         </button>
       )}
       {ended && (
-        <div className="flex items-center justify-center gap-1.5 text-[12px] text-on-surface-variant py-0.5">
-          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
+        <div className="text-center text-[11px] text-on-surface-variant py-0.5">
           Subscription ended · {formatShortDate(r.draw_date)}
         </div>
       )}
@@ -269,12 +244,12 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
 };
 
 interface ConfirmReceipt {
-  ticketId?: string;
+  ticketId: string;
   createdAt?: string;
 }
 
 interface LotModalProps {
-  round: PresaleRound;
+  round: import('../types').PresaleRound;
   balance: number;
   accountId: string;
   busy: boolean;
@@ -282,7 +257,7 @@ interface LotModalProps {
   onClose: () => void;
   onTrackAllotment: () => void;
   onBackToOverview: () => void;
-  onConfirm: (round: PresaleRound, lots: number, idempotencyKey?: string) => Promise<ConfirmReceipt | null>;
+  onConfirm: (round: import('../types').PresaleRound, lots: number, idem: string) => Promise<ConfirmReceipt | null>;
 }
 
 const LotApplyModal: React.FC<LotModalProps> = ({
@@ -5728,7 +5703,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
       });
       await Promise.all([loadPresale(), onRefresh()]);
       return {
-        ticketId: res?.ticket?.id,
+        ticketId: res?.ticket?.id ?? '',
         createdAt: res?.ticket?.created_at,
       };
     } catch (err: any) {
