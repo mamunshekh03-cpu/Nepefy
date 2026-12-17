@@ -88,13 +88,13 @@ type NavKey = 'overview' | 'funding' | 'p2p' | 'spot' | 'market' | 'staking' | '
 
 const NAV_ITEMS: { key: NavKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
   { key: 'p2p', label: 'P2P Market', icon: Users },
   { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
   { key: 'staking', label: 'Yield Hub', icon: Layers },
   { key: 'presale', label: 'Token Launch', icon: Sparkles },
   { key: 'rewards', label: 'Jackpot', icon: Trophy },
   { key: 'referrals', label: 'Referral Rewards', icon: Gift },
+  { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
   { key: 'support', label: 'Support Chat', icon: Headphones },
 ];
 
@@ -1494,11 +1494,11 @@ export default function App() {
                     { key: 'overview', label: 'Overview', icon: LayoutDashboard },
                     { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
                     { key: 'p2p', label: 'P2P', icon: Users },
-                    { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
                     { key: 'staking', label: 'Yield Hub', icon: Layers },
                     { key: 'presale', label: 'Token Launch', icon: Sparkles },
                     { key: 'rewards', label: 'Jackpot', icon: Trophy },
                     { key: 'referrals', label: 'Referrals', icon: Gift },
+                    { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
                   ] as const
                 ).map((item) => {
                   const isActive = activeTab === item.key;
