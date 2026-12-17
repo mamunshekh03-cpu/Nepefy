@@ -783,7 +783,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const mobileAssetRows: Array<{ bucket: string; value: number }> = [
     { bucket: 'Spot Trading', value: spotTradingBalance },
     { bucket: 'Token Launch', value: presalePrincipal },
-    { bucket: 'Stake', value: activeStakePrincipal + Number(user.profit_balance || 0) },
+    { bucket: 'Yield Hub', value: activeStakePrincipal + Number(user.profit_balance || 0) },
     { bucket: 'Locked Funds', value: user.locked_balance },
     { bucket: 'Claimable', value: user.claimable_balance },
   ];
@@ -1029,7 +1029,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 const orderedItems: AssetRow[] = [
                   bucket('available', 'Available Balance', user.main_balance),
                   ...coinItems,
-                  bucket('stake', 'Stake', activeStakePrincipal),
+                  bucket('stake', 'Yield Hub', activeStakePrincipal),
                   bucket('ipo', 'Token Launch', presalePrincipal),
                   bucket('profit', 'Profit', profitBalance),
                   ...(user.locked_balance > 0
@@ -2258,7 +2258,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 {
                   key: 'desk-earn',
                   symbol: 'USDT',
-                  name: 'Staking & Token Launch Vaults',
+                  name: 'Yield Hub & Token Launch Vaults',
                   network: 'Locked Principal & Accrued Yield',
                   total: formatUsd(earnVal + presalePrincipal),
                   available: formatUsd(Number(user.profit_balance || 0)),
@@ -2332,7 +2332,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </span>
                 </div>
                 <p className="text-sm text-[#D3C5AC] text-pretty">
-                  Unified custody across Main Wallet, Spot Trading, Token Launch, and Staking Vaults.
+                  Unified custody across Main Wallet, Spot Trading, Token Launch, and Yield Hub Vaults.
                 </p>
               </div>
 
@@ -2483,7 +2483,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </div>
                   <div className="p-3 rounded-lg bg-[#0d0d0d] border border-[#262626]">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-[#9B8F79]">Earn &amp; Staking</span>
+                      <span className="text-[#9B8F79]">Earn &amp; Yield Hub</span>
                       <span className="text-[#FFD87F]">{pctEarn.toFixed(1)}%</span>
                     </div>
                     <div className="text-sm font-semibold text-[#E2E2EA] mt-1">
@@ -2570,7 +2570,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       { key: 'OVERVIEW', label: `All Assets (${deskRows.length})` },
                       { key: 'SPOT', label: 'Spot' },
                       { key: 'FUNDING', label: 'Funding / Main' },
-                      { key: 'EARN', label: 'Earn & Staking' },
+                      { key: 'EARN', label: 'Earn & Yield Hub' },
                     ] as const
                   ).map((tab) => {
                     const active = desktopAssetTab === tab.key;
@@ -2607,7 +2607,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       <th className="px-5 py-3">Coin / Account</th>
                       <th className="px-5 py-3 text-right">Total Balance</th>
                       <th className="px-5 py-3 text-right">Available</th>
-                      <th className="px-5 py-3 text-right">Locked / Staked</th>
+                      <th className="px-5 py-3 text-right">Locked / Yield Hub</th>
                       <th className="px-5 py-3 text-right">USD Valuation</th>
                       <th className="px-5 py-3 text-right">24h Change</th>
                       <th className="px-5 py-3 text-right">Actions</th>

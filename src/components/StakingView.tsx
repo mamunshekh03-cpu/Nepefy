@@ -444,7 +444,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
       });
       await Promise.all([loadPositions(), onRefresh()]);
     } catch (err: any) {
-      setNotice({ type: 'err', text: err.message || 'Stake subscription failed.' });
+      setNotice({ type: 'err', text: err.message || 'Yield Hub subscription failed.' });
     } finally {
       setBusy(false);
     }
@@ -621,7 +621,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
       <section className="hidden">
         <MCard highlighted className="!p-3">
           <div className="flex items-start justify-between gap-2">
-            <span className="text-[13px] font-medium text-[#94a3b8]">Active Stake Balance</span>
+            <span className="text-[13px] font-medium text-[#94a3b8]">Active Yield Hub Balance</span>
             <span className="shrink-0 rounded-md border border-[#F0B90B]/25 bg-[#F0B90B]/10 px-2 py-1 text-[10px] font-semibold text-[#F0B90B]">
               Up to {Math.max(...PACKAGES.map((p) => p.roi))}% APR
             </span>
@@ -703,7 +703,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#262626]">
               <Wallet className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
               <div>
-                <div className="text-[10px] text-[#9B8F79]">Active Staked</div>
+                <div className="text-[10px] text-[#9B8F79]">Active in Yield Hub</div>
                 <div className="text-[13px] font-bold text-[#E2E2EA] font-mono-tabular">
                   ${formatUsd(portfolioMetrics.activePrincipal)}
                 </div>
@@ -2077,7 +2077,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                       </div>
 
                       <div className="flex items-baseline justify-between mb-3">
-                        <span className="text-xs text-[#9B8F79]">Staked Principal</span>
+                        <span className="text-xs text-[#9B8F79]">Yield Hub Principal</span>
                         <span className="text-sm font-bold text-[#E2E2EA] font-mono-tabular">
                           ${formatUsd(pos.principal_amount)} USDT
                         </span>
@@ -2876,7 +2876,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     });
                     await Promise.all([loadPositions(), onRefresh()]);
                   } catch (err: any) {
-                    setNotice({ type: 'err', text: err.message || 'Stake subscription failed.' });
+                    setNotice({ type: 'err', text: err.message || 'Yield Hub subscription failed.' });
                     setInvestmentReviewOpen(false);
                   } finally {
                     setBusy(false);
@@ -3172,7 +3172,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                       onClick={() => setEmergencyTarget(null)}
                       className="px-4 py-2 text-xs font-medium text-[#D3C5AC] bg-[#171717] border border-[#262626] hover:bg-[#262626] hover:text-[#E2E2EA] rounded-lg"
                     >
-                      Keep Staked
+                      Keep in Yield Hub
                     </button>
                     <button
                       type="button"
