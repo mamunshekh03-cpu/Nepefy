@@ -5188,7 +5188,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
 
   const tabs: { key: TabKey; label: string; count?: number }[] = [
     { key: 'DASHBOARD', label: 'Overview' },
-    { key: 'CALENDAR', label: 'Calendar' },
     { key: 'BIDS', label: 'My Bids', count: tickets.filter((t) => t.result === 'PENDING').length },
     { key: 'UPCOMING', label: 'Upcoming', count: upcomingRounds.length },
     { key: 'ENDED', label: 'Past Track Record', count: endedRounds.length },
@@ -5452,10 +5451,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
         );
       })()}
 
-      {/* ================= CALENDAR ================= */}
-      {tab === 'CALENDAR' && (
-        <IpoCalendarView rounds={rounds} onSelectRound={(r) => setDetailRound(r)} />
-      )}
+      {/* ================= CALENDAR tab removed ================= */}
 
       {/* ================= MY BIDS ================= */}
       {tab === 'BIDS' && (
