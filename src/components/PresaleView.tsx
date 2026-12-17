@@ -2347,7 +2347,8 @@ const IpoSharesBoard: React.FC<{
   onApply: (r: PresaleRound, lots?: number) => void;
   onSelectRound: (r: PresaleRound) => void;
   onViewBids: () => void;
-}> = ({ rounds, tickets, balance, onApply, onSelectRound, onViewBids }) => {
+  tabsSlot?: React.ReactNode;
+}> = ({ rounds, tickets, balance, onApply, onSelectRound, onViewBids, tabsSlot }) => {
   const openRounds = rounds.filter((r) => r.status.toUpperCase() === 'OPEN');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [lots, setLots] = useState(1);
@@ -2445,6 +2446,7 @@ const IpoSharesBoard: React.FC<{
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-[4fr_4fr_3fr]">
       {/* Left column: live offerings list */}
       <section aria-label="Select a Token Launch offering" className="flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 lg:min-h-0 lg:overflow-y-auto">
+        {tabsSlot}
         <div className="flex items-center justify-between gap-2 pb-1">
           <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">Live Offerings</h2>
           <span className="rounded-full bg-[#F0B90B]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#F0B90B] font-mono-tabular">
@@ -5579,6 +5581,37 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
     { key: 'ENDED', label: 'Past Listings', count: endedRounds.length },
   ];
 
+  const renderTabSwitcher = (compact = false) => (
+    <div
+      className={`inline-flex items-center gap-1 p-1 rounded-2xl bg-[#0d0d0d] border border-white/[0.08] overflow-x-auto no-scrollbar shrink-0 max-w-full`}
+    >
+      {tabs.map((t) => {
+        const active = tab === t.key;
+        return (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setTab(t.key)}
+            className={`shrink-0 ${compact ? 'px-2.5 py-1.5 text-[11px]' : 'px-3.5 py-2 text-[12px]'} rounded-xl font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+              active
+                ? 'bg-gradient-to-b from-[#FFD87F] to-[#F0B90B] text-[#1a1200] shadow-[0_8px_20px_-12px_rgba(240,185,11,0.9)]'
+                : 'text-on-surface-variant hover:text-on-surface hover:bg-white/[0.04]'
+            }`}
+          >
+            {t.label}
+            {typeof t.count === 'number' && (
+              <span className={`inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                active ? 'bg-[#1a1200]/15 text-[#1a1200]' : 'bg-[#262626] text-on-surface-variant'
+              }`}>
+                {t.count}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   const headerMeta: Record<TabKey, { crumb: string; title: React.ReactNode; desc: string }> = {
     DASHBOARD: {
       crumb: 'Overview',
@@ -5662,33 +5695,8 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
             <p className="text-[12px] text-on-surface-variant mt-0.5">{head.desc}</p>
           </div>
 
-          {/* Tab switcher */}
-          <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-[#0d0d0d] border border-white/[0.08] overflow-x-auto no-scrollbar shrink-0 max-w-full">
-            {tabs.map((t) => {
-              const active = tab === t.key;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  onClick={() => setTab(t.key)}
-                  className={`shrink-0 px-3.5 py-2 rounded-xl text-[12px] font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                    active
-                      ? 'bg-gradient-to-b from-[#FFD87F] to-[#F0B90B] text-[#1a1200] shadow-[0_8px_20px_-12px_rgba(240,185,11,0.9)]'
-                      : 'text-on-surface-variant hover:text-on-surface hover:bg-white/[0.04]'
-                  }`}
-                >
-                  {t.label}
-                  {typeof t.count === 'number' && (
-                    <span className={`inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
-                      active ? 'bg-[#1a1200]/15 text-[#1a1200]' : 'bg-[#262626] text-on-surface-variant'
-                    }`}>
-                      {t.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          {/* Tab switcher (on desktop it lives inside the Live Offerings board) */}
+          <div className={`${tab === 'ACTIVE' ? 'lg:hidden' : ''} shrink-0 max-w-full`}>{renderTabSwitcher()}</div>
         </div>
 
         {/* Row 3: 4 KPI cards — only shown on DASHBOARD tab */}
@@ -5859,6 +5867,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
               onApply={(r, lots) => setApplyRequest({ round: r, initialLots: lots })}
               onSelectRound={(r) => setDetailRound(r)}
               onViewBids={() => setTab('BIDS')}
+              tabsSlot={renderTabSwitcher(true)}
             />
           </div>
         </>
