@@ -2453,63 +2453,23 @@ const IpoSharesBoard: React.FC<{
         </div>
         {openRounds.map((r) => {
           const isSel = r.id === selected.id;
-          const rPerLot = perLotPriceOf(r);
-          const rPct =
-            Number(r.total_lots) > 0 ? Math.min(100, (Number(r.sold_lots) / Number(r.total_lots)) * 100) : 0;
           return (
             <button
               key={r.id}
               type="button"
               onClick={() => setSelectedId(r.id)}
-              className={`relative flex items-start gap-2.5 rounded-xl p-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F0B90B] ${
+              className={`flex items-center justify-between gap-2 rounded-xl p-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F0B90B] ${
                 isSel
                   ? 'border-2 border-[#F0B90B] bg-[#171717]'
                   : 'border border-[#262626] bg-[#0d0d0d] hover:border-[#4A4D55]'
               }`}
             >
-              {isSel && (
-                <span
-                  aria-label="Selected"
-                  className="absolute right-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#F0B90B] text-[#1a1200]"
-                >
-                  <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m5 12 5 5L20 7" />
-                  </svg>
-                </span>
-              )}
-
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#111111]">
-                <CryptoIcon symbol={r.token_symbol} size="md" />
+              <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
+              <span className="inline-flex shrink-0 items-center justify-center text-[#3FE397]">
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m5 12 5 5L20 7" />
+                </svg>
               </span>
-
-              <div className="min-w-0 flex-1 pr-5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
-                  <span className={`shrink-0 text-[9px] font-semibold font-mono-tabular ${rPct >= 80 ? 'text-[#F0B90B]' : 'text-[#3FE397]'}`}>
-                    {rPct.toFixed(0)}% Filled
-                  </span>
-                </div>
-
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] leading-[12px] font-mono-tabular">
-                  <span className="text-on-surface-variant">Share <b className="font-semibold text-on-surface">${formatUsd(r.lot_price)}</b></span>
-                  <span className="text-on-surface-variant">Lot <b className="font-semibold text-[#F0B90B]">${formatUsd(rPerLot)}</b></span>
-                  <span className="text-on-surface-variant">Payout <b className="font-semibold text-[#3FE397]">${formatUsd(Number(r.projected_win_payout || 0))}</b></span>
-                  <span className="text-on-surface-variant">Fee <b className="font-semibold text-on-surface">${formatUsd(Number(r.network_fee || 0))}</b></span>
-                  <span className="text-on-surface-variant">Limit <b className="font-semibold text-on-surface">{Math.max(1, Math.floor(Number(r.min_lots || 1)))}–{maxLotsFor(r)}</b></span>
-                  <span className="text-on-surface-variant">Total <b className="font-semibold text-on-surface">{formatUsd(Number(r.total_lots) * lotSizeOf(r), 0)}</b></span>
-                </div>
-
-                <div className="mt-1 flex items-center justify-between text-[9px] leading-[12px]">
-                  <span className="text-on-surface-variant">Ends {formatShortDate(r.end_at || r.draw_date)}</span>
-                  <span className="text-on-surface-variant font-mono-tabular">
-                    {formatUsd(Number(r.sold_lots), 0)}/{formatUsd(Number(r.total_lots), 0)}
-                  </span>
-                </div>
-
-                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-[#262626]">
-                  <div className="h-full rounded-full bg-[#F0B90B]" style={{ width: `${Math.max(2, rPct)}%` }} />
-                </div>
-              </div>
             </button>
           );
         })}
