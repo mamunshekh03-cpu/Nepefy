@@ -2603,7 +2603,7 @@ const IpoSharesBoard: React.FC<{
       </section>
 
       {/* Overview + Subscribe */}
-      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[4fr_4fr_3fr]">
       {/* Left column: live offerings list */}
       <section aria-label="Select an IPO offering" className="flex flex-col gap-3">
         {openRounds.map((r) => {
@@ -2730,7 +2730,7 @@ const IpoSharesBoard: React.FC<{
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4">
             <div className="space-y-2.5 rounded-xl border border-[#262626] bg-[#111111] p-4">
               <div className="text-[12px] font-bold text-on-surface">Key Offering Terms</div>
               <div className="space-y-2 text-[11px]">
@@ -2741,8 +2741,8 @@ const IpoSharesBoard: React.FC<{
                   { label: 'Allocation Method', value: 'Guaranteed + Pro-Rata', accent: true },
                 ].map((row) => (
                   <div key={row.label} className="flex justify-between gap-2">
-                    <span className="text-on-surface-variant">{row.label}</span>
-                    <span className={`font-medium ${row.accent ? 'text-[#3FE397]' : 'text-on-surface'}`}>{row.value}</span>
+                    <span className="shrink-0 text-on-surface-variant">{row.label}</span>
+                    <span className={`whitespace-nowrap text-right font-medium ${row.accent ? 'text-[#3FE397]' : 'text-on-surface'}`}>{row.value}</span>
                   </div>
                 ))}
               </div>
@@ -2753,11 +2753,11 @@ const IpoSharesBoard: React.FC<{
               <div className="space-y-2 text-[11px]">
                 {timeline.map((row) => (
                   <div key={row.label} className="flex items-center justify-between gap-2">
-                    <span className={`flex items-center gap-2 ${row.tone}`}>
+                    <span className={`flex items-center gap-2 whitespace-nowrap ${row.tone}`}>
                       <span className={`h-2 w-2 rounded-full ${row.dot}`} />
                       {row.label}
                     </span>
-                    <span className="text-on-surface-variant font-mono-tabular">{formatShortDate(row.date)}</span>
+                    <span className="whitespace-nowrap text-on-surface-variant font-mono-tabular">{formatShortDate(row.date)}</span>
                   </div>
                 ))}
               </div>
