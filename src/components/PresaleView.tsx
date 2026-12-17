@@ -2603,9 +2603,9 @@ const IpoSharesBoard: React.FC<{
       </section>
 
       {/* Overview + Subscribe */}
-      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[4fr_4fr_3fr]">
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-[4fr_4fr_3fr]">
       {/* Left column: live offerings list */}
-      <section aria-label="Select an IPO offering" className="flex flex-col gap-3">
+      <section aria-label="Select an IPO offering" className="flex flex-col gap-3 lg:min-h-0 lg:overflow-y-auto">
         {openRounds.map((r) => {
           const isSel = r.id === selected.id;
           const rPerLot = perLotPriceOf(r);
