@@ -2625,9 +2625,9 @@ const IpoSharesBoard: React.FC<{
               {isSel && (
                 <span
                   aria-label="Selected"
-                  className="absolute -right-2 -top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-[#F0B90B] text-[#1a1200] shadow-[0_0_0_3px_#0d0d0d]"
+                  className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-[#F0B90B] text-[#1a1200] shadow-[0_0_0_3px_rgba(240,185,11,0.22)]"
                 >
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m5 12 5 5L20 7" />
                   </svg>
                 </span>
