@@ -2352,7 +2352,7 @@ const IpoSharesBoard: React.FC<{
   const upcomingList = rounds.filter((r) => r.status.toUpperCase() === 'UPCOMING');
   const endedList = rounds.filter((r) => isEndedStatus(r.status));
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [boardTab, setBoardTab] = useState<'ACTIVE' | 'UPCOMING' | 'LOTS' | 'ENDED'>('ACTIVE');
+  const [boardTab, setBoardTab] = useState<'ACTIVE' | 'UPCOMING' | 'LOTS' | 'ENDED' | 'BIDS'>('ACTIVE');
   const [lots, setLots] = useState(1);
   const [subFilter, setSubFilter] = useState('all');
 
@@ -2463,14 +2463,20 @@ const IpoSharesBoard: React.FC<{
       {/* Left column: live offerings list */}
       <section aria-label="Select a Token Launch offering" className="flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 lg:min-h-0 lg:overflow-y-auto">
         {(() => {
-          const boardTabs: { key: 'ACTIVE' | 'UPCOMING' | 'LOTS' | 'ENDED'; label: string; count: number }[] = [
+          const boardTabs: { key: 'ACTIVE' | 'UPCOMING' | 'LOTS' | 'ENDED' | 'BIDS'; label: string; count: number }[] = [
             { key: 'ACTIVE', label: 'Active', count: openRounds.length },
             { key: 'UPCOMING', label: 'Upcoming', count: upcomingList.length },
             { key: 'LOTS', label: 'Draw & Results', count: tickets.length },
             { key: 'ENDED', label: 'Ended', count: endedList.length },
+            { key: 'BIDS', label: 'My Bids', count: tickets.length },
           ];
-          const boardTitle =
-            boardTab === 'ACTIVE' ? 'Live Offerings' : boardTab === 'UPCOMING' ? 'Upcoming' : boardTab === 'LOTS' ? 'Draw & Results' : 'Past Listings';
+          const boardTitle = {
+            ACTIVE: 'Live Offerings',
+            UPCOMING: 'Upcoming',
+            LOTS: 'Draw & Results',
+            ENDED: 'Past Listings',
+            BIDS: 'My Bids',
+          }[boardTab];
           const boardCount = boardTabs.find((t) => t.key === boardTab)?.count ?? 0;
           return (
             <>
@@ -2610,6 +2616,42 @@ const IpoSharesBoard: React.FC<{
                       <span className="shrink-0 rounded-full bg-[#262626] px-2 py-0.5 text-[10px] font-bold uppercase text-on-surface-variant">
                         Ended
                       </span>
+                    </div>
+                  ))
+                ))}
+
+              {boardTab === 'BIDS' &&
+                (tickets.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-white/[0.1] p-4 text-center text-[11px] text-on-surface-variant">
+                    No bids yet. Subscribe to an offering to see your bids here.
+                  </p>
+                ) : (
+                  tickets.map((t) => (
+                    <div key={t.id} className="space-y-1 rounded-xl border border-[#262626] bg-[#0d0d0d] p-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <CryptoIcon symbol={t.token_symbol} size="sm" logoUrl={roundsById.get(t.round_id)?.logo_url} />
+                          <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{t.token_symbol}</span>
+                        </span>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            t.result === 'WIN'
+                              ? 'bg-[#3FE397]/15 text-[#3FE397]'
+                              : t.result === 'LOSS'
+                                ? 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
+                                : 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                          }`}
+                        >
+                          {t.result === 'WIN' ? 'Won' : t.result === 'LOSS' ? 'Refunded' : 'Pending'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[10px] leading-[13px] text-on-surface-variant font-mono-tabular">
+                        <span>
+                          {t.lots_count} lot{t.lots_count === 1 ? '' : 's'} · $
+                          {formatUsd(Number(t.principal_paid || 0) + Number(t.fee_paid || 0))}
+                        </span>
+                        <span>{formatShortDate(t.created_at)}</span>
+                      </div>
                     </div>
                   ))
                 ))}
