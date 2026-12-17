@@ -2508,7 +2508,10 @@ const IpoSharesBoard: React.FC<{
                           : 'border border-[#262626] bg-[#0d0d0d] hover:border-[#4A4D55]'
                       }`}
                     >
-                      <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
+                      <span className="flex min-w-0 items-center gap-2">
+                        <CryptoIcon symbol={r.token_symbol} size="sm" logoUrl={r.logo_url} />
+                        <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
+                      </span>
                       <span className="flex shrink-0 items-center gap-1.5">
                         <span className="rounded-full bg-[#3FE397]/15 px-2 py-0.5 text-[10px] font-bold uppercase text-[#3FE397]">
                           Open
@@ -2533,7 +2536,10 @@ const IpoSharesBoard: React.FC<{
                 ) : (
                   upcomingList.map((r) => (
                     <div key={r.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#262626] bg-[#0d0d0d] p-2.5">
-                      <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
+                      <span className="flex min-w-0 items-center gap-2">
+                        <CryptoIcon symbol={r.token_symbol} size="sm" logoUrl={r.logo_url} />
+                        <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
+                      </span>
                       <span className="shrink-0 rounded-full bg-[#F0B90B]/15 px-2 py-0.5 text-[10px] font-bold uppercase text-[#F0B90B]">
                         Upcoming
                       </span>
@@ -2549,12 +2555,15 @@ const IpoSharesBoard: React.FC<{
                 ) : (
                   tickets.map((t) => (
                     <div key={t.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#262626] bg-[#0d0d0d] p-2.5">
-                      <div className="min-w-0">
-                        <div className="truncate text-[12px] leading-[16px] font-bold text-on-surface">
-                          {t.token_symbol}
-                        </div>
-                        <div className="text-[10px] leading-[13px] text-on-surface-variant font-mono-tabular">
-                          {t.lots_count} lot{t.lots_count === 1 ? '' : 's'}
+                      <div className="flex min-w-0 items-center gap-2">
+                        <CryptoIcon symbol={t.token_symbol} size="sm" logoUrl={roundsById.get(t.round_id)?.logo_url} />
+                        <div className="min-w-0">
+                          <div className="truncate text-[12px] leading-[16px] font-bold text-on-surface">
+                            {t.token_symbol}
+                          </div>
+                          <div className="text-[10px] leading-[13px] text-on-surface-variant font-mono-tabular">
+                            {t.lots_count} lot{t.lots_count === 1 ? '' : 's'}
+                          </div>
                         </div>
                       </div>
                       <span
@@ -2580,7 +2589,10 @@ const IpoSharesBoard: React.FC<{
                 ) : (
                   endedList.map((r) => (
                     <div key={r.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#262626] bg-[#0d0d0d] p-2.5">
-                      <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
+                      <span className="flex min-w-0 items-center gap-2">
+                        <CryptoIcon symbol={r.token_symbol} size="sm" logoUrl={r.logo_url} />
+                        <span className="truncate text-[12px] leading-[16px] font-bold text-on-surface">{r.token_name}</span>
+                      </span>
                       <span className="shrink-0 rounded-full bg-[#262626] px-2 py-0.5 text-[10px] font-bold uppercase text-on-surface-variant">
                         Ended
                       </span>
