@@ -5867,25 +5867,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
 
   return (
 <div className="w-full pb-10 space-y-4 sm:space-y-5">
-      {/* ── Page banner ── */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-r from-[#1a1507] via-[#0d0d0d] to-[#0d0d0d] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#F0B90B]/10 blur-3xl" />
-        <div className="relative flex items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0B90B]/15 text-[#F0B90B]">
-            <TrendingUp className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-[13px] font-bold text-on-surface">IPO Presale</div>
-            <div className="text-[11px] text-on-surface-variant">Lot-based lottery allocations · instant refunds for unallocated lots</div>
-          </div>
-        </div>
-        <div className="relative flex flex-wrap items-center gap-2 text-[11px] font-mono-tabular">
-          <span className="rounded-full bg-[#3FE397]/15 px-2.5 py-1 font-bold text-[#3FE397]">{activeRounds.length} Live</span>
-          <span className="rounded-full bg-[#F0B90B]/15 px-2.5 py-1 font-bold text-[#F0B90B]">{upcomingRounds.length} Upcoming</span>
-          <span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-on-surface-variant">{endedRounds.length} Past</span>
-        </div>
-      </div>
-
       {/* ── Page header: breadcrumb · title · tabs · KPI cards ── */}
       <div className="space-y-3">
         {/* Row 1: breadcrumb */}
