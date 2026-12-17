@@ -2519,24 +2519,27 @@ const IpoSharesBoard: React.FC<{
               <span>{formatUsd(Number(selected.sold_lots || 0), 0)} / {formatUsd(Number(selected.total_lots || 0), 0)} Lots Filled</span>
               <span>Ends {formatShortDate(selected.end_at || selected.draw_date)}</span>
             </div>
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            <div className="space-y-1.5 pt-1 text-[11px]">
               {[
-                { label: 'Share Price', value: `$${formatUsd(selected.lot_price)} USDT` },
-                { label: 'Price per Lot', value: `$${formatUsd(perLot)}` },
-                { label: 'Shares per Lot', value: `${formatUsd(sharesPerLot, 0)} ${selected.token_symbol}` },
-                { label: 'Total Offering', value: `${formatUsd(Number(selected.total_lots) * sharesPerLot, 0)} ${selected.token_symbol}` },
-                { label: 'Payout per Win', value: `$${formatUsd(Number(selected.projected_win_payout || 0))}` },
-                { label: 'Subscription Fee', value: `$${formatUsd(feePerLot)}` },
-                { label: 'Min. Allocation', value: `${minLots} Lot${minLots === 1 ? '' : 's'} ($${formatUsd(minLots * perLot, 0)})` },
-                { label: 'Max. Allocation', value: `${maxLots} Lots ($${formatUsd(maxLots * perLot, 0)})` },
-                { label: 'Settlement Currency', value: 'USDT' },
-                { label: 'Lock-up Period', value: 'None' },
-                { label: 'Allocation Method', value: 'Guaranteed + Pro-Rata' },
-                { label: 'Subscription Ends', value: formatShortDate(selected.end_at || selected.draw_date) },
+                { label: 'Share Price', value: `$${formatUsd(selected.lot_price)} USDT`, dot: 'bg-[#3FE397]' },
+                { label: 'Price per Lot', value: `$${formatUsd(perLot)}`, dot: 'bg-[#3FE397]' },
+                { label: 'Shares per Lot', value: `${formatUsd(sharesPerLot, 0)} ${selected.token_symbol}`, dot: 'bg-[#3FE397]' },
+                { label: 'Total Offering', value: `${formatUsd(Number(selected.total_lots) * sharesPerLot, 0)} ${selected.token_symbol}`, dot: 'bg-[#3FE397]' },
+                { label: 'Payout per Win', value: `$${formatUsd(Number(selected.projected_win_payout || 0))}`, dot: 'bg-[#3FE397]' },
+                { label: 'Subscription Fee', value: `$${formatUsd(feePerLot)}`, dot: 'bg-[#3FE397]' },
+                { label: 'Min. Allocation', value: `${minLots} Lot${minLots === 1 ? '' : 's'} ($${formatUsd(minLots * perLot, 0)})`, dot: 'bg-[#F0B90B]' },
+                { label: 'Max. Allocation', value: `${maxLots} Lots ($${formatUsd(maxLots * perLot, 0)})`, dot: 'bg-[#F0B90B]' },
+                { label: 'Settlement Currency', value: 'USDT', dot: 'bg-[#4A4D55]' },
+                { label: 'Lock-up Period', value: 'None', dot: 'bg-[#4A4D55]' },
+                { label: 'Allocation Method', value: 'Guaranteed + Pro-Rata', dot: 'bg-[#4A4D55]' },
+                { label: 'Subscription Ends', value: formatShortDate(selected.end_at || selected.draw_date), dot: 'bg-[#4A4D55]' },
               ].map((row) => (
-                <div key={row.label} className="rounded-lg border border-[#262626] bg-[#0d0d0d] px-2.5 py-2">
-                  <div className="text-[9px] leading-[12px] text-on-surface-variant">{row.label}</div>
-                  <div className="truncate text-[11px] leading-[15px] font-semibold text-on-surface font-mono-tabular">{row.value}</div>
+                <div key={row.label} className="flex items-center justify-between gap-2">
+                  <span className="flex min-w-0 items-center gap-2 text-on-surface-variant">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${row.dot}`} />
+                    <span className="truncate">{row.label}</span>
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap font-medium text-on-surface font-mono-tabular">{row.value}</span>
                 </div>
               ))}
             </div>
