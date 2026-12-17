@@ -172,34 +172,30 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
       </div>
 
       {/* Key stats row */}
-      <div className="grid grid-cols-2 gap-2 text-[12px] font-mono-tabular">
-        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
-          <div className="text-[10px] text-on-surface-variant mb-0.5">Share Price</div>
-          <div className="font-semibold text-on-surface">${formatUsd(r.lot_price)} <span className="text-on-surface-variant font-normal">USDT</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-mono-tabular">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-on-surface-variant">Share:</span>
+          <span className="font-semibold text-on-surface">${formatUsd(r.lot_price)} <span className="text-on-surface-variant font-normal">USDT</span></span>
         </div>
-        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
-          <div className="text-[10px] text-on-surface-variant mb-0.5">1 Lot ({lotSizeOf(r)} shares)</div>
-          <div className="font-semibold text-[#F0B90B]">${formatUsd(perLot)}</div>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-on-surface-variant">Lot:</span>
+          <span className="font-semibold text-[#F0B90B]">${formatUsd(perLot)}</span>
         </div>
-        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
-          <div className="text-[10px] text-on-surface-variant mb-0.5">Win Payout</div>
-          <div className="font-semibold text-[#3FE397]">${formatUsd(r.projected_win_payout)}</div>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-on-surface-variant">Win:</span>
+          <span className="font-semibold text-[#3FE397]">${formatUsd(r.projected_win_payout)}</span>
         </div>
-        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
-          <div className="text-[10px] text-on-surface-variant mb-0.5">Draw Date</div>
-          <div className="font-semibold text-on-surface">{formatShortDate(r.draw_date)}</div>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-on-surface-variant">Draw:</span>
+          <span className="font-semibold text-on-surface">{formatShortDate(r.draw_date)}</span>
         </div>
-      </div>
-
-      {/* Entry Range & Demand row */}
-      <div className="grid grid-cols-2 gap-2 text-[12px] font-mono-tabular">
-        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
-          <div className="text-[10px] text-on-surface-variant mb-0.5">Entry Range</div>
-          <div className="font-semibold text-on-surface">{minLots}–{maxLots} lots</div>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-on-surface-variant">Range:</span>
+          <span className="font-semibold text-on-surface">{minLots}–{maxLots}</span>
         </div>
-        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
-          <div className="text-[10px] text-on-surface-variant mb-0.5">Demand</div>
-          <div className={`font-semibold ${demandPct >= 80 ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}>{demandPct.toFixed(1)}x</div>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-on-surface-variant">Demand:</span>
+          <span className={`font-semibold ${demandPct >= 80 ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}>{demandPct.toFixed(1)}x</span>
         </div>
       </div>
 
