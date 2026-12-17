@@ -1561,7 +1561,8 @@ const MobileIpoCard: React.FC<{ round: PresaleRound; onApply: (r: PresaleRound) 
 
 const DesktopUpcomingIpos: React.FC<{
   upcomingRounds: PresaleRound[];
-}> = ({ upcomingRounds }) => {
+  onBrowseLive: () => void;
+}> = ({ upcomingRounds, onBrowseLive }) => {
   const [query, setQuery] = useState('');
   const [reminders, setReminders] = useState<Record<string, boolean>>({});
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -1645,7 +1646,18 @@ const DesktopUpcomingIpos: React.FC<{
 
       {/* Featured next launch */}
       {!featured && upcomingRounds.length === 0 && (
-        <EmptyCard text="No upcoming IPOs right now. New offerings will appear here before their subscription opens." />
+        <EmptyCard
+          text="No upcoming IPOs right now. New offerings will appear here before their subscription opens."
+          action={
+            <button
+              type="button"
+              onClick={onBrowseLive}
+              className="rounded-lg bg-[#F0B90B] px-4 py-2 text-[12px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
+            >
+              Browse Live Offerings
+            </button>
+          }
+        />
       )}
       {featured && (
         <section className="flex flex-col justify-between gap-6 rounded-xl border border-[#F0B90B]/40 bg-[#171717] p-6 xl:flex-row xl:items-center">
@@ -5879,7 +5891,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
             />
           </div>
           <div className="hidden lg:block">
-            <DesktopUpcomingIpos upcomingRounds={upcomingRounds} />
+            <DesktopUpcomingIpos upcomingRounds={upcomingRounds} onBrowseLive={() => setTab('ACTIVE')} />
           </div>
         </>
       )}
