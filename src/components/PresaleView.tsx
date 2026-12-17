@@ -1415,6 +1415,527 @@ const MobileIpoCard: React.FC<{ round: PresaleRound; onApply: (r: PresaleRound) 
   );
 };
 
+const DesktopIpoSharesBoard: React.FC<{
+  rounds: PresaleRound[];
+  tickets: PresaleTicket[];
+  balance: number;
+  onApply: (r: PresaleRound, lots?: number) => void;
+  onSelectRound: (r: PresaleRound) => void;
+  onViewBids: () => void;
+}> = ({ rounds, tickets, balance, onApply, onSelectRound, onViewBids }) => {
+  const openRounds = rounds.filter((r) => r.status.toUpperCase() === 'OPEN');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [lots, setLots] = useState(1);
+  const [subFilter, setSubFilter] = useState('all');
+
+  const selected = openRounds.find((r) => r.id === selectedId) || openRounds[0] || null;
+
+  useEffect(() => {
+    setLots(1);
+  }, [selected?.id]);
+
+  const roundsById = useMemo(() => new Map(rounds.map((r) => [r.id, r])), [rounds]);
+
+  if (!selected) {
+    return (
+      <EmptyCard text="No live IPO offerings right now. Check the Upcoming tab for the next subscription window." />
+    );
+  }
+
+  const sharesPerLot = lotSizeOf(selected);
+  const perLot = perLotPriceOf(selected);
+  const feePerLot = Number(selected.network_fee || 0);
+  const minLots = Math.max(1, Math.floor(Number(selected.min_lots || 1)) || 1);
+  const maxLots = Math.max(minLots, maxLotsFor(selected) || minLots);
+  const safeLots = Math.max(minLots, Math.min(maxLots, lots));
+  const totalShares = safeLots * sharesPerLot;
+  const lotValue = safeLots * perLot;
+  const feeTotal = safeLots * feePerLot;
+  const totalPayable = lotValue + feeTotal;
+  const insufficient = totalPayable > balance;
+  const soldPct =
+    Number(selected.total_lots) > 0
+      ? Math.min(100, (Number(selected.sold_lots) / Number(selected.total_lots)) * 100)
+      : 0;
+
+  const tickers = Array.from(new Set(tickets.map((t) => t.token_symbol).filter(Boolean)));
+  const visibleTickets = tickets.filter((t) => subFilter === 'all' || t.token_symbol === subFilter);
+  const totalCommitted = tickets.reduce(
+    (s, t) => s + Number(t.principal_paid || 0) + Number(t.fee_paid || 0),
+    0
+  );
+
+  const applyLots = (n: number) => setLots(Math.max(minLots, Math.min(maxLots, Math.floor(n) || minLots)));
+
+  const ticketStatus = (t: PresaleTicket) =>
+    t.result === 'WIN'
+      ? { label: 'Allotted', cls: 'bg-[#3FE397]/15 text-[#3FE397]' }
+      : t.result === 'LOSS'
+        ? { label: 'Refunded', cls: 'bg-[#262626] text-on-surface-variant' }
+        : { label: 'Pending', cls: 'bg-[#F0B90B]/15 text-[#F0B90B]' };
+
+  const kpis = [
+    { icon: 'sell', label: 'Share Price', value: `$${formatUsd(selected.lot_price)}`, unit: 'USDT' },
+    { icon: 'layers', label: '1 Lot =', value: formatUsd(sharesPerLot, 0), unit: 'Shares' },
+    { icon: 'calculate', label: 'Price per Lot', value: `$${formatUsd(perLot)}`, unit: 'USDT' },
+    {
+      icon: 'calendar_month',
+      label: 'Subscription Period',
+      value: `${formatShortDate(selected.start_at || selected.created_at)} – ${formatShortDate(selected.end_at || selected.draw_date)}`,
+      unit: '',
+    },
+  ];
+
+  const timeline = [
+    { label: 'Subscription Open', date: selected.start_at || selected.created_at, tone: 'text-[#3FE397]', dot: 'bg-[#3FE397]' },
+    { label: 'Subscription Close', date: selected.end_at || selected.draw_date, tone: 'text-[#F0B90B]', dot: 'bg-[#F0B90B]' },
+    { label: 'Share Allocation', date: selected.draw_date, tone: 'text-on-surface-variant', dot: 'bg-[#4A4D55]' },
+    { label: 'Public Trading', date: selected.listing_date || selected.draw_date, tone: 'text-on-surface-variant', dot: 'bg-[#4A4D55]' },
+  ];
+
+  return (
+    <div className="space-y-5">
+      {/* Hero heading */}
+      <section className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-[12px] text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px]">home</span>
+            <span>Investment</span>
+            <span>&gt;</span>
+            <span className="text-[#F0B90B]">IPO Shares</span>
+          </div>
+          <h1 className="text-[30px] leading-[38px] font-bold tracking-tight text-on-surface">
+            IPO <span className="text-[#F0B90B]">Shares</span>
+          </h1>
+          <p className="text-[13px] leading-[18px] text-on-surface-variant">
+            {openRounds.length} active offering{openRounds.length === 1 ? ' is' : 's are'} live. Pick any card below to
+            inspect details and subscribe without scrolling.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-4 py-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F0B90B] text-[#1a1200]">
+            <span className="material-symbols-outlined text-[22px]">rocket_launch</span>
+          </span>
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Live Launchpad</div>
+            <div className="text-[15px] leading-[20px] font-bold text-[#F0B90B]">
+              {openRounds.length} Offering{openRounds.length === 1 ? '' : 's'} Open Now
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Offering selector cards */}
+      <section aria-label="Select an IPO offering" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        {openRounds.map((r) => {
+          const isSel = r.id === selected.id;
+          const rPerLot = perLotPriceOf(r);
+          const rPct =
+            Number(r.total_lots) > 0 ? Math.min(100, (Number(r.sold_lots) / Number(r.total_lots)) * 100) : 0;
+          return (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => setSelectedId(r.id)}
+              className={`flex flex-col gap-3 rounded-xl p-4 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F0B90B] ${
+                isSel
+                  ? 'border-2 border-[#F0B90B] bg-[#171717]'
+                  : 'border border-[#262626] bg-[#0d0d0d] hover:border-[#4A4D55]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <CryptoIcon symbol={r.token_symbol} size="md" />
+                  <div className="min-w-0">
+                    <h2 className="truncate text-[14px] leading-[19px] font-bold text-on-surface">{r.token_name}</h2>
+                    <span className="text-[10px] leading-[13px] text-on-surface-variant">
+                      {r.token_symbol} • Token Launch
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    isSel
+                      ? 'bg-[#F0B90B] text-[#1a1200]'
+                      : rPct >= 80
+                        ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                        : 'bg-[#3FE397]/15 text-[#3FE397]'
+                  }`}
+                >
+                  {isSel ? 'Selected' : `${rPct.toFixed(0)}% Filled`}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-2 font-mono-tabular">
+                <div>
+                  <div className="text-[10px] leading-[13px] text-on-surface-variant">Share Price</div>
+                  <div className="text-[13px] font-semibold text-on-surface">${formatUsd(r.lot_price)}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] leading-[13px] text-on-surface-variant">1 Lot ({formatUsd(lotSizeOf(r), 0)})</div>
+                  <div className="text-[13px] font-semibold text-[#F0B90B]">${formatUsd(rPerLot)}</div>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] leading-[13px]">
+                  <span className="text-[#3FE397]">{rPct.toFixed(0)}% Filled</span>
+                  <span className="text-on-surface-variant">Ends {formatShortDate(r.end_at || r.draw_date)}</span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
+                  <div className="h-full rounded-full bg-[#F0B90B]" style={{ width: `${Math.max(2, rPct)}%` }} />
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </section>
+
+      {/* KPI row for the selected offering */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map((k) => (
+          <div
+            key={k.label}
+            className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+              <span className="material-symbols-outlined text-[20px]">{k.icon}</span>
+            </span>
+            <div className="min-w-0">
+              <span className="block text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
+              <div className="truncate text-[18px] leading-[24px] font-bold text-on-surface font-mono-tabular">
+                {k.value}{' '}
+                {k.unit && <span className="text-[10px] font-medium text-on-surface-variant">{k.unit}</span>}
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* Overview + Subscribe */}
+      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {/* Left: offering overview */}
+        <div className="flex flex-col gap-5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <CryptoIcon symbol={selected.token_symbol} size="md" />
+              <div>
+                <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">
+                  {selected.token_name} ({selected.token_symbol}) — Overview
+                </h2>
+                <p className="text-[11px] leading-[15px] text-on-surface-variant">
+                  {selected.token_symbol} • Token Launch • {selected.status}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSelectRound(selected)}
+              className="rounded-full border border-[#3FE397]/30 bg-[#3FE397]/15 px-3 py-1 text-[10px] font-semibold text-[#3FE397] hover:bg-[#3FE397]/25"
+            >
+              Subscription Active · Details
+            </button>
+          </div>
+
+          <p className="text-[12px] leading-[18px] text-on-surface-variant">
+            Subscribe to {selected.token_name} shares at ${formatUsd(selected.lot_price)} per share.{' '}
+            {formatUsd(sharesPerLot, 0)} shares per lot, {minLots}–{maxLots} lots per application. Winning lots are
+            credited after the draw; non-winning principal is refunded.
+          </p>
+
+          <div className="space-y-2.5 rounded-xl border border-[#262626] bg-[#111111] p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[12px] text-on-surface-variant">Subscription Progress</span>
+              <span className="text-[13px] font-bold text-[#F0B90B] font-mono-tabular">
+                {soldPct.toFixed(0)}% Subscribed
+              </span>
+            </div>
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#262626]">
+              <div className="h-full rounded-full bg-[#F0B90B] transition-all duration-300" style={{ width: `${Math.max(2, soldPct)}%` }} />
+            </div>
+            <div className="grid grid-cols-3 gap-3 pt-1">
+              <div>
+                <div className="text-[10px] leading-[13px] text-on-surface-variant">Total Offering</div>
+                <div className="text-[12px] font-semibold text-on-surface font-mono-tabular">
+                  {formatUsd(Number(selected.total_lots) * sharesPerLot, 0)} {selected.token_symbol}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] leading-[13px] text-on-surface-variant">Min. Allocation</div>
+                <div className="text-[12px] font-semibold text-on-surface font-mono-tabular">
+                  {minLots} Lot{minLots === 1 ? '' : 's'} (${formatUsd(minLots * perLot, 0)})
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] leading-[13px] text-on-surface-variant">Max. Allocation</div>
+                <div className="text-[12px] font-semibold text-on-surface font-mono-tabular">
+                  {maxLots} Lots (${formatUsd(maxLots * perLot, 0)})
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-2.5 rounded-xl border border-[#262626] bg-[#111111] p-4">
+              <div className="text-[12px] font-bold text-on-surface">Key Offering Terms</div>
+              <div className="space-y-2 text-[11px]">
+                {[
+                  { label: 'Settlement Currency', value: 'USDT', accent: false },
+                  { label: 'Shares per Lot', value: `${formatUsd(sharesPerLot, 0)} ${selected.token_symbol}`, accent: false },
+                  { label: 'Lock-up Period', value: 'None (Trade at Listing)', accent: false },
+                  { label: 'Allocation Method', value: 'Guaranteed + Pro-Rata', accent: true },
+                ].map((row) => (
+                  <div key={row.label} className="flex justify-between gap-2">
+                    <span className="text-on-surface-variant">{row.label}</span>
+                    <span className={`font-medium ${row.accent ? 'text-[#3FE397]' : 'text-on-surface'}`}>{row.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2.5 rounded-xl border border-[#262626] bg-[#111111] p-4">
+              <div className="text-[12px] font-bold text-on-surface">Launch Timeline</div>
+              <div className="space-y-2 text-[11px]">
+                {timeline.map((row) => (
+                  <div key={row.label} className="flex items-center justify-between gap-2">
+                    <span className={`flex items-center gap-2 ${row.tone}`}>
+                      <span className={`h-2 w-2 rounded-full ${row.dot}`} />
+                      {row.label}
+                    </span>
+                    <span className="text-on-surface-variant font-mono-tabular">{formatShortDate(row.date)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: subscribe form */}
+        <div className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">Subscribe to IPO</h2>
+              <p className="text-[11px] leading-[15px] text-on-surface-variant">
+                Applying for <span className="font-semibold text-[#F0B90B]">{selected.token_name} ({selected.token_symbol})</span>
+              </p>
+            </div>
+            <span className="rounded-lg border border-[#F0B90B]/40 bg-[#F0B90B]/15 px-3 py-1 text-[12px] font-semibold text-[#F0B90B]">
+              {selected.token_symbol}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between rounded-lg border border-[#262626] bg-[#111111] px-3.5 py-3">
+            <span className="text-[11px] text-on-surface-variant">Available Balance</span>
+            <span className="text-[13px] font-semibold text-[#F0B90B] font-mono-tabular">${formatUsd(balance)} USDT</span>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="desk-lot-input" className="text-[12px] font-medium text-on-surface">
+                Number of Lots
+              </label>
+              <span className="text-[10px] text-on-surface-variant">
+                1 Lot = {formatUsd(sharesPerLot, 0)} Shares (${formatUsd(perLot)})
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Decrease lots"
+                onClick={() => applyLots(safeLots - 1)}
+                disabled={safeLots <= minLots}
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface transition-colors hover:border-[#F0B90B] disabled:opacity-30"
+              >
+                <span className="material-symbols-outlined text-[20px]">remove</span>
+              </button>
+              <input
+                id="desk-lot-input"
+                type="number"
+                min={minLots}
+                max={maxLots}
+                value={safeLots}
+                onChange={(e) => applyLots(Number(e.target.value))}
+                className="h-11 min-w-0 flex-1 rounded-lg border border-[#262626] bg-[#111111] text-center text-[16px] font-bold text-on-surface font-mono-tabular focus:border-[#F0B90B] focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+              <button
+                type="button"
+                aria-label="Increase lots"
+                onClick={() => applyLots(safeLots + 1)}
+                disabled={safeLots >= maxLots}
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface transition-colors hover:border-[#F0B90B] disabled:opacity-30"
+              >
+                <span className="material-symbols-outlined text-[20px]">add</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-4 gap-2 pt-1">
+              {[1, 2, 5, 10]
+                .filter((n) => n >= minLots && n <= maxLots)
+                .map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => applyLots(n)}
+                    className={`rounded-lg py-1.5 text-[10px] font-semibold transition-colors ${
+                      safeLots === n
+                        ? 'border border-[#F0B90B]/50 bg-[#262626] text-[#F0B90B]'
+                        : 'border border-[#262626] bg-[#171717] text-on-surface-variant hover:border-[#F0B90B] hover:text-[#F0B90B]'
+                    }`}
+                  >
+                    {n} Lot{n === 1 ? '' : 's'}
+                  </button>
+                ))}
+            </div>
+          </div>
+
+          <div className="space-y-2.5 rounded-xl border border-[#262626] bg-[#111111] p-4">
+            <div className="flex justify-between text-[11px]">
+              <span className="text-on-surface-variant">Total Shares</span>
+              <span className="font-semibold text-on-surface font-mono-tabular">
+                {formatUsd(totalShares, 0)} {selected.token_symbol}
+              </span>
+            </div>
+            <div className="flex justify-between text-[11px]">
+              <span className="text-on-surface-variant">Lot Value ({safeLots} × ${formatUsd(perLot)})</span>
+              <span className="text-on-surface font-mono-tabular">${formatUsd(lotValue)}</span>
+            </div>
+            <div className="flex justify-between text-[11px]">
+              <span className="text-on-surface-variant">Subscription Fee</span>
+              <span className="font-medium text-[#3FE397] font-mono-tabular">
+                {feeTotal > 0 ? `$${formatUsd(feeTotal)}` : '$0.00 (Free)'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between border-t border-white/[0.06] pt-2">
+              <span className="text-[13px] font-semibold text-on-surface">Total Payable</span>
+              <span className="text-[18px] leading-[24px] font-bold text-[#F0B90B] font-mono-tabular">
+                ${formatUsd(totalPayable)} USDT
+              </span>
+            </div>
+          </div>
+
+          {insufficient && (
+            <div className="flex items-start gap-1.5 rounded-lg border border-[#ff3b3b]/40 bg-[#ff3b3b]/10 px-2.5 py-2 text-[11px] leading-4 text-[#ff6b6b]">
+              <span className="material-symbols-outlined mt-px shrink-0 text-[14px] leading-none">error</span>
+              <span>
+                Insufficient Main Balance. You need ${formatUsd(Math.max(0, totalPayable - balance))} more USDT.
+              </span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            disabled={insufficient}
+            onClick={() => onApply(selected, safeLots)}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F0B90B] px-5 py-3.5 text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F] disabled:pointer-events-none disabled:opacity-40"
+          >
+            <span className="material-symbols-outlined text-[20px]">check_circle</span>
+            Subscribe to {selected.token_name}
+          </button>
+        </div>
+      </section>
+
+      {/* My IPO subscriptions */}
+      <section className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">My IPO Subscriptions</h2>
+            <p className="text-[11px] leading-[15px] text-on-surface-variant">
+              Track your applications across all active IPO launches in one place.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {['all', ...tickers].map((tk) => (
+              <button
+                key={tk}
+                type="button"
+                onClick={() => setSubFilter(tk)}
+                className={`rounded-full px-3 py-1 text-[10px] font-semibold transition-colors ${
+                  subFilter === tk
+                    ? 'bg-[#F0B90B] text-[#1a1200]'
+                    : 'border border-[#262626] bg-[#171717] text-on-surface-variant hover:text-[#F0B90B]'
+                }`}
+              >
+                {tk === 'all' ? 'All' : tk}
+              </button>
+            ))}
+            <span className="rounded-full border border-[#262626] bg-[#171717] px-3 py-1 text-[10px] text-on-surface-variant">
+              Total: <strong className="text-[#F0B90B] font-mono-tabular">${formatUsd(totalCommitted)}</strong>
+            </span>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[#262626] text-[10px] uppercase tracking-wider text-on-surface-variant">
+                <th className="py-3 pr-4 font-medium">Order ID</th>
+                <th className="px-4 py-3 font-medium">IPO Offering</th>
+                <th className="px-4 py-3 font-medium">Lots</th>
+                <th className="px-4 py-3 font-medium">Shares</th>
+                <th className="px-4 py-3 font-medium">Amount (USDT)</th>
+                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="py-3 pl-4 text-right font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#262626]/60 text-[11px]">
+              {visibleTickets.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-[11px] text-on-surface-variant">
+                    No IPO subscriptions yet. Subscribe above to see your applications here.
+                  </td>
+                </tr>
+              ) : (
+                visibleTickets.slice(0, 12).map((t) => {
+                  const r = roundsById.get(t.round_id);
+                  const st = ticketStatus(t);
+                  const shares = Number(t.lots_count || 0) * Number(t.tokens_per_lot || 0);
+                  const amount = Number(t.principal_paid || 0) + Number(t.fee_paid || 0);
+                  return (
+                    <tr key={t.id}>
+                      <td className="py-3.5 pr-4 font-medium text-on-surface font-mono-tabular">
+                        #{t.id.replace(/[^A-Z0-9]/gi, '').slice(-6).toUpperCase()}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-[#F0B90B]" />
+                          <span className="font-medium text-on-surface">{r?.token_name || t.token_name || t.token_symbol}</span>
+                          <span className="rounded bg-[#262626] px-1.5 py-0.5 text-[9px] text-on-surface-variant">
+                            {t.token_symbol}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-on-surface">
+                        {t.lots_count} Lot{Number(t.lots_count) === 1 ? '' : 's'}
+                      </td>
+                      <td className="px-4 py-3.5 text-on-surface font-mono-tabular">
+                        {formatUsd(shares, 0)} {t.token_symbol}
+                      </td>
+                      <td className="px-4 py-3.5 font-medium text-[#F0B90B] font-mono-tabular">${formatUsd(amount)}</td>
+                      <td className="px-4 py-3.5 text-on-surface-variant font-mono-tabular">
+                        {formatShortDate(t.created_at)}
+                      </td>
+                      <td className="py-3.5 pl-4 text-right">
+                        <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${st.cls}`}>{st.label}</span>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <button
+          type="button"
+          onClick={onViewBids}
+          className="self-end text-[11px] font-semibold text-[#F0B90B] hover:underline"
+        >
+          View all bids →
+        </button>
+      </section>
+    </div>
+  );
+};
+
 const IpoOverviewDashboard: React.FC<{
   activeRounds: PresaleRound[];
   upcomingRounds: PresaleRound[];
@@ -4589,12 +5110,15 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
             />
           </div>
           <div className="hidden lg:block space-y-3">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#3FE397] animate-pulse" />
-              <h2 className="text-[15] leading-[20px] font-bold text-on-surface">Active IPOs</h2>
-              <span className="text-[12px] text-on-surface-variant font-mono-tabular">({activeRounds.length})</span>
-            </div>
-            {renderRoundList(activeRounds, 'ACTIVE')}
+
+            <DesktopIpoSharesBoard
+              rounds={[...activeRounds, ...upcomingRounds, ...endedRounds]}
+              tickets={tickets}
+              balance={Number(user.main_balance || 0)}
+              onApply={(r, lots) => setApplyRequest({ round: r, initialLots: lots })}
+              onSelectRound={(r) => setDetailRound(r)}
+              onViewBids={() => setTab('BIDS')}
+            />
           </div>
         </>
       )}

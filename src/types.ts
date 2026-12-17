@@ -556,6 +556,8 @@ export interface PresaleRound {
   total_lots: number;
   sold_lots: number;
   draw_date: string;
+  start_at?: string | null;
+  end_at?: string | null;
   status: string;
   created_at: string;
   face_value?: number;
