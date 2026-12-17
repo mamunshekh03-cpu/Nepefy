@@ -134,6 +134,9 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
   const ended = isEndedStatus(r.status);
   const upcoming = r.status.toUpperCase() === 'UPCOMING';
   const perLot = perLotPriceOf(r);
+  const lotSize = lotSizeOf(r);
+  const minLots = Math.max(1, Math.floor(Number(r.min_lots || 1)) || 1);
+  const maxLots = maxLotsFor(r);
   const demandPct = Number(r.total_lots) > 0 ? Math.min(100, (Number(r.sold_lots) / Number(r.total_lots)) * 100) : 0;
 
   return (
@@ -185,6 +188,18 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
         <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
           <div className="text-[10px] text-on-surface-variant mb-0.5">Draw Date</div>
           <div className="font-semibold text-on-surface">{formatShortDate(r.draw_date)}</div>
+        </div>
+      </div>
+
+      {/* Entry Range & Demand row */}
+      <div className="grid grid-cols-2 gap-2 text-[12px] font-mono-tabular">
+        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
+          <div className="text-[10px] text-on-surface-variant mb-0.5">Entry Range</div>
+          <div className="font-semibold text-on-surface">{minLots}–{maxLots} lots</div>
+        </div>
+        <div className="rounded-lg bg-[#161616] border border-white/[0.05] px-3 py-2">
+          <div className="text-[10px] text-on-surface-variant mb-0.5">Demand</div>
+          <div className={`font-semibold ${demandPct >= 80 ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}>{demandPct.toFixed(1)}x</div>
         </div>
       </div>
 
