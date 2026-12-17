@@ -616,7 +616,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
     : '—';
 
   return (
-    <div className="space-y-4 bg-black text-[#e2e2ea]">
+    <div className="space-y-3 bg-black text-[#e2e2ea]">
       {/* Compact Stake overview */}
       <section className="hidden">
         <MCard highlighted className="!p-3">
@@ -684,47 +684,47 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
       </section>
 
       {/* Desktop Investment Plans Header & Live Summary Pills (>= 1024px) */}
-      <section className="hidden lg:block pb-2 text-[#E2E2EA]">
-        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6">
+      <section className="hidden lg:block pb-1 text-[#E2E2EA]">
+        <div className="flex flex-row items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0a0a0a] border border-[#262626] mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0a0a0a] border border-[#262626] mb-2">
               <span className="w-2 h-2 rounded-full bg-[#3FE397]" />
               <span className="text-[11px] font-medium text-[#D3C5AC]">Fixed-Yield USDT Vaults</span>
             </div>
-            <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-[#E2E2EA]">
+            <h1 className="text-[22px] leading-[28px] font-bold tracking-tight text-[#E2E2EA]">
               Investment Plans
             </h1>
-            <p className="mt-1.5 text-sm text-[#9B8F79] max-w-2xl">
+            <p className="mt-1 text-[12px] text-[#9B8F79] max-w-xl">
               Fixed-yield USDT vaults with daily profit accruals, 30-day unlocks, and 100% principal protection.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-[#262626]">
-              <Wallet className="w-4 h-4 text-[#F0B90B] shrink-0" />
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#262626]">
+              <Wallet className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
               <div>
-                <div className="text-[11px] text-[#9B8F79]">Active Staked</div>
-                <div className="text-sm font-bold text-[#E2E2EA] font-mono-tabular">
+                <div className="text-[10px] text-[#9B8F79]">Active Staked</div>
+                <div className="text-[13px] font-bold text-[#E2E2EA] font-mono-tabular">
                   ${formatUsd(portfolioMetrics.activePrincipal)}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-[#262626]">
-              <TrendingUp className="w-4 h-4 text-[#3FE397] shrink-0" />
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#262626]">
+              <TrendingUp className="w-3.5 h-3.5 text-[#3FE397] shrink-0" />
               <div>
-                <div className="text-[11px] text-[#9B8F79]">Profit Balance</div>
-                <div className="text-sm font-bold text-[#3FE397] font-mono-tabular">
+                <div className="text-[10px] text-[#9B8F79]">Profit Balance</div>
+                <div className="text-[13px] font-bold text-[#3FE397] font-mono-tabular">
                   +${formatUsd(portfolioMetrics.totalProfitBalance)}
                 </div>
               </div>
             </div>
 
             {user.claimable_balance > 0 && (
-              <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#F0B90B]/10 border border-[#F0B90B]/30">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F0B90B]/10 border border-[#F0B90B]/30">
                 <div>
-                  <div className="text-[11px] text-[#D3C5AC]">Claimable</div>
-                  <div className="text-sm font-bold text-[#F0B90B] font-mono-tabular">
+                  <div className="text-[10px] text-[#D3C5AC]">Claimable</div>
+                  <div className="text-[13px] font-bold text-[#F0B90B] font-mono-tabular">
                     ${formatUsd(user.claimable_balance)}
                   </div>
                 </div>
@@ -739,11 +739,11 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </div>
             )}
 
-            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-[#262626]">
-              <ShieldAlert className="w-4 h-4 text-[#3FE397] shrink-0" />
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#262626]">
+              <ShieldAlert className="w-3.5 h-3.5 text-[#3FE397] shrink-0" />
               <div>
-                <div className="text-[11px] text-[#9B8F79]">Principal Protection</div>
-                <div className="text-sm font-bold text-[#3FE397]">100% Protected</div>
+                <div className="text-[10px] text-[#9B8F79]">Principal Protection</div>
+                <div className="text-[13px] font-bold text-[#3FE397]">100% Protected</div>
               </div>
             </div>
           </div>
