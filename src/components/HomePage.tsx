@@ -461,7 +461,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
 
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-balance max-w-xl">
-                  <span className="block text-white">Trade the market.</span>
+                  <span className="block text-white">Spot Trading.</span>
                   <span className="block text-[#F0B90B] sm:bg-gradient-to-r sm:from-[#F0B90B] sm:to-[#FFD87F] sm:bg-clip-text sm:text-transparent">
                     Yield Hub: grow your balance.
                   </span>
@@ -738,7 +738,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 onClick={() => onOpenAuth('LOGIN')}
                                 className="px-3.5 py-1.5 text-xs font-semibold text-[#E2E2EA] hover:text-[#000000] bg-white/[0.05] hover:bg-[#F0B90B] rounded-full transition-colors cursor-pointer"
                               >
-                                Trade
+                                Spot Trading
                               </button>
                             </td>
                           </tr>
@@ -795,7 +795,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             onClick={() => onOpenAuth('LOGIN')}
                             className="px-3.5 py-1.5 text-xs font-semibold text-[#000000] bg-[#F0B90B] rounded-full cursor-pointer"
                           >
-                            Trade
+                            Spot Trading
                           </button>
                         </div>
                       </div>

@@ -658,7 +658,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
           onClick={onTradeClick}
           className={`${showAllCoins ? 'text-sm' : 'text-xs'} font-semibold text-[#F0B90B] hover:text-[#FFD87F] whitespace-nowrap shrink-0 cursor-pointer`}
         >
-          Trade →
+          Spot Trading →
         </button>
       </div>
     </div>

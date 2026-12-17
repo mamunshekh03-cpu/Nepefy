@@ -751,7 +751,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 { label: 'Yield Hub', icon: 'savings', tab: 'staking' },
                 { label: 'Token Launch', icon: 'rocket_launch', tab: 'presale' },
                 { label: 'P2P Trading', icon: 'swap_horiz', tab: 'p2p' },
-                { label: 'Spot Trade', icon: 'candlestick_chart', tab: 'spot' },
+                { label: 'Spot Trading', icon: 'candlestick_chart', tab: 'spot' },
                 { label: 'Lottery', icon: 'confirmation_number', tab: 'rewards', dot: true },
                 { label: 'Referral', icon: 'group_add', tab: 'referrals' },
                 { label: 'Markets', icon: 'grid_view', tab: 'market' },
@@ -994,7 +994,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#262626] bg-[#171717] px-3.5 text-[12px] font-medium text-on-surface transition-colors hover:bg-[#262626]"
             >
               <TrendingUp className="h-4 w-4 shrink-0 text-primary" />
-              Trade Spot
+              Spot Trading
             </button>
           </div>
         </section>
@@ -1567,7 +1567,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               onClick={() => onNavigate('spot', m.symbol)}
                               className="rounded-md bg-[#262626] px-3 py-1 text-[11px] leading-[14px] font-semibold text-primary transition-colors hover:bg-[#333333]"
                             >
-                              Trade
+                              Spot Trading
                             </button>
                           </td>
                         </tr>
@@ -1674,7 +1674,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             </td>
                             <td className="whitespace-nowrap px-5 py-3 text-right">
                               <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F0B90B] group-hover:underline">
-                                <span>Trade</span>
+                                <span>Spot Trading</span>
                                 <ChevronRight className="h-3.5 w-3.5" />
                               </span>
                             </td>

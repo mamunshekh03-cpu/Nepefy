@@ -2326,7 +2326,7 @@ const DesktopPastIpoListings: React.FC<{
                         onClick={onTrade}
                         className="rounded-lg border border-[#262626] bg-[#171717] px-3 py-1 text-[10px] font-semibold text-[#F0B90B] transition-colors hover:border-[#F0B90B]"
                       >
-                        Trade Spot
+                        Spot Trading
                       </button>
                     </td>
                   </tr>

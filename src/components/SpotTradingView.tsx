@@ -2295,7 +2295,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             </div>
 
                             <div className="flex items-center justify-between border-t border-outline-variant/20 pt-1.5">
-                              <span className="text-[10px] text-outline">Trade (USDT)</span>
+                              <span className="text-[10px] text-outline">Spot Trading (USDT)</span>
                               <span className="text-[12px] tabular-nums font-mono-tabular">
                                 <span className="font-semibold text-on-surface">${formatUsd(costBasis)}</span>
                                 <span className="text-outline font-medium">

@@ -1492,7 +1492,7 @@ export default function App() {
                 {(
                   [
                     { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-                    { key: 'spot', label: 'Trade', icon: CandlestickChart },
+                    { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
                     { key: 'p2p', label: 'P2P', icon: Users },
                     { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
                     { key: 'staking', label: 'Yield Hub', icon: Layers },
@@ -2235,7 +2235,7 @@ export default function App() {
             [
               { key: 'overview', label: 'Home', icon: Home },
               { key: 'market', label: 'Market', icon: ChartLine },
-              { key: 'spot', label: 'Trade', icon: CandlestickChart },
+              { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
               { key: 'staking', label: 'Yield Hub', icon: Layers },
               { key: 'funding', label: 'Wallet', icon: WalletIcon },
             ] as const
