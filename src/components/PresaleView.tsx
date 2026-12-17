@@ -73,7 +73,7 @@ const EndedCountdown: React.FC<{ date: string; upcoming?: boolean }> = ({ date, 
     <div className="bg-[#111111] border border-white/[0.05] rounded-xl p-3">
       <div className="flex items-center justify-between text-on-surface-variant text-[11px]">
         <span className="flex items-center gap-1.5 font-semibold text-on-surface">
-          <span className="material-symbols-outlined text-[16px] text-[#F0B90B]">timer</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
           {upcoming ? 'Draw In' : 'Ends In'}
           <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B] animate-pulse" />
         </span>
@@ -112,11 +112,6 @@ const SpecItem: React.FC<{ label: string; value: string; accent?: boolean; icon?
 }) => (
   <div className="min-w-0">
     <div className="flex items-center gap-1 text-[10px] leading-[14px] uppercase tracking-wide text-on-surface-variant">
-      {icon && (
-        <span className={`material-symbols-outlined text-[13px] shrink-0 ${accent ? 'text-[#3FE397]' : 'text-[#F0B90B]/70'}`}>
-          {icon}
-        </span>
-      )}
       <span className="truncate">{label}</span>
     </div>
     <div
@@ -198,7 +193,7 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#F0B90B]/20 bg-gradient-to-r from-[#F0B90B]/[0.10] via-[#F0B90B]/[0.04] to-transparent px-3.5 py-3">
         <span className="flex items-center gap-2.5 min-w-0">
           <span className="inline-flex w-9 h-9 rounded-full bg-[#F0B90B]/15 border border-[#F0B90B]/25 items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[19px] text-[#F0B90B]">savings</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h0"/></svg>
           </span>
           <span className="min-w-0">
             <span className="block text-[10px] leading-[14px] font-bold uppercase tracking-[0.14em] text-[#F0B90B]/80">
@@ -233,7 +228,7 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
           onClick={() => onApply(r)}
           className="w-full h-12 rounded-2xl bg-gradient-to-b from-[#FFD87F] to-[#F0B90B] hover:brightness-105 active:scale-[0.99] transition-all text-[#1a1200] text-[14px] font-bold flex items-center justify-center gap-1.5 shadow-[0_10px_22px_-10px_rgba(240,185,11,0.55)]"
         >
-          <span className="material-symbols-outlined text-[19px]">rocket_launch</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
           Apply Lot (${formatUsd(perLot)} / Lot)
         </button>
       )}
@@ -243,13 +238,13 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
           disabled
           className="w-full h-11 rounded-xl bg-[#171717] border border-white/[0.06] text-on-surface-variant text-[14px] font-semibold flex items-center justify-center gap-1.5 cursor-not-allowed"
         >
-          <span className="material-symbols-outlined text-[19px]">schedule</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           Opens Soon · Draw {formatShortDate(r.draw_date)}
         </button>
       )}
       {ended && (
         <div className="flex items-center justify-center gap-1.5 text-[12px] text-on-surface-variant py-0.5">
-          <span className="material-symbols-outlined text-[16px]">flag</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
           Subscription ended · {formatShortDate(r.draw_date)}
         </div>
       )}
@@ -363,7 +358,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
                 aria-label="Back to IPO Overview"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface hover:bg-[#262626]"
               >
-                <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+                <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
               </button>
               <h3 id="payment-confirm-title" className="text-[15px] leading-[20px] font-bold text-on-surface">
                 Payment Confirmation
@@ -376,7 +371,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
             {/* Confirmation Status Hero */}
             <section aria-label="Payment Status" className="flex flex-col items-center gap-2 rounded-xl border border-[#262626] bg-[#111111] p-4 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#3FE397]/15 text-[#3FE397]">
-                <span className="material-symbols-outlined text-[28px]">check_circle</span>
+                <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
               </div>
               <div className="space-y-0.5">
                 <h4 className="text-[16px] leading-[21px] font-bold text-on-surface">IPO Bid Submitted</h4>
@@ -408,7 +403,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
                     aria-label="Copy application number"
                     className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#262626] bg-[#171717] text-[#F0B90B] hover:bg-[#262626]"
                   >
-                    <span className="material-symbols-outlined text-[13px]">content_copy</span>
+
                   </button>
                 </div>
               </div>
@@ -448,14 +443,14 @@ const LotApplyModal: React.FC<LotModalProps> = ({
               <h4 className="text-[13px] font-bold text-on-surface">Settlement Timeline</h4>
               <div className="space-y-2.5 text-[12px]">
                 <div className="flex items-start gap-2.5">
-                  <span className="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-[#3FE397]">check_circle</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                   <div>
                     <div className="font-semibold text-on-surface">Exchange Bid Registered</div>
                     <div className="text-[11px] text-on-surface-variant">Confirmed on exchange order book</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <span className="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-[#3FE397]">lock</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                   <div>
                     <div className="font-semibold text-on-surface">USDT Escrowed for Bid</div>
                     <div className="text-[11px] text-on-surface-variant font-mono-tabular">
@@ -464,7 +459,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
                   </div>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <span className="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-[#F0B90B]">schedule</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                   <div>
                     <div className="font-semibold text-on-surface">Allotment Finalization</div>
                     <div className="text-[11px] text-on-surface-variant">
@@ -514,7 +509,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
               aria-label="Back to edit"
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.06] bg-[#171717] text-on-surface-variant hover:text-on-surface"
             >
-              <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+              <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
             </button>
           </div>
 
@@ -574,7 +569,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
 
           {(totalCost > balance || !!invalidReason) && (
             <div className="mt-3 flex items-start gap-1.5 rounded-lg border border-[#ff3b3b]/40 bg-[#ff3b3b]/10 px-2.5 py-2 text-[11px] leading-4 text-[#ff6b6b]">
-              <span className="material-symbols-outlined mt-px shrink-0 text-[14px] leading-none">error</span>
+              <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
               <span>
                 {totalCost > balance
                   ? `Insufficient Main Balance. You need $${formatUsd(Math.max(0, totalCost - balance))} more USDT.`
@@ -592,7 +587,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
             }}
             className="mt-4 flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-[#F0B90B] text-[14px] font-bold text-[#1a1200] transition-all hover:bg-[#FFD87F] active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
           >
-            <span className="material-symbols-outlined text-[20px]">check_circle</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             {busy ? 'Submitting…' : `Confirm & Subscribe ${formatUsd(totalCost)} USDT`}
           </button>
           <button
@@ -621,7 +616,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
             aria-label="Close application"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.06] bg-[#171717] text-on-surface-variant hover:text-on-surface"
           >
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
           </button>
         </div>
 
@@ -647,7 +642,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
         <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#111111] p-3.5">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F0B90B] text-[#1a1200]">
-              <span className="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+              <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
             </span>
             <div>
               <span className="block text-[10px] leading-[13px] uppercase tracking-wide text-on-surface-variant">
@@ -694,7 +689,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
               onClick={() => applyLots(lots - 1)}
               className="flex h-7 w-7 items-center justify-center rounded-md border border-[#262626] bg-[#171717] text-on-surface hover:bg-[#262626] disabled:opacity-30"
             >
-              <span className="material-symbols-outlined text-[16px]">remove</span>
+              <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" x2="19" y1="12" y2="12"/></svg>
             </button>
             <span className="min-w-[2ch] text-center text-[14px] font-bold text-on-surface font-mono-tabular">{lots}</span>
             <button
@@ -704,7 +699,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
               onClick={() => applyLots(lots + 1)}
               className="flex h-7 w-7 items-center justify-center rounded-md border border-[#262626] bg-[#171717] text-on-surface hover:bg-[#262626] disabled:opacity-30"
             >
-              <span className="material-symbols-outlined text-[16px]">add</span>
+              <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
             </button>
           </div>
         </div>
@@ -757,7 +752,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
 
         {totalCost > balance ? (
           <div className="mt-3 flex items-start gap-1.5 rounded-lg border border-[#ff3b3b]/40 bg-[#ff3b3b]/10 px-2.5 py-2 text-[11px] leading-4 text-[#ff6b6b]">
-            <span className="material-symbols-outlined mt-px shrink-0 text-[14px] leading-none">error</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
             <span>
               Insufficient Main Balance. You need ${formatUsd(Math.max(0, totalCost - balance))} more USDT.
             </span>
@@ -772,11 +767,11 @@ const LotApplyModal: React.FC<LotModalProps> = ({
           onClick={openReview}
           className="mt-4 flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-[#F0B90B] text-[14px] font-bold text-[#1a1200] transition-all hover:bg-[#FFD87F] active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
         >
-          <span className="material-symbols-outlined text-[20px]">how_to_vote</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/></svg>
           {busy ? 'Submitting…' : `Subscribe ${formatUsd(totalCost)} USDT`}
         </button>
         <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11px] text-on-surface-variant">
-          <span className="material-symbols-outlined mt-px shrink-0 text-[14px] text-primary">info</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
           Winning lots are credited after the draw. Non-winning principal refunds to Claimable automatically.
         </p>
       </div>
@@ -986,9 +981,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
                       done ? 'text-[#3FE397]' : active ? 'text-[#F0B90B]' : 'text-on-surface-variant'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[15px] w-[15px] text-center shrink-0 overflow-hidden">
-                      {done ? 'check_circle' : s.icon}
-                    </span>
+
                     {index}. {s.title}
                   </div>
                   <p className="mt-1 text-[11px] leading-[14px] text-on-surface-variant truncate">{s.hint}</p>
@@ -1008,7 +1001,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
                 kycVerified ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#F0B90B]/15 text-[#F0B90B]'
               }`}
             >
-              <span className="material-symbols-outlined text-[12px]">{kycVerified ? 'verified_user' : 'pending'}</span>
+
               {kycVerified ? 'Eligible' : 'KYC Pending'}
             </span>
           </div>
@@ -1074,11 +1067,11 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
             onClick={() => onCommit(r, lots)}
             className="w-full h-12 rounded-lg bg-gradient-to-b from-[#FFD87F] to-[#F0B90B] hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-40 disabled:pointer-events-none text-[#1a1200] text-[14px] font-bold flex items-center justify-center gap-2"
           >
-            <span className="material-symbols-outlined text-[18px]">lock</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             {upcoming ? `Opens ${formatShortDate(r.draw_date)}` : ended ? 'Offering Ended' : 'Apply with USDT'}
           </button>
           <div className="flex items-start gap-2 text-on-surface-variant">
-            <span className="material-symbols-outlined text-[16px] text-[#F0B90B] shrink-0">info</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
             <span className="text-[11px] leading-[15px]">
               {ended
                 ? `This offering ended on ${formatShortDate(r.draw_date)}.`
@@ -1123,7 +1116,7 @@ const UpcomingOfferingRow: React.FC<{ round: PresaleRound }> = ({ round: r }) =>
         disabled
         className="shrink-0 h-10 px-4 rounded-lg border border-white/[0.07] bg-[#171717] text-on-surface-variant text-[12px] font-semibold flex items-center justify-center gap-1.5 cursor-not-allowed"
       >
-        <span className="material-symbols-outlined text-[17px] text-[#F0B90B]">notifications_active</span>
+        <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M4.2 2.4C2.8 3.6 2 5.2 2 7"/><path d="M19.8 2.4C21.2 3.6 22 5.2 22 7"/></svg>
         Opens {formatShortDate(r.draw_date)}
       </button>
     </article>
@@ -1250,7 +1243,7 @@ const OfferingRulesRow: React.FC<{
             <p className="text-[12px] text-on-surface-variant mt-0.5">How this round settles and when tokens unlock</p>
           </div>
           <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#111111] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#3FE397]">
-            <span className="material-symbols-outlined text-[12px]">verified_user</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
             Audited
           </span>
         </div>
@@ -1265,7 +1258,7 @@ const OfferingRulesRow: React.FC<{
         </div>
 
         <div className="flex items-start gap-2 pt-1 text-on-surface-variant">
-          <span className="material-symbols-outlined text-[16px] text-[#F0B90B] shrink-0">info</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
           <span className="text-[11px] leading-[15px]">
             Tokens are distributed after the draw settles. Locked lots cannot be withdrawn before distribution; losing
             principal returns to Claimable automatically.
@@ -1325,7 +1318,7 @@ const CompactCountdown: React.FC<{ date: string }> = ({ date }) => {
   const m = Math.floor((diff % 3600000) / 60000);
   return (
     <span className="inline-flex items-center gap-1 font-mono-tabular tabular-nums">
-      <span className="material-symbols-outlined text-[14px]">schedule</span>
+      <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       {d}d {String(h).padStart(2, '0')}h {String(m).padStart(2, '0')}m
     </span>
   );
@@ -1475,7 +1468,7 @@ const DesktopUpcomingIpos: React.FC<{
               : 'border border-[#262626] bg-[#171717] text-on-surface hover:border-[#F0B90B] hover:text-[#F0B90B]'
         }`}
       >
-        <span className="material-symbols-outlined text-[18px]">{active ? 'check_circle' : 'notifications'}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
         {active ? 'Reminder Set' : big ? 'Remind Me at Launch' : 'Notify Me'}
       </button>
     );
@@ -1487,7 +1480,7 @@ const DesktopUpcomingIpos: React.FC<{
       <section className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-[12px] text-on-surface-variant">
-            <span className="material-symbols-outlined text-[16px]">home</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>Investment</span>
             <span>&gt;</span>
             <span>IPO Shares</span>
@@ -1612,7 +1605,7 @@ const DesktopUpcomingIpos: React.FC<{
                 All Upcoming ({rest.length})
               </span>
               <div className="flex items-center gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3 py-1.5">
-                <span className="material-symbols-outlined text-[16px] text-on-surface-variant">search</span>
+                <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
                 <input
                   type="text"
                   value={query}
@@ -1900,7 +1893,7 @@ const DesktopIpoAllocationDraw: React.FC<{
       <section className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-[12px] text-on-surface-variant">
-            <span className="material-symbols-outlined text-[16px]">home</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>Investment</span>
             <span>&gt;</span>
             <span>IPO Shares</span>
@@ -1971,7 +1964,7 @@ const DesktopIpoAllocationDraw: React.FC<{
         ].map((k) => (
           <div key={k.label} className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-              <span className="material-symbols-outlined text-[20px]">{k.icon}</span>
+
             </span>
             <div className="min-w-0">
               <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
@@ -1991,7 +1984,7 @@ const DesktopIpoAllocationDraw: React.FC<{
             <div className="flex items-center gap-3">
               {selected ? <CryptoIcon symbol={selected.token_symbol} size="md" /> : (
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F0B90B] text-[#1a1200]">
-                  <span className="material-symbols-outlined text-[24px]">casino</span>
+
                 </span>
               )}
               <div>
@@ -2068,7 +2061,7 @@ const DesktopIpoAllocationDraw: React.FC<{
           </div>
 
           <div className="flex items-start gap-3 rounded-xl border border-[#262626] bg-[#111111] p-4">
-            <span className="material-symbols-outlined mt-0.5 text-[20px] text-[#3FE397]">verified_user</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
             <div className="space-y-1">
               <div className="text-[12px] font-bold text-on-surface">Automatic Refund Guarantee</div>
               <p className="text-[10px] leading-[15px] text-on-surface-variant">
@@ -2099,13 +2092,13 @@ const DesktopIpoAllocationDraw: React.FC<{
             disabled={tickets.length === 0}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F0B90B] px-4 py-3 text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F] disabled:pointer-events-none disabled:opacity-40"
           >
-            <span className="material-symbols-outlined text-[20px]">fact_check</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
             Verify All Draw Tickets
           </button>
 
           {verified && (
             <div className="flex items-center gap-2 rounded-lg border border-[#3FE397]/40 bg-[#3FE397]/15 p-3 text-[11px] text-[#3FE397]">
-              <span className="material-symbols-outlined text-[18px]">verified</span>
+              <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
               <span>
                 {tickets.length} tickets verified: {allWonLots} Won (${formatUsd(allWonUsd)} allocated), $
                 {formatUsd(allRefundedUsd)} refunded, {allPending} pending.
@@ -2238,7 +2231,7 @@ const DesktopPastIpoListings: React.FC<{
       <section className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-[12px] text-on-surface-variant">
-            <span className="material-symbols-outlined text-[16px]">home</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>Investment</span>
             <span>&gt;</span>
             <span>IPO Shares</span>
@@ -2309,7 +2302,7 @@ const DesktopPastIpoListings: React.FC<{
         ].map((k) => (
           <div key={k.label} className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-              <span className="material-symbols-outlined text-[20px]">{k.icon}</span>
+
             </span>
             <div className="min-w-0">
               <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
@@ -2633,7 +2626,7 @@ const IpoSharesBoard: React.FC<{
             className="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-3"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-              <span className="material-symbols-outlined text-[18px]">{k.icon}</span>
+
             </span>
             <div className="min-w-0">
               <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
@@ -2780,7 +2773,7 @@ const IpoSharesBoard: React.FC<{
                 disabled={safeLots <= minLots}
                 className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface transition-colors hover:border-[#F0B90B] disabled:opacity-30"
               >
-                <span className="material-symbols-outlined text-[20px]">remove</span>
+                <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" x2="19" y1="12" y2="12"/></svg>
               </button>
               <input
                 id="desk-lot-input"
@@ -2798,7 +2791,7 @@ const IpoSharesBoard: React.FC<{
                 disabled={safeLots >= maxLots}
                 className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface transition-colors hover:border-[#F0B90B] disabled:opacity-30"
               >
-                <span className="material-symbols-outlined text-[20px]">add</span>
+                <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
               </button>
             </div>
             <div className="grid grid-cols-4 gap-2 pt-1">
@@ -2848,7 +2841,7 @@ const IpoSharesBoard: React.FC<{
 
           {insufficient && (
             <div className="flex items-start gap-1.5 rounded-lg border border-[#ff3b3b]/40 bg-[#ff3b3b]/10 px-2.5 py-2 text-[11px] leading-4 text-[#ff6b6b]">
-              <span className="material-symbols-outlined mt-px shrink-0 text-[14px] leading-none">error</span>
+              <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
               <span>
                 Insufficient Main Balance. You need ${formatUsd(Math.max(0, totalPayable - balance))} more USDT.
               </span>
@@ -2861,7 +2854,7 @@ const IpoSharesBoard: React.FC<{
             onClick={() => onApply(selected, safeLots)}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F0B90B] px-5 py-3.5 text-[13px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F] disabled:pointer-events-none disabled:opacity-40"
           >
-            <span className="material-symbols-outlined text-[20px]">check_circle</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             Subscribe to {selected.token_name}
           </button>
         </div>
@@ -3069,7 +3062,7 @@ const MobileIpoList: React.FC<{
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#F0B90B] text-[#1a1200]">
-            <span className="material-symbols-outlined text-[18px]">candlestick_chart</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5v4"/><rect width="4" height="6" x="7" y="9" rx="1"/><path d="M9 15v2"/><path d="M17 3v2"/><rect width="4" height="8" x="15" y="5" rx="1"/><path d="M17 13v3"/></svg>
           </span>
           <h1 className="truncate text-[18px] leading-[24px] font-bold text-on-surface">IPO Overview</h1>
           <span className="inline-flex shrink-0 items-center gap-1 rounded bg-[#3FE397]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#3FE397]">
@@ -3085,14 +3078,14 @@ const MobileIpoList: React.FC<{
             onClick={() => setSearchOpen((v) => !v)}
             className="flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#0d0d0d] text-on-surface-variant transition-colors hover:text-on-surface"
           >
-            <span className="material-symbols-outlined text-[18px]">search</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
           </button>
           <button
             type="button"
             aria-label="IPO alerts"
             className="relative flex h-8 w-8 items-center justify-center rounded-md border border-[#262626] bg-[#0d0d0d] text-on-surface-variant transition-colors hover:text-on-surface"
           >
-            <span className="material-symbols-outlined text-[18px]">notifications</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#ff3b3b]" />
           </button>
         </div>
@@ -3129,7 +3122,7 @@ const MobileIpoList: React.FC<{
       {/* Search */}
       {searchOpen && (
         <div className="relative flex items-center">
-          <span className="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-variant">search</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
           <input
             type="search"
             value={query}
@@ -3148,7 +3141,7 @@ const MobileIpoList: React.FC<{
             }}
             className="absolute right-2 flex h-6 w-6 items-center justify-center rounded text-on-surface-variant hover:text-on-surface"
           >
-            <span className="material-symbols-outlined text-[16px]">close</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
           </button>
         </div>
       )}
@@ -3387,7 +3380,7 @@ const MobileIpoList: React.FC<{
                         : 'border-[#262626] bg-[#111111] text-[#F0B90B] hover:bg-[#171717]'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[13px]">notifications</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                     {notified ? 'Alert Active' : 'Set Alert'}
                   </button>
                 </article>
@@ -3576,7 +3569,7 @@ const AllocationStatusView: React.FC<{
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3 py-1.5 w-60">
-            <span className="material-symbols-outlined text-[17px] text-on-surface-variant">search</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
             <input
               type="text"
               value={searchQuery}
@@ -3592,7 +3585,7 @@ const AllocationStatusView: React.FC<{
             disabled={refreshing}
             className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border border-[#262626] bg-[#171717] px-3 text-[11px] font-semibold text-[#F0B90B] transition-colors hover:bg-[#262626] disabled:opacity-50"
           >
-            <span className={`material-symbols-outlined text-[15px] ${refreshing ? 'animate-spin' : ''}`}>sync</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
             {refreshing ? 'Syncing' : 'Refresh'}
           </button>
         </div>
@@ -3629,7 +3622,7 @@ const AllocationStatusView: React.FC<{
       {/* Mobile Account / search / refresh */}
       <section className="flex lg:hidden items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="material-symbols-outlined text-[18px] text-[#F0B90B]">badge</span>
+
           <div className="min-w-0">
             <span className="block text-[10px] leading-[13px] text-on-surface-variant">Account ID</span>
             <span className="block truncate text-[12px] leading-[16px] font-semibold text-on-surface font-mono-tabular">
@@ -3649,7 +3642,7 @@ const AllocationStatusView: React.FC<{
                 : 'border-[#262626] bg-[#171717] text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            <span className="material-symbols-outlined text-[16px]">search</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
           </button>
           <button
             type="button"
@@ -3657,7 +3650,7 @@ const AllocationStatusView: React.FC<{
             disabled={refreshing}
             className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#262626] bg-[#171717] px-3 text-[11px] font-semibold text-[#F0B90B] transition-colors hover:bg-[#262626] disabled:opacity-50"
           >
-            <span className={`material-symbols-outlined text-[15px] ${refreshing ? 'animate-spin' : ''}`}>sync</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
             {refreshing ? 'Syncing' : 'Refresh'}
           </button>
         </div>
@@ -3665,7 +3658,7 @@ const AllocationStatusView: React.FC<{
 
       {searchOpen && (
         <div className="flex items-center gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3 py-2">
-          <span className="material-symbols-outlined text-[17px] text-on-surface-variant">search</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
           <input
             type="text"
             value={searchQuery}
@@ -3682,7 +3675,7 @@ const AllocationStatusView: React.FC<{
               aria-label="Clear search"
               className="text-on-surface-variant hover:text-on-surface"
             >
-              <span className="material-symbols-outlined text-[16px]">close</span>
+              <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
             </button>
           )}
         </div>
@@ -3992,7 +3985,7 @@ const AllocationStatusView: React.FC<{
                 aria-label="Close allotment slip"
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface-variant hover:text-on-surface"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
               </button>
             </div>
 
@@ -4191,13 +4184,13 @@ const IpoCalendarView: React.FC<{
               : 'border-[#262626] bg-[#171717] text-on-surface-variant hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[17px]">search</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
         </button>
       </div>
 
       {searchOpen && (
         <div className="flex items-center gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3 py-2">
-          <span className="material-symbols-outlined text-[17px] text-on-surface-variant">search</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
           <input
             type="text"
             value={searchQuery}
@@ -4214,7 +4207,7 @@ const IpoCalendarView: React.FC<{
               aria-label="Clear search"
               className="text-on-surface-variant hover:text-on-surface"
             >
-              <span className="material-symbols-outlined text-[16px]">close</span>
+              <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
             </button>
           )}
         </div>
@@ -4299,9 +4292,7 @@ const IpoCalendarView: React.FC<{
                           : 'border-[#262626] bg-[#171717] text-[#F0B90B] hover:bg-[#262626]'
                       }`}
                     >
-                      <span className="material-symbols-outlined text-[14px]">
-                        {isAlertOn ? 'notifications_active' : 'notifications'}
-                      </span>
+                      <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                       {isAlertOn ? 'Alert Active' : 'Set Alert'}
                     </button>
                   ) : ev.demandLabel ? (
@@ -4391,13 +4382,13 @@ const MyBidsView: React.FC<{
               : 'border-[#262626] bg-[#171717] text-on-surface-variant hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[17px]">search</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
         </button>
       </div>
 
       {searchOpen && (
         <div className="flex items-center gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3 py-2">
-          <span className="material-symbols-outlined text-[17px] text-on-surface-variant">search</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
           <input
             type="text"
             value={searchQuery}
@@ -4414,7 +4405,7 @@ const MyBidsView: React.FC<{
               aria-label="Clear search"
               className="text-on-surface-variant hover:text-on-surface"
             >
-              <span className="material-symbols-outlined text-[16px]">close</span>
+              <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
             </button>
           )}
         </div>
@@ -4614,7 +4605,7 @@ const MyBidsView: React.FC<{
                 aria-label="Close receipt"
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface-variant hover:text-on-surface"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
               </button>
             </div>
             <div className="space-y-2 rounded-xl border border-[#262626] bg-[#111111] p-3.5 text-[12px] font-mono-tabular">
@@ -4696,7 +4687,7 @@ const IpoDetailModal: React.FC<{
               aria-label="Back to IPO Overview"
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-on-surface hover:bg-[#262626]"
             >
-              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
             </button>
             <div className="min-w-0">
               <h3 id="ipo-detail-title" className="truncate text-[15px] leading-[20px] font-bold text-on-surface">
@@ -4716,7 +4707,7 @@ const IpoDetailModal: React.FC<{
               saved ? 'text-[#F0B90B]' : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">{saved ? 'bookmark' : 'bookmark_border'}</span>
+
           </button>
         </header>
 
@@ -5585,7 +5576,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
       <div className="space-y-3">
         {/* Row 1: breadcrumb */}
         <div className="flex items-center gap-1.5 text-[11px] text-on-surface-variant">
-          <span className="material-symbols-outlined text-[14px]" style={{fontFamily:'Material Symbols Outlined'}}>home</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           <span>Investment</span>
           <span className="text-on-surface-variant/50">›</span>
           <span>IPO Shares</span>
