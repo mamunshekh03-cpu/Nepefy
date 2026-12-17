@@ -5190,7 +5190,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
     { key: 'DASHBOARD', label: 'Overview' },
     { key: 'CALENDAR', label: 'Calendar' },
     { key: 'BIDS', label: 'My Bids', count: tickets.filter((t) => t.result === 'PENDING').length },
-    { key: 'ACTIVE', label: 'Active', count: activeRounds.length },
     { key: 'UPCOMING', label: 'Upcoming', count: upcomingRounds.length },
     { key: 'ENDED', label: 'Past Track Record', count: endedRounds.length },
   ];
@@ -5301,16 +5300,157 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
       )}
 
       {/* ================= OVERVIEW ================= */}
-      {tab === 'DASHBOARD' && (
-        <IpoSharesBoard
-          rounds={[...activeRounds, ...upcomingRounds, ...endedRounds]}
-          tickets={tickets}
-          balance={Number(user.main_balance || 0)}
-          onApply={(r, lots) => setApplyRequest({ round: r, initialLots: lots })}
-          onSelectRound={(r) => setDetailRound(r)}
-          onViewBids={() => setTab('BIDS')}
-        />
-      )}
+      {tab === 'DASHBOARD' && (() => {
+        // Financial summary stats
+        const totalInvested = tickets.reduce((s, t) => s + Number(t.principal_paid || 0) + Number(t.fee_paid || 0), 0);
+        const wonTickets = tickets.filter((t) => t.result === 'WIN');
+        const lostTickets = tickets.filter((t) => t.result === 'LOSS');
+        const pendingTickets = tickets.filter((t) => t.result === 'PENDING');
+        const totalWon = wonTickets.reduce((s, t) => s + Number(t.payout_amount || 0), 0);
+        const totalRefunded = lostTickets.reduce((s, t) => s + Number(t.payout_amount || t.principal_paid || 0), 0);
+        const totalLocked = pendingTickets.reduce((s, t) => s + Number(t.principal_paid || 0), 0);
+        const roundById = new Map(rounds.map((r) => [r.id, r]));
+
+        return (
+          <div className="space-y-5">
+            {/* ── Financial Summary ── */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="rounded-2xl border border-white/[0.07] bg-[#0d0d0d] px-4 py-3 space-y-1">
+                <div className="text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Total Invested</div>
+                <div className="text-[20px] font-bold font-mono-tabular text-on-surface">${formatUsd(totalInvested)}</div>
+                <div className="text-[11px] text-on-surface-variant">{tickets.length} subscription{tickets.length !== 1 ? 's' : ''}</div>
+              </div>
+              <div className="rounded-2xl border border-[#3FE397]/25 bg-[#3FE397]/[0.04] px-4 py-3 space-y-1">
+                <div className="text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Won / Allotted</div>
+                <div className="text-[20px] font-bold font-mono-tabular text-[#3FE397]">${formatUsd(totalWon)}</div>
+                <div className="text-[11px] text-[#3FE397]/70">{wonTickets.length} lot{wonTickets.length !== 1 ? 's' : ''} allotted</div>
+              </div>
+              <div className="rounded-2xl border border-[#F0B90B]/25 bg-[#F0B90B]/[0.04] px-4 py-3 space-y-1">
+                <div className="text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Refunded</div>
+                <div className="text-[20px] font-bold font-mono-tabular text-[#F0B90B]">${formatUsd(totalRefunded)}</div>
+                <div className="text-[11px] text-[#F0B90B]/70">{lostTickets.length} non-winning lot{lostTickets.length !== 1 ? 's' : ''}</div>
+              </div>
+              <div className="rounded-2xl border border-white/[0.07] bg-[#0d0d0d] px-4 py-3 space-y-1">
+                <div className="text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Locked / Pending</div>
+                <div className="text-[20px] font-bold font-mono-tabular text-on-surface">${formatUsd(totalLocked)}</div>
+                <div className="text-[11px] text-on-surface-variant">{pendingTickets.length} pending draw</div>
+              </div>
+            </section>
+
+            {/* ── My IPO Subscriptions (tickets history) ── */}
+            {tickets.length > 0 && (
+              <section className="rounded-2xl border border-white/[0.08] bg-[#0d0d0d] overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-[14px] font-bold text-on-surface">My IPO Subscriptions</h2>
+                    <p className="text-[11px] text-on-surface-variant mt-0.5">কোন শেয়ার কিনেছেন, ড্র কবে, ফলাফল ও রিফান্ড</p>
+                  </div>
+                  <button type="button" onClick={() => setTab('BIDS')} className="text-[11px] font-semibold text-[#F0B90B] hover:underline shrink-0">
+                    View all →
+                  </button>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse min-w-[640px]">
+                    <thead>
+                      <tr className="border-b border-white/[0.06] bg-[#111111] text-[10px] uppercase tracking-[0.1em] text-on-surface-variant">
+                        <th className="px-4 py-2.5 font-medium">IPO / Symbol</th>
+                        <th className="px-4 py-2.5 font-medium text-right">Lots</th>
+                        <th className="px-4 py-2.5 font-medium text-right">Amount Paid</th>
+                        <th className="px-4 py-2.5 font-medium text-right">Draw Date</th>
+                        <th className="px-4 py-2.5 font-medium text-right">Result</th>
+                        <th className="px-4 py-2.5 font-medium text-right">Payout / Refund</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.04] text-[12px]">
+                      {[...tickets].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 10).map((t) => {
+                        const r = roundById.get(t.round_id);
+                        const drawDate = r?.draw_date || t.draw_date || '';
+                        const isWin = t.result === 'WIN';
+                        const isLoss = t.result === 'LOSS';
+                        const isPending = t.result === 'PENDING';
+                        const paid = Number(t.principal_paid || 0) + Number(t.fee_paid || 0);
+                        const payout = Number(t.payout_amount || 0);
+                        return (
+                          <tr key={t.id} className="hover:bg-white/[0.02]">
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2">
+                                <CryptoIcon symbol={t.token_symbol || r?.token_symbol || ''} size="sm" />
+                                <div>
+                                  <div className="font-semibold text-on-surface">{t.token_name || r?.token_name || t.token_symbol}</div>
+                                  <div className="text-[10px] text-on-surface-variant font-mono-tabular">#{t.id.replace(/[^A-Z0-9]/gi,'').slice(-6).toUpperCase()}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-right font-mono-tabular text-on-surface">{t.lots_count}</td>
+                            <td className="px-4 py-3 text-right font-mono-tabular text-[#F0B90B]">${formatUsd(paid)}</td>
+                            <td className="px-4 py-3 text-right font-mono-tabular text-on-surface-variant">{formatShortDate(drawDate)}</td>
+                            <td className="px-4 py-3 text-right">
+                              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                                isWin ? 'bg-[#3FE397]/15 text-[#3FE397]' : isLoss ? 'bg-[#ff3b3b]/15 text-[#ff6b6b]' : 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                              }`}>
+                                {isPending && <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B] animate-pulse" />}
+                                {isWin ? '✓ Allotted' : isLoss ? '✗ Not Won' : 'Draw Pending'}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-right font-mono-tabular font-semibold">
+                              {isWin ? <span className="text-[#3FE397]">+${formatUsd(payout)}</span>
+                              : isLoss ? <span className="text-[#F0B90B]">↩ ${formatUsd(payout || Number(t.principal_paid||0))}</span>
+                              : <span className="text-on-surface-variant">—</span>}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {tickets.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-6 text-center text-[12px] text-on-surface-variant">
+                এখনও কোনো IPO-তে সাবস্ক্রাইব করা হয়নি। নিচের Live IPO-তে আবেদন করুন।
+              </div>
+            )}
+
+            {/* ── Active / Live IPOs ── */}
+            {activeRounds.length > 0 && (
+              <section className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#3FE397] animate-pulse" />
+                  <h2 className="text-[14px] font-bold text-on-surface">Live IPO Offerings</h2>
+                  <span className="text-[11px] text-on-surface-variant font-mono-tabular">({activeRounds.length})</span>
+                </div>
+                <div className="lg:hidden">
+                  <MobileIpoList
+                    rounds={activeRounds}
+                    initialFilter="open"
+                    onApply={(r) => setApplyRequest({ round: r })}
+                  />
+                </div>
+                <div className="hidden lg:block">
+                  <IpoSharesBoard
+                    rounds={[...activeRounds, ...upcomingRounds, ...endedRounds]}
+                    tickets={tickets}
+                    balance={Number(user.main_balance || 0)}
+                    onApply={(r, lots) => setApplyRequest({ round: r, initialLots: lots })}
+                    onSelectRound={(r) => setDetailRound(r)}
+                    onViewBids={() => setTab('BIDS')}
+                  />
+                </div>
+              </section>
+            )}
+
+            {activeRounds.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#0d0d0d] p-6 text-center text-[12px] text-on-surface-variant">
+                এই মুহূর্তে কোনো Live IPO নেই।{' '}
+                <button type="button" onClick={() => setTab('UPCOMING')} className="text-[#F0B90B] font-semibold hover:underline">
+                  Upcoming IPOs দেখুন →
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* ================= CALENDAR ================= */}
       {tab === 'CALENDAR' && (
@@ -5328,26 +5468,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
         />
       )}
 
-      {/* ================= ACTIVE ================= */}
-      {tab === 'ACTIVE' && (
-        <>
-          <div className="lg:hidden">
-            <MobileIpoList
-              rounds={[...activeRounds, ...upcomingRounds, ...endedRounds]}
-              initialFilter="open"
-              onApply={(r) => setApplyRequest({ round: r })}
-            />
-          </div>
-          <div className="hidden lg:block space-y-3">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#3FE397] animate-pulse" />
-              <h2 className="text-[15px] leading-[20px] font-bold text-on-surface">Active IPOs</h2>
-              <span className="text-[12px] text-on-surface-variant font-mono-tabular">({activeRounds.length})</span>
-            </div>
-            {renderRoundList(activeRounds, 'ACTIVE')}
-          </div>
-        </>
-      )}
+      {/* ================= ACTIVE tab → merged into Overview ================= */}
       {/* ================= UPCOMING ================= */}
       {tab === 'UPCOMING' && (
         <>
