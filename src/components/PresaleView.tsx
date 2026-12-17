@@ -143,18 +143,11 @@ const IpoCard: React.FC<IpoCardProps> = ({ round: r, featured, onApply, mySummar
           : 'border border-white/[0.07] bg-[#0f0f0f]'
       }`}
     >
-      {/* Token name + status checkmark */}
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <CryptoIcon symbol={r.token_symbol} size="md" />
-          <div className="min-w-0">
-            <h3 className="text-[15px] font-bold text-on-surface truncate">{r.token_name}</h3>
-          </div>
-        </div>
+        <h3 className="text-[15px] font-bold text-on-surface truncate">{r.token_name}</h3>
         {!ended && !upcoming && (
-          <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#3FE397]/15 px-2.5 py-1 text-[10px] font-bold uppercase text-[#3FE397]">
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            BETTING
+          <span className="shrink-0 inline-flex items-center justify-center text-[#3FE397]">
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </span>
         )}
       </div>
@@ -1387,84 +1380,20 @@ const MobileIpoCard: React.FC<{ round: PresaleRound; onApply: (r: PresaleRound) 
   round: r,
   onApply,
 }) => {
-  const perLot = perLotPriceOf(r);
   const upcoming = r.status.toUpperCase() === 'UPCOMING';
   const ended = isEndedStatus(r.status);
-  const totalLotsPool = Math.max(0, Number(r.total_lots || 0));
-  const demand = totalLotsPool > 0 ? Number(r.sold_lots || 0) / totalLotsPool : 0;
-  const minLots = Math.max(1, Math.floor(Number(r.min_lots || 1)) || 1);
 
   return (
-    <article className="space-y-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
-      <header className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-3">
-          <CryptoIcon symbol={r.token_symbol} size="md" />
-          <div className="min-w-0">
-            <h3 className="truncate text-[15px] leading-[20px] font-bold text-on-surface">{r.token_name}</h3>
-            <p className="truncate text-[11px] leading-[15px] text-on-surface-variant">
-              {r.token_symbol} · Token Launch
-            </p>
-          </div>
-        </div>
-        <span
-          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-            ended
-              ? 'bg-[#262626] text-on-surface-variant'
-              : upcoming
-                ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
-                : 'bg-[#3FE397]/15 text-[#3FE397]'
-          }`}
-        >
-          {!ended && !upcoming && <span className="h-1.5 w-1.5 rounded-full bg-[#3FE397] animate-pulse" />}
-          {upcoming ? 'Upcoming' : ended ? 'Ended' : 'Live'}
+    <article
+      onClick={() => !ended && !upcoming && onApply(r)}
+      className="flex items-center justify-between gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 cursor-pointer"
+    >
+      <h3 className="truncate text-[15px] leading-[20px] font-bold text-on-surface">{r.token_name}</h3>
+      {!ended && !upcoming && (
+        <span className="shrink-0 inline-flex items-center justify-center text-[#3FE397]">
+          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </span>
-      </header>
-
-      <div className="grid grid-cols-3 gap-2 rounded-lg border border-white/[0.05] bg-[#111111] p-2.5 font-mono-tabular">
-        <div className="min-w-0">
-          <span className="block text-[10px] leading-[13px] text-on-surface-variant">Offer Price</span>
-          <span className="block truncate text-[12px] leading-[16px] font-semibold text-on-surface">
-            ${formatUsd(r.lot_price)}
-          </span>
-        </div>
-        <div className="min-w-0">
-          <span className="block text-[10px] leading-[13px] text-on-surface-variant">Subscribed</span>
-          <span className="block truncate text-[12px] leading-[16px] font-semibold text-[#3FE397]">
-            {demand.toFixed(1)}x
-          </span>
-        </div>
-        <div className="min-w-0">
-          <span className="block text-[10px] leading-[13px] text-on-surface-variant">Min Lot</span>
-          <span className="block truncate text-[12px] leading-[16px] font-semibold text-on-surface">
-            ${formatUsd(minLots * perLot, 0)}
-          </span>
-        </div>
-      </div>
-
-      <footer className="flex items-center justify-between gap-2">
-        <span className="text-[11px] leading-[15px] text-on-surface-variant">
-          {ended ? `Ended ${formatShortDate(r.draw_date)}` : <CompactCountdown date={r.draw_date} />}
-        </span>
-        {upcoming ? (
-          <button
-            type="button"
-            disabled
-            className="h-8 shrink-0 rounded-lg border border-[#262626] bg-[#171717] px-4 text-[11px] font-semibold text-on-surface-variant"
-          >
-            Opens Soon
-          </button>
-        ) : ended ? (
-          <span className="text-[11px] font-semibold text-on-surface-variant">Settled</span>
-        ) : (
-          <button
-            type="button"
-            onClick={() => onApply(r)}
-            className="h-8 shrink-0 rounded-lg bg-[#F0B90B] px-4 text-[11px] font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
-          >
-            Subscribe
-          </button>
-        )}
-      </footer>
+      )}
     </article>
   );
 };
