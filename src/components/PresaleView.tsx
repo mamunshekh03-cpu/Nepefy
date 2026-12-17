@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorPopupModal } from './ErrorPopup';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
-import type { PresaleRound, PresaleTicket, UserProfile } from '../types';
+import type { MarketPair, PresaleRound, PresaleTicket, UserProfile } from '../types';
 import { CryptoIcon } from './CryptoIcon';
 
 interface PresaleViewProps {
   user: UserProfile;
+  markets?: MarketPair[];
   onRefresh: () => Promise<void>;
   onNavigate?: (tab: string) => void;
 }
@@ -2170,6 +2171,304 @@ const DesktopIpoAllocationDraw: React.FC<{
                     </tr>
                   );
                 })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+const DesktopPastIpoListings: React.FC<{
+  endedRounds: PresaleRound[];
+  markets: MarketPair[];
+  counts: { live: number; upcoming: number; past: number };
+  onViewAll: (tab: TabKey) => void;
+  onTrade: () => void;
+}> = ({ endedRounds, markets, counts, onViewAll, onTrade }) => {
+  const [filter, setFilter] = useState('all');
+
+  const priceBySymbol = useMemo(() => {
+    const map = new Map<string, number>();
+    markets.forEach((m) => {
+      map.set(m.base_asset, m.current_price);
+      map.set(m.symbol, m.current_price);
+    });
+    return map;
+  }, [markets]);
+
+  const metricsOf = (r: PresaleRound) => {
+    const perLot = perLotPriceOf(r);
+    const shares = lotSizeOf(r);
+    const marketPrice = priceBySymbol.get(r.token_symbol) || 0;
+    const estPrice =
+      marketPrice > 0 ? marketPrice : shares > 0 ? Number(r.projected_win_payout || 0) / shares : 0;
+    const issue = Number(r.lot_price || 0);
+    const roi = issue > 0 && estPrice > 0 ? ((estPrice - issue) / issue) * 100 : null;
+    return { perLot, shares, estPrice, roi, raised: Number(r.total_lots) * perLot };
+  };
+
+  const allMetrics = endedRounds.map((r) => ({ r, ...metricsOf(r) }));
+  const withRoi = allMetrics.filter((x) => x.roi !== null);
+  const avgRoi = withRoi.length ? withRoi.reduce((s, x) => s + Number(x.roi), 0) / withRoi.length : null;
+  const top = [...withRoi].sort((a, b) => Number(b.roi) - Number(a.roi)).slice(0, 3);
+  const best = top[0] || null;
+  const totalRaised = allMetrics.reduce((s, x) => s + x.raised, 0);
+  const tickers = Array.from(new Set(endedRounds.map((r) => r.token_symbol)));
+  const visible = allMetrics.filter((x) => filter === 'all' || x.r.token_symbol === filter);
+
+  const sparkPoints = (seed: string, up: boolean) => {
+    let h = 0;
+    for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) % 100000;
+    const pts: string[] = [];
+    for (let i = 0; i < 8; i += 1) {
+      h = (h * 1103515245 + 12345) % 2147483647;
+      const noise = ((h % 1000) / 1000 - 0.5) * 9;
+      const y = 24 + (up ? -2.6 : 1.6) * i + noise;
+      pts.push(`${i * 34},${Math.max(4, Math.min(44, y)).toFixed(1)}`);
+    }
+    return pts.join(' ');
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Header + switcher */}
+      <section className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-[12px] text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px]">home</span>
+            <span>Investment</span>
+            <span>&gt;</span>
+            <span>IPO Shares</span>
+            <span>&gt;</span>
+            <span className="text-[#F0B90B]">Past Listings</span>
+          </div>
+          <h1 className="text-[30px] leading-[38px] font-bold tracking-tight text-on-surface">
+            Past IPO <span className="text-[#F0B90B]">Listings</span>
+          </h1>
+          <p className="text-[13px] leading-[18px] text-on-surface-variant">
+            Track historical launch performance, post-listing ROI, and trade listed shares on Spot.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-1">
+          {[
+            { key: 'ACTIVE' as TabKey, label: `Live Offerings (${counts.live})` },
+            { key: 'UPCOMING' as TabKey, label: `Upcoming (${counts.upcoming})` },
+            { key: 'LOTS' as TabKey, label: 'Draw & Results' },
+            { key: 'ENDED' as TabKey, label: `Past Listings (${counts.past})` },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => onViewAll(item.key)}
+              className={`rounded-lg px-3.5 py-2 text-[12px] font-semibold transition-colors ${
+                item.key === 'ENDED'
+                  ? 'bg-[#F0B90B] text-[#1a1200]'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* KPI summary */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          {
+            icon: 'rocket_launch',
+            label: 'Completed IPOs',
+            value: String(endedRounds.length),
+            hint: 'Launches',
+            cls: 'text-on-surface',
+          },
+          {
+            icon: 'trending_up',
+            label: 'Avg. ROI',
+            value: avgRoi === null ? '—' : `${avgRoi >= 0 ? '+' : ''}${avgRoi.toFixed(1)}%`,
+            hint: '',
+            cls: avgRoi !== null && avgRoi >= 0 ? 'text-[#3FE397]' : 'text-[#ff6b6b]',
+          },
+          {
+            icon: 'workspace_premium',
+            label: 'Top Performer',
+            value: best ? `${best.r.token_symbol} (${Number(best.roi) >= 0 ? '+' : ''}${Number(best.roi).toFixed(1)}%)` : '—',
+            hint: '',
+            cls: 'text-[#F0B90B]',
+          },
+          {
+            icon: 'account_balance',
+            label: 'Total Capital Raised',
+            value: `$${formatUsd(totalRaised, 0)}`,
+            hint: 'USDT',
+            cls: 'text-on-surface',
+          },
+        ].map((k) => (
+          <div key={k.label} className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+              <span className="material-symbols-outlined text-[20px]">{k.icon}</span>
+            </span>
+            <div className="min-w-0">
+              <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
+              <div className={`truncate text-[17px] leading-[23px] font-bold font-mono-tabular ${k.cls}`}>
+                {k.value}{' '}
+                {k.hint && <span className="text-[10px] font-medium text-on-surface-variant">{k.hint}</span>}
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* Top performers */}
+      {top.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">Top Performing Graduates</h2>
+            <span className="text-[11px] text-on-surface-variant">
+              ROI measured from IPO issue price to current / projected spot price
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {top.map((x, idx) => (
+              <div
+                key={x.r.id}
+                className={`flex flex-col gap-4 rounded-xl border bg-[#0d0d0d] p-5 ${
+                  idx === 0 ? 'border-[#F0B90B]/40' : 'border-[#262626]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <CryptoIcon symbol={x.r.token_symbol} size="md" />
+                    <div>
+                      <h3 className="text-[16px] leading-[21px] font-bold text-on-surface">{x.r.token_name}</h3>
+                      <span className="text-[10px] leading-[13px] text-on-surface-variant">
+                        {x.r.token_symbol} • Listed {formatShortDate(x.r.listing_date || x.r.draw_date)}
+                      </span>
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                      Number(x.roi) >= 0 ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
+                    }`}
+                  >
+                    {Number(x.roi) >= 0 ? '+' : ''}
+                    {Number(x.roi).toFixed(1)}%
+                  </span>
+                </div>
+
+                <svg viewBox="0 0 240 48" className="h-12 w-full" fill="none" aria-hidden="true">
+                  <polyline
+                    points={sparkPoints(x.r.id, Number(x.roi) >= 0)}
+                    stroke={Number(x.roi) >= 0 ? '#3FE397' : '#ff3b3b'}
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+
+                <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#262626] bg-[#111111] p-3">
+                  <div>
+                    <div className="text-[10px] leading-[13px] text-on-surface-variant">IPO Price</div>
+                    <div className="text-[13px] font-semibold text-on-surface font-mono-tabular">
+                      ${formatUsd(x.r.lot_price)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] leading-[13px] text-on-surface-variant">
+                      {priceBySymbol.get(x.r.token_symbol) ? 'Current Spot' : 'Est. Price'}
+                    </div>
+                    <div className="text-[13px] font-semibold text-[#F0B90B] font-mono-tabular">
+                      ${formatUsd(x.estPrice)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* All past listings table */}
+      <section className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">All Past IPO Listings</h2>
+            <p className="text-[11px] leading-[15px] text-on-surface-variant">
+              Compare historical returns across completed offerings.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {['all', ...tickers].map((tk) => (
+              <button
+                key={tk}
+                type="button"
+                onClick={() => setFilter(tk)}
+                className={`rounded-full px-3 py-1 text-[10px] font-semibold transition-colors ${
+                  filter === tk
+                    ? 'bg-[#F0B90B] text-[#1a1200]'
+                    : 'border border-[#262626] bg-[#171717] text-on-surface-variant hover:text-[#F0B90B]'
+                }`}
+              >
+                {tk === 'all' ? 'All' : tk}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[#262626] text-[10px] uppercase tracking-wider text-on-surface-variant">
+                <th className="py-3 pr-4 font-medium">Company</th>
+                <th className="px-4 py-3 font-medium">Listed Date</th>
+                <th className="px-4 py-3 font-medium">IPO Price</th>
+                <th className="px-4 py-3 font-medium">Est. Price</th>
+                <th className="px-4 py-3 font-medium">Est. ROI</th>
+                <th className="px-4 py-3 font-medium">Total Raised</th>
+                <th className="py-3 pl-4 text-right font-medium">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#262626]/60 text-[11px]">
+              {visible.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-on-surface-variant">
+                    No completed IPO listings yet.
+                  </td>
+                </tr>
+              ) : (
+                visible.map((x) => (
+                  <tr key={x.r.id}>
+                    <td className="py-3.5 pr-4 font-medium text-on-surface">
+                      {x.r.token_name} <span className="text-[#F0B90B]">({x.r.token_symbol})</span>
+                    </td>
+                    <td className="px-4 py-3.5 text-on-surface-variant font-mono-tabular">
+                      {formatShortDate(x.r.listing_date || x.r.draw_date)}
+                    </td>
+                    <td className="px-4 py-3.5 text-on-surface font-mono-tabular">${formatUsd(x.r.lot_price)}</td>
+                    <td className="px-4 py-3.5 font-medium text-[#F0B90B] font-mono-tabular">
+                      {x.estPrice > 0 ? `$${formatUsd(x.estPrice)}` : '—'}
+                    </td>
+                    <td
+                      className={`px-4 py-3.5 font-semibold font-mono-tabular ${
+                        x.roi === null ? 'text-on-surface-variant' : Number(x.roi) >= 0 ? 'text-[#3FE397]' : 'text-[#ff6b6b]'
+                      }`}
+                    >
+                      {x.roi === null ? '—' : `${Number(x.roi) >= 0 ? '+' : ''}${Number(x.roi).toFixed(1)}%`}
+                    </td>
+                    <td className="px-4 py-3.5 text-on-surface font-mono-tabular">${formatUsd(x.raised, 0)}</td>
+                    <td className="py-3.5 pl-4 text-right">
+                      <button
+                        type="button"
+                        onClick={onTrade}
+                        className="rounded-lg border border-[#262626] bg-[#171717] px-3 py-1 text-[10px] font-semibold text-[#F0B90B] transition-colors hover:border-[#F0B90B]"
+                      >
+                        Trade Spot
+                      </button>
+                    </td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>
@@ -4842,7 +5141,7 @@ const IpoDetailModal: React.FC<{
   );
 };
 
-export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNavigate }) => {
+export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], onRefresh, onNavigate }) => {
   const [rounds, setRounds] = useState<PresaleRound[]>([]);
   const [tickets, setTickets] = useState<PresaleTicket[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -5162,13 +5461,24 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh, onNav
       )}
       {/* ================= ENDED ================= */}
       {tab === 'ENDED' && (
-        <div className="space-y-4">
-          {endedRounds.length === 0 ? (
-            <EmptyCard text={emptyFor('ENDED')} />
-          ) : (
-            <TrackRecordTable rounds={endedRounds} summaryByRound={mySummaryByRound} />
-          )}
-        </div>
+        <>
+          <div className="lg:hidden space-y-4">
+            {endedRounds.length === 0 ? (
+              <EmptyCard text={emptyFor('ENDED')} />
+            ) : (
+              <TrackRecordTable rounds={endedRounds} summaryByRound={mySummaryByRound} />
+            )}
+          </div>
+          <div className="hidden lg:block">
+            <DesktopPastIpoListings
+              endedRounds={endedRounds}
+              markets={markets}
+              counts={{ live: activeRounds.length, upcoming: upcomingRounds.length, past: endedRounds.length }}
+              onViewAll={(t) => setTab(t)}
+              onTrade={() => onNavigate?.('spot')}
+            />
+          </div>
+        </>
       )}
 
       {/* ================= MY LOTS / ALLOCATION ================= */}

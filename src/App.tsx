@@ -2128,6 +2128,7 @@ export default function App() {
             {!isAdmin && activeTab === 'presale' && (
               <PresaleView
                 user={user}
+                markets={markets}
                 onRefresh={refreshProfile}
                 onNavigate={(tab) => setActiveTab(tab as NavKey)}
               />
