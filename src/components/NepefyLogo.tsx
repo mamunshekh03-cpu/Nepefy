@@ -86,8 +86,8 @@ export const NepefyLogo: React.FC<NepefyLogoProps> = ({
     return () => clearInterval(interval);
   }, [loading]);
 
-  const markPx = markSize ?? (size === 'lg' ? 46 : size === 'sm' ? 24 : 34);
-  const textSize = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-base' : 'text-xl';
+  const markPx = markSize ?? (size === 'lg' ? 32 : size === 'sm' ? 24 : 28);
+  const textSize = size === 'lg' ? 'text-lg' : size === 'sm' ? 'text-base' : 'text-base';
 
   return (
     <div
