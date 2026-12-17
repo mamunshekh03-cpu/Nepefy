@@ -5193,7 +5193,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
     { key: 'ACTIVE', label: 'Active', count: activeRounds.length },
     { key: 'UPCOMING', label: 'Upcoming', count: upcomingRounds.length },
     { key: 'ENDED', label: 'Past Track Record', count: endedRounds.length },
-    { key: 'LOTS', label: 'My Lots', count: totalLotsHeld },
   ];
 
   const emptyFor = (key: TabKey): string =>
