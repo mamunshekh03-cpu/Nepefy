@@ -5928,66 +5928,63 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
           const holdPct   = invested > 0 ? ((allocated - invested) / invested) * 100 : null;
           const pnlPos    = netPnl >= 0;
           return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
               {/* Total Invested */}
-              <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#171717] to-[#0d0d0d] p-4 flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0B90B]/15 text-[#F0B90B]">
-                  <ShoppingBag className="h-4 w-4" />
+              <div className="rounded-xl border border-white/[0.08] bg-[#111111] px-3.5 py-2.5 flex items-center gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F0B90B]/15 text-[#F0B90B]">
+                  <ShoppingBag className="h-3.5 w-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[11px] font-medium text-on-surface-variant">Total Invested</div>
-                  <div className="mt-0.5 text-[19px] leading-[24px] font-bold font-mono-tabular text-on-surface">
-                    ${formatUsd(invested)}
+                  <div className="text-[10px] font-medium text-on-surface-variant leading-tight">Total Invested</div>
+                  <div className="text-[16px] leading-[20px] font-bold font-mono-tabular text-on-surface">
+                    ${formatUsd(invested)} <span className="text-[10px] font-normal text-on-surface-variant">USDT</span>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-on-surface-variant">
-                    across {tickets.length} subscription{tickets.length === 1 ? '' : 's'}
-                  </div>
+                  <div className="text-[10px] text-on-surface-variant leading-tight">across {tickets.length} subscription{tickets.length === 1 ? '' : 's'}</div>
                 </div>
               </div>
               {/* Holdings Value */}
-              <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#101b15] to-[#0d0d0d] p-4 flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3FE397]/15 text-[#3FE397]">
-                  <Wallet className="h-4 w-4" />
+              <div className="rounded-xl border border-white/[0.08] bg-[#111111] px-3.5 py-2.5 flex items-center gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#3FE397]/15 text-[#3FE397]">
+                  <Wallet className="h-3.5 w-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[11px] font-medium text-on-surface-variant">Holdings Value</div>
-                  <div className="mt-0.5 text-[19px] leading-[24px] font-bold font-mono-tabular text-on-surface">
+                  <div className="text-[10px] font-medium text-on-surface-variant leading-tight">Holdings Value</div>
+                  <div className="text-[16px] leading-[20px] font-bold font-mono-tabular text-on-surface">
                     ${formatUsd(allocated)}
                     {holdPct !== null && (
-                      <span className={`ml-1.5 text-[12px] font-semibold ${holdPct >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}`}>
+                      <span className={`ml-1 text-[11px] font-semibold ${holdPct >= 0 ? 'text-[#3FE397]' : 'text-[#F6465D]'}`}>
                         ({holdPct >= 0 ? '+' : ''}{holdPct.toFixed(1)}%)
                       </span>
                     )}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-on-surface-variant">Allocated share value</div>
+                  <div className="text-[10px] text-on-surface-variant leading-tight">Allocated share value</div>
                 </div>
               </div>
               {/* Net P&L */}
-              <div className={`relative overflow-hidden rounded-2xl border p-4 flex items-start gap-3 ${pnlPos ? 'border-[#3FE397]/20 bg-gradient-to-br from-[#0f1a15] to-[#0d0d0d]' : 'border-[#F6465D]/20 bg-gradient-to-br from-[#1b1113] to-[#0d0d0d]'}`}>
-                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${pnlPos ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#F6465D]/15 text-[#F6465D]'}`}>
-                  {pnlPos ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+              <div className="rounded-xl border border-white/[0.08] bg-[#111111] px-3.5 py-2.5 flex items-center gap-3">
+                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${pnlPos ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#F6465D]/15 text-[#F6465D]'}`}>
+                  {pnlPos ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[11px] font-medium text-on-surface-variant">Net Profit / Loss</div>
-                  <div className={`mt-0.5 text-[19px] leading-[24px] font-bold font-mono-tabular ${pnlPos ? 'text-[#3FE397]' : 'text-[#F6465D]'}`}>
-                    {pnlPos ? '+' : ''}{formatUsd(netPnl)}
+                  <div className="text-[10px] font-medium text-on-surface-variant leading-tight">Net Profit / Loss</div>
+                  <div className={`text-[16px] leading-[20px] font-bold font-mono-tabular ${pnlPos ? 'text-[#3FE397]' : 'text-[#F6465D]'}`}>
+                    {pnlPos ? '+' : ''}{formatUsd(netPnl)} <span className="text-[10px] font-normal text-on-surface-variant">Net P&L</span>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-on-surface-variant">Realized + open positions</div>
+                  <div className="text-[10px] text-on-surface-variant leading-tight">Realized + open positions</div>
                 </div>
               </div>
               {/* Refund / Pending */}
-              <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#171717] to-[#0d0d0d] p-4 flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1d1f26] text-[#F0B90B]">
-                  <RefreshCcw className="h-4 w-4" />
+              <div className="rounded-xl border border-white/[0.08] bg-[#111111] px-3.5 py-2.5 flex items-center gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1d1f26] text-[#F0B90B]">
+                  <RefreshCcw className="h-3.5 w-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[11px] font-medium text-on-surface-variant">Refunded / Pending</div>
-                  <div className="mt-0.5 text-[19px] leading-[24px] font-bold font-mono-tabular text-on-surface">
+                  <div className="text-[10px] font-medium text-on-surface-variant leading-tight">Refunded / Pending</div>
+                  <div className="text-[16px] leading-[20px] font-bold font-mono-tabular text-on-surface">
                     {refunded > 0 ? `$${formatUsd(refunded)}` : '—'}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-on-surface-variant">
-                    {refunded > 0 ? 'Refunded' : 'No refunds'}
-                    {locked > 0 && ` · $${formatUsd(locked)} locked`}
+                  <div className="text-[10px] text-on-surface-variant leading-tight">
+                    {refunded > 0 ? 'Refunded' : 'No refunds'}{locked > 0 && ` · $${formatUsd(locked)} locked`}
                   </div>
                 </div>
               </div>
