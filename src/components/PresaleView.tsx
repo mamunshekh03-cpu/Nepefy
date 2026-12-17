@@ -2519,7 +2519,7 @@ const IpoSharesBoard: React.FC<{
               <span>{formatUsd(Number(selected.sold_lots || 0), 0)} / {formatUsd(Number(selected.total_lots || 0), 0)} Lots Filled</span>
               <span>Ends {formatShortDate(selected.end_at || selected.draw_date)}</span>
             </div>
-            <div className="space-y-1.5 pt-1 text-[11px]">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-1 text-[10px]">
               {[
                 { label: 'Share Price', value: `$${formatUsd(selected.lot_price)} USDT`, dot: 'bg-[#3FE397]' },
                 { label: 'Price per Lot', value: `$${formatUsd(perLot)}`, dot: 'bg-[#3FE397]' },
