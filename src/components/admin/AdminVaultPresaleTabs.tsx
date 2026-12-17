@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { apiFetch, formatDateTime, formatUsd } from '../../lib/api';
-import type { PresaleTicket, StakingExitRequest, StakingPosition } from '../../types';
+import type { PresaleRound, PresaleTicket, StakingExitRequest, StakingPosition } from '../../types';
 import type { AdminMetrics, AdminOverviewData, RunActionFn, StakingFilter } from './adminTypes';
 
 interface AdminStakingTabProps {
@@ -486,11 +486,88 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
   const [newMaxLots, setNewMaxLots] = useState('500');
   const [newStartAt, setNewStartAt] = useState('');
   const [newEndAt, setNewEndAt] = useState('');
+
+  // Edit / view details state
+  const [editRound, setEditRound] = useState<PresaleRound | null>(null);
+  const [viewRound, setViewRound] = useState<PresaleRound | null>(null);
+  const [editSharePrice, setEditSharePrice] = useState('');
+  const [editSharesPerLot, setEditSharesPerLot] = useState('');
+  const [editTotalShares, setEditTotalShares] = useState('');
+  const [editWinPayout, setEditWinPayout] = useState('');
+  const [editOpenDate, setEditOpenDate] = useState('');
+  const [editCloseDate, setEditCloseDate] = useState('');
+  const [editMinLots, setEditMinLots] = useState('');
+  const [editMaxLots, setEditMaxLots] = useState('');
+
   const inputCls =
     'w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]';
+  const labelCls = 'block text-xs font-medium text-[#D3C5AC] mb-1';
+  const intFmt = (n: number) => Math.max(0, Math.floor(Number(n) || 0)).toLocaleString('en-US');
+  const sharesOf = (r: PresaleRound) =>
+    Math.max(0, Number(r.total_lots || 0)) * Math.max(1, Number(r.tokens_per_lot || r.lot_size || 1));
+  const perLotOf = (r: PresaleRound) =>
+    Math.max(1, Number(r.tokens_per_lot || r.lot_size || 1)) * Number(r.lot_price || 0);
+  const toLocalInput = (iso?: string | null) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  // Launch form derived values
+  const launchPerShare = Number(newLotPrice) || 0;
+  const launchSharesPerLot = Math.max(0, Math.floor(Number(newTokensPerLot) || 0));
+  const launchPerLot = launchPerShare * launchSharesPerLot;
+  const launchTotalShares = Math.max(0, Math.floor(Number(newTotalLots) || 0));
+  const launchTotalLots = launchSharesPerLot > 0 ? Math.ceil(launchTotalShares / launchSharesPerLot) : 0;
+
+  // Edit form derived values
+  const editSharesPerLotNum = Math.max(0, Math.floor(Number(editSharesPerLot) || 0));
+  const editPerLot = editSharesPerLotNum * (Number(editSharePrice) || 0);
+  const editTotalSharesNum = Math.max(0, Math.floor(Number(editTotalShares) || 0));
+  const editTotalLots = editSharesPerLotNum > 0 ? Math.ceil(editTotalSharesNum / editSharesPerLotNum) : 0;
+
+  const openEdit = (r: PresaleRound) => {
+    const spl = Math.max(1, Number(r.tokens_per_lot || r.lot_size || 1));
+    setViewRound(null);
+    setEditRound(r);
+    setEditSharePrice(String(Number(r.lot_price || 0)));
+    setEditSharesPerLot(String(spl));
+    setEditTotalShares(String(Number(r.total_lots || 0) * spl));
+    setEditWinPayout(String(Number(r.projected_win_payout || 0)));
+    setEditOpenDate(toLocalInput(r.start_at || r.created_at));
+    setEditCloseDate(toLocalInput(r.end_at || r.draw_date));
+    setEditMinLots(String(Number(r.min_lots || 1)));
+    setEditMaxLots(String(Number(r.max_lots || 0) || ''));
+  };
+
+  const saveEdit = () => {
+    if (!editRound) return;
+    const round = editRound;
+    const spl = Math.max(1, editSharesPerLotNum);
+    const totalLots = Math.max(Math.max(1, Number(round.sold_lots || 0)), editTotalLots);
+    runAction(async () => {
+      await apiFetch(`/api/admin/presale/rounds/${round.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          share_price: Number(editSharePrice),
+          shares_per_lot: spl,
+          total_lots: totalLots,
+          projected_win_payout: Number(editWinPayout),
+          start_at: editOpenDate ? new Date(editOpenDate).toISOString() : '',
+          end_at: editCloseDate ? new Date(editCloseDate).toISOString() : '',
+          min_lots: Number(editMinLots) || 1,
+          ...(Number(editMaxLots) > 0 ? { max_lots: Number(editMaxLots) } : {}),
+        }),
+      });
+      setEditRound(null);
+      return `IPO round ${round.token_symbol} updated.`;
+    });
+  };
   return (
     <div className="space-y-5">
-      {/* Launch New Presale Round Form */}
+      {/* Launch New IPO Round Form */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -500,10 +577,11 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
               body: JSON.stringify({
                 token_symbol: newTokenSym,
                 token_name: newTokenName,
-                lot_price: Number(newLotPrice),
-                tokens_per_lot: Number(newTokensPerLot),
+                lot_price: launchPerShare,
+                tokens_per_lot: launchSharesPerLot,
                 projected_win_payout: Number(newWinPayout),
-                total_lots: Number(newTotalLots),
+                total_lots: launchTotalLots,
+                total_issue_size: Number((launchTotalShares * launchPerShare).toFixed(2)),
                 min_lots: Number(newMinLots) || 1,
                 max_lots: Number(newMaxLots) || undefined,
                 ...(newStartAt ? { start_at: new Date(newStartAt).toISOString() } : {}),
@@ -513,7 +591,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             const createdSym = newTokenSym.toUpperCase();
             setNewTokenSym('');
             setNewTokenName('');
-            return `Launched new IPO round (${createdSym}).`;
+            return `Published new IPO round (${createdSym}).`;
           });
         }}
         className="border border-[#262626] rounded-xl bg-[#0a0a0a] p-5 space-y-4"
@@ -521,106 +599,276 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
         <div className="pb-3 border-b border-[#262626]">
           <h2 className="text-sm font-semibold text-[#E2E2EA]">Launch New IPO Round</h2>
           <p className="text-xs text-[#9B8F79] mt-0.5">
-            Configure lot allocation, token yield per lot, and projected winning payout ($
-            {formatUsd(data.platformSettings?.presaleNetworkFeeUsd ?? 0.5)} fixed network fee per ticket).
+            Configure per-share price, shares per lot and total allocation ({formatUsd(data.platformSettings?.presaleNetworkFeeUsd ?? 0.5)} USD fixed
+            network fee per ticket).
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end">
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Symbol</label>
+            <label className={labelCls}>Symbol</label>
             <input
               type="text"
               required
               placeholder="VELOX"
               value={newTokenSym}
               onChange={(e) => setNewTokenSym(e.target.value)}
-              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className={inputCls}
             />
           </div>
-          <div className="lg:col-span-2">
-            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Project Name</label>
+          <div className="lg:col-span-3">
+            <label className={labelCls}>Project Name</label>
             <input
               type="text"
               required
               placeholder="Velox Settlement Network"
               value={newTokenName}
               onChange={(e) => setNewTokenName(e.target.value)}
-              className="w-full h-9 px-3 text-xs bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className={inputCls}
             />
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Lot Price ($)</label>
+            <label className={labelCls}>Per Share ($)</label>
             <input
               type="number"
               required
-              min="1"
+              min="0.000001"
+              step="any"
               value={newLotPrice}
               onChange={(e) => setNewLotPrice(e.target.value)}
-              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className={inputCls}
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Tokens / Lot</label>
+            <label className={labelCls}>Shares per Lot</label>
             <input
               type="number"
               required
               min="1"
               value={newTokensPerLot}
               onChange={(e) => setNewTokensPerLot(e.target.value)}
-              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className={inputCls}
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Win Payout ($)</label>
+            <label className={labelCls}>Per Lot (USDT)</label>
+            <div className="flex h-9 items-center rounded-lg border border-[#262626] bg-[#111111] px-3 text-xs font-mono-tabular font-semibold text-[#F0B90B]">
+              ${formatUsd(launchPerLot)}
+            </div>
+          </div>
+          <div>
+            <label className={labelCls}>Win Estimate ($)</label>
             <input
               type="number"
               required
               min="1"
               value={newWinPayout}
               onChange={(e) => setNewWinPayout(e.target.value)}
-              className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+              className={inputCls}
             />
-          </div>
-          <div className="flex gap-2">
-            <div className="w-24">
-              <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Lots</label>
-              <input
-                type="number"
-                required
-                min="1"
-                value={newTotalLots}
-                onChange={(e) => setNewTotalLots(e.target.value)}
-                className="w-full h-9 px-2.5 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
-              />
-            </div>
-            <button
-              type="submit"
-              className="flex-1 h-9 mt-auto px-3 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg whitespace-nowrap"
-            >
-              Launch
-            </button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Min Lots</label>
-            <input type="number" min="1" value={newMinLots} onChange={(e) => setNewMinLots(e.target.value)} className={inputCls} />
+            <label className={labelCls}>Total Shares Allocated</label>
+            <input
+              type="number"
+              required
+              min="1"
+              value={newTotalLots}
+              onChange={(e) => setNewTotalLots(e.target.value)}
+              className={inputCls}
+            />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Max Lots</label>
-            <input type="number" min="1" value={newMaxLots} onChange={(e) => setNewMaxLots(e.target.value)} className={inputCls} />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Subscription Start</label>
+            <label className={labelCls}>Open Market Date</label>
             <input type="datetime-local" value={newStartAt} onChange={(e) => setNewStartAt(e.target.value)} className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Subscription End</label>
+            <label className={labelCls}>Closing Date</label>
             <input type="datetime-local" value={newEndAt} onChange={(e) => setNewEndAt(e.target.value)} className={inputCls} />
           </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className={labelCls}>Min Lots</label>
+              <input type="number" min="1" value={newMinLots} onChange={(e) => setNewMinLots(e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label className={labelCls}>Max Lots</label>
+              <input type="number" min="1" value={newMaxLots} onChange={(e) => setNewMaxLots(e.target.value)} className={inputCls} />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#262626] pt-3">
+          <p className="text-xs text-[#9B8F79] font-mono-tabular">
+            {launchSharesPerLot > 0 && launchTotalShares > 0 ? (
+              <>
+                Per Lot: {intFmt(launchSharesPerLot)} share × ${formatUsd(launchPerShare)} ={' '}
+                <span className="font-semibold text-[#F0B90B]">${formatUsd(launchPerLot)} USDT</span> · Total:{' '}
+                {intFmt(launchTotalLots)} lots ({intFmt(launchTotalShares)} shares)
+              </>
+            ) : (
+              <>Enter shares per lot and total shares to calculate the per-lot value.</>
+            )}
+          </p>
+          <button
+            type="submit"
+            className="h-9 px-5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg whitespace-nowrap"
+          >
+            Publish IPO
+          </button>
         </div>
       </form>
+
+      {/* Edit IPO Round */}
+      {editRound && (
+        <div className="border border-[#F0B90B]/40 rounded-xl bg-[#0a0a0a] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#262626]">
+            <div>
+              <h2 className="text-sm font-semibold text-[#E2E2EA]">Edit IPO Round · {editRound.token_symbol}</h2>
+              <p className="text-xs text-[#9B8F79] mt-0.5">{editRound.token_name} · sold {editRound.sold_lots} lots (config changes apply to new subscriptions)</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEditRound(null)}
+              className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg text-xs font-medium"
+            >
+              Cancel
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label className={labelCls}>Per Share ($)</label>
+              <input type="number" min="0.000001" step="any" value={editSharePrice} onChange={(e) => setEditSharePrice(e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label className={labelCls}>Shares per Lot</label>
+              <input type="number" min="1" value={editSharesPerLot} onChange={(e) => setEditSharesPerLot(e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label className={labelCls}>Per Lot (USDT)</label>
+              <div className="flex h-9 items-center rounded-lg border border-[#262626] bg-[#111111] px-3 text-xs font-mono-tabular font-semibold text-[#F0B90B]">
+                ${formatUsd(editPerLot)}
+              </div>
+            </div>
+            <div>
+              <label className={labelCls}>Win Estimate ($)</label>
+              <input type="number" min="1" value={editWinPayout} onChange={(e) => setEditWinPayout(e.target.value)} className={inputCls} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label className={labelCls}>Total Shares Allocated</label>
+              <input type="number" min="1" value={editTotalShares} onChange={(e) => setEditTotalShares(e.target.value)} className={inputCls} />
+              <p className="mt-1 text-[10px] text-[#9B8F79] font-mono-tabular">= {intFmt(editTotalLots)} lots</p>
+            </div>
+            <div>
+              <label className={labelCls}>Open Market Date</label>
+              <input type="datetime-local" value={editOpenDate} onChange={(e) => setEditOpenDate(e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label className={labelCls}>Closing Date</label>
+              <input type="datetime-local" value={editCloseDate} onChange={(e) => setEditCloseDate(e.target.value)} className={inputCls} />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className={labelCls}>Min Lots</label>
+                <input type="number" min="1" value={editMinLots} onChange={(e) => setEditMinLots(e.target.value)} className={inputCls} />
+              </div>
+              <div>
+                <label className={labelCls}>Max Lots</label>
+                <input type="number" min="1" value={editMaxLots} onChange={(e) => setEditMaxLots(e.target.value)} className={inputCls} />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-[#262626] pt-3">
+            <button
+              type="button"
+              onClick={() => setEditRound(null)}
+              className="h-9 px-4 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg text-xs font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={saveEdit}
+              className="h-9 px-5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg"
+            >
+              Save Changes
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* View IPO Round Details */}
+      {viewRound && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="ipo-view-title">
+          <button type="button" aria-label="Close" onClick={() => setViewRound(null)} className="absolute inset-0 bg-black/70" />
+          <div className="relative w-full max-w-lg rounded-xl border border-[#262626] bg-[#0d0d0d] shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[#262626] px-5 py-4">
+              <div>
+                <h3 id="ipo-view-title" className="text-sm font-semibold text-[#E2E2EA]">
+                  {viewRound.token_name} ({viewRound.token_symbol})
+                </h3>
+                <p className="text-xs text-[#9B8F79] mt-0.5">
+                  {viewRound.status} · Sold {viewRound.sold_lots} / {viewRound.total_lots} lots
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewRound(null)}
+                aria-label="Close details"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:bg-[#262626]"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2 p-5">
+              {[
+                { label: 'Per Share', value: `$${formatUsd(viewRound.lot_price)}` },
+                { label: 'Shares per Lot', value: intFmt(Math.max(1, Number(viewRound.tokens_per_lot || viewRound.lot_size || 1))) },
+                { label: 'Per Lot', value: `$${formatUsd(perLotOf(viewRound))} USDT` },
+                { label: 'Total Shares Allocated', value: intFmt(sharesOf(viewRound)) },
+                { label: 'Total Lots', value: intFmt(Number(viewRound.total_lots || 0)) },
+                { label: 'Win Estimate', value: `$${formatUsd(viewRound.projected_win_payout)} USDT` },
+                { label: 'Open Market Date', value: viewRound.start_at ? formatDateTime(viewRound.start_at) : 'TBA' },
+                { label: 'Closing Date', value: viewRound.end_at ? formatDateTime(viewRound.end_at) : formatDateTime(viewRound.draw_date) },
+                { label: 'Min Lots', value: String(viewRound.min_lots ?? 1) },
+                { label: 'Max Lots', value: String(viewRound.max_lots ?? '-') },
+              ].map((row) => (
+                <div key={row.label} className="rounded-lg border border-[#262626] bg-[#111111] px-3 py-2">
+                  <div className="text-[10px] text-[#9B8F79]">{row.label}</div>
+                  <div className="truncate text-xs font-semibold text-[#E2E2EA] font-mono-tabular">{row.value}</div>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2 border-t border-[#262626] px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setViewRound(null)}
+                className="h-9 px-4 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg text-xs font-medium"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => openEdit(viewRound)}
+                className="h-9 px-5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg"
+              >
+                Edit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Active & Historical Presale Rounds */}
       <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
@@ -642,16 +890,24 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
               </div>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#9B8F79]">Lot Price</span>
+                  <span className="text-[#9B8F79]">Per Share</span>
                   <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(r.lot_price)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#9B8F79]">Tokens / Lot</span>
+                  <span className="text-[#9B8F79]">Shares / Lot</span>
                   <span className="font-mono-tabular text-[#D3C5AC]">{r.tokens_per_lot}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#9B8F79]">Win Payout</span>
+                  <span className="text-[#9B8F79]">Per Lot</span>
+                  <span className="font-mono-tabular text-[#F0B90B]">${formatUsd(perLotOf(r))}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#9B8F79]">Win Estimate</span>
                   <span className="font-mono-tabular text-[#3FE397] font-semibold">${formatUsd(r.projected_win_payout)}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#9B8F79]">Total Shares</span>
+                  <span className="font-mono-tabular text-[#E2E2EA]">{intFmt(sharesOf(r))}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#9B8F79]">Sold / Total</span>
@@ -660,22 +916,38 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  runAction(async () => {
-                    const next = r.status === 'OPEN' ? 'CLOSED' : 'OPEN';
-                    await apiFetch(`/api/admin/presale/rounds/${r.id}/status`, {
-                      method: 'POST',
-                      body: JSON.stringify({ status: next }),
-                    });
-                    return `IPO round ${r.token_symbol} set to ${next}.`;
-                  })
-                }
-                className="inline-flex items-center justify-center min-h-[44px] px-4 border border-[#262626] bg-[#171717] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
-              >
-                {r.status === 'OPEN' ? 'Close Round' : 'Reopen Round'}
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setViewRound(r)}
+                  className="inline-flex flex-1 items-center justify-center min-h-[44px] px-3 border border-[#262626] bg-[#171717] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
+                >
+                  View Details
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openEdit(r)}
+                  className="inline-flex flex-1 items-center justify-center min-h-[44px] px-3 border border-[#F0B90B]/40 bg-[#F0B90B]/15 text-[#F0B90B] rounded-lg text-xs font-semibold whitespace-nowrap"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    runAction(async () => {
+                      const next = r.status === 'OPEN' ? 'CLOSED' : 'OPEN';
+                      await apiFetch(`/api/admin/presale/rounds/${r.id}/status`, {
+                        method: 'POST',
+                        body: JSON.stringify({ status: next }),
+                      });
+                      return `IPO round ${r.token_symbol} set to ${next}.`;
+                    })
+                  }
+                  className="inline-flex flex-1 items-center justify-center min-h-[44px] px-3 border border-[#262626] bg-[#171717] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
+                >
+                  {r.status === 'OPEN' ? 'Close Round' : 'Reopen Round'}
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -685,12 +957,14 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             <thead>
               <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                 <th className="py-3 px-4">Token</th>
-                <th className="py-3 px-4 text-right">Lot Price</th>
-                <th className="py-3 px-4 text-right">Tokens / Lot</th>
-                <th className="py-3 px-4 text-right">Win Payout</th>
+                <th className="py-3 px-4 text-right">Per Share</th>
+                <th className="py-3 px-4 text-right">Shares / Lot</th>
+                <th className="py-3 px-4 text-right">Per Lot</th>
+                <th className="py-3 px-4 text-right">Total Shares</th>
+                <th className="py-3 px-4 text-right">Win Estimate</th>
                 <th className="py-3 px-4 text-right">Sold / Total Lots</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Round Control</th>
+                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#262626] text-xs">
@@ -702,6 +976,8 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                   </td>
                   <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">${formatUsd(r.lot_price)}</td>
                   <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">{r.tokens_per_lot}</td>
+                  <td className="py-3 px-4 text-right font-mono-tabular text-[#F0B90B]">${formatUsd(perLotOf(r))}</td>
+                  <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">{intFmt(sharesOf(r))}</td>
                   <td className="py-3 px-4 text-right font-mono-tabular text-[#3FE397] font-semibold">
                     ${formatUsd(r.projected_win_payout)}
                   </td>
@@ -712,22 +988,38 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                     <span className={r.status === 'OPEN' ? 'text-[#3FE397]' : 'text-[#9B8F79]'}>{r.status}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        runAction(async () => {
-                          const next = r.status === 'OPEN' ? 'CLOSED' : 'OPEN';
-                          await apiFetch(`/api/admin/presale/rounds/${r.id}/status`, {
-                            method: 'POST',
-                            body: JSON.stringify({ status: next }),
-                          });
-                          return `IPO round ${r.token_symbol} set to ${next}.`;
-                        })
-                      }
-                      className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
-                    >
-                      {r.status === 'OPEN' ? 'Close Round' : 'Reopen Round'}
-                    </button>
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setViewRound(r)}
+                        className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
+                      >
+                        View Details
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEdit(r)}
+                        className="px-3 py-1.5 border border-[#F0B90B]/40 bg-[#F0B90B]/15 hover:bg-[#F0B90B]/25 text-[#F0B90B] rounded-lg font-semibold whitespace-nowrap"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runAction(async () => {
+                            const next = r.status === 'OPEN' ? 'CLOSED' : 'OPEN';
+                            await apiFetch(`/api/admin/presale/rounds/${r.id}/status`, {
+                              method: 'POST',
+                              body: JSON.stringify({ status: next }),
+                            });
+                            return `IPO round ${r.token_symbol} set to ${next}.`;
+                          })
+                        }
+                        className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
+                      >
+                        {r.status === 'OPEN' ? 'Close Round' : 'Reopen Round'}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
