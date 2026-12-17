@@ -2602,8 +2602,10 @@ const IpoSharesBoard: React.FC<{
         ))}
       </section>
 
-      {/* Offering selector cards */}
-      <section aria-label="Select an IPO offering" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Overview + Subscribe */}
+      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+      {/* Left column: live offerings list */}
+      <section aria-label="Select an IPO offering" className="flex flex-col gap-3">
         {openRounds.map((r) => {
           const isSel = r.id === selected.id;
           const rPerLot = perLotPriceOf(r);
@@ -2667,11 +2669,8 @@ const IpoSharesBoard: React.FC<{
           );
         })}
       </section>
-
-      {/* Overview + Subscribe */}
-      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        {/* Left: offering overview */}
-        <div className="flex flex-col gap-5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-2">
+        {/* Middle column: offering overview */}
+        <div className="flex flex-col gap-5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-1">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <CryptoIcon symbol={selected.token_symbol} size="md" />
