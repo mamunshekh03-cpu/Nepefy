@@ -2596,20 +2596,20 @@ const IpoSharesBoard: React.FC<{
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {/* Offering KPI strip */}
-      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-2 xl:grid-cols-4">
         {kpis.map((k) => (
           <div
             key={k.label}
-            className="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-3"
+            className="flex items-center gap-2.5 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3 py-2"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-              <Ico name={k.icon} className="h-[18px] w-[18px]" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+              <Ico name={k.icon} className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
-              <div className="truncate text-[15px] leading-[20px] font-bold text-on-surface font-mono-tabular">
+              <span className="block truncate text-[10px] leading-[12px] text-on-surface-variant">{k.label}</span>
+              <div className="truncate text-[14px] leading-[18px] font-bold text-on-surface font-mono-tabular">
                 {k.value}{' '}
                 {k.unit && <span className="text-[10px] font-medium text-on-surface-variant">{k.unit}</span>}
               </div>
