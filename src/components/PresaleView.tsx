@@ -2537,18 +2537,6 @@ const IpoSharesBoard: React.FC<{
         ? { label: 'Refunded', cls: 'bg-[#262626] text-on-surface-variant' }
         : { label: 'Pending', cls: 'bg-[#F0B90B]/15 text-[#F0B90B]' };
 
-  const kpis = [
-    { icon: 'sell', label: 'Share Price', value: `$${formatUsd(selected.lot_price)}`, unit: 'USDT' },
-    { icon: 'layers', label: '1 Lot =', value: formatUsd(sharesPerLot, 0), unit: 'Shares' },
-    { icon: 'calculate', label: 'Price per Lot', value: `$${formatUsd(perLot)}`, unit: 'USDT' },
-    {
-      icon: 'calendar_month',
-      label: 'Subscription Period',
-      value: `${formatShortDate(selected.start_at || selected.created_at)} – ${formatShortDate(selected.end_at || selected.draw_date)}`,
-      unit: '',
-    },
-  ];
-
   const timeline = [
     { label: 'Subscription Open', date: selected.start_at || selected.created_at, tone: 'text-[#3FE397]', dot: 'bg-[#3FE397]' },
     { label: 'Subscription Close', date: selected.end_at || selected.draw_date, tone: 'text-[#F0B90B]', dot: 'bg-[#F0B90B]' },
@@ -2558,36 +2546,6 @@ const IpoSharesBoard: React.FC<{
 
   return (
     <div className="space-y-5">
-      {/* Hero heading */}
-      <section className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[12px] text-on-surface-variant">
-            <span className="material-symbols-outlined text-[16px]">home</span>
-            <span>Investment</span>
-            <span>&gt;</span>
-            <span className="text-[#F0B90B]">IPO Shares</span>
-          </div>
-          <h1 className="text-[30px] leading-[38px] font-bold tracking-tight text-on-surface">
-            IPO <span className="text-[#F0B90B]">Shares</span>
-          </h1>
-          <p className="text-[13px] leading-[18px] text-on-surface-variant">
-            {openRounds.length} active offering{openRounds.length === 1 ? ' is' : 's are'} live. Pick any card below to
-            inspect details and subscribe without scrolling.
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-4 py-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F0B90B] text-[#1a1200]">
-            <span className="material-symbols-outlined text-[22px]">rocket_launch</span>
-          </span>
-          <div>
-            <div className="text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Live Launchpad</div>
-            <div className="text-[15px] leading-[20px] font-bold text-[#F0B90B]">
-              {openRounds.length} Offering{openRounds.length === 1 ? '' : 's'} Open Now
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Offering selector cards */}
       <section aria-label="Select an IPO offering" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         {openRounds.map((r) => {
@@ -2652,27 +2610,6 @@ const IpoSharesBoard: React.FC<{
             </button>
           );
         })}
-      </section>
-
-      {/* KPI row for the selected offering */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map((k) => (
-          <div
-            key={k.label}
-            className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4"
-          >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-              <span className="material-symbols-outlined text-[20px]">{k.icon}</span>
-            </span>
-            <div className="min-w-0">
-              <span className="block text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
-              <div className="truncate text-[18px] leading-[24px] font-bold text-on-surface font-mono-tabular">
-                {k.value}{' '}
-                {k.unit && <span className="text-[10px] font-medium text-on-surface-variant">{k.unit}</span>}
-              </div>
-            </div>
-          </div>
-        ))}
       </section>
 
       {/* Overview + Subscribe */}
@@ -5329,32 +5266,43 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
         </div>
       )}
 
-      {/* Hero summary */}
-      <section className="hidden lg:flex rounded-2xl border border-white/[0.08] bg-[#0d0d0d] p-4 sm:p-6 flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="space-y-2 max-w-xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#111111] px-2.5 py-1">
-            <span className="material-symbols-outlined text-[15px] text-[#F0B90B]">rocket_launch</span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#F0B90B]">Token Launch Platform</span>
-          </span>
-          <h2 className="text-[20px] sm:text-[23px] leading-[29px] font-bold text-on-surface">IPO Subscription</h2>
-          <p className="text-[13px] leading-[18px] text-on-surface-variant">
-            Early access to vetted token offerings with transparent lot allocation, automatic refunds for non-winning lots and no manual claim.
-          </p>
+      {/* Compact summary */}
+      <section className="hidden lg:flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] px-5 py-3.5">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="min-w-0">
+            <span className="block text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Total Raised</span>
+            <div className="text-[24px] leading-[30px] font-bold text-on-surface font-mono-tabular">
+              ${formatUsd(totalRaised, 0)}{' '}
+              <span className="text-[11px] font-medium text-on-surface-variant">USDT</span>
+            </div>
+          </div>
+          <div className="h-9 w-px shrink-0 bg-white/[0.08]" />
+          <div className="flex items-center gap-4 text-[11px] font-mono-tabular">
+            <span className="text-on-surface-variant">
+              Live <b className="text-[#3FE397]">{activeRounds.length}</b>
+            </span>
+            <span className="text-on-surface-variant">
+              Completed <b className="text-on-surface">{endedRounds.length}</b>
+            </span>
+            <span className="text-on-surface-variant">
+              Your ROI{' '}
+              <b
+                className={
+                  roiPct !== null && roiPct >= 0
+                    ? 'text-[#3FE397]'
+                    : roiPct !== null
+                      ? 'text-[#ff6b6b]'
+                      : 'text-on-surface'
+                }
+              >
+                {roiPct !== null ? `${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%` : '—'}
+              </b>
+            </span>
+          </div>
         </div>
-        <div className="grid grid-cols-3 gap-2.5 shrink-0 w-full lg:w-auto">
-          <StatTile label="Total Raised" value={`$${formatUsd(totalRaised, 0)}`} hint="Across all IPOs" />
-          <StatTile
-            label="Completed IPOs"
-            value={String(endedRounds.length)}
-            hint={`${activeRounds.length} live · ${upcomingRounds.length} upcoming`}
-          />
-          <StatTile
-            label="Your ROI"
-            value={roiPct !== null ? `${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%` : '—'}
-            hint={`Invested $${formatUsd(totalCommitted)} · ${winLots} win lots`}
-            accent={roiPct !== null && roiPct >= 0}
-          />
-        </div>
+        <span className="hidden xl:inline text-[10px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant">
+          Draws settle automatically · No manual claim
+        </span>
       </section>
 
       {/* Tabs */}
@@ -5387,9 +5335,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
             );
           })}
         </div>
-        <span className="text-[11px] leading-[15px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant">
-          Draws settle automatically · No manual claim
-        </span>
       </div>
 
       {/* ================= OVERVIEW ================= */}
