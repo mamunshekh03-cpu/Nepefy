@@ -4,6 +4,7 @@ interface CryptoIconProps {
   symbol: string;
   size?: 'xs' | 'sm' | 'md' | 'lg';
   className?: string;
+  logoUrl?: string | null;
 }
 
 const SIZE_CLASSES: Record<'xs' | 'sm' | 'md' | 'lg', string> = {
@@ -30,7 +31,7 @@ const BRAND_COLORS: Record<string, { bg: string; fg: string }> = {
   ATOM: { bg: '#2E3148', fg: '#FFFFFF' },
 };
 
-export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', className }) => {
+export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', className, logoUrl }) => {
   const sym = symbol.split('/')[0].toUpperCase();
   const box = className || SIZE_CLASSES[size];
   const [imgFailed, setImgFailed] = useState(false);
@@ -41,6 +42,18 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
   useEffect(() => {
     setImgFailed(false);
   }, [sym]);
+
+  // Custom uploaded logo (e.g. an IPO share logo set from the admin panel)
+  // takes precedence over the built-in / CDN artwork.
+  if (logoUrl) {
+    return (
+      <img
+        src={logoUrl}
+        alt={`${sym} logo`}
+        className={`${box} shrink-0 rounded-full object-cover`}
+      />
+    );
+  }
 
   if (sym === 'BTC') {
     return (

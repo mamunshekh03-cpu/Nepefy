@@ -568,6 +568,7 @@ export interface PresaleRound {
   min_lots?: number;
   max_lots?: number;
   winning_number?: string | null;
+  logo_url?: string | null;
 }
 
 export interface PresaleTicket {

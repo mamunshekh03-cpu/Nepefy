@@ -482,10 +482,9 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
   filteredPresaleTickets,
   runAction,
 }) => {
-  const [newMinLots, setNewMinLots] = useState('1');
-  const [newMaxLots, setNewMaxLots] = useState('500');
   const [newStartAt, setNewStartAt] = useState('');
   const [newEndAt, setNewEndAt] = useState('');
+  const [launchLogo, setLaunchLogo] = useState('');
 
   // Edit / view details state
   const [editRound, setEditRound] = useState<PresaleRound | null>(null);
@@ -498,6 +497,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
   const [editCloseDate, setEditCloseDate] = useState('');
   const [editMinLots, setEditMinLots] = useState('');
   const [editMaxLots, setEditMaxLots] = useState('');
+  const [editLogo, setEditLogo] = useState('');
 
   const inputCls =
     'w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]';
@@ -513,6 +513,33 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
     if (Number.isNaN(d.getTime())) return '';
     const pad = (n: number) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  // Reads an image file, resizes it to a small square and returns a compact data URL.
+  const readLogoFile = (file: File | null, apply: (url: string) => void) => {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 96;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          apply(String(reader.result || ''));
+          return;
+        }
+        const scale = Math.min(size / img.width, size / img.height);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        ctx.clearRect(0, 0, size, size);
+        ctx.drawImage(img, Math.round((size - w) / 2), Math.round((size - h) / 2), w, h);
+        apply(canvas.toDataURL('image/png'));
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
   };
 
   // Launch form derived values
@@ -540,6 +567,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
     setEditCloseDate(toLocalInput(r.end_at || r.draw_date));
     setEditMinLots(String(Number(r.min_lots || 1)));
     setEditMaxLots(String(Number(r.max_lots || 0) || ''));
+    setEditLogo(r.logo_url || '');
   };
 
   const saveEdit = () => {
@@ -559,6 +587,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
           end_at: editCloseDate ? new Date(editCloseDate).toISOString() : '',
           min_lots: Number(editMinLots) || 1,
           ...(Number(editMaxLots) > 0 ? { max_lots: Number(editMaxLots) } : {}),
+          logo_url: editLogo,
         }),
       });
       setEditRound(null);
@@ -582,8 +611,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 projected_win_payout: Number(newWinPayout),
                 total_lots: launchTotalLots,
                 total_issue_size: Number((launchTotalShares * launchPerShare).toFixed(2)),
-                min_lots: Number(newMinLots) || 1,
-                max_lots: Number(newMaxLots) || undefined,
+                ...(launchLogo ? { logo_url: launchLogo } : {}),
                 ...(newStartAt ? { start_at: new Date(newStartAt).toISOString() } : {}),
                 ...(newEndAt ? { end_at: new Date(newEndAt).toISOString() } : {}),
               }),
@@ -692,14 +720,34 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             <label className={labelCls}>Closing Date</label>
             <input type="datetime-local" value={newEndAt} onChange={(e) => setNewEndAt(e.target.value)} className={inputCls} />
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className={labelCls}>Min Lots</label>
-              <input type="number" min="1" value={newMinLots} onChange={(e) => setNewMinLots(e.target.value)} className={inputCls} />
-            </div>
-            <div>
-              <label className={labelCls}>Max Lots</label>
-              <input type="number" min="1" value={newMaxLots} onChange={(e) => setNewMaxLots(e.target.value)} className={inputCls} />
+          <div>
+            <label className={labelCls}>Share Logo</label>
+            <div className="flex h-9 items-center gap-2 rounded-lg border border-dashed border-[#4A4D55] bg-[#111111] px-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#262626] bg-[#171717]">
+                {launchLogo ? (
+                  <img src={launchLogo} alt="Share logo preview" className="h-full w-full object-cover" />
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-[#9B8F79]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                )}
+              </span>
+              <label className="flex h-6 cursor-pointer items-center rounded-md border border-[#262626] bg-[#171717] px-2 text-[10px] font-medium text-[#D3C5AC] hover:bg-[#262626]">
+                Attach
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    readLogoFile(file, setLaunchLogo);
+                    e.currentTarget.value = '';
+                  }}
+                />
+              </label>
+              {launchLogo && (
+                <button type="button" onClick={() => setLaunchLogo('')} className="text-[10px] text-[#ff6b6b] hover:underline">
+                  Remove
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -763,7 +811,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
               <label className={labelCls}>Total Shares Allocated</label>
               <input type="number" min="1" value={editTotalShares} onChange={(e) => setEditTotalShares(e.target.value)} className={inputCls} />
@@ -785,6 +833,36 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
               <div>
                 <label className={labelCls}>Max Lots</label>
                 <input type="number" min="1" value={editMaxLots} onChange={(e) => setEditMaxLots(e.target.value)} className={inputCls} />
+              </div>
+            </div>
+            <div>
+              <label className={labelCls}>Share Logo</label>
+              <div className="flex h-9 items-center gap-2 rounded-lg border border-dashed border-[#4A4D55] bg-[#111111] px-2">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#262626] bg-[#171717]">
+                  {editLogo ? (
+                    <img src={editLogo} alt="Share logo preview" className="h-full w-full object-cover" />
+                  ) : (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-[#9B8F79]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  )}
+                </span>
+                <label className="flex h-6 cursor-pointer items-center rounded-md border border-[#262626] bg-[#171717] px-2 text-[10px] font-medium text-[#D3C5AC] hover:bg-[#262626]">
+                  Attach
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      readLogoFile(file, setEditLogo);
+                      e.currentTarget.value = '';
+                    }}
+                  />
+                </label>
+                {editLogo && (
+                  <button type="button" onClick={() => setEditLogo('')} className="text-[10px] text-[#ff6b6b] hover:underline">
+                    Remove
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -814,13 +892,22 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
           <button type="button" aria-label="Close" onClick={() => setViewRound(null)} className="absolute inset-0 bg-black/70" />
           <div className="relative w-full max-w-lg rounded-xl border border-[#262626] bg-[#0d0d0d] shadow-2xl">
             <div className="flex items-start justify-between gap-3 border-b border-[#262626] px-5 py-4">
-              <div>
-                <h3 id="ipo-view-title" className="text-sm font-semibold text-[#E2E2EA]">
-                  {viewRound.token_name} ({viewRound.token_symbol})
-                </h3>
-                <p className="text-xs text-[#9B8F79] mt-0.5">
-                  {viewRound.status} · Sold {viewRound.sold_lots} / {viewRound.total_lots} lots
-                </p>
+              <div className="flex min-w-0 items-center gap-3">
+                {viewRound.logo_url && (
+                  <img
+                    src={viewRound.logo_url}
+                    alt={`${viewRound.token_symbol} logo`}
+                    className="h-9 w-9 shrink-0 rounded-full border border-[#262626] object-cover"
+                  />
+                )}
+                <div className="min-w-0">
+                  <h3 id="ipo-view-title" className="text-sm font-semibold text-[#E2E2EA]">
+                    {viewRound.token_name} ({viewRound.token_symbol})
+                  </h3>
+                  <p className="text-xs text-[#9B8F79] mt-0.5">
+                    {viewRound.status} · Sold {viewRound.sold_lots} / {viewRound.total_lots} lots
+                  </p>
+                </div>
               </div>
               <button
                 type="button"

@@ -418,7 +418,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
 
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#111111] p-3.5">
             <div className="flex min-w-0 items-center gap-3">
-              <CryptoIcon symbol={r.token_symbol} size="lg" />
+              <CryptoIcon symbol={r.token_symbol} size="lg" logoUrl={r.logo_url} />
               <div className="min-w-0">
                 <h4 className="truncate text-[14px] leading-[19px] font-bold text-on-surface">
                   {r.token_name} ({r.token_symbol})
@@ -526,7 +526,7 @@ const LotApplyModal: React.FC<LotModalProps> = ({
         {/* Target IPO summary */}
         <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#111111] p-3.5">
           <div className="flex min-w-0 items-center gap-3">
-            <CryptoIcon symbol={r.token_symbol} size="lg" />
+            <CryptoIcon symbol={r.token_symbol} size="lg" logoUrl={r.logo_url} />
             <div className="min-w-0">
               <h4 className="truncate text-[14px] leading-[19px] font-bold text-on-surface">
                 {r.token_name} ({r.token_symbol})
@@ -948,7 +948,7 @@ const FeaturedSpotlight: React.FC<FeaturedSpotlightProps> = ({ round: r, balance
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <CryptoIcon symbol={r.token_symbol} size="lg" />
+            <CryptoIcon symbol={r.token_symbol} size="lg" logoUrl={r.logo_url} />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-[19px] leading-[24px] font-bold text-on-surface truncate">{r.token_name}</h2>
@@ -1145,7 +1145,7 @@ const UpcomingOfferingRow: React.FC<{ round: PresaleRound }> = ({ round: r }) =>
   return (
     <article className="rounded-2xl border border-white/[0.07] bg-[#0d0d0d] p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
       <div className="flex items-center gap-3 min-w-0">
-        <CryptoIcon symbol={r.token_symbol} size="lg" />
+        <CryptoIcon symbol={r.token_symbol} size="lg" logoUrl={r.logo_url} />
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-[15px] leading-[20px] font-bold text-on-surface truncate">{r.token_name}</h3>
@@ -1220,7 +1220,7 @@ const TrackRecordTable: React.FC<{
               <tr key={r.id} className="hover:bg-white/[0.02] transition-colors">
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-3">
-                    <CryptoIcon symbol={r.token_symbol} size="md" />
+                    <CryptoIcon symbol={r.token_symbol} size="md" logoUrl={r.logo_url} />
                     <div className="min-w-0">
                       <div className="text-[13px] font-semibold text-on-surface truncate">{r.token_name}</div>
                       <div className="text-[11px] text-on-surface-variant truncate">
@@ -1482,7 +1482,7 @@ const DesktopUpcomingIpos: React.FC<{
         <section className="flex flex-col justify-between gap-6 rounded-xl border border-[#F0B90B]/40 bg-[#171717] p-6 xl:flex-row xl:items-center">
           <div className="flex-1 space-y-4">
             <div className="flex flex-wrap items-center gap-3">
-              <CryptoIcon symbol={featured.token_symbol} size="lg" />
+              <CryptoIcon symbol={featured.token_symbol} size="lg" logoUrl={featured.logo_url} />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-[#F0B90B] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1a1200]">
@@ -1585,7 +1585,7 @@ const DesktopUpcomingIpos: React.FC<{
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <CryptoIcon symbol={r.token_symbol} size="md" />
+                      <CryptoIcon symbol={r.token_symbol} size="md" logoUrl={r.logo_url} />
                       <div>
                         <h3 className="text-[16px] leading-[21px] font-bold text-on-surface">{r.token_name}</h3>
                         <span className="text-[10px] leading-[13px] text-on-surface-variant">
@@ -1893,7 +1893,7 @@ const DesktopIpoAllocationDraw: React.FC<{
         <div className="flex flex-col gap-5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              {selected ? <CryptoIcon symbol={selected.token_symbol} size="md" /> : (
+              {selected ? <CryptoIcon symbol={selected.token_symbol} size="md" logoUrl={selected.logo_url} /> : (
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F0B90B] text-[#1a1200]">
                   <Ico name="casino" className="h-6 w-6" />
                 </span>
@@ -2480,7 +2480,7 @@ const IpoSharesBoard: React.FC<{
         <div className="flex flex-col gap-5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 lg:col-span-1">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <CryptoIcon symbol={selected.token_symbol} size="md" />
+              <CryptoIcon symbol={selected.token_symbol} size="md" logoUrl={selected.logo_url} />
               <div>
                 <h2 className="text-[18px] leading-[24px] font-bold text-on-surface">
                   {selected.token_name} ({selected.token_symbol}) — Summary
@@ -3009,7 +3009,7 @@ const MobileIpoList: React.FC<{
           <article className="space-y-3 rounded-xl border border-[#F0B90B]/40 bg-gradient-to-b from-[#171307] to-[#0d0d0d] p-4">
             <header className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 items-center gap-3">
-                <CryptoIcon symbol={featured.token_symbol} size="md" />
+                <CryptoIcon symbol={featured.token_symbol} size="md" logoUrl={featured.logo_url} />
                 <div className="min-w-0">
                   <h3 className="truncate text-[14px] leading-[19px] font-bold text-on-surface">{featured.token_name}</h3>
                   <p className="truncate text-[11px] leading-[15px] text-on-surface-variant">
@@ -4542,7 +4542,7 @@ const IpoDetailModal: React.FC<{
           <section className="space-y-3 rounded-xl border border-[#262626] bg-[#111111] p-3.5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5">
-                <CryptoIcon symbol={r.token_symbol} size="md" />
+                <CryptoIcon symbol={r.token_symbol} size="md" logoUrl={r.logo_url} />
                 <div className="min-w-0">
                   <p className="truncate text-[14px] font-bold text-on-surface">{r.token_symbol} Offering</p>
                   <p className="truncate text-[11px] text-on-surface-variant font-mono-tabular">
@@ -5145,7 +5145,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
                     className="w-full flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#0d0d0d] px-3.5 py-2.5 hover:border-[#F0B90B]/30 transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <CryptoIcon symbol={r.token_symbol} size="sm" />
+                      <CryptoIcon symbol={r.token_symbol} size="sm" logoUrl={r.logo_url} />
                       <div className="text-left min-w-0">
                         <div className="text-[13px] font-semibold text-on-surface truncate">{r.token_name}</div>
                         <div className="text-[10px] text-on-surface-variant">${formatUsd(perLotPriceOf(r))} / lot</div>
@@ -5386,7 +5386,7 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {upcomingRounds.slice(0, 3).map((r) => (
               <div key={r.id} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-[#0d0d0d] px-3.5 py-3">
-                <CryptoIcon symbol={r.token_symbol} size="md" />
+                <CryptoIcon symbol={r.token_symbol} size="md" logoUrl={r.logo_url} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-[13px] font-bold text-on-surface truncate">{r.token_name}</span>

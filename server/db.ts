@@ -1527,6 +1527,7 @@ export async function initDatabase(): Promise<void> {
   await ensureColumn('presale_rounds', 'start_at', 'TEXT');
   await ensureColumn('presale_rounds', 'end_at', 'TEXT');
   await ensureColumn('presale_rounds', 'winning_number', 'TEXT');
+  await ensureColumn('presale_rounds', 'logo_url', 'TEXT');
   await ensureColumn('presale_tickets', 'ticket_numbers', 'TEXT');
 
   const findUnusedLotNumber = (used: Set<string>): string | null => {

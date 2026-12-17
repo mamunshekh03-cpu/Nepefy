@@ -8473,6 +8473,7 @@ async function startServer() {
       status,
       start_at,
       end_at,
+      logo_url,
     } = req.body || {};
 
     const cleanSym = String(token_symbol || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
@@ -8493,11 +8494,20 @@ async function startServer() {
     const initialStatus = status === 'UPCOMING' ? 'UPCOMING' : 'OPEN';
     const cleanStartAt = String(start_at || '').trim();
     const cleanEndAt = String(end_at || '').trim();
+    const cleanLogo = String(logo_url || '').trim();
     const startMs = cleanStartAt ? Date.parse(cleanStartAt) : NaN;
     const endMs = cleanEndAt ? Date.parse(cleanEndAt) : NaN;
 
     if (!cleanSym || cleanSym.length < 2 || !cleanName) {
       res.status(400).json({ error: 'Valid token symbol and name are required' });
+      return;
+    }
+    if (cleanLogo && !/^(https?:\/\/|data:image\/)/i.test(cleanLogo)) {
+      res.status(400).json({ error: 'Logo must be an image URL or an uploaded image' });
+      return;
+    }
+    if (cleanLogo.length > 2000000) {
+      res.status(400).json({ error: 'Logo is too large (max 2MB)' });
       return;
     }
     if (
@@ -8542,9 +8552,9 @@ async function startServer() {
         id, token_symbol, token_name, face_value, lot_size, issue_price,
         lot_price, network_fee, tokens_per_lot, projected_win_payout,
         total_lots, total_issue_size, sold_lots, draw_date, listing_date,
-        min_lots, max_lots, status, start_at, end_at, created_at
+        min_lots, max_lots, status, start_at, end_at, logo_url, created_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       id,
       cleanSym,
@@ -8565,6 +8575,7 @@ async function startServer() {
       initialStatus,
       Number.isFinite(startMs) ? new Date(startMs).toISOString() : null,
       Number.isFinite(endMs) ? new Date(endMs).toISOString() : null,
+      cleanLogo || null,
       new Date().toISOString()
     );
 
@@ -8686,6 +8697,18 @@ async function startServer() {
         return;
       }
       updates.projected_win_payout = Number(v.toFixed(2));
+    }
+    if (b.logo_url !== undefined) {
+      const v = String(b.logo_url || '').trim();
+      if (v && !/^(https?:\/\/|data:image\/)/i.test(v)) {
+        res.status(400).json({ error: 'Logo must be an image URL or an uploaded image' });
+        return;
+      }
+      if (v.length > 2000000) {
+        res.status(400).json({ error: 'Logo is too large (max 2MB)' });
+        return;
+      }
+      updates.logo_url = v || null;
     }
 
     const keys = Object.keys(updates);
