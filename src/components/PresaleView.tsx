@@ -5242,34 +5242,50 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
 
         </div>
 
-        {/* Tabs row — sits directly under header, full width */}
-        <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#0d0d0d] border border-white/[0.07] overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {tabs.map((t) => {
-            const active = tab === t.key;
-            return (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                className={`shrink-0 px-3 sm:px-4 h-9 rounded-lg text-[12px] font-semibold transition-colors flex items-center gap-1.5 ${
-                  active
-                    ? 'bg-[#1d1f26] text-[#F0B90B] border border-[#F0B90B]/30'
-                    : 'text-on-surface-variant hover:text-on-surface border border-transparent'
-                }`}
-              >
-                {t.label}
-                {typeof t.count === 'number' && (
-                  <span
-                    className={`inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold font-mono-tabular ${
-                      active ? 'bg-[#F0B90B] text-[#1a1200]' : 'bg-[#262626] text-on-surface-variant'
-                    }`}
-                  >
-                    {t.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        {/* Tabs row + inline summary stats on the right */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#0d0d0d] border border-white/[0.07] overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden shrink-0">
+            {tabs.map((t) => {
+              const active = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setTab(t.key)}
+                  className={`shrink-0 px-3 sm:px-4 h-9 rounded-lg text-[12px] font-semibold transition-colors flex items-center gap-1.5 ${
+                    active
+                      ? 'bg-[#1d1f26] text-[#F0B90B] border border-[#F0B90B]/30'
+                      : 'text-on-surface-variant hover:text-on-surface border border-transparent'
+                  }`}
+                >
+                  {t.label}
+                  {typeof t.count === 'number' && (
+                    <span
+                      className={`inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold font-mono-tabular ${
+                        active ? 'bg-[#F0B90B] text-[#1a1200]' : 'bg-[#262626] text-on-surface-variant'
+                      }`}
+                    >
+                      {t.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Compact summary — same row, right side */}
+          <div className="hidden lg:flex items-center gap-4 rounded-xl border border-white/[0.08] bg-[#0d0d0d] px-4 py-2 text-[11px] font-mono-tabular shrink-0">
+            <div className="flex flex-col leading-tight">
+              <span className="text-[9px] uppercase tracking-[0.12em] text-on-surface-variant">Total Raised</span>
+              <span className="text-[15px] font-bold text-on-surface">${formatUsd(totalRaised, 0)} <span className="text-[10px] font-medium text-on-surface-variant">USDT</span></span>
+            </div>
+            <div className="w-px h-7 bg-white/[0.08] shrink-0" />
+            <span className="text-on-surface-variant">Live <b className="text-[#3FE397]">{activeRounds.length}</b></span>
+            <span className="text-on-surface-variant">Completed <b className="text-on-surface">{endedRounds.length}</b></span>
+            <span className="text-on-surface-variant">Your ROI <b className={roiPct !== null && roiPct >= 0 ? 'text-[#3FE397]' : roiPct !== null ? 'text-[#ff6b6b]' : 'text-on-surface'}>{roiPct !== null ? `${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%` : '—'}</b></span>
+            <div className="w-px h-7 bg-white/[0.08] shrink-0" />
+            <span className="hidden xl:inline text-[9px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant whitespace-nowrap">Draws settle automatically · No manual claim</span>
+          </div>
         </div>
       </div>
 
@@ -5283,45 +5299,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
           </button>
         </div>
       )}
-
-      {/* Compact summary */}
-      <section className="hidden lg:flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#0d0d0d] px-5 py-3.5">
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="min-w-0">
-            <span className="block text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Total Raised</span>
-            <div className="text-[24px] leading-[30px] font-bold text-on-surface font-mono-tabular">
-              ${formatUsd(totalRaised, 0)}{' '}
-              <span className="text-[11px] font-medium text-on-surface-variant">USDT</span>
-            </div>
-          </div>
-          <div className="h-9 w-px shrink-0 bg-white/[0.08]" />
-          <div className="flex items-center gap-4 text-[11px] font-mono-tabular">
-            <span className="text-on-surface-variant">
-              Live <b className="text-[#3FE397]">{activeRounds.length}</b>
-            </span>
-            <span className="text-on-surface-variant">
-              Completed <b className="text-on-surface">{endedRounds.length}</b>
-            </span>
-            <span className="text-on-surface-variant">
-              Your ROI{' '}
-              <b
-                className={
-                  roiPct !== null && roiPct >= 0
-                    ? 'text-[#3FE397]'
-                    : roiPct !== null
-                      ? 'text-[#ff6b6b]'
-                      : 'text-on-surface'
-                }
-              >
-                {roiPct !== null ? `${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%` : '—'}
-              </b>
-            </span>
-          </div>
-        </div>
-        <span className="hidden xl:inline text-[10px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant">
-          Draws settle automatically · No manual claim
-        </span>
-      </section>
 
       {/* ================= OVERVIEW ================= */}
       {tab === 'DASHBOARD' && (
