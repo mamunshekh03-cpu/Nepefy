@@ -2538,6 +2538,18 @@ const IpoSharesBoard: React.FC<{
         ? { label: 'Refunded', cls: 'bg-[#262626] text-on-surface-variant' }
         : { label: 'Pending', cls: 'bg-[#F0B90B]/15 text-[#F0B90B]' };
 
+  const kpis = [
+    { icon: 'sell', label: 'Share Price', value: `$${formatUsd(selected.lot_price)}`, unit: 'USDT' },
+    { icon: 'layers', label: '1 Lot =', value: formatUsd(sharesPerLot, 0), unit: 'Shares' },
+    { icon: 'calculate', label: 'Price per Lot', value: `$${formatUsd(perLot)}`, unit: 'USDT' },
+    {
+      icon: 'calendar_month',
+      label: 'Subscription Period',
+      value: `${formatShortDate(selected.start_at || selected.created_at)} – ${formatShortDate(selected.end_at || selected.draw_date)}`,
+      unit: '',
+    },
+  ];
+
   const timeline = [
     { label: 'Subscription Open', date: selected.start_at || selected.created_at, tone: 'text-[#3FE397]', dot: 'bg-[#3FE397]' },
     { label: 'Subscription Close', date: selected.end_at || selected.draw_date, tone: 'text-[#F0B90B]', dot: 'bg-[#F0B90B]' },
@@ -2611,6 +2623,27 @@ const IpoSharesBoard: React.FC<{
             </button>
           );
         })}
+      </section>
+
+      {/* Offering KPI strip */}
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {kpis.map((k) => (
+          <div
+            key={k.label}
+            className="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-3"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+              <span className="material-symbols-outlined text-[18px]">{k.icon}</span>
+            </span>
+            <div className="min-w-0">
+              <span className="block truncate text-[10px] leading-[13px] text-on-surface-variant">{k.label}</span>
+              <div className="truncate text-[15px] leading-[20px] font-bold text-on-surface font-mono-tabular">
+                {k.value}{' '}
+                {k.unit && <span className="text-[10px] font-medium text-on-surface-variant">{k.unit}</span>}
+              </div>
+            </div>
+          </div>
+        ))}
       </section>
 
       {/* Overview + Subscribe */}
@@ -5517,10 +5550,10 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
 
   const tabs: { key: TabKey; label: string; count?: number }[] = [
     { key: 'DASHBOARD', label: 'Overview' },
-    { key: 'BIDS', label: 'Live Offerings', count: activeRounds.length },
+    { key: 'ACTIVE', label: 'Live Offerings', count: activeRounds.length },
     { key: 'UPCOMING', label: 'Upcoming', count: upcomingRounds.length },
-    { key: 'ENDED', label: 'Draw & Results' },
-    { key: 'LOTS', label: 'Past Listings', count: endedRounds.length },
+    { key: 'LOTS', label: 'Draw & Results', count: totalLotsHeld },
+    { key: 'ENDED', label: 'Past Listings', count: endedRounds.length },
   ];
 
   const emptyFor = (key: TabKey): string =>
@@ -5744,7 +5777,29 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
         />
       )}
 
-      {/* ================= ACTIVE tab → merged into Overview ================= */}
+      {/* ================= ACTIVE / LIVE OFFERINGS ================= */}
+      {tab === 'ACTIVE' && (
+        <>
+          <div className="lg:hidden">
+            <MobileIpoList
+              rounds={[...activeRounds, ...upcomingRounds, ...endedRounds]}
+              initialFilter="open"
+              onApply={(r) => setApplyRequest({ round: r })}
+            />
+          </div>
+          <div className="hidden lg:block">
+            <IpoSharesBoard
+              rounds={[...activeRounds, ...upcomingRounds, ...endedRounds]}
+              tickets={tickets}
+              balance={Number(user.main_balance || 0)}
+              onApply={(r, lots) => setApplyRequest({ round: r, initialLots: lots })}
+              onSelectRound={(r) => setDetailRound(r)}
+              onViewBids={() => setTab('BIDS')}
+            />
+          </div>
+        </>
+      )}
+
       {/* ================= UPCOMING ================= */}
       {tab === 'UPCOMING' && (
         <>
