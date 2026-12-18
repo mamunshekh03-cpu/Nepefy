@@ -1961,7 +1961,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       {activeSection === 'MARKET' ? (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* LEFT 8 COLS: FILTERS, OFFER BOOK & HOW IT WORKS */}
-          <div className="flex min-w-0 flex-col gap-6 lg:col-span-8">
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-9">
           {/* Filter & Controls Card */}
           <section className="hidden flex-col gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-5 lg:flex">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant/60 pb-4">
@@ -2495,7 +2495,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           </div>
 
           {/* RIGHT 4 COLS: STICKY ACTIVE ESCROW ORDERS & GUARDRAILS SIDEBAR */}
-          <aside className="hidden flex-col gap-6 lg:sticky lg:top-20 lg:col-span-4 lg:flex lg:self-start">
+          <aside className="hidden flex-col gap-6 lg:sticky lg:top-20 lg:col-span-3 lg:flex lg:self-start">
             <section className="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-5">
               <div className="flex items-center justify-between gap-2 border-b border-outline-variant pb-3">
                 <h2 className="text-lg leading-6 font-semibold text-on-surface">My Active Escrow</h2>
