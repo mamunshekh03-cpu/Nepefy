@@ -6770,14 +6770,36 @@ async function startServer() {
       `)
       .all();
 
-    const p2pOffers = await db
+    const p2pOffersRaw = (await db
       .prepare(`
-        SELECT o.*, u.full_name as creator_name, u.email as creator_email
+        SELECT o.*,
+          u.full_name as creator_name,
+          u.email as creator_email,
+          u.kyc_status as creator_kyc_status,
+          u.last_seen_at as creator_last_seen_at,
+          (
+            SELECT COUNT(*) FROM p2p_orders po
+            WHERE po.buyer_id = o.creator_id OR po.seller_id = o.creator_id
+          ) as creator_orders_count,
+          (
+            SELECT COUNT(*) FROM p2p_orders po
+            WHERE (po.buyer_id = o.creator_id OR po.seller_id = o.creator_id)
+              AND po.status IN ('COMPLETED', 'RESOLVED_BUYER', 'RESOLVED_SELLER')
+          ) as creator_completed_count,
+          (
+            SELECT COUNT(*) FROM p2p_orders po
+            WHERE (po.buyer_id = o.creator_id OR po.seller_id = o.creator_id)
+              AND po.status = 'DISPUTED'
+          ) as creator_disputed_count
         FROM p2p_offers o
         JOIN users u ON o.creator_id = u.id
         ORDER BY CASE WHEN o.status = 'ACTIVE' THEN 0 ELSE 1 END, o.created_at DESC
       `)
-      .all();
+      .all()) as any[];
+    const p2pOffers = p2pOffersRaw.map((o) => ({
+      ...o,
+      creator_online: isUserOnline(o.creator_id, o.creator_last_seen_at),
+    }));
 
     const p2pOrders = await db
       .prepare(`

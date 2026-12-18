@@ -1,8 +1,8 @@
-import React from 'react';
-import { MessageSquare, Plus, Search } from 'lucide-react';
+import React, { useState } from 'react';
+import { MessageSquare, Plus, Search, ShieldCheck } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd, getPriceDecimals } from '../../lib/api';
 import { CryptoIcon } from '../CryptoIcon';
-import type { MarketPair, P2POrder, SpotTrade } from '../../types';
+import type { MarketPair, P2POffer, P2POrder, SpotTrade } from '../../types';
 import type { AdminCoinHolding, AdminOverviewData, RunActionFn, SpotStats } from './adminTypes';
 
 /** Currency prefix for P2P fiat prices (BDT merchants price in Tk). */
@@ -10,9 +10,6 @@ const fiatPrefix = (cur?: string | null) => {
   const code = String(cur || 'USD').toUpperCase();
   return code === 'BDT' ? 'Tk ' : `${code} `;
 };
-
-/** Limit label: the minimum order size (the max is capped by available balance). */
-const offerLimitText = (min: number) => `$${formatUsd(Math.max(0, Number(min || 0)))}`;
 
 interface AdminP2PTabProps {
   data: AdminOverviewData;
@@ -40,6 +37,23 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
     .filter((o) => o.status === 'ESCROW_LOCKED' || o.status === 'PAID' || o.status === 'DISPUTED')
     .reduce((s, o) => s + Number(o.amount_vusd || 0), 0);
   const activeOffersCount = data.p2pOffers.filter((o) => o.status === 'ACTIVE').length;
+
+  // Marketplace offers: search + side/status filters
+  const [offersQuery, setOffersQuery] = useState('');
+  const [offersSide, setOffersSide] = useState<'ALL' | 'BUY' | 'SELL'>('ALL');
+  const [offersStatus, setOffersStatus] = useState<'ALL' | 'ACTIVE' | 'CLOSED'>('ALL');
+  const filteredOffers = data.p2pOffers.filter((off) => {
+    if (offersSide !== 'ALL' && off.side !== offersSide) return false;
+    if (offersStatus !== 'ALL' && String(off.status || '').toUpperCase() !== offersStatus) return false;
+    const q = offersQuery.trim().toLowerCase();
+    if (!q) return true;
+    return `${off.id} ${off.creator_name || ''} ${off.creator_email || ''} ${off.payment_method || ''}`
+      .toLowerCase()
+      .includes(q);
+  });
+  const totalOfferAvailable = data.p2pOffers
+    .filter((o) => o.status === 'ACTIVE')
+    .reduce((s, o) => s + Number(o.available_amount || 0), 0);
 
   return (
     <div className="space-y-5">
@@ -105,6 +119,53 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                   {f === 'ALL' ? 'All' : f.replace('_', ' ')}
                 </button>
               ))}
+            </div>
+          )}
+
+          {p2pSubTab === 'OFFERS' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 rounded-lg border border-[#262626] bg-[#171717] px-2.5 h-8">
+                <Search className="w-3.5 h-3.5 text-[#9B8F79] shrink-0" />
+                <input
+                  type="text"
+                  value={offersQuery}
+                  onChange={(e) => setOffersQuery(e.target.value)}
+                  placeholder="Search offer ID / merchant..."
+                  aria-label="Search marketplace offers"
+                  className="w-44 bg-transparent text-xs text-[#E2E2EA] placeholder-[#9B8F79] focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
+                {(['ALL', 'BUY', 'SELL'] as const).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setOffersSide(s)}
+                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                      offersSide === s ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                    }`}
+                  >
+                    {s === 'ALL' ? 'All Sides' : s}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
+                {(['ALL', 'ACTIVE', 'CLOSED'] as const).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setOffersStatus(s)}
+                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                      offersStatus === s ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                    }`}
+                  >
+                    {s === 'ALL' ? 'All Status' : s.charAt(0) + s.slice(1).toLowerCase()}
+                  </button>
+                ))}
+              </div>
+              <span className="text-[11px] text-[#9B8F79] font-mono-tabular">
+                ${formatUsd(totalOfferAvailable)} available
+              </span>
             </div>
           )}
         </div>
@@ -213,66 +274,107 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
           </div>
         ) : (
           <div className="md:hidden divide-y divide-[#262626]">
-            {data.p2pOffers.map((off) => (
-              <div key={off.id} className="p-4 space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="font-medium text-[#E2E2EA] font-mono-tabular truncate">{off.id}</div>
-                    <div className="text-xs text-[#9B8F79] truncate">
-                      <span className={off.side === 'BUY' ? 'text-[#3FE397] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
-                        {off.side}
-                      </span>{' '}
-                      · {off.payment_method}
+            {filteredOffers.length === 0 ? (
+              <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No marketplace offers match this filter.</div>
+            ) : (
+              filteredOffers.map((off) => (
+                <div key={off.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-medium text-[#E2E2EA] font-mono-tabular truncate">{off.id}</div>
+                      <div className="text-[10px] text-[#9B8F79]">{formatDateTime(off.created_at)}</div>
+                    </div>
+                    <span
+                      className={`shrink-0 text-xs font-semibold ${off.status === 'ACTIVE' ? 'text-[#3FE397]' : 'text-[#9B8F79]'}`}
+                    >
+                      {off.status}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-xs font-bold text-[#F0B90B]">
+                      {(off.creator_name || 'U').charAt(0).toUpperCase()}
+                      <span
+                        className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#0a0a0a] ${
+                          off.creator_online ? 'bg-[#3FE397]' : 'bg-[#4A4D55]'
+                        }`}
+                        title={off.creator_online ? 'Online' : 'Offline'}
+                      />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1 text-xs">
+                        <span className="truncate font-medium text-[#E2E2EA]">{off.creator_name}</span>
+                        {off.creator_kyc_status === 'VERIFIED' && (
+                          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#F0B90B]" />
+                        )}
+                      </div>
+                      <div className="truncate text-[10px] font-mono-tabular text-[#9B8F79]">{off.creator_email}</div>
                     </div>
                   </div>
-                  <span
-                    className={`shrink-0 text-xs font-semibold ${off.status === 'ACTIVE' ? 'text-[#3FE397]' : 'text-[#9B8F79]'}`}
+
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                        off.side === 'BUY' ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
+                      }`}
+                    >
+                      {off.side}
+                    </span>
+                    <span className="text-[#D3C5AC]">{off.payment_method}</span>
+                    <span className="rounded bg-[#171717] px-1.5 py-0.5 text-[10px] font-semibold text-[#9B8F79]">
+                      {off.fiat_currency || 'USD'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Available</span>
+                      <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(off.available_amount)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Min Limit</span>
+                      <span className="font-mono-tabular text-[#D3C5AC]">${formatUsd(off.min_limit)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Rate</span>
+                      <span className="font-mono-tabular text-[#F0B90B]">
+                        {fiatPrefix(off.fiat_currency)}
+                        {off.rate_usd.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Window</span>
+                      <span className="font-mono-tabular text-[#E2E2EA]">{Number(off.payment_window_min || 15)} min</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Orders</span>
+                      <span className="font-mono-tabular text-[#E2E2EA]">{Number(off.creator_orders_count || 0)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Disputed</span>
+                      <span className="font-mono-tabular text-[#E2E2EA]">{Number(off.creator_disputed_count || 0)}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      runAction(async () => {
+                        const next = off.status === 'ACTIVE' ? 'CLOSED' : 'ACTIVE';
+                        await apiFetch(`/api/admin/p2p/offers/${off.id}/status`, {
+                          method: 'POST',
+                          body: JSON.stringify({ status: next }),
+                        });
+                        return `P2P offer ${off.id} set to ${next}.`;
+                      })
+                    }
+                    className="inline-flex items-center justify-center min-h-[44px] px-4 border border-[#262626] bg-[#171717] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
                   >
-                    {off.status}
-                  </span>
+                    {off.status === 'ACTIVE' ? 'Close Offer' : 'Reopen Offer'}
+                  </button>
                 </div>
-
-                <div className="text-xs">
-                  <div className="text-[#9B8F79]">Merchant</div>
-                  <div className="font-medium text-[#E2E2EA] truncate">{off.creator_name}</div>
-                  <div className="text-[#9B8F79] font-mono-tabular truncate">{off.creator_email}</div>
-                </div>
-
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="shrink-0 text-[#9B8F79]">Available Balance</span>
-                    <span className="font-mono-tabular text-[#E2E2EA] text-right">
-                      ${formatUsd(off.available_amount)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="shrink-0 text-[#9B8F79]">Limits · Rate</span>
-                    <span className="font-mono-tabular text-[#D3C5AC] text-right">
-                      {offerLimitText(Number(off.min_limit || 0))} @{' '}
-                      {fiatPrefix(off.fiat_currency)}
-                      {off.rate_usd.toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    runAction(async () => {
-                      const next = off.status === 'ACTIVE' ? 'CLOSED' : 'ACTIVE';
-                      await apiFetch(`/api/admin/p2p/offers/${off.id}/status`, {
-                        method: 'POST',
-                        body: JSON.stringify({ status: next }),
-                      });
-                      return `P2P offer ${off.id} set to ${next}.`;
-                    })
-                  }
-                  className="inline-flex items-center justify-center min-h-[44px] px-4 border border-[#262626] bg-[#171717] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
-                >
-                  {off.status === 'ACTIVE' ? 'Close Offer' : 'Reopen Offer'}
-                </button>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         )}
 
@@ -386,60 +488,101 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
-                  <th className="py-3 px-4">Offer ID</th>
+                  <th className="py-3 px-4">Offer</th>
                   <th className="py-3 px-4">Merchant</th>
                   <th className="py-3 px-4">Side · Method</th>
                   <th className="py-3 px-4 text-right">Available</th>
-                  <th className="py-3 px-4 text-right">Limits · Rate</th>
+                  <th className="py-3 px-4 text-right">Min · Rate</th>
+                  <th className="py-3 px-4 text-right">Window</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Moderation</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#262626] text-xs">
-                {data.p2pOffers.map((off) => (
-                  <tr key={off.id} className="hover:bg-[#262626]/60">
-                    <td className="py-3 px-4 font-mono-tabular font-medium text-[#E2E2EA]">{off.id}</td>
-                    <td className="py-3 px-4">
-                      <div className="font-medium text-[#E2E2EA]">{off.creator_name}</div>
-                      <div className="text-[#9B8F79] font-mono-tabular">{off.creator_email}</div>
-                    </td>
-                    <td className="py-3 px-4 text-[#D3C5AC]">
-                      <span className={off.side === 'BUY' ? 'text-[#3FE397] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
-                        {off.side}
-                      </span>{' '}
-                      · {off.payment_method}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
-                      ${formatUsd(off.available_amount)}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
-                      {offerLimitText(Number(off.min_limit || 0))} @{' '}
-                      {fiatPrefix(off.fiat_currency)}
-                      {off.rate_usd.toFixed(2)}
-                    </td>
-                    <td className="py-3 px-4 font-medium">
-                      <span className={off.status === 'ACTIVE' ? 'text-[#3FE397]' : 'text-[#9B8F79]'}>{off.status}</span>
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          runAction(async () => {
-                            const next = off.status === 'ACTIVE' ? 'CLOSED' : 'ACTIVE';
-                            await apiFetch(`/api/admin/p2p/offers/${off.id}/status`, {
-                              method: 'POST',
-                              body: JSON.stringify({ status: next }),
-                            });
-                            return `P2P offer ${off.id} set to ${next}.`;
-                          })
-                        }
-                        className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
-                      >
-                        {off.status === 'ACTIVE' ? 'Close Offer' : 'Reopen Offer'}
-                      </button>
+                {filteredOffers.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="py-10 px-4 text-center text-[#9B8F79]">
+                      No marketplace offers match this filter.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredOffers.map((off) => (
+                    <tr key={off.id} className="hover:bg-[#262626]/60">
+                      <td className="py-3 px-4 font-mono-tabular">
+                        <div className="font-medium text-[#E2E2EA]">{off.id}</div>
+                        <div className="text-[#9B8F79]">{formatDateTime(off.created_at)}</div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[10px] font-bold text-[#F0B90B]">
+                            {(off.creator_name || 'U').charAt(0).toUpperCase()}
+                            <span
+                              className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#0a0a0a] ${
+                                off.creator_online ? 'bg-[#3FE397]' : 'bg-[#4A4D55]'
+                              }`}
+                              title={off.creator_online ? 'Online' : 'Offline'}
+                            />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1 font-medium text-[#E2E2EA]">
+                              <span className="truncate">{off.creator_name}</span>
+                              {off.creator_kyc_status === 'VERIFIED' && (
+                                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#F0B90B]" aria-label="KYC verified" />
+                              )}
+                            </div>
+                            <div className="truncate font-mono-tabular text-[#9B8F79]">{off.creator_email}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                              off.side === 'BUY' ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
+                            }`}
+                          >
+                            {off.side}
+                          </span>
+                          <span className="text-[#D3C5AC]">{off.payment_method}</span>
+                        </div>
+                        <div className="text-[#9B8F79]">{off.fiat_currency || 'USD'}</div>
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
+                        ${formatUsd(off.available_amount)}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
+                        ${formatUsd(off.min_limit)} @ {fiatPrefix(off.fiat_currency)}
+                        {off.rate_usd.toFixed(2)}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
+                        {Number(off.payment_window_min || 15)} min
+                      </td>
+                      <td className="py-3 px-4 font-medium">
+                        <span className={off.status === 'ACTIVE' ? 'text-[#3FE397]' : 'text-[#9B8F79]'}>
+                          {off.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            runAction(async () => {
+                              const next = off.status === 'ACTIVE' ? 'CLOSED' : 'ACTIVE';
+                              await apiFetch(`/api/admin/p2p/offers/${off.id}/status`, {
+                                method: 'POST',
+                                body: JSON.stringify({ status: next }),
+                              });
+                              return `P2P offer ${off.id} set to ${next}.`;
+                            })
+                          }
+                          className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
+                        >
+                          {off.status === 'ACTIVE' ? 'Close Offer' : 'Reopen Offer'}
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           )}
