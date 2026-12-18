@@ -1882,8 +1882,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 </p>
               </div>
             ) : (
-              <div className="flex flex-col gap-4">
-                {activePlans.slice(0, 3).map((pos) => {
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {activePlans.slice(0, 4).map((pos) => {
                   const pct =
                     pos.duration_months > 0
                       ? Math.min(100, Math.round((Number(pos.months_paid || 0) / pos.duration_months) * 100))
