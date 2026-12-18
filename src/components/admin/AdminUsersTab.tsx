@@ -226,10 +226,8 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                             return `Set ${u.full_name} account status to ${next}.`;
                           })
                         }
-                        className={`inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-lg border text-xs font-medium whitespace-nowrap disabled:opacity-40 ${
-                          isActive
-                            ? 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
-                            : 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
+                        className={`inline-flex items-center justify-center gap-1 min-h-[44px] px-2 text-xs font-medium whitespace-nowrap disabled:opacity-40 ${
+                          isActive ? 'text-[#ff3b3b]' : 'text-[#3FE397]'
                         }`}
                       >
                         {isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
@@ -248,7 +246,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                             return `Marked ${u.full_name} KYC as ${next}.`;
                           })
                         }
-                        className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-lg border border-[#262626] bg-[#171717] text-[#D3C5AC] text-xs font-medium whitespace-nowrap"
+                        className="inline-flex items-center justify-center min-h-[44px] px-2 text-[#D3C5AC] text-xs font-medium whitespace-nowrap"
                       >
                         {isVerified ? 'Unverify' : 'Verify KYC'}
                       </button>
@@ -256,7 +254,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenWalletAdjust(u)}
-                        className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-lg bg-[#F0B90B] text-[#000000] text-xs font-bold whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1 min-h-[44px] px-2 text-[#F0B90B] text-xs font-bold whitespace-nowrap"
                       >
                         <SlidersHorizontal className="w-3.5 h-3.5" />
                         <span>Wallet</span>
@@ -268,7 +266,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                           onOpenChat(u.id);
                           setTab('SUPPORT');
                         }}
-                        className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-lg border border-[#262626] bg-[#171717] text-[#E2E2EA] text-xs font-medium whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1 min-h-[44px] px-2 text-[#E2E2EA] text-xs font-medium whitespace-nowrap"
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
                         <span>Chat</span>
@@ -282,7 +280,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                           setDeleteConfirmText('');
                           setDeleteError(null);
                         }}
-                        className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-lg border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] text-xs font-medium whitespace-nowrap disabled:opacity-35 disabled:cursor-not-allowed"
+                        className="inline-flex items-center justify-center gap-1 min-h-[44px] px-2 text-[#ff3b3b] text-xs font-medium whitespace-nowrap disabled:opacity-35 disabled:cursor-not-allowed"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Delete</span>
@@ -375,10 +373,8 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                                   return `Set ${u.full_name} account status to ${next}.`;
                                 })
                               }
-                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-medium whitespace-nowrap disabled:opacity-40 ${
-                                isActive
-                                  ? 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] hover:bg-[#ff3b3b]/20'
-                                  : 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397] hover:bg-[#3FE397]/20'
+                              className={`inline-flex items-center gap-1 px-2 py-1.5 font-medium whitespace-nowrap hover:underline disabled:opacity-40 ${
+                                isActive ? 'text-[#ff3b3b]' : 'text-[#3FE397]'
                               }`}
                             >
                               {isActive ? <UserX className="w-3 h-3" /> : <UserCheck className="w-3 h-3" />}
@@ -397,7 +393,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                                   return `Marked ${u.full_name} KYC as ${next}.`;
                                 })
                               }
-                              className="px-2.5 py-1.5 rounded-lg border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:bg-[#262626] hover:text-[#E2E2EA] font-medium whitespace-nowrap"
+                              className="px-2 py-1.5 text-[#D3C5AC] hover:text-[#E2E2EA] hover:underline font-medium whitespace-nowrap"
                             >
                               {isVerified ? 'Unverify' : 'Verify KYC'}
                             </button>
@@ -405,7 +401,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                             <button
                               type="button"
                               onClick={() => onOpenWalletAdjust(u)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] font-bold whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-2 py-1.5 text-[#F0B90B] hover:underline font-bold whitespace-nowrap"
                             >
                               <SlidersHorizontal className="w-3 h-3" />
                               <span>Wallet</span>
@@ -417,7 +413,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                                 onOpenChat(u.id);
                                 setTab('SUPPORT');
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] font-medium whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-2 py-1.5 text-[#E2E2EA] hover:underline font-medium whitespace-nowrap"
                             >
                               <MessageSquare className="w-3 h-3" />
                               <span>Chat</span>
@@ -438,7 +434,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                                 setDeleteConfirmText('');
                                 setDeleteError(null);
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 hover:bg-[#ff3b3b]/20 text-[#ff3b3b] font-medium whitespace-nowrap disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1.5 text-[#ff3b3b] hover:underline font-medium whitespace-nowrap disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                             >
                               <Trash2 className="w-3 h-3" />
                               <span>Delete</span>
