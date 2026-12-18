@@ -4,6 +4,7 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   CreditCard,
   Download,
@@ -147,6 +148,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   };
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [copiedKey, setCopiedKey] = useState<'UID' | 'REF' | 'SECRET' | null>(null);
+  const [verifyStepsOpen, setVerifyStepsOpen] = useState(false);
 
   // Personal info edit state
   const [editingInfo, setEditingInfo] = useState(false);
@@ -1347,6 +1349,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 >
                   {verificationPct}%
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setVerifyStepsOpen((v) => !v)}
+                  aria-expanded={verifyStepsOpen}
+                  className="md:hidden inline-flex items-center gap-1 text-xs font-medium text-[#F0B90B] hover:text-[#FFD87F]"
+                >
+                  {verifyStepsOpen ? 'Hide' : 'Show'} steps
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${verifyStepsOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
               </div>
             </div>
 
@@ -1368,8 +1381,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
           </div>
 
-          {/* 4 Verification Steps Grid */}
-          <div className="border-t border-[#262626] grid grid-cols-1 md:grid-cols-2">
+          {/* 4 Verification Steps Grid (collapsible on mobile) */}
+          <div
+            className={`border-t border-[#262626] ${verifyStepsOpen ? 'grid' : 'hidden'} md:grid grid-cols-1 md:grid-cols-2`}
+          >
             {verificationStepList.map((step, idx) => {
               const borderClasses = [
                 idx < 2 ? 'md:border-b' : '',
@@ -1929,8 +1944,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         );
       })()}
 
-      {/* APP VERSION / ABOUT */}
-      {subTab === 'PERSONAL' && (() => {
+      {/* APP VERSION / ABOUT (Security & device tab) */}
+      {subTab === 'SECURITY' && (() => {
         const installedVersion = getInstalledAppVersion();
         const onAndroidApp = isInstalledAndroidApp();
         const latest = (latestAppVersion || '').trim();
