@@ -3289,10 +3289,9 @@ async function startServer() {
   const ALLOWED_P2P_CURRENCIES = new Set(COUNTRIES.map((c) => c.shortCode.toUpperCase()));
 
   app.post('/api/p2p/offers', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
-    const { side, total_amount, min_limit, max_limit, rate_usd, fiat_currency, payment_method, payment_window_min, terms } = req.body || {};
+    const { side, total_amount, min_limit, rate_usd, fiat_currency, payment_method, payment_window_min, terms } = req.body || {};
     const total = Number(total_amount);
     const minL = Number(min_limit || 10);
-    const maxL = Number(max_limit || total);
     const rate = Number(rate_usd || 1.0);
     const currency = String(fiat_currency || 'USD').trim().toUpperCase();
     const rawWindow = Number(payment_window_min || 15);
@@ -3314,8 +3313,8 @@ async function startServer() {
       res.status(400).json({ error: 'Offer total amount must be at least $10.00' });
       return;
     }
-    if (!Number.isFinite(minL) || !Number.isFinite(maxL) || minL < 10 || maxL < minL || maxL > total) {
-      res.status(400).json({ error: 'Invalid min/max order limits (minimum order is $10.00; max limit cannot exceed offer total)' });
+    if (!Number.isFinite(minL) || minL < 10 || minL > total) {
+      res.status(400).json({ error: 'Invalid minimum order limit (minimum order is $10.00; it cannot exceed the offer total)' });
       return;
     }
 
@@ -3347,7 +3346,7 @@ async function startServer() {
       Number(total.toFixed(2)),
       Number(total.toFixed(2)),
       Number(minL.toFixed(2)),
-      Number(maxL.toFixed(2)),
+      Number(total.toFixed(2)),
       Number(rate.toFixed(4)),
       currency,
       cleanPaymentMethods,
@@ -3381,10 +3380,9 @@ async function startServer() {
       return;
     }
 
-    const { total_amount, min_limit, max_limit, rate_usd, fiat_currency, payment_method, payment_window_min, terms } = req.body || {};
+    const { total_amount, min_limit, rate_usd, fiat_currency, payment_method, payment_window_min, terms } = req.body || {};
     const total = Number(total_amount);
     const minL = Number(min_limit || 10);
-    const maxL = Number(max_limit || total);
     const rate = Number(rate_usd || 1.0);
     const currency = String(fiat_currency || offer.fiat_currency || 'USD').trim().toUpperCase();
     const rawWindow = Number(payment_window_min || 15);
@@ -3402,8 +3400,8 @@ async function startServer() {
       res.status(400).json({ error: 'Offer total amount must be at least $10.00' });
       return;
     }
-    if (!Number.isFinite(minL) || !Number.isFinite(maxL) || minL < 10 || maxL < minL || maxL > total) {
-      res.status(400).json({ error: 'Invalid min/max order limits (minimum order is $10.00; max limit cannot exceed offer total)' });
+    if (!Number.isFinite(minL) || minL < 10 || minL > total) {
+      res.status(400).json({ error: 'Invalid minimum order limit (minimum order is $10.00; it cannot exceed the offer total)' });
       return;
     }
 
@@ -3442,7 +3440,7 @@ async function startServer() {
       nextAvailable,
       nextAvailable <= 0 ? 'CLOSED' : 'ACTIVE',
       Number(minL.toFixed(2)),
-      Number(maxL.toFixed(2)),
+      Number(total.toFixed(2)),
       Number(rate.toFixed(4)),
       currency,
       cleanPaymentMethods,
@@ -3588,7 +3586,7 @@ async function startServer() {
               )
             : Number(offer.available_amount);
         const offerMin = Math.max(10, Number(offer.min_limit || 10));
-        const effectiveMaxOrder = Math.min(Number(offer.max_limit), liveOfferAvail);
+        const effectiveMaxOrder = liveOfferAvail;
         const effectiveMinOrder = Math.min(offerMin, effectiveMaxOrder);
         if (!Number.isFinite(amt) || amt < effectiveMinOrder) {
           throw new Error(`Amount must be at least ${effectiveMinOrder.toFixed(2)} USDT`);

@@ -11,13 +11,8 @@ const fiatPrefix = (cur?: string | null) => {
   return code === 'BDT' ? 'Tk ' : `${code} `;
 };
 
-/** Limit label: a single price when min == effective max, otherwise a range. */
-const offerLimitText = (min: number, max: number, available: number) => {
-  const cap = Math.max(0, Number(available || 0));
-  const effMax = Math.min(Number(max || 0) || cap, cap);
-  const lo = Math.max(0, Number(min || 0));
-  return lo === effMax ? `$${formatUsd(lo)}` : `$${formatUsd(lo)}–$${formatUsd(effMax)}`;
-};
+/** Limit label: the minimum order size (the max is capped by available balance). */
+const offerLimitText = (min: number) => `$${formatUsd(Math.max(0, Number(min || 0)))}`;
 
 interface AdminP2PTabProps {
   data: AdminOverviewData;
@@ -253,7 +248,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                   <div className="flex items-center justify-between gap-3">
                     <span className="shrink-0 text-[#9B8F79]">Limits · Rate</span>
                     <span className="font-mono-tabular text-[#D3C5AC] text-right">
-                      {offerLimitText(Number(off.min_limit || 0), Number(off.max_limit || 0), Number(off.available_amount || 0))} @{' '}
+                      {offerLimitText(Number(off.min_limit || 0))} @{' '}
                       {fiatPrefix(off.fiat_currency)}
                       {off.rate_usd.toFixed(2)}
                     </span>
@@ -418,7 +413,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                       ${formatUsd(off.available_amount)}
                     </td>
                     <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
-                      {offerLimitText(Number(off.min_limit || 0), Number(off.max_limit || 0), Number(off.available_amount || 0))} @{' '}
+                      {offerLimitText(Number(off.min_limit || 0))} @{' '}
                       {fiatPrefix(off.fiat_currency)}
                       {off.rate_usd.toFixed(2)}
                     </td>

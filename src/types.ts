@@ -231,7 +231,6 @@ export interface P2POffer {
   total_amount: number;
   available_amount: number;
   min_limit: number;
-  max_limit: number;
   rate_usd: number;
   fiat_currency?: string;
   payment_method: string;
