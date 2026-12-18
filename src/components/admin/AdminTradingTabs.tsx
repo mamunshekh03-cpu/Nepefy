@@ -51,9 +51,6 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
       .toLowerCase()
       .includes(q);
   });
-  const totalOfferAvailable = data.p2pOffers
-    .filter((o) => o.status === 'ACTIVE')
-    .reduce((s, o) => s + Math.max(0, Number(o.available_amount || 0)), 0);
 
   return (
     <div className="space-y-5">
@@ -163,9 +160,6 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                   </button>
                 ))}
               </div>
-              <span className="text-[11px] text-[#9B8F79] font-mono-tabular">
-                ${formatUsd(totalOfferAvailable)} offer available
-              </span>
             </div>
           )}
         </div>
@@ -329,13 +323,8 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[#9B8F79]">Available</span>
-                      <span className="text-right">
-                        <span className="font-mono-tabular text-[#E2E2EA]">
-                          ${formatUsd(off.creator_main_balance || 0)}
-                        </span>
-                        <span className="block text-[10px] text-[#9B8F79] font-mono-tabular">
-                          offer ${formatUsd(off.available_amount)} left
-                        </span>
+                      <span className="font-mono-tabular text-[#E2E2EA]">
+                        ${formatUsd(off.creator_main_balance || 0)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
@@ -555,9 +544,8 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                       <td className="py-3 px-4">
                         <div className="text-[#D3C5AC]">{off.payment_method}</div>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular">
-                        <div className="text-[#E2E2EA]">${formatUsd(off.creator_main_balance || 0)}</div>
-                        <div className="text-[10px] text-[#9B8F79]">offer ${formatUsd(off.available_amount)} left</div>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
+                        ${formatUsd(off.creator_main_balance || 0)}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
                         ${formatUsd(off.min_limit)}
