@@ -6777,6 +6777,7 @@ async function startServer() {
           u.email as creator_email,
           u.kyc_status as creator_kyc_status,
           u.last_seen_at as creator_last_seen_at,
+          u.main_balance as creator_main_balance,
           (
             SELECT COUNT(*) FROM p2p_orders po
             WHERE po.buyer_id = o.creator_id OR po.seller_id = o.creator_id

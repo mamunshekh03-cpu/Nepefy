@@ -11,6 +11,17 @@ const fiatPrefix = (cur?: string | null) => {
   return code === 'BDT' ? 'Tk ' : `${code} `;
 };
 
+/**
+ * What a merchant can actually trade right now: the offer's remaining amount,
+ * capped by their wallet Main Balance for SELL offers (same rule the P2P
+ * marketplace applies when an order is created).
+ */
+const effectiveAvailable = (off: P2POffer) => {
+  const remaining = Math.max(0, Number(off.available_amount || 0));
+  if (off.side !== 'SELL') return remaining;
+  return Math.max(0, Math.min(remaining, Number(off.creator_main_balance || 0)));
+};
+
 interface AdminP2PTabProps {
   data: AdminOverviewData;
   p2pSubTab: 'ORDERS' | 'OFFERS';
@@ -53,7 +64,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
   });
   const totalOfferAvailable = data.p2pOffers
     .filter((o) => o.status === 'ACTIVE')
-    .reduce((s, o) => s + Number(o.available_amount || 0), 0);
+    .reduce((s, o) => s + effectiveAvailable(o), 0);
 
   return (
     <div className="space-y-5">
@@ -329,7 +340,12 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[#9B8F79]">Available</span>
-                      <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(off.available_amount)}</span>
+                      <span
+                        className="font-mono-tabular text-[#E2E2EA]"
+                        title={`Merchant wallet: $${formatUsd(off.creator_main_balance || 0)} · Offer remaining: $${formatUsd(off.available_amount)}`}
+                      >
+                        ${formatUsd(effectiveAvailable(off))}
+                      </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[#9B8F79]">Min Limit</span>
@@ -548,8 +564,11 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                       <td className="py-3 px-4">
                         <div className="text-[#D3C5AC]">{off.payment_method}</div>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
-                        ${formatUsd(off.available_amount)}
+                      <td
+                        className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]"
+                        title={`Merchant wallet: $${formatUsd(off.creator_main_balance || 0)} · Offer remaining: $${formatUsd(off.available_amount)}`}
+                      >
+                        ${formatUsd(effectiveAvailable(off))}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
                         ${formatUsd(off.min_limit)}
