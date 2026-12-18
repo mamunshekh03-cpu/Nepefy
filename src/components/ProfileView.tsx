@@ -41,7 +41,7 @@ import { SelectDropdown } from './SelectDropdown';
 import { SecurityConfirmModal, type SensitiveActionAuthPayload } from './SecurityConfirmModal';
 import { MCard, MSegmentedTabs, MStatusPill } from './mobile/MobileUI';
 
-export type ProfileTab = 'PERSONAL' | 'PAYMENT' | 'SECURITY' | '2FA';
+export type ProfileTab = 'PERSONAL' | 'PAYMENT' | 'SECURITY' | '2FA' | 'ABOUT';
 
 interface ProfileViewProps {
   user: UserProfile;
@@ -768,6 +768,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       title: '2FA Authenticator',
       subtitle: 'Protect withdrawals, profile edits, and P2P settlements using a 6-digit TOTP authenticator.',
     },
+    ABOUT: {
+      title: 'About',
+      subtitle: 'Installed app version, update status, and platform information.',
+    },
   };
 
   const activeMeta = sectionMeta[subTab];
@@ -1005,6 +1009,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             { key: 'PAYMENT', label: 'Payment' },
             { key: 'SECURITY', label: 'Security' },
             { key: '2FA', label: '2FA' },
+            { key: 'ABOUT', label: 'About' },
           ]}
           selectedKey={subTab}
           onSelect={(key) => {
@@ -1031,6 +1036,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 { key: 'PAYMENT' as ProfileTab, label: 'Payment Methods', icon: CreditCard },
                 { key: 'SECURITY' as ProfileTab, label: 'Password & Sessions', icon: Lock },
                 { key: '2FA' as ProfileTab, label: '2FA Authenticator', icon: ShieldCheck },
+                { key: 'ABOUT' as ProfileTab, label: 'About & App Version', icon: Info },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
@@ -1944,8 +1950,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         );
       })()}
 
-      {/* APP VERSION / ABOUT (Security & device tab) */}
-      {subTab === 'SECURITY' && (() => {
+      {/* APP VERSION / ABOUT (About tab) */}
+      {subTab === 'ABOUT' && (() => {
         const installedVersion = getInstalledAppVersion();
         const onAndroidApp = isInstalledAndroidApp();
         const latest = (latestAppVersion || '').trim();

@@ -32,6 +32,7 @@ import {
   CandlestickChart,
   ChartLine,
   QrCode,
+  Info,
 } from 'lucide-react';
 import { apiFetch, formatUsd, getStoredToken, setStoredToken, syncAndroidBackgroundAlerts } from './lib/api';
 import { getInstalledAppVersion, isInstalledAndroidApp } from './lib/appVersion';
@@ -1631,10 +1632,17 @@ export default function App() {
               </button>
 
               {userMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute top-full right-0 mt-2 w-64 bg-[#0a0a0a] border border-[#262626] rounded-xl shadow-2xl overflow-hidden z-50"
-                >
+                <>
+                  <button
+                    type="button"
+                    aria-label="Close profile menu"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="fixed inset-0 z-40 cursor-default"
+                  />
+                  <div
+                    role="menu"
+                    className="absolute top-full right-0 mt-2 w-64 bg-[#0a0a0a] border border-[#262626] rounded-xl shadow-2xl overflow-hidden z-50"
+                  >
                   <div className="p-3.5 border-b border-[#262626] bg-[#0d0d0d]">
                     <div className="flex items-center gap-2.5">
                       <div className="w-9 h-9 rounded-lg border border-[#262626] bg-[#171717] overflow-hidden shrink-0 flex items-center justify-center">
@@ -1666,6 +1674,7 @@ export default function App() {
                         { key: 'PAYMENT', label: 'Payment Methods', icon: CreditCard },
                         { key: 'SECURITY', label: 'Password', icon: Lock },
                         { key: '2FA', label: '2FA Authenticator', icon: ShieldCheck },
+                        { key: 'ABOUT', label: 'About', icon: Info },
                       ] as const
                     ).map((item) => {
                       const ItemIcon = item.icon;
@@ -1723,6 +1732,7 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+                </>
               )}
             </div>
           </div>
