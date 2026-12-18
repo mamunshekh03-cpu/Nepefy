@@ -184,30 +184,38 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                          isAdmin ? 'bg-[#F0B90B]/15 text-[#F0B90B]' : 'bg-[#262626] text-[#9B8F79]'
-                        }`}
-                      >
+                      <span className={`font-mono-tabular ${isAdmin ? 'text-[#F0B90B] font-semibold' : 'text-[#E2E2EA] font-medium'}`}>
                         {u.role}
                       </span>
+                      <span className="text-[#4A4D55]">·</span>
+                      <span className="font-mono-tabular text-[#9B8F79]">{u.referral_code}</span>
                       <span
                         className={`inline-flex items-center gap-1 font-medium ${
                           isVerified ? 'text-[#3FE397]' : 'text-[#F0B90B]'
                         }`}
                       >
                         {isVerified ? <ShieldCheck className="w-3.5 h-3.5" /> : <ShieldAlert className="w-3.5 h-3.5" />}
-                        <span>KYC {isVerified ? 'Verified' : 'Unverified'}</span>
+                        <span>{isVerified ? 'Verified' : 'Unverified'}</span>
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3 py-2 text-xs">
-                      <span className="text-[#9B8F79]">Main Balance</span>
-                      <span className="font-mono-tabular font-semibold text-[#E2E2EA]">${formatUsd(u.main_balance)}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[10px] text-[#9B8F79] font-mono-tabular">
-                      <span>Claimable ${formatUsd(u.claimable_balance)}</span>
-                      <span>Escrow ${formatUsd(u.locked_balance)}</span>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#9B8F79]">Main</span>
+                        <span className="font-mono-tabular font-semibold text-[#E2E2EA]">${formatUsd(u.main_balance)}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#9B8F79]">Profit</span>
+                        <span className="font-mono-tabular font-medium text-[#3FE397]">${formatUsd(u.profit_balance || 0)}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#9B8F79]">Claimable</span>
+                        <span className="font-mono-tabular text-[#F0B90B]">${formatUsd(u.claimable_balance)}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#9B8F79]">Escrow</span>
+                        <span className="font-mono-tabular text-[#D3C5AC]">${formatUsd(u.locked_balance)}</span>
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -320,15 +328,20 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
               <thead>
                 <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                   <th className="py-3 px-4">Account</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Balances (USDT)</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">Role · Ref Code</th>
+                  <th className="py-3 px-4">Account Status</th>
+                  <th className="py-3 px-4">KYC Status</th>
+                  <th className="py-3 px-4 text-right">Main Balance</th>
+                  <th className="py-3 px-4 text-right">Profit Balance</th>
+                  <th className="py-3 px-4 text-right">Claimable</th>
+                  <th className="py-3 px-4 text-right">Escrow</th>
+                  <th className="py-3 px-4 text-right">Admin Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#262626] text-xs">
                 {filteredUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-10 px-4 text-center text-[#9B8F79]">
+                    <td colSpan={9} className="py-10 px-4 text-center text-[#9B8F79]">
                       No user accounts match the selected filter.
                     </td>
                   </tr>
@@ -341,47 +354,51 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                     return (
                       <tr key={u.id} className="hover:bg-[#262626]/60">
                         <td className="py-3 px-4">
-                          <div className="flex items-center gap-1.5 font-semibold text-[#E2E2EA]">
-                            <span className="truncate">{u.full_name}</span>
-                            <span
-                              className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                                isAdmin ? 'bg-[#F0B90B]/15 text-[#F0B90B]' : 'bg-[#262626] text-[#9B8F79]'
-                              }`}
-                            >
-                              {u.role}
-                            </span>
+                          <div className="font-semibold text-[#E2E2EA]">{u.full_name}</div>
+                          <div className="text-[#9B8F79] font-mono-tabular">
+                            {u.id} · {u.email}
                           </div>
-                          <div className="text-[#9B8F79] font-mono-tabular">{u.email}</div>
-                          <div className="text-[10px] font-mono-tabular text-[#4A4D55]">{u.id}</div>
+                        </td>
+                        <td className="py-3 px-4 font-mono-tabular text-[#9B8F79]">
+                          <span className={isAdmin ? 'text-[#F0B90B] font-semibold' : 'text-[#E2E2EA] font-medium'}>
+                            {u.role}
+                          </span>{' '}
+                          · {u.referral_code}
                         </td>
                         <td className="py-3 px-4">
-                          <div className="flex flex-col items-start gap-1">
-                            <span
-                              className={`inline-flex items-center gap-1.5 font-medium ${
-                                isActive ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
-                              }`}
-                            >
-                              {isActive ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Ban className="w-3.5 h-3.5" />}
-                              <span>{isActive ? 'Active' : 'Inactive'}</span>
-                            </span>
-                            <span
-                              className={`inline-flex items-center gap-1.5 text-[11px] ${
-                                isVerified ? 'text-[#3FE397]' : 'text-[#F0B90B]'
-                              }`}
-                            >
-                              {isVerified ? <ShieldCheck className="w-3 h-3" /> : <ShieldAlert className="w-3 h-3" />}
-                              <span>KYC {isVerified ? 'Verified' : 'Unverified'}</span>
-                            </span>
-                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1.5 font-medium ${
+                              isActive ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                            }`}
+                          >
+                            {isActive ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Ban className="w-3.5 h-3.5" />}
+                            <span>{isActive ? 'Active' : 'Inactive'}</span>
+                          </span>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular">
-                          <div className="font-semibold text-[#E2E2EA]">${formatUsd(u.main_balance)}</div>
-                          <div className="text-[10px] text-[#9B8F79]">
-                            Claimable ${formatUsd(u.claimable_balance)} · Escrow ${formatUsd(u.locked_balance)}
-                          </div>
+                        <td className="py-3 px-4">
+                          <span
+                            className={`inline-flex items-center gap-1.5 font-medium ${
+                              isVerified ? 'text-[#3FE397]' : 'text-[#F0B90B]'
+                            }`}
+                          >
+                            {isVerified ? <ShieldCheck className="w-3.5 h-3.5" /> : <ShieldAlert className="w-3.5 h-3.5" />}
+                            <span>{isVerified ? 'Verified' : 'Unverified'}</span>
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#E2E2EA]">
+                          ${formatUsd(u.main_balance)}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-tabular font-medium text-[#3FE397]">
+                          ${formatUsd(u.profit_balance || 0)}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-tabular text-[#F0B90B]">
+                          ${formatUsd(u.claimable_balance)}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
+                          ${formatUsd(u.locked_balance)}
                         </td>
                         <td className="py-3 px-4 text-right">
-                          <div className="inline-flex max-w-[300px] flex-wrap items-center justify-end gap-1.5">
+                          <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
                               disabled={isSelf}
