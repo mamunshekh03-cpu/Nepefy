@@ -87,7 +87,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
   >([]);
   const [loading, setLoading] = useState(true);
   const [selectedPkg, setSelectedPkg] = useState<'6M' | '12M' | '24M' | '36M'>('12M');
-  const [amount, setAmount] = useState('1000');
+  const [amount, setAmount] = useState('0.00');
   const [profitDestination, setProfitDestination] = useState<'MAIN' | 'CLAIMABLE'>('MAIN');
   const [mobileSection, setMobileSection] = useState<
     'OVERVIEW' | 'NEW_PLAN' | 'ACTIVE_PLAN' | 'DAILY_PROFIT'
