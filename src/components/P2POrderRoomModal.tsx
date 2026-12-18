@@ -135,6 +135,27 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     }
   }, [startInChatView, onStartInChatConsumed]);
 
+  // Track whether the other party is online (green dot) while the room is open.
+  useEffect(() => {
+    const orderId = initialOrder.id;
+    if (!orderId) return;
+    let active = true;
+    const loadPresence = () => {
+      apiFetch<{ online?: boolean; last_seen_at?: string | null }>(`/api/p2p/orders/${orderId}/presence`)
+        .then((res) => {
+          if (!active) return;
+          setCounterpartyPresence({ online: Boolean(res?.online), lastSeenAt: res?.last_seen_at || null });
+        })
+        .catch(() => {});
+    };
+    loadPresence();
+    const timer = window.setInterval(loadPresence, 15000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [initialOrder.id]);
+
   // Full Appeal / Dispute screen
   const [showDisputeView, setShowDisputeView] = useState(false);
   const [appealReasonKey, setAppealReasonKey] = useState('unreleased');
@@ -163,6 +184,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   const [ratingTags, setRatingTags] = useState<string[]>([]);
   const ratingTagsCatalog = ['Fast Release', 'Polite', 'Accurate'];
   const prevOrderStatusRef = useRef(initialOrder.status);
+
+  // Counterparty online/offline presence (polled while the room is open)
+  const [counterpartyPresence, setCounterpartyPresence] = useState<{ online: boolean; lastSeenAt: string | null } | null>(null);
 
   // Live 1s UI clock for countdown display
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -774,15 +798,27 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     <span className="text-xs font-bold text-[#F0B90B]">
                       {counterpartyName.charAt(0).toUpperCase()}
                     </span>
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#3FE397] ring-2 ring-[#0d0d0d]" />
+                    <span
+                      className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#0d0d0d] ${
+                        counterpartyPresence?.online ? 'bg-[#3FE397]' : 'bg-[#4A4D55]'
+                      }`}
+                    />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1">
                       <span className="text-xs font-bold text-[#E2E2EA] truncate">{counterpartyName}</span>
                       <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
                     </div>
-                    <p className="text-[11px] text-[#9B8F79] truncate">
-                      Escrow chat · {order.payment_method}
+                    <p className="text-[11px] text-[#9B8F79] truncate flex items-center gap-1.5">
+                      <span className={counterpartyPresence?.online ? 'text-[#3FE397] font-semibold' : 'text-[#9B8F79]'}>
+                        {counterpartyPresence?.online
+                          ? 'Online'
+                          : counterpartyPresence?.lastSeenAt
+                          ? `Offline · last seen ${formatDateTime(counterpartyPresence.lastSeenAt)}`
+                          : 'Offline'}
+                      </span>
+                      <span className="text-[#4A4D55]">·</span>
+                      <span>{order.payment_method}</span>
                     </p>
                   </div>
                 </div>
@@ -829,7 +865,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               </div>
 
               {/* Message Feed */}
-              <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-2.5 space-y-2.5 bg-[#000000]/60">
+              <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-2.5 space-y-2.5 bg-black">
                 <div className="flex items-start gap-2.5 rounded-xl bg-[#171717] border border-[#262626] px-2.5 py-2">
                   <ShieldCheck className="w-4 h-4 text-[#F0B90B] shrink-0 mt-0.5" />
                   <p className="text-[11px] leading-relaxed text-[#D3C5AC]">
@@ -886,7 +922,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     return (
                       <div
                         key={msg.id}
-                        className={`flex flex-col max-w-[88%] ${isMine ? 'items-end ml-auto' : 'items-start'}`}
+                        className={`flex flex-col max-w-[78%] sm:max-w-[72%] ${isMine ? 'items-end ml-auto' : 'items-start'}`}
                       >
                         <div className={`flex items-end gap-2 ${isMine ? 'justify-end' : ''}`}>
                           {!isMine && (
@@ -902,11 +938,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                           )}
                           <div
                             className={`rounded-2xl px-3.5 py-2.5 text-xs space-y-2 ${
-                              msg.sender_role === 'ADMIN'
-                                ? 'bg-[#F0B90B] text-[#000000] font-medium rounded-bl-sm'
-                                : isMine
-                                ? 'bg-[#F0B90B]/12 border border-[#F0B90B]/25 text-[#E2E2EA] rounded-br-sm'
-                                : 'bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-bl-sm'
+                              isMine
+                                ? 'bg-[#F0B90B] text-[#1a1200] font-medium rounded-br-sm'
+                                : 'bg-[#FFFFFF] text-[#111111] rounded-bl-sm'
                             }`}
                           >
                             {!isMine && msg.sender_role === 'ADMIN' && (

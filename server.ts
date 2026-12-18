@@ -834,6 +834,7 @@ async function startServer() {
   });
 
   const userSockets = new Map<string, Set<WebSocket>>();
+  const userLastSeen = new Map<string, number>();
   const adminSockets = new Set<WebSocket>();
   const socketMeta = new WeakMap<WebSocket, { userId: string; role: string }>();
 
@@ -862,6 +863,7 @@ async function startServer() {
       socketMeta.set(ws, { userId: user.id, role: user.role });
       if (!userSockets.has(user.id)) userSockets.set(user.id, new Set());
       userSockets.get(user.id)!.add(ws);
+      userLastSeen.delete(user.id);
       if (user.role === 'ADMIN') {
         adminSockets.add(ws);
       }
@@ -964,6 +966,7 @@ async function startServer() {
         userSockets.get(meta.userId)?.delete(ws);
         if (userSockets.get(meta.userId)?.size === 0) {
           userSockets.delete(meta.userId);
+          userLastSeen.set(meta.userId, Date.now());
         }
         if (meta.role === 'ADMIN') {
           adminSockets.delete(ws);
@@ -984,6 +987,34 @@ async function startServer() {
       // ignore initial snapshot error on closed socket
     }
   });
+
+  app.get('/api/p2p/orders/:id/presence', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const me = req.auth!.userId;
+    const order = (await db
+      .prepare('SELECT buyer_id, seller_id FROM p2p_orders WHERE id = ?')
+      .get(req.params.id)) as { buyer_id: string; seller_id: string } | undefined;
+    if (!order) {
+      res.status(404).json({ error: 'Order not found' });
+      return;
+    }
+    if (order.buyer_id !== me && order.seller_id !== me) {
+      res.status(403).json({ error: 'Not a party to this order' });
+      return;
+    }
+    const otherId = order.buyer_id === me ? order.seller_id : order.buyer_id;
+    const online = (userSockets.get(otherId)?.size || 0) > 0;
+    let lastSeenAt: string | null = null;
+    const memLastSeen = userLastSeen.get(otherId);
+    if (memLastSeen) {
+      lastSeenAt = new Date(memLastSeen).toISOString();
+    } else {
+      const row = (await db
+        .prepare('SELECT MAX(last_active_at) AS ts FROM login_sessions WHERE user_id = ?')
+        .get(otherId)) as { ts?: string | null } | undefined;
+      lastSeenAt = row?.ts || null;
+    }
+    res.json({ online, last_seen_at: lastSeenAt, counterparty_id: otherId });
+  }));
 
   app.get('/api/health', ah(async (_req, res) => {
     try {
