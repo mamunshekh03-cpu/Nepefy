@@ -5855,16 +5855,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
 <div className="w-full pb-10 space-y-4 sm:space-y-5">
       {/* ── Page header: breadcrumb · title · tabs · KPI cards ── */}
       <div className="space-y-3">
-        {/* Row 1: breadcrumb */}
-        <div className="flex items-center gap-1.5 text-[11px] text-on-surface-variant">
-          <svg xmlns="http://www.w3.org/2000/svg" className="inline-block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>Investment</span>
-          <span className="text-on-surface-variant/50">›</span>
-          <span>Token Launch Shares</span>
-          <span className="text-on-surface-variant/50">›</span>
-          <span className="text-primary font-semibold">{head.crumb}</span>
-        </div>
-
         {/* Row 2: title + tabs (same row on lg) */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div>
