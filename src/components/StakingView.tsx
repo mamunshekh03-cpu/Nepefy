@@ -89,6 +89,9 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
   const [selectedPkg, setSelectedPkg] = useState<'6M' | '12M' | '24M' | '36M'>('12M');
   const [amount, setAmount] = useState('1000');
   const [profitDestination, setProfitDestination] = useState<'MAIN' | 'CLAIMABLE'>('MAIN');
+  const [mobileSection, setMobileSection] = useState<
+    'OVERVIEW' | 'NEW_PLAN' | 'ACTIVE_PLAN' | 'DAILY_PROFIT'
+  >('OVERVIEW');
   const [profitRange, setProfitRange] = useState<'ALL' | '7D' | '30D'>('ALL');
   const [helpSheetOpen, setHelpSheetOpen] = useState(false);
   const [nowTick, setNowTick] = useState(() => Date.now());
@@ -150,6 +153,12 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
   useEffect(() => {
     loadPositions().catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const root = document.getElementById('root');
+    if (root) root.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }, [mobileSection]);
 
   // Refresh the "Next Credit" countdown once a minute.
   useEffect(() => {
@@ -778,9 +787,47 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
           </span>
         </div>
 
+        {/* 4-tab switcher */}
+        <div
+          className="no-scrollbar flex items-center gap-0.5 overflow-x-auto rounded-xl border border-[#262626] bg-black p-1"
+          role="tablist"
+          aria-label="Investment Plan Views"
+        >
+          {(
+            [
+              { key: 'OVERVIEW', label: 'Overview', icon: 'grid_view' },
+              { key: 'NEW_PLAN', label: 'Open Plan', icon: 'add_circle' },
+              { key: 'ACTIVE_PLAN', label: 'Active Plan', icon: 'savings' },
+              { key: 'DAILY_PROFIT', label: 'Daily Profit', icon: 'bolt' },
+            ] as const
+          ).map((tab) => {
+            const active = mobileSection === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setMobileSection(tab.key);
+                }}
+                className={`flex min-w-fit flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1 py-2.5 text-[12px] leading-[16px] font-semibold transition-all ${
+                  active
+                    ? 'bg-[#f0b90b] text-[#111319] shadow-sm'
+                    : 'text-[#d3c5ac] hover:text-[#f2f3f7]'
+                }`}
+              >
+                <span aria-hidden="true" className="material-symbols-outlined shrink-0 text-[14px]">
+                  {tab.icon}
+                </span>
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
 
         {/* Overview */}
-        {(
+        {mobileSection === 'OVERVIEW' && (
           <div className="space-y-4">
             <section className="space-y-3">
               <div className="flex items-center justify-between">
@@ -974,9 +1021,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
         )}
 
         {/* Open Plan */}
-        {(
+        {mobileSection === 'NEW_PLAN' && (
           <form
-            id="mobile-open-plan"
             onSubmit={(e) => {
               e.preventDefault();
               if (principalNum < activePkg.minUsd) return;
@@ -1121,8 +1167,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
         )}
 
         {/* Active Plan */}
-        {(
-          <div id="mobile-active-plan" className="space-y-4">
+        {mobileSection === 'ACTIVE_PLAN' && (
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-display text-[18px] leading-[24px] font-semibold text-[#f2f3f7]">
@@ -1187,7 +1233,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 {mobilePlanFilter !== 'COMPLETED' && (
                   <button
                     type="button"
-                    onClick={() => document.getElementById('mobile-open-plan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    onClick={() => setMobileSection('NEW_PLAN')}
                     className="h-10 w-full rounded-full bg-[#f0b90b] text-[12px] font-bold text-[#111319] transition-all active:scale-95"
                   >
                     Open a Plan
@@ -1372,7 +1418,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
             {mobilePlanFilter !== 'COMPLETED' && (
               <button
                 type="button"
-                onClick={() => document.getElementById('mobile-open-plan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                onClick={() => setMobileSection('NEW_PLAN')}
                 className="flex h-11 w-full items-center justify-center rounded-full border border-[#262626] bg-black text-[13px] font-semibold text-[#f2f3f7] transition-all active:scale-95"
               >
                 + Start New Plan
@@ -1382,7 +1428,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
         )}
 
         {/* Daily Profit */}
-        {(
+        {mobileSection === 'DAILY_PROFIT' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -1541,7 +1587,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                   </p>
                   <button
                     type="button"
-                    onClick={() => document.getElementById('mobile-open-plan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    onClick={() => setMobileSection('NEW_PLAN')}
                     className="mt-1 h-10 w-full rounded-full bg-[#f0b90b] text-[12px] font-bold text-[#111319] transition-all active:scale-95"
                   >
                     Start New Plan
@@ -2928,7 +2974,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 type="button"
                 onClick={() => {
                   setInvestmentSuccessReceipt(null);
-                  document.getElementById('mobile-active-plan')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  setMobileSection('ACTIVE_PLAN');
                 }}
                 className="w-full h-12 rounded-lg bg-primary-container text-on-primary-fixed text-[14px] font-semibold flex items-center justify-center hover:bg-primary active:scale-95 transition-all"
               >
