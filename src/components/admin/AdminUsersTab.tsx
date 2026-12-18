@@ -212,6 +212,82 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       </div>
                     </div>
 
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                      <button
+                        type="button"
+                        disabled={isSelf}
+                        onClick={() =>
+                          runAction(async () => {
+                            const next = isActive ? 'INACTIVE' : 'ACTIVE';
+                            await apiFetch(`/api/admin/users/${u.id}/status`, {
+                              method: 'POST',
+                              body: JSON.stringify({ status: next }),
+                            });
+                            return `Set ${u.full_name} account status to ${next}.`;
+                          })
+                        }
+                        className={`inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-lg border text-xs font-medium whitespace-nowrap disabled:opacity-40 ${
+                          isActive
+                            ? 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
+                            : 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
+                        }`}
+                      >
+                        {isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
+                        <span>{isActive ? 'Deactivate' : 'Activate'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runAction(async () => {
+                            const next = isVerified ? 'UNVERIFIED' : 'VERIFIED';
+                            await apiFetch(`/api/admin/users/${u.id}/status`, {
+                              method: 'POST',
+                              body: JSON.stringify({ kyc_status: next }),
+                            });
+                            return `Marked ${u.full_name} KYC as ${next}.`;
+                          })
+                        }
+                        className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-lg border border-[#262626] bg-[#171717] text-[#D3C5AC] text-xs font-medium whitespace-nowrap"
+                      >
+                        {isVerified ? 'Unverify' : 'Verify KYC'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onOpenWalletAdjust(u)}
+                        className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-lg bg-[#F0B90B] text-[#000000] text-xs font-bold whitespace-nowrap"
+                      >
+                        <SlidersHorizontal className="w-3.5 h-3.5" />
+                        <span>Wallet</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onOpenChat(u.id);
+                          setTab('SUPPORT');
+                        }}
+                        className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-lg border border-[#262626] bg-[#171717] text-[#E2E2EA] text-xs font-medium whitespace-nowrap"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        <span>Chat</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={isSelf || isAdmin}
+                        onClick={() => {
+                          setDeleteTarget(u);
+                          setDeleteConfirmText('');
+                          setDeleteError(null);
+                        }}
+                        className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-lg border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] text-xs font-medium whitespace-nowrap disabled:opacity-35 disabled:cursor-not-allowed"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
                   </div>
                 );
               })
@@ -229,12 +305,13 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                   <th className="py-3 px-4 text-right">Profit Balance</th>
                   <th className="py-3 px-4 text-right">Claimable</th>
                   <th className="py-3 px-4 text-right">Escrow</th>
+                  <th className="py-3 px-4 text-right">Admin Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#262626] text-xs">
                 {filteredUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-10 px-4 text-center text-[#9B8F79]">
+                    <td colSpan={8} className="py-10 px-4 text-center text-[#9B8F79]">
                       No user accounts match the selected filter.
                     </td>
                   </tr>
@@ -282,6 +359,91 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
                           ${formatUsd(u.locked_balance)}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={isSelf}
+                              onClick={() =>
+                                runAction(async () => {
+                                  const next = isActive ? 'INACTIVE' : 'ACTIVE';
+                                  await apiFetch(`/api/admin/users/${u.id}/status`, {
+                                    method: 'POST',
+                                    body: JSON.stringify({ status: next }),
+                                  });
+                                  return `Set ${u.full_name} account status to ${next}.`;
+                                })
+                              }
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-medium whitespace-nowrap disabled:opacity-40 ${
+                                isActive
+                                  ? 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] hover:bg-[#ff3b3b]/20'
+                                  : 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397] hover:bg-[#3FE397]/20'
+                              }`}
+                            >
+                              {isActive ? <UserX className="w-3 h-3" /> : <UserCheck className="w-3 h-3" />}
+                              <span>{isActive ? 'Deactivate' : 'Activate'}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                runAction(async () => {
+                                  const next = isVerified ? 'UNVERIFIED' : 'VERIFIED';
+                                  await apiFetch(`/api/admin/users/${u.id}/status`, {
+                                    method: 'POST',
+                                    body: JSON.stringify({ kyc_status: next }),
+                                  });
+                                  return `Marked ${u.full_name} KYC as ${next}.`;
+                                })
+                              }
+                              className="px-2.5 py-1.5 rounded-lg border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:bg-[#262626] hover:text-[#E2E2EA] font-medium whitespace-nowrap"
+                            >
+                              {isVerified ? 'Unverify' : 'Verify KYC'}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => onOpenWalletAdjust(u)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] font-bold whitespace-nowrap"
+                            >
+                              <SlidersHorizontal className="w-3 h-3" />
+                              <span>Wallet</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onOpenChat(u.id);
+                                setTab('SUPPORT');
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] font-medium whitespace-nowrap"
+                            >
+                              <MessageSquare className="w-3 h-3" />
+                              <span>Chat</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={isSelf || isAdmin}
+                              title={
+                                isSelf
+                                  ? 'Cannot delete your active admin session'
+                                  : isAdmin
+                                  ? 'Demote admin to USER before deleting'
+                                  : 'Permanently delete user account'
+                              }
+                              onClick={() => {
+                                setDeleteTarget(u);
+                                setDeleteConfirmText('');
+                                setDeleteError(null);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 hover:bg-[#ff3b3b]/20 text-[#ff3b3b] font-medium whitespace-nowrap disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Delete</span>
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
