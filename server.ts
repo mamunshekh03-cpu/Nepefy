@@ -3211,6 +3211,7 @@ async function startServer() {
     const offers = rawOffers
       .map((o) => {
         const { creator_main_balance, ...rest } = o;
+        const creatorOnline = (userSockets.get(o.creator_id)?.size || 0) > 0;
         if (o.side === 'SELL') {
           // Available = advertiser's actual available wallet balance, capped by the
           // offer total. The P2P escrow fee is charged on top at order time and must
@@ -3222,9 +3223,10 @@ async function startServer() {
           return {
             ...rest,
             available_amount: walletCap,
+            creator_online: creatorOnline,
           };
         }
-        return rest;
+        return { ...rest, creator_online: creatorOnline };
       })
       .filter((o) => o.creator_id === userId || o.side === 'BUY' || Number(o.available_amount) >= 10);
 

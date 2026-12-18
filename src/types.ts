@@ -225,6 +225,7 @@ export interface P2POffer {
   creator_orders_count?: number;
   creator_completed_count?: number;
   creator_disputed_count?: number;
+  creator_online?: boolean;
   payment_window_min?: number;
   side: 'BUY' | 'SELL';
   total_amount: number;

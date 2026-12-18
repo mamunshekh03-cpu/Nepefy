@@ -2142,8 +2142,15 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
-                          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-container/20 text-[11px] font-bold text-primary">
+                          <div className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-container/20 text-[11px] font-bold text-primary">
                             {initial}
+                            <span
+                              className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#0d0d0d] ${
+                                offer.creator_online ? 'bg-secondary' : 'bg-[#4A4D55]'
+                              }`}
+                              aria-label={offer.creator_online ? 'Online' : 'Offline'}
+                              title={offer.creator_online ? 'Online' : 'Offline'}
+                            />
                           </div>
                           <span className="truncate text-[16px] leading-[22px] font-semibold text-on-surface">
                             {offer.creator_name}
@@ -2320,8 +2327,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-high text-sm font-semibold text-primary">
                                 {initial}
                                 <span
-                                  className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-secondary ring-2 ring-[#0d0d0d]"
-                                  aria-label="Online"
+                                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0d0d0d] ${
+                                    offer.creator_online ? 'bg-secondary' : 'bg-[#4A4D55]'
+                                  }`}
+                                  aria-label={offer.creator_online ? 'Online' : 'Offline'}
+                                  title={offer.creator_online ? 'Online' : 'Offline'}
                                 />
                               </div>
                               <div className="min-w-0 space-y-1">
