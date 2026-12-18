@@ -5,6 +5,12 @@ import { CryptoIcon } from '../CryptoIcon';
 import type { MarketPair, P2POrder, SpotTrade } from '../../types';
 import type { AdminCoinHolding, AdminOverviewData, RunActionFn, SpotStats } from './adminTypes';
 
+/** Currency prefix for P2P fiat prices (BDT merchants price in Tk). */
+const fiatPrefix = (cur?: string | null) => {
+  const code = String(cur || 'USD').toUpperCase();
+  return code === 'BDT' ? 'Tk ' : `${code} `;
+};
+
 interface AdminP2PTabProps {
   data: AdminOverviewData;
   p2pSubTab: 'ORDERS' | 'OFFERS';
@@ -233,13 +239,14 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                   <div className="flex items-center justify-between gap-3">
                     <span className="shrink-0 text-[#9B8F79]">Available / Total</span>
                     <span className="font-mono-tabular text-[#E2E2EA] text-right">
-                      ${formatUsd(off.available_amount)} / ${formatUsd(off.total_amount)}
+                      {formatUsd(off.available_amount)} / {formatUsd(off.total_amount)} USDT
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <span className="shrink-0 text-[#9B8F79]">Limits · Rate</span>
                     <span className="font-mono-tabular text-[#D3C5AC] text-right">
-                      ${formatUsd(off.min_limit, 0)}–${formatUsd(off.max_limit, 0)} @ {off.rate_usd.toFixed(2)}
+                      {formatUsd(off.min_limit, 0)}–{formatUsd(off.max_limit, 0)} USDT @ {fiatPrefix(off.fiat_currency)}
+                      {off.rate_usd.toFixed(2)}
                     </span>
                   </div>
                 </div>
@@ -399,10 +406,11 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                       · {off.payment_method}
                     </td>
                     <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
-                      ${formatUsd(off.available_amount)} / ${formatUsd(off.total_amount)}
+                      {formatUsd(off.available_amount)} / {formatUsd(off.total_amount)} USDT
                     </td>
                     <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
-                      ${formatUsd(off.min_limit, 0)}–${formatUsd(off.max_limit, 0)} @ ${off.rate_usd.toFixed(2)}
+                      {formatUsd(off.min_limit, 0)}–{formatUsd(off.max_limit, 0)} USDT @ {fiatPrefix(off.fiat_currency)}
+                      {off.rate_usd.toFixed(2)}
                     </td>
                     <td className="py-3 px-4 font-medium">
                       <span className={off.status === 'ACTIVE' ? 'text-[#3FE397]' : 'text-[#9B8F79]'}>{off.status}</span>
