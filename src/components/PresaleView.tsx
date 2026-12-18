@@ -5649,6 +5649,8 @@ const IpoDashboard: React.FC<IpoDashboardProps> = ({
 export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], onRefresh, onNavigate }) => {
   const [rounds, setRounds] = useState<PresaleRound[]>([]);
   const [tickets, setTickets] = useState<PresaleTicket[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [tab, setTab] = useState<TabKey>('ACTIVE');
@@ -5657,9 +5659,16 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
   const [applyRequest, setApplyRequest] = useState<{ round: PresaleRound; initialLots?: number } | null>(null);
 
   const loadPresale = async () => {
-    const res = await apiFetch<{ rounds: PresaleRound[]; tickets: PresaleTicket[] }>('/api/presale/rounds');
-    setRounds(res.rounds);
-    setTickets(res.tickets);
+    try {
+      const res = await apiFetch<{ rounds: PresaleRound[]; tickets: PresaleTicket[] }>('/api/presale/rounds');
+      setRounds(res.rounds);
+      setTickets(res.tickets);
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoaded(true);
+    }
   };
 
   useEffect(() => {
@@ -5850,6 +5859,43 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, markets = [], on
         ))}
       </div>
     );
+
+  if (!loaded) {
+    return (
+      <div className="w-full space-y-4 pb-10 sm:space-y-5" aria-busy="true" aria-label="Loading Token Launch">
+        <div className="space-y-2">
+          <div className="h-8 w-64 animate-pulse rounded-lg bg-[#171717]" />
+          <div className="h-4 w-96 max-w-full animate-pulse rounded bg-[#111111]" />
+        </div>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-[52px] animate-pulse rounded-xl border border-[#262626] bg-[#0d0d0d]" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[4fr_4fr_3fr]">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-[420px] animate-pulse rounded-xl border border-[#262626] bg-[#0d0d0d]" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError && rounds.length === 0) {
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center">
+        <p className="text-sm font-semibold text-on-surface">Could not load Token Launch data.</p>
+        <p className="text-xs text-on-surface-variant">Check your connection and try again.</p>
+        <button
+          type="button"
+          onClick={() => loadPresale()}
+          className="rounded-full bg-[#F0B90B] px-5 py-2 text-xs font-bold text-[#1a1200] transition-colors hover:bg-[#FFD87F]"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   return (
 <div className="w-full pb-10 space-y-4 sm:space-y-5">
