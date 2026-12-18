@@ -169,7 +169,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="font-semibold text-[#E2E2EA] truncate">{u.full_name}</div>
-                        <div className="text-xs text-[#9B8F79] font-mono-tabular truncate">{u.id}</div>
+                        <div className="text-xs text-[#9B8F79] font-mono-tabular truncate">UID: {u.uid || u.id}</div>
                         <div className="text-xs text-[#9B8F79] font-mono-tabular truncate">{u.email}</div>
                       </div>
                       <span
@@ -183,18 +183,13 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className={`font-mono-tabular ${isAdmin ? 'text-[#F0B90B] font-semibold' : 'text-[#E2E2EA] font-medium'}`}>
-                        {u.role}
-                      </span>
-                      <span className="text-[#4A4D55]">·</span>
-                      <span className="font-mono-tabular text-[#9B8F79]">{u.referral_code}</span>
                       <span
                         className={`inline-flex items-center gap-1 font-medium ${
                           isVerified ? 'text-[#3FE397]' : 'text-[#F0B90B]'
                         }`}
                       >
                         {isVerified ? <ShieldCheck className="w-3.5 h-3.5" /> : <ShieldAlert className="w-3.5 h-3.5" />}
-                        <span>{isVerified ? 'Verified' : 'Unverified'}</span>
+                        <span>KYC {isVerified ? 'Verified' : 'Unverified'}</span>
                       </span>
                     </div>
 
@@ -304,7 +299,6 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
               <thead>
                 <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                   <th className="py-3 px-4">Account</th>
-                  <th className="py-3 px-4">Role · Ref Code</th>
                   <th className="py-3 px-4">Account Status</th>
                   <th className="py-3 px-4">KYC Status</th>
                   <th className="py-3 px-4 text-right">Main Balance</th>
@@ -317,7 +311,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
               <tbody className="divide-y divide-[#262626] text-xs">
                 {filteredUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="py-10 px-4 text-center text-[#9B8F79]">
+                    <td colSpan={8} className="py-10 px-4 text-center text-[#9B8F79]">
                       No user accounts match the selected filter.
                     </td>
                   </tr>
@@ -331,15 +325,8 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       <tr key={u.id} className="hover:bg-[#262626]/60">
                         <td className="py-3 px-4">
                           <div className="font-semibold text-[#E2E2EA]">{u.full_name}</div>
-                          <div className="text-[#9B8F79] font-mono-tabular">
-                            {u.id} · {u.email}
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 font-mono-tabular text-[#9B8F79]">
-                          <span className={isAdmin ? 'text-[#F0B90B] font-semibold' : 'text-[#E2E2EA] font-medium'}>
-                            {u.role}
-                          </span>{' '}
-                          · {u.referral_code}
+                          <div className="text-[#9B8F79] font-mono-tabular">UID: {u.uid || u.id}</div>
+                          <div className="text-[#9B8F79] font-mono-tabular">{u.email}</div>
                         </td>
                         <td className="py-3 px-4">
                           <span
