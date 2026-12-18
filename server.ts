@@ -896,6 +896,17 @@ async function startServer() {
   pushUserWsFn = pushToUser;
   pushAdminsWsFn = pushToAdmins;
 
+  // Online = has a live socket on this instance OR was active in the last
+  // minute (last_seen_at is stored in the DB, so this also works when the
+  // user is connected to another instance/device).
+  const isUserOnline = (userId: string, lastSeenAt?: string | null): boolean => {
+    if ((userSockets.get(userId)?.size || 0) > 0) return true;
+    const memMs = userLastSeen.get(userId) || 0;
+    const dbMs = lastSeenAt ? Date.parse(lastSeenAt) : NaN;
+    const lastMs = Math.max(memMs, Number.isFinite(dbMs) ? dbMs : 0);
+    return lastMs > 0 && Date.now() - lastMs < 60_000;
+  };
+
   // Heartbeat: drop sockets that stopped answering (mobile WebView suspension,
   // dead connections) so online/offline presence stays accurate.
   const wsHeartbeat = setInterval(() => {
@@ -1010,6 +1021,14 @@ async function startServer() {
     }
   });
 
+  // Presence heartbeat from the web app (every ~20s while open). Stored in the
+  // DB so online/offline is accurate across devices and server instances.
+  app.post('/api/presence/ping', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const now = new Date().toISOString();
+    await db.prepare('UPDATE users SET last_seen_at = ? WHERE id = ?').run(now, req.auth!.userId);
+    res.json({ ok: true, at: now });
+  }));
+
   app.get('/api/p2p/orders/:id/presence', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const me = req.auth!.userId;
     const order = (await db
@@ -1024,12 +1043,16 @@ async function startServer() {
       return;
     }
     const otherId = order.buyer_id === me ? order.seller_id : order.buyer_id;
-    const online = (userSockets.get(otherId)?.size || 0) > 0;
-    let lastSeenAt: string | null = null;
+    const other = (await db
+      .prepare('SELECT last_seen_at FROM users WHERE id = ?')
+      .get(otherId)) as { last_seen_at?: string | null } | undefined;
+    const online = isUserOnline(otherId, other?.last_seen_at);
+    let lastSeenAt: string | null = other?.last_seen_at || null;
     const memLastSeen = userLastSeen.get(otherId);
-    if (memLastSeen) {
+    if (memLastSeen && (!lastSeenAt || memLastSeen > Date.parse(lastSeenAt))) {
       lastSeenAt = new Date(memLastSeen).toISOString();
-    } else {
+    }
+    if (!lastSeenAt) {
       const row = (await db
         .prepare('SELECT MAX(last_active_at) AS ts FROM login_sessions WHERE user_id = ?')
         .get(otherId)) as { ts?: string | null } | undefined;
@@ -3208,6 +3231,7 @@ async function startServer() {
           u.uid as creator_uid,
           u.kyc_status as creator_kyc_status,
           u.main_balance as creator_main_balance,
+          u.last_seen_at as creator_last_seen_at,
           (
             SELECT COUNT(*) FROM p2p_orders po
             WHERE po.buyer_id = o.creator_id OR po.seller_id = o.creator_id
@@ -3232,8 +3256,8 @@ async function startServer() {
     const userId = req.auth!.userId;
     const offers = rawOffers
       .map((o) => {
-        const { creator_main_balance, ...rest } = o;
-        const creatorOnline = (userSockets.get(o.creator_id)?.size || 0) > 0;
+        const { creator_main_balance, creator_last_seen_at, ...rest } = o;
+        const creatorOnline = isUserOnline(o.creator_id, creator_last_seen_at);
         if (o.side === 'SELL') {
           // Available = advertiser's actual available wallet balance, capped by the
           // offer total. The P2P escrow fee is charged on top at order time and must

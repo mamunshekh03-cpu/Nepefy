@@ -1223,6 +1223,7 @@ export async function initDatabase(): Promise<void> {
   await ensureColumn('users', 'password_hash', "TEXT NOT NULL DEFAULT ''");
   await ensureColumn('users', 'strong_password_set', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('users', 'avatar_url', 'TEXT');
+  await ensureColumn('users', 'last_seen_at', 'TEXT');
   await ensureColumn('users', 'phone', "TEXT NOT NULL DEFAULT ''");
   await ensureColumn('users', 'country', "TEXT NOT NULL DEFAULT ''");
   await ensureColumn('users', 'date_of_birth', "TEXT NOT NULL DEFAULT ''");

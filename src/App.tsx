@@ -1200,6 +1200,27 @@ export default function App() {
     syncAndroidBackgroundAlerts(getStoredToken());
   }, [user?.id]);
 
+  // Presence heartbeat: keeps users.last_seen_at fresh so other users see an
+  // accurate online/offline badge (P2P market, order chat) across devices and
+  // server instances.
+  useEffect(() => {
+    if (!user) return;
+    const ping = () => {
+      if (document.visibilityState !== 'visible') return;
+      apiFetch('/api/presence/ping', { method: 'POST' }).catch(() => {});
+    };
+    ping();
+    const timer = window.setInterval(ping, 20000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') ping();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [user?.id]);
+
   // Android shell: consume the link from a tapped native notification once the
   // signed-in shell is ready, and route to that tab / P2P order room.
   useEffect(() => {
