@@ -7,10 +7,6 @@ import type { RunActionFn } from './adminTypes';
 interface AdminModalsProps {
   adjustTarget: UserProfile | null;
   setAdjustTarget: (u: UserProfile | null) => void;
-  adjustWallet: 'MAIN' | 'CLAIMABLE';
-  setAdjustWallet: (w: 'MAIN' | 'CLAIMABLE') => void;
-  adjustDir: 'CREDIT' | 'DEBIT';
-  setAdjustDir: (d: 'CREDIT' | 'DEBIT') => void;
   adjustAmount: string;
   setAdjustAmount: (v: string) => void;
   adjustNote: string;
@@ -27,10 +23,6 @@ interface AdminModalsProps {
 export const AdminModals: React.FC<AdminModalsProps> = ({
   adjustTarget,
   setAdjustTarget,
-  adjustWallet,
-  setAdjustWallet,
-  adjustDir,
-  setAdjustDir,
   adjustAmount,
   setAdjustAmount,
   adjustNote,
@@ -57,7 +49,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
           >
             <div className="flex items-center justify-between border-b border-[#262626] pb-3">
               <div>
-                <h3 className="text-base font-semibold text-[#E2E2EA]">Adjust User Wallet Balance</h3>
+                <h3 className="text-base font-semibold text-[#E2E2EA]">Deposit to User Main Balance</h3>
                 <p className="text-xs text-[#9B8F79] mt-0.5 font-mono-tabular">
                   {adjustTarget.full_name} · {adjustTarget.id}
                 </p>
@@ -79,54 +71,23 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                   await apiFetch(`/api/admin/users/${target.id}/adjust-balance`, {
                     method: 'POST',
                     body: JSON.stringify({
-                      wallet_type: adjustWallet,
-                      direction: adjustDir,
+                      wallet_type: 'MAIN',
+                      direction: 'CREDIT',
                       amount: Number(adjustAmount),
                       note: adjustNote,
                     }),
                   });
                   setAdjustTarget(null);
-                  return `${adjustDir === 'CREDIT' ? 'Credited' : 'Debited'} $${formatUsd(Number(adjustAmount))} (${adjustWallet}) for ${target.full_name}.`;
+                  return `Deposited $${formatUsd(Number(adjustAmount))} to Main Balance for ${target.full_name}.`;
                 });
               }}
               className="space-y-4"
             >
-              <div className="grid grid-cols-2 gap-2">
-                {(['MAIN', 'CLAIMABLE'] as const).map((wt) => (
-                  <button
-                    key={wt}
-                    type="button"
-                    onClick={() => setAdjustWallet(wt)}
-                    className={`h-9 text-xs font-medium rounded-lg border font-mono-tabular ${
-                      adjustWallet === wt
-                        ? 'border-[#F0B90B] bg-[#F0B90B]/15 text-[#F0B90B] font-semibold'
-                        : 'border-[#262626] bg-[#171717] text-[#D3C5AC] hover:bg-[#262626]'
-                    }`}
-                  >
-                    {wt === 'MAIN'
-                      ? `Main ($${formatUsd(adjustTarget.main_balance)})`
-                      : `Claimable ($${formatUsd(adjustTarget.claimable_balance)})`}
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                {(['CREDIT', 'DEBIT'] as const).map((dir) => (
-                  <button
-                    key={dir}
-                    type="button"
-                    onClick={() => setAdjustDir(dir)}
-                    className={`h-9 text-xs font-medium rounded-lg border ${
-                      adjustDir === dir
-                        ? dir === 'CREDIT'
-                          ? 'border-[#3FE397] bg-[#3FE397]/15 text-[#3FE397] font-semibold'
-                          : 'border-[#ff3b3b] bg-[#ff3b3b]/15 text-[#ff3b3b] font-semibold'
-                        : 'border-[#262626] bg-[#171717] text-[#D3C5AC] hover:bg-[#262626]'
-                    }`}
-                  >
-                    {dir === 'CREDIT' ? 'Credit (+)' : 'Debit (-)'}
-                  </button>
-                ))}
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#F0B90B]/40 bg-[#F0B90B]/10 px-3 h-10">
+                <span className="text-xs font-semibold text-[#F0B90B]">Main Balance</span>
+                <span className="text-xs font-bold font-mono-tabular text-[#F0B90B]">
+                  ${formatUsd(adjustTarget.main_balance)}
+                </span>
               </div>
 
               <div>
@@ -166,7 +127,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                   type="submit"
                   className="px-4 h-9 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-lg"
                 >
-                  Apply Adjustment
+                  Deposit Funds
                 </button>
               </div>
             </form>

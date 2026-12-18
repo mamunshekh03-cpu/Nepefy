@@ -88,8 +88,6 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   const [userFilter, setUserFilter] = useState<UserFilter>('ALL');
   const [userSearch, setUserSearch] = useState('');
   const [adjustTarget, setAdjustTarget] = useState<UserProfile | null>(null);
-  const [adjustWallet, setAdjustWallet] = useState<'MAIN' | 'CLAIMABLE'>('MAIN');
-  const [adjustDir, setAdjustDir] = useState<'CREDIT' | 'DEBIT'>('CREDIT');
   const [adjustAmount, setAdjustAmount] = useState('100');
   const [adjustNote, setAdjustNote] = useState('');
 
@@ -786,8 +784,6 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
               runAction={runAction}
               onOpenWalletAdjust={(u) => {
                 setAdjustTarget(u);
-                setAdjustWallet('MAIN');
-                setAdjustDir('CREDIT');
                 setAdjustAmount('100');
                 setAdjustNote('');
               }}
@@ -995,10 +991,6 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
       <AdminModals
         adjustTarget={adjustTarget}
         setAdjustTarget={setAdjustTarget}
-        adjustWallet={adjustWallet}
-        setAdjustWallet={setAdjustWallet}
-        adjustDir={adjustDir}
-        setAdjustDir={setAdjustDir}
         adjustAmount={adjustAmount}
         setAdjustAmount={setAdjustAmount}
         adjustNote={adjustNote}

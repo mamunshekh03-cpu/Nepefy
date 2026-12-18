@@ -7530,12 +7530,12 @@ async function startServer() {
     const targetId = req.params.id;
     const numAmount = Number(amount);
 
-    if (!['MAIN', 'CLAIMABLE'].includes(wallet_type)) {
-      res.status(400).json({ error: 'Wallet type must be MAIN or CLAIMABLE' });
+    if (wallet_type !== 'MAIN') {
+      res.status(400).json({ error: 'Admin can only deposit into the MAIN balance' });
       return;
     }
-    if (!['CREDIT', 'DEBIT'].includes(direction)) {
-      res.status(400).json({ error: 'Direction must be CREDIT or DEBIT' });
+    if (direction !== 'CREDIT') {
+      res.status(400).json({ error: 'Admin can only credit (deposit), not debit' });
       return;
     }
     if (!Number.isFinite(numAmount) || numAmount <= 0) {
