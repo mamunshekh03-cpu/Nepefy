@@ -252,6 +252,7 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [openPairSheetNonce, setOpenPairSheetNonce] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileProfileMenuOpen, setMobileProfileMenuOpen] = useState(false);
   const [p2pSignal, setP2pSignal] = useState<P2PLiveSignal | null>(null);
   const [supportSignal, setSupportSignal] = useState<SupportLiveSignal | null>(null);
   const [supportUnreadCount, setSupportUnreadCount] = useState(0);
@@ -1038,6 +1039,7 @@ export default function App() {
       }).catch(() => {});
     }
     setUserMenuOpen(false);
+    setMobileProfileMenuOpen(false);
     setStoredToken(null);
     setUser(null);
     lastAuxFeedsLoadedUserRef.current = null;
@@ -1794,30 +1796,73 @@ export default function App() {
             onNavigateTab={(t) => navigateFromLinkTab(t)}
           />
 
-          <button
-            type="button"
-            onClick={() => {
-              setProfileSubTab('PERSONAL');
-              setActiveTab('profile');
-            }}
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full shrink-0"
-            aria-label="Open profile"
-          >
-            <span className="relative shrink-0">
-              <span className="w-8 h-8 rounded-full border border-[#262626] bg-[#171717] overflow-hidden flex items-center justify-center">
-                {user.avatar_url ? (
-                  <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
-                ) : (
-                  <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileProfileMenuOpen((v) => !v)}
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full"
+              aria-label="Open profile menu"
+              aria-haspopup="menu"
+              aria-expanded={mobileProfileMenuOpen}
+            >
+              <span className="relative shrink-0">
+                <span className="w-8 h-8 rounded-full border border-[#262626] bg-[#171717] overflow-hidden flex items-center justify-center">
+                  {user.avatar_url ? (
+                    <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
+                  )}
+                </span>
+                {user.kyc_status === 'VERIFIED' && (
+                  <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#0d0d0d]">
+                    <VerifiedBadge size={13} />
+                  </span>
                 )}
               </span>
-              {user.kyc_status === 'VERIFIED' && (
-                <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#0d0d0d]">
-                  <VerifiedBadge size={13} />
-                </span>
-              )}
-            </span>
-          </button>
+            </button>
+
+            {mobileProfileMenuOpen && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Close profile menu"
+                  onClick={() => setMobileProfileMenuOpen(false)}
+                  className="fixed inset-0 z-40 cursor-default"
+                />
+                <div
+                  role="menu"
+                  className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-[#262626] bg-[#0d0d0d] p-1.5 shadow-2xl"
+                >
+                  <div className="mb-1 border-b border-[#262626] px-2.5 py-2">
+                    <div className="truncate text-xs font-semibold text-[#E2E2EA]">{user.full_name}</div>
+                    <div className="truncate text-[10px] text-[#9B8F79]">{user.email}</div>
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileSubTab('PERSONAL');
+                      setActiveTab('profile');
+                      setMobileProfileMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#E2E2EA] hover:bg-[#171717] rounded-lg transition-colors"
+                  >
+                    <UserIcon className="w-4 h-4 shrink-0" />
+                    <span>My Profile</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-[#ff3b3b] hover:bg-[#ff3b3b]/10 rounded-lg transition-colors"
+                  >
+                    <LogOut className="w-4 h-4 shrink-0" />
+                    <span>Logout</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
