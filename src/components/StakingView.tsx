@@ -1053,6 +1053,15 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 <div className="grid grid-cols-2 gap-2">
                   {PACKAGES.map((pkg) => {
                     const active = pkg.code === selectedPkg;
+                    const termProfitPct = Number(((pkg.roi * pkg.months) / 12).toFixed(0));
+                    const dailyRatePct = (pkg.roi / 360).toFixed(3);
+                    const badgeMap: Record<typeof pkg.code, string> = {
+                      '6M': 'Short Term',
+                      '12M': 'Most Popular',
+                      '24M': 'High Growth',
+                      '36M': 'Max Profit',
+                    };
+                    const badge = badgeMap[pkg.code];
                     return (
                       <button
                         key={pkg.code}
@@ -1065,12 +1074,31 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                             : 'border-[#262626] bg-[#0a0a0a] hover:bg-[#262626]'
                         }`}
                       >
-                        <p className="font-display text-[16px] leading-[20px] font-semibold text-[#f2f3f7]">
-                          {pkg.months}M
-                        </p>
+                        <div className="flex items-center justify-between gap-1">
+                          <p className="font-display text-[15px] leading-[20px] font-semibold text-[#f2f3f7]">
+                            {pkg.months}M
+                          </p>
+                          <span
+                            className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] leading-[12px] font-semibold ${
+                              active ? 'bg-[#f0b90b] text-[#111319]' : 'bg-[#171717] text-[#d3c5ac]'
+                            }`}
+                          >
+                            {badge}
+                          </span>
+                        </div>
                         <p className="mt-0.5 text-[11px] leading-[14px] font-semibold tabular-nums text-[#3fe397]">
-                          {pkg.roi}% APY
+                          {pkg.roi}% APR · +{termProfitPct}%
                         </p>
+                        <div className="mt-1.5 space-y-0.5 border-t border-[#262626] pt-1.5 text-[10px] leading-[13px] text-[#a9a49a]">
+                          <div className="flex items-center justify-between gap-1">
+                            <span>Min</span>
+                            <span className="font-mono-tabular font-medium text-[#f2f3f7]">${pkg.minUsd}+</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-1">
+                            <span>Daily</span>
+                            <span className="font-mono-tabular font-medium text-[#f2f3f7]">~{dailyRatePct}%</span>
+                          </div>
+                        </div>
                       </button>
                     );
                   })}
