@@ -885,7 +885,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       return (
                         <div
                           key={msg.id}
-                          className="border border-[#F0B90B]/30 bg-[#F0B90B]/10 rounded-xl px-3.5 py-2.5 text-xs space-y-1"
+                          className="max-w-[88%] border border-[#F0B90B]/30 bg-[#F0B90B]/10 rounded-xl px-3.5 py-2.5 text-xs space-y-1"
                         >
                           <div className="flex items-center justify-between gap-2 text-[#F0B90B] font-semibold">
                             <span className="inline-flex items-center gap-1.5">
@@ -912,66 +912,51 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     }
 
                     const isMine = msg.sender_id === user.id;
-                    const senderName =
-                      msg.sender_role === 'ADMIN'
-                        ? 'Master Admin'
-                        : isMine
-                        ? 'You'
-                        : msg.sender_name || counterpartyName;
 
                     return (
                       <div
                         key={msg.id}
-                        className={`flex flex-col max-w-[78%] sm:max-w-[72%] ${isMine ? 'items-end ml-auto' : 'items-start'}`}
+                        className={`flex flex-col max-w-[80%] sm:max-w-[75%] ${isMine ? 'items-end ml-auto' : 'items-start'}`}
                       >
-                        <div className={`flex items-end gap-2 ${isMine ? 'justify-end' : ''}`}>
-                          {!isMine && (
-                            <div className="w-7 h-7 rounded-full bg-[#171717] border border-[#262626] flex items-center justify-center shrink-0 mb-0.5">
-                              <span
-                                className={`text-[10px] font-bold ${
-                                  msg.sender_role === 'ADMIN' ? 'text-[#3FE397]' : 'text-[#F0B90B]'
-                                }`}
-                              >
-                                {senderName.charAt(0).toUpperCase()}
+                        <div
+                          className={`rounded-2xl px-3.5 py-2.5 text-xs space-y-2 ${
+                            isMine
+                              ? 'bg-[#F0B90B] text-[#1a1200] font-medium rounded-br-md'
+                              : 'bg-[#FFFFFF] text-[#111111] rounded-bl-md'
+                          }`}
+                        >
+                          {!isMine && msg.sender_role === 'ADMIN' && (
+                            <p className="text-[10px] font-bold uppercase tracking-wide opacity-70">Admin</p>
+                          )}
+                          {msg.body && (
+                            <p className="whitespace-pre-wrap break-words leading-relaxed">{msg.body}</p>
+                          )}
+                          {msg.attachment_data && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewImg(msg.attachment_data || null)}
+                              aria-label="View payment receipt full screen"
+                              className="group relative block h-24 w-24 overflow-hidden rounded-lg border border-[#262626] bg-[#000000]"
+                            >
+                              <img
+                                src={msg.attachment_data}
+                                alt="Payment receipt"
+                                className="h-full w-full object-cover"
+                              />
+                              <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-gradient-to-t from-black/90 to-transparent pb-1 pt-3 text-[10px] font-semibold text-white">
+                                <Maximize2 className="h-3 w-3" />
+                                View
                               </span>
-                            </div>
+                            </button>
                           )}
                           <div
-                            className={`rounded-2xl px-3.5 py-2.5 text-xs space-y-2 ${
-                              isMine
-                                ? 'bg-[#F0B90B] text-[#1a1200] font-medium rounded-br-sm'
-                                : 'bg-[#FFFFFF] text-[#111111] rounded-bl-sm'
+                            className={`flex items-center justify-end gap-1 pt-0.5 text-[9px] leading-none ${
+                              isMine ? 'text-[#1a1200]/60' : 'text-[#111111]/50'
                             }`}
                           >
-                            {!isMine && msg.sender_role === 'ADMIN' && (
-                              <p className="text-[10px] font-bold uppercase tracking-wide opacity-70">Admin</p>
-                            )}
-                            {msg.body && (
-                              <p className="whitespace-pre-wrap break-words leading-relaxed">{msg.body}</p>
-                            )}
-                            {msg.attachment_data && (
-                              <button
-                                type="button"
-                                onClick={() => setPreviewImg(msg.attachment_data || null)}
-                                aria-label="View payment receipt full screen"
-                                className="group relative block h-24 w-24 overflow-hidden rounded-lg border border-[#262626] bg-[#000000]"
-                              >
-                                <img
-                                  src={msg.attachment_data}
-                                  alt="Payment receipt"
-                                  className="h-full w-full object-cover"
-                                />
-                                <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-gradient-to-t from-black/90 to-transparent pb-1 pt-3 text-[10px] font-semibold text-white">
-                                  <Maximize2 className="h-3 w-3" />
-                                  View
-                                </span>
-                              </button>
-                            )}
+                            <span>{formatDateTime(msg.created_at)}</span>
+                            {isMine && <CheckCheck className="w-3 h-3" />}
                           </div>
-                        </div>
-                        <div className={`flex items-center gap-1 mt-1 px-1 ${isMine ? 'justify-end' : 'pl-9'}`}>
-                          <span className="text-[10px] text-[#9B8F79]">{formatDateTime(msg.created_at)}</span>
-                          {isMine && <CheckCheck className="w-3 h-3 text-[#F0B90B]" />}
                         </div>
                       </div>
                     );
