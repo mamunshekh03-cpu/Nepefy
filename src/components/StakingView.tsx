@@ -1772,7 +1772,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
 
       {/* Desktop 2-Column Workspace (~65% Left / ~35% Right) */}
       <div className="hidden lg:grid grid-cols-12 gap-5 items-stretch">
-        {/* Left Column: Plan Selection (2x2) & Investment Calculator (8 cols) */}
+        {/* Left Column: Plan Selection (2x2) & My Active Plans (8 cols) */}
         <div className="col-span-8 flex flex-col gap-5">
           {/* 1. Choose Your Investment Plan (2x2 Grid) */}
           <section className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-6">
@@ -1863,7 +1863,106 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
             </div>
           </section>
 
-          {/* 2. Investment Calculator & Amount Card (Compact) */}
+          {/* 1. My Active Plans */}
+          <section className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-[#E2E2EA]">
+                My Active Plans ({activePlans.length})
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-semibold">
+                {activePlans.length > 0 ? 'Active' : 'None'}
+              </span>
+            </div>
+
+            {activePlans.length === 0 ? (
+              <div className="p-5 rounded-xl bg-[#0d0d0d] border border-[#262626] text-center space-y-2">
+                <p className="text-sm font-semibold text-[#E2E2EA]">No active investment plans</p>
+                <p className="text-xs text-[#9B8F79]">
+                  Select a vault plan on the left to start earning daily profits.
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4">
+                {activePlans.slice(0, 3).map((pos) => {
+                  const pct =
+                    pos.duration_months > 0
+                      ? Math.min(100, Math.round((Number(pos.months_paid || 0) / pos.duration_months) * 100))
+                      : 0;
+                  const canClaim = Boolean(pos.can_claim) && Number(pos.claimable_profit || 0) > 0;
+                  const isBusyClaim = claimingId === pos.id;
+
+                  return (
+                    <div key={`desk-act-${pos.id}`} className="p-4 rounded-xl bg-[#0d0d0d] border border-[#262626]">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-semibold text-[#E2E2EA]">
+                          {pos.duration_months} Months Vault
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-semibold font-mono-tabular">
+                          +{pos.annual_roi_pct}% APR
+                        </span>
+                      </div>
+
+                      <div className="flex items-baseline justify-between mb-3">
+                        <span className="text-xs text-[#9B8F79]">Yield Hub Principal</span>
+                        <span className="text-sm font-bold text-[#E2E2EA] font-mono-tabular">
+                          ${formatUsd(pos.principal_amount)} USDT
+                        </span>
+                      </div>
+
+                      <div className="mb-3">
+                        <div className="flex items-center justify-between text-[11px] text-[#9B8F79] mb-1.5">
+                          <span>Progress: {pct}%</span>
+                          <span className="font-mono-tabular">
+                            {pos.months_paid || 0} / {pos.duration_months} Months
+                          </span>
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-[#171717] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#F0B90B] transition-all"
+                            style={{ width: `${Math.max(4, pct)}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs text-[#9B8F79] mb-4">
+                        <span>Next Payout</span>
+                        <span className="text-[#F0B90B] font-medium font-mono-tabular">
+                          {typeof pos.days_until_next_payout === 'number' && pos.days_until_next_payout > 0
+                            ? `${pos.days_until_next_payout}d left`
+                            : canClaim
+                              ? 'Ready Now'
+                              : '30d cycle'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          disabled={!canClaim || isBusyClaim}
+                          onClick={() => handleClaimMonthlyProfit(pos)}
+                          className="h-9 rounded-lg bg-[#00C77E] text-[#002111] text-xs font-semibold hover:opacity-90 disabled:opacity-45 transition-opacity"
+                        >
+                          {isBusyClaim ? 'Withdrawing...' : 'Withdraw Profit'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEmergencyExit(pos)}
+                          className="h-9 rounded-lg bg-[#F6465D]/12 border border-[#F6465D]/35 text-[#F6465D] text-xs font-semibold hover:bg-[#F6465D]/20 transition-colors"
+                        >
+                          Early Exit
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Right Column: Investment Calculator & Daily Profit History (4 cols) */}
+        <div className="col-span-4 flex flex-col gap-5">
+          {/* 2. Investment Calculator & Amount Card */}
           <form
             onSubmit={handleSubscribe}
             className="flex-1 flex flex-col justify-between bg-[#0a0a0a] border border-[#262626] rounded-xl p-4"
@@ -2063,105 +2162,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               <ArrowUpRight className="w-4 h-4" />
             </button>
           </form>
-        </div>
-
-        {/* Right Column: My Active Plans & Daily Profit History (4 cols) */}
-        <div className="col-span-4 flex flex-col gap-5">
-          {/* 1. My Active Plans */}
-          <section className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-[#E2E2EA]">
-                My Active Plans ({activePlans.length})
-              </h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-semibold">
-                {activePlans.length > 0 ? 'Active' : 'None'}
-              </span>
-            </div>
-
-            {activePlans.length === 0 ? (
-              <div className="p-5 rounded-xl bg-[#0d0d0d] border border-[#262626] text-center space-y-2">
-                <p className="text-sm font-semibold text-[#E2E2EA]">No active investment plans</p>
-                <p className="text-xs text-[#9B8F79]">
-                  Select a vault plan on the left to start earning daily profits.
-                </p>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-4">
-                {activePlans.slice(0, 3).map((pos) => {
-                  const pct =
-                    pos.duration_months > 0
-                      ? Math.min(100, Math.round((Number(pos.months_paid || 0) / pos.duration_months) * 100))
-                      : 0;
-                  const canClaim = Boolean(pos.can_claim) && Number(pos.claimable_profit || 0) > 0;
-                  const isBusyClaim = claimingId === pos.id;
-
-                  return (
-                    <div key={`desk-act-${pos.id}`} className="p-4 rounded-xl bg-[#0d0d0d] border border-[#262626]">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-semibold text-[#E2E2EA]">
-                          {pos.duration_months} Months Vault
-                        </span>
-                        <span className="px-2 py-0.5 rounded bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-semibold font-mono-tabular">
-                          +{pos.annual_roi_pct}% APR
-                        </span>
-                      </div>
-
-                      <div className="flex items-baseline justify-between mb-3">
-                        <span className="text-xs text-[#9B8F79]">Yield Hub Principal</span>
-                        <span className="text-sm font-bold text-[#E2E2EA] font-mono-tabular">
-                          ${formatUsd(pos.principal_amount)} USDT
-                        </span>
-                      </div>
-
-                      <div className="mb-3">
-                        <div className="flex items-center justify-between text-[11px] text-[#9B8F79] mb-1.5">
-                          <span>Progress: {pct}%</span>
-                          <span className="font-mono-tabular">
-                            {pos.months_paid || 0} / {pos.duration_months} Months
-                          </span>
-                        </div>
-                        <div className="w-full h-2 rounded-full bg-[#171717] overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-[#F0B90B] transition-all"
-                            style={{ width: `${Math.max(4, pct)}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between text-xs text-[#9B8F79] mb-4">
-                        <span>Next Payout</span>
-                        <span className="text-[#F0B90B] font-medium font-mono-tabular">
-                          {typeof pos.days_until_next_payout === 'number' && pos.days_until_next_payout > 0
-                            ? `${pos.days_until_next_payout}d left`
-                            : canClaim
-                              ? 'Ready Now'
-                              : '30d cycle'}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <button
-                          type="button"
-                          disabled={!canClaim || isBusyClaim}
-                          onClick={() => handleClaimMonthlyProfit(pos)}
-                          className="h-9 rounded-lg bg-[#00C77E] text-[#002111] text-xs font-semibold hover:opacity-90 disabled:opacity-45 transition-opacity"
-                        >
-                          {isBusyClaim ? 'Withdrawing...' : 'Withdraw Profit'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openEmergencyExit(pos)}
-                          className="h-9 rounded-lg bg-[#F6465D]/12 border border-[#F6465D]/35 text-[#F6465D] text-xs font-semibold hover:bg-[#F6465D]/20 transition-colors"
-                        >
-                          Early Exit
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
 
           {/* 2. Daily Profit History */}
           <section className="flex-1 flex flex-col bg-[#0a0a0a] border border-[#262626] rounded-xl p-5">
