@@ -58,7 +58,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
   const [maintenanceMode, setMaintenanceMode] = useState(Boolean(s.maintenanceMode));
   const [maintenanceMessage, setMaintenanceMessage] = useState(s.maintenanceMessage);
   const [androidApkUrl, setAndroidApkUrl] = useState(s.androidApkUrl || '');
-  const [androidApkVersion, setAndroidApkVersion] = useState(s.androidApkVersion || '2.4.0');
+  const [androidApkVersion, setAndroidApkVersion] = useState(s.androidApkVersion || '2.9.11');
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [checkingHealth, setCheckingHealth] = useState(false);
 
@@ -96,7 +96,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
     setMaintenanceMode(Boolean(initialSettings.maintenanceMode));
     setMaintenanceMessage(initialSettings.maintenanceMessage);
     setAndroidApkUrl(initialSettings.androidApkUrl || '');
-    setAndroidApkVersion(initialSettings.androidApkVersion || '2.4.0');
+    setAndroidApkVersion(initialSettings.androidApkVersion || '2.9.11');
   }, [initialSettings]);
 
   const handleSave = (e: React.FormEvent) => {
@@ -122,7 +122,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
           maintenanceMode,
           maintenanceMessage: maintenanceMessage.trim(),
           androidApkUrl: androidApkUrl.trim(),
-          androidApkVersion: androidApkVersion.trim() || '2.4.0',
+          androidApkVersion: androidApkVersion.trim() || '2.9.11',
         }),
       });
       return 'Platform gateway, fee, limit, mobile APK, and maintenance settings updated live.';
@@ -441,7 +441,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 maxLength={24}
                 value={androidApkVersion}
                 onChange={(e) => setAndroidApkVersion(e.target.value)}
-                placeholder="2.4.0"
+                placeholder="2.9.11"
                 className="w-full h-10 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]"
               />
             </div>

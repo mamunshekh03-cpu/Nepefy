@@ -202,7 +202,7 @@ async function getPlatformSettings(): Promise<PlatformSettingsConfig> {
     androidApkVersion:
       String(map.get('android_apk_version') || '').trim() ||
       String(process.env.ANDROID_APK_VERSION || '').trim() ||
-      '2.4.0',
+      '2.9.11',
     androidApkAvailable: localApkExists || Boolean(apkUrl),
   };
 }
@@ -7256,7 +7256,7 @@ async function startServer() {
       }
     }
     if (body.androidApkVersion !== undefined) {
-      const ver = String(body.androidApkVersion || '').trim().slice(0, 24) || '2.4.0';
+      const ver = String(body.androidApkVersion || '').trim().slice(0, 24) || '2.9.11';
       updates.push(['android_apk_version', ver]);
     }
 
