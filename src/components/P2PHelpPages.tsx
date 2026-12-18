@@ -46,7 +46,7 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E2E2EA] hover:text-[#F0B90B] bg-[#171717] border border-[#262626] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to P2P Market</span>
+          <span>Back to P2P Trading</span>
         </button>
       </div>
 
@@ -208,7 +208,7 @@ export const P2PEscrowRulesPage: React.FC<HelpPageBaseProps> = ({ onBackToMarket
           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E2E2EA] hover:text-[#F0B90B] bg-[#171717] border border-[#262626] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to P2P Market</span>
+          <span>Back to P2P Trading</span>
         </button>
       </div>
 
@@ -340,7 +340,7 @@ export const P2PAppealsSupportPage: React.FC<P2PAppealsSupportPageProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E2E2EA] hover:text-[#F0B90B] bg-[#171717] border border-[#262626] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to P2P Market</span>
+            <span>Back to P2P Trading</span>
           </button>
         </div>
       </div>

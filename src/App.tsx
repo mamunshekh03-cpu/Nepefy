@@ -92,7 +92,7 @@ type NavKey = 'overview' | 'funding' | 'p2p' | 'spot' | 'market' | 'staking' | '
 
 const NAV_ITEMS: { key: NavKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { key: 'p2p', label: 'P2P Market', icon: Users },
+  { key: 'p2p', label: 'P2P Trading', icon: Users },
   { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
   { key: 'staking', label: 'Yield Hub', icon: Layers },
   { key: 'presale', label: 'Token Launch', icon: Sparkles },
@@ -1532,7 +1532,7 @@ export default function App() {
                   [
                     { key: 'overview', label: 'Overview', icon: LayoutDashboard },
                     { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
-                    { key: 'p2p', label: 'P2P', icon: Users },
+                    { key: 'p2p', label: 'P2P Trading', icon: Users },
                     { key: 'staking', label: 'Yield Hub', icon: Layers },
                     { key: 'presale', label: 'Token Launch', icon: Sparkles },
                     { key: 'rewards', label: 'Jackpot', icon: Trophy },

@@ -1499,7 +1499,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-[#D3C5AC]"
           >
             <ArrowLeft className="h-4 w-4" />
-            P2P Market
+            P2P Trading
           </button>
           <span className="text-sm font-semibold text-[#E2E2EA]">
             {activeSection === 'ORDERS'
@@ -1772,7 +1772,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 : 'border-transparent text-[#9B8F79] hover:text-[#E2E2EA]'
             }`}
           >
-            P2P Market
+            P2P Trading
           </button>
         </div>
 
