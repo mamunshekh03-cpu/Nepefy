@@ -1545,7 +1545,14 @@ async function startServer() {
       return;
     }
     if (user.status === 'INACTIVE') {
-      res.status(403).json({ error: 'Account is inactive / suspended. Contact Master Admin.' });
+      const reason = String(user.suspension_reason || '').trim();
+      res.status(403).json({
+        error: reason
+          ? `Your account has been temporarily suspended: ${reason}. Contact support if you believe this is a mistake.`
+          : 'Your account has been temporarily suspended. Contact Master Admin.',
+        suspended: true,
+        reason: reason || null,
+      });
       return;
     }
     if (Number(user.two_fa_enabled) === 1) {
@@ -7446,7 +7453,7 @@ async function startServer() {
   }));
 
   app.post('/api/admin/users/:id/status', requireAdmin, ah(async (req: AuthenticatedRequest, res) => {
-    const { status, kyc_status, role } = req.body || {};
+    const { status, kyc_status, role, reason } = req.body || {};
     const targetId = req.params.id;
     const target = (await db.prepare('SELECT * FROM users WHERE id = ?').get(targetId)) as any;
     if (!target) {
@@ -7475,12 +7482,19 @@ async function startServer() {
     const nextKyc = kyc_status || target.kyc_status || 'UNVERIFIED';
     const nextRole = role || target.role || 'USER';
 
-    await db.prepare('UPDATE users SET status = ?, kyc_status = ?, role = ? WHERE id = ?').run(
+    await db.prepare('UPDATE users SET status = ?, kyc_status = ?, role = ?, suspension_reason = ? WHERE id = ?').run(
       nextStatus,
       nextKyc,
       nextRole,
+      nextStatus === 'INACTIVE'
+        ? String(reason || '').trim().slice(0, 300) || target.suspension_reason || 'Suspended by administrator'
+        : null,
       targetId
     );
+    if (nextStatus === 'INACTIVE') {
+      // Freeze = every active session is signed out immediately.
+      await db.prepare('UPDATE login_sessions SET is_revoked = 1 WHERE user_id = ?').run(targetId);
+    }
     if (kyc_status === 'UNVERIFIED') {
       await db.prepare("UPDATE kyc_submissions SET status = 'REJECTED', admin_note = 'Reset to unverified by Admin' WHERE user_id = ? AND status = 'APPROVED'").run(targetId);
     }
@@ -8182,6 +8196,13 @@ async function startServer() {
           const nextBuyerMain = Number((buyer.main_balance + order.amount_vusd).toFixed(2));
           await db.prepare('UPDATE users SET locked_balance = ? WHERE id = ?').run(nextSellerLocked, seller.id);
           await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextBuyerMain, buyer.id);
+          // Seller kept the buyer's fiat without releasing escrow: freeze the
+          // account (temporary suspension) and sign out every active session.
+          const suspensionReason = `P2P dispute #${order.id} was resolved in the buyer's favor: escrow was not released after the buyer paid`;
+          await db
+            .prepare("UPDATE users SET status = 'INACTIVE', suspension_reason = ? WHERE id = ?")
+            .run(suspensionReason, seller.id);
+          await db.prepare('UPDATE login_sessions SET is_revoked = 1 WHERE user_id = ?').run(seller.id);
           await db.prepare(`
             UPDATE p2p_orders SET status = 'RESOLVED_BUYER', admin_resolution_note = ?, updated_at = ? WHERE id = ?
           `).run(String(note || 'Admin awarded escrow to Buyer'), now, order.id);
@@ -8262,6 +8283,15 @@ async function startServer() {
           : `Admin refunded escrowed USDT to your Main Balance (Order #${resolved.order.id}).`,
         linkTab: `p2p:${resolved.order.id}`,
       }).catch(() => {});
+      if (buyerWon) {
+        createUserNotification({
+          userId: resolved.order.seller_id,
+          category: 'SECURITY',
+          title: 'Account Temporarily Suspended',
+          message: `Your account was temporarily suspended: P2P dispute #${resolved.order.id} was resolved in the buyer's favor because escrow was not released after the buyer paid. Contact support if you believe this is a mistake.`,
+          linkTab: 'profile',
+        }).catch(() => {});
+      }
 
       res.json({ order: resolved.order });
     } catch (err: any) {

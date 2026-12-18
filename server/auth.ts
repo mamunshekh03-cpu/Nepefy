@@ -58,9 +58,9 @@ export async function requireAuth(req: AuthenticatedRequest, res: Response, next
   try {
     const decoded = verifyToken(token);
     const user = (await db
-      .prepare('SELECT id, role, email, status FROM users WHERE id = ?')
+      .prepare('SELECT id, role, email, status, suspension_reason FROM users WHERE id = ?')
       .get(decoded.userId)) as
-      | { id: string; role: 'USER' | 'ADMIN'; email: string; status?: string }
+      | { id: string; role: 'USER' | 'ADMIN'; email: string; status?: string; suspension_reason?: string | null }
       | undefined;
 
     if (!user) {
@@ -69,7 +69,14 @@ export async function requireAuth(req: AuthenticatedRequest, res: Response, next
     }
 
     if (user.status === 'INACTIVE') {
-      res.status(403).json({ error: 'Account is suspended by Master Admin' });
+      const reason = String(user.suspension_reason || '').trim();
+      res.status(403).json({
+        error: reason
+          ? `Your account has been temporarily suspended: ${reason}`
+          : 'Account is suspended by Master Admin',
+        suspended: true,
+        reason: reason || null,
+      });
       return;
     }
 

@@ -171,7 +171,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                                 method: 'POST',
                                 body: JSON.stringify({ winner: 'BUYER', note: 'Payment verified by Admin' }),
                               });
-                              return `Resolved ${ord.id} in favor of Buyer (${ord.buyer_name}).`;
+                              return `Resolved ${ord.id} in favor of Buyer (${ord.buyer_name}). Seller account frozen.`;
                             })
                           }
                           className="inline-flex items-center justify-center min-h-[44px] px-4 bg-[#00C77E] text-white rounded-lg text-xs font-medium whitespace-nowrap"
@@ -338,7 +338,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                                       method: 'POST',
                                       body: JSON.stringify({ winner: 'BUYER', note: 'Payment verified by Admin' }),
                                     });
-                                    return `Resolved ${ord.id} in favor of Buyer (${ord.buyer_name}).`;
+                                    return `Resolved ${ord.id} in favor of Buyer (${ord.buyer_name}). Seller account frozen.`;
                                   })
                                 }
                                 className="px-3 py-1.5 bg-[#00C77E] hover:bg-[#00A96B] text-white rounded-lg font-medium whitespace-nowrap"
