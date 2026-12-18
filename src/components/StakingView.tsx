@@ -687,10 +687,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
       <section className="hidden lg:block pb-1 text-[#E2E2EA]">
         <div className="flex flex-row items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0a0a0a] border border-[#262626] mb-2">
-              <span className="w-2 h-2 rounded-full bg-[#3FE397]" />
-              <span className="text-[11px] font-medium text-[#D3C5AC]">Fixed-Yield USDT Vaults</span>
-            </div>
             <h1 className="text-[22px] leading-[28px] font-bold tracking-tight text-[#E2E2EA]">
               Investment Plans
             </h1>
