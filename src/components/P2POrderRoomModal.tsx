@@ -406,9 +406,18 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
   useEffect(() => {
     if (loadingChat) return;
     if (document.visibilityState !== 'visible') return;
-    const hasUnread = messages.some((m) => m.sender_id && m.sender_id !== user.id && !m.read_at);
-    if (!hasUnread) return;
-    apiFetch(`/api/p2p/orders/${initialOrder.id}/messages/seen`, { method: 'POST' }).catch(() => {});
+    const unreadIds = messages
+      .filter((m) => m.sender_id && m.sender_id !== user.id && !m.read_at)
+      .map((m) => m.id);
+    if (!unreadIds.length) return;
+    const seenAt = new Date().toISOString();
+    apiFetch(`/api/p2p/orders/${initialOrder.id}/messages/seen`, { method: 'POST' })
+      .then(() => {
+        setMessages((prev) =>
+          prev.map((m) => (unreadIds.includes(m.id) && !m.read_at ? { ...m, read_at: seenAt } : m))
+        );
+      })
+      .catch(() => {});
   }, [messages, loadingChat, user.id, initialOrder.id]);
 
   // Polling fallback: the mobile WebSocket can be frozen/dropped in the
@@ -439,6 +448,15 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 ...prev,
                 ...fresh.filter((m) => !prev.some((p) => p.id === m.id)),
               ]);
+            }
+            // Reconcile read receipts in case the live WS signal was missed.
+            const readById = new Map(
+              res.messages!.filter((m) => m.read_at).map((m) => [m.id, m.read_at as string])
+            );
+            if (readById.size) {
+              setMessages((prev) =>
+                prev.map((m) => (!m.read_at && readById.has(m.id) ? { ...m, read_at: readById.get(m.id) } : m))
+              );
             }
           }
         })
@@ -968,11 +986,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                           )}
                           <div className="flex items-center justify-end gap-1 pt-0.5 text-[9px] leading-none text-[#9B8F79]">
                             <span>{formatDateTime(msg.created_at)}</span>
-                            {isMine && (
-                              <CheckCheck
-                                className={`w-3 h-3 ${msg.read_at ? 'text-[#3FE397]' : 'text-[#9B8F79]'}`}
-                              />
-                            )}
+                            <CheckCheck
+                              className={`w-3 h-3 ${msg.read_at ? 'text-[#3FE397]' : 'text-[#9B8F79]'}`}
+                            />
                           </div>
                         </div>
                       </div>
