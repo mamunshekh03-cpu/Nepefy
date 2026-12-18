@@ -846,11 +846,13 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     </div>
                     <p className="text-[11px] text-[#9B8F79] truncate flex items-center gap-1.5">
                       <span className={counterpartyPresence?.online ? 'text-[#3FE397] font-semibold' : 'text-[#9B8F79]'}>
-                        {counterpartyPresence?.online
-                          ? 'Online'
-                          : counterpartyPresence?.lastSeenAt
-                          ? `Offline · last seen ${formatDateTime(counterpartyPresence.lastSeenAt)}`
-                          : 'Offline'}
+                        {counterpartyPresence === null
+                          ? 'Checking…'
+                          : counterpartyPresence.online
+                            ? 'Online'
+                            : counterpartyPresence.lastSeenAt
+                              ? `Offline · last seen ${formatDateTime(counterpartyPresence.lastSeenAt)}`
+                              : 'Offline'}
                       </span>
                     </p>
                   </div>

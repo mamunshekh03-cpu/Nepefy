@@ -557,7 +557,11 @@ export default function App() {
     }, 2000);
 
     const connect = () => {
-      if (closed) return;
+      if (closed || activeSocket) return;
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const token = getStoredToken();
       const wsUrl = token
@@ -849,9 +853,18 @@ export default function App() {
 
     connect();
 
+    // Mobile WebViews freeze timers/sockets in the background; when the app
+    // comes back to the foreground reconnect immediately so presence is fresh.
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (!activeSocket) connect();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
     return () => {
       closed = true;
       clearInterval(feedWatchdog);
+      document.removeEventListener('visibilitychange', onVisible);
       if (reconnectTimer) clearTimeout(reconnectTimer);
       const ws = activeSocket;
       activeSocket = null;

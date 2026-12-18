@@ -896,6 +896,24 @@ async function startServer() {
   pushUserWsFn = pushToUser;
   pushAdminsWsFn = pushToAdmins;
 
+  // Heartbeat: drop sockets that stopped answering (mobile WebView suspension,
+  // dead connections) so online/offline presence stays accurate.
+  const wsHeartbeat = setInterval(() => {
+    for (const ws of wss.clients) {
+      if ((ws as any).__alive === false) {
+        ws.terminate();
+        continue;
+      }
+      (ws as any).__alive = false;
+      try {
+        ws.ping();
+      } catch {
+        // terminated sockets are cleaned up by the close handler
+      }
+    }
+  }, 30000);
+  wss.on('close', () => clearInterval(wsHeartbeat));
+
   setMarketTradeEventCallback((ev) => {
     if (ev.triggerType === 'LIMIT_FILL') {
       const action = ev.side === 'SELL' ? 'Limit Sell Filled' : 'Limit Buy Filled';
@@ -947,6 +965,10 @@ async function startServer() {
   await initMarketEngine(wss);
 
   wss.on('connection', async (ws) => {
+    (ws as any).__alive = true;
+    ws.on('pong', () => {
+      (ws as any).__alive = true;
+    });
     await registerSocketIdentity(ws, (ws as any).__authToken);
 
     ws.on('message', async (raw) => {
