@@ -1965,194 +1965,159 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
           {/* 2. Investment Calculator & Amount Card */}
           <form
             onSubmit={handleSubscribe}
-            className="flex-1 flex flex-col justify-between bg-[#0a0a0a] border border-[#262626] rounded-xl p-4"
+            className="flex-1 flex flex-col gap-3 bg-[#0a0a0a] border border-[#262626] rounded-xl p-4"
           >
+            {/* Header: title + available balance */}
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-semibold text-[#E2E2EA]">Investment Calculator</h2>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#262626] bg-[#0d0d0d] px-2.5 py-1 text-[10px] font-semibold text-[#9B8F79]">
+                <Wallet className="w-3 h-3 text-[#F0B90B]" />
+                <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(user.main_balance)}</span>
+                USDT
+              </span>
+            </div>
+
+            {/* Amount + quick presets */}
             <div>
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <h2 className="text-base font-semibold text-[#E2E2EA]">Investment Calculator &amp; Amount</h2>
-                <div className="flex items-center gap-1.5 text-xs text-[#9B8F79]">
-                  <Wallet className="w-3.5 h-3.5 text-[#F0B90B]" />
-                  <span>Available:</span>
-                  <span className="text-xs font-semibold text-[#E2E2EA] font-mono-tabular">
-                    ${formatUsd(user.main_balance)} USDT
-                  </span>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="stake-amount-input" className="text-[11px] font-medium text-[#9B8F79]">
+                  Investment Amount
+                </label>
+                <span className="text-[10px] text-[#9B8F79] font-mono-tabular">
+                  Min ${formatUsd(activePkg.minUsd)}
+                </span>
+              </div>
+              <div className="relative flex items-center">
+                <input
+                  id="stake-amount-input"
+                  aria-label="Investment Amount (USDT)"
+                  type="number"
+                  min={activePkg.minUsd}
+                  step="0.01"
+                  required
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="w-full h-12 pl-3.5 pr-24 rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] text-base font-semibold font-mono-tabular focus:outline-none focus:border-[#F0B90B] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                />
+                <div className="absolute right-2.5 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setAmount(String(maxStakeAmount))}
+                    className="px-2 py-0.5 rounded bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-semibold hover:bg-[#F0B90B]/25 transition-colors"
+                  >
+                    MAX
+                  </button>
+                  <span className="text-[11px] font-medium text-[#9B8F79]">USDT</span>
+                </div>
+              </div>
+              <div className="mt-2 grid grid-cols-4 gap-1.5">
+                {[100, 500, 1000, 5000].map((preset) => {
+                  const isSel = Number(amount) === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setAmount(String(preset))}
+                      className={`h-8 rounded-lg border text-[11px] font-medium transition-colors font-mono-tabular ${
+                        isSel
+                          ? 'bg-[#171717] border-[#F0B90B] text-[#F0B90B]'
+                          : 'bg-[#0d0d0d] border-[#262626] text-[#D3C5AC] hover:border-[#F0B90B] hover:text-[#F0B90B]'
+                      }`}
+                    >
+                      ${preset >= 1000 ? `${preset / 1000}k` : preset}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Plan facts */}
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { label: 'Selected Plan', value: `${activePkg.months} Months`, tone: 'text-[#E2E2EA]' },
+                {
+                  label: 'Maturity Date',
+                  value: (() => {
+                    const d = new Date();
+                    d.setMonth(d.getMonth() + activePkg.months);
+                    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                  })(),
+                  tone: 'text-[#E2E2EA]',
+                },
+                { label: 'Daily Profit', value: `+$${formatDailyRate(dailyPayout)}`, tone: 'text-[#3FE397]' },
+                { label: 'Monthly Unlock', value: `+$${formatUsd(monthlyPayout)}`, tone: 'text-[#F0B90B]' },
+              ].map((fact) => (
+                <div key={fact.label} className="rounded-lg border border-[#262626] bg-[#0d0d0d] px-3 py-2">
+                  <div className="text-[10px] leading-[13px] text-[#9B8F79]">{fact.label}</div>
+                  <div className={`mt-0.5 truncate text-xs font-semibold font-mono-tabular ${fact.tone}`}>
+                    {fact.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Return summary */}
+            <div className="rounded-xl border border-[#F0B90B]/25 bg-gradient-to-b from-[#171307] to-[#0d0d0d] p-3.5">
+              <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-[#262626]">
+                <div className="min-w-0">
+                  <div className="text-[11px] text-[#9B8F79]">You Invest</div>
+                  <div className="truncate text-lg font-bold text-[#E2E2EA] font-mono-tabular">
+                    ${formatUsd(principalNum)}
+                  </div>
+                </div>
+                <ArrowUpRight className="w-4 h-4 text-[#F0B90B] shrink-0" />
+                <div className="min-w-0 text-right">
+                  <div className="text-[11px] text-[#9B8F79]">Total Return</div>
+                  <div className="truncate text-lg font-bold text-[#E2E2EA] font-mono-tabular">
+                    ${formatUsd(maturityTotal)}
+                  </div>
+                  <div className="truncate text-[10px] font-semibold text-[#3FE397] font-mono-tabular">
+                    +${formatUsd(totalYield)} Profit
+                  </div>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 mb-3.5">
-                {/* Investment Calculator */}
-                <div className="flex flex-col gap-3">
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label
-                        htmlFor="stake-amount-input"
-                        className="text-[11px] font-medium text-[#9B8F79]"
-                      >
-                        Investment Amount
-                      </label>
-                      <span className="text-[10px] text-[#9B8F79] font-mono-tabular">
-                        Min ${formatUsd(activePkg.minUsd)}
-                      </span>
-                    </div>
-                    <div className="relative flex items-center">
-                      <input
-                        id="stake-amount-input"
-                        aria-label="Investment Amount (USDT)"
-                        type="number"
-                        min={activePkg.minUsd}
-                        step="0.01"
-                        required
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
-                        className="w-full h-11 pl-3.5 pr-24 rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] text-sm font-semibold font-mono-tabular focus:outline-none focus:border-[#F0B90B] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      />
-                      <div className="absolute right-2.5 flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setAmount(String(maxStakeAmount))}
-                          className="px-2 py-0.5 rounded bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-semibold hover:bg-[#F0B90B]/25 transition-colors"
-                        >
-                          MAX
-                        </button>
-                        <span className="text-[11px] font-medium text-[#9B8F79]">USDT</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-[11px] font-medium text-[#9B8F79] mb-1.5">Quick Amount</div>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {[100, 500, 1000, 5000].map((preset) => {
-                        const isSel = Number(amount) === preset;
-                        return (
-                          <button
-                            key={preset}
-                            type="button"
-                            onClick={() => setAmount(String(preset))}
-                            className={`h-9 rounded-lg border text-xs font-medium transition-colors font-mono-tabular ${
-                              isSel
-                                ? 'bg-[#171717] border-[#F0B90B] text-[#F0B90B]'
-                                : 'bg-[#0d0d0d] border-[#262626] text-[#D3C5AC] hover:border-[#F0B90B] hover:text-[#F0B90B]'
-                            }`}
-                          >
-                            ${preset >= 1000 ? `${preset / 1000}k` : preset}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="mt-auto rounded-lg bg-[#0d0d0d] border border-[#262626] px-3 py-2.5 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="text-[#9B8F79]">Profit Unlocks</span>
-                      <span className="font-semibold text-[#3FE397]">Every 30 days</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="text-[#9B8F79]">Principal Lock</span>
-                      <span className="font-semibold text-[#E2E2EA]">
-                        Until {activePkg.months}M maturity
-                      </span>
-                    </div>
-                    <div className="pt-1.5 border-t border-[#262626] text-[10px] text-[#9B8F79]">
-                      Capital is returned with the final unlock.
-                    </div>
-                  </div>
+              <div className="pt-2.5">
+                <div className="flex items-center justify-between gap-2 text-[10px] text-[#9B8F79] mb-1.5">
+                  <span>Principal + Profit</span>
+                  <span>{activePkg.months}M term</span>
                 </div>
-
-                {/* Return Summary */}
-                <div className="rounded-lg bg-[#0d0d0d] border border-[#262626] p-3.5 flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-[#262626]">
-                    <div className="min-w-0">
-                      <div className="text-[11px] text-[#9B8F79]">You Invest</div>
-                      <div className="truncate text-lg font-bold text-[#E2E2EA] font-mono-tabular">
-                        ${formatUsd(principalNum)}
-                      </div>
-                    </div>
-                    <ArrowUpRight className="w-4 h-4 text-[#F0B90B] shrink-0" />
-                    <div className="min-w-0 text-right">
-                      <div className="text-[11px] text-[#9B8F79]">Total Return</div>
-                      <div className="truncate text-lg font-bold text-[#E2E2EA] font-mono-tabular">
-                        ${formatUsd(maturityTotal)}
-                      </div>
-                      <div className="truncate text-[10px] font-semibold text-[#3FE397] font-mono-tabular">
-                        +${formatUsd(totalYield)} Profit
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-[10px] text-[#9B8F79] mb-1.5">
-                      <span>Principal + Profit</span>
-                      <span>{activePkg.months}M term</span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-[#171717] overflow-hidden flex gap-0.5">
-                      <div
-                        className="h-full bg-[#F0B90B]"
-                        style={{
-                          width: `${maturityTotal > 0 ? (principalNum / maturityTotal) * 100 : 0}%`,
-                        }}
-                      />
-                      <div
-                        className="h-full bg-[#3FE397]"
-                        style={{
-                          width: `${maturityTotal > 0 ? (totalYield / maturityTotal) * 100 : 0}%`,
-                        }}
-                      />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-[10px] text-[#9B8F79] font-mono-tabular">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B]" />
-                        Principal ${formatUsd(principalNum)}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#3FE397]" />
-                        Profit ${formatUsd(totalYield)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-                    <div>
-                      <div className="text-[10px] text-[#9B8F79]">Selected Plan</div>
-                      <div className="text-xs font-semibold text-[#E2E2EA] mt-0.5">
-                        {activePkg.months} Months Vault
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-[#9B8F79]">Maturity Date</div>
-                      <div className="text-xs font-semibold text-[#E2E2EA] mt-0.5">
-                        {(() => {
-                          const d = new Date();
-                          d.setMonth(d.getMonth() + activePkg.months);
-                          return d.toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          });
-                        })()}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-[#9B8F79]">Daily Profit</div>
-                      <div className="text-xs font-semibold text-[#3FE397] font-mono-tabular mt-0.5">
-                        +${formatDailyRate(dailyPayout)} / day
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-[#9B8F79]">Monthly Unlock</div>
-                      <div className="text-xs font-semibold text-[#F0B90B] font-mono-tabular mt-0.5">
-                        +${formatUsd(monthlyPayout)} / mo
-                      </div>
-                    </div>
-                  </div>
+                <div className="h-1.5 rounded-full bg-[#171717] overflow-hidden flex gap-0.5">
+                  <div
+                    className="h-full bg-[#F0B90B]"
+                    style={{
+                      width: `${maturityTotal > 0 ? (principalNum / maturityTotal) * 100 : 0}%`,
+                    }}
+                  />
+                  <div
+                    className="h-full bg-[#3FE397]"
+                    style={{
+                      width: `${maturityTotal > 0 ? (totalYield / maturityTotal) * 100 : 0}%`,
+                    }}
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-[10px] text-[#9B8F79] font-mono-tabular">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B]" />
+                    Principal ${formatUsd(principalNum)}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#3FE397]" />
+                    Profit ${formatUsd(totalYield)}
+                  </span>
                 </div>
               </div>
             </div>
 
+            <p className="text-[10px] leading-[14px] text-[#9B8F79]">
+              Profit unlocks every 30 days · Principal locked until {activePkg.months}M maturity · Capital returns
+              with the final unlock.
+            </p>
+
             <button
               type="submit"
               disabled={busy || principalNum < activePkg.minUsd}
-              className="w-full h-10 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-sm font-bold transition-colors flex items-center justify-center gap-2"
+              className="mt-auto w-full h-10 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#111319] text-sm font-bold transition-colors flex items-center justify-center gap-2"
             >
               <span>
                 {busy ? 'Starting Plan...' : `Start Investment Plan · $${formatUsd(principalNum)} USDT`}
