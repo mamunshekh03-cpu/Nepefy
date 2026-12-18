@@ -280,6 +280,7 @@ export interface P2PMessage {
   msg_type: 'TEXT' | 'SYSTEM' | 'RELEASE_REQUEST' | 'RECEIPT';
   body: string;
   attachment_data?: string | null;
+  read_at?: string | null;
   created_at: string;
 }
 

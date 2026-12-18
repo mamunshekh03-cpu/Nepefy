@@ -4223,6 +4223,27 @@ async function startServer() {
     res.status(201).json({ message });
   }));
 
+  // Marks the counterparty's chat messages as read and notifies the sender so
+  // their ✓✓ tick turns green (read receipt).
+  app.post('/api/p2p/orders/:id/messages/seen', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    const order = await getEnrichedP2POrder(req.params.id);
+    if (!order || (order.buyer_id !== userId && order.seller_id !== userId)) {
+      res.status(403).json({ error: 'Not authorized to access this order chat' });
+      return;
+    }
+    const now = new Date().toISOString();
+    const result = (await db
+      .prepare('UPDATE p2p_messages SET read_at = ? WHERE order_id = ? AND sender_id IS NOT NULL AND sender_id != ? AND read_at IS NULL')
+      .run(now, order.id, userId)) as { changes?: number; rowCount?: number } | undefined;
+    const changed = Number(result?.changes ?? result?.rowCount ?? 0);
+    const counterpartyId = order.buyer_id === userId ? order.seller_id : order.buyer_id;
+    if (changed > 0 && counterpartyId) {
+      pushToUser(counterpartyId, { type: 'P2P_CHAT_SEEN', orderId: order.id, seenAt: now });
+    }
+    res.json({ ok: true, seen_at: now, marked: changed });
+  }));
+
   // ---------------------------------------------------------------------------
   // 4. SPOT TRADING & POSITIONS
   // ---------------------------------------------------------------------------

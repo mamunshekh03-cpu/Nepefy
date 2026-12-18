@@ -581,7 +581,8 @@ export default function App() {
             msg.type === 'P2P_ORDER_CREATED' ||
             msg.type === 'P2P_RELEASE_REQUEST' ||
             msg.type === 'P2P_ORDER_UPDATED' ||
-            msg.type === 'P2P_CHAT_MESSAGE'
+            msg.type === 'P2P_CHAT_MESSAGE' ||
+            msg.type === 'P2P_CHAT_SEEN'
           ) {
             seq += 1;
             setP2pSignal({
@@ -590,6 +591,7 @@ export default function App() {
               orderId: msg.orderId || msg.order?.id,
               order: msg.order,
               message: msg.message,
+              seenAt: msg.seenAt,
             });
 
             const uid = currentUserIdRef.current;

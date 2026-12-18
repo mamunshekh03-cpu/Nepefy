@@ -26,10 +26,11 @@ import { markP2pCompletionHandled } from '../lib/p2pAlertBus';
 
 export interface P2PLiveSignal {
   seq: number;
-  type: 'P2P_ORDER_CREATED' | 'P2P_RELEASE_REQUEST' | 'P2P_ORDER_UPDATED' | 'P2P_CHAT_MESSAGE';
+  type: 'P2P_ORDER_CREATED' | 'P2P_RELEASE_REQUEST' | 'P2P_ORDER_UPDATED' | 'P2P_CHAT_MESSAGE' | 'P2P_CHAT_SEEN';
   orderId?: string;
   order?: P2POrder;
   message?: P2PMessage;
+  seenAt?: string;
 }
 
 interface P2POrderRoomModalProps {
@@ -384,6 +385,12 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
       maybeShowBuyerAccepted([incoming]);
     }
+    if (liveSignal.type === 'P2P_CHAT_SEEN' && liveSignal.orderId === order.id) {
+      const seenAt = liveSignal.seenAt || new Date().toISOString();
+      setMessages((prev) =>
+        prev.map((m) => (m.sender_id === user.id && !m.read_at ? { ...m, read_at: seenAt } : m))
+      );
+    }
     if (
       (liveSignal.type === 'P2P_ORDER_UPDATED' ||
         liveSignal.type === 'P2P_RELEASE_REQUEST' ||
@@ -393,6 +400,16 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       setOrder(liveSignal.order);
     }
   }, [liveSignal, order.id]);
+
+  // Read receipts: mark the counterparty's messages as seen once they are on
+  // screen, so the sender's ✓✓ turns green.
+  useEffect(() => {
+    if (loadingChat) return;
+    if (document.visibilityState !== 'visible') return;
+    const hasUnread = messages.some((m) => m.sender_id && m.sender_id !== user.id && !m.read_at);
+    if (!hasUnread) return;
+    apiFetch(`/api/p2p/orders/${initialOrder.id}/messages/seen`, { method: 'POST' }).catch(() => {});
+  }, [messages, loadingChat, user.id, initialOrder.id]);
 
   // Polling fallback: the mobile WebSocket can be frozen/dropped in the
   // background, so a seller release (or cancel/dispute) may never arrive live.
@@ -919,10 +936,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                         className={`flex flex-col max-w-[80%] sm:max-w-[75%] ${isMine ? 'items-end ml-auto' : 'items-start'}`}
                       >
                         <div
-                          className={`rounded-2xl px-3.5 py-2.5 text-xs space-y-2 ${
+                          className={`rounded-2xl border px-3.5 py-2.5 text-xs space-y-2 ${
                             isMine
-                              ? 'bg-[#F0B90B] text-[#1a1200] font-medium rounded-br-md'
-                              : 'bg-[#FFFFFF] text-[#111111] rounded-bl-md'
+                              ? 'border-[#F0B90B]/35 bg-[#F0B90B]/12 text-[#E2E2EA] rounded-br-md'
+                              : 'border-[#262626] bg-[#171717] text-[#E2E2EA] rounded-bl-md'
                           }`}
                         >
                           {!isMine && msg.sender_role === 'ADMIN' && (
@@ -949,13 +966,13 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                               </span>
                             </button>
                           )}
-                          <div
-                            className={`flex items-center justify-end gap-1 pt-0.5 text-[9px] leading-none ${
-                              isMine ? 'text-[#1a1200]/60' : 'text-[#111111]/50'
-                            }`}
-                          >
+                          <div className="flex items-center justify-end gap-1 pt-0.5 text-[9px] leading-none text-[#9B8F79]">
                             <span>{formatDateTime(msg.created_at)}</span>
-                            {isMine && <CheckCheck className="w-3 h-3" />}
+                            {isMine && (
+                              <CheckCheck
+                                className={`w-3 h-3 ${msg.read_at ? 'text-[#3FE397]' : 'text-[#9B8F79]'}`}
+                              />
+                            )}
                           </div>
                         </div>
                       </div>

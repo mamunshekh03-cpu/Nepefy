@@ -1529,6 +1529,7 @@ export async function initDatabase(): Promise<void> {
   await ensureColumn('presale_rounds', 'winning_number', 'TEXT');
   await ensureColumn('presale_rounds', 'logo_url', 'TEXT');
   await ensureColumn('presale_tickets', 'ticket_numbers', 'TEXT');
+  await ensureColumn('p2p_messages', 'read_at', 'TEXT');
 
   const findUnusedLotNumber = (used: Set<string>): string | null => {
     for (let n = 100000; n < 1000000; n++) {
