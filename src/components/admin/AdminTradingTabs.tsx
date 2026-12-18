@@ -325,9 +325,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[#9B8F79]">Method</span>
-                      <span className="truncate text-[#D3C5AC]">
-                        {off.payment_method} · {off.fiat_currency || 'USD'}
-                      </span>
+                      <span className="truncate text-[#D3C5AC]">{off.payment_method}</span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[#9B8F79]">Available</span>
@@ -549,7 +547,6 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                       </td>
                       <td className="py-3 px-4">
                         <div className="text-[#D3C5AC]">{off.payment_method}</div>
-                        <div className="text-[#9B8F79]">{off.fiat_currency || 'USD'}</div>
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
                         ${formatUsd(off.available_amount)}
