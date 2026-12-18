@@ -237,9 +237,17 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
 
                 <div className="space-y-1.5 text-xs">
                   <div className="flex items-center justify-between gap-3">
+                    <span className="shrink-0 text-[#9B8F79]">Available Balance</span>
+                    <span className="font-mono-tabular text-[#E2E2EA] text-right">
+                      {formatUsd(off.available_amount)} USDT
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
                     <span className="shrink-0 text-[#9B8F79]">Limits · Rate</span>
                     <span className="font-mono-tabular text-[#D3C5AC] text-right">
-                      {formatUsd(off.min_limit, 0)}–{formatUsd(off.available_amount, 0)} USDT @ {fiatPrefix(off.fiat_currency)}
+                      {formatUsd(off.min_limit, 0)}–
+                      {formatUsd(Math.min(Number(off.max_limit || 0) || Number(off.available_amount || 0), Number(off.available_amount || 0)), 0)}{' '}
+                      USDT @ {fiatPrefix(off.fiat_currency)}
                       {off.rate_usd.toFixed(2)}
                     </span>
                   </div>
@@ -379,6 +387,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                   <th className="py-3 px-4">Offer ID</th>
                   <th className="py-3 px-4">Merchant</th>
                   <th className="py-3 px-4">Side · Method</th>
+                  <th className="py-3 px-4 text-right">Available</th>
                   <th className="py-3 px-4 text-right">Limits · Rate</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Moderation</th>
@@ -398,8 +407,13 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                       </span>{' '}
                       · {off.payment_method}
                     </td>
+                    <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
+                      {formatUsd(off.available_amount)} USDT
+                    </td>
                     <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
-                      {formatUsd(off.min_limit, 0)}–{formatUsd(off.available_amount, 0)} USDT @ {fiatPrefix(off.fiat_currency)}
+                      {formatUsd(off.min_limit, 0)}–
+                      {formatUsd(Math.min(Number(off.max_limit || 0) || Number(off.available_amount || 0), Number(off.available_amount || 0)), 0)}{' '}
+                      USDT @ {fiatPrefix(off.fiat_currency)}
                       {off.rate_usd.toFixed(2)}
                     </td>
                     <td className="py-3 px-4 font-medium">
