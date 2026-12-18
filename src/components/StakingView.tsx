@@ -1979,9 +1979,9 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                 </div>
               </div>
 
-              <div className="grid grid-cols-12 gap-4 items-stretch mb-3.5">
-                {/* Left: Investment Calculator */}
-                <div className="col-span-6 flex flex-col gap-3">
+              <div className="flex flex-col gap-3 mb-3.5">
+                {/* Investment Calculator */}
+                <div className="flex flex-col gap-3">
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label
@@ -2059,25 +2059,23 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                   </div>
                 </div>
 
-                {/* Right: Return Summary */}
-                <div className="col-span-6 rounded-lg bg-[#0d0d0d] border border-[#262626] p-3.5 flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-[#262626]">
-                    <div>
+                {/* Return Summary */}
+                <div className="rounded-lg bg-[#0d0d0d] border border-[#262626] p-3.5 flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-[#262626]">
+                    <div className="min-w-0">
                       <div className="text-[11px] text-[#9B8F79]">You Invest</div>
-                      <div className="text-lg font-bold text-[#E2E2EA] font-mono-tabular">
+                      <div className="truncate text-lg font-bold text-[#E2E2EA] font-mono-tabular">
                         ${formatUsd(principalNum)}
                       </div>
                     </div>
                     <ArrowUpRight className="w-4 h-4 text-[#F0B90B] shrink-0" />
-                    <div className="text-right">
+                    <div className="min-w-0 text-right">
                       <div className="text-[11px] text-[#9B8F79]">Total Return</div>
-                      <div className="flex items-baseline justify-end gap-1.5">
-                        <span className="text-lg font-bold text-[#E2E2EA] font-mono-tabular">
-                          ${formatUsd(maturityTotal)}
-                        </span>
-                        <span className="text-xs font-semibold text-[#3FE397] font-mono-tabular">
-                          (+${formatUsd(totalYield)} Profit)
-                        </span>
+                      <div className="truncate text-lg font-bold text-[#E2E2EA] font-mono-tabular">
+                        ${formatUsd(maturityTotal)}
+                      </div>
+                      <div className="truncate text-[10px] font-semibold text-[#3FE397] font-mono-tabular">
+                        +${formatUsd(totalYield)} Profit
                       </div>
                     </div>
                   </div>
