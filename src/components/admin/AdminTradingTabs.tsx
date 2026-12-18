@@ -492,7 +492,8 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                   <th className="py-3 px-4">Merchant</th>
                   <th className="py-3 px-4">Side · Method</th>
                   <th className="py-3 px-4 text-right">Available</th>
-                  <th className="py-3 px-4 text-right">Min · Rate</th>
+                  <th className="py-3 px-4 text-right">Min</th>
+                  <th className="py-3 px-4 text-right">Rate</th>
                   <th className="py-3 px-4 text-right">Window</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Moderation</th>
@@ -501,7 +502,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
               <tbody className="divide-y divide-[#262626] text-xs">
                 {filteredOffers.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-10 px-4 text-center text-[#9B8F79]">
+                    <td colSpan={9} className="py-10 px-4 text-center text-[#9B8F79]">
                       No marketplace offers match this filter.
                     </td>
                   </tr>
@@ -551,7 +552,10 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                         ${formatUsd(off.available_amount)}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
-                        ${formatUsd(off.min_limit)} @ {fiatPrefix(off.fiat_currency)}
+                        ${formatUsd(off.min_limit)}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-[#F0B90B]">
+                        {fiatPrefix(off.fiat_currency)}
                         {off.rate_usd.toFixed(2)}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
