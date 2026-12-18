@@ -312,21 +312,23 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                    <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                        off.side === 'BUY' ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
-                      }`}
-                    >
-                      {off.side}
-                    </span>
-                    <span className="text-[#D3C5AC]">{off.payment_method}</span>
-                    <span className="rounded bg-[#171717] px-1.5 py-0.5 text-[10px] font-semibold text-[#9B8F79]">
-                      {off.fiat_currency || 'USD'}
-                    </span>
-                  </div>
-
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Side</span>
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                          off.side === 'BUY' ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
+                        }`}
+                      >
+                        {off.side}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#9B8F79]">Method</span>
+                      <span className="truncate text-[#D3C5AC]">
+                        {off.payment_method} · {off.fiat_currency || 'USD'}
+                      </span>
+                    </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[#9B8F79]">Available</span>
                       <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(off.available_amount)}</span>
@@ -490,7 +492,8 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                 <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
                   <th className="py-3 px-4">Offer</th>
                   <th className="py-3 px-4">Merchant</th>
-                  <th className="py-3 px-4">Side · Method</th>
+                  <th className="py-3 px-4">Side</th>
+                  <th className="py-3 px-4">Method</th>
                   <th className="py-3 px-4 text-right">Available</th>
                   <th className="py-3 px-4 text-right">Min</th>
                   <th className="py-3 px-4 text-right">Rate</th>
@@ -502,7 +505,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
               <tbody className="divide-y divide-[#262626] text-xs">
                 {filteredOffers.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="py-10 px-4 text-center text-[#9B8F79]">
+                    <td colSpan={10} className="py-10 px-4 text-center text-[#9B8F79]">
                       No marketplace offers match this filter.
                     </td>
                   </tr>
@@ -536,16 +539,16 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                         </div>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                              off.side === 'BUY' ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
-                            }`}
-                          >
-                            {off.side}
-                          </span>
-                          <span className="text-[#D3C5AC]">{off.payment_method}</span>
-                        </div>
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                            off.side === 'BUY' ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
+                          }`}
+                        >
+                          {off.side}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="text-[#D3C5AC]">{off.payment_method}</div>
                         <div className="text-[#9B8F79]">{off.fiat_currency || 'USD'}</div>
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
