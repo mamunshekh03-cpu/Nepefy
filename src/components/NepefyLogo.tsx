@@ -87,7 +87,9 @@ export const NepefyLogo: React.FC<NepefyLogoProps> = ({
   }, [loading]);
 
   const markPx = markSize ?? (size === 'lg' ? 32 : size === 'sm' ? 24 : 28);
-  const textSize = size === 'lg' ? 'text-lg' : size === 'sm' ? 'text-base' : 'text-base';
+  // The drawn "N" fills ~54% of the mark box, so the wordmark matches it when
+  // the font is roughly 3/4 of the mark size (cap-height ≈ mark visual height).
+  const textSize = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-lg' : 'text-xl';
 
   return (
     <div
