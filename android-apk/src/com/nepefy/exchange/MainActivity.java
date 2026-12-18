@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
             "nepefy-exchange-dzl5.onrender.com",
             "nepefy-exchange-aue6.onrender.com",
             "nepefy-exchange-trjc.onrender.com",
+            "nepefy-exchange-0rsp.onrender.com",
             "nepefy-exchange.onrender.com"
     };
     private static final String KEY_AUTH_TOKEN = "auth_token";
