@@ -1243,7 +1243,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
   return (
     <div
-      className={`space-y-4 ${
+      className={`p2p-dark-theme space-y-4 ${
         activeSection === 'MARKET'
           ? 'max-lg:-mx-3.5 sm:max-lg:-mx-6 max-lg:-mt-3.5 max-lg:min-h-[100svh] max-lg:bg-[#000000] max-lg:pb-5'
           : ''
