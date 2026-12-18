@@ -829,6 +829,25 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
         {/* Overview */}
         {mobileSection === 'OVERVIEW' && (
           <div className="space-y-4">
+            {/* Available Balance hero */}
+            <div className="relative overflow-hidden rounded-xl border border-[#F0B90B]/30 bg-gradient-to-br from-[#171307] to-black p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-[#a9a49a]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 text-[#f0b90b]">
+                    <span className="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+                  </span>
+                  <span className="text-[11px] leading-[14px] font-medium">Available Balance</span>
+                </div>
+                <span className="shrink-0 rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2.5 py-1 text-[10px] leading-[13px] font-bold text-[#f0b90b]">
+                  Ready to Invest
+                </span>
+              </div>
+              <p className="mt-2 font-display text-[28px] leading-[34px] font-bold tabular-nums text-[#f2f3f7]">
+                ${formatUsd(user.main_balance)}
+                <span className="ml-1.5 text-[13px] font-semibold text-[#a9a49a]">USDT</span>
+              </p>
+            </div>
+
             <section className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-[18px] leading-[24px] font-semibold text-[#f2f3f7]">
@@ -881,23 +900,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
                     </p>
                   </div>
                 ))}
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl border border-[#262626] bg-black p-3.5">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#f0b90b]">
-                    <span className="material-symbols-outlined text-[18px]">savings</span>
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[11px] leading-[14px] text-[#a9a49a]">Available Balance</p>
-                    <p className="font-display text-[16px] leading-[22px] font-semibold tabular-nums text-[#f2f3f7]">
-                      ${formatUsd(user.main_balance)}
-                    </p>
-                  </div>
-                </div>
-                <span className="shrink-0 rounded-full border border-[#262626] bg-[#171717] px-2.5 py-1 text-[11px] leading-[14px] font-semibold text-[#f0b90b]">
-                  Ready
-                </span>
               </div>
             </section>
 
