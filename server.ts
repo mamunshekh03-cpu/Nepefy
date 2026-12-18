@@ -3625,21 +3625,13 @@ async function startServer() {
           orderId,
           senderId: null,
           senderRole: 'SYSTEM',
-          msgType: 'SYSTEM',
-          body: `Escrow Protected: ${amt.toFixed(2)} USDT (+ $${p2pFee.toFixed(2)} escrow fee) is safely locked from ${seller.full_name}. ${buyer.full_name} has ${windowMin} minutes to send ${fiatTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${fiatCurrency} via ${chosenMethod}.`,
-        });
-
-        const notifyMsg = await insertP2PMessage({
-          orderId,
-          senderId: null,
-          senderRole: 'SYSTEM',
           msgType: 'RELEASE_REQUEST',
-          body: `New Buy Order #${orderId} for ${seller.full_name}: ${buyer.full_name} ordered ${amt.toFixed(2)} USDT (${fiatTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${fiatCurrency}). Do NOT release USDT until Buyer sends fiat and you confirm receipt in your ${chosenMethod} account.`,
+          body: `Escrow ${amt.toFixed(2)} USDT (+ $${p2pFee.toFixed(2)} fee) locked from ${seller.full_name}. ${buyer.full_name}: send ${fiatTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${fiatCurrency} via ${chosenMethod} within ${windowMin} min, then release only after you confirm receipt.`,
         });
 
         return {
           order: await getEnrichedP2POrder(orderId),
-          messages: [lockMsg, notifyMsg],
+          messages: [lockMsg],
         };
       })();
 

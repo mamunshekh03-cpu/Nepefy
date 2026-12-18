@@ -852,8 +852,6 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                           ? `Offline · last seen ${formatDateTime(counterpartyPresence.lastSeenAt)}`
                           : 'Offline'}
                       </span>
-                      <span className="text-[#4A4D55]">·</span>
-                      <span>{order.payment_method}</span>
                     </p>
                   </div>
                 </div>
@@ -904,7 +902,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <div className="flex items-start gap-2.5 rounded-xl bg-[#171717] border border-[#262626] px-2.5 py-2">
                   <ShieldCheck className="w-4 h-4 text-[#F0B90B] shrink-0 mt-0.5" />
                   <p className="text-[11px] leading-relaxed text-[#D3C5AC]">
-                    Protected by P2P Escrow. Never release or cancel orders outside the platform.
+                    Never release or cancel outside the platform.
                   </p>
                 </div>
 
