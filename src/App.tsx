@@ -69,6 +69,9 @@ const LoginPage = lazy(() => import('./components/LoginPage').then((m) => ({ def
 // The marketing/landing page is large (hero art, ticker, install guide) and is
 // never shown to signed-in users, so it is kept out of the entry bundle.
 const HomePage = lazy(() => import('./components/HomePage').then((m) => ({ default: m.HomePage })));
+const ApkLandingPage = lazy(() =>
+  import('./components/ApkLandingPage').then((m) => ({ default: m.ApkLandingPage }))
+);
 const SignupPage = lazy(() => import('./components/SignupPage').then((m) => ({ default: m.SignupPage })));
 const OverviewView = lazy(() => import('./components/OverviewView').then((m) => ({ default: m.OverviewView })));
 const WalletFundingView = lazy(() => import('./components/WalletFundingView').then((m) => ({ default: m.WalletFundingView })));
@@ -171,13 +174,18 @@ export default function App() {
   const isInstalledAppShell =
     typeof window !== 'undefined' &&
     (isAndroidAppShell || window.matchMedia('(display-mode: standalone)').matches);
-  const initialGuestView: 'HOME' | 'LOGIN' | 'SIGNUP' =
-    hasReferralParam || initialPath === '/signup'
-      ? 'SIGNUP'
-      : initialPath === '/login' || isInstalledAppShell
-      ? 'LOGIN'
-      : 'HOME';
-  const [guestView, setGuestView] = useState<'HOME' | 'LOGIN' | 'SIGNUP'>(initialGuestView);
+  const wantsDownload =
+    initialPath === '/download' ||
+    (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('download') === 'apk');
+  const initialGuestView: 'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD' =
+    wantsDownload
+      ? 'DOWNLOAD'
+      : hasReferralParam || initialPath === '/signup'
+        ? 'SIGNUP'
+        : initialPath === '/login' || isInstalledAppShell
+          ? 'LOGIN'
+          : 'HOME';
+  const [guestView, setGuestView] = useState<'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD'>(initialGuestView);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [holdings, setHoldings] = useState<CoinHolding[]>([]);
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
@@ -226,7 +234,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<NavKey>('overview');
   const activeTabHistoryRef = useRef<NavKey | null>(null);
   const isPoppingHistoryRef = useRef(false);
-  const guestViewRef = useRef<'HOME' | 'LOGIN' | 'SIGNUP'>(guestView);
+  const guestViewRef = useRef<'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD'>(guestView);
   guestViewRef.current = guestView;
   const [adminTab, setAdminTab] = useState<AdminTab>('DASHBOARD');
   const [adminBadges, setAdminBadges] = useState<AdminNavBadgeMap>({});
@@ -868,13 +876,20 @@ export default function App() {
     }
   }, [user?.id]);
 
-  const navigateGuestView = useCallback((view: 'HOME' | 'LOGIN' | 'SIGNUP') => {
+  const navigateGuestView = useCallback((view: 'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD') => {
     // Inside the installed Android app the public landing page is never shown;
     // any attempt to go "home" while signed out lands on the login screen.
     const targetView = isAndroidAppShell && view === 'HOME' ? 'LOGIN' : view;
     setGuestView(targetView);
     if (typeof window !== 'undefined') {
-      const targetPath = targetView === 'LOGIN' ? '/login' : targetView === 'SIGNUP' ? '/signup' : '/';
+      const targetPath =
+        targetView === 'LOGIN'
+          ? '/login'
+          : targetView === 'SIGNUP'
+            ? '/signup'
+            : targetView === 'DOWNLOAD'
+              ? '/download'
+              : '/';
       const search = targetView === 'SIGNUP' ? window.location.search : '';
       const currentState =
         window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
@@ -904,7 +919,7 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined' || user) return;
     const onPopState = (event: PopStateEvent) => {
-      const state = event.state as { nepefyGuestView?: 'HOME' | 'LOGIN' | 'SIGNUP' } | null;
+      const state = event.state as { nepefyGuestView?: 'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD' } | null;
       const nextView = state?.nepefyGuestView;
       if (nextView && nextView !== guestViewRef.current) {
         setGuestView(nextView);
@@ -1196,10 +1211,28 @@ export default function App() {
     );
   }
 
-  const effectiveGuestView: 'HOME' | 'LOGIN' | 'SIGNUP' =
+  const effectiveGuestView: 'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD' =
     isAndroidAppShell && guestView === 'HOME' ? 'LOGIN' : guestView;
 
   if (!user) {
+    if (effectiveGuestView === 'DOWNLOAD') {
+      return (
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-[#000000] flex flex-col items-center justify-center gap-4 px-6">
+              <NepefyLogo size="lg" loading />
+            </div>
+          }
+        >
+          <ApkLandingPage
+            publicSettings={publicSettings}
+            onBackHome={() => navigateGuestView('HOME')}
+            onGoLogin={() => navigateGuestView('LOGIN')}
+            onGoSignup={() => navigateGuestView('SIGNUP')}
+          />
+        </Suspense>
+      );
+    }
     if (effectiveGuestView === 'HOME') {
       return (
         <Suspense
@@ -1214,6 +1247,7 @@ export default function App() {
             marketFeedLive={marketFeedLive}
             publicSettings={publicSettings}
             onOpenAuth={(mode) => navigateGuestView(mode)}
+            onOpenDownloadPage={() => navigateGuestView('DOWNLOAD')}
           />
         </Suspense>
       );

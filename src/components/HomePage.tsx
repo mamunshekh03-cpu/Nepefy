@@ -39,6 +39,7 @@ interface HomePageProps {
   marketFeedLive: boolean;
   publicSettings: PlatformSettings | null;
   onOpenAuth: (mode: 'LOGIN' | 'SIGNUP') => void;
+  onOpenDownloadPage?: () => void;
 }
 
 type MarketFilter = 'ALL' | 'GAINERS' | 'VOLUME';
@@ -61,6 +62,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   marketFeedLive,
   publicSettings,
   onOpenAuth,
+  onOpenDownloadPage,
 }) => {
   const [boardSymbol, setBoardSymbol] = useState<string>('BTC/USDT');
   const [marketFilter, setMarketFilter] = useState<MarketFilter>('ALL');
@@ -1561,6 +1563,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <p className="text-[#9B8F79] leading-relaxed">
                     Scan this QR code with your phone camera to open the Nepefy mobile download page directly.
                   </p>
+                  {onOpenDownloadPage && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDownloadModalOpen(false);
+                        onOpenDownloadPage();
+                      }}
+                      className="text-[#F0B90B] font-semibold hover:underline cursor-pointer"
+                    >
+                      Open full download page →
+                    </button>
+                  )}
                 </div>
               </div>
             )}
