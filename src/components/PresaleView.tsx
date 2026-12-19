@@ -4,21 +4,19 @@ import {
   BellRing,
   CalendarDays,
   CheckCircle2,
-  Clock,
   Eye,
   EyeOff,
   Info,
-  Lock,
+  Layers,
   Minus,
   Plus,
   RefreshCw,
+  Rocket,
   Search,
-  ShieldCheck,
+  Tag,
   Wallet,
-  X,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
-import { NepefyMark } from './NepefyLogo';
 import { LoadingBars } from './LoadingBars';
 import type { PresaleRound, PresaleTicket, UserProfile } from '../types';
 
@@ -29,9 +27,7 @@ interface PresaleViewProps {
   onNavigate?: (tab: string) => void;
 }
 
-type IpoTab = 'open' | 'upcoming' | 'mybid' | 'draw' | 'ended' | 'guide';
-type MarketFilter = 'ALL' | 'OPEN' | 'UPCOMING';
-type BidFilter = 'ALL' | 'PENDING' | 'ALLOCATED' | 'REFUNDED';
+type IpoTab = 'overview' | 'open' | 'upcoming' | 'draw' | 'ended';
 type BidResult = 'PENDING' | 'WIN' | 'LOSS' | 'MIXED';
 
 const ENDED_STATUSES = ['SETTLED', 'COMPLETED', 'ENDED', 'CLOSED'];
@@ -93,11 +89,6 @@ function fmtNum(value: number): string {
   return Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
 
-function moneyShort(value: number): string {
-  const num = Number(value || 0);
-  return `$${formatUsd(num, Number.isInteger(num) ? 0 : 2)}`;
-}
-
 function shortDate(iso?: string | null): string {
   if (!iso) return 'TBA';
   const d = new Date(iso);
@@ -127,10 +118,6 @@ function useNow(intervalMs = 1000): number {
   return now;
 }
 
-function makeIdemKey(roundId: string, lots: number): string {
-  return `${roundId}:${lots}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`;
-}
-
 interface GroupedBid {
   key: string;
   roundId: string;
@@ -149,7 +136,8 @@ interface GroupedBid {
 function groupTickets(
   tickets: PresaleTicket[],
   roundById: Map<string, PresaleRound>
-): GroupedBid[] {  const map = new Map<string, PresaleTicket[]>();
+): GroupedBid[] {
+  const map = new Map<string, PresaleTicket[]>();
   for (const t of tickets) {
     const key = `${t.round_id}::${t.created_at}`;
     const list = map.get(key);
@@ -203,483 +191,12 @@ function bidStatusMeta(result: BidResult): { label: string; cls: string } {
   }
   if (result === 'MIXED') {
     return {
-      label: 'Partially Allocated',
+      label: 'Partial',
       cls: 'border-[#3FE397]/30 bg-[#3FE397]/15 text-[#3FE397]',
     };
   }
   return { label: 'Refunded', cls: 'border-[#262626] bg-[#171717] text-[#D3C5AC]' };
 }
-
-/* -------------------------------------------------------------------------- */
-/*  Apply modal                                                               */
-/* -------------------------------------------------------------------------- */
-
-interface ApplyBidModalProps {
-  round: PresaleRound;
-  balance: number;
-  accountId: string;
-  busy: boolean;
-  onClose: () => void;
-  onSubmit: (round: PresaleRound, lots: number, idempotencyKey: string) => Promise<boolean>;
-}
-
-const ApplyBidModal: React.FC<ApplyBidModalProps> = ({
-  round,
-  balance,
-  accountId,
-  busy,
-  onClose,
-  onSubmit,
-}) => {
-  const lotSize = lotSizeOf(round);
-  const perLot = perLotPriceOf(round);
-  const feePerLot = feePerLotOf(round);
-  const minLots = minLotsOf(round);
-  const maxAllowed = maxLotsFor(round);
-  const schemaMaxLots =
-    round.max_lots && Number(round.max_lots) >= minLots
-      ? Math.floor(Number(round.max_lots))
-      : maxAllowed;
-
-  const [lots, setLots] = useState(() => {
-    if (maxAllowed <= 0) return minLots;
-    return Math.min(maxAllowed, Math.max(minLots, minLots));
-  });
-  const [agreed, setAgreed] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const idemRef = useRef('');
-
-  useEffect(() => {
-    idemRef.current = makeIdemKey(round.id, lots);
-  }, [round.id, lots]);
-
-  const presetLots = useMemo(() => {
-    if (maxAllowed <= 0) return [] as number[];
-    const candidates = [minLots, minLots * 2, minLots * 5, minLots * 10]
-      .map((n) => Math.min(Math.floor(n), maxAllowed))
-      .filter((n) => n >= minLots && n <= maxAllowed);
-    return Array.from(new Set(candidates)).slice(0, 4);
-  }, [minLots, maxAllowed]);
-
-  const setLotsClamped = (next: number) => {
-    if (maxAllowed <= 0) return;
-    setLots(Math.min(maxAllowed, Math.max(minLots, Math.floor(next))));
-  };
-
-  const shares = lots * lotSize;
-  const subTotal = Number((lots * perLot).toFixed(2));
-  const fee = Number((lots * feePerLot).toFixed(2));
-  const totalPayable = Number((subTotal + fee).toFixed(2));
-
-  const validation = !isOpenRound(round.status)
-    ? 'This offering is not open for subscription.'
-    : maxAllowed <= 0
-      ? 'This offering is sold out.'
-      : lots < minLots
-        ? `Minimum ${minLots} lot${minLots === 1 ? '' : 's'} per subscription.`
-        : lots > maxAllowed
-          ? `Maximum ${maxAllowed} lot${maxAllowed === 1 ? '' : 's'} available.`
-          : totalPayable > balance
-            ? 'Insufficient Available Balance.'
-            : !agreed
-              ? 'Please accept the Terms & Conditions to proceed.'
-              : null;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (busy || submitting || validation) return;
-    setSubmitting(true);
-    try {
-      await onSubmit(round, lots, idemRef.current);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const disabled = busy || submitting || Boolean(validation);
-
-  return (
-    <div
-      className="fixed inset-0 z-[95] flex items-end justify-center sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="ipo-apply-title"
-    >
-      <button
-        type="button"
-        aria-label="Close apply modal"
-        onClick={onClose}
-        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-      />
-      <div className="relative max-h-[90dvh] w-full max-w-[430px] overflow-y-auto rounded-t-[24px] border border-[#262626] bg-[#0d0d0d] p-5 pb-7 shadow-[0_24px_70px_rgba(0,0,0,0.9)] sm:rounded-2xl sm:pb-5">
-        <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-[#262626] sm:hidden" />
-
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <span className="inline-block rounded-full bg-[#F0B90B]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F0B90B]">
-              {round.status} • {round.token_symbol}
-            </span>
-            <h3
-              id="ipo-apply-title"
-              className="mt-1 truncate font-display text-lg font-bold text-[#E2E2EA]"
-            >
-              {round.token_name || round.token_symbol}
-            </h3>
-            <p className="text-xs text-[#D3C5AC]">
-              Issue Price: ${formatUsd(Number(round.lot_price || 0))} • Lot Size: {fmtNum(lotSize)}{' '}
-              Shares
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="h-8 w-8 shrink-0 text-[#9B8F79] transition hover:text-[#E2E2EA]"
-          >
-            <X className="mx-auto h-4 w-4" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
-              Account / BO ID
-            </label>
-            <div className="flex items-center justify-between gap-2 border-b border-[#1f1f1f] pb-2">
-              <span className="truncate font-mono text-xs text-[#E2E2EA]">{accountId}</span>
-              <span className="shrink-0 text-[9px] font-bold uppercase tracking-wide text-[#3FE397]">
-                Primary
-              </span>
-            </div>
-          </div>
-
-          <div className="border-y border-[#1f1f1f] py-3.5">
-            <div className="mb-2.5 flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#D3C5AC]">Select Shares Quantity</span>
-              <span className="truncate text-xs font-semibold text-[#F0B90B]">
-                {lots} Lot{lots === 1 ? '' : 's'} ({fmtNum(shares)} Shares)
-              </span>
-            </div>
-
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                aria-label="Decrease lots"
-                disabled={lots <= minLots || maxAllowed <= 0}
-                onClick={() => setLotsClamped(lots - 1)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#262626] bg-[#171717] text-[#E2E2EA] transition hover:border-[#F0B90B]/50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <Minus className="h-4 w-4" />
-              </button>
-              <div className="min-w-0 text-center">
-                <span className="font-display text-2xl font-extrabold text-[#E2E2EA]">
-                  {fmtNum(shares)}
-                </span>
-                <span className="block text-[10px] text-[#9B8F79]">Shares</span>
-              </div>
-              <button
-                type="button"
-                aria-label="Increase lots"
-                disabled={lots >= maxAllowed || maxAllowed <= 0}
-                onClick={() => setLotsClamped(lots + 1)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#262626] bg-[#171717] text-[#E2E2EA] transition hover:border-[#F0B90B]/50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-            </div>
-
-            {presetLots.length > 0 && (
-              <div className="grid grid-cols-4 gap-1.5">
-                {presetLots.map((preset) => {
-                  const active = preset === lots;
-                  return (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setLotsClamped(preset)}
-                      title={`${preset} Lot${preset === 1 ? '' : 's'}`}
-                      className={`rounded-lg border py-1.5 text-[10px] font-semibold transition ${
-                        active
-                          ? 'border-[#F0B90B] bg-[#F0B90B] font-bold text-[#1a1200]'
-                          : 'border-[#262626] bg-[#171717] text-[#D3C5AC] hover:border-[#F0B90B]/40'
-                      }`}
-                    >
-                      {fmtNum(preset * lotSize)} Sh
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            <p className="mt-2.5 text-[10px] text-[#9B8F79]">
-              Min {minLots} lot{minLots === 1 ? '' : 's'} • Max {maxAllowed} lot
-              {maxAllowed === 1 ? '' : 's'} available
-              {schemaMaxLots > 0 ? ` (limit ${schemaMaxLots})` : ''}
-            </p>
-          </div>
-
-          <div className="space-y-2 border-t border-[#1f1f1f] pt-3.5 text-xs">
-            <div className="flex items-center justify-between gap-2 text-[#9B8F79]">
-              <span>Subtotal</span>
-              <span className="font-semibold text-[#E2E2EA]">${formatUsd(subTotal)}</span>
-            </div>
-            <div className="flex items-center justify-between gap-2 text-[#9B8F79]">
-              <span>Service Fee</span>
-              <span className="font-semibold text-[#E2E2EA]">${formatUsd(fee)}</span>
-            </div>
-            <div className="flex items-center justify-between gap-2 text-[#9B8F79]">
-              <span>Available Balance</span>
-              <span className="font-semibold text-[#3FE397]">${formatUsd(balance)}</span>
-            </div>
-            <div className="flex items-center justify-between gap-2 border-t border-[#1f1f1f] pt-2">
-              <span className="font-semibold text-[#E2E2EA]">Total Payable</span>
-              <span className="font-display text-base font-extrabold text-[#F0B90B]">
-                ${formatUsd(totalPayable)}
-              </span>
-            </div>
-          </div>
-
-          <label className="flex cursor-pointer select-none items-start gap-2.5">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded accent-[#F0B90B]"
-            />
-            <span className="text-[10px] leading-relaxed text-[#D3C5AC]">
-              I confirm that I have reviewed the offering terms and authorize the platform to lock
-              the total payable amount in escrow until allotment completion.
-            </span>
-          </label>
-
-          {validation && (
-            <p role="alert" className="text-[11px] font-medium text-[#FF4D4D]">
-              {validation}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={disabled}
-            className="w-full rounded-xl bg-[#F0B90B] py-3.5 font-display text-sm font-extrabold text-[#1a1200] shadow-[0_6px_24px_rgba(240,185,11,0.28)] transition hover:bg-[#FFD87F] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy || submitting ? <LoadingBars /> : 'Submit Bid'}
-          </button>
-        </form>
-      </div>
-    </div>
-  );
-};
-
-/* -------------------------------------------------------------------------- */
-/*  Offering details modal                                                    */
-/* -------------------------------------------------------------------------- */
-
-interface IpoDetailsModalProps {
-  round: PresaleRound;
-  reminded: boolean;
-  onClose: () => void;
-  onApply: () => void;
-  onNotify: () => void;
-}
-
-const IpoDetailsModal: React.FC<IpoDetailsModalProps> = ({
-  round,
-  reminded,
-  onClose,
-  onApply,
-  onNotify,
-}) => {
-  const open = isOpenRound(round.status);
-  const upcoming = isUpcomingRound(round.status);
-  const lotSize = lotSizeOf(round);
-  const minLots = minLotsOf(round);
-  const maxLots = maxLotsFor(round);
-  const demand = demandOf(round);
-  const progressPct = Math.min(100, Math.max(0, Math.round(demand * 100)));
-  const gain = gainPctOf(round);
-  const code = (round.token_symbol || 'IPO').slice(0, 2).toUpperCase();
-
-  const highlights: { label: string; value: string }[] = [
-    { label: 'Issue Price', value: `$${formatUsd(Number(round.lot_price || 0))}` },
-    { label: 'Lot Size', value: `${fmtNum(lotSize)} Shares` },
-    { label: 'Min / Max Lots', value: `${minLots} / ${maxLots > 0 ? maxLots : '—'}` },
-    { label: 'Issue Size', value: `$${formatUsd(issueSizeOf(round), 0)}` },
-    {
-      label: 'Projected Win Payout',
-      value: `$${formatUsd(Number(round.projected_win_payout || 0))}`,
-    },
-    { label: 'Network Fee / Lot', value: `$${formatUsd(feePerLotOf(round))}` },
-  ];
-
-  const timeline = [
-    { label: 'Opens', date: round.start_at, dot: 'bg-[#F0B90B]' },
-    { label: 'Closes', date: round.end_at, dot: 'bg-[#3FE397]' },
-    { label: 'Draw', date: round.draw_date, dot: 'bg-[#60A5FA]' },
-    { label: 'Listing', date: round.listing_date, dot: 'bg-[#D3C5AC]' },
-  ].filter((t) => Boolean(t.date));
-
-  return (
-    <div
-      className="fixed inset-0 z-[95] flex items-end justify-center sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="ipo-details-title"
-    >
-      <button
-        type="button"
-        aria-label="Close details"
-        onClick={onClose}
-        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-      />
-      <div className="relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-t-[24px] border border-[#1f1f1f] bg-[#0d0d0d] shadow-[0_24px_70px_rgba(0,0,0,0.9)] sm:rounded-2xl">
-        <div className="space-y-5 p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#F0B90B]/25 bg-[#0a0a0a] font-display text-sm font-extrabold text-[#F0B90B]">
-                {round.logo_url ? (
-                  <img
-                    src={round.logo_url}
-                    alt={round.token_name || round.token_symbol}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  code
-                )}
-              </div>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3
-                    id="ipo-details-title"
-                    className="truncate font-display text-lg font-bold text-[#E2E2EA]"
-                  >
-                    {round.token_name || round.token_symbol}
-                  </h3>
-                  <span className="text-[10px] font-bold text-[#9B8F79]">{round.token_symbol}</span>
-                </div>
-                <p className="mt-0.5 text-xs text-[#9B8F79]">
-                  Token Launch •{' '}
-                  <span className={open ? 'text-[#F0B90B]' : 'text-[#3FE397]'}>
-                    {open ? 'Live Subscription' : upcoming ? 'Upcoming' : round.status}
-                  </span>
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="h-8 w-8 shrink-0 text-[#9B8F79] transition hover:text-[#E2E2EA]"
-            >
-              <X className="mx-auto h-4 w-4" />
-            </button>
-          </div>
-
-          <p className="text-xs leading-relaxed text-[#D3C5AC]">
-            <span className="font-semibold text-[#E2E2EA]">
-              {round.token_name || round.token_symbol}
-            </span>{' '}
-            is offered through Nepefy Token Launch. Bids are placed in lots, funds stay locked in
-            escrow until the allotment draw, and unallocated amounts are refunded automatically.
-          </p>
-
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-[#1f1f1f] py-4 sm:grid-cols-3">
-            {highlights.map((h) => (
-              <div key={h.label} className="min-w-0">
-                <dt className="text-[10px] text-[#9B8F79]">{h.label}</dt>
-                <dd className="mt-0.5 truncate font-display text-sm font-bold text-[#E2E2EA]">
-                  {h.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          {timeline.length > 0 && (
-            <div>
-              <h4 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
-                IPO Timeline
-              </h4>
-              <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
-                {timeline.map((t) => (
-                  <div key={t.label} className="flex items-center gap-2 text-[11px]">
-                    <span className={`h-1.5 w-1.5 rounded-full ${t.dot}`} />
-                    <span className="text-[#9B8F79]">{t.label}</span>
-                    <span className="font-semibold text-[#E2E2EA]">{shortDate(t.date)}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div>
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              <h4 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
-                Subscription Snapshot
-              </h4>
-              <span className="font-bold text-[#F0B90B]">{demand.toFixed(2)}x Subscribed</span>
-            </div>
-            <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[#1f1f1f]">
-              <div
-                className="h-full rounded-full bg-[#F0B90B] transition-all duration-500"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-            <dl className="mt-3 grid grid-cols-3 gap-3 text-[11px]">
-              <div>
-                <dt className="text-[9px] uppercase text-[#9B8F79]">Total Lots</dt>
-                <dd className="font-bold text-[#E2E2EA]">{fmtNum(Number(round.total_lots || 0))}</dd>
-              </div>
-              <div>
-                <dt className="text-[9px] uppercase text-[#9B8F79]">Subscribed</dt>
-                <dd className="font-bold text-[#E2E2EA]">{fmtNum(Number(round.sold_lots || 0))}</dd>
-              </div>
-              <div>
-                <dt className="text-[9px] uppercase text-[#9B8F79]">Est. Gain / Lot</dt>
-                <dd className={`font-bold ${gain >= 0 ? 'text-[#3FE397]' : 'text-[#FF4D4D]'}`}>
-                  {gain >= 0 ? '+' : ''}
-                  {gain.toFixed(1)}%
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="flex items-center gap-3 border-t border-[#1f1f1f] pt-4">
-            <p className="min-w-0 flex-1 text-[10px] leading-relaxed text-[#9B8F79]">
-              <ShieldCheck className="mr-1 inline h-3 w-3 text-[#3FE397]" />
-              Funds are held in escrow and released on allotment or refund.
-            </p>
-            {open ? (
-              <button
-                type="button"
-                onClick={onApply}
-                className="shrink-0 rounded-lg bg-[#F0B90B] px-5 py-2.5 text-xs font-extrabold text-[#1a1200] transition hover:bg-[#FFD87F]"
-              >
-                Apply Now
-              </button>
-            ) : upcoming ? (
-              <button
-                type="button"
-                onClick={onNotify}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-5 py-2.5 text-xs font-extrabold transition ${
-                  reminded
-                    ? 'border border-[#3FE397]/40 text-[#3FE397]'
-                    : 'bg-[#F0B90B] text-[#1a1200] hover:bg-[#FFD87F]'
-                }`}
-              >
-                {reminded ? <BellRing className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
-                {reminded ? 'Reminder Set' : 'Notify Me'}
-              </button>
-            ) : null}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-/* -------------------------------------------------------------------------- */
-/*  Main view                                                                 */
-/* -------------------------------------------------------------------------- */
 
 export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => {
   const [rounds, setRounds] = useState<PresaleRound[]>([]);
@@ -687,16 +204,16 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [subscribing, setSubscribing] = useState(false);
   const [tab, setTab] = useState<IpoTab>('open');
+  const [selectedRoundId, setSelectedRoundId] = useState<string | null>(null);
+  const [lots, setLots] = useState(1);
   const [search, setSearch] = useState('');
   const [upcomingSearch, setUpcomingSearch] = useState('');
-  const [filter, setFilter] = useState<MarketFilter>('ALL');
-  const [bidFilter, setBidFilter] = useState<BidFilter>('ALL');
+  const [sectorFilter, setSectorFilter] = useState('ALL');
+  const [bidFilter, setBidFilter] = useState('ALL');
   const [hideBalance, setHideBalance] = useState(false);
-  const [applyRound, setApplyRound] = useState<PresaleRound | null>(null);
-  const [detailRound, setDetailRound] = useState<PresaleRound | null>(null);
-  const [reminders, setReminders] = useState<Record<string, boolean>>({});
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [boInput, setBoInput] = useState('');
   const [boBanner, setBoBanner] = useState<{
@@ -704,6 +221,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
     allocatedUsd: number;
     pendingDraws: number;
   } | null>(null);
+  const [reminders, setReminders] = useState<Record<string, boolean>>({});
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const now = useNow(1000);
   const accountId = String(user.uid || user.id || '');
@@ -754,72 +272,16 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
     }
   };
 
-  const handleConfirmBuy = async (
-    round: PresaleRound,
-    lots: number,
-    idem: string
-  ): Promise<boolean> => {
-    if (busyId) return false;
-    setBusyId(round.id);
-    try {
-      await apiFetch('/api/presale/buy', {
-        method: 'POST',
-        body: JSON.stringify({
-          round_id: round.id,
-          lots_count: lots,
-          idempotency_key: idem || undefined,
-        }),
-      });
-      await Promise.all([loadPresale(), onRefresh().catch(() => {})]);
-      setApplyRound(null);
-      setTab('mybid');
-      showNotice(
-        'ok',
-        `Bid placed for ${lots} lot${lots === 1 ? '' : 's'} of ${round.token_name || round.token_symbol}.`
-      );
-      return true;
-    } catch (err: any) {
-      showNotice('err', err?.message || 'Failed to submit bid.');
-      return false;
-    } finally {
-      setBusyId(null);
-    }
-  };
-
   const roundById = useMemo(() => new Map(rounds.map((r) => [r.id, r])), [rounds]);
-
   const groupedBids = useMemo(() => groupTickets(tickets, roundById), [tickets, roundById]);
 
-  const marketRounds = useMemo(() => {
-    const list = rounds.filter((r) => !isEndedStatus(r.status));
-    return [...list].sort((a, b) => {
-      const openDelta = Number(isOpenRound(b.status)) - Number(isOpenRound(a.status));
-      if (openDelta !== 0) return openDelta;
-      return Date.parse(b.created_at || '') - Date.parse(a.created_at || '');
-    });
-  }, [rounds]);
-
-  const endedRounds = useMemo(
+  const liveRounds = useMemo(
     () =>
       rounds
-        .filter((r) => isEndedStatus(r.status))
-        .sort((a, b) => Date.parse(b.draw_date || b.created_at || '') - Date.parse(a.draw_date || a.created_at || '')),
+        .filter((r) => isOpenRound(r.status) && !isEndedStatus(r.status))
+        .sort((a, b) => Date.parse(a.end_at || a.draw_date || '') - Date.parse(b.end_at || b.draw_date || '')),
     [rounds]
   );
-
-  const filteredRounds = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return marketRounds.filter((r) => {
-      const matchFilter =
-        filter === 'ALL' ||
-        (filter === 'OPEN' ? isOpenRound(r.status) : !isOpenRound(r.status));
-      const matchSearch =
-        !q ||
-        String(r.token_name || '').toLowerCase().includes(q) ||
-        String(r.token_symbol || '').toLowerCase().includes(q);
-      return matchFilter && matchSearch;
-    });
-  }, [marketRounds, filter, search]);
 
   const upcomingRounds = useMemo(
     () =>
@@ -828,6 +290,74 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         .sort((a, b) => Date.parse(a.start_at || '') - Date.parse(b.start_at || '')),
     [rounds]
   );
+
+  const endedRounds = useMemo(
+    () =>
+      rounds
+        .filter((r) => isEndedStatus(r.status))
+        .sort(
+          (a, b) =>
+            Date.parse(b.draw_date || b.created_at || '') -
+            Date.parse(a.draw_date || a.created_at || '')
+        ),
+    [rounds]
+  );
+
+  const overviewRounds = useMemo(
+    () =>
+      rounds
+        .filter((r) => !isEndedStatus(r.status))
+        .sort((a, b) => {
+          const openDelta = Number(isOpenRound(b.status)) - Number(isOpenRound(a.status));
+          if (openDelta !== 0) return openDelta;
+          return Date.parse(b.created_at || '') - Date.parse(a.created_at || '');
+        }),
+    [rounds]
+  );
+
+  const selectedRound = selectedRoundId ? roundById.get(selectedRoundId) || null : null;
+  const selectedLotSize = selectedRound ? lotSizeOf(selectedRound) : 0;
+  const selectedPerLot = selectedRound ? perLotPriceOf(selectedRound) : 0;
+  const selectedMinLots = selectedRound ? minLotsOf(selectedRound) : 1;
+  const selectedMaxLots = selectedRound ? maxLotsFor(selectedRound) : 0;
+  const selectedFeePerLot = selectedRound ? feePerLotOf(selectedRound) : 0;
+
+  useEffect(() => {
+    if (selectedRoundId && rounds.some((r) => r.id === selectedRoundId)) return;
+    const first = rounds.find((r) => isOpenRound(r.status)) || rounds[0];
+    if (first) setSelectedRoundId(first.id);
+  }, [rounds, selectedRoundId]);
+
+  useEffect(() => {
+    if (!selectedRound) return;
+    const min = minLotsOf(selectedRound);
+    const max = maxLotsFor(selectedRound);
+    setLots(max > 0 ? Math.min(max, Math.max(min, 1)) : min);
+    setFeedback(null);
+    // Reset only when the selected offering changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedRoundId]);
+
+  useEffect(() => {
+    setSectorFilter('ALL');
+  }, [tab]);
+
+  const workspaceRounds = tab === 'overview' ? overviewRounds : liveRounds;
+  const workspaceSymbols = useMemo(
+    () => Array.from(new Set(workspaceRounds.map((r) => r.token_symbol).filter(Boolean))),
+    [workspaceRounds]
+  );
+  const filteredWorkspaceRounds = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return workspaceRounds.filter((r) => {
+      const matchSector = sectorFilter === 'ALL' || r.token_symbol === sectorFilter;
+      const matchSearch =
+        !q ||
+        String(r.token_name || '').toLowerCase().includes(q) ||
+        String(r.token_symbol || '').toLowerCase().includes(q);
+      return matchSector && matchSearch;
+    });
+  }, [workspaceRounds, sectorFilter, search]);
 
   const filteredUpcoming = useMemo(() => {
     const q = upcomingSearch.trim().toLowerCase();
@@ -838,106 +368,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         String(r.token_symbol || '').toLowerCase().includes(q)
     );
   }, [upcomingRounds, upcomingSearch]);
-
-  const openRounds = useMemo(
-    () => rounds.filter((r) => isOpenRound(r.status) && !isEndedStatus(r.status)),
-    [rounds]
-  );
-
-  const pulse = useMemo(() => {
-    const issueSize = openRounds.reduce((sum, r) => sum + issueSizeOf(r), 0);
-    const avgSub =
-      openRounds.length > 0
-        ? openRounds.reduce((sum, r) => sum + demandOf(r), 0) / openRounds.length
-        : 0;
-    return {
-      issueSize,
-      avgSub,
-      count: openRounds.length,
-      sentiment: avgSub >= 1 ? 'High Demand' : avgSub > 0.4 ? 'Balanced' : 'Early Stage',
-      tone: avgSub >= 1 ? 'text-[#3FE397]' : avgSub > 0.4 ? 'text-[#F0B90B]' : 'text-[#D3C5AC]',
-    };
-  }, [openRounds]);
-
-  const calendarEvents = useMemo(() => {
-    type CalEvent = { key: string; label: string; name: string; date: string; dot: string; ts: number };
-    const list: CalEvent[] = [];
-    for (const r of rounds) {
-      if (isEndedStatus(r.status)) continue;
-      const name = r.token_name || r.token_symbol;
-      const push = (label: string, date: string | null | undefined, dot: string) => {
-        if (!date) return;
-        const ts = Date.parse(date);
-        if (!Number.isFinite(ts)) return;
-        list.push({ key: `${r.id}-${label}`, label, name, date, dot, ts });
-      };
-      push('Subscription Open', r.start_at, 'bg-[#F0B90B]');
-      push('Subscription Close', r.end_at, 'bg-[#3FE397]');
-      push('Allotment Draw', r.draw_date, 'bg-[#60A5FA]');
-      push('Listing Day', r.listing_date, 'bg-[#D3C5AC]');
-    }
-    const upcoming = list.filter((e) => e.ts >= now).sort((a, b) => a.ts - b.ts);
-    return (upcoming.length > 0 ? upcoming : list.sort((a, b) => b.ts - a.ts)).slice(0, 5);
-  }, [rounds, now]);
-
-  const filteredBids = useMemo(
-    () =>
-      groupedBids.filter((g) => {
-        if (bidFilter === 'ALL') return true;
-        if (bidFilter === 'PENDING') return g.result === 'PENDING';
-        if (bidFilter === 'ALLOCATED') return g.result === 'WIN' || g.result === 'MIXED';
-        return g.result === 'LOSS';
-      }),
-    [groupedBids, bidFilter]
-  );
-
-  const remindedCount = useMemo(
-    () => Object.values(reminders).filter(Boolean).length,
-    [reminders]
-  );
-
-  const utcClock = useMemo(() => new Date(now).toISOString().slice(11, 19), [now]);
-
-  const toggleReminder = (round: PresaleRound) => {
-    const on = !reminders[round.id];
-    setReminders((prev) => ({ ...prev, [round.id]: on }));
-    showNotice(
-      'ok',
-      on
-        ? `Reminder set for ${round.token_name || round.token_symbol}.`
-        : `Reminder removed for ${round.token_name || round.token_symbol}.`
-    );
-  };
-
-  const pendingTickets = useMemo(() => tickets.filter((t) => t.result === 'PENDING'), [tickets]);
-  const winTickets = useMemo(() => tickets.filter((t) => t.result === 'WIN'), [tickets]);
-  const lossTickets = useMemo(() => tickets.filter((t) => t.result === 'LOSS'), [tickets]);
-
-  const lockedBalance = useMemo(
-    () =>
-      pendingTickets.reduce(
-        (sum, t) => sum + Number(t.principal_paid || 0) + Number(t.fee_paid || 0),
-        0
-      ),
-    [pendingTickets]
-  );
-
-  const activeBidsCount = useMemo(
-    () => groupedBids.filter((g) => g.result === 'PENDING').length,
-    [groupedBids]
-  );
-
-  const totalAllocated = useMemo(
-    () => winTickets.reduce((sum, t) => sum + Number(t.payout_amount || 0), 0),
-    [winTickets]
-  );
-
-  const settledTicketsCount = winTickets.length + lossTickets.length;
-  const winRatePct =
-    settledTicketsCount > 0 ? (winTickets.length / settledTicketsCount) * 100 : null;
-
-  const availableBalance = Number(user.main_balance || 0);
-  const masked = (value: string) => (hideBalance ? '••••••' : value);
 
   const resultGroups = useMemo(() => {
     const map = new Map<string, PresaleTicket[]>();
@@ -953,19 +383,17 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         const loss = list.filter((t) => t.result === 'LOSS');
         const pending = list.filter((t) => t.result === 'PENDING');
         const lotSize = round ? lotSizeOf(round) : Math.max(1, Number(list[0]?.tokens_per_lot || 1));
-        const appliedShares = list.reduce(
-          (sum, t) => sum + Number(t.lots_count || 0) * lotSize,
-          0
-        );
-        const outcome = pending.length > 0
-          ? win.length + loss.length > 0
-            ? 'Partially Settled'
-            : 'Draw Upcoming'
-          : win.length > 0
-            ? loss.length > 0
-              ? 'Partially Allocated'
-              : 'Allocated'
-            : 'Refunded';
+        const appliedShares = list.reduce((sum, t) => sum + Number(t.lots_count || 0) * lotSize, 0);
+        const outcome =
+          pending.length > 0
+            ? win.length + loss.length > 0
+              ? 'Partially Settled'
+              : 'Draw Upcoming'
+            : win.length > 0
+              ? loss.length > 0
+                ? 'Partially Allocated'
+                : 'Allocated'
+              : 'Refunded';
         const kind: 'pending' | 'win' | 'loss' =
           pending.length > 0 ? 'pending' : win.length > 0 ? 'win' : 'loss';
         return {
@@ -987,6 +415,33 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
       .sort((a, b) => b.latest - a.latest);
   }, [tickets, roundById]);
 
+  const subscriptionSymbols = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          groupedBids
+            .map((g) => g.round?.token_symbol || g.tickets[0]?.token_symbol || '')
+            .filter(Boolean)
+        )
+      ),
+    [groupedBids]
+  );
+
+  const filteredSubscriptions = useMemo(
+    () =>
+      groupedBids.filter((g) => {
+        if (bidFilter === 'ALL') return true;
+        const symbol = g.round?.token_symbol || g.tickets[0]?.token_symbol || '';
+        return symbol === bidFilter;
+      }),
+    [groupedBids, bidFilter]
+  );
+
+  const totalCommitted = useMemo(
+    () => groupedBids.reduce((sum, g) => sum + g.principal + g.fee, 0),
+    [groupedBids]
+  );
+
   const avgEndedReturn = useMemo(() => {
     if (endedRounds.length === 0) return null;
     return endedRounds.reduce((sum, r) => sum + gainPctOf(r), 0) / endedRounds.length;
@@ -1005,6 +460,60 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
     [endedRounds]
   );
 
+  const availableBalance = Number(user.main_balance || 0);
+  const masked = (value: string) => (hideBalance ? '••••••' : value);
+
+  const selectedShares = selectedRound ? lots * selectedLotSize : 0;
+  const selectedSubtotal = selectedRound ? Number((lots * selectedPerLot).toFixed(2)) : 0;
+  const selectedFee = selectedRound ? Number((lots * selectedFeePerLot).toFixed(2)) : 0;
+  const selectedTotal = Number((selectedSubtotal + selectedFee).toFixed(2));
+
+  const subscribeValidation = !selectedRound
+    ? 'Select an offering first.'
+    : !isOpenRound(selectedRound.status)
+      ? 'This offering is not open for subscription.'
+      : selectedMaxLots <= 0
+        ? 'This offering is sold out.'
+        : lots < selectedMinLots
+          ? `Minimum ${selectedMinLots} lot${selectedMinLots === 1 ? '' : 's'}.`
+          : lots > selectedMaxLots
+            ? `Maximum ${selectedMaxLots} lot${selectedMaxLots === 1 ? '' : 's'} available.`
+            : selectedTotal > availableBalance
+              ? 'Insufficient Available Balance.'
+              : null;
+
+  const handleSubscribe = async () => {
+    if (!selectedRound || subscribing || subscribeValidation) return;
+    const idem = `${selectedRound.id}:${lots}:${Date.now().toString(36)}:${Math.random()
+      .toString(36)
+      .slice(2, 8)}`;
+    setSubscribing(true);
+    try {
+      await apiFetch('/api/presale/buy', {
+        method: 'POST',
+        body: JSON.stringify({
+          round_id: selectedRound.id,
+          lots_count: lots,
+          idempotency_key: idem,
+        }),
+      });
+      await Promise.all([loadPresale(), onRefresh().catch(() => {})]);
+      setFeedback({
+        ok: true,
+        text: `Subscription confirmed for ${lots} lot${lots === 1 ? '' : 's'} of ${
+          selectedRound.token_name || selectedRound.token_symbol
+        }.`,
+      });
+      showNotice('ok', 'IPO subscription submitted.');
+    } catch (err: any) {
+      const message = err?.message || 'Failed to submit subscription.';
+      setFeedback({ ok: false, text: message });
+      showNotice('err', message);
+    } finally {
+      setSubscribing(false);
+    }
+  };
+
   const handleBoCheck = () => {
     const value = boInput.trim();
     const matchesAccount =
@@ -1012,33 +521,49 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
       (value === accountId ||
         value === String(user.id) ||
         value.toLowerCase() === String(user.email || '').toLowerCase());
+    const pendingDraws = groupedBids.filter((g) => g.result === 'PENDING').length;
     if (!matchesAccount) {
       setBoBanner(null);
       showNotice('err', 'No allotment found for this Account / BO ID.');
       return;
     }
     setBoBanner({
-      allocatedLots: winTickets.length,
-      allocatedUsd: totalAllocated,
-      pendingDraws: groupedBids.filter((g) => g.result === 'PENDING').length,
+      allocatedLots: groupedBids.filter((g) => g.result === 'WIN').reduce((s, g) => s + g.lots, 0),
+      allocatedUsd: groupedBids
+        .filter((g) => g.result === 'WIN')
+        .reduce((s, g) => s + g.principal + g.fee, 0),
+      pendingDraws,
     });
     showNotice('ok', 'Account lookup completed.');
   };
 
-  const tabs: { key: IpoTab; label: string; badge?: number }[] = [
-    { key: 'open', label: 'Open Market' },
-    { key: 'upcoming', label: 'Upcoming', badge: upcomingRounds.length },
-    { key: 'mybid', label: 'My Bids', badge: groupedBids.length },
+  const toggleReminder = (round: PresaleRound) => {
+    const on = !reminders[round.id];
+    setReminders((prev) => ({ ...prev, [round.id]: on }));
+    showNotice(
+      'ok',
+      on
+        ? `Reminder set for ${round.token_name || round.token_symbol}.`
+        : `Reminder removed for ${round.token_name || round.token_symbol}.`
+    );
+  };
+
+  const tabs: { key: IpoTab; label: string }[] = [
+    { key: 'overview', label: 'Overview' },
+    { key: 'open', label: `Live Offerings (${liveRounds.length})` },
+    { key: 'upcoming', label: `Upcoming (${upcomingRounds.length})` },
     { key: 'draw', label: 'Draw & Results' },
-    { key: 'ended', label: 'Ended IPOs' },
-    { key: 'guide', label: 'IPO Guide & Rules' },
+    { key: 'ended', label: 'Past Listings' },
   ];
 
-  const filterPills: { key: MarketFilter; label: string }[] = [
-    { key: 'ALL', label: `All (${marketRounds.length})` },
-    { key: 'OPEN', label: 'Live' },
-    { key: 'UPCOMING', label: 'Upcoming' },
-  ];
+  const activeTabLabel = tabs.find((t) => t.key === tab)?.label || 'Overview';
+  const heroTitle: Record<IpoTab, string> = {
+    overview: 'IPO Overview',
+    open: 'Live Offerings',
+    upcoming: 'Upcoming Offerings',
+    draw: 'Draw & Results',
+    ended: 'Past Listings',
+  };
 
   if (!loaded) {
     return (
@@ -1047,29 +572,21 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         aria-busy="true"
         aria-label="Loading IPO Share Management"
       >
-        <div className="flex items-center gap-2.5 border-b border-[#262626] pb-3.5">
-          <div className="h-9 w-9 animate-pulse rounded-xl bg-[#171717]" />
-          <div className="space-y-1.5">
-            <div className="h-4 w-40 animate-pulse rounded bg-[#171717]" />
-            <div className="h-2.5 w-28 animate-pulse rounded bg-[#111111]" />
-          </div>
+        <div className="space-y-2">
+          <div className="h-3 w-40 animate-pulse rounded bg-[#171717]" />
+          <div className="h-7 w-64 animate-pulse rounded bg-[#171717]" />
         </div>
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-[86px] animate-pulse rounded-2xl border border-[#262626] bg-[#0d0d0d]"
+              className="h-[84px] animate-pulse rounded-xl border border-[#262626] bg-[#0d0d0d]"
             />
           ))}
         </div>
-        <div className="h-10 animate-pulse rounded-xl border border-[#262626] bg-[#0d0d0d]" />
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          {[0, 1].map((i) => (
-            <div
-              key={i}
-              className="h-[210px] animate-pulse rounded-2xl border border-[#262626] bg-[#0d0d0d]"
-            />
-          ))}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="h-[420px] animate-pulse rounded-xl border border-[#262626] bg-[#0d0d0d] lg:col-span-7" />
+          <div className="h-[420px] animate-pulse rounded-xl border border-[#262626] bg-[#0d0d0d] lg:col-span-5" />
         </div>
       </div>
     );
@@ -1096,1313 +613,1034 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
     );
   }
 
-  return (
-    <div className="mx-auto w-full max-w-[540px] space-y-5 pb-10 lg:max-w-none">
-      {/* Header */}
-      <header className="flex items-center justify-between gap-3 border-b border-[#1f1f1f] pb-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <NepefyMark size={30} />
+  const renderWorkspace = (list: PresaleRound[], title: string) => (
+    <section className="grid grid-cols-1 gap-4 tabular-nums lg:grid-cols-12 lg:items-stretch">
+      <div className="flex h-full flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-6 lg:col-span-7">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0">
-            <h1 className="truncate font-display text-[15px] font-extrabold leading-tight tracking-wide text-[#E2E2EA] lg:text-lg">
-              NEPEFY <span className="text-[#F0B90B]">IPO</span>{' '}
-              <span className="ml-0.5 text-[11px] font-semibold text-[#D3C5AC] lg:text-xs">
-                Share Management
-              </span>
-            </h1>
-            <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-[#9B8F79]">
-              Token Launch · Primary Markets
+            <h2 className="font-display text-lg font-bold text-[#E2E2EA]">{title}</h2>
+            <p className="text-[11px] text-[#9B8F79]">
+              Click any offering below to calculate lots and buy in USDT.
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSectorFilter('ALL')}
+              className={`rounded-full px-3 py-1 text-[10px] font-bold transition ${
+                sectorFilter === 'ALL'
+                  ? 'bg-[#F0B90B] text-[#1a1200]'
+                  : 'border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:text-[#F0B90B]'
+              }`}
+            >
+              All ({list.length})
+            </button>
+            {workspaceSymbols.map((sym) => (
+              <button
+                key={sym}
+                type="button"
+                onClick={() => setSectorFilter(sym)}
+                className={`rounded-full px-3 py-1 text-[10px] font-bold transition ${
+                  sectorFilter === sym
+                    ? 'bg-[#F0B90B] text-[#1a1200]'
+                    : 'border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:text-[#F0B90B]'
+                }`}
+              >
+                {sym}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2.5">
-          <span className="hidden font-mono text-[10px] text-[#9B8F79] md:inline">{utcClock} UTC</span>
-          <span className="text-[10px] font-bold text-[#F0B90B]">USD</span>
+
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B8F79]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search offerings by name or ticker..."
+            aria-label="Search IPO offerings"
+            className="w-full rounded-full border border-[#262626] bg-transparent py-2 pl-10 pr-4 text-xs text-[#E2E2EA] placeholder-[#9B8F79] outline-none transition focus:border-[#F0B90B]/50"
+          />
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1 lg:max-h-[560px]">
+          {filteredWorkspaceRounds.length === 0 ? (
+            <p className="py-8 text-center text-xs text-[#9B8F79]">
+              {list.length === 0
+                ? 'No offerings in this section right now.'
+                : 'No offerings match this filter.'}
+            </p>
+          ) : (
+            filteredWorkspaceRounds.map((r) => {
+              const selected = selectedRoundId === r.id;
+              const open = isOpenRound(r.status);
+              const lotSize = lotSizeOf(r);
+              const perLot = perLotPriceOf(r);
+              const pct = Math.min(100, Math.max(0, Math.round(demandOf(r) * 100)));
+              const code = (r.token_symbol || 'IPO').slice(0, 2).toUpperCase();
+              const endMs = Date.parse(r.end_at || r.draw_date || '');
+              const ends = Number.isFinite(endMs)
+                ? open
+                  ? formatCountdown(endMs, now)
+                  : shortDate(r.start_at || r.end_at)
+                : 'TBA';
+
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => setSelectedRoundId(r.id)}
+                  className={`flex w-full flex-col gap-3 rounded-xl p-4 text-left transition-all ${
+                    selected
+                      ? 'border-2 border-[#F0B90B] bg-[#0d0d0d]'
+                      : 'border border-[#262626] bg-[#0d0d0d] hover:border-[#F0B90B]/40'
+                  }`}
+                >
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#F0B90B]/25 bg-[#0a0a0a] font-display text-xs font-extrabold text-[#F0B90B]">
+                        {r.logo_url ? (
+                          <img
+                            src={r.logo_url}
+                            alt={r.token_name || r.token_symbol}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          code
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                            {r.token_name || r.token_symbol}
+                          </span>
+                          <span className="rounded bg-[#171717] px-1.5 py-0.5 text-[9px] font-bold text-[#D3C5AC]">
+                            {r.token_symbol}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
+                              selected
+                                ? 'bg-[#F0B90B] text-[#1a1200]'
+                                : open
+                                  ? 'bg-[#3FE397]/15 text-[#3FE397]'
+                                  : 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                            }`}
+                          >
+                            {selected ? 'Selected' : open ? 'Open' : 'Upcoming'}
+                          </span>
+                        </div>
+                        <div className="truncate text-[11px] text-[#9B8F79]">
+                          Token Launch • {fmtNum(Number(r.total_lots || 0))} Lots
+                        </div>
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-left sm:text-right">
+                      <div className="font-display text-sm font-bold text-[#F0B90B]">
+                        ${formatUsd(Number(r.lot_price || 0))} / Share
+                      </div>
+                      <div className="text-[10px] text-[#9B8F79]">
+                        1 Lot = {fmtNum(lotSize)} Shares (${formatUsd(perLot)})
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#262626]">
+                      <div
+                        className="h-full rounded-full bg-[#F0B90B] transition-all duration-500"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="shrink-0 text-[10px] font-semibold text-[#3FE397]">
+                      {pct}% Filled • {open ? 'Ends' : 'Opens'} {ends}
+                    </span>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-4 lg:col-span-5">
+        <div className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="font-display text-lg font-bold text-[#E2E2EA]">Buy IPO Shares</h2>
+              <p className="truncate text-[11px] text-[#9B8F79]">
+                Applying for{' '}
+                <span className="font-semibold text-[#F0B90B]">
+                  {selectedRound
+                    ? `${selectedRound.token_name || selectedRound.token_symbol} (${selectedRound.token_symbol})`
+                    : 'No offering selected'}
+                </span>
+              </p>
+            </div>
+            {selectedRound && (
+              <span className="shrink-0 rounded-lg border border-[#F0B90B]/40 bg-[#F0B90B]/15 px-2.5 py-1 text-[11px] font-bold text-[#F0B90B]">
+                {selectedRound.token_symbol}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#F0B90B]/30 bg-[#0a0a0a] p-3.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F0B90B] text-[#1a1200]">
+                <Wallet className="h-4 w-4" />
+              </span>
+              <span className="truncate text-[11px] text-[#9B8F79]">Available Balance</span>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="font-display text-sm font-bold text-[#F0B90B]">
+                {masked(`$${formatUsd(availableBalance)}`)} USDT
+              </span>
+              <button
+                type="button"
+                onClick={() => setHideBalance((v) => !v)}
+                aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
+                className="text-[#9B8F79] transition hover:text-[#F0B90B]"
+              >
+                {hideBalance ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <label htmlFor="ipo-lots" className="text-[11px] font-medium text-[#E2E2EA]">
+                Buy Calculator (Lots)
+              </label>
+              <span className="truncate text-[10px] text-[#9B8F79]">
+                {selectedRound
+                  ? `1 Lot = ${fmtNum(selectedLotSize)} Shares ($${formatUsd(selectedPerLot)})`
+                  : 'Select an offering'}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Decrease lots"
+                disabled={!selectedRound || lots <= selectedMinLots}
+                onClick={() => setLots((l) => Math.max(selectedMinLots, l - 1))}
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#E2E2EA] transition hover:border-[#F0B90B]/50 disabled:opacity-40"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <input
+                id="ipo-lots"
+                type="number"
+                min={selectedMinLots}
+                max={Math.max(selectedMinLots, selectedMaxLots)}
+                value={lots}
+                onChange={(e) => {
+                  const next = Math.floor(Number(e.target.value) || 0);
+                  if (!selectedRound) return;
+                  setLots(Math.min(Math.max(selectedMinLots, next), Math.max(selectedMinLots, selectedMaxLots)));
+                }}
+                className="h-11 min-w-0 flex-1 rounded-lg border border-[#262626] bg-[#171717] text-center font-display text-base font-bold text-[#E2E2EA] outline-none transition focus:border-[#F0B90B]"
+              />
+              <button
+                type="button"
+                aria-label="Increase lots"
+                disabled={!selectedRound || lots >= selectedMaxLots}
+                onClick={() => setLots((l) => Math.min(selectedMaxLots, l + 1))}
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#E2E2EA] transition hover:border-[#F0B90B]/50 disabled:opacity-40"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-2 grid grid-cols-4 gap-2">
+              {[1, 2, 5, 10].map((preset) => {
+                const active = lots === preset;
+                const disabled = !selectedRound || preset > selectedMaxLots;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() =>
+                      setLots(Math.min(selectedMaxLots, Math.max(selectedMinLots, preset)))
+                    }
+                    className={`rounded-lg py-1.5 text-[10px] font-semibold transition ${
+                      active
+                        ? 'border border-[#F0B90B]/50 bg-[#171717] text-[#F0B90B]'
+                        : 'border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:border-[#F0B90B]/40 hover:text-[#F0B90B] disabled:opacity-40'
+                    }`}
+                  >
+                    {preset} Lot{preset > 1 ? 's' : ''}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3.5 text-[11px]">
+            <div className="flex justify-between gap-2">
+              <span className="text-[#9B8F79]">Calculated Shares</span>
+              <span className="font-semibold text-[#E2E2EA]">
+                {fmtNum(selectedShares)} {selectedRound?.token_symbol || ''}
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-[#9B8F79]">Subscription Fee</span>
+              <span className="font-medium text-[#3FE397]">
+                ${formatUsd(selectedFee)} {selectedFee === 0 ? '(Free)' : ''}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2 border-t border-[#262626] pt-2">
+              <span className="font-semibold text-[#E2E2EA]">Total Payable</span>
+              <span className="font-display text-base font-bold text-[#F0B90B]">
+                ${formatUsd(selectedTotal)} USDT
+              </span>
+            </div>
+          </div>
+
           <button
             type="button"
-            onClick={() => setHideBalance((v) => !v)}
-            aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-            title={hideBalance ? 'Show Balance' : 'Hide Balance'}
-            className="h-8 w-8 text-[#9B8F79] transition hover:text-[#F0B90B]"
+            onClick={handleSubscribe}
+            disabled={Boolean(subscribeValidation) || subscribing}
+            aria-busy={subscribing}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F0B90B] px-5 py-3 text-sm font-bold text-[#1a1200] transition hover:bg-[#FFD87F] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {hideBalance ? <EyeOff className="mx-auto h-4 w-4" /> : <Eye className="mx-auto h-4 w-4" />}
+            {subscribing ? (
+              <LoadingBars />
+            ) : (
+              <>
+                <CheckCircle2 className="h-4 w-4" />
+                <span className="truncate">
+                  {selectedRound ? `Buy ${selectedRound.token_symbol} Shares` : 'Select an Offering'}
+                </span>
+              </>
+            )}
           </button>
+
+          {subscribeValidation && (
+            <p className="-mt-1 text-center text-[10px] text-[#9B8F79]">{subscribeValidation}</p>
+          )}
+
+          {feedback && (
+            <div
+              className={`flex items-start gap-2 rounded-lg border p-3 text-[11px] ${
+                feedback.ok
+                  ? 'border-[#3FE397]/40 bg-[#3FE397]/10 text-[#3FE397]'
+                  : 'border-[#FF4D4D]/40 bg-[#FF4D4D]/10 text-[#FF4D4D]'
+              }`}
+            >
+              {feedback.ok ? (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              ) : (
+                <Info className="mt-0.5 h-4 w-4 shrink-0" />
+              )}
+              <span>{feedback.text}</span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-display text-base font-bold text-[#E2E2EA]">Offering Summary</h3>
+            <span className="rounded-full bg-[#3FE397]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#3FE397]">
+              {selectedRound
+                ? isOpenRound(selectedRound.status)
+                  ? 'Subscription Active'
+                  : selectedRound.status
+                : 'No Selection'}
+            </span>
+          </div>
+          <p className="text-[11px] leading-relaxed text-[#9B8F79]">
+            {selectedRound
+              ? `${
+                  selectedRound.token_name || selectedRound.token_symbol
+                } is offered through Nepefy Token Launch. Subscribe in lots with USDT; if oversubscribed, allotment is decided by the draw and unallocated funds are refunded automatically.`
+              : 'Select an offering to see its subscription summary.'}
+          </p>
+          <div className="space-y-2.5 text-[11px]">
+            <div className="flex justify-between gap-2">
+              <span className="text-[#9B8F79]">Total Offering</span>
+              <span className="font-medium text-[#E2E2EA]">
+                {selectedRound
+                  ? `${fmtNum(Number(selectedRound.total_lots || 0) * selectedLotSize)} ${selectedRound.token_symbol}`
+                  : '—'}
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-[#9B8F79]">Subscription Progress</span>
+              <span className="font-medium text-[#3FE397]">
+                {selectedRound ? `${(demandOf(selectedRound) * 100).toFixed(0)}% Subscribed` : '—'}
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-[#9B8F79]">Min / Max Allocation</span>
+              <span className="text-right font-medium text-[#E2E2EA]">
+                {selectedRound
+                  ? `${selectedMinLots} Lot ($${formatUsd(selectedMinLots * selectedPerLot)}) – ${selectedMaxLots} Lots ($${formatUsd(selectedMaxLots * selectedPerLot)})`
+                  : '—'}
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-[#9B8F79]">Allocation Method</span>
+              <span className="font-medium text-[#3FE397]">Lottery Draw</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-[#9B8F79]">Issue Size</span>
+              <span className="font-medium text-[#E2E2EA]">
+                {selectedRound ? `$${formatUsd(issueSizeOf(selectedRound), 0)}` : '—'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2 border-t border-[#262626] pt-2.5">
+              <span className="font-medium text-[#E2E2EA]">Public Listing Date</span>
+              <span className="font-display text-sm font-bold text-[#F0B90B]">
+                {selectedRound ? shortDate(selectedRound.listing_date || selectedRound.draw_date) : 'TBA'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+
+  return (
+    <div className="mx-auto w-full max-w-[540px] space-y-5 pb-10 tabular-nums lg:max-w-none">
+      {/* Hero */}
+      <section className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#9B8F79]">
+            <span>Investment</span>
+            <span>&gt;</span>
+            <span>IPO Shares</span>
+            <span>&gt;</span>
+            <span className="text-[#F0B90B]">{activeTabLabel}</span>
+          </div>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#E2E2EA] lg:text-3xl">
+            {heroTitle[tab].replace(' Offerings', '')}{' '}
+            <span className="text-[#F0B90B]">
+              {heroTitle[tab].endsWith('Offerings') ? 'Offerings' : ''}
+            </span>
+          </h1>
+          <p className="max-w-2xl text-xs text-[#9B8F79]">
+            Subscribe to token launch offerings in USDT, track allotment and manage your IPO
+            shares in one place.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleRefresh}
+            disabled={refreshing}
             aria-label="Refresh IPO data"
             title="Refresh"
-            disabled={refreshing}
-            className="h-8 w-8 text-[#9B8F79] transition hover:text-[#F0B90B] disabled:opacity-60"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#D3C5AC] transition hover:text-[#F0B90B] disabled:opacity-60"
           >
-            <RefreshCw className={`mx-auto h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
+          <div
+            role="tablist"
+            aria-label="IPO sections"
+            className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-xl border border-[#262626] bg-[#0a0a0a] p-1"
+          >
+            {tabs.map((t) => {
+              const active = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(t.key)}
+                  className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-[10.5px] font-semibold transition ${
+                    active
+                      ? 'bg-[#F0B90B] font-bold text-[#1a1200]'
+                      : 'text-[#D3C5AC] hover:text-[#E2E2EA]'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </header>
+      </section>
 
-      {/* Portfolio summary - flat stat strip */}
-      <section>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
-            Portfolio Summary
-          </h2>
-          <button
-            type="button"
-            onClick={() => setHideBalance((v) => !v)}
-            className="text-[10px] font-semibold text-[#F0B90B] transition hover:text-[#FFD87F]"
-          >
-            {hideBalance ? 'Show Balance' : 'Hide Balance'}
-          </button>
+      {/* KPI strip */}
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+            <Rocket className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <span className="text-[10px] text-[#9B8F79]">Live Offerings</span>
+            <div className="font-display text-xl font-bold text-[#E2E2EA]">
+              {liveRounds.length}{' '}
+              <span className="text-[10px] font-semibold text-[#3FE397]">Open Now</span>
+            </div>
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-x-5 gap-y-5 lg:grid-cols-4">
+        <div className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+            <Tag className="h-5 w-5" />
+          </span>
           <div className="min-w-0">
-            <div className="text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
-              Available Balance
+            <span className="text-[10px] text-[#9B8F79]">Selected Share Price</span>
+            <div className="truncate font-display text-xl font-bold text-[#E2E2EA]">
+              {selectedRound ? `$${formatUsd(Number(selectedRound.lot_price || 0))}` : '—'}{' '}
+              <span className="text-[10px] font-semibold text-[#9B8F79]">USDT</span>
             </div>
-            <div className="mt-1 truncate font-display text-lg font-bold leading-tight text-[#3FE397]">
-              {masked(`$${formatUsd(availableBalance)}`)}
-            </div>
-            <div className="mt-0.5 text-[10px] text-[#9B8F79]">Ready to Bid</div>
           </div>
+        </div>
+        <div className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+            <Layers className="h-5 w-5" />
+          </span>
           <div className="min-w-0">
-            <div className="text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
-              Locked in Bids
+            <span className="text-[10px] text-[#9B8F79]">1 Lot Size</span>
+            <div className="font-display text-xl font-bold text-[#E2E2EA]">
+              {selectedRound ? fmtNum(selectedLotSize) : '—'}{' '}
+              <span className="text-[10px] font-semibold text-[#F0B90B]">
+                (${formatUsd(selectedPerLot)})
+              </span>
             </div>
-            <div className="mt-1 truncate font-display text-lg font-bold leading-tight text-[#E2E2EA]">
-              {masked(`$${formatUsd(lockedBalance)}`)}
-            </div>
-            <div className="mt-0.5 text-[10px] text-[#F0B90B]">Escrow Secured</div>
           </div>
+        </div>
+        <div className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+            <CalendarDays className="h-5 w-5" />
+          </span>
           <div className="min-w-0">
-            <div className="text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
-              Active Bids
-            </div>
-            <div className="mt-1 truncate font-display text-lg font-bold leading-tight text-[#E2E2EA]">
-              {activeBidsCount} Bid{activeBidsCount === 1 ? '' : 's'}
-            </div>
-            <div className="mt-0.5 text-[10px] text-[#9B8F79]">Awaiting Allotment</div>
-          </div>
-          <div className="min-w-0">
-            <div className="text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
-              Total Allocated
-            </div>
-            <div className="mt-1 truncate font-display text-lg font-bold leading-tight text-[#E2E2EA]">
-              {masked(`$${formatUsd(totalAllocated)}`)}
-            </div>
-            <div className="mt-0.5 text-[10px] text-[#3FE397]">
-              {winRatePct !== null ? `Win Rate: ${winRatePct.toFixed(0)}%` : 'No settled draws yet'}
+            <span className="text-[10px] text-[#9B8F79]">Subscription Period</span>
+            <div className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+              {selectedRound
+                ? `${shortDate(selectedRound.start_at)} – ${shortDate(
+                    selectedRound.end_at || selectedRound.draw_date
+                  )}`
+                : 'TBA'}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Tabs - underline style */}
-      <div
-        role="tablist"
-        aria-label="IPO sections"
-        className="no-scrollbar flex items-center gap-5 overflow-x-auto border-b border-[#1f1f1f]"
-      >
-        {tabs.map((t) => {
-          const active = tab === t.key;
-          return (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTab(t.key)}
-              className={`relative shrink-0 whitespace-nowrap pb-3 text-[11px] font-bold transition lg:text-xs ${
-                active ? 'text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
-              }`}
-            >
-              {t.label}
-              {typeof t.badge === 'number' && t.badge > 0 && (
-                <span
-                  className={`ml-1 text-[9px] font-extrabold ${
-                    active ? 'text-[#F0B90B]' : 'text-[#D3C5AC]'
-                  }`}
-                >
-                  {t.badge}
-                </span>
-              )}
-              {active && (
-                <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[#F0B90B]" />
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {(tab === 'open' || tab === 'overview') &&
+        renderWorkspace(
+          workspaceRounds,
+          tab === 'overview' ? 'All IPO Offerings' : 'All Live IPO Shares'
+        )}
 
-      {/* Tab panels */}
-      <div>
-        {tab === 'open' && (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-4 lg:col-span-8">
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B8F79]" />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search IPOs by name or ticker..."
-                    aria-label="Search IPOs"
-                    className="w-full rounded-full border border-[#262626] bg-transparent py-2 pl-10 pr-4 text-xs text-[#E2E2EA] placeholder-[#9B8F79] outline-none transition focus:border-[#F0B90B]/50"
-                  />
-                </div>
-                <div className="flex items-center gap-3">
-                  {filterPills.map((pill) => {
-                    const active = filter === pill.key;
-                    return (
-                      <button
-                        key={pill.key}
-                        type="button"
-                        onClick={() => setFilter(pill.key)}
-                        className={`whitespace-nowrap text-[11px] font-semibold transition ${
-                          active
-                            ? 'text-[#F0B90B]'
-                            : 'text-[#9B8F79] hover:text-[#E2E2EA]'
-                        }`}
-                      >
-                        {pill.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {filteredRounds.length === 0 ? (
-                <p className="py-6 text-xs text-[#9B8F79]">
-                  {marketRounds.length === 0
-                    ? 'No live or upcoming IPOs right now. New offerings will appear here once launched.'
-                    : 'No matching IPOs found in Open Market.'}
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  {filteredRounds.map((r) => {
-                    const open = isOpenRound(r.status);
-                    const lotSize = lotSizeOf(r);
-                    const perLot = perLotPriceOf(r);
-                    const minLots = minLotsOf(r);
-                    const maxLots =
-                      r.max_lots && Number(r.max_lots) >= minLots
-                        ? Math.floor(Number(r.max_lots))
-                        : Math.max(minLots, Number(r.total_lots || 0) - Number(r.sold_lots || 0));
-                    const demand = demandOf(r);
-                    const progressPct = Math.min(100, Math.max(0, Math.round(demand * 100)));
-                    const targetIso = open ? r.end_at || r.draw_date : r.start_at || null;
-                    const targetMs = targetIso ? Date.parse(targetIso) : NaN;
-                    const countdownLabel = Number.isFinite(targetMs)
-                      ? targetMs <= now
-                        ? open
-                          ? 'Closing'
-                          : 'Starting soon'
-                        : formatCountdown(targetMs, now)
-                      : open
-                        ? 'Live'
-                        : 'Upcoming';
-                    const code = (r.token_symbol || 'IPO').slice(0, 2).toUpperCase();
-
-                    return (
-                      <article
-                        key={r.id}
-                        className="rounded-2xl border border-[#1f1f1f] bg-[#0a0a0a] p-4 transition hover:border-[#F0B90B]/30"
-                      >
-                        <div className="flex items-start justify-between gap-2.5">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#F0B90B]/25 bg-[#0d0d0d] font-display text-xs font-extrabold text-[#F0B90B]">
-                              {r.logo_url ? (
-                                <img
-                                  src={r.logo_url}
-                                  alt={r.token_name || r.token_symbol}
-                                  className="h-full w-full object-cover"
-                                />
-                              ) : (
-                                code
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
-                                  {r.token_name || r.token_symbol}
-                                </h3>
-                                <span className="shrink-0 text-[9px] font-bold text-[#9B8F79]">
-                                  {r.token_symbol}
-                                </span>
-                              </div>
-                              <div className="mt-0.5 flex items-center gap-1.5 text-[10px]">
-                                <span
-                                  className={`font-bold uppercase tracking-wide ${
-                                    open ? 'text-[#F0B90B]' : 'text-[#3FE397]'
-                                  }`}
-                                >
-                                  {open ? 'Live' : isUpcomingRound(r.status) ? 'Upcoming' : r.status}
-                                </span>
-                                <span className="h-1 w-1 rounded-full bg-[#262626]" />
-                                <span className="truncate text-[#9B8F79]">Token Launch</span>
-                              </div>
-                            </div>
-                          </div>
-                          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-[10px] font-semibold text-[#9B8F79]">
-                            <Clock className="h-3 w-3" />
-                            {countdownLabel}
-                          </span>
-                        </div>
-
-                        <div className="mt-3 grid grid-cols-3 divide-x divide-[#1f1f1f] border-y border-[#1f1f1f] py-2.5 text-[11px]">
-                          <div className="min-w-0 pr-2">
-                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
-                              Issue Price
-                            </div>
-                            <div className="mt-0.5 font-bold text-[#F0B90B]">
-                              ${formatUsd(Number(r.lot_price || 0))}
-                            </div>
-                          </div>
-                          <div className="min-w-0 px-2">
-                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
-                              Min / Max Bid
-                            </div>
-                            <div className="mt-0.5 truncate font-bold text-[#E2E2EA]">
-                              {moneyShort(minLots * perLot)} - {moneyShort(maxLots * perLot)}
-                            </div>
-                          </div>
-                          <div className="min-w-0 pl-2">
-                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
-                              Lot Size
-                            </div>
-                            <div className="mt-0.5 font-bold text-[#E2E2EA]">
-                              {fmtNum(lotSize)} Shares
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mt-3">
-                          <div className="flex items-center justify-between text-[10px]">
-                            <span className="text-[#9B8F79]">Subscription</span>
-                            <span className="font-bold text-[#F0B90B]">
-                              {demand.toFixed(2)}x
+      {tab === 'upcoming' && (
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
+          <div className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-6 lg:col-span-7">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#E2E2EA]">Upcoming Offerings</h2>
+              <p className="text-[11px] text-[#9B8F79]">
+                Announced offerings waiting to open for subscription.
+              </p>
+            </div>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B8F79]" />
+              <input
+                type="text"
+                value={upcomingSearch}
+                onChange={(e) => setUpcomingSearch(e.target.value)}
+                placeholder="Search upcoming offerings..."
+                aria-label="Search upcoming offerings"
+                className="w-full rounded-full border border-[#262626] bg-transparent py-2 pl-10 pr-4 text-xs text-[#E2E2EA] placeholder-[#9B8F79] outline-none transition focus:border-[#F0B90B]/50"
+              />
+            </div>
+            {filteredUpcoming.length === 0 ? (
+              <p className="py-8 text-center text-xs text-[#9B8F79]">
+                {upcomingRounds.length === 0
+                  ? 'No upcoming offerings announced yet.'
+                  : 'No upcoming offerings match your search.'}
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {filteredUpcoming.map((r) => {
+                  const reminded = Boolean(reminders[r.id]);
+                  return (
+                    <article
+                      key={r.id}
+                      className="flex flex-col justify-between gap-3 rounded-xl border border-[#262626] bg-[#0a0a0a] p-4"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                              {r.token_name || r.token_symbol}
+                            </h3>
+                            <span className="text-[9px] font-bold text-[#9B8F79]">
+                              {r.token_symbol}
                             </span>
                           </div>
-                          <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-[#1f1f1f]">
-                            <div
-                              className="h-full rounded-full bg-[#F0B90B] transition-all duration-500"
-                              style={{ width: `${progressPct}%` }}
-                            />
+                          <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-[#60A5FA]">
+                            Upcoming
+                          </p>
+                        </div>
+                        <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold text-[#60A5FA]">
+                          {r.start_at && Date.parse(r.start_at) <= now
+                            ? 'Opening soon'
+                            : `Opens ${shortDate(r.start_at)}`}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 divide-x divide-[#1f1f1f] border-y border-[#1f1f1f] py-2.5 text-[11px]">
+                        <div className="min-w-0 pr-2">
+                          <div className="text-[9px] uppercase text-[#9B8F79]">Issue Price</div>
+                          <div className="mt-0.5 font-bold text-[#F0B90B]">
+                            ${formatUsd(Number(r.lot_price || 0))}
                           </div>
                         </div>
-
-                        <div className="mt-3 flex items-center justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setDetailRound(r)}
-                            className="text-[11px] font-semibold text-[#9B8F79] transition hover:text-[#E2E2EA]"
-                          >
-                            View details
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!open}
-                            onClick={() => {
-                              if (open) setApplyRound(r);
-                            }}
-                            className={`rounded-lg px-4 py-2 font-display text-[11px] font-bold transition ${
-                              open
-                                ? 'bg-[#F0B90B] text-[#1a1200] hover:bg-[#FFD87F] active:scale-[0.98]'
-                                : 'cursor-not-allowed text-[#9B8F79]'
-                            }`}
-                          >
-                            {open
-                              ? 'Apply Now'
-                              : r.start_at && Date.parse(r.start_at) <= now
-                                ? 'Opening Soon'
-                                : `Opens ${shortDate(r.start_at)}`}
-                          </button>
+                        <div className="min-w-0 px-2">
+                          <div className="text-[9px] uppercase text-[#9B8F79]">Issue Size</div>
+                          <div className="mt-0.5 truncate font-bold text-[#E2E2EA]">
+                            ${formatUsd(issueSizeOf(r), 0)}
+                          </div>
                         </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            <aside className="hidden space-y-6 lg:sticky lg:top-6 lg:col-span-4 lg:block">
-              <section className="border-t border-[#1f1f1f] pt-5">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
-                    IPO Market Pulse
-                  </h2>
-                  <span className={`text-[10px] font-bold ${pulse.tone}`}>{pulse.sentiment}</span>
-                </div>
-                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4">
-                  <div>
-                    <dt className="text-[10px] text-[#9B8F79]">Open Issue Size</dt>
-                    <dd className="mt-0.5 font-display text-base font-bold text-[#F0B90B]">
-                      ${formatUsd(pulse.issueSize, 0)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] text-[#9B8F79]">Avg Subscription</dt>
-                    <dd className="mt-0.5 font-display text-base font-bold text-[#3FE397]">
-                      {pulse.avgSub.toFixed(2)}x
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] text-[#9B8F79]">Live Offerings</dt>
-                    <dd className="mt-0.5 font-display text-base font-bold text-[#E2E2EA]">
-                      {pulse.count}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] text-[#9B8F79]">Upcoming Pipeline</dt>
-                    <dd className="mt-0.5 font-display text-base font-bold text-[#60A5FA]">
-                      {upcomingRounds.length}
-                    </dd>
-                  </div>
-                </dl>
-                <p className="mt-3 text-[11px] leading-relaxed text-[#9B8F79]">
-                  Subscription ratio is computed from lots sold against total lots across live
-                  offerings.
-                </p>
-              </section>
-
-              <section className="border-t border-[#1f1f1f] pt-5">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
-                    Market Calendar
-                  </h2>
-                  <span className="text-[10px] font-semibold text-[#F0B90B]">
-                    {calendarEvents.length} event{calendarEvents.length === 1 ? '' : 's'}
-                  </span>
-                </div>
-                {calendarEvents.length === 0 ? (
-                  <p className="mt-3 text-xs text-[#9B8F79]">No scheduled IPO dates yet.</p>
-                ) : (
-                  <div className="mt-4 space-y-3.5">
-                    {calendarEvents.map((e, i) => (
-                      <div key={e.key} className="flex gap-3">
-                        <div className="flex flex-col items-center">
-                          <span className={`mt-1 h-2 w-2 rounded-full ${e.dot}`} />
-                          {i < calendarEvents.length - 1 && (
-                            <span className="my-1 w-px flex-1 bg-[#1f1f1f]" />
-                          )}
-                        </div>
-                        <div className="min-w-0 pb-1">
-                          <div className="text-xs font-semibold text-[#E2E2EA]">{e.label}</div>
-                          <div className="truncate text-[11px] text-[#9B8F79]">
-                            {e.name} • {shortDate(e.date)}
+                        <div className="min-w-0 pl-2">
+                          <div className="text-[9px] uppercase text-[#9B8F79]">Lot Size</div>
+                          <div className="mt-0.5 font-bold text-[#E2E2EA]">
+                            {fmtNum(lotSizeOf(r))}
                           </div>
                         </div>
                       </div>
-                    ))}
+                      <button
+                        type="button"
+                        onClick={() => toggleReminder(r)}
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-[11px] font-bold transition ${
+                          reminded
+                            ? 'border border-[#3FE397]/40 text-[#3FE397]'
+                            : 'bg-[#F0B90B] text-[#1a1200] hover:bg-[#FFD87F]'
+                        }`}
+                      >
+                        {reminded ? <BellRing className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
+                        {reminded ? 'Reminder Set' : 'Notify Me'}
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <aside className="space-y-4 lg:sticky lg:top-6 lg:col-span-5">
+            <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-sm font-bold text-[#E2E2EA]">Upcoming Pipeline</h2>
+                <span className="text-[10px] font-bold text-[#60A5FA]">Announced</span>
+              </div>
+              <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4">
+                <div>
+                  <dt className="text-[10px] text-[#9B8F79]">Total Pipeline Size</dt>
+                  <dd className="mt-0.5 font-display text-base font-bold text-[#F0B90B]">
+                    ${formatUsd(
+                      upcomingRounds.reduce((sum, r) => sum + issueSizeOf(r), 0),
+                      0
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[10px] text-[#9B8F79]">Your Reminders</dt>
+                  <dd className="mt-0.5 font-display text-base font-bold text-[#60A5FA]">
+                    {Object.values(reminders).filter(Boolean).length} Set
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-3 text-[11px] leading-relaxed text-[#9B8F79]">
+                Reminders are stored on this device. Subscription opens at the announced start
+                date.
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-5">
+              <h2 className="font-display text-sm font-bold text-[#E2E2EA]">Pre-IPO Checklist</h2>
+              <ul className="mt-3 space-y-2.5 text-xs text-[#D3C5AC]">
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
+                  <span>Keep enough USD balance for the lot price plus the network fee.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
+                  <span>Review the minimum and maximum lots allowed for each offering.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
+                  <span>Check Draw &amp; Results after the allotment date for the outcome.</span>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </section>
+      )}
+
+      {tab === 'draw' && (
+        <div className="space-y-5">
+          <section className="rounded-xl border border-[#F0B90B]/30 bg-[#0d0d0d] p-4 sm:p-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-xl">
+                <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#E2E2EA]">
+                  <Search className="h-5 w-5 text-[#F0B90B]" />
+                  BO ID Allotment Checker
+                </h2>
+                <p className="mt-1 text-[11px] text-[#9B8F79]">
+                  Enter your Account / BO ID to verify allotment, allocated amount and pending
+                  draws.
+                </p>
+              </div>
+              <div className="w-full lg:w-[440px]">
+                <div className="flex gap-2.5">
+                  <input
+                    type="text"
+                    value={boInput}
+                    onChange={(e) => setBoInput(e.target.value)}
+                    placeholder="Enter Account / BO ID"
+                    aria-label="Account or BO ID"
+                    className="min-w-0 flex-1 rounded-xl border border-[#F0B90B]/30 bg-[#0a0a0a] px-4 py-2.5 font-mono text-xs text-[#E2E2EA] outline-none transition focus:border-[#F0B90B]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleBoCheck}
+                    className="shrink-0 rounded-xl bg-[#F0B90B] px-5 py-2.5 text-xs font-bold text-[#1a1200] transition hover:bg-[#FFD87F]"
+                  >
+                    Check Result
+                  </button>
+                </div>
+                {boBanner && (
+                  <div className="mt-3 rounded-xl border border-[#F0B90B]/30 bg-[#0a0a0a] p-3 text-[11px] leading-relaxed text-[#E2E2EA]">
+                    <span className="font-bold text-[#F0B90B]">Verified:</span> Account{' '}
+                    <span className="font-mono">{accountId}</span> has{' '}
+                    <strong>{boBanner.allocatedLots}</strong> allocated lot
+                    {boBanner.allocatedLots === 1 ? '' : 's'} worth{' '}
+                    <span className="font-semibold text-[#F0B90B]">
+                      ${formatUsd(boBanner.allocatedUsd)}
+                    </span>{' '}
+                    and <strong>{boBanner.pendingDraws}</strong> pending draw
+                    {boBanner.pendingDraws === 1 ? '' : 's'}.
                   </div>
                 )}
-              </section>
-            </aside>
-          </div>
-        )}
+              </div>
+            </div>
+          </section>
 
-        {tab === 'upcoming' && (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-4 lg:col-span-8">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B8F79]" />
-                <input
-                  type="text"
-                  value={upcomingSearch}
-                  onChange={(e) => setUpcomingSearch(e.target.value)}
-                  placeholder="Search upcoming IPOs by name or ticker..."
-                  aria-label="Search upcoming IPOs"
-                  className="w-full rounded-full border border-[#262626] bg-transparent py-2 pl-10 pr-4 text-xs text-[#E2E2EA] placeholder-[#9B8F79] outline-none transition focus:border-[#F0B90B]/50"
-                />
+          {resultGroups.length === 0 ? (
+            <p className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
+              No draw results yet. Apply for an open IPO to enter the allotment draw.
+            </p>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                {resultGroups.map((g) => (
+                  <article
+                    key={g.roundId}
+                    className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-4"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                          {g.name}
+                        </h3>
+                        <p className="mt-0.5 text-[10px] text-[#9B8F79]">
+                          Draw: {shortDate(g.drawDate)}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 whitespace-nowrap text-[10px] font-bold ${
+                          g.kind === 'loss' ? 'text-[#9B8F79]' : 'text-[#F0B90B]'
+                        }`}
+                      >
+                        {g.outcome}
+                      </span>
+                    </div>
+                    <dl className="mt-3 space-y-1.5 text-[11px]">
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#9B8F79]">Applied</dt>
+                        <dd className="font-semibold text-[#E2E2EA]">
+                          {fmtNum(g.appliedShares)} Sh
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#9B8F79]">Allocated</dt>
+                        <dd className="font-semibold text-[#F0B90B]">
+                          {g.hasPending && !g.hasWin ? 'Pending' : `$${formatUsd(g.allocatedAmount)}`}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#9B8F79]">Refund</dt>
+                        <dd className="font-semibold text-[#3FE397]">
+                          {g.hasPending && !g.hasLoss ? 'Pending' : `$${formatUsd(g.refundAmount)}`}
+                        </dd>
+                      </div>
+                    </dl>
+                  </article>
+                ))}
               </div>
 
-              {filteredUpcoming.length === 0 ? (
-                <p className="py-6 text-xs text-[#9B8F79]">
-                  {upcomingRounds.length === 0
-                    ? 'No upcoming IPOs announced yet. New offerings will appear here.'
-                    : 'No upcoming IPOs match your search.'}
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  {filteredUpcoming.map((r) => {
-                    const code = (r.token_symbol || 'IPO').slice(0, 2).toUpperCase();
-                    const reminded = Boolean(reminders[r.id]);
+              <div className="overflow-x-auto rounded-xl border border-[#262626] bg-[#0d0d0d]">
+                <table className="w-full min-w-[820px] text-left">
+                  <thead>
+                    <tr className="border-b border-[#262626] text-[9px] font-bold uppercase tracking-wide text-[#9B8F79]">
+                      <th className="px-4 py-3">Company</th>
+                      <th className="px-4 py-3">Draw Date</th>
+                      <th className="px-4 py-3">Applied</th>
+                      <th className="px-4 py-3">Allocated</th>
+                      <th className="px-4 py-3">Refund</th>
+                      <th className="px-4 py-3 text-right">Outcome</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#1a1a1a] text-xs">
+                    {resultGroups.map((g) => (
+                      <tr key={g.roundId}>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <div className="font-display font-bold text-[#E2E2EA]">{g.name}</div>
+                          <div className="text-[10px] text-[#9B8F79]">{g.symbol || 'IPO'}</div>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-[#9B8F79]">
+                          {shortDate(g.drawDate)}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-[#E2E2EA]">
+                          {fmtNum(g.appliedShares)} Sh
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#F0B90B]">
+                          {g.hasPending && !g.hasWin ? 'Pending' : `$${formatUsd(g.allocatedAmount)}`}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#3FE397]">
+                          {g.hasPending && !g.hasLoss ? 'Pending' : `$${formatUsd(g.refundAmount)}`}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right text-[10px] font-bold text-[#D3C5AC]">
+                          {g.outcome}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {tab === 'ended' && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-5">
+              <div className="text-[10px] uppercase tracking-wide text-[#9B8F79]">
+                Average Est. Return
+              </div>
+              <div
+                className={`mt-0.5 font-display text-2xl font-extrabold ${
+                  avgEndedReturn === null
+                    ? 'text-[#E2E2EA]'
+                    : avgEndedReturn >= 0
+                      ? 'text-[#3FE397]'
+                      : 'text-[#FF4D4D]'
+                }`}
+              >
+                {avgEndedReturn === null
+                  ? '—'
+                  : `${avgEndedReturn >= 0 ? '+' : ''}${avgEndedReturn.toFixed(1)}%`}
+              </div>
+              <div className="mt-0.5 text-[10px] text-[#9B8F79]">Across completed offerings</div>
+            </div>
+            <div className="rounded-xl border border-[#F0B90B]/30 bg-[#0d0d0d] p-4 sm:p-5">
+              <div className="text-[10px] uppercase tracking-wide text-[#9B8F79]">Best Performer</div>
+              <div className="mt-0.5 font-display text-2xl font-extrabold text-[#F0B90B]">
+                {bestEnded
+                  ? `${gainPctOf(bestEnded) >= 0 ? '+' : ''}${gainPctOf(bestEnded).toFixed(1)}%`
+                  : '—'}
+              </div>
+              <div className="mt-0.5 truncate text-[10px] text-[#9B8F79]">
+                {bestEnded ? bestEnded.token_name || bestEnded.token_symbol : 'No settled offerings'}
+              </div>
+            </div>
+            <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-5">
+              <div className="text-[10px] uppercase tracking-wide text-[#9B8F79]">
+                Total Listed IPOs
+              </div>
+              <div className="mt-0.5 font-display text-2xl font-extrabold text-[#E2E2EA]">
+                {endedRounds.length}
+              </div>
+              <div className="mt-0.5 text-[10px] text-[#3FE397]">
+                {positiveEndedCount} positive return{positiveEndedCount === 1 ? '' : 's'}
+              </div>
+            </div>
+          </div>
+
+          {endedRounds.length === 0 ? (
+            <p className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
+              No ended IPOs yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-[#262626] bg-[#0d0d0d]">
+              <table className="w-full min-w-[900px] text-left">
+                <thead>
+                  <tr className="border-b border-[#262626] text-[9px] font-bold uppercase tracking-wide text-[#9B8F79]">
+                    <th className="px-4 py-3">Company</th>
+                    <th className="px-4 py-3">Symbol</th>
+                    <th className="px-4 py-3">Issue Price</th>
+                    <th className="px-4 py-3">Win Payout</th>
+                    <th className="px-4 py-3">Subscribed</th>
+                    <th className="px-4 py-3">Winning #</th>
+                    <th className="px-4 py-3 text-right">Est. Return</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#1a1a1a] text-xs">
+                  {endedRounds.map((r) => {
+                    const gain = gainPctOf(r);
+                    const isPos = gain >= 0;
                     return (
-                      <article
-                        key={r.id}
-                        className="rounded-2xl border border-[#1f1f1f] bg-[#0a0a0a] p-4 transition hover:border-[#60A5FA]/30"
-                      >
-                        <div className="flex items-start justify-between gap-2.5">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#60A5FA]/25 bg-[#0d0d0d] font-display text-xs font-extrabold text-[#60A5FA]">
-                              {r.logo_url ? (
-                                <img
-                                  src={r.logo_url}
-                                  alt={r.token_name || r.token_symbol}
-                                  className="h-full w-full object-cover"
-                                />
-                              ) : (
-                                code
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
-                                  {r.token_name || r.token_symbol}
-                                </h3>
-                                <span className="shrink-0 text-[9px] font-bold text-[#9B8F79]">
-                                  {r.token_symbol}
-                                </span>
-                              </div>
-                              <div className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-[#60A5FA]">
-                                Upcoming
-                              </div>
-                            </div>
-                          </div>
-                          <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold text-[#60A5FA]">
-                            {r.start_at && Date.parse(r.start_at) <= now
-                              ? 'Opening soon'
-                              : `Opens ${shortDate(r.start_at)}`}
-                          </span>
-                        </div>
-
-                        <div className="mt-3 grid grid-cols-3 divide-x divide-[#1f1f1f] border-y border-[#1f1f1f] py-2.5 text-[11px]">
-                          <div className="min-w-0 pr-2">
-                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
-                              Issue Price
-                            </div>
-                            <div className="mt-0.5 font-bold text-[#F0B90B]">
-                              ${formatUsd(Number(r.lot_price || 0))}
-                            </div>
-                          </div>
-                          <div className="min-w-0 px-2">
-                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
-                              Issue Size
-                            </div>
-                            <div className="mt-0.5 truncate font-bold text-[#E2E2EA]">
-                              ${formatUsd(issueSizeOf(r), 0)}
-                            </div>
-                          </div>
-                          <div className="min-w-0 pl-2">
-                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
-                              Lot Size
-                            </div>
-                            <div className="mt-0.5 font-bold text-[#E2E2EA]">
-                              {fmtNum(lotSizeOf(r))} Shares
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mt-3 flex items-center justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setDetailRound(r)}
-                            className="text-[11px] font-semibold text-[#9B8F79] transition hover:text-[#E2E2EA]"
-                          >
-                            View details
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => toggleReminder(r)}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 font-display text-[11px] font-bold transition ${
-                              reminded
-                                ? 'border border-[#3FE397]/40 text-[#3FE397]'
-                                : 'bg-[#F0B90B] text-[#1a1200] hover:bg-[#FFD87F]'
+                      <tr key={r.id}>
+                        <td className="whitespace-nowrap px-4 py-3 font-display font-bold text-[#E2E2EA]">
+                          {r.token_name || r.token_symbol}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-[#D3C5AC]">
+                          {r.token_symbol}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-[#E2E2EA]">
+                          ${formatUsd(Number(r.lot_price || 0))}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-[#E2E2EA]">
+                          ${formatUsd(Number(r.projected_win_payout || 0))}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#F0B90B]">
+                          {demandOf(r).toFixed(2)}x
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-[#9B8F79]">
+                          {r.winning_number || '—'}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <span
+                            className={`font-display text-[11px] font-extrabold ${
+                              isPos ? 'text-[#3FE397]' : 'text-[#FF4D4D]'
                             }`}
                           >
-                            {reminded ? (
-                              <BellRing className="h-3.5 w-3.5" />
-                            ) : (
-                              <Bell className="h-3.5 w-3.5" />
-                            )}
-                            {reminded ? 'Reminder Set' : 'Notify Me'}
-                          </button>
-                        </div>
-                      </article>
+                            {isPos ? '+' : ''}
+                            {gain.toFixed(1)}%
+                          </span>
+                        </td>
+                      </tr>
                     );
                   })}
-                </div>
-              )}
+                </tbody>
+              </table>
             </div>
+          )}
+        </div>
+      )}
 
-            <aside className="hidden space-y-6 lg:sticky lg:top-6 lg:col-span-4 lg:block">
-              <section className="border-t border-[#1f1f1f] pt-5">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
-                    Upcoming Pipeline
-                  </h2>
-                  <span className="text-[10px] font-bold text-[#60A5FA]">Announced</span>
-                </div>
-                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4">
-                  <div>
-                    <dt className="text-[10px] text-[#9B8F79]">Total Pipeline Size</dt>
-                    <dd className="mt-0.5 font-display text-base font-bold text-[#F0B90B]">
-                      ${formatUsd(
-                        upcomingRounds.reduce((sum, r) => sum + issueSizeOf(r), 0),
-                        0
-                      )}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] text-[#9B8F79]">Your Reminders</dt>
-                    <dd className="mt-0.5 font-display text-base font-bold text-[#60A5FA]">
-                      {remindedCount} Set
-                    </dd>
-                  </div>
-                </dl>
-                <p className="mt-3 text-[11px] leading-relaxed text-[#9B8F79]">
-                  Set a reminder on any upcoming IPO to keep track of its opening date. Reminders
-                  are stored on this device.
-                </p>
-              </section>
-
-              <section className="border-t border-[#1f1f1f] pt-5">
-                <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
-                  Pre-IPO Checklist
-                </h2>
-                <ul className="mt-3 space-y-2.5 text-xs text-[#D3C5AC]">
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
-                    <span>Keep enough USD balance for the lot price plus the network fee.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
-                    <span>Review the minimum and maximum lots allowed for each offering.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
-                    <span>Check Draw &amp; Results after the allotment date for the outcome.</span>
-                  </li>
-                </ul>
-              </section>
-            </aside>
-          </div>
-        )}
-
-        {tab === 'mybid' && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#1f1f1f] pb-4">
-              <div className="min-w-0">
-                <h2 className="font-display text-base font-bold text-[#E2E2EA]">My Bids</h2>
-                <p className="mt-0.5 text-xs text-[#9B8F79]">
-                  Track your IPO applications, locked amounts and allotment outcomes.
-                </p>
-              </div>
-              <span className="truncate font-mono text-[10px] text-[#9B8F79]">
-                BO ID <span className="font-semibold text-[#D3C5AC]">{accountId}</span>
+      {(tab === 'open' || tab === 'overview') && (
+        <section className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-6">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#E2E2EA]">
+                My Live IPO Subscriptions
+              </h2>
+              <p className="text-[11px] text-[#9B8F79]">
+                Track your active orders across all IPO offerings.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setBidFilter('ALL')}
+                className={`rounded-full px-3 py-1 text-[10px] font-bold transition ${
+                  bidFilter === 'ALL'
+                    ? 'bg-[#F0B90B] text-[#1a1200]'
+                    : 'border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:text-[#F0B90B]'
+                }`}
+              >
+                All
+              </button>
+              {subscriptionSymbols.map((sym) => (
+                <button
+                  key={sym}
+                  type="button"
+                  onClick={() => setBidFilter(sym)}
+                  className={`rounded-full px-3 py-1 text-[10px] font-bold transition ${
+                    bidFilter === sym
+                      ? 'bg-[#F0B90B] text-[#1a1200]'
+                      : 'border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:text-[#F0B90B]'
+                  }`}
+                >
+                  {sym}
+                </button>
+              ))}
+              <span className="rounded-full border border-[#262626] bg-[#0a0a0a] px-3 py-1 text-[10px] text-[#9B8F79]">
+                Total:{' '}
+                <strong className="text-[#F0B90B]">
+                  {masked(`$${formatUsd(totalCommitted)}`)}
+                </strong>
               </span>
             </div>
+          </div>
 
-            <div className="flex items-center gap-4">
-              {(
-                [
-                  { key: 'ALL', label: 'All' },
-                  { key: 'PENDING', label: 'Pending' },
-                  { key: 'ALLOCATED', label: 'Allocated' },
-                  { key: 'REFUNDED', label: 'Refunded' },
-                ] as { key: BidFilter; label: string }[]
-              ).map((pill) => {
-                const active = bidFilter === pill.key;
-                return (
-                  <button
-                    key={pill.key}
-                    type="button"
-                    onClick={() => setBidFilter(pill.key)}
-                    className={`whitespace-nowrap text-[11px] font-semibold transition ${
-                      active ? 'text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
-                    }`}
-                  >
-                    {pill.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {groupedBids.length === 0 ? (
-              <div className="py-6 text-xs text-[#9B8F79]">
-                <p>You have no IPO bids yet.</p>
-                <button
-                  type="button"
-                  onClick={() => setTab('open')}
-                  className="mt-3 text-[11px] font-bold text-[#F0B90B] transition hover:text-[#FFD87F]"
-                >
-                  Browse Open Market
-                </button>
-              </div>
-            ) : filteredBids.length === 0 ? (
-              <p className="py-6 text-xs text-[#9B8F79]">No bids found under this filter.</p>
-            ) : (
-              <>
-                <div className="hidden overflow-x-auto lg:block">
-                  <table className="w-full min-w-[960px] text-left">
-                    <thead>
-                      <tr className="border-b border-[#262626] text-[9px] font-bold uppercase tracking-wide text-[#9B8F79]">
-                        <th className="py-3 pr-4">Bid ID</th>
-                        <th className="px-4 py-3">Company</th>
-                        <th className="px-4 py-3">BO ID</th>
-                        <th className="px-4 py-3">Applied</th>
-                        <th className="px-4 py-3">Shares</th>
-                        <th className="px-4 py-3">Price</th>
-                        <th className="px-4 py-3">Locked</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="py-3 pl-4 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#1a1a1a] text-xs">
-                      {filteredBids.map((g) => {
-                        const company =
-                          g.round?.token_name ||
-                          g.tickets[0]?.token_name ||
-                          g.round?.token_symbol ||
-                          g.tickets[0]?.token_symbol ||
-                          'IPO';
-                        const symbol = g.round?.token_symbol || g.tickets[0]?.token_symbol || '—';
-                        const meta = bidStatusMeta(g.result);
-                        return (
-                          <tr key={g.key} className="transition hover:bg-white/[0.02]">
-                            <td className="whitespace-nowrap py-3 pr-4 font-mono text-[#D3C5AC]">
-                              {g.bidId}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3">
-                              <div className="font-display font-bold text-[#E2E2EA]">{company}</div>
-                              <div className="text-[10px] text-[#9B8F79]">{symbol}</div>
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 font-mono text-[#D3C5AC]">
-                              {accountId}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-[#9B8F79]">
-                              {formatDateTime(g.createdAt)}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3">
-                              <span className="font-semibold text-[#E2E2EA]">
-                                {fmtNum(g.shares)} Sh
-                              </span>
-                              <span className="text-[10px] text-[#9B8F79]"> ({g.lots} Lots)</span>
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-[#E2E2EA]">
-                              ${formatUsd(g.pricePerShare)}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 font-display font-bold text-[#F0B90B]">
-                              ${formatUsd(g.principal + g.fee)}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3">
-                              <span
-                                className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${meta.cls}`}
-                              >
-                                {meta.label}
-                              </span>
-                            </td>
-                            <td className="py-3 pl-4 text-right">
-                              <button
-                                type="button"
-                                onClick={() => setTab('draw')}
-                                className="text-[11px] font-semibold text-[#9B8F79] transition hover:text-[#F0B90B]"
-                              >
-                                {g.result === 'PENDING' ? 'Track Draw' : 'View Result'}
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="space-y-3 lg:hidden">
-                  {filteredBids.map((g) => {
-                    const company =
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#262626] text-[9px] font-bold uppercase tracking-wide text-[#9B8F79]">
+                  <th className="py-3 pr-4">Order ID</th>
+                  <th className="px-4 py-3">IPO Offering</th>
+                  <th className="px-4 py-3">Lots</th>
+                  <th className="px-4 py-3">Shares</th>
+                  <th className="px-4 py-3">Amount (USDT)</th>
+                  <th className="px-4 py-3">Date</th>
+                  <th className="py-3 pl-4 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1a1a1a] text-xs">
+                {filteredSubscriptions.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-8 text-center text-[#9B8F79]">
+                      {groupedBids.length === 0
+                        ? 'No IPO subscriptions yet. Buy shares from a live offering above.'
+                        : 'No subscriptions under this filter.'}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredSubscriptions.map((g) => {
+                    const meta = bidStatusMeta(g.result);
+                    const name =
                       g.round?.token_name ||
                       g.tickets[0]?.token_name ||
                       g.round?.token_symbol ||
                       g.tickets[0]?.token_symbol ||
                       'IPO';
                     const symbol = g.round?.token_symbol || g.tickets[0]?.token_symbol || '';
-                    const meta = bidStatusMeta(g.result);
-                    const ticketNumbers = g.tickets.flatMap((t) => t.ticket_numbers || []);
-
                     return (
-                      <article
-                        key={g.key}
-                        className="rounded-2xl border border-[#1f1f1f] bg-[#0a0a0a] p-4"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
-                              {company}
-                              {symbol && (
-                                <span className="ml-1.5 text-[10px] font-semibold text-[#9B8F79]">
-                                  {symbol}
-                                </span>
-                              )}
-                            </h3>
-                            <p className="mt-0.5 truncate text-[10px] text-[#9B8F79]">
-                              {g.bidId} • {formatDateTime(g.createdAt)}
-                            </p>
+                      <tr key={g.key} className="transition hover:bg-white/[0.02]">
+                        <td className="whitespace-nowrap py-3.5 pr-4 font-medium text-[#E2E2EA]">
+                          #{g.bidId}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5">
+                          <div className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-[#F0B90B]" />
+                            <span className="font-medium text-[#E2E2EA]">{name}</span>
+                            <span className="rounded bg-[#171717] px-1.5 py-0.5 text-[9px] font-bold text-[#D3C5AC]">
+                              {symbol}
+                            </span>
                           </div>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-[#E2E2EA]">
+                          {g.lots} Lot{g.lots === 1 ? '' : 's'}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-[#E2E2EA]">
+                          {fmtNum(g.shares)} {symbol}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 font-medium text-[#F0B90B]">
+                          ${formatUsd(g.principal + g.fee)}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-[#9B8F79]">
+                          {formatDateTime(g.createdAt)}
+                        </td>
+                        <td className="whitespace-nowrap py-3.5 pl-4 text-right">
                           <span
-                            className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.cls}`}
+                            className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${meta.cls}`}
                           >
                             {meta.label}
                           </span>
-                        </div>
-
-                        <dl className="mt-3 divide-y divide-[#1a1a1a] border-y border-[#1a1a1a] text-[11px]">
-                          <div className="flex items-center justify-between gap-2 py-1.5">
-                            <dt className="text-[#9B8F79]">Price per Share</dt>
-                            <dd className="font-semibold text-[#D3C5AC]">
-                              ${formatUsd(g.pricePerShare)}
-                            </dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-2 py-1.5">
-                            <dt className="text-[#9B8F79]">
-                              Shares ({g.lots} Lot{g.lots === 1 ? '' : 's'})
-                            </dt>
-                            <dd className="font-semibold text-[#E2E2EA]">{fmtNum(g.shares)}</dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-2 py-1.5">
-                            <dt className="text-[#9B8F79]">Locked Amount</dt>
-                            <dd className="font-bold text-[#F0B90B]">
-                              ${formatUsd(g.principal + g.fee)}
-                            </dd>
-                          </div>
-                          {ticketNumbers.length > 0 && (
-                            <div className="flex items-center justify-between gap-2 py-1.5">
-                              <dt className="shrink-0 text-[#9B8F79]">Ticket #</dt>
-                              <dd className="truncate font-mono text-[10px] text-[#D3C5AC]">
-                                {ticketNumbers.slice(0, 3).join(', ')}
-                                {ticketNumbers.length > 3
-                                  ? ` +${ticketNumbers.length - 3} more`
-                                  : ''}
-                              </dd>
-                            </div>
-                          )}
-                        </dl>
-
-                        <div className="mt-3 flex items-center justify-between gap-2">
-                          <span className="text-[10px] text-[#9B8F79]">
-                            Draw: {shortDate(g.round?.draw_date)}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setTab('draw')}
-                            className="text-[11px] font-semibold text-[#F0B90B] transition hover:text-[#FFD87F]"
-                          >
-                            {g.result === 'PENDING' ? 'Track Draw' : 'View Result'}
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {tab === 'draw' && (
-          <div className="space-y-6">
-            <section className="border-b border-[#1f1f1f] pb-5">
-              <h3 className="flex items-center gap-1.5 text-xs font-bold text-[#E2E2EA]">
-                <Search className="h-4 w-4 text-[#F0B90B]" />
-                BO ID Allotment Checker
-              </h3>
-              <p className="mt-1 text-[10px] text-[#9B8F79]">
-                Enter your Account / BO ID for instant allotment lookup.
-              </p>
-              <div className="mt-3 flex max-w-xl gap-2">
-                <input
-                  type="text"
-                  value={boInput}
-                  onChange={(e) => setBoInput(e.target.value)}
-                  placeholder="Enter Account / BO ID"
-                  aria-label="Account or BO ID"
-                  className="min-w-0 flex-1 rounded-full border border-[#262626] bg-transparent px-4 py-2 font-mono text-xs text-[#E2E2EA] outline-none transition focus:border-[#F0B90B]/60"
-                />
-                <button
-                  type="button"
-                  onClick={handleBoCheck}
-                  className="shrink-0 rounded-full bg-[#F0B90B] px-5 py-2 text-xs font-bold text-[#1a1200] transition hover:bg-[#FFD87F] active:scale-95"
-                >
-                  Check
-                </button>
-              </div>
-              {boBanner && (
-                <div className="mt-3 border-l-2 border-[#F0B90B] pl-3 text-[11px] leading-relaxed text-[#E2E2EA]">
-                  <span className="font-bold text-[#F0B90B]">Verified:</span> Account{' '}
-                  <span className="font-mono">{accountId}</span> has{' '}
-                  <strong>{boBanner.allocatedLots}</strong> Allocated Lot
-                  {boBanner.allocatedLots === 1 ? '' : 's'} worth{' '}
-                  <span className="font-semibold text-[#F0B90B]">
-                    ${formatUsd(boBanner.allocatedUsd)}
-                  </span>{' '}
-                  and <strong>{boBanner.pendingDraws}</strong> Upcoming Draw
-                  {boBanner.pendingDraws === 1 ? '' : 's'}.
-                </div>
-              )}
-            </section>
-
-            {resultGroups.length === 0 ? (
-              <p className="py-4 text-xs text-[#9B8F79]">
-                No draw results yet. Apply for an open IPO to enter the allotment draw.
-              </p>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                  {resultGroups.map((g) => {
-                    const badgeCls =
-                      g.kind === 'win'
-                        ? 'text-[#F0B90B]'
-                        : g.kind === 'pending'
-                          ? 'text-[#F0B90B]'
-                          : 'text-[#9B8F79]';
-                    return (
-                      <article key={g.roundId} className="border-t border-[#1f1f1f] pt-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
-                              {g.name}
-                              {g.symbol && (
-                                <span className="ml-1.5 text-[10px] font-semibold text-[#9B8F79]">
-                                  {g.symbol}
-                                </span>
-                              )}
-                            </h3>
-                            <p className="mt-0.5 text-[10px] text-[#9B8F79]">
-                              Draw Date: {shortDate(g.drawDate)}
-                            </p>
-                          </div>
-                          <span className={`shrink-0 whitespace-nowrap text-[10px] font-bold ${badgeCls}`}>
-                            {g.outcome}
-                          </span>
-                        </div>
-                        <dl className="mt-3 space-y-1.5 text-[11px]">
-                          <div className="flex items-center justify-between gap-2">
-                            <dt className="text-[#9B8F79]">Applied</dt>
-                            <dd className="font-semibold text-[#E2E2EA]">
-                              {fmtNum(g.appliedShares)} Sh
-                            </dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <dt className="text-[#9B8F79]">Allocated</dt>
-                            <dd className={`font-semibold ${g.hasWin ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'}`}>
-                              {g.hasPending && !g.hasWin
-                                ? 'Pending'
-                                : `$${formatUsd(g.allocatedAmount)}`}
-                            </dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <dt className="text-[#9B8F79]">Refund</dt>
-                            <dd className={`font-semibold ${g.hasLoss ? 'text-[#3FE397]' : 'text-[#9B8F79]'}`}>
-                              {g.hasPending && !g.hasLoss
-                                ? 'Pending'
-                                : `$${formatUsd(g.refundAmount)}`}
-                            </dd>
-                          </div>
-                        </dl>
-                      </article>
-                    );
-                  })}
-                </div>
-
-                <div className="overflow-x-auto">
-                  <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
-                    Recent Allotment Draw Ledger
-                  </h3>
-                  <table className="w-full min-w-[820px] text-left">
-                    <thead>
-                      <tr className="border-b border-[#262626] text-[9px] font-bold uppercase tracking-wide text-[#9B8F79]">
-                        <th className="py-3 pr-4">Company</th>
-                        <th className="px-4 py-3">Draw Date</th>
-                        <th className="px-4 py-3">Applied</th>
-                        <th className="px-4 py-3">Allocated</th>
-                        <th className="px-4 py-3">Refund</th>
-                        <th className="py-3 pl-4 text-right">Outcome</th>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#1a1a1a] text-xs">
-                      {resultGroups.map((g) => {
-                        const badgeCls =
-                          g.kind === 'win'
-                            ? 'text-[#F0B90B]'
-                            : g.kind === 'pending'
-                              ? 'text-[#F0B90B]'
-                              : 'text-[#9B8F79]';
-                        return (
-                          <tr key={g.roundId} className="transition hover:bg-white/[0.02]">
-                            <td className="whitespace-nowrap py-3 pr-4">
-                              <div className="font-display font-bold text-[#E2E2EA]">{g.name}</div>
-                              <div className="text-[10px] text-[#9B8F79]">{g.symbol || 'IPO'}</div>
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-[#9B8F79]">
-                              {shortDate(g.drawDate)}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-[#E2E2EA]">
-                              {fmtNum(g.appliedShares)} Sh
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#F0B90B]">
-                              {g.hasPending && !g.hasWin
-                                ? 'Pending'
-                                : `$${formatUsd(g.allocatedAmount)}`}
-                            </td>
-                            <td
-                              className={`whitespace-nowrap px-4 py-3 font-semibold ${
-                                g.hasLoss ? 'text-[#3FE397]' : 'text-[#9B8F79]'
-                              }`}
-                            >
-                              {g.hasPending && !g.hasLoss
-                                ? 'Pending'
-                                : `$${formatUsd(g.refundAmount)}`}
-                            </td>
-                            <td className={`py-3 pl-4 text-right text-[10px] font-bold ${badgeCls}`}>
-                              {g.outcome}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {tab === 'ended' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-              <div className="border-t border-[#1f1f1f] pt-3">
-                <div className="text-[10px] uppercase tracking-wide text-[#9B8F79]">
-                  Average Est. Return
-                </div>
-                <div
-                  className={`mt-0.5 font-display text-2xl font-extrabold ${
-                    avgEndedReturn === null
-                      ? 'text-[#E2E2EA]'
-                      : avgEndedReturn >= 0
-                        ? 'text-[#3FE397]'
-                        : 'text-[#FF4D4D]'
-                  }`}
-                >
-                  {avgEndedReturn === null
-                    ? '—'
-                    : `${avgEndedReturn >= 0 ? '+' : ''}${avgEndedReturn.toFixed(1)}%`}
-                </div>
-                <div className="mt-0.5 text-[10px] text-[#9B8F79]">Across completed offerings</div>
-              </div>
-              <div className="border-t border-[#1f1f1f] pt-3">
-                <div className="text-[10px] uppercase tracking-wide text-[#9B8F79]">
-                  Best Performer
-                </div>
-                <div className="mt-0.5 font-display text-2xl font-extrabold text-[#F0B90B]">
-                  {bestEnded
-                    ? `${gainPctOf(bestEnded) >= 0 ? '+' : ''}${gainPctOf(bestEnded).toFixed(1)}%`
-                    : '—'}
-                </div>
-                <div className="mt-0.5 truncate text-[10px] text-[#9B8F79]">
-                  {bestEnded
-                    ? bestEnded.token_name || bestEnded.token_symbol
-                    : 'No settled offerings yet'}
-                </div>
-              </div>
-              <div className="border-t border-[#1f1f1f] pt-3">
-                <div className="text-[10px] uppercase tracking-wide text-[#9B8F79]">
-                  Total Ended IPOs
-                </div>
-                <div className="mt-0.5 font-display text-2xl font-extrabold text-[#E2E2EA]">
-                  {endedRounds.length}
-                </div>
-                <div className="mt-0.5 text-[10px] text-[#3FE397]">
-                  {positiveEndedCount} positive return{positiveEndedCount === 1 ? '' : 's'}
-                </div>
-              </div>
-            </div>
-
-            {endedRounds.length === 0 ? (
-              <p className="py-4 text-xs text-[#9B8F79]">No ended IPOs yet.</p>
-            ) : (
-              <>
-                <div className="hidden overflow-x-auto lg:block">
-                  <table className="w-full min-w-[900px] text-left">
-                    <thead>
-                      <tr className="border-b border-[#262626] text-[9px] font-bold uppercase tracking-wide text-[#9B8F79]">
-                        <th className="py-3 pr-4">Company</th>
-                        <th className="px-4 py-3">Symbol</th>
-                        <th className="px-4 py-3">Issue Price</th>
-                        <th className="px-4 py-3">Win Payout</th>
-                        <th className="px-4 py-3">Subscribed</th>
-                        <th className="px-4 py-3">Winning #</th>
-                        <th className="py-3 pl-4 text-right">Est. Return</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#1a1a1a] text-xs">
-                      {endedRounds.map((r) => {
-                        const gain = gainPctOf(r);
-                        const isPos = gain >= 0;
-                        return (
-                          <tr key={r.id} className="transition hover:bg-white/[0.02]">
-                            <td className="whitespace-nowrap py-3 pr-4 font-display font-bold text-[#E2E2EA]">
-                              {r.token_name || r.token_symbol}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-[#D3C5AC]">
-                              {r.token_symbol}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-[#E2E2EA]">
-                              ${formatUsd(Number(r.lot_price || 0))}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-[#E2E2EA]">
-                              ${formatUsd(Number(r.projected_win_payout || 0))}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#F0B90B]">
-                              {demandOf(r).toFixed(2)}x
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 font-mono text-[#9B8F79]">
-                              {r.winning_number || '—'}
-                            </td>
-                            <td className="py-3 pl-4 text-right">
-                              <span
-                                className={`font-display text-[11px] font-extrabold ${
-                                  isPos ? 'text-[#3FE397]' : 'text-[#FF4D4D]'
-                                }`}
-                              >
-                                {isPos ? '+' : ''}
-                                {gain.toFixed(1)}%
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 lg:hidden">
-                  {endedRounds.map((r) => {
-                    const gain = gainPctOf(r);
-                    const isPos = gain >= 0;
-                    return (
-                      <article
-                        key={r.id}
-                        className="rounded-2xl border border-[#1f1f1f] bg-[#0a0a0a] p-4"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
-                              {r.token_name || r.token_symbol}
-                            </h3>
-                            <p className="mt-0.5 text-[10px] text-[#9B8F79]">
-                              {r.token_symbol} • Draw: {shortDate(r.draw_date)}
-                            </p>
-                          </div>
-                          <div
-                            className={`shrink-0 text-right font-display text-sm font-extrabold ${
-                              isPos ? 'text-[#3FE397]' : 'text-[#FF4D4D]'
-                            }`}
-                          >
-                            {isPos ? '+' : ''}
-                            {gain.toFixed(1)}%
-                          </div>
-                        </div>
-                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
-                          <span className="text-[#9B8F79]">
-                            Issue:{' '}
-                            <strong className="text-[#E2E2EA]">
-                              ${formatUsd(Number(r.lot_price || 0))}
-                            </strong>
-                          </span>
-                          <span className="text-[#9B8F79]">
-                            Win Payout:{' '}
-                            <strong className="text-[#E2E2EA]">
-                              ${formatUsd(Number(r.projected_win_payout || 0))}
-                            </strong>
-                          </span>
-                        </div>
-                        <p className="mt-1 text-[10px] text-[#9B8F79]">
-                          Sold: {formatUsd(Number(r.sold_lots || 0), 0)} /{' '}
-                          {formatUsd(Number(r.total_lots || 0), 0)} lots
-                          {r.winning_number ? ` • Winning #${r.winning_number}` : ''}
-                        </p>
-                      </article>
                     );
-                  })}
-                </div>
-              </>
-            )}
+                  })
+                )}
+              </tbody>
+            </table>
           </div>
-        )}
-
-        {tab === 'guide' && (
-          <div className="mx-auto max-w-4xl space-y-8">
-            <section>
-              <h2 className="font-display text-lg font-bold text-[#E2E2EA]">IPO Lifecycle on Nepefy</h2>
-              <p className="mt-1 text-xs text-[#9B8F79]">
-                How a Token Launch offering moves from announcement to allotment and listing.
-              </p>
-              <ol className="mt-4 divide-y divide-[#1f1f1f] border-y border-[#1f1f1f]">
-                {[
-                  {
-                    step: '01',
-                    title: 'Offering Opens',
-                    body: 'A round is published with issue price, lot size and min/max lots.',
-                  },
-                  {
-                    step: '02',
-                    title: 'Place Your Bid',
-                    body: 'Choose lots and submit. The lot value plus network fee is locked in escrow.',
-                  },
-                  {
-                    step: '03',
-                    title: 'Allotment Draw',
-                    body: 'Winners are drawn by lottery or pro-rata when demand exceeds supply.',
-                  },
-                  {
-                    step: '04',
-                    title: 'Allocation / Refund',
-                    body: 'Winning lots are credited; unallocated escrow returns to your balance.',
-                  },
-                  {
-                    step: '05',
-                    title: 'Listing',
-                    body: 'Allocated shares become part of your portfolio on the listing date.',
-                  },
-                ].map((s) => (
-                  <li key={s.step} className="flex gap-4 py-4">
-                    <span className="w-7 shrink-0 font-display text-sm font-extrabold text-[#F0B90B]">
-                      {s.step}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="font-display text-sm font-bold text-[#E2E2EA]">{s.title}</h3>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#9B8F79]">{s.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-              <section>
-                <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#F0B90B]">
-                  <Wallet className="h-4 w-4" /> Bid Pricing &amp; Escrow
-                </h3>
-                <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#D3C5AC]">
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
-                    <span>
-                      Bids are placed in <strong className="text-[#E2E2EA]">lots</strong>. One lot
-                      equals the offering&apos;s lot size in shares.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
-                    <span>Subtotal = lots × lot price. A network fee per lot is charged on top.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
-                    <span>Funds stay locked in escrow until the draw settles. They are not spent upfront.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
-                    <span>Retrying a failed submission with the same intent is safe; it will not double charge.</span>
-                  </li>
-                </ul>
-              </section>
-
-              <section>
-                <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#F0B90B]">
-                  <ShieldCheck className="h-4 w-4" /> Allotment &amp; Refund Rules
-                </h3>
-                <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#D3C5AC]">
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#3FE397]" />
-                    <span>If demand exceeds supply, allotment is decided by draw or pro-rata.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#3FE397]" />
-                    <span>Winning tickets receive the projected win payout and shares for their lots.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#3FE397]" />
-                    <span>Losing tickets are refunded automatically to your available balance.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#3FE397]" />
-                    <span>Check your bid status any time under My Bids or Draw &amp; Results.</span>
-                  </li>
-                </ul>
-              </section>
-            </div>
-
-            <section>
-              <h3 className="font-display text-base font-bold text-[#E2E2EA]">
-                Key IPO Metrics Explained
-              </h3>
-              <dl className="mt-3 grid grid-cols-1 gap-x-8 gap-y-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
-                {[
-                  {
-                    title: 'Issue Price',
-                    body: 'The price per share set for the offering. Lot price = issue price × lot size.',
-                  },
-                  {
-                    title: 'Lot Size',
-                    body: 'Number of shares in one lot. Your bid must be a multiple of the minimum lots.',
-                  },
-                  {
-                    title: 'Subscription Ratio',
-                    body: 'Lots bid divided by lots available. Above 1.00x means the offering is oversubscribed.',
-                  },
-                  {
-                    title: 'Projected Win Payout',
-                    body: 'Estimated value credited for each winning lot after the allotment draw.',
-                  },
-                  {
-                    title: 'Min / Max Bid',
-                    body: 'The smallest and largest bid allowed, based on offering limits and remaining lots.',
-                  },
-                  {
-                    title: 'Winning Number',
-                    body: 'Published after the draw for settled rounds, so you can verify the outcome.',
-                  },
-                ].map((m) => (
-                  <div key={m.title} className="border-t border-[#1f1f1f] pt-2.5">
-                    <dt className="font-bold text-[#F0B90B]">{m.title}</dt>
-                    <dd className="mt-1 leading-relaxed text-[#9B8F79]">{m.body}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
-            <p className="border-l-2 border-[#FF4D4D] pl-3 text-[11px] leading-relaxed text-[#D3C5AC]">
-              <strong className="text-[#FF4D4D]">Risk note:</strong> IPO allotment is not guaranteed
-              and listing performance can be below the issue price. Only bid with funds you can
-              afford to keep locked during the draw period.
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* Apply modal */}
-      {applyRound && (
-        <ApplyBidModal
-          round={applyRound}
-          balance={availableBalance}
-          accountId={accountId}
-          busy={busyId === applyRound.id}
-          onClose={() => setApplyRound(null)}
-          onSubmit={handleConfirmBuy}
-        />
-      )}
-
-      {/* Offering details modal */}
-      {detailRound && (
-        <IpoDetailsModal
-          round={detailRound}
-          reminded={Boolean(reminders[detailRound.id])}
-          onClose={() => setDetailRound(null)}
-          onApply={() => {
-            const target = detailRound;
-            setDetailRound(null);
-            setApplyRound(target);
-          }}
-          onNotify={() => toggleReminder(detailRound)}
-        />
+        </section>
       )}
 
       {/* Toast */}
