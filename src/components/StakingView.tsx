@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useHistoryOverlay } from '../hooks/useHistoryOverlay';
 import {
   AlertTriangle,
-  ArrowDownLeft,
   ArrowUpRight,
   CheckCircle2,
   Lock,
@@ -83,7 +82,7 @@ const maturityDateLabel = (months: number): string => {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
-export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onNavigateFunding }) => {
+export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => {
   const [positions, setPositions] = useState<StakingPosition[]>([]);
   const [dailyLogs, setDailyLogs] = useState<StakingDailyLog[]>([]);
   const [profitSummary, setProfitSummary] = useState<StakingProfitSummary | null>(null);
@@ -834,46 +833,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onNav
 
           {mobileTab === 'overview' && (
             <>
-              <section className={`${GV_CARD} p-4`}>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-[10px] uppercase tracking-wider text-[#9B8F79]">
-                      Welcome Back
-                    </p>
-                    <h2 className="truncate font-display text-lg font-bold text-[#E2E2EA]">
-                      {user.full_name || 'Investor'}
-                    </h2>
-                  </div>
-                  <span className="shrink-0 rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2.5 py-1 text-[9px] font-extrabold leading-none text-[#F0B90B]">
-                    VIP {Math.max(1, Math.min(4, activePlans.length + 1))}
-                  </span>
-                </div>
-
-                <div className="mt-4 text-[10px] text-[#9B8F79]">Wallet Balance</div>
-                <div className="mt-0.5 font-display text-[32px] font-extrabold leading-none tracking-tight text-[#E2E2EA]">
-                  ${formatUsd(Number(user.main_balance || 0))}
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onNavigateFunding?.('DEPOSIT')}
-                    className={`${GOLD_BTN} flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12px] font-extrabold text-[#000000] transition hover:brightness-110 active:scale-[0.98]`}
-                  >
-                    <ArrowDownLeft className="h-4 w-4" />
-                    Deposit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigateFunding?.('WITHDRAW')}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[#262626] bg-[#171717] py-2.5 text-[12px] font-bold text-[#E2E2EA] transition hover:border-[#F0B90B]/40 active:scale-[0.98]"
-                  >
-                    <ArrowUpRight className="h-4 w-4" />
-                    Withdraw
-                  </button>
-                </div>
-              </section>
-
               <section className={`${GV_CARD} p-4`}>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display text-[15px] font-bold text-[#E2E2EA]">
