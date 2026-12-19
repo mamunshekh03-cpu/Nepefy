@@ -1546,7 +1546,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
         </header>
 
         {/* ================= 2. TWO-COLUMN MAIN WORKSPACE ================= */}
-        <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:gap-4 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:items-stretch lg:gap-4 lg:grid-cols-12">
           {/* TOP LEFT: Choose Your Investment Plan (2x2 Grid) */}
           <section
             className={`${GV_CARD} order-1 min-w-0 p-4 sm:p-5 lg:order-none lg:col-span-8 lg:col-start-1 lg:row-start-1`}
@@ -1755,9 +1755,11 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
           </section>
 
           {/* RIGHT COLUMN (4/12): Sticky Investment Calculator + Daily Profit History */}
-          <div className="contents lg:sticky lg:top-6 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">
+          <div className="contents lg:sticky lg:top-6 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:grid lg:grid-rows-[subgrid] lg:gap-4">
             {/* TOP: Investment Calculator */}
-            <section className={`${GV_CARD} order-2 min-w-0 space-y-4 p-4 sm:p-5 lg:order-none`}>
+            <section
+              className={`${GV_CARD} order-2 min-w-0 space-y-4 p-4 sm:p-5 lg:order-none lg:row-start-1 lg:flex lg:flex-col`}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="whitespace-nowrap font-display text-base font-bold text-white">
                   Investment Calculator
@@ -1774,7 +1776,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                   e.preventDefault();
                   openInvestModal();
                 }}
-                className="space-y-4"
+                className="flex flex-col gap-4 lg:flex-1 lg:justify-between"
               >
                 {/* Amount Input + MAX button */}
                 <div>
@@ -1933,7 +1935,9 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
             </section>
 
             {/* BOTTOM: Daily Profit History */}
-            <section className={`${GV_CARD} order-4 min-w-0 p-4 sm:p-5 lg:order-none`}>
+            <section
+              className={`${GV_CARD} order-4 min-w-0 p-4 sm:p-5 lg:order-none lg:row-start-2 lg:self-start`}
+            >
               <div className="mb-3.5 flex items-center justify-between">
                 <h3 className="font-display text-base font-bold text-white">Daily Profit History</h3>
                 <span className="rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
