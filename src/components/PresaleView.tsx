@@ -4,10 +4,12 @@ import {
   BellRing,
   CalendarDays,
   CheckCircle2,
+  Clock,
   Eye,
   EyeOff,
   Info,
   Layers,
+  Lock,
   Minus,
   Plus,
   RefreshCw,
@@ -15,6 +17,7 @@ import {
   Search,
   Tag,
   Wallet,
+  X,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
 import { LoadingBars } from './LoadingBars';
@@ -222,6 +225,13 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
     pendingDraws: number;
   } | null>(null);
   const [reminders, setReminders] = useState<Record<string, boolean>>({});
+  const [mobileTab, setMobileTab] = useState<'open' | 'mybid' | 'draw' | 'ended'>('open');
+  const [mobileFilter, setMobileFilter] = useState<'ALL' | 'OPEN' | 'UPCOMING'>('ALL');
+  const [mobileSearch, setMobileSearch] = useState('');
+  const [mobileApplyRound, setMobileApplyRound] = useState<PresaleRound | null>(null);
+  const [mobileLots, setMobileLots] = useState(1);
+  const [mobileAgreed, setMobileAgreed] = useState(true);
+  const [mobileSubmitting, setMobileSubmitting] = useState(false);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const now = useNow(1000);
   const accountId = String(user.uid || user.id || '');
@@ -369,6 +379,20 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
     );
   }, [upcomingRounds, upcomingSearch]);
 
+  const mobileFilteredRounds = useMemo(() => {
+    const q = mobileSearch.trim().toLowerCase();
+    return overviewRounds.filter((r) => {
+      const matchFilter =
+        mobileFilter === 'ALL' ||
+        (mobileFilter === 'OPEN' ? isOpenRound(r.status) : !isOpenRound(r.status));
+      const matchSearch =
+        !q ||
+        String(r.token_name || '').toLowerCase().includes(q) ||
+        String(r.token_symbol || '').toLowerCase().includes(q);
+      return matchFilter && matchSearch;
+    });
+  }, [overviewRounds, mobileFilter, mobileSearch]);
+
   const resultGroups = useMemo(() => {
     const map = new Map<string, PresaleTicket[]>();
     for (const t of tickets) {
@@ -442,6 +466,32 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
     [groupedBids]
   );
 
+  const pendingTickets = useMemo(
+    () => tickets.filter((t) => t.result === 'PENDING'),
+    [tickets]
+  );
+  const winTickets = useMemo(() => tickets.filter((t) => t.result === 'WIN'), [tickets]);
+  const lossTickets = useMemo(() => tickets.filter((t) => t.result === 'LOSS'), [tickets]);
+  const lockedBalance = useMemo(
+    () =>
+      pendingTickets.reduce(
+        (sum, t) => sum + Number(t.principal_paid || 0) + Number(t.fee_paid || 0),
+        0
+      ),
+    [pendingTickets]
+  );
+  const activeBidsCount = useMemo(
+    () => groupedBids.filter((g) => g.result === 'PENDING').length,
+    [groupedBids]
+  );
+  const totalAllocated = useMemo(
+    () => winTickets.reduce((sum, t) => sum + Number(t.payout_amount || 0), 0),
+    [winTickets]
+  );
+  const settledTicketsCount = winTickets.length + lossTickets.length;
+  const winRatePct =
+    settledTicketsCount > 0 ? (winTickets.length / settledTicketsCount) * 100 : null;
+
   const avgEndedReturn = useMemo(() => {
     if (endedRounds.length === 0) return null;
     return endedRounds.reduce((sum, r) => sum + gainPctOf(r), 0) / endedRounds.length;
@@ -511,6 +561,70 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
       showNotice('err', message);
     } finally {
       setSubscribing(false);
+    }
+  };
+
+  const mobileLotSize = mobileApplyRound ? lotSizeOf(mobileApplyRound) : 0;
+  const mobilePerLot = mobileApplyRound ? perLotPriceOf(mobileApplyRound) : 0;
+  const mobileMinLots = mobileApplyRound ? minLotsOf(mobileApplyRound) : 1;
+  const mobileMaxLots = mobileApplyRound ? maxLotsFor(mobileApplyRound) : 0;
+  const mobileFeePerLot = mobileApplyRound ? feePerLotOf(mobileApplyRound) : 0;
+  const mobileSubtotal = Number((mobileLots * mobilePerLot).toFixed(2));
+  const mobileFeeAmount = Number((mobileLots * mobileFeePerLot).toFixed(2));
+  const mobileTotal = Number((mobileSubtotal + mobileFeeAmount).toFixed(2));
+  const mobileValidation = !mobileApplyRound
+    ? ''
+    : !isOpenRound(mobileApplyRound.status)
+      ? 'This offering is not open for subscription.'
+      : mobileMaxLots <= 0
+        ? 'This offering is sold out.'
+        : mobileLots < mobileMinLots
+          ? `Minimum ${mobileMinLots} lot${mobileMinLots === 1 ? '' : 's'}.`
+          : mobileLots > mobileMaxLots
+            ? `Maximum ${mobileMaxLots} lot${mobileMaxLots === 1 ? '' : 's'} available.`
+            : mobileTotal > availableBalance
+              ? 'Insufficient Available Balance.'
+              : !mobileAgreed
+                ? 'Please accept the terms to continue.'
+                : '';
+
+  const openMobileApply = (r: PresaleRound) => {
+    const min = minLotsOf(r);
+    const max = maxLotsFor(r);
+    setMobileLots(max > 0 ? Math.min(max, Math.max(min, 1)) : min);
+    setMobileAgreed(true);
+    setMobileApplyRound(r);
+  };
+
+  const handleMobileApply = async () => {
+    if (!mobileApplyRound || mobileSubmitting || mobileValidation) return;
+    const round = mobileApplyRound;
+    const idem = `${round.id}:${mobileLots}:${Date.now().toString(36)}:${Math.random()
+      .toString(36)
+      .slice(2, 8)}`;
+    setMobileSubmitting(true);
+    try {
+      await apiFetch('/api/presale/buy', {
+        method: 'POST',
+        body: JSON.stringify({
+          round_id: round.id,
+          lots_count: mobileLots,
+          idempotency_key: idem,
+        }),
+      });
+      await Promise.all([loadPresale(), onRefresh().catch(() => {})]);
+      setMobileApplyRound(null);
+      setMobileTab('mybid');
+      showNotice(
+        'ok',
+        `Bid placed for ${mobileLots} lot${mobileLots === 1 ? '' : 's'} of ${
+          round.token_name || round.token_symbol
+        }.`
+      );
+    } catch (err: any) {
+      showNotice('err', err?.message || 'Failed to submit bid.');
+    } finally {
+      setMobileSubmitting(false);
     }
   };
 
@@ -1001,6 +1115,743 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
 
   return (
     <div className="mx-auto w-full max-w-[540px] space-y-5 pb-10 tabular-nums lg:max-w-none">
+      {/* ================= MOBILE IPO DESIGN ================= */}
+      <div className="space-y-4 pb-2 lg:hidden">
+        {/* Portfolio summary */}
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[11px] font-bold uppercase tracking-widest text-[#9B8F79]">
+              Portfolio Summary
+            </h2>
+            <button
+              type="button"
+              onClick={() => setHideBalance((v) => !v)}
+              className="text-[10px] font-semibold text-[#F0B90B] transition hover:text-[#FFD87F]"
+            >
+              {hideBalance ? 'Show Balance' : 'Hide Balance'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="relative overflow-hidden rounded-2xl border border-[#F0B90B]/30 bg-[#0d0d0d] p-3.5">
+              <div className="pointer-events-none absolute -right-4 -top-4 h-16 w-16 rounded-full bg-[#F0B90B]/10 blur-xl" />
+              <div className="mb-1.5 flex items-center justify-between gap-1.5">
+                <span className="truncate text-[11px] font-medium text-[#D3C5AC]">
+                  Available Balance
+                </span>
+                <span className="shrink-0 rounded bg-[#F0B90B]/15 px-1.5 py-0.5 text-[9px] font-bold text-[#F0B90B]">
+                  USD
+                </span>
+              </div>
+              <div className="truncate font-display text-base font-bold leading-tight text-[#3FE397]">
+                {masked(`$${formatUsd(availableBalance)}`)}
+              </div>
+              <div className="mt-1 text-[10px] font-medium text-[#9B8F79]">Ready to Bid</div>
+            </div>
+
+            <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3.5">
+              <div className="mb-1.5 flex items-center justify-between gap-1.5">
+                <span className="truncate text-[11px] font-medium text-[#D3C5AC]">
+                  Locked in Bids
+                </span>
+                <Lock className="h-3.5 w-3.5 shrink-0 text-[#F0B90B]" />
+              </div>
+              <div className="truncate font-display text-base font-bold leading-tight text-[#E2E2EA]">
+                {masked(`$${formatUsd(lockedBalance)}`)}
+              </div>
+              <div className="mt-1 text-[10px] font-medium text-[#F0B90B]">Escrow Secured</div>
+            </div>
+
+            <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3.5">
+              <div className="mb-1.5 flex items-center justify-between gap-1.5">
+                <span className="truncate text-[11px] font-medium text-[#D3C5AC]">
+                  Active Bids
+                </span>
+                <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#F0B90B]" />
+              </div>
+              <div className="truncate font-display text-base font-bold leading-tight text-[#E2E2EA]">
+                {activeBidsCount} Bid{activeBidsCount === 1 ? '' : 's'}
+              </div>
+              <div className="mt-1 text-[10px] font-medium text-[#9B8F79]">Awaiting Allotment</div>
+            </div>
+
+            <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3.5">
+              <div className="mb-1.5 flex items-center justify-between gap-1.5">
+                <span className="truncate text-[11px] font-medium text-[#D3C5AC]">
+                  Total Allocated
+                </span>
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#3FE397]" />
+              </div>
+              <div className="truncate font-display text-base font-bold leading-tight text-[#E2E2EA]">
+                {masked(`$${formatUsd(totalAllocated)}`)}
+              </div>
+              <div className="mt-1 text-[10px] font-medium text-[#3FE397]">
+                {winRatePct !== null
+                  ? `Win Rate: ${winRatePct.toFixed(0)}%`
+                  : 'No settled draws yet'}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Tabs */}
+        <div
+          role="tablist"
+          aria-label="IPO sections"
+          className="grid grid-cols-4 gap-1 rounded-full border border-[#262626] bg-[#0a0a0a] p-1"
+        >
+          {(
+            [
+              { key: 'open', label: 'Open Market' },
+              { key: 'mybid', label: 'My Bid', badge: groupedBids.length },
+              { key: 'draw', label: 'Draw & Result' },
+              { key: 'ended', label: 'Ended' },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === t.key}
+              onClick={() => setMobileTab(t.key)}
+              className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-1 py-2 text-[9px] font-bold transition min-[380px]:text-[10px] ${
+                mobileTab === t.key
+                  ? 'bg-[#F0B90B] text-[#1a1200] shadow-[0_0_16px_rgba(240,185,11,0.2)]'
+                  : 'text-[#D3C5AC] hover:text-[#E2E2EA]'
+              }`}
+            >
+              {t.label}
+              {'badge' in t && t.badge > 0 && (
+                <span
+                  className={`inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[8px] font-extrabold leading-none ${
+                    mobileTab === t.key
+                      ? 'bg-[#1a1200]/15 text-[#1a1200]'
+                      : 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                  }`}
+                >
+                  {t.badge}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* Open Market */}
+        {mobileTab === 'open' && (
+          <div className="space-y-3">
+            <div className="space-y-2.5">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B8F79]" />
+                <input
+                  type="text"
+                  value={mobileSearch}
+                  onChange={(e) => setMobileSearch(e.target.value)}
+                  placeholder="Search IPOs by name or ticker..."
+                  aria-label="Search IPOs"
+                  className="w-full rounded-xl border border-[#262626] bg-[#0a0a0a] py-2.5 pl-10 pr-4 text-xs text-[#E2E2EA] placeholder-[#9B8F79] outline-none transition focus:border-[#F0B90B]/50"
+                />
+              </div>
+              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+                {(
+                  [
+                    { key: 'ALL', label: `All (${overviewRounds.length})` },
+                    { key: 'OPEN', label: 'Live' },
+                    { key: 'UPCOMING', label: 'Upcoming' },
+                  ] as const
+                ).map((pill) => {
+                  const active = mobileFilter === pill.key;
+                  return (
+                    <button
+                      key={pill.key}
+                      type="button"
+                      onClick={() => setMobileFilter(pill.key)}
+                      className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
+                        active
+                          ? 'bg-[#F0B90B] font-bold text-[#1a1200]'
+                          : 'border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:border-[#F0B90B]/30'
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {mobileFilteredRounds.length === 0 ? (
+              <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
+                {overviewRounds.length === 0
+                  ? 'No IPOs available right now. New offerings will appear here.'
+                  : 'No matching IPOs found.'}
+              </div>
+            ) : (
+              mobileFilteredRounds.map((r) => {
+                const open = isOpenRound(r.status);
+                const lotSize = lotSizeOf(r);
+                const perLot = perLotPriceOf(r);
+                const minLots = minLotsOf(r);
+                const maxLots =
+                  r.max_lots && Number(r.max_lots) >= minLots
+                    ? Math.floor(Number(r.max_lots))
+                    : Math.max(minLots, Number(r.total_lots || 0) - Number(r.sold_lots || 0));
+                const demand = demandOf(r);
+                const progressPct = Math.min(100, Math.max(0, Math.round(demand * 100)));
+                const targetIso = open ? r.end_at || r.draw_date : r.start_at || null;
+                const targetMs = targetIso ? Date.parse(targetIso) : NaN;
+                const countdownLabel = Number.isFinite(targetMs)
+                  ? targetMs <= now
+                    ? open
+                      ? 'Closing'
+                      : 'Starting soon'
+                    : formatCountdown(targetMs, now)
+                  : open
+                    ? 'Live'
+                    : 'Upcoming';
+                const code = (r.token_symbol || 'IPO').slice(0, 2).toUpperCase();
+
+                return (
+                  <article
+                    key={r.id}
+                    className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4"
+                  >
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#F0B90B]/25 bg-[#0a0a0a] font-display text-sm font-extrabold text-[#F0B90B]">
+                          {r.logo_url ? (
+                            <img
+                              src={r.logo_url}
+                              alt={r.token_name || r.token_symbol}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            code
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                              {r.token_name || r.token_symbol}
+                            </h3>
+                            <span className="shrink-0 rounded bg-[#171717] px-1.5 py-0.5 text-[9px] font-bold text-[#D3C5AC]">
+                              {r.token_symbol}
+                            </span>
+                          </div>
+                          <div className="mt-1 flex items-center gap-1.5">
+                            <span
+                              className={`text-[9px] font-bold uppercase ${
+                                open ? 'text-[#F0B90B]' : 'text-[#3FE397]'
+                              }`}
+                            >
+                              {open ? 'Live' : isUpcomingRound(r.status) ? 'Upcoming' : r.status}
+                            </span>
+                            <span className="h-1 w-1 rounded-full bg-[#262626]" />
+                            <span className="text-[10px] text-[#9B8F79]">Token Launch</span>
+                          </div>
+                        </div>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#F0B90B]/20 bg-[#0a0a0a] px-2 py-1 font-mono text-[10px] font-semibold text-[#F0B90B]">
+                        <Clock className="h-3 w-3" />
+                        {countdownLabel}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-[#262626] bg-[#0a0a0a] p-2.5">
+                      <div>
+                        <div className="text-[9px] uppercase text-[#9B8F79]">Issue Price</div>
+                        <div className="mt-0.5 text-[11px] font-bold text-[#F0B90B]">
+                          ${formatUsd(Number(r.lot_price || 0))}
+                        </div>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[9px] uppercase text-[#9B8F79]">Min / Max Bid</div>
+                        <div className="mt-0.5 truncate text-[10px] font-bold text-[#E2E2EA]">
+                          ${formatUsd(minLots * perLot, 0)} - ${formatUsd(maxLots * perLot, 0)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[9px] uppercase text-[#9B8F79]">Lot Size</div>
+                        <div className="mt-0.5 text-[11px] font-bold text-[#E2E2EA]">
+                          {fmtNum(lotSize)} Shares
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3">
+                      <div className="mb-1 flex items-center justify-between text-[10px]">
+                        <span className="text-[#9B8F79]">Subscription Progress</span>
+                        <span className="font-bold text-[#F0B90B]">
+                          {demand.toFixed(2)}x Subscribed
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
+                        <div
+                          className="h-full rounded-full bg-[#F0B90B] transition-all duration-500"
+                          style={{ width: `${progressPct}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!open}
+                      onClick={() => {
+                        if (open) openMobileApply(r);
+                      }}
+                      className={`mt-3 w-full rounded-xl py-2.5 font-display text-xs font-bold transition ${
+                        open
+                          ? 'bg-[#F0B90B] text-[#1a1200] shadow-[0_4px_15px_rgba(240,185,11,0.2)] hover:bg-[#FFD87F] active:scale-[0.98]'
+                          : 'cursor-not-allowed border border-[#262626] bg-[#0a0a0a] text-[#9B8F79]'
+                      }`}
+                    >
+                      {open
+                        ? 'Apply Now'
+                        : r.start_at && Date.parse(r.start_at) <= now
+                          ? 'Opening Soon'
+                          : `Opens ${shortDate(r.start_at)}`}
+                    </button>
+                  </article>
+                );
+              })
+            )}
+          </div>
+        )}
+
+        {/* My Bid */}
+        {mobileTab === 'mybid' && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-[#9B8F79]">Active &amp; Settled Bids</p>
+              <span className="truncate font-mono text-[10px] font-semibold text-[#F0B90B]">
+                BO ID: {accountId}
+              </span>
+            </div>
+
+            {groupedBids.length === 0 ? (
+              <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
+                <p>You have no IPO bids yet.</p>
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('open')}
+                  className="mt-3 text-[11px] font-bold text-[#F0B90B] transition hover:text-[#FFD87F]"
+                >
+                  Browse Open Market
+                </button>
+              </div>
+            ) : (
+              groupedBids.map((g) => {
+                const meta = bidStatusMeta(g.result);
+                const company =
+                  g.round?.token_name ||
+                  g.tickets[0]?.token_name ||
+                  g.round?.token_symbol ||
+                  g.tickets[0]?.token_symbol ||
+                  'IPO';
+                const symbol = g.round?.token_symbol || g.tickets[0]?.token_symbol || '';
+                return (
+                  <article
+                    key={g.key}
+                    className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                          {company}
+                          {symbol && (
+                            <span className="ml-1.5 text-[10px] font-semibold text-[#9B8F79]">
+                              {symbol}
+                            </span>
+                          )}
+                        </h3>
+                        <p className="mt-0.5 truncate text-[10px] text-[#9B8F79]">
+                          {g.bidId} • {formatDateTime(g.createdAt)}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.cls}`}
+                      >
+                        {meta.label}
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 space-y-1.5 border-y border-[#1f1f1f] py-2 text-[11px]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#9B8F79]">Shares ({g.lots} Lots)</span>
+                        <span className="font-semibold text-[#E2E2EA]">{fmtNum(g.shares)}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#9B8F79]">Locked Amount</span>
+                        <span className="font-bold text-[#F0B90B]">
+                          ${formatUsd(g.principal + g.fee)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5 flex items-center justify-between gap-2">
+                      <span className="text-[10px] text-[#9B8F79]">
+                        Draw: {shortDate(g.round?.draw_date)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setMobileTab('draw')}
+                        className="text-[11px] font-semibold text-[#F0B90B] transition hover:text-[#FFD87F]"
+                      >
+                        {g.result === 'PENDING' ? 'Track Draw' : 'View Result'}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
+        )}
+
+        {/* Draw & Result */}
+        {mobileTab === 'draw' && (
+          <div className="space-y-3.5">
+            <section className="rounded-2xl border border-[#F0B90B]/30 bg-[#0d0d0d] p-3.5">
+              <h3 className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#E2E2EA]">
+                <Search className="h-4 w-4 text-[#F0B90B]" />
+                BO ID Allotment Checker
+              </h3>
+              <p className="mb-2.5 text-[10px] text-[#9B8F79]">
+                Enter your Account / BO ID for instant allotment lookup.
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={boInput}
+                  onChange={(e) => setBoInput(e.target.value)}
+                  placeholder="Enter Account / BO ID"
+                  aria-label="Account or BO ID"
+                  className="min-w-0 flex-1 rounded-xl border border-[#F0B90B]/25 bg-[#0a0a0a] px-3 py-2 font-mono text-xs text-[#E2E2EA] outline-none transition focus:border-[#F0B90B]"
+                />
+                <button
+                  type="button"
+                  onClick={handleBoCheck}
+                  className="shrink-0 rounded-xl bg-[#F0B90B] px-4 py-2 text-xs font-bold text-[#1a1200] transition hover:bg-[#FFD87F] active:scale-95"
+                >
+                  Check
+                </button>
+              </div>
+              {boBanner && (
+                <div className="mt-2.5 border-l-2 border-[#F0B90B] pl-3 text-[11px] leading-relaxed text-[#E2E2EA]">
+                  <span className="font-bold text-[#F0B90B]">Verified:</span> Account{' '}
+                  <span className="font-mono">{accountId}</span> has{' '}
+                  <strong>{boBanner.allocatedLots}</strong> allocated lot
+                  {boBanner.allocatedLots === 1 ? '' : 's'} worth{' '}
+                  <span className="font-semibold text-[#F0B90B]">
+                    ${formatUsd(boBanner.allocatedUsd)}
+                  </span>{' '}
+                  and <strong>{boBanner.pendingDraws}</strong> pending draw
+                  {boBanner.pendingDraws === 1 ? '' : 's'}.
+                </div>
+              )}
+            </section>
+
+            {resultGroups.length === 0 ? (
+              <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
+                No draw results yet. Apply for an open IPO to enter the allotment draw.
+              </div>
+            ) : (
+              resultGroups.map((g) => (
+                <article
+                  key={g.roundId}
+                  className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                        {g.name}
+                        {g.symbol && (
+                          <span className="ml-1.5 text-[10px] font-semibold text-[#9B8F79]">
+                            {g.symbol}
+                          </span>
+                        )}
+                      </h3>
+                      <p className="mt-0.5 text-[10px] text-[#9B8F79]">
+                        Draw Date: {shortDate(g.drawDate)}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 whitespace-nowrap text-[10px] font-bold ${
+                        g.kind === 'loss' ? 'text-[#9B8F79]' : 'text-[#F0B90B]'
+                      }`}
+                    >
+                      {g.outcome}
+                    </span>
+                  </div>
+                  <div className="mt-2.5 grid grid-cols-3 gap-2 border-y border-[#1f1f1f] py-2 text-center text-[11px]">
+                    <div>
+                      <div className="text-[9px] uppercase text-[#9B8F79]">Applied</div>
+                      <div className="mt-0.5 font-bold text-[#E2E2EA]">
+                        {fmtNum(g.appliedShares)} Sh
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[9px] uppercase text-[#9B8F79]">Allocated</div>
+                      <div className="mt-0.5 font-bold text-[#F0B90B]">
+                        {g.hasPending && !g.hasWin ? 'Pending' : `$${formatUsd(g.allocatedAmount)}`}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[9px] uppercase text-[#9B8F79]">Refund</div>
+                      <div className="mt-0.5 font-bold text-[#3FE397]">
+                        {g.hasPending && !g.hasLoss ? 'Pending' : `$${formatUsd(g.refundAmount)}`}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Ended */}
+        {mobileTab === 'ended' && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-[#9B8F79]">Completed &amp; Settled Offerings</p>
+              {avgEndedReturn !== null && (
+                <span
+                  className={`text-[10px] font-semibold ${
+                    avgEndedReturn >= 0 ? 'text-[#3FE397]' : 'text-[#FF4D4D]'
+                  }`}
+                >
+                  Avg: {avgEndedReturn >= 0 ? '+' : ''}
+                  {avgEndedReturn.toFixed(1)}%
+                </span>
+              )}
+            </div>
+
+            {endedRounds.length === 0 ? (
+              <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
+                No ended IPOs yet.
+              </div>
+            ) : (
+              endedRounds.map((r) => {
+                const gain = gainPctOf(r);
+                const isPos = gain >= 0;
+                return (
+                  <article
+                    key={r.id}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4"
+                  >
+                    <div className="min-w-0">
+                      <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                        {r.token_name || r.token_symbol}
+                      </h3>
+                      <p className="mt-0.5 text-[10px] text-[#9B8F79]">
+                        {r.token_symbol} • Draw: {shortDate(r.draw_date)}
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                        <span className="text-[#9B8F79]">
+                          Issue:{' '}
+                          <strong className="text-[#E2E2EA]">
+                            ${formatUsd(Number(r.lot_price || 0))}
+                          </strong>
+                        </span>
+                        <span className="text-[#9B8F79]">
+                          Win Payout:{' '}
+                          <strong className="text-[#E2E2EA]">
+                            ${formatUsd(Number(r.projected_win_payout || 0))}
+                          </strong>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <div className="text-[9px] uppercase text-[#9B8F79]">
+                        {isPos ? 'Est. Return' : 'Est. Loss'}
+                      </div>
+                      <div
+                        className={`font-display text-sm font-extrabold ${
+                          isPos ? 'text-[#3FE397]' : 'text-[#FF4D4D]'
+                        }`}
+                      >
+                        {isPos ? '+' : ''}
+                        {gain.toFixed(1)}%
+                      </div>
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Mobile apply sheet */}
+      {mobileApplyRound && (
+        <div
+          className="fixed inset-0 z-[95] flex items-end justify-center lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mobile-ipo-apply-title"
+        >
+          <button
+            type="button"
+            aria-label="Close apply sheet"
+            onClick={() => {
+              if (!mobileSubmitting) setMobileApplyRound(null);
+            }}
+            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+          />
+          <div className="relative max-h-[90dvh] w-full max-w-[540px] overflow-y-auto rounded-t-[24px] border-t border-[#F0B90B]/40 bg-[#0d0d0d] p-5 pb-7 shadow-[0_-15px_50px_rgba(240,185,11,0.12)]">
+            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-[#262626]" />
+
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <span className="inline-block rounded-full bg-[#F0B90B]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F0B90B]">
+                  {mobileApplyRound.status} • {mobileApplyRound.token_symbol}
+                </span>
+                <h3
+                  id="mobile-ipo-apply-title"
+                  className="mt-1 truncate font-display text-lg font-bold text-[#E2E2EA]"
+                >
+                  {mobileApplyRound.token_name || mobileApplyRound.token_symbol}
+                </h3>
+                <p className="text-xs text-[#D3C5AC]">
+                  Issue Price: ${formatUsd(Number(mobileApplyRound.lot_price || 0))} • Lot Size:{' '}
+                  {fmtNum(mobileLotSize)} Shares
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!mobileSubmitting) setMobileApplyRound(null);
+                }}
+                aria-label="Close"
+                className="h-8 w-8 shrink-0 text-[#9B8F79] transition hover:text-[#E2E2EA]"
+              >
+                <X className="mx-auto h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#1f1f1f] pb-2">
+              <span className="text-[10px] uppercase tracking-wide text-[#9B8F79]">
+                Account / BO ID
+              </span>
+              <span className="truncate font-mono text-xs text-[#E2E2EA]">{accountId}</span>
+            </div>
+
+            <div className="border-y border-[#1f1f1f] py-3.5">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#D3C5AC]">Select Lots</span>
+                <span className="truncate text-xs font-semibold text-[#F0B90B]">
+                  {mobileLots} Lot{mobileLots === 1 ? '' : 's'} ({fmtNum(mobileLots * mobileLotSize)}{' '}
+                  Shares)
+                </span>
+              </div>
+
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  aria-label="Decrease lots"
+                  disabled={mobileLots <= mobileMinLots || mobileMaxLots <= 0}
+                  onClick={() => setMobileLots((l) => Math.max(mobileMinLots, l - 1))}
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#262626] text-[#E2E2EA] transition hover:border-[#F0B90B]/50 disabled:opacity-40"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <div className="min-w-0 text-center">
+                  <span className="font-display text-2xl font-extrabold text-[#E2E2EA]">
+                    {fmtNum(mobileLots * mobileLotSize)}
+                  </span>
+                  <span className="block text-[10px] text-[#9B8F79]">Shares</span>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Increase lots"
+                  disabled={mobileLots >= mobileMaxLots || mobileMaxLots <= 0}
+                  onClick={() => setMobileLots((l) => Math.min(mobileMaxLots, l + 1))}
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#262626] text-[#E2E2EA] transition hover:border-[#F0B90B]/50 disabled:opacity-40"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1.5">
+                {[1, 2, 5, 10].map((preset) => {
+                  const disabled = preset > mobileMaxLots;
+                  const active = mobileLots === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() =>
+                        setMobileLots(Math.min(mobileMaxLots, Math.max(mobileMinLots, preset)))
+                      }
+                      className={`rounded-lg py-1.5 text-[10px] font-semibold transition ${
+                        active
+                          ? 'bg-[#F0B90B] font-bold text-[#1a1200]'
+                          : 'border border-[#262626] text-[#D3C5AC] hover:border-[#F0B90B]/40 disabled:opacity-40'
+                      }`}
+                    >
+                      {preset} Lot{preset > 1 ? 's' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="mt-2.5 text-[10px] text-[#9B8F79]">
+                Min {mobileMinLots} lot{mobileMinLots === 1 ? '' : 's'} • Max {mobileMaxLots} lot
+                {mobileMaxLots === 1 ? '' : 's'} available
+              </p>
+            </div>
+
+            <div className="mt-3.5 space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2 text-[#9B8F79]">
+                <span>Subtotal</span>
+                <span className="font-semibold text-[#E2E2EA]">${formatUsd(mobileSubtotal)}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[#9B8F79]">
+                <span>Service Fee</span>
+                <span className="font-semibold text-[#E2E2EA]">${formatUsd(mobileFeeAmount)}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[#9B8F79]">
+                <span>Available Balance</span>
+                <span className="font-semibold text-[#3FE397]">${formatUsd(availableBalance)}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-[#1f1f1f] pt-2">
+                <span className="font-semibold text-[#E2E2EA]">Total Payable</span>
+                <span className="font-display text-base font-extrabold text-[#F0B90B]">
+                  ${formatUsd(mobileTotal)}
+                </span>
+              </div>
+            </div>
+
+            <label className="mt-4 flex cursor-pointer select-none items-start gap-2.5">
+              <input
+                type="checkbox"
+                checked={mobileAgreed}
+                onChange={(e) => setMobileAgreed(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded accent-[#F0B90B]"
+              />
+              <span className="text-[10px] leading-relaxed text-[#D3C5AC]">
+                I confirm that I have reviewed the offering terms and authorize the platform to lock
+                the total payable amount in escrow until allotment completion.
+              </span>
+            </label>
+
+            {mobileValidation && (
+              <p role="alert" className="mt-2 text-[11px] font-medium text-[#FF4D4D]">
+                {mobileValidation}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={handleMobileApply}
+              disabled={Boolean(mobileValidation) || mobileSubmitting}
+              aria-busy={mobileSubmitting}
+              className="mt-4 flex w-full items-center justify-center rounded-xl bg-[#F0B90B] py-3.5 font-display text-sm font-extrabold text-[#1a1200] shadow-[0_6px_24px_rgba(240,185,11,0.28)] transition hover:bg-[#FFD87F] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {mobileSubmitting ? <LoadingBars /> : 'Submit Bid'}
+            </button>
+          </div>
+        </div>
+      )}
+      <div className="hidden space-y-5 lg:block">
       {/* Hero */}
       <section className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div className="space-y-1.5">
@@ -1642,6 +2493,8 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
           </div>
         </section>
       )}
+
+      </div>
 
       {/* Toast */}
       {notice && (
