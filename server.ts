@@ -4403,8 +4403,134 @@ async function startServer() {
     };
   }
 
+  // Sweep resting limit orders. A limit order stays in Open Orders while it waits;
+  // once the market crosses its limit it fills and the bought coins move to Holdings.
+  let sweepingLimitOrders = false;
+  async function processOpenLimitOrders() {
+    if (sweepingLimitOrders) return;
+    sweepingLimitOrders = true;
+    try {
+      const resting = (await db
+        .prepare(
+          "SELECT id FROM spot_trades WHERE status = 'OPEN' AND order_mode = 'LIMIT' ORDER BY created_at ASC LIMIT 25"
+        )
+        .all()) as Array<{ id: string }>;
+
+      for (const row of resting) {
+        try {
+          await db.transaction(async () => {
+            const order = (await db.prepare('SELECT * FROM spot_trades WHERE id = ?').get(row.id)) as any;
+            if (!order || order.status !== 'OPEN' || order.order_mode !== 'LIMIT') return;
+
+            const pair = (await db.prepare('SELECT * FROM market_pairs WHERE symbol = ?').get(order.symbol)) as
+              | MarketPairRow
+              | undefined;
+            if (!pair) return;
+
+            const { bid, ask } = computeBidAsk(pair.current_price, pair.spread_bps);
+            const limit = Number(order.limit_price || 0);
+            if (!(limit > 0)) return;
+            const isBuy = order.side === 'BUY';
+            const execPrice = isBuy ? ask : bid;
+            if (!(execPrice > 0)) return;
+            // Wait until the market actually crosses the resting limit.
+            if (isBuy ? ask > limit : bid < limit) return;
+
+            const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(order.user_id)) as any;
+            if (!user) return;
+
+            const { makerRate } = getSpotFeeRates();
+            const nowIso = new Date().toISOString();
+
+            if (isBuy) {
+              const usd = Number(order.amount_usd || 0);
+              if (!(usd > 0)) return;
+              const feeUsd = Number((usd * makerRate).toFixed(2));
+              const netUsd = Math.max(0, Number((usd - feeUsd).toFixed(2)));
+              const fillQty = Number((netUsd / execPrice).toFixed(8));
+              if (!(fillQty > 0)) return;
+
+              const locked = Math.max(0, Number(user.locked_balance || 0));
+              const unlock = Math.min(usd, locked);
+              await db
+                .prepare('UPDATE users SET locked_balance = ? WHERE id = ?')
+                .run(Number((locked - unlock).toFixed(2)), user.id);
+
+              const existingHolding = (await db
+                .prepare('SELECT * FROM user_coin_holdings WHERE user_id = ? AND asset = ?')
+                .get(user.id, pair.base_asset)) as any;
+              const prevQty =
+                existingHolding && Number(existingHolding.quantity) > 0
+                  ? Number(existingHolding.quantity)
+                  : 0;
+              const prevCost = prevQty > 0 ? prevQty * Number(existingHolding.avg_entry_price || 0) : 0;
+              const newQty = Number((prevQty + fillQty).toFixed(8));
+              const newAvg = newQty > 0 ? Number(((prevCost + usd) / newQty).toFixed(8)) : execPrice;
+              if (existingHolding) {
+                await db
+                  .prepare('UPDATE user_coin_holdings SET quantity = ?, avg_entry_price = ? WHERE user_id = ? AND asset = ?')
+                  .run(newQty, newAvg, user.id, pair.base_asset);
+              } else {
+                await db
+                  .prepare('INSERT INTO user_coin_holdings (user_id, asset, quantity, avg_entry_price) VALUES (?, ?, ?, ?)')
+                  .run(user.id, pair.base_asset, fillQty, newAvg);
+              }
+
+              await db
+                .prepare(
+                  "UPDATE spot_trades SET status = 'SETTLED', quantity = ?, entry_price = ?, exit_price = ?, fee_usd = ?, fee_role = 'MAKER', settled_at = ? WHERE id = ? AND status = 'OPEN'"
+                )
+                .run(fillQty, execPrice, execPrice, feeUsd, nowIso, order.id);
+
+              await appendLedger(
+                user.id,
+                'MAIN',
+                'SPOT_BUY',
+                0,
+                Number(user.main_balance || 0),
+                order.id,
+                `Limit Buy Filled ${fillQty} ${pair.base_asset} @ $${execPrice} (Maker fee: $${feeUsd.toFixed(2)})`
+              );
+            } else {
+              const qty = Number(order.quantity || 0);
+              if (!(qty > 0)) return;
+              const gross = Number((qty * execPrice).toFixed(2));
+              const feeUsd = Number((gross * makerRate).toFixed(2));
+              const netProceeds = Math.max(0, Number((gross - feeUsd).toFixed(2)));
+              const realizedPnl = Number(
+                (netProceeds - qty * Number(order.entry_price || 0)).toFixed(2)
+              );
+              const nextMain = Number((Number(user.main_balance || 0) + netProceeds).toFixed(2));
+              await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextMain, user.id);
+              await db
+                .prepare(
+                  "UPDATE spot_trades SET status = 'SETTLED', exit_price = ?, fee_usd = ?, fee_role = 'MAKER', pnl_usd = ?, settled_at = ? WHERE id = ? AND status = 'OPEN'"
+                )
+                .run(execPrice, feeUsd, realizedPnl, nowIso, order.id);
+
+              await appendLedger(
+                user.id,
+                'MAIN',
+                'SPOT_SELL',
+                netProceeds,
+                nextMain,
+                order.id,
+                `Limit Sell Filled ${qty} ${pair.base_asset} @ $${execPrice} (Maker fee: $${feeUsd.toFixed(2)})`
+              );
+            }
+          });
+        } catch {
+          // Skip this order and retry on the next sweep.
+        }
+      }
+    } finally {
+      sweepingLimitOrders = false;
+    }
+  }
+
   app.get('/api/trades', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const userId = req.auth!.userId;
+    await processOpenLimitOrders().catch(() => {});
     const [trades, holdings] = await Promise.all([
       db.prepare('SELECT * FROM spot_trades WHERE user_id = ? ORDER BY created_at DESC LIMIT 50').all(userId),
       db.prepare('SELECT * FROM user_coin_holdings WHERE user_id = ? AND quantity > 0').all(userId),
@@ -9671,6 +9797,10 @@ async function startServer() {
   syncStakingDailyProfits().catch(() => {});
   processOverdueJackpotDraws().catch(() => {});
   expireStaleP2POrders().catch(() => {});
+  processOpenLimitOrders().catch(() => {});
+  setInterval(() => {
+    processOpenLimitOrders().catch(() => {});
+  }, 15_000);
   setInterval(() => {
     expireStaleP2POrders().catch(() => {});
   }, 60_000);

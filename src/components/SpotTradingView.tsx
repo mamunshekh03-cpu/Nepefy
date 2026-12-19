@@ -1278,14 +1278,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const openOrdersTotalPnl = useMemo(() => {
     let pnl = 0;
     let cost = 0;
-    for (const h of activeHoldings) {
-      const m = markets.find((x) => x.base_asset === h.asset);
-      const liveP = m ? m.current_price : Number(h.avg_entry_price || 0);
-      const c = Number((Number(h.quantity) * Number(h.avg_entry_price || 0)).toFixed(2));
-      const v = Number((Number(h.quantity) * liveP).toFixed(2));
-      cost += c;
-      pnl += v - c;
-    }
     for (const t of openOrders) {
       if (t.order_mode !== 'POSITION') continue;
       cost += Number(t.amount_usd || 0);
@@ -1294,7 +1286,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
     const totalPnl = Number(pnl.toFixed(2));
     const totalPct = cost > 0 ? (totalPnl / cost) * 100 : 0;
     return { totalPnl, totalPct, hasPnl: cost > 0 };
-  }, [activeHoldings, openOrders, markets]);
+  }, [openOrders]);
   const holdingsTotalPnl = useMemo(() => {
     let pnl = 0;
     let cost = 0;
