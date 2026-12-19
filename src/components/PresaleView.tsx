@@ -3,7 +3,6 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
-  Crown,
   Eye,
   EyeOff,
   Lock,
@@ -15,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
+import { NepefyMark } from './NepefyLogo';
 import type { PresaleRound, PresaleTicket, UserProfile } from '../types';
 
 interface PresaleViewProps {
@@ -761,18 +761,18 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
       {/* Header */}
       <header className="flex items-center justify-between gap-3 border-b border-[#262626] pb-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0B90B] text-[#1a1200] shadow-[0_0_16px_rgba(240,185,11,0.28)]">
-            <Crown className="h-[18px] w-[18px]" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#F0B90B]/25 bg-[#0a0a0a] shadow-[0_0_16px_rgba(240,185,11,0.18)]">
+            <NepefyMark size={26} />
           </div>
           <div className="min-w-0">
             <h1 className="truncate font-display text-[15px] font-extrabold leading-tight tracking-wide text-[#E2E2EA] lg:text-lg">
-              GOLDVEST <span className="text-[#F0B90B]">IPO</span>{' '}
+              NEPEFY <span className="text-[#F0B90B]">IPO</span>{' '}
               <span className="ml-0.5 text-[11px] font-semibold text-[#D3C5AC] lg:text-xs">
                 Share Management
               </span>
             </h1>
             <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-[#9B8F79]">
-              Global Capital Markets
+              Token Launch · Primary Markets
             </p>
           </div>
         </div>
