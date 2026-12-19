@@ -1129,6 +1129,44 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                   </p>
                 </form>
               </section>
+
+              {/* Daily Profit History under Yield Plans */}
+              <section className={`${GV_CARD} p-4`}>
+                <div className="mb-3.5 flex items-center justify-between">
+                  <h3 className="font-display text-[15px] font-bold text-white">
+                    Daily Profit History
+                  </h3>
+                  <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                    Live
+                  </span>
+                </div>
+                {dailyLogs.length === 0 ? (
+                  <div className="px-3 py-6 text-center text-xs text-[#A0A0AA]">
+                    No daily profit payouts yet. Profits accrue every 24 hours.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {dailyLogs.slice(0, 6).map((log) => (
+                      <div
+                        key={log.id}
+                        className="flex items-center justify-between gap-2 border-b border-white/5 pb-2.5 last:border-0 last:pb-0"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-display text-xs font-bold text-emerald-400">
+                            +${formatUsd(Number(log.daily_amount || 0), 3)} USDT
+                          </div>
+                          <div className="mt-0.5 truncate text-[10px] text-[#A0A0AA]">
+                            {log.package_code} Vault • {formatDateTime(log.credited_at)}
+                          </div>
+                        </div>
+                        <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400">
+                          Credited
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
             </>
           )}
 
@@ -1324,82 +1362,74 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
 
           {mobileTab === 'rules' && (
             <div className="space-y-4">
-              <section className={`${GV_CARD} space-y-3 p-4`}>
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-base font-bold text-white">Rules &amp; Info</h2>
-                  <span className="rounded-full border border-[#F5C518]/25 bg-[#F5C518]/10 px-2.5 py-1 text-[10px] font-bold text-[#F5C518]">
-                    USDT Vaults
-                  </span>
-                </div>
-                {[
-                  {
-                    title: 'Daily Profit Accrual',
-                    body: 'Profits accrue every 24 hours into your Profit Balance and are visible live at the top of this page.',
-                  },
-                  {
-                    title: '30-Day Profit Unlock',
-                    body: 'Accrued profit unlocks every 30 days. Unlocked profit can be withdrawn to Main Balance anytime.',
-                  },
-                  {
-                    title: 'Principal Protection',
-                    body: '100% of your principal is protected and returned to your wallet when the vault matures.',
-                  },
-                  {
-                    title: 'Early Exit Rule',
-                    body: `Early exit carries a flat ${penaltyPctLabel} penalty on principal, and withdrawn profit is recovered from the refund.`,
-                  },
-                  {
-                    title: 'Profit History',
-                    body: 'Every daily profit credit is recorded in your Daily Profit History with amount and timestamp.',
-                  },
-                ].map((rule) => (
-                  <div
-                    key={rule.title}
-                    className="rounded-xl border border-white/[0.07] bg-[#0A0A0E] p-3"
-                  >
-                    <div className="font-display text-xs font-bold text-[#F5C518]">
-                      {rule.title}
-                    </div>
-                    <p className="mt-1 text-[10.5px] leading-relaxed text-[#A0A0AA]">{rule.body}</p>
-                  </div>
-                ))}
+              {/* Tier Comparison */}
+              <section className={`${GV_CARD} p-4`}>
+                <h2 className="font-display text-[14px] font-bold text-[#F5C518]">
+                  Tier Comparison
+                </h2>
+                <table className="mt-3 w-full table-fixed text-left text-[11px]">
+                  <thead>
+                    <tr className="text-[9.5px] text-[#8E8E98]">
+                      <th className="w-[28%] pb-2 font-semibold">Duration</th>
+                      <th className="w-[16%] pb-2 font-semibold">APR</th>
+                      <th className="w-[26%] pb-2 font-semibold">Min Deposit</th>
+                      <th className="w-[30%] pb-2 text-right font-semibold">Early Exit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PACKAGES.map((pkg) => (
+                      <tr key={pkg.code} className="border-t border-white/[0.08]">
+                        <td className="py-2.5 font-bold text-white">{pkg.months} Months</td>
+                        <td className="py-2.5 font-bold text-[#F5C518]">{pkg.roi}%</td>
+                        <td className="py-2.5 font-semibold text-white">
+                          ${formatUsd(pkg.minUsd, 0)}
+                        </td>
+                        <td className="py-2.5 text-right font-semibold text-red-400">
+                          {penaltyPctLabel}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </section>
 
+              {/* Key Vault Rules */}
               <section className={`${GV_CARD} p-4`}>
-                <div className="mb-3.5 flex items-center justify-between">
-                  <h3 className="font-display text-base font-bold text-white">
-                    Daily Profit History
-                  </h3>
-                  <span className="rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
-                    Live
-                  </span>
+                <h2 className="font-display text-[14px] font-bold text-white">Key Vault Rules</h2>
+                <div className="mt-3 space-y-3 text-[11px] leading-relaxed text-[#A0A0AA]">
+                  <div className="flex items-start gap-2.5">
+                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#F5C518]" />
+                    <p>
+                      <strong className="font-bold text-white">Daily Profit Accrual:</strong>{' '}
+                      Active vaults earn yield every day into your Daily Profit Balance. Tap{' '}
+                      <strong className="font-bold text-[#F5C518]">Claim</strong> anytime to
+                      transfer earnings to your Available Balance.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                    <p>
+                      <strong className="font-bold text-white">Maturity Payout:</strong> When a
+                      vault reaches 100%, tap{' '}
+                      <strong className="font-bold text-emerald-400">Unlock &amp; Withdraw</strong>{' '}
+                      to receive your full principal plus compounded return with zero fees.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />
+                    <p>
+                      <strong className="font-bold text-white">
+                        {penaltyPctLabel} Early Exit Penalty:
+                      </strong>{' '}
+                      Redeeming before maturity deducts a flat{' '}
+                      <strong className="font-bold text-red-400">
+                        {penaltyPctLabel} penalty
+                      </strong>{' '}
+                      from principal and forfeits unmatured vault profit. Net principal is returned
+                      after settlement.
+                    </p>
+                  </div>
                 </div>
-                {dailyLogs.length === 0 ? (
-                  <div className="px-3 py-6 text-center text-xs text-[#A0A0AA]">
-                    No daily profit payouts yet. Profits accrue every 24 hours.
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {dailyLogs.slice(0, 6).map((log) => (
-                      <div
-                        key={log.id}
-                        className="flex items-center justify-between gap-2 border-b border-white/5 pb-2.5 last:border-0 last:pb-0"
-                      >
-                        <div className="min-w-0">
-                          <div className="font-display text-xs font-bold text-emerald-400">
-                            +${formatUsd(Number(log.daily_amount || 0), 3)} USDT
-                          </div>
-                          <div className="mt-0.5 truncate text-[10px] text-[#A0A0AA]">
-                            {log.package_code} Vault • {formatDateTime(log.credited_at)}
-                          </div>
-                        </div>
-                        <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400">
-                          Credited
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </section>
             </div>
           )}
