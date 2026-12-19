@@ -1730,12 +1730,12 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             </section>
           )}
 
-          {/* 3. Main Split Layout (7 cols Trade Form | 5 cols Order Book) */}
+          {/* 3. Main Split Layout (Order Book left, Trade Form right on mobile) */}
           <section className="grid grid-cols-12 gap-2 items-stretch min-w-0">
             {/* LEFT COLUMN: Trade Order Form */}
             <form
               onSubmit={handleSubmitOrder}
-              className="col-span-7 min-w-0 overflow-hidden bg-surface-low rounded-xl p-2 flex flex-col gap-2 shadow-sm"
+              className="order-2 col-span-8 min-w-0 overflow-hidden bg-surface-low rounded-xl p-2 flex flex-col gap-2 shadow-sm"
             >
               {/* Buy / Sell Segmented Toggle */}
               <div className="grid grid-cols-2 gap-1 bg-surface-lowest p-1 rounded-lg">
@@ -1954,7 +1954,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             </form>
 
             {/* RIGHT COLUMN: Live Order Book */}
-            <div className="col-span-5 min-w-0 overflow-hidden bg-surface-low rounded-xl p-2 flex flex-col justify-between shadow-sm">
+            <div className="order-1 col-span-4 min-w-0 overflow-hidden bg-surface-low rounded-xl p-2 flex flex-col justify-between shadow-sm">
               <div className="flex items-center justify-between text-outline text-[10px] mb-1 px-0.5">
                 <span>Price (USDT)</span>
                 <span className="text-right">Amount ({pair.base_asset})</span>
@@ -2571,7 +2571,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
           </div>
 
           {/* BINANCE / BYBIT 3-COLUMN DESKTOP TERMINAL: Chart (Left) | Order Book (Middle) | Order Ticket (Right) */}
-          <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_225px_310px] xl:grid-cols-[minmax(0,1fr)_250px_340px] gap-2.5 items-stretch">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_200px_335px] xl:grid-cols-[minmax(0,1fr)_220px_370px] gap-2.5 items-stretch">
             {/* CHART PANEL */}
             <div ref={mobileChartRef} className="min-w-0 lg:order-1 border border-[#262626] rounded-xl bg-[#0a0a0a] flex flex-col overflow-hidden">
                 {/* Chart Top Sub-nav */}
@@ -4329,10 +4329,10 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       />
                     </div>
 
-                    <div className="px-2.5 py-1.5 grid grid-cols-3 text-xs font-medium text-[#9B8F79]">
-                      <span className="truncate">Price(USDT)</span>
+                    <div className="px-2.5 py-1.5 grid grid-cols-3 text-[10px] font-medium text-[#9B8F79]">
+                      <span className="truncate">Price</span>
                       <span className="text-right truncate">Qty({pair.base_asset})</span>
-                      <span className="text-right truncate">Total({pair.base_asset})</span>
+                      <span className="text-right truncate">Total</span>
                     </div>
 
                     {/* ASKS */}
