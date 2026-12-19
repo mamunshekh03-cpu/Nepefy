@@ -870,16 +870,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                     </div>
                   </div>
                 </div>
-
-                <div className="mt-3.5 flex items-center justify-between gap-2 rounded-xl border border-[#262626] bg-[#0a0a0a] px-3 py-2.5">
-                  <span className="text-[10px] text-[#9B8F79]">Wallet Balance</span>
-                  <span className="flex items-center gap-2 text-[11px] font-bold text-[#E2E2EA]">
-                    ${formatUsd(Number(user.main_balance || 0))}
-                    <span className="rounded-full border border-[#3FE397]/25 bg-[#3FE397]/10 px-2 py-0.5 text-[8.5px] font-bold text-[#3FE397]">
-                      Ready
-                    </span>
-                  </span>
-                </div>
               </section>
 
               <section className={`${GV_CARD} p-4`}>
