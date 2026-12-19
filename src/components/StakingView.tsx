@@ -844,28 +844,28 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                   </span>
                 </div>
 
-                <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-3.5 text-[11px]">
-                  <div className="min-w-0">
+                <div className="mt-3.5 grid grid-cols-2 gap-2.5 text-[11px]">
+                  <div className="min-w-0 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
                     <div className="text-[9.5px] text-[#9B8F79]">Total Investment</div>
-                    <div className="mt-0.5 truncate font-display text-base font-bold text-[#E2E2EA]">
+                    <div className="mt-1 truncate font-display text-base font-bold text-[#E2E2EA]">
                       ${formatUsd(portfolioMetrics.activePrincipal)}
                     </div>
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
                     <div className="text-[9.5px] text-[#9B8F79]">Total Earned Profit</div>
-                    <div className="mt-0.5 truncate font-display text-base font-bold text-[#3FE397]">
+                    <div className="mt-1 truncate font-display text-base font-bold text-[#3FE397]">
                       +${formatUsd(totalEarnedProfit)}
                     </div>
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
                     <div className="text-[9.5px] text-[#9B8F79]">Today&apos;s Profit</div>
-                    <div className="mt-0.5 truncate font-display text-base font-bold text-[#3FE397]">
+                    <div className="mt-1 truncate font-display text-base font-bold text-[#3FE397]">
                       +${formatDailyRate(todayProfit)}
                     </div>
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
                     <div className="text-[9.5px] text-[#9B8F79]">Total Withdrawn</div>
-                    <div className="mt-0.5 truncate font-display text-base font-bold text-[#E2E2EA]">
+                    <div className="mt-1 truncate font-display text-base font-bold text-[#E2E2EA]">
                       ${formatUsd(totalWithdrawnProfit)}
                     </div>
                   </div>
