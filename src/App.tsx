@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -43,7 +43,6 @@ import type { ProfileTab } from './components/ProfileView';
 import { QrConnectModal, type QrPairParams } from './components/QrConnectModal';
 import { LegalDocsModal, type LegalDocTab } from './components/LegalDocsModal';
 import { NepefyLogo, NepefyMark } from './components/NepefyLogo';
-import { TabLoading } from './components/TabLoading';
 import { LiveCoinTicker } from './components/LiveCoinTicker';
 import { HeroMarketBoard } from './components/HeroMarketBoard';
 import { NotificationBell } from './components/NotificationBell';
@@ -234,8 +233,6 @@ export default function App() {
     }
   }, [user?.id]);
   const [activeTab, setActiveTab] = useState<NavKey>('overview');
-  const [tabSwitching, setTabSwitching] = useState(false);
-  const prevTabForLoaderRef = useRef<NavKey>(activeTab);
   const activeTabHistoryRef = useRef<NavKey | null>(null);
   const isPoppingHistoryRef = useRef(false);
   const guestViewRef = useRef<'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD'>(guestView);
@@ -379,15 +376,6 @@ export default function App() {
     document.getElementById('root')?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
   }, [activeTab, guestView]);
-
-  // Brief Binance-style skeleton while a main navigation tab renders.
-  useLayoutEffect(() => {
-    if (prevTabForLoaderRef.current === activeTab) return;
-    prevTabForLoaderRef.current = activeTab;
-    setTabSwitching(true);
-    const timer = window.setTimeout(() => setTabSwitching(false), 320);
-    return () => window.clearTimeout(timer);
-  }, [activeTab]);
 
   useEffect(() => {
     adminTabRef.current = adminTab;
@@ -2147,7 +2135,7 @@ export default function App() {
           )}
           <div className="flex-1 flex flex-col min-w-0">
             <main
-              className={`relative flex-1 w-full mx-auto ${
+              className={`flex-1 w-full mx-auto ${
                 !isAdmin && activeTab === 'p2p' ? 'pb-0 lg:pb-8' : 'pb-24 lg:pb-8'
               } ${
                 !isAdmin && activeTab === 'spot'
@@ -2157,12 +2145,14 @@ export default function App() {
                   : 'px-3.5 sm:px-6 lg:px-8 pt-3.5 lg:py-6 max-w-[1520px]'
               }`}
             >
-          {tabSwitching && (
-            <div className="absolute inset-0 z-30 bg-[#000000]">
-              <TabLoading label="Loading tab" />
-            </div>
-          )}
-          <Suspense fallback={<TabLoading label="Loading module" />}>
+          <Suspense
+            fallback={
+              <div className="py-20 flex flex-col items-center justify-center gap-3 text-xs font-medium text-[#9B8F79]">
+                <NepefyMark size={40} loading />
+                <span>Loading module...</span>
+              </div>
+            }
+          >
             {!isAdmin && activeTab === 'overview' && (
               <OverviewView
                 user={user}

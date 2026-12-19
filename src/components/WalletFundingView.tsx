@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
+import { LoadingBars } from './LoadingBars';
 import { getCountryShortCode } from '../lib/countries';
 import {
   formatFiatAmount,
@@ -1503,7 +1504,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     disabled={depBusy}
                     className="w-full py-3.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary-container text-[16px] leading-[22px] font-bold flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 disabled:opacity-50"
                   >
-                    <span>{depBusy ? 'Submitting Deposit...' : 'Submit Deposit'}</span>
+                    <span>{depBusy ? <LoadingBars /> : 'Submit Deposit'}</span>
                   </button>
                   <button
                     type="button"
@@ -1797,7 +1798,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     disabled={wdrBusy}
                     className="w-full py-3.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary-container text-[16px] leading-[22px] font-bold flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 disabled:opacity-50"
                   >
-                    <span>{wdrBusy ? 'Submitting Withdraw...' : 'Submit Withdraw'}</span>
+                    <span>{wdrBusy ? <LoadingBars /> : 'Submit Withdraw'}</span>
                   </button>
                   <button
                     type="button"
@@ -3115,10 +3116,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 >
                   <span>
                     {depBusy
-                      ? 'Submitting Request...'
+                      ? <LoadingBars />
                       : `Submit $${formatUsd(parsedDepAmount)} USDT Deposit`}
                   </span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  {!depBusy && <ArrowUpRight className="w-4 h-4" />}
                 </button>
                 <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] text-[#9B8F79]">
                   <span className="inline-flex items-center gap-1.5">
@@ -3256,7 +3257,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-sm font-bold rounded-lg transition-colors"
                 >
                   {wdrBusy
-                    ? 'Holding Funds...'
+                    ? <LoadingBars />
                     : `Submit $${formatUsd(parsedWdrAmount)} USDT Withdrawal`}
                 </button>
                 <div className="flex items-center justify-center gap-1.5 text-xs text-[#9B8F79]">

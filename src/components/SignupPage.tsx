@@ -16,6 +16,7 @@ import {
 import { apiFetch, setStoredToken } from '../lib/api';
 import type { PlatformSettings, UserProfile } from '../types';
 import { NepefyLogo } from './NepefyLogo';
+import { LoadingBars } from './LoadingBars';
 import { LegalDocsModal, type LegalDocTab } from './LegalDocsModal';
 
 interface SignupPageProps {
@@ -444,10 +445,17 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 <button
                   type="submit"
                   disabled={loading || signupOtp.trim().length !== 6}
+                  aria-busy={loading}
                   className="w-full h-12 lg:h-10.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-sm font-bold rounded-xl lg:rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
                 >
-                  <span>{loading ? 'Creating Account...' : 'Verify & Create Account'}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  {loading ? (
+                    <LoadingBars />
+                  ) : (
+                    <>
+                      <span>Verify &amp; Create Account</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
                 </button>
               </form>
             )}

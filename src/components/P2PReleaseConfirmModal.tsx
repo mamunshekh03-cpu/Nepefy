@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Copy, Loader2, Lock, ShieldCheck, X } from 'lucide-react';
+import { Check, Copy, Lock, ShieldCheck, X } from 'lucide-react';
 import { formatUsd } from '../lib/api';
+import { LoadingBars } from './LoadingBars';
 import { formatFiatAmount } from '../lib/currencies';
 import type { P2POrder } from '../types';
 import type { SensitiveActionAuthPayload } from './SecurityConfirmModal';
@@ -276,10 +277,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
             className="w-full h-12 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 disabled:cursor-not-allowed text-[#111319] text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
           >
             {busy ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Releasing {formatUsd(order.amount_vusd)} USDT...</span>
-              </>
+              <LoadingBars />
             ) : (
               <span>Confirm &amp; Release {formatUsd(order.amount_vusd)} USDT</span>
             )}

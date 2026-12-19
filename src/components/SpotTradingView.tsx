@@ -24,6 +24,7 @@ import { apiFetch, formatDateTime, formatUsd, getPriceDecimals, getQtyDecimals }
 import { positionLiquidationPrice } from '../lib/positionMath';
 import type { CoinHolding, MarketPair, SpotTrade, UserProfile } from '../types';
 import { CryptoIcon } from './CryptoIcon';
+import { LoadingBars } from './LoadingBars';
 import { SelectDropdown, useClickOutside } from './SelectDropdown';
 
 interface SpotTradingViewProps {
@@ -1944,11 +1945,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 }`}
               >
                 <span>
-                  {busy
-                    ? 'Submitting...'
-                    : tradeMode === 'POSITION'
-                      ? `${side === 'BUY' ? 'Long' : 'Short'} ${pair.base_asset}`
-                      : `${side === 'BUY' ? 'Buy' : 'Sell'} ${pair.base_asset}`}
+                  {busy ? (
+                    <LoadingBars />
+                  ) : tradeMode === 'POSITION' ? (
+                    `${side === 'BUY' ? 'Long' : 'Short'} ${pair.base_asset}`
+                  ) : (
+                    `${side === 'BUY' ? 'Buy' : 'Sell'} ${pair.base_asset}`
+                  )}
                 </span>
               </button>
             </form>
@@ -4222,11 +4225,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     }`}
                   >
                     <span>
-                      {busy
-                        ? 'Submitting...'
-                        : tradeMode === 'SPOT'
-                        ? `${isBuy ? 'Buy' : 'Sell'} ${pair.base_asset}`
-                        : `Open ${isBuy ? 'Long' : 'Short'} ${pair.base_asset}`}
+                      {busy ? (
+                        <LoadingBars />
+                      ) : tradeMode === 'SPOT' ? (
+                        `${isBuy ? 'Buy' : 'Sell'} ${pair.base_asset}`
+                      ) : (
+                        `Open ${isBuy ? 'Long' : 'Short'} ${pair.base_asset}`
+                      )}
                     </span>
                     {!busy && numericVal > 0 && (
                       <span className="hidden lg:inline text-xs font-mono-tabular opacity-90">

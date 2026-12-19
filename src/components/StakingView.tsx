@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
+import { LoadingBars } from './LoadingBars';
 import type {
   StakingDailyLog,
   StakingExitSettlement,
@@ -1121,7 +1122,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                     disabled={busy}
                     className={`${GOLD_BTN} flex w-full items-center justify-center rounded-xl px-3 py-3.5 font-display text-sm font-extrabold text-[#000000] shadow-[0_8px_24px_rgba(240,185,11,0.28)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60`}
                   >
-                    {busy ? 'Submitting...' : 'Invest Now'}
+                    {busy ? <LoadingBars /> : 'Invest Now'}
                   </button>
                   <p className="text-center text-[9.5px] leading-relaxed text-[#9B8F79]">
                     Profit unlocks every 30 days • Principal locked until maturity •{' '}
@@ -1927,9 +1928,13 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                   className={`${GOLD_BTN} flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 text-center font-display text-xs font-extrabold text-[#000000] shadow-[0_6px_22px_rgba(240,185,11,0.28)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60 sm:text-sm`}
                 >
                   <span>
-                    {busy ? 'Submitting...' : `Start Investment Plan - $${formatUsd(principalNum)} USDT`}
+                    {busy ? (
+                      <LoadingBars />
+                    ) : (
+                      `Start Investment Plan - $${formatUsd(principalNum)} USDT`
+                    )}
                   </span>
-                  <span>↗</span>
+                  {!busy && <span>↗</span>}
                 </button>
               </form>
             </section>
@@ -2525,13 +2530,15 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                     onClick={handleConfirmEmergencyPayout}
                     className="whitespace-nowrap rounded-xl border border-[#FF4D4D]/50 bg-[#FF4D4D]/20 px-2 py-2.5 text-[11px] font-bold text-[#FF4D4D] transition hover:bg-[#FF4D4D]/30 disabled:cursor-not-allowed disabled:opacity-50 sm:text-xs"
                   >
-                    {emergencyBusy
-                      ? 'Submitting...'
-                      : modalExitZero
-                        ? 'Record Zero-Refund'
-                        : modalExitEligible
-                          ? `Confirm Exit · $${formatUsd(modalSettlement.finalRefund)}`
-                          : 'Not Eligible'}
+                    {emergencyBusy ? (
+                      <LoadingBars />
+                    ) : modalExitZero ? (
+                      'Record Zero-Refund'
+                    ) : modalExitEligible ? (
+                      `Confirm Exit · $${formatUsd(modalSettlement.finalRefund)}`
+                    ) : (
+                      'Not Eligible'
+                    )}
                   </button>
                 </div>
               </>

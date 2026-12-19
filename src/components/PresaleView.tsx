@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
 import { NepefyMark } from './NepefyLogo';
+import { LoadingBars } from './LoadingBars';
 import type { PresaleRound, PresaleTicket, UserProfile } from '../types';
 
 interface PresaleViewProps {
@@ -462,7 +463,7 @@ const ApplyBidModal: React.FC<ApplyBidModalProps> = ({
             disabled={disabled}
             className="w-full rounded-xl bg-[#F0B90B] py-3.5 font-display text-sm font-extrabold text-[#1a1200] shadow-[0_6px_24px_rgba(240,185,11,0.28)] transition hover:bg-[#FFD87F] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {busy || submitting ? 'Submitting...' : 'Submit Bid'}
+            {busy || submitting ? <LoadingBars /> : 'Submit Bid'}
           </button>
         </form>
       </div>

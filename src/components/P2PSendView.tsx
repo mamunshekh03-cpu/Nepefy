@@ -34,6 +34,7 @@ import {
 } from '../lib/currencies';
 import type { P2POffer, P2POrder, UserPaymentMethod, UserProfile } from '../types';
 import { CryptoIcon, GatewayLogo } from './CryptoIcon';
+import { LoadingBars } from './LoadingBars';
 import { P2PAppealsSupportPage, P2PEscrowRulesPage, P2PUserGuidePage } from './P2PHelpPages';
 import { P2POrderRoomModal, type P2PLiveSignal } from './P2POrderRoomModal';
 import { SelectDropdown, useClickOutside } from './SelectDropdown';
@@ -1730,13 +1731,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 disabled={postingOffer}
                 className="px-6 h-9 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-xs font-bold rounded-lg transition-colors whitespace-nowrap"
               >
-                {postingOffer
-                  ? editingOfferId
-                    ? 'Saving...'
-                    : 'Publishing...'
-                  : editingOfferId
-                  ? 'Update Offer'
-                  : 'Publish Offer'}
+                {postingOffer ? (
+                  <LoadingBars />
+                ) : editingOfferId ? (
+                  'Update Offer'
+                ) : (
+                  'Publish Offer'
+                )}
               </button>
             </div>
           </div>
@@ -3331,11 +3332,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             : 'bg-[#ff3b3b] hover:bg-[#d92d2d]'
                         }`}
                       >
-                        {placingOrder
-                          ? 'Opening Escrow...'
-                          : selectedOffer.side === 'SELL'
-                          ? 'Buy USDT'
-                          : 'Sell USDT'}
+                        {placingOrder ? (
+                          <LoadingBars />
+                        ) : selectedOffer.side === 'SELL' ? (
+                          'Buy USDT'
+                        ) : (
+                          'Sell USDT'
+                        )}
                       </button>
                     </div>
                   </div>

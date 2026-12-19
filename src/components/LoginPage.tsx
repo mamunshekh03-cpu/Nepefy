@@ -9,6 +9,7 @@ import {
 } from '../lib/appVersion';
 import type { PlatformSettings, UserProfile } from '../types';
 import { NepefyLogo } from './NepefyLogo';
+import { LoadingBars } from './LoadingBars';
 import { LegalDocsModal, type LegalDocTab } from './LegalDocsModal';
 import { QrScannerModal } from './QrScannerModal';
 
@@ -892,24 +893,27 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <button
                 type="submit"
                 disabled={loading}
+                aria-busy={loading}
                 className="w-full h-12 lg:h-10.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-sm font-bold rounded-xl lg:rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
               >
-                <span>
-                  {loading
-                    ? needs2fa
-                      ? 'Verifying...'
-                      : 'Please wait...'
-                    : mode === 'CLAIM_ADMIN'
-                    ? 'Create Master Admin'
-                    : mode === 'LOGIN'
-                    ? needs2fa
-                      ? 'Verify & Sign In'
-                      : 'Sign In'
-                    : mode === 'FORGOT'
-                    ? 'Send Recovery Code'
-                    : 'Reset Password'}
-                </span>
-                <ArrowRight className="w-4 h-4" />
+                {loading ? (
+                  <LoadingBars />
+                ) : (
+                  <>
+                    <span>
+                      {mode === 'CLAIM_ADMIN'
+                        ? 'Create Master Admin'
+                        : mode === 'LOGIN'
+                        ? needs2fa
+                          ? 'Verify & Sign In'
+                          : 'Sign In'
+                        : mode === 'FORGOT'
+                        ? 'Send Recovery Code'
+                        : 'Reset Password'}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
               </button>
 
               {mode === 'LOGIN' && !needs2fa && (

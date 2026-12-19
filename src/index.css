@@ -415,7 +415,7 @@ html.root-no-scrollbar::-webkit-scrollbar {
   }
 }
 
-@keyframes tabLoaderBar {
+@keyframes loadingBar {
   0%,
   100% {
     transform: scaleY(0.35);
@@ -426,13 +426,13 @@ html.root-no-scrollbar::-webkit-scrollbar {
     opacity: 1;
   }
 }
-.tab-loader-bar {
+.loading-bar {
   transform-origin: bottom;
-  animation: tabLoaderBar 0.9s ease-in-out infinite;
+  animation: loadingBar 0.9s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tab-loader-bar {
+  .loading-bar {
     animation: none !important;
   }
 }

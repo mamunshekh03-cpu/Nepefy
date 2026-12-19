@@ -18,6 +18,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
+import { LoadingBars } from './LoadingBars';
 import type { JackpotOverviewData, UserProfile } from '../types';
 import { MButton, MCard, MInfoRow, MSectionHeader, MStatusPill } from './mobile/MobileUI';
 
@@ -656,19 +657,23 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
               disabled={submitting || !activeDraw || parsedCount < 1 || totalCost > availableMainBalance}
               className="w-full h-12 bg-primary text-on-primary rounded-lg text-[14px] leading-[20px] font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-transform disabled:opacity-50"
             >
-              <span
-                className="material-symbols-outlined text-[20px]"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                bolt
-              </span>
-              <span>
-                {submitting
-                  ? 'Purchasing Tickets...'
-                  : totalCost > availableMainBalance
-                    ? 'Insufficient Main Balance'
-                    : 'Confirm & Purchase Tickets'}
-              </span>
+              {submitting ? (
+                <LoadingBars />
+              ) : (
+                <>
+                  <span
+                    className="material-symbols-outlined text-[20px]"
+                    style={{ fontVariationSettings: "'FILL' 1" }}
+                  >
+                    bolt
+                  </span>
+                  <span>
+                    {totalCost > availableMainBalance
+                      ? 'Insufficient Main Balance'
+                      : 'Confirm & Purchase Tickets'}
+                  </span>
+                </>
+              )}
             </button>
           </div>
         </form>
@@ -2197,13 +2202,15 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
               disabled={!activeDraw || parsedCount < 1 || totalCost > availableMainBalance || submitting}
               className="w-full h-11 px-4 bg-[#00C77E] hover:bg-[#00A96B] disabled:bg-[#171717] disabled:text-[#9B8F79] text-white text-sm font-bold rounded-lg transition-colors whitespace-nowrap"
             >
-              {submitting
-                ? 'Minting Tickets...'
-                : !activeDraw
-                ? 'Round Settling — Please Wait'
-                : totalCost > availableMainBalance
-                ? `Insufficient Balance (Need $${formatUsd(totalCost)})`
-                : `Buy ${parsedCount} Ticket${parsedCount === 1 ? '' : 's'} · $${formatUsd(totalCost)}`}
+              {submitting ? (
+                <LoadingBars />
+              ) : !activeDraw ? (
+                'Round Settling — Please Wait'
+              ) : totalCost > availableMainBalance ? (
+                `Insufficient Balance (Need $${formatUsd(totalCost)})`
+              ) : (
+                `Buy ${parsedCount} Ticket${parsedCount === 1 ? '' : 's'} · $${formatUsd(totalCost)}`
+              )}
             </button>
 
             {/* Footer Protocol Specs */}
