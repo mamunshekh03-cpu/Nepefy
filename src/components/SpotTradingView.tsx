@@ -73,10 +73,12 @@ const timeframeLabel = (tf: Timeframe): string => (tf.endsWith('d') ? tf.toUpper
 
 const formatCountdown = (ms: number): string => {
   const totalSec = Math.max(0, Math.ceil(ms / 1000));
-  const h = Math.floor(totalSec / 3600);
+  const d = Math.floor(totalSec / 86400);
+  const h = Math.floor((totalSec % 86400) / 3600);
   const m = Math.floor((totalSec % 3600) / 60);
   const s = totalSec % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
+  if (d > 0) return `${d}d ${pad(h)}:${pad(m)}:${pad(s)}`;
   return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
 };
 
@@ -1571,16 +1573,18 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 const miniTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => maxP - r * span);
 
                 // Countdown until the current candle closes (Binance-style timer under live price).
+                // Tie the boundary to the selected timeframe so a stale candle from the
+                // previous interval cannot stretch the remaining time.
+                const bucketStart = floorToBucket(clockNow, timeframe);
                 const lastCandleTime = slice[slice.length - 1]?.time;
                 const boundaryStart =
                   lastCandleTime != null &&
                   Number.isFinite(lastCandleTime) &&
-                  lastCandleTime <= clockNow &&
-                  clockNow < candleEndFor(lastCandleTime, timeframe)
+                  lastCandleTime === bucketStart
                     ? lastCandleTime
-                    : floorToBucket(clockNow, timeframe);
+                    : bucketStart;
                 const candleEnd = candleEndFor(boundaryStart, timeframe);
-                const remainingMs = Math.max(0, Math.min(candleEnd - boundaryStart, candleEnd - clockNow));
+                const remainingMs = Math.max(0, candleEnd - clockNow);
 
                 return (
                   <>

@@ -2359,7 +2359,7 @@ export default function App() {
             [
               { key: 'overview', label: 'Home', icon: Home },
               { key: 'presale', label: 'IPO', icon: Sparkles },
-              { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
+              { key: 'spot', label: 'Trade', icon: CandlestickChart },
               { key: 'staking', label: 'Fixed Plan', icon: Layers },
               { key: 'funding', label: 'Wallet', icon: WalletIcon },
             ] as const
