@@ -43,7 +43,7 @@ type OrderType = 'LIMIT' | 'MARKET' | 'TPSL';
 type ChartViewTab = 'CHART' | 'OVERVIEW' | 'DEPTH';
 type CenterBookTab = 'ORDER_BOOK' | 'RECENT_TRADES';
 type BookFilter = 'BOTH' | 'BIDS' | 'ASKS';
-type BottomDockTab = 'OPEN_ORDERS' | 'ORDER_HISTORY' | 'FUNDS';
+type BottomDockTab = 'OPEN_ORDERS' | 'HOLDINGS' | 'ORDER_HISTORY' | 'FUNDS';
 interface Candle {
   open: number;
   high: number;
@@ -1295,6 +1295,22 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
     const totalPct = cost > 0 ? (totalPnl / cost) * 100 : 0;
     return { totalPnl, totalPct, hasPnl: cost > 0 };
   }, [activeHoldings, openOrders, markets]);
+  const holdingsTotalPnl = useMemo(() => {
+    let pnl = 0;
+    let cost = 0;
+    for (const h of activeHoldings) {
+      const m = markets.find((x) => x.base_asset === h.asset);
+      const liveP = m ? m.current_price : Number(h.avg_entry_price || 0);
+      const c = Number((Number(h.quantity) * Number(h.avg_entry_price || 0)).toFixed(2));
+      const v = Number((Number(h.quantity) * liveP).toFixed(2));
+      cost += c;
+      pnl += v - c;
+    }
+    const totalPnl = Number(pnl.toFixed(2));
+    const totalPct = cost > 0 ? (totalPnl / cost) * 100 : 0;
+    return { totalPnl, totalPct, hasPnl: cost > 0 };
+  }, [activeHoldings, markets]);
+  const headerPnl = bottomTab === 'HOLDINGS' ? holdingsTotalPnl : openOrdersTotalPnl;
   const pairOpenOrders = useMemo(
     () => (pair ? openOrders.filter((t) => t.symbol === pair.symbol) : []),
     [openOrders, pair]
@@ -2045,9 +2061,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               <div className="flex items-center gap-4">
                 {(
                   [
-                    { key: 'OPEN_ORDERS', label: `Open Orders (${openOrders.length + activeHoldings.length})` },
-                    { key: 'FUNDS', label: 'Funds' },
-                    { key: 'ORDER_HISTORY', label: `Order History (${historyOrders.length})` },
+                    { key: 'OPEN_ORDERS', label: `Open Orders (${openOrders.length})` },
+                    { key: 'HOLDINGS', label: `Holdings (${activeHoldings.length})` },
                   ] as const
                 ).map((t) => {
                   const active = bottomTab === t.key;
@@ -2066,17 +2081,17 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   );
                 })}
               </div>
-              {bottomTab === 'OPEN_ORDERS' && openOrdersTotalPnl.hasPnl && (
-                <span className="grid grid-cols-[64px_minmax(0,1fr)] items-baseline gap-1.5 whitespace-nowrap text-[11px] leading-[14px] min-w-[150px]">
+              {(bottomTab === 'OPEN_ORDERS' || bottomTab === 'HOLDINGS') && headerPnl.hasPnl && (
+                <span className="flex items-baseline gap-2 whitespace-nowrap text-[11px] leading-[14px]">
                   <span className="font-medium text-on-surface-variant">Total PnL</span>
                   <span
-                    className={`text-right font-bold font-mono-tabular ${
-                      openOrdersTotalPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                    className={`font-bold font-mono-tabular ${
+                      headerPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                     }`}
                   >
-                    {openOrdersTotalPnl.totalPnl >= 0
-                      ? `+$${formatUsd(openOrdersTotalPnl.totalPnl)}`
-                      : `-$${formatUsd(Math.abs(openOrdersTotalPnl.totalPnl))}`}
+                    {headerPnl.totalPnl >= 0
+                      ? `+$${formatUsd(headerPnl.totalPnl)}`
+                      : `-$${formatUsd(Math.abs(headerPnl.totalPnl))}`}
                   </span>
                 </span>
               )}
@@ -2106,11 +2121,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
                 {(() => {
                   const list = mobileHideOtherPairs ? pairOpenOrders : openOrders;
-                  const holdingList = mobileHideOtherPairs
-                    ? activeHoldings.filter((h) => h.asset === pair.base_asset)
-                    : activeHoldings;
 
-                  if (list.length === 0 && holdingList.length === 0) {
+                  if (list.length === 0) {
                     return (
                       <div className="py-6 text-center text-xs text-outline">
                         No open trades or limit orders for {mobileHideOtherPairs ? pair.symbol : 'any pair'}.
@@ -2226,7 +2238,19 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         );
                       })}
 
-                      {holdingList.map((h) => {
+                    </div>
+                  );
+                })()}
+              </>
+            )}
+
+            {bottomTab === 'HOLDINGS' && (
+              <div className="flex flex-col gap-2 pt-1">
+                {activeHoldings.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-outline">No spot holdings yet.</div>
+                ) : (
+                  <>
+                      {activeHoldings.map((h) => {
                         const m = markets.find((x) => x.base_asset === h.asset);
                         const sym = m ? m.symbol : `${h.asset}/USDT`;
                         const entryP = Number(h.avg_entry_price || 0);
@@ -2307,10 +2331,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           </div>
                         );
                       })}
-                    </div>
-                  );
-                })()}
-              </>
+                  </>
+                )}
+              </div>
             )}
 
             {bottomTab === 'FUNDS' && (
@@ -4510,9 +4533,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
           <div className="flex items-center gap-6">
             {(
               [
-                ['OPEN_ORDERS', `Open Orders (${openOrders.length + activeHoldings.length})`],
-                ['ORDER_HISTORY', `Order History (${historyOrders.length})`],
-                ['FUNDS', 'Funds'],
+                ['OPEN_ORDERS', `Open Orders (${openOrders.length})`],
+                ['HOLDINGS', `Holdings (${activeHoldings.length})`],
               ] as [BottomDockTab, string][]
             ).map(([key, label]) => (
               <button
@@ -4529,25 +4551,25 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               </button>
             ))}
           </div>
-          {bottomTab === 'OPEN_ORDERS' && openOrdersTotalPnl.hasPnl && (
-            <div className="grid grid-cols-[70px_minmax(0,1fr)_60px] items-baseline gap-2 whitespace-nowrap py-2 min-w-[220px]">
+          {(bottomTab === 'OPEN_ORDERS' || bottomTab === 'HOLDINGS') && headerPnl.hasPnl && (
+            <div className="flex items-baseline gap-2 whitespace-nowrap py-2">
               <span className="text-xs font-medium text-[#9B8F79]">Total PnL</span>
               <span
-                className={`text-right text-sm font-bold font-mono-tabular ${
-                  openOrdersTotalPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                className={`text-sm font-bold font-mono-tabular ${
+                  headerPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                 }`}
               >
-                {openOrdersTotalPnl.totalPnl >= 0
-                  ? `+$${formatUsd(openOrdersTotalPnl.totalPnl)}`
-                  : `-$${formatUsd(Math.abs(openOrdersTotalPnl.totalPnl))}`}
+                {headerPnl.totalPnl >= 0
+                  ? `+$${formatUsd(headerPnl.totalPnl)}`
+                  : `-$${formatUsd(Math.abs(headerPnl.totalPnl))}`}
               </span>
               <span
-                className={`text-right text-xs font-mono-tabular ${
-                  openOrdersTotalPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                className={`text-xs font-mono-tabular ${
+                  headerPnl.totalPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
                 }`}
               >
-                ({openOrdersTotalPnl.totalPnl >= 0 ? '+' : ''}
-                {openOrdersTotalPnl.totalPct.toFixed(2)}%)
+                ({headerPnl.totalPnl >= 0 ? '+' : ''}
+                {headerPnl.totalPct.toFixed(2)}%)
               </span>
             </div>
           )}
@@ -4557,9 +4579,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
           {bottomTab === 'OPEN_ORDERS' && (
             <>
               <div className="md:hidden divide-y divide-[#262626]">
-                {openOrders.length === 0 && activeHoldings.length === 0 ? (
+                {openOrders.length === 0 ? (
                   <div className="py-10 px-4 text-center text-xs text-[#9B8F79]">
-                    No active positions, spot holdings, or open limit orders.
+                    No active positions or open limit orders.
                   </div>
                 ) : (
                   <>
@@ -4652,77 +4674,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       );
                     })}
 
-                    {activeHoldings.map((h) => {
-                      const m = markets.find((x) => x.base_asset === h.asset);
-                      const sym = m ? m.symbol : `${h.asset}/USDT`;
-                      const entryP = Number(h.avg_entry_price || 0);
-                      const livePrice = m ? m.current_price : entryP;
-                      const pDec = getPriceDecimals(livePrice || entryP);
-                      const qDec = getQtyDecimals(livePrice || entryP);
-                      const costBasis = Number((Number(h.quantity) * entryP).toFixed(2));
-                      const currentValue = Number((Number(h.quantity) * livePrice).toFixed(2));
-                      const livePnl = Number((currentValue - costBasis).toFixed(2));
-                      const pnlPct = costBasis > 0 ? (livePnl / costBasis) * 100 : 0;
-                      const isBusyRow = closingId === `HOLDING:${h.asset}`;
-
-                      return (
-                        <div key={`m-hold-${h.asset}`} className="p-3.5 space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedSymbol(sym);
-                                focusChart();
-                              }}
-                              className="flex items-center gap-2 text-left"
-                            >
-                              <CryptoIcon symbol={h.asset} size="sm" />
-                              <div>
-                                <div className="flex items-center gap-1.5 text-xs font-bold text-[#E2E2EA]">
-                                  <span>{sym}</span>
-                                  <span className="text-[#3FE397]">SPOT</span>
-                                </div>
-                                <div className="text-xs font-mono-tabular text-[#9B8F79]">
-                                  {Number(h.quantity).toFixed(qDec)} {h.asset} · Cost ${formatUsd(costBasis)}
-                                </div>
-                              </div>
-                            </button>
-                            <div className="text-right font-mono-tabular">
-                              <div className="text-xs font-bold text-[#E2E2EA]">${formatUsd(currentValue)}</div>
-                              <div className={`text-xs font-semibold ${livePnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
-                                {livePnl >= 0 ? `+$${formatUsd(livePnl)}` : `-$${formatUsd(Math.abs(livePnl))}`} ({pnlPct >= 0 ? '+' : ''}{pnlPct.toFixed(2)}%)
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2 text-xs bg-[#171717] rounded-xl p-2 font-mono-tabular border border-[#262626]">
-                            <div>
-                              <div className="text-[#9B8F79] text-xs">Avg Entry</div>
-                              <div className="font-semibold text-[#E2E2EA]">${formatUsd(entryP, pDec)}</div>
-                            </div>
-                            <div className="text-right">
-                              <div className="text-[#9B8F79] text-xs">Live Mark</div>
-                              <div className={`font-semibold ${livePrice >= entryP ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
-                                ${formatUsd(livePrice, pDec)}
-                              </div>
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            disabled={isBusyRow}
-                            onClick={() => handleCloseSpotHolding(h.asset)}
-                            className={`w-full min-h-[38px] text-white text-xs font-semibold rounded-xl disabled:opacity-60 ${
-                              livePnl >= 0 ? 'bg-[#00C77E] hover:bg-[#00A96B]' : 'bg-[#ff3b3b] hover:bg-[#d92d2d]'
-                            }`}
-                          >
-                            {isBusyRow
-                              ? 'Closing...'
-                              : `Close Spot (${livePnl >= 0 ? '+' : '-'}$${formatUsd(Math.abs(livePnl))})`}
-                          </button>
-                        </div>
-                      );
-                    })}
                   </>
                 )}
               </div>
@@ -4753,10 +4704,10 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#262626] text-xs">
-                {openOrders.length === 0 && activeHoldings.length === 0 ? (
+                {openOrders.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="py-8 px-4 text-center text-[#9B8F79]">
-                      No active positions, spot holdings, or open limit orders.
+                      No active positions or open limit orders.
                     </td>
                   </tr>
                 ) : (
@@ -4887,6 +4838,49 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       );
                     })}
 
+                  </>
+                )}
+              </tbody>
+            </table>
+            </>
+          )}
+
+          {bottomTab === 'HOLDINGS' && (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[1102px] table-fixed text-left border-collapse [&_td]:overflow-hidden">
+                <colgroup>
+                  <col className="w-[140px]" />
+                  <col className="w-[112px]" />
+                  <col className="w-[58px]" />
+                  <col className="w-[132px]" />
+                  <col className="w-[124px]" />
+                  <col className="w-[164px]" />
+                  <col className="w-[112px]" />
+                  <col className="w-[112px]" />
+                  <col className="w-[148px]" />
+                </colgroup>
+                <thead>
+                  <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
+                    <th className="py-2.5 px-3.5">Date</th>
+                    <th className="py-2.5 px-3.5">Pair</th>
+                    <th className="py-2.5 px-3.5">Side</th>
+                    <th className="py-2.5 px-3.5 text-right">Entry Price</th>
+                    <th className="py-2.5 px-3.5 text-right">Live Price</th>
+                    <th className="py-2.5 px-3.5 text-right">Amount</th>
+                    <th className="py-2.5 px-3.5 text-right">Current Value</th>
+                    <th className="py-2.5 px-3.5 text-right">Live P&amp;L</th>
+                    <th className="py-2.5 px-3.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#262626] text-xs">
+                  {activeHoldings.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} className="py-8 px-4 text-center text-[#9B8F79]">
+                        No spot holdings yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    <>
                     {/* 2. Active Spot Coin Holdings (track Entry Price, Live Price, Current Value, Live PnL, Close @ Live PnL) */}
                     {activeHoldings.map((h) => {
                       const m = markets.find((x) => x.base_asset === h.asset);
@@ -4968,11 +4962,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                         </tr>
                       );
                     })}
-                  </>
-                )}
-              </tbody>
-            </table>
-            </>
+                    </>
+                  )}
+                </tbody>
+              </table>
+            </div>
           )}
 
           {bottomTab === 'ORDER_HISTORY' && (
