@@ -414,3 +414,25 @@ html.root-no-scrollbar::-webkit-scrollbar {
     transition: none !important;
   }
 }
+
+@keyframes tabLoaderBar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.tab-loader-bar {
+  transform-origin: bottom;
+  animation: tabLoaderBar 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-loader-bar {
+    animation: none !important;
+  }
+}
