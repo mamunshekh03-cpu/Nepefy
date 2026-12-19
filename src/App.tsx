@@ -30,7 +30,6 @@ import {
   Wallet as WalletIcon,
   Compass,
   CandlestickChart,
-  ChartLine,
   QrCode,
   Info,
 } from 'lucide-react';
@@ -45,7 +44,6 @@ import { LegalDocsModal, type LegalDocTab } from './components/LegalDocsModal';
 import { NepefyLogo, NepefyMark } from './components/NepefyLogo';
 import { LiveCoinTicker } from './components/LiveCoinTicker';
 import { HeroMarketBoard } from './components/HeroMarketBoard';
-import { MarketIpoSection } from './components/MarketIpoSection';
 import { NotificationBell } from './components/NotificationBell';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -2227,22 +2225,17 @@ export default function App() {
               />
             )}
             {!isAdmin && activeTab === 'market' && (
-              <>
-                <div className="mb-4 lg:hidden">
-                  <MarketIpoSection onOpenIpo={() => setActiveTab('presale')} />
-                </div>
-                <HeroMarketBoard
-                  markets={markets}
-                  marketFeedLive={marketFeedLive}
-                  selectedSymbol={marketSelectedSymbol}
-                  onSelectSymbol={setMarketSelectedSymbol}
-                  onTradeClick={() => {
-                    setSpotSelectedSymbol(marketSelectedSymbol);
-                    setActiveTab('spot');
-                  }}
-                  showAllCoins
-                />
-              </>
+              <HeroMarketBoard
+                markets={markets}
+                marketFeedLive={marketFeedLive}
+                selectedSymbol={marketSelectedSymbol}
+                onSelectSymbol={setMarketSelectedSymbol}
+                onTradeClick={() => {
+                  setSpotSelectedSymbol(marketSelectedSymbol);
+                  setActiveTab('spot');
+                }}
+                showAllCoins
+              />
             )}
             {!isAdmin && activeTab === 'staking' && (
               <FixedPlanView
@@ -2365,7 +2358,7 @@ export default function App() {
           {(
             [
               { key: 'overview', label: 'Home', icon: Home },
-              { key: 'market', label: 'Market', icon: ChartLine },
+              { key: 'presale', label: 'IPO', icon: Sparkles },
               { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
               { key: 'staking', label: 'Fixed Plan', icon: Layers },
               { key: 'funding', label: 'Wallet', icon: WalletIcon },
@@ -2378,13 +2371,8 @@ export default function App() {
                 key={item.key}
                 type="button"
                 onClick={() => {
-                  if (item.key === 'market') {
-                    setActiveTab('market');
-                    setOpenPairSheetNonce((n) => n + 1);
-                  } else {
-                    if (item.key === 'spot') setOpenPairSheetNonce(0);
-                    setActiveTab(item.key);
-                  }
+                  if (item.key === 'spot') setOpenPairSheetNonce(0);
+                  setActiveTab(item.key);
                 }}
                 className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
                   isActive ? 'text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
