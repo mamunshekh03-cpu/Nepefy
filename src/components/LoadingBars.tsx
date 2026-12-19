@@ -11,10 +11,11 @@ interface LoadingBarsProps {
  * The bars inherit `currentColor`, so they stay readable on gold, green or red CTAs.
  */
 export const LoadingBars: React.FC<LoadingBarsProps> = ({ className = '', size = 'md' }) => {
-  const heights = size === 'sm' ? [6, 10, 14, 8, 12] : [10, 18, 26, 16, 22];
+  const heights = size === 'sm' ? [4, 8, 11, 6, 9] : [7, 12, 18, 10, 15];
   const width = size === 'sm' ? 'w-[2px]' : 'w-1.5';
+  const gap = size === 'sm' ? 'gap-1.5' : 'gap-2';
   return (
-    <span className={`inline-flex items-end gap-1 ${className}`} aria-hidden="true">
+    <span className={`inline-flex items-end ${gap} ${className}`} aria-hidden="true">
       {heights.map((height, i) => (
         <span
           key={i}
