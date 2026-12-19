@@ -109,7 +109,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
             </div>
 
             <div className="p-4">
-              <div className="text-xs text-[#9B8F79]">Yield Hub &amp; Spot Exposure</div>
+              <div className="text-xs text-[#9B8F79]">Fixed Plan &amp; Spot Exposure</div>
               <div className="mt-1 text-xl font-bold font-mono-tabular text-[#E2E2EA]">
                 ${formatUsd(metrics.totalStakedPrincipal + metrics.openTradesVolume)}
               </div>
@@ -374,7 +374,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                     target: 'WITHDRAWALS',
                   },
                   {
-                    name: `Yield Hub Vault (Monthly ROI, Draw & ${exitPenaltyPct}% Exit Fee)`,
+                    name: `Fixed Plan Vault (Monthly ROI, Draw & ${exitPenaltyPct}% Exit Fee)`,
                     meta: `${ps.staking.activeCount} active ($${formatUsd(ps.staking.activePrincipalUsd)}) · ROI $${formatUsd(
                       ps.staking.roiPaidUsd
                     )} · Draw $${formatUsd(ps.staking.monthlyDrawPaidUsd)}${
@@ -566,7 +566,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
 
                 <div className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-[#E2E2EA]">Yield Hub Principal &amp; Yield</div>
+                    <div className="font-semibold text-[#E2E2EA]">Fixed Plan Principal &amp; Yield</div>
                     <div className="text-[#9B8F79] font-mono-tabular">
                       Active ${formatUsd(data.projectSummary.staking.activePrincipalUsd)} · Returned $
                       {formatUsd(data.projectSummary.staking.completedPrincipalUsd)}
@@ -642,8 +642,8 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
               target: 'SPOT' as AdminTab,
             },
             {
-              title: 'Yield Hub, Token Launch & Referrals',
-              meta: `Yield Hub profits paid: $${formatUsd(metrics.totalStakingProfitPaid)}`,
+              title: 'Fixed Plan, Token Launch & Referrals',
+              meta: `Fixed Plan profits paid: $${formatUsd(metrics.totalStakingProfitPaid)}`,
               statusText: `${metrics.pendingPresaleTickets} Token Launch ticket(s) · ${metrics.pendingReferrals} pending referral(s)`,
               urgent: metrics.pendingPresaleTickets > 0 || metrics.pendingReferrals > 0,
               target: metrics.pendingPresaleTickets > 0 ? ('PRESALE' as AdminTab) : ('REWARDS' as AdminTab),

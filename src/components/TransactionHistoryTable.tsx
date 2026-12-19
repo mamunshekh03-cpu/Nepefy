@@ -94,19 +94,19 @@ function formatSimpleDescription(entry: LedgerEntry): string {
   // Staking subscription
   const stakeSubMatch = raw.match(/^Subscribed to\s+([A-Z0-9]+)\s+(?:Staking|Stake) Plan\s+\(([^·)]+)/i);
   if (stakeSubMatch) {
-    return `Yield Hub · ${stakeSubMatch[1]} Vault (${stakeSubMatch[2].trim()})`;
+    return `Fixed Plan · ${stakeSubMatch[1]} Vault (${stakeSubMatch[2].trim()})`;
   }
 
   // Monthly staking profit withdrawal
   const stakeMonthlyMatch = raw.match(/^Monthly (?:Staking|Stake) Profit Withdrawal\s+\((\d+\s*mo)\s*·\s*([^@)]+)/i);
   if (stakeMonthlyMatch) {
-    return `Monthly Yield Hub profit (${stakeMonthlyMatch[2].trim()} Vault)`;
+    return `Monthly Fixed Plan profit (${stakeMonthlyMatch[2].trim()} Vault)`;
   }
 
   // Final staking payout
   const stakeFinalMatch = raw.match(/^Final Monthly(?: Staking)? Profit.*?Principal Release\s+\(([^)]+)\)/i);
   if (stakeFinalMatch) {
-    return `Yield Hub matured & principal returned (${stakeFinalMatch[1]})`;
+    return `Fixed Plan matured & principal returned (${stakeFinalMatch[1]})`;
   }
 
   // Emergency staking payout

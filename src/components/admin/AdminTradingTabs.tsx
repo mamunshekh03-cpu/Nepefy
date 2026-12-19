@@ -1040,7 +1040,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                         <div className="font-mono-tabular font-semibold text-[#E2E2EA]">
                           ${formatUsd(currentValueUsd)}
                           {t.order_mode === 'POSITION' && currentValueUsd !== t.amount_usd && (
-                            <span className="text-[#9B8F79] font-normal"> (Yield Hub ${formatUsd(t.amount_usd)})</span>
+                            <span className="text-[#9B8F79] font-normal"> (Fixed Plan ${formatUsd(t.amount_usd)})</span>
                           )}
                         </div>
                         <div className="text-[#9B8F79]">
@@ -1291,7 +1291,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                           <div className="font-semibold text-[#E2E2EA]">
                             ${formatUsd(currentValueUsd)}
                             {t.order_mode === 'POSITION' && currentValueUsd !== t.amount_usd && (
-                              <span className="text-[#9B8F79] font-normal"> (Yield Hub ${formatUsd(t.amount_usd)})</span>
+                              <span className="text-[#9B8F79] font-normal"> (Fixed Plan ${formatUsd(t.amount_usd)})</span>
                             )}
                           </div>
                           <div className="text-[#9B8F79]">

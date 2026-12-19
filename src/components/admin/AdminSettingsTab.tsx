@@ -138,7 +138,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
           <div>
             <h2 className="text-base font-semibold text-[#E2E2EA]">System Settings &amp; Treasury Gateways</h2>
             <p className="text-xs text-[#9B8F79] mt-0.5">
-              Changes apply immediately across Wallet Deposit/Withdraw/Send, P2P Escrow, Yield Hub Emergency Exit, and Token Launch Rounds.
+              Changes apply immediately across Wallet Deposit/Withdraw/Send, P2P Escrow, Fixed Plan Emergency Exit, and Token Launch Rounds.
             </p>
           </div>
         </div>
@@ -310,7 +310,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
         {/* Fee Schedule & Staking Penalty */}
         <section className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
           <div className="px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d]">
-            <h3 className="text-sm font-semibold text-[#E2E2EA]">Platform Fee &amp; Yield Hub Exit Policy</h3>
+            <h3 className="text-sm font-semibold text-[#E2E2EA]">Platform Fee &amp; Fixed Plan Exit Policy</h3>
             <p className="text-xs text-[#9B8F79] mt-0.5">
               Flat service fees in USDT and early stake principal exit penalty percentage
             </p>
@@ -392,7 +392,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
             </div>
             <div className="sm:col-span-2">
               <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">
-                Yield Hub Emergency Exit Penalty (%)
+                Fixed Plan Emergency Exit Penalty (%)
               </label>
               <input
                 type="number"

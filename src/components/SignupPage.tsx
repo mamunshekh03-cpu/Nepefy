@@ -194,7 +194,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
             </h2>
             <p className="text-sm text-[#9B8F79] leading-relaxed">
               Verify your email once to unlock instant Spot markets, escrow P2P liquidity, fixed-APR
-              Yield Hub vaults, and principal-safe Token Launch allocations.
+              Fixed Plan vaults, and principal-safe Token Launch allocations.
             </p>
           </div>
 

@@ -383,7 +383,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             </div>
             <h4 className="mb-1 text-[15px] font-semibold text-on-surface">No notifications yet</h4>
             <p className="mx-auto max-w-xs text-[12px] leading-relaxed text-on-surface-variant">
-              Deposits, Yield Hub rewards, KYC reviews, and trade settlements will appear here.
+              Deposits, Fixed Plan rewards, KYC reviews, and trade settlements will appear here.
             </p>
           </div>
         ) : filtered.length === 0 ? (

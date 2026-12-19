@@ -45,6 +45,7 @@ import { LegalDocsModal, type LegalDocTab } from './components/LegalDocsModal';
 import { NepefyLogo, NepefyMark } from './components/NepefyLogo';
 import { LiveCoinTicker } from './components/LiveCoinTicker';
 import { HeroMarketBoard } from './components/HeroMarketBoard';
+import { MarketIpoSection } from './components/MarketIpoSection';
 import { NotificationBell } from './components/NotificationBell';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -80,7 +81,7 @@ const P2PSendView = lazy(() => import('./components/P2PSendView').then((m) => ({
 import { P2PNewOrderModal } from './components/P2PNewOrderModal';
 import { P2POrderAcceptedModal } from './components/P2POrderAcceptedModal';
 const SpotTradingView = lazy(() => import('./components/SpotTradingView').then((m) => ({ default: m.SpotTradingView })));
-const StakingView = lazy(() => import('./components/StakingView').then((m) => ({ default: m.StakingView })));
+const FixedPlanView = lazy(() => import('./components/FixedPlanView').then((m) => ({ default: m.FixedPlanView })));
 const PresaleView = lazy(() => import('./components/PresaleView').then((m) => ({ default: m.PresaleView })));
 const JackpotView = lazy(() => import('./components/JackpotView').then((m) => ({ default: m.JackpotView })));
 const ReferralRewardsView = lazy(() => import('./components/ReferralRewardsView').then((m) => ({ default: m.ReferralRewardsView })));
@@ -94,7 +95,7 @@ const NAV_ITEMS: { key: NavKey; label: string; icon: React.ComponentType<{ class
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
   { key: 'p2p', label: 'P2P Trading', icon: Users },
   { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
-  { key: 'staking', label: 'Yield Hub', icon: Layers },
+  { key: 'staking', label: 'Fixed Plan', icon: Layers },
   { key: 'presale', label: 'Token Launch', icon: Sparkles },
   { key: 'rewards', label: 'Jackpot', icon: Trophy },
   { key: 'referrals', label: 'Referral Rewards', icon: Gift },
@@ -124,7 +125,7 @@ const ADMIN_NAV_GROUPS: {
     items: [
       { id: 'P2P', label: 'P2P Escrow', icon: Scale },
       { id: 'SPOT', label: 'Spot Markets', icon: TrendingUp },
-      { id: 'STAKING', label: 'Yield Hub', icon: Layers },
+      { id: 'STAKING', label: 'Fixed Plan', icon: Layers },
       { id: 'PRESALE', label: 'Token Launch', icon: Sparkles },
     ],
   },
@@ -1567,7 +1568,7 @@ export default function App() {
                     { key: 'overview', label: 'Overview', icon: LayoutDashboard },
                     { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
                     { key: 'p2p', label: 'P2P Trading', icon: Users },
-                    { key: 'staking', label: 'Yield Hub', icon: Layers },
+                    { key: 'staking', label: 'Fixed Plan', icon: Layers },
                     { key: 'presale', label: 'Token Launch', icon: Sparkles },
                     { key: 'rewards', label: 'Jackpot', icon: Trophy },
                     { key: 'referrals', label: 'Referrals', icon: Gift },
@@ -2226,20 +2227,25 @@ export default function App() {
               />
             )}
             {!isAdmin && activeTab === 'market' && (
-              <HeroMarketBoard
-                markets={markets}
-                marketFeedLive={marketFeedLive}
-                selectedSymbol={marketSelectedSymbol}
-                onSelectSymbol={setMarketSelectedSymbol}
-                onTradeClick={() => {
-                  setSpotSelectedSymbol(marketSelectedSymbol);
-                  setActiveTab('spot');
-                }}
-                showAllCoins
-              />
+              <>
+                <div className="mb-4 lg:hidden">
+                  <MarketIpoSection onOpenIpo={() => setActiveTab('presale')} />
+                </div>
+                <HeroMarketBoard
+                  markets={markets}
+                  marketFeedLive={marketFeedLive}
+                  selectedSymbol={marketSelectedSymbol}
+                  onSelectSymbol={setMarketSelectedSymbol}
+                  onTradeClick={() => {
+                    setSpotSelectedSymbol(marketSelectedSymbol);
+                    setActiveTab('spot');
+                  }}
+                  showAllCoins
+                />
+              </>
             )}
             {!isAdmin && activeTab === 'staking' && (
-              <StakingView
+              <FixedPlanView
                 user={user}
                 onRefresh={refreshProfile}
                 onBack={() => setActiveTab('overview')}
@@ -2361,7 +2367,7 @@ export default function App() {
               { key: 'overview', label: 'Home', icon: Home },
               { key: 'market', label: 'Market', icon: ChartLine },
               { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
-              { key: 'staking', label: 'Yield Hub', icon: Layers },
+              { key: 'staking', label: 'Fixed Plan', icon: Layers },
               { key: 'funding', label: 'Wallet', icon: WalletIcon },
             ] as const
           ).map((item) => {

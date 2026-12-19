@@ -51,7 +51,7 @@ const ADMIN_TAB_LABELS: Record<AdminTab, string> = {
   SEND: 'Send & Transfers',
   P2P: 'P2P Escrow',
   SPOT: 'Spot Markets',
-  STAKING: 'Yield Hub',
+  STAKING: 'Fixed Plan',
   PRESALE: 'Token Launch',
   REWARDS: 'Jackpot & Referrals',
   SUPPORT: 'Support Chat',

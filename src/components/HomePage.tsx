@@ -265,7 +265,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const navItems = [
     { href: '#markets', label: 'Markets' },
     { href: '#products', label: 'Products' },
-    { href: '#earn', label: 'Yield Hub' },
+    { href: '#earn', label: 'Fixed Plan' },
     { href: '#security', label: 'Security' },
     { href: '#mobile', label: 'Mobile' },
     { href: '#faq', label: 'FAQ' },
@@ -274,15 +274,15 @@ export const HomePage: React.FC<HomePageProps> = ({
   const faqItems = [
     {
       q: '1. How does Nepefy dual-wallet custody separate trading capital and yield?',
-      a: 'Your Main Balance stores active liquid USDT for Spot orders, 5x positions, P2P trades, and withdrawals. Automated Yield Hub profits, Token Launch refunds, Quarterly Jackpot prizes, and referral commissions settle separately into your Claimable Wallet for one-click sweep to Main.',
+      a: 'Your Main Balance stores active liquid USDT for Spot orders, 5x positions, P2P trades, and withdrawals. Automated Fixed Plan profits, Token Launch refunds, Quarterly Jackpot prizes, and referral commissions settle separately into your Claimable Wallet for one-click sweep to Main.',
     },
     {
       q: '2. Which local fiat currencies are supported in P2P Escrow?',
       a: `Nepefy P2P Market supports ${SUPPORTED_FIAT_CODES.length} fiat currencies across ${COUNTRIES.length} countries with locked USDT escrow, 15-minute payment countdowns, proof uploads, and administrator dispute resolution.`,
     },
     {
-      q: '3. How are Fixed-APR Yield Hub Vault rewards calculated and paid?',
-      a: 'Select 6M (18% APR), 12M (20% APR), 24M (22% APR), or 36M (25% APR) Yield Hub vaults. Rewards settle automatically every 30 days into your Claimable Wallet while principal returns cleanly upon vault completion.',
+      q: '3. How are Fixed-APR Fixed Plan Vault rewards calculated and paid?',
+      a: 'Select 6M (18% APR), 12M (20% APR), 24M (22% APR), or 36M (25% APR) Fixed Plan vaults. Rewards settle automatically every 30 days into your Claimable Wallet while principal returns cleanly upon vault completion.',
     },
     {
       q: '4. What makes Token Launch lots principal-safe?',
@@ -459,19 +459,19 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="lg:col-span-6 space-y-6">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] text-xs font-medium text-[#D3C5AC]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
-                  <span>Spot · P2P · Yield Hub — one account, one ledger</span>
+                  <span>Spot · P2P · Fixed Plan — one account, one ledger</span>
                 </div>
 
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-balance max-w-xl">
                   <span className="block text-white">Spot Trading.</span>
                   <span className="block text-[#F0B90B] sm:bg-gradient-to-r sm:from-[#F0B90B] sm:to-[#FFD87F] sm:bg-clip-text sm:text-transparent">
-                    Yield Hub: grow your balance.
+                    Fixed Plan: grow your balance.
                   </span>
                 </h1>
 
                 <p className="text-sm sm:text-base lg:text-lg text-[#9B8F79] leading-relaxed max-w-xl">
                   Deep spot order books, escrow-protected P2P in {SUPPORTED_FIAT_CODES.length} fiat currencies
-                  and fixed-term Yield Hub vaults up to 25% APR. Engineered on a single auditable ledger, live 24/7.
+                  and fixed-term Fixed Plan vaults up to 25% APR. Engineered on a single auditable ledger, live 24/7.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3.5 pt-1">
@@ -841,7 +841,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   One financial architecture for trading, P2P &amp; passive yield
                 </h2>
                 <p className="mt-3 text-sm lg:text-base text-[#9B8F79] leading-relaxed">
-                  Every module shares an auditable dual-wallet ledger separating active spot capital from Yield Hub rewards.
+                  Every module shares an auditable dual-wallet ledger separating active spot capital from Fixed Plan rewards.
                 </p>
               </div>
               <button
@@ -901,7 +901,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </h3>
                   <p className="text-sm text-[#9B8F79] leading-relaxed">
                     Main Balance holds active USDT for spot execution, P2P offers, and withdrawals.
-                    Yield Hub payouts never commingle—every payout lands in your Claimable Wallet first.
+                    Fixed Plan payouts never commingle—every payout lands in your Claimable Wallet first.
                   </p>
                 </div>
 
@@ -958,13 +958,13 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
               <div className="lg:col-span-6 space-y-5">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F0B90B]">
-                  Fixed-APR Yield Hub
+                  Fixed-APR Fixed Plan
                 </div>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.08]">
                   Predictable 18% – 25% APR, paid every 30 days
                 </h2>
                 <p className="text-sm lg:text-base text-[#9B8F79] leading-relaxed">
-                  Lock idle USDT in fixed-term vaults backed by automated 30-day cycles. Yield Hub credits
+                  Lock idle USDT in fixed-term vaults backed by automated 30-day cycles. Fixed Plan credits
                   directly to your Claimable Wallet while full principal unlocks at term completion.
                 </p>
 
@@ -996,7 +996,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               <div className="lg:col-span-6 lg:pl-14 lg:border-l border-white/[0.08] space-y-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-white">Yield Hub calculator</span>
+                  <span className="text-sm font-semibold text-white">Fixed Plan calculator</span>
                   <span className="text-xs font-mono-tabular text-[#3FE397]">
                     {selectedPlan.label} · {selectedPlan.apr}% APR
                   </span>
@@ -1046,7 +1046,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   onClick={() => onOpenAuth('SIGNUP')}
                   className="w-full min-h-[46px] py-2.5 text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Yield Hub at {selectedPlan.apr}% APR</span>
+                  <span>Fixed Plan at {selectedPlan.apr}% APR</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -1153,7 +1153,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     Trade across desktop &amp; mobile without friction
                   </h2>
                   <p className="text-sm lg:text-base text-[#9B8F79] leading-relaxed max-w-xl">
-                    Manage spot orders, live P2P trade chats, Yield Hub vaults, and support tickets from anywhere
+                    Manage spot orders, live P2P trade chats, Fixed Plan vaults, and support tickets from anywhere
                     with synced 2FA protection.
                   </p>
                 </div>
@@ -1380,7 +1380,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <NepefyLogo size="sm" darkMode />
             <p className="text-xs sm:text-sm text-[#9B8F79] leading-relaxed max-w-sm">
               Global digital asset exchange supporting live USDT spot markets, {SUPPORTED_FIAT_CODES.length}-currency
-              P2P escrow, fixed-APR Yield Hub vaults, and principal-safe Token Launches.
+              P2P escrow, fixed-APR Fixed Plan vaults, and principal-safe Token Launches.
             </p>
           </div>
 
@@ -1394,12 +1394,12 @@ export const HomePage: React.FC<HomePageProps> = ({
               </li>
               <li>
                 <a href="#products" className="hover:text-[#F0B90B] transition-colors">
-                  Spot, P2P &amp; Yield Hub
+                  Spot, P2P &amp; Fixed Plan
                 </a>
               </li>
               <li>
                 <a href="#earn" className="hover:text-[#F0B90B] transition-colors">
-                  Fixed-APR Yield Hub
+                  Fixed-APR Fixed Plan
                 </a>
               </li>
               <li>

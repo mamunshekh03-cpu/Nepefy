@@ -25,7 +25,7 @@ interface ApkLandingPageProps {
 const FEATURES = [
   { icon: TrendingUp, title: 'Spot Trading', text: 'Live order books, real-time charts and 5x positions in one screen.' },
   { icon: Wallet, title: 'Wallet', text: 'Deposit, withdraw and send USDT with a dual-wallet ledger.' },
-  { icon: Layers, title: 'Yield Hub', text: 'Fixed-APR vaults with automated 30-day profit cycles.' },
+  { icon: Layers, title: 'Fixed Plan', text: 'Fixed-APR vaults with automated 30-day profit cycles.' },
   { icon: Sparkles, title: 'Token Launch', text: 'Subscribe to new offerings and follow every draw result.' },
   { icon: Zap, title: 'P2P Escrow', text: 'Fiat trades protected by locked USDT escrow and dispute support.' },
   { icon: ShieldCheck, title: 'Secured', text: '2FA, KYC and per-device session protection built in.' },
@@ -109,7 +109,7 @@ export const ApkLandingPage: React.FC<ApkLandingPageProps> = ({
               <span className="block text-[#F0B90B]">in your pocket.</span>
             </h1>
             <p className="max-w-md text-sm leading-relaxed text-[#9B8F79]">
-              Spot trading, P2P escrow, Yield Hub vaults and Token Launch offerings — all on the same
+              Spot trading, P2P escrow, Fixed Plan vaults and Token Launch offerings — all on the same
               auditable ledger as the web app. Install the APK and sign in with your existing account.
             </p>
             <div className="flex flex-wrap items-center gap-3">

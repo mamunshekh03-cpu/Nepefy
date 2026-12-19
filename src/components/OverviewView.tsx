@@ -561,7 +561,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       { key: 'spot', label: 'Spot Assets', amount: Math.max(0, portfolioValue + escrowedLimitSellValue), barClass: 'bg-sky-500' },
       {
         key: 'profit',
-        label: activeStakedPrincipal > 0 ? 'Yield Hub & Profit' : 'Yield Hub Profit',
+        label: activeStakedPrincipal > 0 ? 'Fixed Plan & Profit' : 'Fixed Plan Profit',
         amount: stakingTotal,
         barClass: 'bg-[#3FE397]',
       },
@@ -748,7 +748,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="grid grid-cols-4 gap-3">
             {(
               [
-                { label: 'Yield Hub', icon: 'savings', tab: 'staking' },
+                { label: 'Fixed Plan', icon: 'savings', tab: 'staking' },
                 { label: 'Token Launch', icon: 'rocket_launch', tab: 'presale' },
                 { label: 'P2P Trading', icon: 'swap_horiz', tab: 'p2p' },
                 { label: 'Spot Trading', icon: 'candlestick_chart', tab: 'spot' },
@@ -1109,7 +1109,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
               <div className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#171717] px-3 py-2.5">
                 <div className="min-w-0">
-                  <div className="truncate text-[11px] leading-[14px] text-on-surface-variant">Yield Hub &amp; Profit</div>
+                  <div className="truncate text-[11px] leading-[14px] text-on-surface-variant">Fixed Plan &amp; Profit</div>
                   <div className="mt-0.5 truncate text-[16px] leading-[22px] font-semibold text-[#3FE397] font-mono-tabular">
                     {maskBalance(`$${formatUsd(activeStakedPrincipal + Number(user.profit_balance || 0))}`)}
                   </div>
@@ -1409,7 +1409,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     onClick={() => onNavigate('staking')}
                     className="mt-2 h-7 rounded-md bg-[#F0B90B] px-2.5 text-[11px] font-bold text-[#000000] transition-colors hover:bg-[#FFD87F]"
                   >
-                    Start Yield Hub
+                    Start Fixed Plan
                   </button>
                 </div>
               ) : (
@@ -1494,7 +1494,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   [
                     { key: 'MARKETS', label: `Markets Overview (${Math.min(6, desktopWatchMarkets.length)})` },
                     { key: 'HOLDINGS', label: `Spot Holdings (${holdings.length})` },
-                    { key: 'STAKING', label: `Staking Positions (${activeStakingPositions.length})` },
+                    { key: 'STAKING', label: `Fixed Plan Positions (${activeStakingPositions.length})` },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -1691,13 +1691,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="grid flex-1 grid-cols-1 gap-4 p-5 sm:grid-cols-2">
                 {activeStakingPositions.length === 0 ? (
                   <div className="col-span-full flex flex-col items-center justify-center gap-2 py-6 text-center">
-                    <p className="text-[12px] leading-[16px] text-on-surface-variant">No active Yield Hub plans yet.</p>
+                    <p className="text-[12px] leading-[16px] text-on-surface-variant">No active Fixed Plan plans yet.</p>
                     <button
                       type="button"
                       onClick={() => onNavigate('staking')}
                       className="h-8 rounded-lg bg-[#F0B90B] px-3 text-[11px] font-bold text-[#000000] transition-colors hover:bg-[#FFD87F]"
                     >
-                      Start Yield Hub
+                      Start Fixed Plan
                     </button>
                   </div>
                 ) : (
@@ -1712,7 +1712,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         </span>
                       </div>
                       <div className="flex justify-between gap-2 text-[12px] leading-[16px] text-on-surface-variant">
-                        <span>Yield Hub Principal</span>
+                        <span>Fixed Plan Principal</span>
                         <span className="whitespace-nowrap font-mono-tabular text-on-surface">
                           {maskBalance(`$${formatUsd(p.principal_amount)}`)}
                         </span>
@@ -1811,7 +1811,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 {(
                   [
                     { label: 'Spot', icon: TrendingUp, tab: 'spot' },
-                    { label: 'Yield Hub', icon: Layers, tab: 'staking' },
+                    { label: 'Fixed Plan', icon: Layers, tab: 'staking' },
                     { label: 'Token Launch', icon: Coins, tab: 'presale' },
                     { label: 'Jackpot', icon: Trophy, tab: 'rewards' },
                   ] as const

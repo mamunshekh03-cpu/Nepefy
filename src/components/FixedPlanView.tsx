@@ -22,7 +22,7 @@ import type {
   UserProfile,
 } from '../types';
 
-interface StakingViewProps {
+interface FixedPlanViewProps {
   user: UserProfile;
   onRefresh: () => Promise<void>;
   onBack?: () => void;
@@ -82,7 +82,7 @@ const maturityDateLabel = (months: number): string => {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
-export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => {
+export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh }) => {
   const [positions, setPositions] = useState<StakingPosition[]>([]);
   const [dailyLogs, setDailyLogs] = useState<StakingDailyLog[]>([]);
   const [profitSummary, setProfitSummary] = useState<StakingProfitSummary | null>(null);
@@ -340,7 +340,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
       });
       await Promise.all([loadPositions(), onRefresh()]);
     } catch (err: any) {
-      setNotice({ type: 'err', text: err.message || 'Yield Hub subscription failed.' });
+      setNotice({ type: 'err', text: err.message || 'Fixed Plan subscription failed.' });
     } finally {
       setBusy(false);
     }
@@ -751,7 +751,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   return (
     <div className="-mx-3.5 -mt-3.5 min-h-screen bg-[#000000] px-3.5 pb-10 pt-4 text-[#E2E2EA] antialiased sm:-mx-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-6 lg:px-8 lg:pt-2">
       <div className="mx-auto max-w-[1440px] font-body">
-        {/* ================= MOBILE YIELD HUB DESIGN ================= */}
+        {/* ================= MOBILE FIXED PLAN DESIGN ================= */}
         <div className="mx-auto w-full max-w-[540px] space-y-4 pb-2 lg:hidden">
           <header className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -777,7 +777,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
               </div>
               <div className="min-w-0">
                 <div className="whitespace-nowrap font-display text-[15px] font-extrabold leading-none tracking-wide text-[#E2E2EA]">
-                  NEPEFY <span className="text-[#F0B90B]">YIELD</span>
+                  NEPEFY <span className="text-[#F0B90B]">FIXED PLAN</span>
                 </div>
                 <div className="mt-1 text-[10px] leading-none text-[#9B8F79]">
                   Fixed Income Vaults
@@ -792,7 +792,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
               <button
                 type="button"
                 onClick={handleMobileRefresh}
-                aria-label="Refresh Yield Hub"
+                aria-label="Refresh Fixed Plan"
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition active:scale-95"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -1476,7 +1476,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
-            {/* Pill 1: Active in Yield Hub */}
+            {/* Pill 1: Active in Fixed Plan */}
             <div
               className={`${GV_CARD} flex h-full min-w-0 items-center gap-2 border-[#F0B90B]/25 px-2.5 py-2 sm:gap-2.5 sm:px-3.5`}
             >
@@ -1485,7 +1485,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
               </div>
               <div className="min-w-0">
                 <div className="truncate text-[9px] leading-tight text-[#D3C5AC] sm:text-[10px]">
-                  Active in Yield Hub
+                  Active in Fixed Plan
                 </div>
                 <div className="truncate font-display text-[13px] font-bold leading-tight text-[#E2E2EA] sm:text-sm">
                   ${formatUsd(portfolioMetrics.activePrincipal)}
@@ -1695,7 +1695,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                           <h3 className="font-display text-sm font-bold text-[#E2E2EA]">
                             {pos.duration_months} Months Vault
                           </h3>
-                          <p className="mt-0.5 text-[10px] text-[#D3C5AC]">Yield Hub Principal</p>
+                          <p className="mt-0.5 text-[10px] text-[#D3C5AC]">Fixed Plan Principal</p>
                         </div>
                         <div className="shrink-0 text-right">
                           <span className="inline-block rounded-full border border-[#3FE397]/20 bg-[#3FE397]/10 px-2 py-0.5 text-[10px] font-bold text-[#3FE397]">
@@ -2312,7 +2312,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
                 onClick={handleSubscribe}
                 className={`${GOLD_BTN} rounded-xl py-2.5 text-xs font-extrabold text-[#000000] transition hover:brightness-110 disabled:opacity-60`}
               >
-                {busy ? 'Staking...' : 'Confirm & Stake'}
+                {busy ? 'Opening...' : 'Confirm & Open Plan'}
               </button>
             </div>
           </div>

@@ -78,7 +78,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 <h3 className="text-sm font-bold text-[#E2E2EA]">1. Platform Scope &amp; Eligibility</h3>
                 <p className="mt-1.5">
                   By registering or operating an account on Nepefy, you confirm that you are at least 18 years old and
-                  legally permitted to access digital asset spot markets, peer-to-peer (P2P) escrow settlement, Yield Hub
+                  legally permitted to access digital asset spot markets, peer-to-peer (P2P) escrow settlement, Fixed Plan
                   vaults, and Token Launch allocations under your jurisdiction&apos;s laws.
                 </p>
               </div>
@@ -94,11 +94,11 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#E2E2EA]">3. Spot Trading, P2P Escrow &amp; Yield Hub Terms</h3>
+                <h3 className="text-sm font-bold text-[#E2E2EA]">3. Spot Trading, P2P Escrow &amp; Fixed Plan Terms</h3>
                 <p className="mt-1.5">
                   Spot limit orders and leveraged position trades (including Take-Profit, Stop-Loss, and liquidation
                   thresholds) execute strictly against real-time mark feeds. P2P disputes are arbitrated using
-                  in-order chat logs and uploaded payment receipts. Early emergency exits from locked Yield Hub Vaults
+                  in-order chat logs and uploaded payment receipts. Early emergency exits from locked Fixed Plan Vaults
                   incur the active emergency penalty rate configured on the platform.
                 </p>
               </div>
@@ -153,10 +153,10 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#E2E2EA]">2. Yield Hub &amp; Token Launch Offerings</h3>
+                <h3 className="text-sm font-bold text-[#E2E2EA]">2. Fixed Plan &amp; Token Launch Offerings</h3>
                 <p className="mt-1.5">
-                  Token Launch allocations and Yield Hub vault yields depend on active offering parameters. Early
-                  withdrawal from fixed-term Yield Hub vaults forfeits remaining unaccrued rewards and deducts the
+                  Token Launch allocations and Fixed Plan vault yields depend on active offering parameters. Early
+                  withdrawal from fixed-term Fixed Plan vaults forfeits remaining unaccrued rewards and deducts the
                   applicable emergency exit fee from locked principal.
                 </p>
               </div>

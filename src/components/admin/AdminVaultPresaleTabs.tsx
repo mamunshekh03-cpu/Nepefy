@@ -245,7 +245,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
       {/* Unified Staking Positions Table Card */}
       <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
         <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">Yield Hub Vault Positions</h2>
+          <h2 className="text-sm font-semibold text-[#E2E2EA]">Fixed Plan Vault Positions</h2>
           <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
             {STAKING_FILTERS.map(({ key, label }) => (
               <button
