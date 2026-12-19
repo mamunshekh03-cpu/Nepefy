@@ -333,26 +333,26 @@ const ApplyBidModal: React.FC<ApplyBidModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition hover:text-[#E2E2EA]"
+            className="h-8 w-8 shrink-0 text-[#9B8F79] transition hover:text-[#E2E2EA]"
           >
-            <X className="h-4 w-4" />
+            <X className="mx-auto h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-[11px] font-medium text-[#D3C5AC]">
+            <label className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
               Account / BO ID
             </label>
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#262626] bg-[#0a0a0a] px-3.5 py-2.5">
+            <div className="flex items-center justify-between gap-2 border-b border-[#1f1f1f] pb-2">
               <span className="truncate font-mono text-xs text-[#E2E2EA]">{accountId}</span>
-              <span className="shrink-0 rounded-full border border-[#3FE397]/30 bg-[#3FE397]/10 px-2 py-0.5 text-[9px] font-bold text-[#3FE397]">
+              <span className="shrink-0 text-[9px] font-bold uppercase tracking-wide text-[#3FE397]">
                 Primary
               </span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3.5">
+          <div className="border-y border-[#1f1f1f] py-3.5">
             <div className="mb-2.5 flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-[#D3C5AC]">Select Shares Quantity</span>
               <span className="truncate text-xs font-semibold text-[#F0B90B]">
@@ -417,20 +417,20 @@ const ApplyBidModal: React.FC<ApplyBidModalProps> = ({
             </p>
           </div>
 
-          <div className="space-y-2 rounded-2xl border border-[#F0B90B]/25 bg-[#0a0a0a] p-3.5 text-xs">
-            <div className="flex items-center justify-between gap-2 text-[#D3C5AC]">
+          <div className="space-y-2 border-t border-[#1f1f1f] pt-3.5 text-xs">
+            <div className="flex items-center justify-between gap-2 text-[#9B8F79]">
               <span>Subtotal</span>
               <span className="font-semibold text-[#E2E2EA]">${formatUsd(subTotal)}</span>
             </div>
-            <div className="flex items-center justify-between gap-2 text-[#D3C5AC]">
+            <div className="flex items-center justify-between gap-2 text-[#9B8F79]">
               <span>Service Fee</span>
               <span className="font-semibold text-[#E2E2EA]">${formatUsd(fee)}</span>
             </div>
-            <div className="flex items-center justify-between gap-2 text-[#D3C5AC]">
+            <div className="flex items-center justify-between gap-2 text-[#9B8F79]">
               <span>Available Balance</span>
               <span className="font-semibold text-[#3FE397]">${formatUsd(balance)}</span>
             </div>
-            <div className="flex items-center justify-between gap-2 border-t border-[#262626] pt-2">
+            <div className="flex items-center justify-between gap-2 border-t border-[#1f1f1f] pt-2">
               <span className="font-semibold text-[#E2E2EA]">Total Payable</span>
               <span className="font-display text-base font-extrabold text-[#F0B90B]">
                 ${formatUsd(totalPayable)}
@@ -492,7 +492,6 @@ const IpoDetailsModal: React.FC<IpoDetailsModalProps> = ({
   const open = isOpenRound(round.status);
   const upcoming = isUpcomingRound(round.status);
   const lotSize = lotSizeOf(round);
-  const perLot = perLotPriceOf(round);
   const minLots = minLotsOf(round);
   const maxLots = maxLotsFor(round);
   const demand = demandOf(round);
@@ -513,9 +512,9 @@ const IpoDetailsModal: React.FC<IpoDetailsModalProps> = ({
   ];
 
   const timeline = [
-    { label: 'Subscription Open', date: round.start_at, dot: 'bg-[#F0B90B]' },
-    { label: 'Subscription Close', date: round.end_at, dot: 'bg-[#3FE397]' },
-    { label: 'Allotment Draw', date: round.draw_date, dot: 'bg-[#60A5FA]' },
+    { label: 'Opens', date: round.start_at, dot: 'bg-[#F0B90B]' },
+    { label: 'Closes', date: round.end_at, dot: 'bg-[#3FE397]' },
+    { label: 'Draw', date: round.draw_date, dot: 'bg-[#60A5FA]' },
     { label: 'Listing', date: round.listing_date, dot: 'bg-[#D3C5AC]' },
   ].filter((t) => Boolean(t.date));
 
@@ -532,160 +531,145 @@ const IpoDetailsModal: React.FC<IpoDetailsModalProps> = ({
         onClick={onClose}
         className="absolute inset-0 bg-black/75 backdrop-blur-sm"
       />
-      <div className="relative max-h-[90dvh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-t-[24px] border border-[#262626] bg-[#0d0d0d] p-5 pb-7 shadow-[0_24px_70px_rgba(0,0,0,0.9)] sm:rounded-2xl sm:border-[#F0B90B]/25 sm:pb-5">
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#262626] sm:hidden" />
-
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#F0B90B]/30 bg-[#0a0a0a] font-display text-base font-extrabold text-[#F0B90B]">
-              {round.logo_url ? (
-                <img
-                  src={round.logo_url}
-                  alt={round.token_name || round.token_symbol}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                code
-              )}
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3
-                  id="ipo-details-title"
-                  className="truncate font-display text-lg font-bold text-[#E2E2EA]"
-                >
-                  {round.token_name || round.token_symbol}
-                </h3>
-                <span className="rounded bg-[#171717] px-2 py-0.5 text-[10px] font-bold text-[#D3C5AC]">
-                  {round.token_symbol}
-                </span>
+      <div className="relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-t-[24px] border border-[#1f1f1f] bg-[#0d0d0d] shadow-[0_24px_70px_rgba(0,0,0,0.9)] sm:rounded-2xl">
+        <div className="space-y-5 p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#F0B90B]/25 bg-[#0a0a0a] font-display text-sm font-extrabold text-[#F0B90B]">
+                {round.logo_url ? (
+                  <img
+                    src={round.logo_url}
+                    alt={round.token_name || round.token_symbol}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  code
+                )}
               </div>
-              <p className="mt-0.5 text-xs text-[#9B8F79]">
-                Token Launch •{' '}
-                <span className={open ? 'text-[#F0B90B]' : 'text-[#3FE397]'}>
-                  {open ? 'Live Subscription' : upcoming ? 'Upcoming' : round.status}
-                </span>
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition hover:text-[#E2E2EA]"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="rounded-xl border border-[#262626] bg-[#0a0a0a]/70 p-3.5 text-xs leading-relaxed text-[#D3C5AC]">
-          <span className="font-semibold text-[#E2E2EA]">{round.token_name || round.token_symbol}</span>{' '}
-          is offered through Nepefy Token Launch. Bids are placed in lots, funds stay locked in
-          escrow until the allotment draw, and unallocated amounts are refunded automatically.
-        </div>
-
-        <div>
-          <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F0B90B]">
-            <Info className="h-3.5 w-3.5" /> Offering Highlights
-          </h4>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {highlights.map((h) => (
-              <div
-                key={h.label}
-                className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-3 text-center"
-              >
-                <div className="text-[10px] text-[#9B8F79]">{h.label}</div>
-                <div className="mt-0.5 font-display text-sm font-bold text-[#E2E2EA]">
-                  {h.value}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3
+                    id="ipo-details-title"
+                    className="truncate font-display text-lg font-bold text-[#E2E2EA]"
+                  >
+                    {round.token_name || round.token_symbol}
+                  </h3>
+                  <span className="text-[10px] font-bold text-[#9B8F79]">{round.token_symbol}</span>
                 </div>
+                <p className="mt-0.5 text-xs text-[#9B8F79]">
+                  Token Launch •{' '}
+                  <span className={open ? 'text-[#F0B90B]' : 'text-[#3FE397]'}>
+                    {open ? 'Live Subscription' : upcoming ? 'Upcoming' : round.status}
+                  </span>
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="h-8 w-8 shrink-0 text-[#9B8F79] transition hover:text-[#E2E2EA]"
+            >
+              <X className="mx-auto h-4 w-4" />
+            </button>
+          </div>
+
+          <p className="text-xs leading-relaxed text-[#D3C5AC]">
+            <span className="font-semibold text-[#E2E2EA]">
+              {round.token_name || round.token_symbol}
+            </span>{' '}
+            is offered through Nepefy Token Launch. Bids are placed in lots, funds stay locked in
+            escrow until the allotment draw, and unallocated amounts are refunded automatically.
+          </p>
+
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-[#1f1f1f] py-4 sm:grid-cols-3">
+            {highlights.map((h) => (
+              <div key={h.label} className="min-w-0">
+                <dt className="text-[10px] text-[#9B8F79]">{h.label}</dt>
+                <dd className="mt-0.5 truncate font-display text-sm font-bold text-[#E2E2EA]">
+                  {h.value}
+                </dd>
               </div>
             ))}
-          </div>
-        </div>
+          </dl>
 
-        {timeline.length > 0 && (
-          <div>
-            <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F0B90B]">
-              <CalendarDays className="h-3.5 w-3.5" /> IPO Timeline
-            </h4>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {timeline.map((t) => (
-                <div key={t.label} className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#D3C5AC]">
+          {timeline.length > 0 && (
+            <div>
+              <h4 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
+                IPO Timeline
+              </h4>
+              <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+                {timeline.map((t) => (
+                  <div key={t.label} className="flex items-center gap-2 text-[11px]">
                     <span className={`h-1.5 w-1.5 rounded-full ${t.dot}`} />
-                    {t.label}
+                    <span className="text-[#9B8F79]">{t.label}</span>
+                    <span className="font-semibold text-[#E2E2EA]">{shortDate(t.date)}</span>
                   </div>
-                  <div className="mt-1 text-xs font-semibold text-[#E2E2EA]">
-                    {shortDate(t.date)}
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        <div>
-          <h4 className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#F0B90B]">
-            Subscription Snapshot
-          </h4>
-          <div className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-3.5">
-            <div className="mb-1.5 flex items-center justify-between text-[11px]">
-              <span className="text-[#9B8F79]">Demand</span>
+          <div>
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <h4 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
+                Subscription Snapshot
+              </h4>
               <span className="font-bold text-[#F0B90B]">{demand.toFixed(2)}x Subscribed</span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
+            <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[#1f1f1f]">
               <div
                 className="h-full rounded-full bg-[#F0B90B] transition-all duration-500"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <div className="mt-2.5 grid grid-cols-3 gap-2 text-center text-[11px]">
+            <dl className="mt-3 grid grid-cols-3 gap-3 text-[11px]">
               <div>
-                <div className="text-[9px] uppercase text-[#9B8F79]">Total Lots</div>
-                <div className="font-bold text-[#E2E2EA]">{fmtNum(Number(round.total_lots || 0))}</div>
+                <dt className="text-[9px] uppercase text-[#9B8F79]">Total Lots</dt>
+                <dd className="font-bold text-[#E2E2EA]">{fmtNum(Number(round.total_lots || 0))}</dd>
               </div>
               <div>
-                <div className="text-[9px] uppercase text-[#9B8F79]">Subscribed</div>
-                <div className="font-bold text-[#E2E2EA]">{fmtNum(Number(round.sold_lots || 0))}</div>
+                <dt className="text-[9px] uppercase text-[#9B8F79]">Subscribed</dt>
+                <dd className="font-bold text-[#E2E2EA]">{fmtNum(Number(round.sold_lots || 0))}</dd>
               </div>
               <div>
-                <div className="text-[9px] uppercase text-[#9B8F79]">Est. Gain / Lot</div>
-                <div className={`font-bold ${gain >= 0 ? 'text-[#3FE397]' : 'text-[#FF4D4D]'}`}>
+                <dt className="text-[9px] uppercase text-[#9B8F79]">Est. Gain / Lot</dt>
+                <dd className={`font-bold ${gain >= 0 ? 'text-[#3FE397]' : 'text-[#FF4D4D]'}`}>
                   {gain >= 0 ? '+' : ''}
                   {gain.toFixed(1)}%
-                </div>
+                </dd>
               </div>
-            </div>
+            </dl>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2 border-t border-[#262626] pt-4">
-          <p className="min-w-0 flex-1 text-[10px] leading-relaxed text-[#9B8F79]">
-            <ShieldCheck className="mr-1 inline h-3 w-3 text-[#3FE397]" />
-            Funds are held in escrow and released on allotment or refund.
-          </p>
-          {open ? (
-            <button
-              type="button"
-              onClick={onApply}
-              className="shrink-0 rounded-xl bg-[#F0B90B] px-5 py-2.5 text-xs font-extrabold text-[#1a1200] transition hover:bg-[#FFD87F]"
-            >
-              Apply Now
-            </button>
-          ) : upcoming ? (
-            <button
-              type="button"
-              onClick={onNotify}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-extrabold transition ${
-                reminded
-                  ? 'border border-[#3FE397]/40 bg-[#3FE397]/15 text-[#3FE397]'
-                  : 'bg-[#F0B90B] text-[#1a1200] hover:bg-[#FFD87F]'
-              }`}
-            >
-              {reminded ? <BellRing className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
-              {reminded ? 'Reminder Set' : 'Notify Me'}
-            </button>
-          ) : null}
+          <div className="flex items-center gap-3 border-t border-[#1f1f1f] pt-4">
+            <p className="min-w-0 flex-1 text-[10px] leading-relaxed text-[#9B8F79]">
+              <ShieldCheck className="mr-1 inline h-3 w-3 text-[#3FE397]" />
+              Funds are held in escrow and released on allotment or refund.
+            </p>
+            {open ? (
+              <button
+                type="button"
+                onClick={onApply}
+                className="shrink-0 rounded-lg bg-[#F0B90B] px-5 py-2.5 text-xs font-extrabold text-[#1a1200] transition hover:bg-[#FFD87F]"
+              >
+                Apply Now
+              </button>
+            ) : upcoming ? (
+              <button
+                type="button"
+                onClick={onNotify}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-5 py-2.5 text-xs font-extrabold transition ${
+                  reminded
+                    ? 'border border-[#3FE397]/40 text-[#3FE397]'
+                    : 'bg-[#F0B90B] text-[#1a1200] hover:bg-[#FFD87F]'
+                }`}
+              >
+                {reminded ? <BellRing className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
+                {reminded ? 'Reminder Set' : 'Notify Me'}
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
     </div>
@@ -1112,13 +1096,11 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
   }
 
   return (
-    <div className="mx-auto w-full max-w-[540px] space-y-4 pb-10 lg:max-w-none">
+    <div className="mx-auto w-full max-w-[540px] space-y-5 pb-10 lg:max-w-none">
       {/* Header */}
-      <header className="flex items-center justify-between gap-3 border-b border-[#262626] pb-3.5">
+      <header className="flex items-center justify-between gap-3 border-b border-[#1f1f1f] pb-4">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#F0B90B]/25 bg-[#0a0a0a] shadow-[0_0_16px_rgba(240,185,11,0.18)]">
-            <NepefyMark size={26} />
-          </div>
+          <NepefyMark size={30} />
           <div className="min-w-0">
             <h1 className="truncate font-display text-[15px] font-extrabold leading-tight tracking-wide text-[#E2E2EA] lg:text-lg">
               NEPEFY <span className="text-[#F0B90B]">IPO</span>{' '}
@@ -1131,23 +1113,17 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <span className="hidden items-center gap-1.5 rounded-full border border-[#262626] bg-[#0a0a0a] px-3 py-1 font-mono text-[10px] font-semibold text-[#D3C5AC] md:inline-flex">
-            <Clock className="h-3 w-3 text-[#F0B90B]" />
-            {utcClock} UTC
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2.5 py-1 text-[10px] font-bold text-[#F0B90B]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#F0B90B]" />
-            USD
-          </span>
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span className="hidden font-mono text-[10px] text-[#9B8F79] md:inline">{utcClock} UTC</span>
+          <span className="text-[10px] font-bold text-[#F0B90B]">USD</span>
           <button
             type="button"
             onClick={() => setHideBalance((v) => !v)}
             aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
             title={hideBalance ? 'Show Balance' : 'Hide Balance'}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition hover:text-[#F0B90B]"
+            className="h-8 w-8 text-[#9B8F79] transition hover:text-[#F0B90B]"
           >
-            {hideBalance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {hideBalance ? <EyeOff className="mx-auto h-4 w-4" /> : <Eye className="mx-auto h-4 w-4" />}
           </button>
           <button
             type="button"
@@ -1155,91 +1131,74 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             aria-label="Refresh IPO data"
             title="Refresh"
             disabled={refreshing}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition hover:text-[#F0B90B] disabled:opacity-60"
+            className="h-8 w-8 text-[#9B8F79] transition hover:text-[#F0B90B] disabled:opacity-60"
           >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`mx-auto h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </header>
 
-      {/* Portfolio Summary */}
-      <section className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[11px] font-bold uppercase tracking-widest text-[#9B8F79]">
+      {/* Portfolio summary - flat stat strip */}
+      <section>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
             Portfolio Summary
           </h2>
           <button
             type="button"
             onClick={() => setHideBalance((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#F0B90B]/20 bg-[#F0B90B]/10 px-2.5 py-1 text-[10px] font-semibold text-[#F0B90B] transition hover:border-[#F0B90B]/50"
+            className="text-[10px] font-semibold text-[#F0B90B] transition hover:text-[#FFD87F]"
           >
             {hideBalance ? 'Show Balance' : 'Hide Balance'}
           </button>
         </div>
-
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
-          <div className="relative overflow-hidden rounded-2xl border border-[#F0B90B]/30 bg-[#0d0d0d] p-3.5">
-            <div className="pointer-events-none absolute -right-4 -top-4 h-16 w-16 rounded-full bg-[#F0B90B]/10 blur-xl" />
-            <div className="mb-1.5 flex items-center justify-between gap-1.5">
-              <span className="truncate text-[11px] font-medium text-[#D3C5AC]">
-                Available Balance
-              </span>
-              <span className="shrink-0 rounded bg-[#F0B90B]/15 px-1.5 py-0.5 text-[9px] font-bold text-[#F0B90B]">
-                USD
-              </span>
+        <div className="grid grid-cols-2 gap-x-5 gap-y-5 lg:grid-cols-4">
+          <div className="min-w-0">
+            <div className="text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
+              Available Balance
             </div>
-            <div className="truncate font-display text-base font-bold leading-tight text-[#3FE397] lg:text-lg">
+            <div className="mt-1 truncate font-display text-lg font-bold leading-tight text-[#3FE397]">
               {masked(`$${formatUsd(availableBalance)}`)}
             </div>
-            <div className="mt-1 text-[10px] font-medium text-[#9B8F79]">Ready to Bid</div>
+            <div className="mt-0.5 text-[10px] text-[#9B8F79]">Ready to Bid</div>
           </div>
-
-          <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3.5">
-            <div className="mb-1.5 flex items-center justify-between gap-1.5">
-              <span className="truncate text-[11px] font-medium text-[#D3C5AC]">
-                Locked in Bids
-              </span>
-              <Lock className="h-3.5 w-3.5 shrink-0 text-[#F0B90B]" />
+          <div className="min-w-0">
+            <div className="text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
+              Locked in Bids
             </div>
-            <div className="truncate font-display text-base font-bold leading-tight text-[#E2E2EA] lg:text-lg">
+            <div className="mt-1 truncate font-display text-lg font-bold leading-tight text-[#E2E2EA]">
               {masked(`$${formatUsd(lockedBalance)}`)}
             </div>
-            <div className="mt-1 text-[10px] font-medium text-[#F0B90B]">Escrow Secured</div>
+            <div className="mt-0.5 text-[10px] text-[#F0B90B]">Escrow Secured</div>
           </div>
-
-          <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3.5">
-            <div className="mb-1.5 flex items-center justify-between gap-1.5">
-              <span className="truncate text-[11px] font-medium text-[#D3C5AC]">Active Bids</span>
-              <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#F0B90B]" />
+          <div className="min-w-0">
+            <div className="text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
+              Active Bids
             </div>
-            <div className="truncate font-display text-base font-bold leading-tight text-[#E2E2EA] lg:text-lg">
+            <div className="mt-1 truncate font-display text-lg font-bold leading-tight text-[#E2E2EA]">
               {activeBidsCount} Bid{activeBidsCount === 1 ? '' : 's'}
             </div>
-            <div className="mt-1 text-[10px] font-medium text-[#9B8F79]">Awaiting Allotment</div>
+            <div className="mt-0.5 text-[10px] text-[#9B8F79]">Awaiting Allotment</div>
           </div>
-
-          <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3.5">
-            <div className="mb-1.5 flex items-center justify-between gap-1.5">
-              <span className="truncate text-[11px] font-medium text-[#D3C5AC]">
-                Total Allocated
-              </span>
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#3FE397]" />
+          <div className="min-w-0">
+            <div className="text-[10px] font-medium uppercase tracking-wide text-[#9B8F79]">
+              Total Allocated
             </div>
-            <div className="truncate font-display text-base font-bold leading-tight text-[#E2E2EA] lg:text-lg">
+            <div className="mt-1 truncate font-display text-lg font-bold leading-tight text-[#E2E2EA]">
               {masked(`$${formatUsd(totalAllocated)}`)}
             </div>
-            <div className="mt-1 text-[10px] font-medium text-[#3FE397]">
+            <div className="mt-0.5 text-[10px] text-[#3FE397]">
               {winRatePct !== null ? `Win Rate: ${winRatePct.toFixed(0)}%` : 'No settled draws yet'}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Tabs */}
+      {/* Tabs - underline style */}
       <div
         role="tablist"
         aria-label="IPO sections"
-        className="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-xl border border-[#262626] bg-[#0a0a0a] p-1 lg:gap-1.5 lg:rounded-2xl lg:p-2"
+        className="no-scrollbar flex items-center gap-5 overflow-x-auto border-b border-[#1f1f1f]"
       >
         {tabs.map((t) => {
           const active = tab === t.key;
@@ -1250,21 +1209,22 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               role="tab"
               aria-selected={active}
               onClick={() => setTab(t.key)}
-              className={`flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 text-[10.5px] font-bold transition-all min-[380px]:px-3.5 min-[380px]:text-[11px] lg:rounded-xl lg:px-5 lg:py-2.5 lg:text-xs ${
-                active
-                  ? 'bg-[#F0B90B] text-[#1a1200] shadow-sm'
-                  : 'text-[#D3C5AC] hover:text-[#E2E2EA]'
+              className={`relative shrink-0 whitespace-nowrap pb-3 text-[11px] font-bold transition lg:text-xs ${
+                active ? 'text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
               }`}
             >
               {t.label}
               {typeof t.badge === 'number' && t.badge > 0 && (
                 <span
-                  className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-extrabold ${
-                    active ? 'bg-[#1a1200]/15 text-[#1a1200]' : 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                  className={`ml-1 text-[9px] font-extrabold ${
+                    active ? 'text-[#F0B90B]' : 'text-[#D3C5AC]'
                   }`}
                 >
                   {t.badge}
                 </span>
+              )}
+              {active && (
+                <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[#F0B90B]" />
               )}
             </button>
           );
@@ -1272,250 +1232,256 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
       </div>
 
       {/* Tab panels */}
-      <div className="pt-0.5">
+      <div>
         {tab === 'open' && (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-3 lg:col-span-8">
-            <div className="space-y-2.5">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B8F79]" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search IPOs by name or ticker..."
-                  aria-label="Search IPOs"
-                  className="w-full rounded-xl border border-[#262626] bg-[#0a0a0a] py-2.5 pl-10 pr-4 text-xs text-[#E2E2EA] placeholder-[#9B8F79] outline-none transition focus:border-[#F0B90B]/50"
-                />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-4 lg:col-span-8">
+              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B8F79]" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search IPOs by name or ticker..."
+                    aria-label="Search IPOs"
+                    className="w-full rounded-full border border-[#262626] bg-transparent py-2 pl-10 pr-4 text-xs text-[#E2E2EA] placeholder-[#9B8F79] outline-none transition focus:border-[#F0B90B]/50"
+                  />
+                </div>
+                <div className="flex items-center gap-3">
+                  {filterPills.map((pill) => {
+                    const active = filter === pill.key;
+                    return (
+                      <button
+                        key={pill.key}
+                        type="button"
+                        onClick={() => setFilter(pill.key)}
+                        className={`whitespace-nowrap text-[11px] font-semibold transition ${
+                          active
+                            ? 'text-[#F0B90B]'
+                            : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                        }`}
+                      >
+                        {pill.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
-                {filterPills.map((pill) => {
-                  const active = filter === pill.key;
-                  return (
-                    <button
-                      key={pill.key}
-                      type="button"
-                      onClick={() => setFilter(pill.key)}
-                      className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
-                        active
-                          ? 'bg-[#F0B90B] font-bold text-[#1a1200]'
-                          : 'border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:border-[#F0B90B]/30'
-                      }`}
-                    >
-                      {pill.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
-            {filteredRounds.length === 0 ? (
-              <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
-                {marketRounds.length === 0
-                  ? 'No live or upcoming IPOs right now. New offerings will appear here once launched.'
-                  : 'No matching IPOs found in Open Market.'}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                {filteredRounds.map((r) => {
-                  const open = isOpenRound(r.status);
-                  const lotSize = lotSizeOf(r);
-                  const perLot = perLotPriceOf(r);
-                  const minLots = minLotsOf(r);
-                  const maxLots =
-                    r.max_lots && Number(r.max_lots) >= minLots
-                      ? Math.floor(Number(r.max_lots))
-                      : Math.max(minLots, Number(r.total_lots || 0) - Number(r.sold_lots || 0));
-                  const demand = demandOf(r);
-                  const progressPct = Math.min(100, Math.max(0, Math.round(demand * 100)));
-                  const targetIso = open ? r.end_at || r.draw_date : r.start_at || null;
-                  const targetMs = targetIso ? Date.parse(targetIso) : NaN;
-                  const countdownLabel = Number.isFinite(targetMs)
-                    ? targetMs <= now
-                      ? open
-                        ? 'Closing'
-                        : 'Starting soon'
-                      : formatCountdown(targetMs, now)
-                    : open
-                      ? 'Live'
-                      : 'Upcoming';
-                  const code = (r.token_symbol || 'IPO').slice(0, 2).toUpperCase();
+              {filteredRounds.length === 0 ? (
+                <p className="py-6 text-xs text-[#9B8F79]">
+                  {marketRounds.length === 0
+                    ? 'No live or upcoming IPOs right now. New offerings will appear here once launched.'
+                    : 'No matching IPOs found in Open Market.'}
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {filteredRounds.map((r) => {
+                    const open = isOpenRound(r.status);
+                    const lotSize = lotSizeOf(r);
+                    const perLot = perLotPriceOf(r);
+                    const minLots = minLotsOf(r);
+                    const maxLots =
+                      r.max_lots && Number(r.max_lots) >= minLots
+                        ? Math.floor(Number(r.max_lots))
+                        : Math.max(minLots, Number(r.total_lots || 0) - Number(r.sold_lots || 0));
+                    const demand = demandOf(r);
+                    const progressPct = Math.min(100, Math.max(0, Math.round(demand * 100)));
+                    const targetIso = open ? r.end_at || r.draw_date : r.start_at || null;
+                    const targetMs = targetIso ? Date.parse(targetIso) : NaN;
+                    const countdownLabel = Number.isFinite(targetMs)
+                      ? targetMs <= now
+                        ? open
+                          ? 'Closing'
+                          : 'Starting soon'
+                        : formatCountdown(targetMs, now)
+                      : open
+                        ? 'Live'
+                        : 'Upcoming';
+                    const code = (r.token_symbol || 'IPO').slice(0, 2).toUpperCase();
 
-                  return (
-                    <article
-                      key={r.id}
-                      className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4 transition hover:border-[#F0B90B]/30"
-                    >
-                      <div className="mb-3 flex items-start justify-between gap-2.5">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#F0B90B]/25 bg-[#0a0a0a] font-display text-sm font-extrabold text-[#F0B90B]">
-                            {r.logo_url ? (
-                              <img
-                                src={r.logo_url}
-                                alt={r.token_name || r.token_symbol}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              code
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
-                                {r.token_name || r.token_symbol}
-                              </h3>
-                              <span className="shrink-0 rounded bg-[#171717] px-1.5 py-0.5 text-[9px] font-bold text-[#D3C5AC]">
-                                {r.token_symbol}
-                              </span>
+                    return (
+                      <article
+                        key={r.id}
+                        className="rounded-2xl border border-[#1f1f1f] bg-[#0a0a0a] p-4 transition hover:border-[#F0B90B]/30"
+                      >
+                        <div className="flex items-start justify-between gap-2.5">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#F0B90B]/25 bg-[#0d0d0d] font-display text-xs font-extrabold text-[#F0B90B]">
+                              {r.logo_url ? (
+                                <img
+                                  src={r.logo_url}
+                                  alt={r.token_name || r.token_symbol}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                code
+                              )}
                             </div>
-                            <div className="mt-1 flex items-center gap-1.5">
-                              <span className="text-[10px] text-[#9B8F79]">Token Launch</span>
-                              <span className="h-1 w-1 rounded-full bg-[#262626]" />
-                              <span
-                                className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${
-                                  open
-                                    ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
-                                    : 'bg-[#3FE397]/10 text-[#3FE397]'
-                                }`}
-                              >
-                                {open ? 'Live' : isUpcomingRound(r.status) ? 'Upcoming' : r.status}
-                              </span>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                                  {r.token_name || r.token_symbol}
+                                </h3>
+                                <span className="shrink-0 text-[9px] font-bold text-[#9B8F79]">
+                                  {r.token_symbol}
+                                </span>
+                              </div>
+                              <div className="mt-0.5 flex items-center gap-1.5 text-[10px]">
+                                <span
+                                  className={`font-bold uppercase tracking-wide ${
+                                    open ? 'text-[#F0B90B]' : 'text-[#3FE397]'
+                                  }`}
+                                >
+                                  {open ? 'Live' : isUpcomingRound(r.status) ? 'Upcoming' : r.status}
+                                </span>
+                                <span className="h-1 w-1 rounded-full bg-[#262626]" />
+                                <span className="truncate text-[#9B8F79]">Token Launch</span>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#F0B90B]/20 bg-[#0a0a0a] px-2 py-1 font-mono text-[10px] font-semibold text-[#F0B90B]">
-                          <Clock className="h-3 w-3" />
-                          {countdownLabel}
-                        </span>
-                      </div>
-
-                      <div className="mb-3 grid grid-cols-3 gap-2 rounded-xl border border-[#262626] bg-[#0a0a0a] p-2.5">
-                        <div>
-                          <div className="text-[9px] uppercase text-[#9B8F79]">Issue Price</div>
-                          <div className="mt-0.5 text-[11px] font-bold text-[#F0B90B]">
-                            ${formatUsd(Number(r.lot_price || 0))}
-                          </div>
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-[9px] uppercase text-[#9B8F79]">Min / Max Bid</div>
-                          <div className="mt-0.5 truncate text-[10px] font-bold text-[#E2E2EA]">
-                            {moneyShort(minLots * perLot)} - {moneyShort(maxLots * perLot)}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[9px] uppercase text-[#9B8F79]">Lot Size</div>
-                          <div className="mt-0.5 text-[11px] font-bold text-[#E2E2EA]">
-                            {fmtNum(lotSize)} Shares
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="mb-3.5">
-                        <div className="mb-1 flex items-center justify-between text-[10px]">
-                          <span className="text-[#9B8F79]">Subscription Progress</span>
-                          <span className="font-bold text-[#F0B90B]">
-                            {demand.toFixed(2)}x Subscribed
+                          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-[10px] font-semibold text-[#9B8F79]">
+                            <Clock className="h-3 w-3" />
+                            {countdownLabel}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
-                          <div
-                            className="h-full rounded-full bg-[#F0B90B] transition-all duration-500"
-                            style={{ width: `${progressPct}%` }}
-                          />
-                        </div>
-                      </div>
 
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setDetailRound(r)}
-                          className="rounded-xl border border-[#262626] bg-[#171717] py-2.5 font-display text-xs font-bold text-[#E2E2EA] transition hover:border-[#F0B90B]/40 hover:text-[#F0B90B]"
-                        >
-                          View Details
-                        </button>
-                        <button
-                          type="button"
-                          disabled={!open}
-                          onClick={() => {
-                            if (open) setApplyRound(r);
-                          }}
-                          className={`rounded-xl py-2.5 font-display text-xs font-bold transition ${
-                            open
-                              ? 'bg-[#F0B90B] text-[#1a1200] shadow-[0_4px_15px_rgba(240,185,11,0.2)] hover:bg-[#FFD87F] active:scale-[0.98]'
-                              : 'cursor-not-allowed border border-[#262626] bg-[#0a0a0a] text-[#9B8F79]'
-                          }`}
-                        >
-                          {open
-                            ? 'Apply Now'
-                            : r.start_at && Date.parse(r.start_at) <= now
-                              ? 'Opening Soon'
-                              : `Opens ${shortDate(r.start_at)}`}
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+                        <div className="mt-3 grid grid-cols-3 divide-x divide-[#1f1f1f] border-y border-[#1f1f1f] py-2.5 text-[11px]">
+                          <div className="min-w-0 pr-2">
+                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
+                              Issue Price
+                            </div>
+                            <div className="mt-0.5 font-bold text-[#F0B90B]">
+                              ${formatUsd(Number(r.lot_price || 0))}
+                            </div>
+                          </div>
+                          <div className="min-w-0 px-2">
+                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
+                              Min / Max Bid
+                            </div>
+                            <div className="mt-0.5 truncate font-bold text-[#E2E2EA]">
+                              {moneyShort(minLots * perLot)} - {moneyShort(maxLots * perLot)}
+                            </div>
+                          </div>
+                          <div className="min-w-0 pl-2">
+                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
+                              Lot Size
+                            </div>
+                            <div className="mt-0.5 font-bold text-[#E2E2EA]">
+                              {fmtNum(lotSize)} Shares
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-3">
+                          <div className="flex items-center justify-between text-[10px]">
+                            <span className="text-[#9B8F79]">Subscription</span>
+                            <span className="font-bold text-[#F0B90B]">
+                              {demand.toFixed(2)}x
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-[#1f1f1f]">
+                            <div
+                              className="h-full rounded-full bg-[#F0B90B] transition-all duration-500"
+                              style={{ width: `${progressPct}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setDetailRound(r)}
+                            className="text-[11px] font-semibold text-[#9B8F79] transition hover:text-[#E2E2EA]"
+                          >
+                            View details
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!open}
+                            onClick={() => {
+                              if (open) setApplyRound(r);
+                            }}
+                            className={`rounded-lg px-4 py-2 font-display text-[11px] font-bold transition ${
+                              open
+                                ? 'bg-[#F0B90B] text-[#1a1200] hover:bg-[#FFD87F] active:scale-[0.98]'
+                                : 'cursor-not-allowed text-[#9B8F79]'
+                            }`}
+                          >
+                            {open
+                              ? 'Apply Now'
+                              : r.start_at && Date.parse(r.start_at) <= now
+                                ? 'Opening Soon'
+                                : `Opens ${shortDate(r.start_at)}`}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            <aside className="hidden space-y-4 lg:sticky lg:top-6 lg:col-span-4 lg:block">
-              <section className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-5">
-                <div className="mb-4 flex items-center justify-between gap-2">
-                  <h2 className="font-display text-sm font-bold text-[#E2E2EA]">IPO Market Pulse</h2>
-                  <span className={`rounded-full border border-[#F0B90B]/25 bg-[#F0B90B]/10 px-2 py-0.5 text-[10px] font-bold ${pulse.tone}`}>
-                    {pulse.sentiment}
-                  </span>
+            <aside className="hidden space-y-6 lg:sticky lg:top-6 lg:col-span-4 lg:block">
+              <section className="border-t border-[#1f1f1f] pt-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
+                    IPO Market Pulse
+                  </h2>
+                  <span className={`text-[10px] font-bold ${pulse.tone}`}>{pulse.sentiment}</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
-                    <div className="text-[10px] text-[#9B8F79]">Total Open Issue Size</div>
-                    <div className="mt-1 font-display text-base font-bold text-[#F0B90B]">
+                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4">
+                  <div>
+                    <dt className="text-[10px] text-[#9B8F79]">Open Issue Size</dt>
+                    <dd className="mt-0.5 font-display text-base font-bold text-[#F0B90B]">
                       ${formatUsd(pulse.issueSize, 0)}
-                    </div>
+                    </dd>
                   </div>
-                  <div className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
-                    <div className="text-[10px] text-[#9B8F79]">Avg Subscription</div>
-                    <div className="mt-1 font-display text-base font-bold text-[#3FE397]">
+                  <div>
+                    <dt className="text-[10px] text-[#9B8F79]">Avg Subscription</dt>
+                    <dd className="mt-0.5 font-display text-base font-bold text-[#3FE397]">
                       {pulse.avgSub.toFixed(2)}x
-                    </div>
+                    </dd>
                   </div>
-                  <div className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
-                    <div className="text-[10px] text-[#9B8F79]">Live Offerings</div>
-                    <div className="mt-1 font-display text-base font-bold text-[#E2E2EA]">
+                  <div>
+                    <dt className="text-[10px] text-[#9B8F79]">Live Offerings</dt>
+                    <dd className="mt-0.5 font-display text-base font-bold text-[#E2E2EA]">
                       {pulse.count}
-                    </div>
+                    </dd>
                   </div>
-                  <div className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
-                    <div className="text-[10px] text-[#9B8F79]">Upcoming Pipeline</div>
-                    <div className="mt-1 font-display text-base font-bold text-[#60A5FA]">
+                  <div>
+                    <dt className="text-[10px] text-[#9B8F79]">Upcoming Pipeline</dt>
+                    <dd className="mt-0.5 font-display text-base font-bold text-[#60A5FA]">
                       {upcomingRounds.length}
-                    </div>
+                    </dd>
                   </div>
-                </div>
+                </dl>
                 <p className="mt-3 text-[11px] leading-relaxed text-[#9B8F79]">
                   Subscription ratio is computed from lots sold against total lots across live
                   offerings.
                 </p>
               </section>
 
-              <section className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-5">
-                <div className="mb-4 flex items-center justify-between gap-2">
-                  <h2 className="font-display text-sm font-bold text-[#E2E2EA]">Market Calendar</h2>
+              <section className="border-t border-[#1f1f1f] pt-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
+                    Market Calendar
+                  </h2>
                   <span className="text-[10px] font-semibold text-[#F0B90B]">
                     {calendarEvents.length} event{calendarEvents.length === 1 ? '' : 's'}
                   </span>
                 </div>
                 {calendarEvents.length === 0 ? (
-                  <p className="text-xs text-[#9B8F79]">No scheduled IPO dates yet.</p>
+                  <p className="mt-3 text-xs text-[#9B8F79]">No scheduled IPO dates yet.</p>
                 ) : (
-                  <div className="space-y-3.5">
+                  <div className="mt-4 space-y-3.5">
                     {calendarEvents.map((e, i) => (
                       <div key={e.key} className="flex gap-3">
                         <div className="flex flex-col items-center">
-                          <span className={`mt-1 h-2.5 w-2.5 rounded-full ${e.dot}`} />
+                          <span className={`mt-1 h-2 w-2 rounded-full ${e.dot}`} />
                           {i < calendarEvents.length - 1 && (
-                            <span className="my-1 w-px flex-1 bg-[#262626]" />
+                            <span className="my-1 w-px flex-1 bg-[#1f1f1f]" />
                           )}
                         </div>
                         <div className="min-w-0 pb-1">
@@ -1534,8 +1500,8 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         )}
 
         {tab === 'upcoming' && (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-3 lg:col-span-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-4 lg:col-span-8">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B8F79]" />
                 <input
@@ -1544,16 +1510,16 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                   onChange={(e) => setUpcomingSearch(e.target.value)}
                   placeholder="Search upcoming IPOs by name or ticker..."
                   aria-label="Search upcoming IPOs"
-                  className="w-full rounded-xl border border-[#262626] bg-[#0a0a0a] py-2.5 pl-10 pr-4 text-xs text-[#E2E2EA] placeholder-[#9B8F79] outline-none transition focus:border-[#F0B90B]/50"
+                  className="w-full rounded-full border border-[#262626] bg-transparent py-2 pl-10 pr-4 text-xs text-[#E2E2EA] placeholder-[#9B8F79] outline-none transition focus:border-[#F0B90B]/50"
                 />
               </div>
 
               {filteredUpcoming.length === 0 ? (
-                <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
+                <p className="py-6 text-xs text-[#9B8F79]">
                   {upcomingRounds.length === 0
                     ? 'No upcoming IPOs announced yet. New offerings will appear here.'
                     : 'No upcoming IPOs match your search.'}
-                </div>
+                </p>
               ) : (
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {filteredUpcoming.map((r) => {
@@ -1562,83 +1528,83 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                     return (
                       <article
                         key={r.id}
-                        className="flex flex-col justify-between gap-3 rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4 transition hover:border-[#60A5FA]/40"
+                        className="rounded-2xl border border-[#1f1f1f] bg-[#0a0a0a] p-4 transition hover:border-[#60A5FA]/30"
                       >
-                        <div>
-                          <div className="mb-3 flex items-start justify-between gap-2.5">
-                            <div className="flex min-w-0 items-center gap-3">
-                              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#60A5FA]/25 bg-[#0a0a0a] font-display text-sm font-extrabold text-[#60A5FA]">
-                                {r.logo_url ? (
-                                  <img
-                                    src={r.logo_url}
-                                    alt={r.token_name || r.token_symbol}
-                                    className="h-full w-full object-cover"
-                                  />
-                                ) : (
-                                  code
-                                )}
+                        <div className="flex items-start justify-between gap-2.5">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#60A5FA]/25 bg-[#0d0d0d] font-display text-xs font-extrabold text-[#60A5FA]">
+                              {r.logo_url ? (
+                                <img
+                                  src={r.logo_url}
+                                  alt={r.token_name || r.token_symbol}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                code
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                                  {r.token_name || r.token_symbol}
+                                </h3>
+                                <span className="shrink-0 text-[9px] font-bold text-[#9B8F79]">
+                                  {r.token_symbol}
+                                </span>
                               </div>
-                              <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
-                                    {r.token_name || r.token_symbol}
-                                  </h3>
-                                  <span className="shrink-0 rounded bg-[#171717] px-1.5 py-0.5 text-[9px] font-bold text-[#D3C5AC]">
-                                    {r.token_symbol}
-                                  </span>
-                                </div>
-                                <div className="mt-1 flex items-center gap-1.5 text-[10px]">
-                                  <span className="text-[#9B8F79]">Token Launch</span>
-                                  <span className="h-1 w-1 rounded-full bg-[#262626]" />
-                                  <span className="rounded bg-[#60A5FA]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#60A5FA]">
-                                    Upcoming
-                                  </span>
-                                </div>
+                              <div className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-[#60A5FA]">
+                                Upcoming
                               </div>
                             </div>
-                            <span className="shrink-0 whitespace-nowrap rounded-lg border border-[#60A5FA]/25 bg-[#0a0a0a] px-2 py-1 text-[10px] font-bold text-[#60A5FA]">
-                              {r.start_at && Date.parse(r.start_at) <= now
-                                ? 'Opening soon'
-                                : `Opens ${shortDate(r.start_at)}`}
-                            </span>
                           </div>
+                          <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold text-[#60A5FA]">
+                            {r.start_at && Date.parse(r.start_at) <= now
+                              ? 'Opening soon'
+                              : `Opens ${shortDate(r.start_at)}`}
+                          </span>
+                        </div>
 
-                          <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#262626] bg-[#0a0a0a] p-2.5">
-                            <div>
-                              <div className="text-[9px] uppercase text-[#9B8F79]">Issue Price</div>
-                              <div className="mt-0.5 text-[11px] font-bold text-[#F0B90B]">
-                                ${formatUsd(Number(r.lot_price || 0))}
-                              </div>
+                        <div className="mt-3 grid grid-cols-3 divide-x divide-[#1f1f1f] border-y border-[#1f1f1f] py-2.5 text-[11px]">
+                          <div className="min-w-0 pr-2">
+                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
+                              Issue Price
                             </div>
-                            <div>
-                              <div className="text-[9px] uppercase text-[#9B8F79]">Issue Size</div>
-                              <div className="mt-0.5 truncate text-[11px] font-bold text-[#E2E2EA]">
-                                ${formatUsd(issueSizeOf(r), 0)}
-                              </div>
+                            <div className="mt-0.5 font-bold text-[#F0B90B]">
+                              ${formatUsd(Number(r.lot_price || 0))}
                             </div>
-                            <div>
-                              <div className="text-[9px] uppercase text-[#9B8F79]">Lot Size</div>
-                              <div className="mt-0.5 text-[11px] font-bold text-[#E2E2EA]">
-                                {fmtNum(lotSizeOf(r))} Shares
-                              </div>
+                          </div>
+                          <div className="min-w-0 px-2">
+                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
+                              Issue Size
+                            </div>
+                            <div className="mt-0.5 truncate font-bold text-[#E2E2EA]">
+                              ${formatUsd(issueSizeOf(r), 0)}
+                            </div>
+                          </div>
+                          <div className="min-w-0 pl-2">
+                            <div className="text-[9px] uppercase tracking-wide text-[#9B8F79]">
+                              Lot Size
+                            </div>
+                            <div className="mt-0.5 font-bold text-[#E2E2EA]">
+                              {fmtNum(lotSizeOf(r))} Shares
                             </div>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="mt-3 flex items-center justify-between gap-2">
                           <button
                             type="button"
                             onClick={() => setDetailRound(r)}
-                            className="rounded-xl border border-[#262626] bg-[#171717] py-2.5 font-display text-xs font-bold text-[#E2E2EA] transition hover:border-[#F0B90B]/40 hover:text-[#F0B90B]"
+                            className="text-[11px] font-semibold text-[#9B8F79] transition hover:text-[#E2E2EA]"
                           >
-                            View Details
+                            View details
                           </button>
                           <button
                             type="button"
                             onClick={() => toggleReminder(r)}
-                            className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 font-display text-xs font-bold transition ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 font-display text-[11px] font-bold transition ${
                               reminded
-                                ? 'border border-[#3FE397]/40 bg-[#3FE397]/15 text-[#3FE397]'
+                                ? 'border border-[#3FE397]/40 text-[#3FE397]'
                                 : 'bg-[#F0B90B] text-[#1a1200] hover:bg-[#FFD87F]'
                             }`}
                           >
@@ -1657,50 +1623,52 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               )}
             </div>
 
-            <aside className="hidden space-y-4 lg:sticky lg:top-6 lg:col-span-4 lg:block">
-              <section className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-5">
-                <div className="mb-4 flex items-center justify-between gap-2">
-                  <h2 className="font-display text-sm font-bold text-[#E2E2EA]">Upcoming Pipeline</h2>
-                  <span className="rounded-full border border-[#60A5FA]/25 bg-[#60A5FA]/10 px-2 py-0.5 text-[10px] font-bold text-[#60A5FA]">
-                    Announced
-                  </span>
+            <aside className="hidden space-y-6 lg:sticky lg:top-6 lg:col-span-4 lg:block">
+              <section className="border-t border-[#1f1f1f] pt-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
+                    Upcoming Pipeline
+                  </h2>
+                  <span className="text-[10px] font-bold text-[#60A5FA]">Announced</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
-                    <div className="text-[10px] text-[#9B8F79]">Total Pipeline Size</div>
-                    <div className="mt-1 font-display text-base font-bold text-[#F0B90B]">
+                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4">
+                  <div>
+                    <dt className="text-[10px] text-[#9B8F79]">Total Pipeline Size</dt>
+                    <dd className="mt-0.5 font-display text-base font-bold text-[#F0B90B]">
                       ${formatUsd(
                         upcomingRounds.reduce((sum, r) => sum + issueSizeOf(r), 0),
                         0
                       )}
-                    </div>
+                    </dd>
                   </div>
-                  <div className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
-                    <div className="text-[10px] text-[#9B8F79]">Your Reminders</div>
-                    <div className="mt-1 font-display text-base font-bold text-[#60A5FA]">
+                  <div>
+                    <dt className="text-[10px] text-[#9B8F79]">Your Reminders</dt>
+                    <dd className="mt-0.5 font-display text-base font-bold text-[#60A5FA]">
                       {remindedCount} Set
-                    </div>
+                    </dd>
                   </div>
-                </div>
+                </dl>
                 <p className="mt-3 text-[11px] leading-relaxed text-[#9B8F79]">
                   Set a reminder on any upcoming IPO to keep track of its opening date. Reminders
                   are stored on this device.
                 </p>
               </section>
 
-              <section className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-5">
-                <h2 className="mb-3 font-display text-sm font-bold text-[#E2E2EA]">Pre-IPO Checklist</h2>
-                <ul className="space-y-2.5 text-xs text-[#D3C5AC]">
+              <section className="border-t border-[#1f1f1f] pt-5">
+                <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
+                  Pre-IPO Checklist
+                </h2>
+                <ul className="mt-3 space-y-2.5 text-xs text-[#D3C5AC]">
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F0B90B]" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
                     <span>Keep enough USD balance for the lot price plus the network fee.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F0B90B]" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
                     <span>Review the minimum and maximum lots allowed for each offering.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F0B90B]" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
                     <span>Check Draw &amp; Results after the allotment date for the outcome.</span>
                   </li>
                 </ul>
@@ -1710,25 +1678,20 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         )}
 
         {tab === 'mybid' && (
-          <div className="space-y-3">
-            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4 md:flex-row md:items-center md:p-5">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#1f1f1f] pb-4">
               <div className="min-w-0">
-                <h2 className="flex items-center gap-2 font-display text-base font-bold text-[#E2E2EA]">
-                  <Wallet className="h-4 w-4 text-[#F0B90B]" />
-                  My Active &amp; Settled Bids
-                </h2>
+                <h2 className="font-display text-base font-bold text-[#E2E2EA]">My Bids</h2>
                 <p className="mt-0.5 text-xs text-[#9B8F79]">
                   Track your IPO applications, locked amounts and allotment outcomes.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-[10px]">
-                <span className="truncate rounded-xl border border-[#F0B90B]/25 bg-[#0a0a0a] px-3 py-1.5 font-mono font-semibold text-[#F0B90B]">
-                  BO ID: {accountId}
-                </span>
-              </div>
+              <span className="truncate font-mono text-[10px] text-[#9B8F79]">
+                BO ID <span className="font-semibold text-[#D3C5AC]">{accountId}</span>
+              </span>
             </div>
 
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+            <div className="flex items-center gap-4">
               {(
                 [
                   { key: 'ALL', label: 'All' },
@@ -1743,10 +1706,8 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                     key={pill.key}
                     type="button"
                     onClick={() => setBidFilter(pill.key)}
-                    className={`shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[11px] font-semibold transition ${
-                      active
-                        ? 'bg-[#F0B90B] font-bold text-[#1a1200]'
-                        : 'border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:border-[#F0B90B]/30'
+                    className={`whitespace-nowrap text-[11px] font-semibold transition ${
+                      active ? 'text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                     }`}
                   >
                     {pill.label}
@@ -1756,195 +1717,180 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             </div>
 
             {groupedBids.length === 0 ? (
-              <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
+              <div className="py-6 text-xs text-[#9B8F79]">
                 <p>You have no IPO bids yet.</p>
                 <button
                   type="button"
                   onClick={() => setTab('open')}
-                  className="mt-3 rounded-full bg-[#F0B90B] px-4 py-2 text-[11px] font-bold text-[#1a1200] transition hover:bg-[#FFD87F]"
+                  className="mt-3 text-[11px] font-bold text-[#F0B90B] transition hover:text-[#FFD87F]"
                 >
                   Browse Open Market
                 </button>
               </div>
             ) : filteredBids.length === 0 ? (
-              <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
-                No bids found under this filter.
-              </div>
+              <p className="py-6 text-xs text-[#9B8F79]">No bids found under this filter.</p>
             ) : (
               <>
-                <div className="hidden overflow-hidden rounded-2xl border border-[#262626] bg-[#0d0d0d] lg:block">
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[960px] text-left">
-                      <thead>
-                        <tr className="border-b border-[#262626] bg-[#0a0a0a]/70 text-[10px] font-semibold uppercase tracking-wide text-[#9B8F79]">
-                          <th className="px-5 py-3.5">Bid ID</th>
-                          <th className="px-4 py-3.5">Company &amp; Ticker</th>
-                          <th className="px-4 py-3.5">BO ID</th>
-                          <th className="px-4 py-3.5">Applied Date</th>
-                          <th className="px-4 py-3.5">Shares &amp; Lots</th>
-                          <th className="px-4 py-3.5">Price / Share</th>
-                          <th className="px-4 py-3.5">Locked Amount</th>
-                          <th className="px-4 py-3.5">Status</th>
-                          <th className="px-5 py-3.5 text-right">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#1c1c1c] text-xs">
-                        {filteredBids.map((g) => {
-                          const company =
-                            g.round?.token_name ||
-                            g.tickets[0]?.token_name ||
-                            g.round?.token_symbol ||
-                            g.tickets[0]?.token_symbol ||
-                            'IPO';
-                          const symbol =
-                            g.round?.token_symbol || g.tickets[0]?.token_symbol || '—';
-                          const meta = bidStatusMeta(g.result);
-                          return (
-                            <tr key={g.key} className="transition hover:bg-white/[0.02]">
-                              <td className="whitespace-nowrap px-5 py-3.5 font-mono text-[#D3C5AC]">
-                                {g.bidId}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5">
-                                <div className="font-display font-bold text-[#E2E2EA]">
-                                  {company}
-                                </div>
-                                <div className="text-[10px] text-[#9B8F79]">{symbol}</div>
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 font-mono text-[#D3C5AC]">
-                                {accountId}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 text-[#9B8F79]">
-                                {formatDateTime(g.createdAt)}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5">
-                                <span className="font-semibold text-[#E2E2EA]">
-                                  {fmtNum(g.shares)} Sh
-                                </span>
-                                <span className="text-[10px] text-[#9B8F79]"> ({g.lots} Lots)</span>
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 text-[#E2E2EA]">
-                                ${formatUsd(g.pricePerShare)}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 font-display font-bold text-[#F0B90B]">
-                                ${formatUsd(g.principal + g.fee)}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5">
-                                <span
-                                  className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${meta.cls}`}
-                                >
-                                  {meta.label}
-                                </span>
-                              </td>
-                              <td className="px-5 py-3.5 text-right">
-                                <button
-                                  type="button"
-                                  onClick={() => setTab('draw')}
-                                  className="rounded-lg border border-[#262626] bg-[#171717] px-3 py-1.5 text-[11px] font-semibold text-[#E2E2EA] transition hover:border-[#F0B90B]/40 hover:text-[#F0B90B]"
-                                >
-                                  {g.result === 'PENDING' ? 'Track Draw' : 'View Result'}
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                <div className="hidden overflow-x-auto lg:block">
+                  <table className="w-full min-w-[960px] text-left">
+                    <thead>
+                      <tr className="border-b border-[#262626] text-[9px] font-bold uppercase tracking-wide text-[#9B8F79]">
+                        <th className="py-3 pr-4">Bid ID</th>
+                        <th className="px-4 py-3">Company</th>
+                        <th className="px-4 py-3">BO ID</th>
+                        <th className="px-4 py-3">Applied</th>
+                        <th className="px-4 py-3">Shares</th>
+                        <th className="px-4 py-3">Price</th>
+                        <th className="px-4 py-3">Locked</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="py-3 pl-4 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#1a1a1a] text-xs">
+                      {filteredBids.map((g) => {
+                        const company =
+                          g.round?.token_name ||
+                          g.tickets[0]?.token_name ||
+                          g.round?.token_symbol ||
+                          g.tickets[0]?.token_symbol ||
+                          'IPO';
+                        const symbol = g.round?.token_symbol || g.tickets[0]?.token_symbol || '—';
+                        const meta = bidStatusMeta(g.result);
+                        return (
+                          <tr key={g.key} className="transition hover:bg-white/[0.02]">
+                            <td className="whitespace-nowrap py-3 pr-4 font-mono text-[#D3C5AC]">
+                              {g.bidId}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3">
+                              <div className="font-display font-bold text-[#E2E2EA]">{company}</div>
+                              <div className="text-[10px] text-[#9B8F79]">{symbol}</div>
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 font-mono text-[#D3C5AC]">
+                              {accountId}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-[#9B8F79]">
+                              {formatDateTime(g.createdAt)}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3">
+                              <span className="font-semibold text-[#E2E2EA]">
+                                {fmtNum(g.shares)} Sh
+                              </span>
+                              <span className="text-[10px] text-[#9B8F79]"> ({g.lots} Lots)</span>
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-[#E2E2EA]">
+                              ${formatUsd(g.pricePerShare)}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 font-display font-bold text-[#F0B90B]">
+                              ${formatUsd(g.principal + g.fee)}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3">
+                              <span
+                                className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${meta.cls}`}
+                              >
+                                {meta.label}
+                              </span>
+                            </td>
+                            <td className="py-3 pl-4 text-right">
+                              <button
+                                type="button"
+                                onClick={() => setTab('draw')}
+                                className="text-[11px] font-semibold text-[#9B8F79] transition hover:text-[#F0B90B]"
+                              >
+                                {g.result === 'PENDING' ? 'Track Draw' : 'View Result'}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 lg:hidden">
+                <div className="space-y-3 lg:hidden">
                   {filteredBids.map((g) => {
-                  const company =
-                    g.round?.token_name ||
-                    g.tickets[0]?.token_name ||
-                    g.round?.token_symbol ||
-                    g.tickets[0]?.token_symbol ||
-                    'IPO';
-                  const symbol = g.round?.token_symbol || g.tickets[0]?.token_symbol || '';
-                  const statusMeta = bidStatusMeta(g.result);
-                  const ticketNumbers = g.tickets.flatMap((t) => t.ticket_numbers || []);
-                  const lockTotal = g.principal + g.fee;
+                    const company =
+                      g.round?.token_name ||
+                      g.tickets[0]?.token_name ||
+                      g.round?.token_symbol ||
+                      g.tickets[0]?.token_symbol ||
+                      'IPO';
+                    const symbol = g.round?.token_symbol || g.tickets[0]?.token_symbol || '';
+                    const meta = bidStatusMeta(g.result);
+                    const ticketNumbers = g.tickets.flatMap((t) => t.ticket_numbers || []);
 
-                  return (
-                    <article
-                      key={g.key}
-                      className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4"
-                    >
-                      <div className="mb-2.5 flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
-                            {company}
-                            {symbol && (
-                              <span className="ml-1.5 text-[10px] font-semibold text-[#9B8F79]">
-                                {symbol}
-                              </span>
-                            )}
-                          </h3>
-                          <p className="mt-0.5 truncate text-[10px] text-[#9B8F79]">
-                            Bid ID: <span className="font-mono text-[#D3C5AC]">{g.bidId}</span> •{' '}
-                            {formatDateTime(g.createdAt)}
-                          </p>
-                        </div>
-                        <span
-                          className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${statusMeta.cls}`}
-                        >
-                          {statusMeta.label}
-                        </span>
-                      </div>
-
-                      <div className="mb-3 space-y-1.5 rounded-xl border border-[#262626] bg-[#0a0a0a] p-2.5 text-[11px]">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[#9B8F79]">BO ID</span>
-                          <span className="font-mono text-[#D3C5AC]">{accountId}</span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[#9B8F79]">Price per Share</span>
-                          <span className="font-semibold text-[#D3C5AC]">
-                            ${formatUsd(g.pricePerShare)}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[#9B8F79]">
-                            Shares ({g.lots} Lot{g.lots === 1 ? '' : 's'})
-                          </span>
-                          <span className="font-semibold text-[#E2E2EA]">
-                            {fmtNum(g.shares)}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[#9B8F79]">Locked Amount</span>
-                          <span className="font-bold text-[#F0B90B]">
-                            ${formatUsd(lockTotal)}
-                          </span>
-                        </div>
-                        {ticketNumbers.length > 0 && (
-                          <div className="flex items-center justify-between gap-2 border-t border-[#262626] pt-1.5">
-                            <span className="shrink-0 text-[#9B8F79]">Ticket #</span>
-                            <span className="truncate font-mono text-[10px] text-[#D3C5AC]">
-                              {ticketNumbers.slice(0, 3).join(', ')}
-                              {ticketNumbers.length > 3
-                                ? ` +${ticketNumbers.length - 3} more`
-                                : ''}
-                            </span>
+                    return (
+                      <article
+                        key={g.key}
+                        className="rounded-2xl border border-[#1f1f1f] bg-[#0a0a0a] p-4"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                              {company}
+                              {symbol && (
+                                <span className="ml-1.5 text-[10px] font-semibold text-[#9B8F79]">
+                                  {symbol}
+                                </span>
+                              )}
+                            </h3>
+                            <p className="mt-0.5 truncate text-[10px] text-[#9B8F79]">
+                              {g.bidId} • {formatDateTime(g.createdAt)}
+                            </p>
                           </div>
-                        )}
-                      </div>
+                          <span
+                            className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.cls}`}
+                          >
+                            {meta.label}
+                          </span>
+                        </div>
 
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] text-[#9B8F79]">
-                          Draw: {shortDate(g.round?.draw_date)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setTab('draw')}
-                          className="rounded-lg border border-[#262626] bg-[#171717] px-3 py-2 text-[11px] font-semibold text-[#E2E2EA] transition hover:border-[#F0B90B]/40 hover:text-[#F0B90B]"
-                        >
-                          {g.result === 'PENDING' ? 'Track Draw' : 'View Result'}
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
+                        <dl className="mt-3 divide-y divide-[#1a1a1a] border-y border-[#1a1a1a] text-[11px]">
+                          <div className="flex items-center justify-between gap-2 py-1.5">
+                            <dt className="text-[#9B8F79]">Price per Share</dt>
+                            <dd className="font-semibold text-[#D3C5AC]">
+                              ${formatUsd(g.pricePerShare)}
+                            </dd>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 py-1.5">
+                            <dt className="text-[#9B8F79]">
+                              Shares ({g.lots} Lot{g.lots === 1 ? '' : 's'})
+                            </dt>
+                            <dd className="font-semibold text-[#E2E2EA]">{fmtNum(g.shares)}</dd>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 py-1.5">
+                            <dt className="text-[#9B8F79]">Locked Amount</dt>
+                            <dd className="font-bold text-[#F0B90B]">
+                              ${formatUsd(g.principal + g.fee)}
+                            </dd>
+                          </div>
+                          {ticketNumbers.length > 0 && (
+                            <div className="flex items-center justify-between gap-2 py-1.5">
+                              <dt className="shrink-0 text-[#9B8F79]">Ticket #</dt>
+                              <dd className="truncate font-mono text-[10px] text-[#D3C5AC]">
+                                {ticketNumbers.slice(0, 3).join(', ')}
+                                {ticketNumbers.length > 3
+                                  ? ` +${ticketNumbers.length - 3} more`
+                                  : ''}
+                              </dd>
+                            </div>
+                          )}
+                        </dl>
+
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <span className="text-[10px] text-[#9B8F79]">
+                            Draw: {shortDate(g.round?.draw_date)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setTab('draw')}
+                            className="text-[11px] font-semibold text-[#F0B90B] transition hover:text-[#FFD87F]"
+                          >
+                            {g.result === 'PENDING' ? 'Track Draw' : 'View Result'}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               </>
             )}
@@ -1952,34 +1898,34 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         )}
 
         {tab === 'draw' && (
-          <div className="space-y-3.5">
-            <section className="rounded-2xl border border-[#F0B90B]/30 bg-[#0d0d0d] p-3.5">
-              <h3 className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#E2E2EA]">
+          <div className="space-y-6">
+            <section className="border-b border-[#1f1f1f] pb-5">
+              <h3 className="flex items-center gap-1.5 text-xs font-bold text-[#E2E2EA]">
                 <Search className="h-4 w-4 text-[#F0B90B]" />
                 BO ID Allotment Checker
               </h3>
-              <p className="mb-2.5 text-[10px] text-[#9B8F79]">
+              <p className="mt-1 text-[10px] text-[#9B8F79]">
                 Enter your Account / BO ID for instant allotment lookup.
               </p>
-              <div className="flex gap-2">
+              <div className="mt-3 flex max-w-xl gap-2">
                 <input
                   type="text"
                   value={boInput}
                   onChange={(e) => setBoInput(e.target.value)}
                   placeholder="Enter Account / BO ID"
                   aria-label="Account or BO ID"
-                  className="min-w-0 flex-1 rounded-xl border border-[#F0B90B]/25 bg-[#0a0a0a] px-3 py-2 font-mono text-xs text-[#E2E2EA] outline-none transition focus:border-[#F0B90B]"
+                  className="min-w-0 flex-1 rounded-full border border-[#262626] bg-transparent px-4 py-2 font-mono text-xs text-[#E2E2EA] outline-none transition focus:border-[#F0B90B]/60"
                 />
                 <button
                   type="button"
                   onClick={handleBoCheck}
-                  className="shrink-0 rounded-xl bg-[#F0B90B] px-4 py-2 text-xs font-bold text-[#1a1200] transition hover:bg-[#FFD87F] active:scale-95"
+                  className="shrink-0 rounded-full bg-[#F0B90B] px-5 py-2 text-xs font-bold text-[#1a1200] transition hover:bg-[#FFD87F] active:scale-95"
                 >
                   Check
                 </button>
               </div>
               {boBanner && (
-                <div className="mt-2.5 rounded-xl border border-[#F0B90B]/30 bg-[#0a0a0a]/80 p-2.5 text-[11px] leading-relaxed text-[#E2E2EA]">
+                <div className="mt-3 border-l-2 border-[#F0B90B] pl-3 text-[11px] leading-relaxed text-[#E2E2EA]">
                   <span className="font-bold text-[#F0B90B]">Verified:</span> Account{' '}
                   <span className="font-mono">{accountId}</span> has{' '}
                   <strong>{boBanner.allocatedLots}</strong> Allocated Lot
@@ -1994,128 +1940,110 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             </section>
 
             {resultGroups.length === 0 ? (
-              <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
+              <p className="py-4 text-xs text-[#9B8F79]">
                 No draw results yet. Apply for an open IPO to enter the allotment draw.
-              </div>
+              </p>
             ) : (
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                {resultGroups.map((g) => {
-                  const badgeCls =
-                    g.kind === 'win'
-                      ? 'border-[#F0B90B] bg-[#F0B90B] text-[#1a1200]'
-                      : g.kind === 'pending'
-                        ? 'border-[#F0B90B]/25 bg-[#F0B90B]/15 text-[#F0B90B]'
-                        : 'border-[#262626] bg-[#171717] text-[#D3C5AC]';
-                  return (
-                    <article
-                      key={g.roundId}
-                      className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4"
-                    >
-                      <div className="mb-2.5 flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
-                            {g.name}
-                            {g.symbol && (
-                              <span className="ml-1.5 text-[10px] font-semibold text-[#9B8F79]">
-                                {g.symbol}
-                              </span>
-                            )}
-                          </h3>
-                          <p className="mt-0.5 text-[10px] text-[#9B8F79]">
-                            Draw Date: {shortDate(g.drawDate)}
-                          </p>
+              <>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                  {resultGroups.map((g) => {
+                    const badgeCls =
+                      g.kind === 'win'
+                        ? 'text-[#F0B90B]'
+                        : g.kind === 'pending'
+                          ? 'text-[#F0B90B]'
+                          : 'text-[#9B8F79]';
+                    return (
+                      <article key={g.roundId} className="border-t border-[#1f1f1f] pt-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                              {g.name}
+                              {g.symbol && (
+                                <span className="ml-1.5 text-[10px] font-semibold text-[#9B8F79]">
+                                  {g.symbol}
+                                </span>
+                              )}
+                            </h3>
+                            <p className="mt-0.5 text-[10px] text-[#9B8F79]">
+                              Draw Date: {shortDate(g.drawDate)}
+                            </p>
+                          </div>
+                          <span className={`shrink-0 whitespace-nowrap text-[10px] font-bold ${badgeCls}`}>
+                            {g.outcome}
+                          </span>
                         </div>
-                        <span
-                          className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-bold ${badgeCls}`}
-                        >
-                          {g.outcome}
-                        </span>
-                      </div>
+                        <dl className="mt-3 space-y-1.5 text-[11px]">
+                          <div className="flex items-center justify-between gap-2">
+                            <dt className="text-[#9B8F79]">Applied</dt>
+                            <dd className="font-semibold text-[#E2E2EA]">
+                              {fmtNum(g.appliedShares)} Sh
+                            </dd>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <dt className="text-[#9B8F79]">Allocated</dt>
+                            <dd className={`font-semibold ${g.hasWin ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'}`}>
+                              {g.hasPending && !g.hasWin
+                                ? 'Pending'
+                                : `$${formatUsd(g.allocatedAmount)}`}
+                            </dd>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <dt className="text-[#9B8F79]">Refund</dt>
+                            <dd className={`font-semibold ${g.hasLoss ? 'text-[#3FE397]' : 'text-[#9B8F79]'}`}>
+                              {g.hasPending && !g.hasLoss
+                                ? 'Pending'
+                                : `$${formatUsd(g.refundAmount)}`}
+                            </dd>
+                          </div>
+                        </dl>
+                      </article>
+                    );
+                  })}
+                </div>
 
-                      <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#262626] bg-[#0a0a0a] p-2.5 text-center">
-                        <div>
-                          <div className="text-[9px] uppercase text-[#9B8F79]">Applied</div>
-                          <div className="mt-0.5 text-xs font-bold text-[#E2E2EA]">
-                            {fmtNum(g.appliedShares)} Sh
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[9px] uppercase text-[#9B8F79]">Allocated</div>
-                          <div
-                            className={`mt-0.5 text-[11px] font-bold ${
-                              g.hasWin ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'
-                            }`}
-                          >
-                            {g.hasPending && !g.hasWin
-                              ? 'Pending'
-                              : `$${formatUsd(g.allocatedAmount)}`}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[9px] uppercase text-[#9B8F79]">Refund</div>
-                          <div
-                            className={`mt-0.5 text-[11px] font-bold ${
-                              g.hasLoss ? 'text-[#3FE397]' : 'text-[#9B8F79]'
-                            }`}
-                          >
-                            {g.hasPending && !g.hasLoss
-                              ? 'Pending'
-                              : `$${formatUsd(g.refundAmount)}`}
-                          </div>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-
-            {resultGroups.length > 0 && (
-              <div className="hidden overflow-hidden rounded-2xl border border-[#262626] bg-[#0d0d0d] lg:block">
-                <div className="border-b border-[#262626] px-5 py-4">
-                  <h3 className="font-display text-sm font-bold text-[#E2E2EA]">
+                <div className="overflow-x-auto">
+                  <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B8F79]">
                     Recent Allotment Draw Ledger
                   </h3>
-                </div>
-                <div className="overflow-x-auto">
                   <table className="w-full min-w-[820px] text-left">
                     <thead>
-                      <tr className="border-b border-[#262626] bg-[#0a0a0a]/70 text-[10px] font-semibold uppercase tracking-wide text-[#9B8F79]">
-                        <th className="px-5 py-3">Company</th>
+                      <tr className="border-b border-[#262626] text-[9px] font-bold uppercase tracking-wide text-[#9B8F79]">
+                        <th className="py-3 pr-4">Company</th>
                         <th className="px-4 py-3">Draw Date</th>
-                        <th className="px-4 py-3">Applied Shares</th>
+                        <th className="px-4 py-3">Applied</th>
                         <th className="px-4 py-3">Allocated</th>
                         <th className="px-4 py-3">Refund</th>
-                        <th className="px-5 py-3 text-right">Outcome</th>
+                        <th className="py-3 pl-4 text-right">Outcome</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1c1c1c] text-xs">
+                    <tbody className="divide-y divide-[#1a1a1a] text-xs">
                       {resultGroups.map((g) => {
                         const badgeCls =
                           g.kind === 'win'
-                            ? 'border-[#F0B90B] bg-[#F0B90B] text-[#1a1200]'
+                            ? 'text-[#F0B90B]'
                             : g.kind === 'pending'
-                              ? 'border-[#F0B90B]/25 bg-[#F0B90B]/15 text-[#F0B90B]'
-                              : 'border-[#262626] bg-[#171717] text-[#D3C5AC]';
+                              ? 'text-[#F0B90B]'
+                              : 'text-[#9B8F79]';
                         return (
                           <tr key={g.roundId} className="transition hover:bg-white/[0.02]">
-                            <td className="whitespace-nowrap px-5 py-3.5">
+                            <td className="whitespace-nowrap py-3 pr-4">
                               <div className="font-display font-bold text-[#E2E2EA]">{g.name}</div>
                               <div className="text-[10px] text-[#9B8F79]">{g.symbol || 'IPO'}</div>
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3.5 text-[#9B8F79]">
+                            <td className="whitespace-nowrap px-4 py-3 text-[#9B8F79]">
                               {shortDate(g.drawDate)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3.5 text-[#E2E2EA]">
+                            <td className="whitespace-nowrap px-4 py-3 text-[#E2E2EA]">
                               {fmtNum(g.appliedShares)} Sh
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#F0B90B]">
+                            <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#F0B90B]">
                               {g.hasPending && !g.hasWin
                                 ? 'Pending'
                                 : `$${formatUsd(g.allocatedAmount)}`}
                             </td>
                             <td
-                              className={`whitespace-nowrap px-4 py-3.5 font-semibold ${
+                              className={`whitespace-nowrap px-4 py-3 font-semibold ${
                                 g.hasLoss ? 'text-[#3FE397]' : 'text-[#9B8F79]'
                               }`}
                             >
@@ -2123,12 +2051,8 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                                 ? 'Pending'
                                 : `$${formatUsd(g.refundAmount)}`}
                             </td>
-                            <td className="px-5 py-3.5 text-right">
-                              <span
-                                className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${badgeCls}`}
-                              >
-                                {g.outcome}
-                              </span>
+                            <td className={`py-3 pl-4 text-right text-[10px] font-bold ${badgeCls}`}>
+                              {g.outcome}
                             </td>
                           </tr>
                         );
@@ -2136,18 +2060,20 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </>
             )}
           </div>
         )}
 
         {tab === 'ended' && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4 lg:p-5">
-                <div className="text-xs text-[#9B8F79]">Average Est. Return</div>
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+              <div className="border-t border-[#1f1f1f] pt-3">
+                <div className="text-[10px] uppercase tracking-wide text-[#9B8F79]">
+                  Average Est. Return
+                </div>
                 <div
-                  className={`mt-1 font-display text-2xl font-extrabold ${
+                  className={`mt-0.5 font-display text-2xl font-extrabold ${
                     avgEndedReturn === null
                       ? 'text-[#E2E2EA]'
                       : avgEndedReturn >= 0
@@ -2159,95 +2085,92 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                     ? '—'
                     : `${avgEndedReturn >= 0 ? '+' : ''}${avgEndedReturn.toFixed(1)}%`}
                 </div>
-                <div className="mt-1 text-[11px] text-[#9B8F79]">Across completed offerings</div>
+                <div className="mt-0.5 text-[10px] text-[#9B8F79]">Across completed offerings</div>
               </div>
-              <div className="rounded-2xl border border-[#F0B90B]/30 bg-[#0d0d0d] p-4 lg:p-5">
-                <div className="text-xs font-semibold text-[#F0B90B]">Best Performer</div>
-                <div className="mt-1 font-display text-2xl font-extrabold text-[#F0B90B]">
-                  {bestEnded ? `${gainPctOf(bestEnded) >= 0 ? '+' : ''}${gainPctOf(bestEnded).toFixed(1)}%` : '—'}
+              <div className="border-t border-[#1f1f1f] pt-3">
+                <div className="text-[10px] uppercase tracking-wide text-[#9B8F79]">
+                  Best Performer
                 </div>
-                <div className="mt-1 truncate text-[11px] text-[#D3C5AC]">
-                  {bestEnded ? bestEnded.token_name || bestEnded.token_symbol : 'No settled offerings yet'}
+                <div className="mt-0.5 font-display text-2xl font-extrabold text-[#F0B90B]">
+                  {bestEnded
+                    ? `${gainPctOf(bestEnded) >= 0 ? '+' : ''}${gainPctOf(bestEnded).toFixed(1)}%`
+                    : '—'}
+                </div>
+                <div className="mt-0.5 truncate text-[10px] text-[#9B8F79]">
+                  {bestEnded
+                    ? bestEnded.token_name || bestEnded.token_symbol
+                    : 'No settled offerings yet'}
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4 lg:p-5">
-                <div className="text-xs text-[#9B8F79]">Total Ended IPOs</div>
-                <div className="mt-1 font-display text-2xl font-extrabold text-[#E2E2EA]">
+              <div className="border-t border-[#1f1f1f] pt-3">
+                <div className="text-[10px] uppercase tracking-wide text-[#9B8F79]">
+                  Total Ended IPOs
+                </div>
+                <div className="mt-0.5 font-display text-2xl font-extrabold text-[#E2E2EA]">
                   {endedRounds.length}
                 </div>
-                <div className="mt-1 text-[11px] text-[#3FE397]">
+                <div className="mt-0.5 text-[10px] text-[#3FE397]">
                   {positiveEndedCount} positive return{positiveEndedCount === 1 ? '' : 's'}
                 </div>
               </div>
             </div>
 
             {endedRounds.length === 0 ? (
-              <div className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-6 text-center text-xs text-[#9B8F79]">
-                No ended IPOs yet.
-              </div>
+              <p className="py-4 text-xs text-[#9B8F79]">No ended IPOs yet.</p>
             ) : (
               <>
-                <div className="hidden overflow-hidden rounded-2xl border border-[#262626] bg-[#0d0d0d] lg:block">
-                  <div className="border-b border-[#262626] px-5 py-4">
-                    <h2 className="font-display text-sm font-bold text-[#E2E2EA]">
-                      Completed &amp; Settled IPO Performance
-                    </h2>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[900px] text-left">
-                      <thead>
-                        <tr className="border-b border-[#262626] bg-[#0a0a0a]/70 text-[10px] font-semibold uppercase tracking-wide text-[#9B8F79]">
-                          <th className="px-5 py-3">Company</th>
-                          <th className="px-4 py-3">Symbol</th>
-                          <th className="px-4 py-3">Issue Price</th>
-                          <th className="px-4 py-3">Win Payout</th>
-                          <th className="px-4 py-3">Subscribed</th>
-                          <th className="px-4 py-3">Winning #</th>
-                          <th className="px-5 py-3 text-right">Est. Return</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#1c1c1c] text-xs">
-                        {endedRounds.map((r) => {
-                          const gain = gainPctOf(r);
-                          const isPos = gain >= 0;
-                          return (
-                            <tr key={r.id} className="transition hover:bg-white/[0.02]">
-                              <td className="whitespace-nowrap px-5 py-3.5 font-display font-bold text-[#E2E2EA]">
-                                {r.token_name || r.token_symbol}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 text-[#D3C5AC]">
-                                {r.token_symbol}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 text-[#E2E2EA]">
-                                ${formatUsd(Number(r.lot_price || 0))}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 text-[#E2E2EA]">
-                                ${formatUsd(Number(r.projected_win_payout || 0))}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#F0B90B]">
-                                {demandOf(r).toFixed(2)}x
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 font-mono text-[#9B8F79]">
-                                {r.winning_number || '—'}
-                              </td>
-                              <td className="px-5 py-3.5 text-right">
-                                <span
-                                  className={`inline-block rounded-full border px-3 py-1 font-display text-[11px] font-extrabold ${
-                                    isPos
-                                      ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
-                                      : 'border-[#FF4D4D]/30 bg-[#FF4D4D]/10 text-[#FF4D4D]'
-                                  }`}
-                                >
-                                  {isPos ? '+' : ''}
-                                  {gain.toFixed(1)}%
-                                </span>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                <div className="hidden overflow-x-auto lg:block">
+                  <table className="w-full min-w-[900px] text-left">
+                    <thead>
+                      <tr className="border-b border-[#262626] text-[9px] font-bold uppercase tracking-wide text-[#9B8F79]">
+                        <th className="py-3 pr-4">Company</th>
+                        <th className="px-4 py-3">Symbol</th>
+                        <th className="px-4 py-3">Issue Price</th>
+                        <th className="px-4 py-3">Win Payout</th>
+                        <th className="px-4 py-3">Subscribed</th>
+                        <th className="px-4 py-3">Winning #</th>
+                        <th className="py-3 pl-4 text-right">Est. Return</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#1a1a1a] text-xs">
+                      {endedRounds.map((r) => {
+                        const gain = gainPctOf(r);
+                        const isPos = gain >= 0;
+                        return (
+                          <tr key={r.id} className="transition hover:bg-white/[0.02]">
+                            <td className="whitespace-nowrap py-3 pr-4 font-display font-bold text-[#E2E2EA]">
+                              {r.token_name || r.token_symbol}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-[#D3C5AC]">
+                              {r.token_symbol}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-[#E2E2EA]">
+                              ${formatUsd(Number(r.lot_price || 0))}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-[#E2E2EA]">
+                              ${formatUsd(Number(r.projected_win_payout || 0))}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#F0B90B]">
+                              {demandOf(r).toFixed(2)}x
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 font-mono text-[#9B8F79]">
+                              {r.winning_number || '—'}
+                            </td>
+                            <td className="py-3 pl-4 text-right">
+                              <span
+                                className={`font-display text-[11px] font-extrabold ${
+                                  isPos ? 'text-[#3FE397]' : 'text-[#FF4D4D]'
+                                }`}
+                              >
+                                {isPos ? '+' : ''}
+                                {gain.toFixed(1)}%
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 lg:hidden">
@@ -2257,45 +2180,19 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                     return (
                       <article
                         key={r.id}
-                        className="flex items-center justify-between gap-3 rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4"
+                        className="rounded-2xl border border-[#1f1f1f] bg-[#0a0a0a] p-4"
                       >
-                        <div className="min-w-0">
-                          <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
-                            {r.token_name || r.token_symbol}
-                          </h3>
-                          <p className="mt-0.5 text-[10px] text-[#9B8F79]">
-                            {r.token_symbol} • Draw: {shortDate(r.draw_date)}
-                          </p>
-                          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
-                            <span className="text-[#9B8F79]">
-                              Issue:{' '}
-                              <strong className="text-[#E2E2EA]">
-                                ${formatUsd(Number(r.lot_price || 0))}
-                              </strong>
-                            </span>
-                            <span className="text-[#9B8F79]">
-                              Win Payout:{' '}
-                              <strong className="text-[#E2E2EA]">
-                                ${formatUsd(Number(r.projected_win_payout || 0))}
-                              </strong>
-                            </span>
-                          </div>
-                          <p className="mt-1 text-[10px] text-[#9B8F79]">
-                            Sold: {formatUsd(Number(r.sold_lots || 0), 0)} /{' '}
-                            {formatUsd(Number(r.total_lots || 0), 0)} lots
-                            {r.winning_number ? ` • Winning #${r.winning_number}` : ''}
-                          </p>
-                        </div>
-                        <div
-                          className={`min-w-[82px] shrink-0 rounded-xl border px-3 py-2 text-right ${
-                            isPos ? 'border-[#3FE397]/30' : 'border-[#FF4D4D]/30'
-                          } bg-[#0a0a0a]`}
-                        >
-                          <div className="text-[9px] uppercase text-[#9B8F79]">
-                            {isPos ? 'Est. Return' : 'Est. Loss'}
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h3 className="truncate font-display text-sm font-bold text-[#E2E2EA]">
+                              {r.token_name || r.token_symbol}
+                            </h3>
+                            <p className="mt-0.5 text-[10px] text-[#9B8F79]">
+                              {r.token_symbol} • Draw: {shortDate(r.draw_date)}
+                            </p>
                           </div>
                           <div
-                            className={`font-display text-sm font-extrabold ${
+                            className={`shrink-0 text-right font-display text-sm font-extrabold ${
                               isPos ? 'text-[#3FE397]' : 'text-[#FF4D4D]'
                             }`}
                           >
@@ -2303,6 +2200,25 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                             {gain.toFixed(1)}%
                           </div>
                         </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                          <span className="text-[#9B8F79]">
+                            Issue:{' '}
+                            <strong className="text-[#E2E2EA]">
+                              ${formatUsd(Number(r.lot_price || 0))}
+                            </strong>
+                          </span>
+                          <span className="text-[#9B8F79]">
+                            Win Payout:{' '}
+                            <strong className="text-[#E2E2EA]">
+                              ${formatUsd(Number(r.projected_win_payout || 0))}
+                            </strong>
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[10px] text-[#9B8F79]">
+                          Sold: {formatUsd(Number(r.sold_lots || 0), 0)} /{' '}
+                          {formatUsd(Number(r.total_lots || 0), 0)} lots
+                          {r.winning_number ? ` • Winning #${r.winning_number}` : ''}
+                        </p>
                       </article>
                     );
                   })}
@@ -2313,13 +2229,13 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         )}
 
         {tab === 'guide' && (
-          <div className="space-y-4">
-            <section className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-5 lg:p-6">
+          <div className="mx-auto max-w-4xl space-y-8">
+            <section>
               <h2 className="font-display text-lg font-bold text-[#E2E2EA]">IPO Lifecycle on Nepefy</h2>
               <p className="mt-1 text-xs text-[#9B8F79]">
                 How a Token Launch offering moves from announcement to allotment and listing.
               </p>
-              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-5">
+              <ol className="mt-4 divide-y divide-[#1f1f1f] border-y border-[#1f1f1f]">
                 {[
                   {
                     step: '01',
@@ -2346,84 +2262,78 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                     title: 'Listing',
                     body: 'Allocated shares become part of your portfolio on the listing date.',
                   },
-                ].map((s, i) => (
-                  <div
-                    key={s.step}
-                    className={`rounded-xl border bg-[#0a0a0a] p-4 ${
-                      i === 4 ? 'border-[#3FE397]/30' : 'border-[#F0B90B]/20'
-                    }`}
-                  >
-                    <span
-                      className={`text-[10px] font-extrabold uppercase ${
-                        i === 4 ? 'text-[#3FE397]' : 'text-[#F0B90B]'
-                      }`}
-                    >
-                      Step {s.step}
+                ].map((s) => (
+                  <li key={s.step} className="flex gap-4 py-4">
+                    <span className="w-7 shrink-0 font-display text-sm font-extrabold text-[#F0B90B]">
+                      {s.step}
                     </span>
-                    <h3 className="mt-1 font-display text-sm font-bold text-[#E2E2EA]">
-                      {s.title}
-                    </h3>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#9B8F79]">{s.body}</p>
-                  </div>
+                    <div className="min-w-0">
+                      <h3 className="font-display text-sm font-bold text-[#E2E2EA]">{s.title}</h3>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#9B8F79]">{s.body}</p>
+                    </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
             </section>
 
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <section className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-5 lg:p-6">
-                <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-[#F0B90B]">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+              <section>
+                <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#F0B90B]">
                   <Wallet className="h-4 w-4" /> Bid Pricing &amp; Escrow
                 </h3>
-                <ul className="space-y-2.5 text-xs leading-relaxed text-[#D3C5AC]">
+                <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#D3C5AC]">
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F0B90B]" />
-                    <span>Bids are placed in <strong className="text-[#E2E2EA]">lots</strong>. One lot equals the offering&apos;s lot size in shares.</span>
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
+                    <span>
+                      Bids are placed in <strong className="text-[#E2E2EA]">lots</strong>. One lot
+                      equals the offering&apos;s lot size in shares.
+                    </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F0B90B]" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
                     <span>Subtotal = lots × lot price. A network fee per lot is charged on top.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F0B90B]" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
                     <span>Funds stay locked in escrow until the draw settles. They are not spent upfront.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F0B90B]" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F0B90B]" />
                     <span>Retrying a failed submission with the same intent is safe; it will not double charge.</span>
                   </li>
                 </ul>
               </section>
 
-              <section className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-5 lg:p-6">
-                <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-[#F0B90B]">
+              <section>
+                <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#F0B90B]">
                   <ShieldCheck className="h-4 w-4" /> Allotment &amp; Refund Rules
                 </h3>
-                <ul className="space-y-2.5 text-xs leading-relaxed text-[#D3C5AC]">
+                <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#D3C5AC]">
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3FE397]" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#3FE397]" />
                     <span>If demand exceeds supply, allotment is decided by draw or pro-rata.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3FE397]" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#3FE397]" />
                     <span>Winning tickets receive the projected win payout and shares for their lots.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3FE397]" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#3FE397]" />
                     <span>Losing tickets are refunded automatically to your available balance.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3FE397]" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#3FE397]" />
                     <span>Check your bid status any time under My Bids or Draw &amp; Results.</span>
                   </li>
                 </ul>
               </section>
             </div>
 
-            <section className="rounded-2xl border border-[#262626] bg-[#0d0d0d] p-5 lg:p-6">
-              <h3 className="mb-4 font-display text-base font-bold text-[#E2E2EA]">
+            <section>
+              <h3 className="font-display text-base font-bold text-[#E2E2EA]">
                 Key IPO Metrics Explained
               </h3>
-              <div className="grid grid-cols-1 gap-3.5 text-xs sm:grid-cols-2 lg:grid-cols-3">
+              <dl className="mt-3 grid grid-cols-1 gap-x-8 gap-y-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   {
                     title: 'Issue Price',
@@ -2450,22 +2360,19 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                     body: 'Published after the draw for settled rounds, so you can verify the outcome.',
                   },
                 ].map((m) => (
-                  <div key={m.title} className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-4">
-                    <div className="mb-1 font-bold text-[#F0B90B]">{m.title}</div>
-                    <p className="leading-relaxed text-[#9B8F79]">{m.body}</p>
+                  <div key={m.title} className="border-t border-[#1f1f1f] pt-2.5">
+                    <dt className="font-bold text-[#F0B90B]">{m.title}</dt>
+                    <dd className="mt-1 leading-relaxed text-[#9B8F79]">{m.body}</dd>
                   </div>
                 ))}
-              </div>
+              </dl>
             </section>
 
-            <section className="flex items-start gap-3 rounded-2xl border border-[#FF4D4D]/25 bg-[#FF4D4D]/[0.04] p-4 text-[11px] leading-relaxed text-[#D3C5AC]">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF4D4D]" />
-              <p>
-                <strong className="text-[#FF4D4D]">Risk note:</strong> IPO allotment is not
-                guaranteed and listing performance can be below the issue price. Only bid with
-                funds you can afford to keep locked during the draw period.
-              </p>
-            </section>
+            <p className="border-l-2 border-[#FF4D4D] pl-3 text-[11px] leading-relaxed text-[#D3C5AC]">
+              <strong className="text-[#FF4D4D]">Risk note:</strong> IPO allotment is not guaranteed
+              and listing performance can be below the issue price. Only bid with funds you can
+              afford to keep locked during the draw period.
+            </p>
           </div>
         )}
       </div>
