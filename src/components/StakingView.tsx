@@ -751,7 +751,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
   };
 
   return (
-    <div className="-mx-3.5 -mt-3.5 min-h-screen bg-[#050507] px-3.5 pb-10 pt-4 text-white antialiased sm:-mx-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-6 lg:px-8">
+    <div className="-mx-3.5 -mt-3.5 min-h-screen bg-[#050507] px-3.5 pb-10 pt-4 text-white antialiased sm:-mx-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-6 lg:px-8 lg:pt-2">
       <div className="mx-auto max-w-[1440px] font-body">
         {/* ================= MOBILE GOLDVEST YIELD DESIGN ================= */}
         <div className="mx-auto w-full max-w-[540px] space-y-4 pb-2 lg:hidden">
@@ -1436,9 +1436,9 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
         </div>
 
         {/* ================= DESKTOP LAYOUT (UNCHANGED) ================= */}
-        <div className="hidden space-y-5 lg:block">
+        <div className="hidden space-y-3 lg:block">
         {/* ================= 1. TOP HEADER BAR ================= */}
-        <header className="flex flex-col justify-between gap-3 pb-1 sm:gap-4 sm:pb-2 xl:flex-row xl:items-center">
+        <header className="flex flex-col justify-between gap-3 pb-0 sm:gap-3 xl:flex-row xl:items-center">
           <div>
             <div className="flex items-center gap-2.5">
               <div
@@ -1546,7 +1546,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
         </header>
 
         {/* ================= 2. TWO-COLUMN MAIN WORKSPACE ================= */}
-        <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:gap-4 lg:grid-cols-12">
           {/* TOP LEFT: Choose Your Investment Plan (2x2 Grid) */}
           <section
             className={`${GV_CARD} order-1 min-w-0 p-4 sm:p-5 lg:order-none lg:col-span-8 lg:col-start-1 lg:row-start-1`}
@@ -1755,7 +1755,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh }) => 
           </section>
 
           {/* RIGHT COLUMN (4/12): Sticky Investment Calculator + Daily Profit History */}
-          <div className="contents lg:sticky lg:top-6 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-5">
+          <div className="contents lg:sticky lg:top-6 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">
             {/* TOP: Investment Calculator */}
             <section className={`${GV_CARD} order-2 min-w-0 space-y-4 p-4 sm:p-5 lg:order-none`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
