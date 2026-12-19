@@ -92,6 +92,7 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
   const [mobileSection, setMobileSection] = useState<
     'OVERVIEW' | 'NEW_PLAN' | 'ACTIVE_PLAN' | 'DAILY_PROFIT'
   >('OVERVIEW');
+  const [hubTab, setHubTab] = useState<'PLANS' | 'VAULTS' | 'RULES'>('PLANS');
   const [profitRange, setProfitRange] = useState<'ALL' | '7D' | '30D'>('ALL');
   const [helpSheetOpen, setHelpSheetOpen] = useState(false);
   const [nowTick, setNowTick] = useState(() => Date.now());
@@ -683,1093 +684,140 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
         </MCard>
       </section>
 
-      {/* Desktop Investment Plans Header & Live Summary Pills (>= 1024px) */}
-      <section className="hidden lg:block pb-1 text-[#E2E2EA]">
-        <div className="flex flex-row items-center justify-between gap-4">
-          <div>
-            <h1 className="text-[22px] leading-[28px] font-bold tracking-tight text-[#E2E2EA]">
-              Investment Plans
+      {/* ---- Page header ---- */}
+      <section className="pb-1 text-[#E2E2EA]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-display text-[22px] leading-[28px] font-bold tracking-tight text-[#E2E2EA]">
+              Yield Hub
             </h1>
-            <p className="mt-1 text-[12px] text-[#9B8F79] max-w-xl">
+            <p className="mt-1 max-w-xl text-[12px] text-[#9B8F79]">
               Fixed-yield USDT vaults with daily profit accruals, 30-day unlocks, and 100% principal protection.
             </p>
           </div>
+          <span className="rounded-full border border-[#262626] bg-[#0a0a0a] px-3 py-1 text-[11px] font-semibold text-[#D3C5AC]">
+            Up to {Math.max(...PACKAGES.map((p) => p.roi))}% APR
+          </span>
+        </div>
+      </section>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#262626]">
-              <Wallet className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
-              <div>
-                <div className="text-[10px] text-[#9B8F79]">Active in Yield Hub</div>
-                <div className="text-[13px] font-bold text-[#E2E2EA] font-mono-tabular">
-                  ${formatUsd(portfolioMetrics.activePrincipal)}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#262626]">
-              <TrendingUp className="w-3.5 h-3.5 text-[#3FE397] shrink-0" />
-              <div>
-                <div className="text-[10px] text-[#9B8F79]">Profit Balance</div>
-                <div className="text-[13px] font-bold text-[#3FE397] font-mono-tabular">
-                  +${formatUsd(portfolioMetrics.totalProfitBalance)}
-                </div>
-              </div>
-            </div>
-
-            {user.claimable_balance > 0 && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F0B90B]/10 border border-[#F0B90B]/30">
-                <div>
-                  <div className="text-[10px] text-[#D3C5AC]">Claimable</div>
-                  <div className="text-[13px] font-bold text-[#F0B90B] font-mono-tabular">
-                    ${formatUsd(user.claimable_balance)}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleMoveClaimableToMain}
-                  disabled={movingClaimable}
-                  className="rounded-lg bg-[#F0B90B] px-2.5 py-1 text-[11px] font-bold text-[#111319] hover:bg-[#FFD87F] disabled:opacity-60"
-                >
-                  {movingClaimable ? 'Moving…' : 'Move'}
-                </button>
-              </div>
+      {/* ---- Portfolio summary (2x2 / 4 cols) ---- */}
+      <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#16161D] to-[#121218] p-3.5">
+          <div className="mb-1 flex items-center justify-between gap-1">
+            <span className="truncate text-[11px] font-medium text-[#A0A0AA]">Available Balance</span>
+            <span className="whitespace-nowrap rounded bg-[#3FE397]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#3FE397]">USDT</span>
+          </div>
+          <div className="truncate font-display text-[17px] font-bold leading-tight text-[#3FE397]">
+            ${formatUsd(user.main_balance)}
+          </div>
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <span className="truncate text-[10px] text-[#7A7A86]">
+              Claimable ${formatUsd(user.claimable_balance)}
+            </span>
+            {Number(user.claimable_balance || 0) > 0 && (
+              <button
+                type="button"
+                onClick={handleMoveClaimableToMain}
+                disabled={movingClaimable}
+                className="whitespace-nowrap rounded border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#F0B90B] disabled:opacity-50"
+              >
+                {movingClaimable ? '…' : 'Move'}
+              </button>
             )}
+          </div>
+        </div>
 
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#262626]">
-              <ShieldAlert className="w-3.5 h-3.5 text-[#3FE397] shrink-0" />
-              <div>
-                <div className="text-[10px] text-[#9B8F79]">Principal Protection</div>
-                <div className="text-[13px] font-bold text-[#3FE397]">100% Protected</div>
-              </div>
-            </div>
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#F0B90B]/40 bg-gradient-to-br from-[#211C0D] via-[#141418] to-[#101014] p-3.5">
+          <div className="mb-1 flex items-center justify-between gap-1">
+            <span className="truncate text-[11px] font-semibold text-[#F0B90B]">Daily Profit</span>
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3FE397]" />
+          </div>
+          <div className="truncate font-display text-[17px] font-bold leading-tight text-white">
+            ${formatUsd(portfolioMetrics.unlockedProfit)}
+          </div>
+          <div className="mt-1.5 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleClaimAllUnlocked}
+              disabled={claimingAll || portfolioMetrics.unlockedProfit <= 0}
+              className="flex-1 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#FFD700] via-[#F0B90B] to-[#D4A017] px-2 py-1 text-[10px] font-bold text-[#0A0A0C] disabled:opacity-50"
+            >
+              {claimingAll ? 'Claiming…' : 'Claim'}
+            </button>
+            <span className="truncate text-[9px] text-[#A0A0AA]">Locked ${formatUsd(portfolioMetrics.lockedDailyProfit)}</span>
+          </div>
+        </div>
+
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#16161D] to-[#121218] p-3.5">
+          <div className="mb-1 flex items-center justify-between gap-1">
+            <span className="truncate text-[11px] font-medium text-[#A0A0AA]">Total Staked</span>
+            <Lock className="h-3.5 w-3.5 shrink-0 text-[#F0B90B]" />
+          </div>
+          <div className="truncate font-display text-[17px] font-bold leading-tight text-white">
+            ${formatUsd(portfolioMetrics.activePrincipal)}
+          </div>
+          <div className="mt-1.5 text-[10px] text-[#F0B90B]/90">Locked Principal</div>
+        </div>
+
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#16161D] to-[#121218] p-3.5">
+          <div className="mb-1 flex items-center justify-between gap-1">
+            <span className="truncate text-[11px] font-medium text-[#A0A0AA]">Active Vaults</span>
+            <span className="rounded-full border border-[#F0B90B]/25 bg-[#F0B90B]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#F0B90B]">
+              {portfolioMetrics.activeCount}
+            </span>
+          </div>
+          <div className="truncate font-display text-[17px] font-bold leading-tight text-white">
+            {portfolioMetrics.activeCount} {portfolioMetrics.activeCount === 1 ? 'Vault' : 'Vaults'}
+          </div>
+          <div className="mt-1.5 truncate text-[10px] text-[#3FE397]">
+            {portfolioMetrics.soonestUnlockDays > 0
+              ? `${portfolioMetrics.soonestUnlockDays}d to next unlock`
+              : 'Unlocks every 30 days'}
           </div>
         </div>
       </section>
 
-      {/* Error popup (project-wide): wrong message উপরে banner নয়, popup box-এ */}
-      <ErrorPopupModal
-        open={notice?.type === 'err'}
-        message={notice?.text || ''}
-        onClose={() => setNotice(null)}
-      />
-      {notice && notice.type === 'ok' && (
-        <div
-          className={`border text-xs px-4 py-3 rounded-lg flex items-center justify-between gap-3 ${
-            notice.type === 'ok'
-              ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
-              : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
-          }`}
-        >
-          <span>{notice.text}</span>
-          <button type="button" onClick={() => setNotice(null)} className="font-semibold hover:underline shrink-0">
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {/* Mobile investment page (< 1024px) */}
-      <div className="lg:hidden space-y-4">
-        {/* Welcome + tier */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[12px] leading-[16px] text-[#a9a49a]">Welcome Back!</p>
-            <h1 className="mt-0.5 truncate font-display text-[22px] leading-[28px] font-bold tracking-tight text-[#f2f3f7]">
-              {user.full_name || 'Investor'}
-            </h1>
-          </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#262626] bg-black px-2.5 py-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#3fe397] animate-pulse" />
-            <span className="text-[11px] leading-[14px] font-semibold text-[#3fe397]">VIP Tier {vipTier}</span>
-          </span>
-        </div>
-
-        {/* 4-tab switcher */}
-        <div
-          className="no-scrollbar flex items-center gap-0.5 overflow-x-auto rounded-xl border border-[#262626] bg-black p-1"
-          role="tablist"
-          aria-label="Investment Plan Views"
-        >
-          {(
-            [
-              { key: 'OVERVIEW', label: 'Overview', icon: 'grid_view' },
-              { key: 'NEW_PLAN', label: 'Open Plan', icon: 'add_circle' },
-              { key: 'ACTIVE_PLAN', label: 'Active Plan', icon: 'savings' },
-              { key: 'DAILY_PROFIT', label: 'Daily Profit', icon: 'bolt' },
-            ] as const
-          ).map((tab) => {
-            const active = mobileSection === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  setMobileSection(tab.key);
-                }}
-                className={`flex min-w-fit flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1 py-2.5 text-[12px] leading-[16px] font-semibold transition-all ${
-                  active
-                    ? 'bg-[#f0b90b] text-[#111319] shadow-sm'
-                    : 'text-[#d3c5ac] hover:text-[#f2f3f7]'
-                }`}
-              >
-                <span aria-hidden="true" className="material-symbols-outlined shrink-0 text-[14px]">
-                  {tab.icon}
-                </span>
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Overview */}
-        {mobileSection === 'OVERVIEW' && (
-          <div className="space-y-4">
-            {/* Available Balance hero */}
-            <div className="relative overflow-hidden rounded-xl border border-[#F0B90B]/30 bg-gradient-to-br from-[#171307] to-black p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-[#a9a49a]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 text-[#f0b90b]">
-                    <span className="material-symbols-outlined text-[18px]">account_balance_wallet</span>
-                  </span>
-                  <span className="text-[11px] leading-[14px] font-medium">Available Balance</span>
-                </div>
-                <span className="shrink-0 rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2.5 py-1 text-[10px] leading-[13px] font-bold text-[#f0b90b]">
-                  Ready to Invest
-                </span>
-              </div>
-              <p className="mt-2 font-display text-[28px] leading-[34px] font-bold tabular-nums text-[#f2f3f7]">
-                ${formatUsd(user.main_balance)}
-                <span className="ml-1.5 text-[13px] font-semibold text-[#a9a49a]">USDT</span>
-              </p>
-            </div>
-
-            <section className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-[18px] leading-[24px] font-semibold text-[#f2f3f7]">
-                  Investment Summary
-                </h2>
-                <span className="text-[11px] leading-[14px] font-semibold text-[#3fe397]">Live Sync</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  {
-                    label: 'Total Investment',
-                    value: `$${formatUsd(portfolioMetrics.activePrincipal)}`,
-                    icon: 'account_balance',
-                    tone: 'text-[#f0b90b]',
-                    valueTone: 'text-[#f2f3f7]',
-                  },
-                  {
-                    label: 'Total Earned Profit',
-                    value: `+$${formatUsd(totalProfitAllTime)}`,
-                    icon: 'payments',
-                    tone: 'text-[#3fe397]',
-                    valueTone: 'text-[#3fe397]',
-                  },
-                  {
-                    label: "Today's Profit",
-                    value: `+$${formatUsd(todayProfit)}`,
-                    icon: 'bolt',
-                    tone: 'text-[#3fe397]',
-                    valueTone: 'text-[#3fe397]',
-                  },
-                  {
-                    label: 'Total Withdrawn',
-                    value: `$${formatUsd(portfolioMetrics.totalProfitPaid)}`,
-                    icon: 'outbox',
-                    tone: 'text-[#a9a49a]',
-                    valueTone: 'text-[#f2f3f7]',
-                  },
-                ].map((card) => (
-                  <div
-                    key={card.label}
-                    className="rounded-xl border border-[#262626] bg-black p-3.5"
-                  >
-                    <div className="flex items-center gap-1.5 text-[#a9a49a]">
-                      <span className={`material-symbols-outlined text-[16px] ${card.tone}`}>{card.icon}</span>
-                      <span className="text-[11px] leading-[14px]">{card.label}</span>
-                    </div>
-                    <p className={`mt-1.5 font-display text-[18px] leading-[24px] font-bold tabular-nums ${card.valueTone}`}>
-                      {card.value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section className="space-y-3">
-              <h2 className="font-display text-[18px] leading-[24px] font-semibold text-[#f2f3f7]">
-                Profit &amp; Earnings
-              </h2>
-              <div className="space-y-4 rounded-xl border border-[#262626] bg-black p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-[11px] leading-[14px] text-[#a9a49a]">7-Day Yield Performance</p>
-                    <p className="font-display text-[24px] leading-[30px] font-bold tabular-nums text-[#3fe397]">
-                      +${formatUsd(last7Total)}
-                    </p>
-                  </div>
-                  <span className="shrink-0 rounded-full bg-[#3fe397]/15 px-3 py-1.5 text-[12px] leading-[16px] font-bold tabular-nums text-[#3fe397]">
-                    +{sevenDayPct.toFixed(2)}%
-                  </span>
-                </div>
-
-                <div className="relative pt-1">
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 top-1 flex flex-col justify-between">
-                    <span className="border-t border-dashed border-[#262626]" />
-                    <span className="border-t border-dashed border-[#262626]" />
-                  </div>
-                  <div className="relative flex h-32 w-full items-end gap-1.5">
-                    {yieldSeries.map((day, idx) => {
-                      const barHeight =
-                        maxYieldBar > 0 ? Math.max(8, Math.round((day.total / maxYieldBar) * 96)) : 8;
-                      const isLast = idx === yieldSeries.length - 1;
-                      return (
-                        <div
-                          key={`overview-bar-${day.key}`}
-                          className="flex h-full flex-1 flex-col items-center justify-end gap-1"
-                          title={`${day.dateLabel} · +$${formatDailyRate(day.total)}`}
-                        >
-                          {day.total > 0 && (
-                            <span
-                              className={
-                                isLast
-                                  ? 'whitespace-nowrap rounded-md bg-[#f0b90b] px-1.5 py-0.5 text-[10px] leading-[14px] font-bold tabular-nums text-[#111319]'
-                                  : 'whitespace-nowrap text-[10px] leading-[14px] font-bold tabular-nums text-[#3fe397]'
-                              }
-                            >
-                              +${formatDailyRate(day.total)}
-                            </span>
-                          )}
-                          <div
-                            className={`w-[70%] rounded-t-md transition-all ${
-                              isLast
-                                ? 'bg-[#f0b90b] shadow-[0_0_12px_rgba(240,185,11,0.35)]'
-                                : day.total > 0
-                                  ? 'bg-[#3fe397]/75'
-                                  : 'bg-[#171717]'
-                            }`}
-                            style={{ height: `${barHeight}px` }}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div className="grid grid-cols-7 gap-1.5 px-0.5 text-center text-[10px] leading-[14px] tabular-nums text-[#a9a49a]">
-                  {yieldSeries.map((day, idx) => (
-                    <span
-                      key={`overview-date-${day.key}`}
-                      className={idx === yieldSeries.length - 1 ? 'font-semibold text-[#f2f3f7]' : undefined}
-                    >
-                      {idx === yieldSeries.length - 1 ? 'Today' : day.dateLabel}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="space-y-3 pt-1">
-                  <div>
-                    <div className="mb-1 flex items-center justify-between text-[12px] leading-[16px]">
-                      <span className="text-[#a9a49a]">Daily Profit</span>
-                      <span className="font-display text-[15px] font-semibold tabular-nums text-[#3fe397]">
-                        +${formatDailyRate(portfolioMetrics.dailyRateTotal)}
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#171717]">
-                      <div
-                        className="h-full rounded-full bg-[#3fe397] transition-[width] duration-500"
-                        style={{ width: `${dailyProgress}%` }}
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <div className="mb-1 flex items-center justify-between text-[12px] leading-[16px]">
-                      <span className="text-[#a9a49a]">Monthly Profit</span>
-                      <span className="font-display text-[15px] font-semibold tabular-nums text-[#f2f3f7]">
-                        +${formatUsd(portfolioMetrics.monthlyRateTotal)}
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#171717]">
-                      <div
-                        className="h-full rounded-full bg-[#f0b90b] transition-[width] duration-500"
-                        style={{ width: `${monthlyProgress}%` }}
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <div className="rounded-lg border border-[#262626] bg-[#0a0a0a] p-2.5">
-                      <p className="text-[11px] leading-[14px] text-[#a9a49a]">Total Profit</p>
-                      <p className="font-display text-[15px] leading-[20px] font-semibold tabular-nums text-[#3fe397]">
-                        +${formatUsd(totalProfitAllTime)}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-[#262626] bg-[#0a0a0a] p-2.5">
-                      <p className="text-[11px] leading-[14px] text-[#a9a49a]">Maturity Profit</p>
-                      <p className="font-display text-[15px] leading-[20px] font-semibold tabular-nums text-[#f2f3f7]">
-                        +${formatUsd(projectedMaturityProfit)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          </div>
-        )}
-
-        {/* Open Plan */}
-        {mobileSection === 'NEW_PLAN' && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (principalNum < activePkg.minUsd) return;
-              setNotice(null);
-              setInvestmentReviewOpen(true);
-            }}
-            className="space-y-4"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2 className="font-display text-[18px] leading-[24px] font-semibold text-[#f2f3f7]">
-                  Open New Plan
-                </h2>
-                <p className="text-[11px] leading-[14px] text-[#a9a49a]">Lock USDT and earn profit daily</p>
-              </div>
-              <span className="shrink-0 text-[11px] leading-[14px] font-semibold text-[#f0b90b]">
-                4 Tiers Available
-              </span>
-            </div>
-
-            <div className="space-y-4 rounded-xl border border-[#262626] bg-black p-4">
-              <div>
-                <p className="mb-2 text-[12px] leading-[16px] font-medium text-[#a9a49a]">
-                  Select Plan Duration
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {PACKAGES.map((pkg) => {
-                    const active = pkg.code === selectedPkg;
-                    const termProfitPct = Number(((pkg.roi * pkg.months) / 12).toFixed(0));
-                    const dailyRatePct = (pkg.roi / 360).toFixed(3);
-                    const badgeMap: Record<typeof pkg.code, string> = {
-                      '6M': 'Short Term',
-                      '12M': 'Most Popular',
-                      '24M': 'High Growth',
-                      '36M': 'Max Profit',
-                    };
-                    const badge = badgeMap[pkg.code];
-                    return (
-                      <button
-                        key={pkg.code}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setSelectedPkg(pkg.code)}
-                        className={`rounded-lg border p-3 text-left transition-all active:scale-95 ${
-                          active
-                            ? 'border-[#f0b90b] bg-[#f0b90b]/20'
-                            : 'border-[#262626] bg-[#0a0a0a] hover:bg-[#262626]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <p className="font-display text-[15px] leading-[20px] font-semibold text-[#f2f3f7]">
-                            {pkg.months}M
-                          </p>
-                          <span
-                            className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] leading-[12px] font-semibold ${
-                              active ? 'bg-[#f0b90b] text-[#111319]' : 'bg-[#171717] text-[#d3c5ac]'
-                            }`}
-                          >
-                            {badge}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-[11px] leading-[14px] font-semibold tabular-nums text-[#3fe397]">
-                          {pkg.roi}% APR · +{termProfitPct}%
-                        </p>
-                        <div className="mt-1.5 space-y-0.5 border-t border-[#262626] pt-1.5 text-[10px] leading-[13px] text-[#a9a49a]">
-                          <div className="flex items-center justify-between gap-1">
-                            <span>Min</span>
-                            <span className="font-mono-tabular font-medium text-[#f2f3f7]">${pkg.minUsd}+</span>
-                          </div>
-                          <div className="flex items-center justify-between gap-1">
-                            <span>Daily</span>
-                            <span className="font-mono-tabular font-medium text-[#f2f3f7]">~{dailyRatePct}%</span>
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="stake-mobile-amount"
-                  className="mb-1 block text-[12px] leading-[16px] font-medium text-[#a9a49a]"
+      {/* ---- Hub tabs: Plans · Vaults · Rules ---- */}
+      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-[#262626] bg-[#0a0a0a] p-1" role="tablist" aria-label="Yield Hub sections">
+        {(
+          [
+            { key: 'PLANS', label: 'Yield Plans' },
+            { key: 'VAULTS', label: 'My Vaults' },
+            { key: 'RULES', label: 'Rules & Info' },
+          ] as const
+        ).map((t) => {
+          const active = hubTab === t.key;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setHubTab(t.key)}
+              className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 py-2 text-[11px] font-bold transition-all ${
+                active
+                  ? 'bg-gradient-to-r from-[#FFD700] via-[#F0B90B] to-[#D4A017] text-[#0A0A0C] shadow-sm'
+                  : 'text-[#A0A0AA] hover:text-white'
+              }`}
+            >
+              {t.label}
+              {t.key === 'VAULTS' && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none ${
+                    active ? 'bg-[#0A0A0C]/15 text-[#0A0A0C]' : 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                  }`}
                 >
-                  Investment Amount (USD)
-                </label>
-                <div className="relative flex h-14 items-center rounded-lg border border-[#262626] bg-black transition-colors focus-within:border-[#f0b90b]">
-                  <span className="pl-3 text-[15px] font-semibold text-[#a9a49a]">$</span>
-                  <input
-                    id="stake-mobile-amount"
-                    aria-label="Investment amount in USDT"
-                    type="number"
-                    min={activePkg.minUsd}
-                    step="any"
-                    required
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    placeholder="0.00"
-                    className="w-full border-0 bg-transparent px-1.5 py-2.5 text-[16px] leading-[22px] font-semibold font-mono-tabular tabular-nums text-[#f2f3f7] placeholder:text-[#6c6a63] focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                  />
-                  <span className="pr-3 text-[11px] font-semibold text-[#a9a49a]">USDT</span>
-                </div>
-                <div className="mt-2 flex items-center justify-between">
-                  <span className="text-[11px] leading-[14px] text-[#a9a49a]">
-                    Available: ${formatUsd(user.main_balance)} · Min ${activePkg.minUsd}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setAmount(String(maxStakeAmount))}
-                    className="text-[11px] leading-[14px] font-semibold text-[#f0b90b] active:scale-95"
-                  >
-                    MAX
-                  </button>
-                </div>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {[100, 500, 1000].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setAmount(String(preset))}
-                      className={`h-8 rounded-full border text-[11px] leading-[14px] font-medium transition-all active:scale-95 ${
-                        Number(amount) === preset
-                          ? 'border-[#f0b90b] bg-[#f0b90b]/15 text-[#f0b90b]'
-                          : 'border-[#262626] bg-[#0a0a0a] text-[#d3c5ac] hover:text-[#f2f3f7]'
-                      }`}
-                    >
-                      ${preset.toLocaleString()}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-2 rounded-lg border border-[#262626] bg-[#0a0a0a] p-3">
-                <div className="flex items-center justify-between text-[12px] leading-[16px]">
-                  <span className="text-[#a9a49a]">Estimated Daily Profit</span>
-                  <span className="font-semibold tabular-nums text-[#3fe397]">
-                    +${formatDailyRate(dailyPayout)} / day
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[12px] leading-[16px]">
-                  <span className="text-[#a9a49a]">Monthly Profit</span>
-                  <span className="font-semibold tabular-nums text-[#3fe397]">
-                    +${formatUsd(monthlyPayout)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between border-t border-[#262626] pt-2 text-[12px] leading-[16px]">
-                  <span className="text-[#a9a49a]">Total Return at Maturity</span>
-                  <span className="font-semibold tabular-nums text-[#f2f3f7]">
-                    ${formatUsd(maturityTotal)}
-                  </span>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={busy || principalNum < activePkg.minUsd}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f0b90b] text-[14px] leading-[20px] font-semibold text-[#111319] shadow-md transition-all hover:brightness-105 disabled:opacity-50 active:scale-95"
-              >
-                <span>{busy ? 'Opening Plan...' : 'Open Plan Now'}</span>
-                {!busy && <span className="material-symbols-outlined text-[18px]">arrow_forward</span>}
-              </button>
-            </div>
-
-            <p className="flex items-center justify-center gap-1.5 text-[11px] leading-[14px] text-[#a9a49a]">
-              <span className="material-symbols-outlined text-[14px] text-[#3fe397]">verified_user</span>
-              Profit accrues daily · Withdrawals unlock every 30 days
-            </p>
-          </form>
-        )}
-
-        {/* Active Plan */}
-        {mobileSection === 'ACTIVE_PLAN' && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-display text-[18px] leading-[24px] font-semibold text-[#f2f3f7]">
-                  Active Plans
-                </h2>
-                <p className="text-[11px] leading-[14px] text-[#a9a49a]">
-                  ${formatUsd(portfolioMetrics.activePrincipal)} invested
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3fe397]/15 px-2.5 py-1 text-[11px] leading-[14px] font-semibold text-[#3fe397]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#3fe397]" />
-                {activePlans.length} Active
-              </span>
-            </div>
-
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
-              {(
-                [
-                  { key: 'ACTIVE', label: 'Active Plans' },
-                  { key: 'MATURITY', label: 'Maturity' },
-                  { key: 'COMPLETED', label: 'Completed' },
-                ] as const
-              ).map((filter) => {
-                const active = mobilePlanFilter === filter.key;
-                return (
-                  <button
-                    key={filter.key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setMobilePlanFilter(filter.key)}
-                    className={`h-8 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[11px] leading-[14px] font-semibold transition-all active:scale-95 ${
-                      active
-                        ? 'bg-[#f0b90b] text-[#111319]'
-                        : 'border border-[#262626] bg-black text-[#d3c5ac] hover:text-[#f2f3f7]'
-                    }`}
-                  >
-                    {filter.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {mobilePlanList.length === 0 ? (
-              <div className="space-y-3 rounded-xl border border-[#262626] bg-black p-6 text-center">
-                <span className="material-symbols-outlined text-[32px] text-[#a9a49a]">savings</span>
-                <div>
-                  <p className="text-[14px] leading-[20px] font-semibold text-[#f2f3f7]">
-                    {mobilePlanFilter === 'COMPLETED'
-                      ? 'No completed plans yet'
-                      : mobilePlanFilter === 'MATURITY'
-                        ? 'No plans maturing soon'
-                        : 'No active plans yet'}
-                  </p>
-                  <p className="mt-1 text-[12px] leading-[16px] text-[#a9a49a]">
-                    {mobilePlanFilter === 'COMPLETED'
-                      ? 'Matured and early-exited vaults will appear here.'
-                      : mobilePlanFilter === 'MATURITY'
-                        ? 'Vaults with one month or less remaining show up here.'
-                        : 'Start an investment plan to earn daily profits automatically.'}
-                  </p>
-                </div>
-                {mobilePlanFilter !== 'COMPLETED' && (
-                  <button
-                    type="button"
-                    onClick={() => setMobileSection('NEW_PLAN')}
-                    className="h-10 w-full rounded-full bg-[#f0b90b] text-[12px] font-bold text-[#111319] transition-all active:scale-95"
-                  >
-                    Open a Plan
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {mobilePlanList.map((pos) => {
-                  const isActive = pos.status === 'ACTIVE';
-                  const isCompleted = pos.status === 'MATURED' || pos.status === 'COMPLETED';
-                  const isExited =
-                    pos.status === 'EMERGENCY_WITHDRAWN' ||
-                    pos.status === 'EXIT_SETTLED' ||
-                    pos.status === 'EXIT_REJECTED';
-                  const isExitPending = pos.status === 'EXIT_REQUESTED';
-                  const startMs = new Date(pos.created_at).getTime();
-                  const maturityMs = Number.isNaN(startMs)
-                    ? NaN
-                    : new Date(
-                        new Date(startMs).setMonth(new Date(startMs).getMonth() + Math.max(1, pos.duration_months))
-                      ).getTime();
-                  const elapsedPct =
-                    Number.isNaN(startMs) || Number.isNaN(maturityMs) || maturityMs <= startMs
-                      ? 0
-                      : Math.min(
-                          100,
-                          Math.max(0, Math.round(((Date.now() - startMs) / (maturityMs - startMs)) * 100))
-                        );
-                  const pctComplete = isCompleted ? 100 : elapsedPct;
-                  const profitEarned = Number(
-                    (Number(pos.total_profit_paid || 0) + Number(pos.accrued_profit || 0)).toFixed(2)
-                  );
-                  const claimableAmt = Number(pos.claimable_profit || 0);
-                  const daysLeft = Number(pos.days_until_next_payout || 0);
-                  const maturityDate = new Date(pos.created_at);
-                  maturityDate.setMonth(maturityDate.getMonth() + pos.duration_months);
-                  const maturityLabel = Number.isNaN(maturityDate.getTime())
-                    ? '—'
-                    : maturityDate.toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      });
-                  const vaultName =
-                    pos.duration_months >= 24
-                      ? 'Wealth Vault'
-                      : pos.duration_months <= 6
-                        ? 'Starter Vault'
-                        : 'Growth Vault';
-                  const isBusyClaim = claimingId === pos.id;
-
-                  return (
-                    <article
-                      key={`mob-active-${pos.id}`}
-                      className="space-y-3 rounded-xl border border-[#262626] bg-black p-4"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h3 className="truncate font-display text-[16px] leading-[22px] font-semibold text-[#f2f3f7]">
-                            {pos.duration_months}-Month {vaultName}
-                          </h3>
-                          <p className="mt-0.5 truncate font-mono-tabular text-[10px] leading-[14px] tabular-nums text-[#a9a49a]">
-                            ID: #{pos.id.slice(0, 8).toUpperCase()}
-                          </p>
-                        </div>
-                        <span
-                          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] leading-[14px] font-medium ${
-                            isActive
-                              ? 'bg-[#3fe397]/15 text-[#3fe397]'
-                              : isExitPending
-                                ? 'bg-[#f0b90b]/15 text-[#f0b90b]'
-                                : isCompleted
-                                  ? 'bg-[#3fe397]/15 text-[#3fe397]'
-                                  : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
-                          }`}
-                        >
-                          {isActive ? 'Active' : isExitPending ? 'Exit Pending' : isCompleted ? 'Matured' : 'Exited'}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3 border-y border-[#262626] py-3 text-[12px] leading-[16px]">
-                        <div>
-                          <p className="text-[#a9a49a]">Investment Amount</p>
-                          <p className="mt-0.5 font-display text-[15px] font-semibold tabular-nums text-[#f2f3f7]">
-                            ${formatUsd(pos.principal_amount)}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[#a9a49a]">Profit Earned</p>
-                          <p className="mt-0.5 font-display text-[15px] font-semibold tabular-nums text-[#3fe397]">
-                            +${formatUsd(profitEarned)}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[#a9a49a]">Monthly Profit</p>
-                          <p className="mt-0.5 font-display text-[14px] font-semibold tabular-nums text-[#3fe397]">
-                            +$
-                            {formatUsd(
-                              Number(
-                                pos.monthly_profit ||
-                                  (Number(pos.principal_amount || 0) * Number(pos.annual_roi_pct || 0)) / 1200
-                              )
-                            )}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[#a9a49a]">Maturity Date</p>
-                          <p className="mt-0.5 text-[13px] font-medium tabular-nums text-[#f2f3f7]">{maturityLabel}</p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] leading-[14px] text-[#a9a49a]">Term Progress</span>
-                          <span className="font-mono-tabular text-[11px] leading-[14px] font-semibold tabular-nums text-[#f0b90b]">
-                            {pctComplete}%
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#171717]">
-                          <div
-                            className="h-full rounded-full bg-[#f0b90b] transition-[width] duration-500"
-                            style={{ width: `${pctComplete}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      {isActive ? (
-                        <div className="grid grid-cols-2 gap-2 pt-1">
-                          <button
-                            type="button"
-                            disabled={isBusyClaim}
-                            onClick={() => {
-                              if (claimableAmt > 0) {
-                                handleClaimMonthlyProfit(pos);
-                              } else {
-                                setNotice({
-                                  type: 'ok',
-                                  text:
-                                    daysLeft > 0
-                                      ? `Your next monthly profit credit unlocks in ${daysLeft} day${
-                                          daysLeft === 1 ? '' : 's'
-                                        }. Profit is credited to your Profit Wallet on each monthly anniversary.`
-                                      : 'No profit is available to withdraw yet. Profit is credited monthly.',
-                                });
-                              }
-                            }}
-                            className="h-10 rounded-full bg-[#f0b90b] text-[12px] leading-[16px] font-semibold text-[#111319] transition-all hover:brightness-105 disabled:opacity-50 active:scale-95"
-                          >
-                            {isBusyClaim ? 'Withdrawing...' : 'Withdraw Profit'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openEmergencyExit(pos)}
-                            className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-[#ff3b3b]/40 bg-[#ff3b3b]/10 text-[12px] leading-[16px] font-semibold text-[#ff6b6b] transition-all hover:bg-[#ff3b3b]/20 active:scale-95"
-                          >
-                            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
-                              warning
-                            </span>
-                            Emergency Exit
-                          </button>
-                        </div>
-                      ) : isExitPending ? (
-                        <p className="rounded-lg border border-[#f0b90b]/30 bg-[#f0b90b]/10 px-3 py-2.5 text-[11px] leading-[15px] text-[#f0b90b]">
-                          Emergency Exit request pending admin approval. Your settlement will be credited after review.
-                        </p>
-                      ) : (
-                        <p className="pt-1 text-[11px] leading-[14px] text-[#a9a49a]">
-                          {isCompleted
-                            ? 'Principal returned · Investment matured with no penalty'
-                            : isExited
-                              ? `Closed via Emergency Exit · Final refund $${formatUsd(Number(pos.exit_final_refund || 0))}`
-                              : 'Principal returned after early exit'}
-                        </p>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-
-            {mobilePlanFilter !== 'COMPLETED' && (
-              <button
-                type="button"
-                onClick={() => setMobileSection('NEW_PLAN')}
-                className="flex h-11 w-full items-center justify-center rounded-full border border-[#262626] bg-black text-[13px] font-semibold text-[#f2f3f7] transition-all active:scale-95"
-              >
-                + Start New Plan
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Daily Profit */}
-        {mobileSection === 'DAILY_PROFIT' && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-display text-[18px] leading-[24px] font-semibold text-[#f2f3f7]">
-                  Daily Profit
-                </h2>
-                <p className="text-[11px] leading-[14px] text-[#a9a49a]">Credited automatically every day</p>
-              </div>
-              <span className="shrink-0 rounded-full bg-[#3fe397]/15 px-2.5 py-1 text-[11px] leading-[14px] font-semibold text-[#3fe397]">
-                Auto-Credit
-              </span>
-            </div>
-
-            <section className="space-y-4 rounded-xl border border-[#262626] bg-black p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-[11px] leading-[14px] text-[#a9a49a]">Today&apos;s Earned Profit</p>
-                  <p className="font-display text-[28px] leading-[34px] font-bold tabular-nums text-[#3fe397]">
-                    +${formatDailyRate(todayProfit)}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-[11px] leading-[14px] text-[#a9a49a]">Available to Withdraw</p>
-                  <p className="font-display text-[16px] leading-[22px] font-semibold tabular-nums text-[#f2f3f7]">
-                    ${formatUsd(portfolioMetrics.unlockedProfit)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 border-t border-[#262626] pt-3">
-                <div className="rounded-lg bg-[#0a0a0a] p-2.5">
-                  <p className="text-[10px] leading-[14px] text-[#a9a49a]">7D Profit</p>
-                  <p className="mt-0.5 font-mono-tabular text-[13px] leading-[18px] font-bold tabular-nums text-[#3fe397]">
-                    +${formatUsd(last7Total)}
-                  </p>
-                </div>
-                <div className="rounded-lg bg-[#0a0a0a] p-2.5">
-                  <p className="text-[10px] leading-[14px] text-[#a9a49a]">30D Profit</p>
-                  <p className="mt-0.5 font-mono-tabular text-[13px] leading-[18px] font-bold tabular-nums text-[#3fe397]">
-                    +${formatUsd(last30Total)}
-                  </p>
-                </div>
-                <div className="rounded-lg bg-[#0a0a0a] p-2.5">
-                  <p className="text-[10px] leading-[14px] text-[#a9a49a]">Next Credit</p>
-                  <p className="mt-0.5 font-mono-tabular text-[12px] leading-[18px] font-semibold tabular-nums text-[#f2f3f7]">
-                    {nextCreditLabel}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                disabled={claimingAll || portfolioMetrics.unlockedProfit <= 0}
-                onClick={() => setWithdrawProfitSheetOpen(true)}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f0b90b] text-[13px] leading-[18px] font-bold text-[#111319] shadow-md transition-all hover:brightness-105 disabled:opacity-50 active:scale-95"
-              >
-                <span className="material-symbols-outlined text-[18px]">account_balance_wallet</span>
-                <span>
-                  {claimingAll
-                    ? 'Withdrawing...'
-                    : portfolioMetrics.unlockedProfit > 0
-                      ? `Withdraw Profit (+$${formatUsd(portfolioMetrics.unlockedProfit)})`
-                      : portfolioMetrics.soonestUnlockDays > 0
-                        ? `Unlocks in ${portfolioMetrics.soonestUnlockDays} day${
-                            portfolioMetrics.soonestUnlockDays === 1 ? '' : 's'
-                          }`
-                        : 'Withdraw Profit'}
+                  {activePlans.length}
                 </span>
-              </button>
-            </section>
-
-            <section className="space-y-4 rounded-xl border border-[#262626] bg-black p-5">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <h2 className="font-display text-[17px] leading-[24px] font-bold text-[#f2f3f7]">
-                    7-Day Profit Trend
-                  </h2>
-                  <p className="mt-1 text-[12px] leading-[16px] text-[#d3c5ac]">
-                    Daily profit progression • Avg +${formatDailyRate(avgDailyProfit)}/day
-                  </p>
-                </div>
-                <span className="inline-flex shrink-0 items-center rounded-full bg-[#3fe397]/15 px-3 py-1.5 text-[12px] leading-[16px] font-bold tabular-nums text-[#3fe397]">
-                  +${formatUsd(last7Total)}
-                </span>
-              </div>
-
-              <div className="relative pt-3">
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 top-3 flex flex-col justify-between">
-                  <span className="border-t border-dashed border-[#262626]" />
-                  <span className="border-t border-dashed border-[#262626]" />
-                </div>
-                <div className="relative flex h-32 items-end gap-1.5">
-                  {yieldSeries.map((day, idx) => {
-                    const isLast = idx === yieldSeries.length - 1;
-                    const barHeight =
-                      maxYieldBar > 0 ? Math.max(8, Math.round((day.total / maxYieldBar) * 96)) : 8;
-                    return (
-                      <div
-                        key={day.key}
-                        className="flex h-full flex-1 flex-col items-center justify-end gap-1"
-                        title={`${day.dateLabel} · +$${formatDailyRate(day.total)}`}
-                      >
-                        {day.total > 0 && (
-                          <span
-                            className={
-                              isLast
-                                ? 'whitespace-nowrap rounded-md bg-[#f0b90b] px-1.5 py-0.5 text-[10px] leading-[14px] font-bold tabular-nums text-[#111319]'
-                                : 'whitespace-nowrap text-[10px] leading-[14px] font-bold tabular-nums text-[#3fe397]'
-                            }
-                          >
-                            +${formatDailyRate(day.total)}
-                          </span>
-                        )}
-                        <div
-                          className={`w-[70%] rounded-t-md transition-all ${
-                            isLast
-                              ? 'bg-[#f0b90b] shadow-[0_0_12px_rgba(240,185,11,0.35)]'
-                              : day.total > 0
-                                ? 'bg-[#3fe397]/75'
-                                : 'bg-[#171717]'
-                          }`}
-                          style={{ height: `${barHeight}px` }}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="grid grid-cols-7 gap-1.5 px-0.5 text-center text-[10px] leading-[14px] tabular-nums text-[#a9a49a]">
-                {yieldSeries.map((day, idx) => (
-                  <span
-                    key={`date-${day.key}`}
-                    className={idx === yieldSeries.length - 1 ? 'font-semibold text-[#f2f3f7]' : undefined}
-                  >
-                    {idx === yieldSeries.length - 1 ? 'Today' : day.dateLabel}
-                  </span>
-                ))}
-              </div>
-            </section>
-
-            <section className="space-y-3">
-              <div className="flex items-baseline justify-between px-1">
-                <h2 className="font-display text-[16px] leading-[22px] font-semibold text-[#f2f3f7]">
-                  Plan-wise Daily Breakdown
-                </h2>
-                <span className="text-[11px] leading-[14px] text-[#a9a49a]">
-                  {activePlans.length} Active Plan{activePlans.length === 1 ? '' : 's'}
-                </span>
-              </div>
-
-              {activePlans.length === 0 ? (
-                <div className="space-y-2 rounded-xl border border-[#262626] bg-black p-5 text-center">
-                  <p className="text-[14px] leading-[20px] font-semibold text-[#f2f3f7]">No active plans yet</p>
-                  <p className="text-[12px] leading-[16px] text-[#a9a49a]">
-                    Start an investment plan to earn daily profits automatically.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setMobileSection('NEW_PLAN')}
-                    className="mt-1 h-10 w-full rounded-full bg-[#f0b90b] text-[12px] font-bold text-[#111319] transition-all active:scale-95"
-                  >
-                    Start New Plan
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {activePlans.map((plan) => {
-                    const planDaily = Number(
-                      plan.daily_profit ??
-                        (Number(plan.principal_amount || 0) * (Number(plan.annual_roi_pct || 0) / 100)) / 360
-                    );
-                    return (
-                      <div
-                        key={plan.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-[#262626] bg-black px-4 py-3"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-[14px] leading-[20px] font-semibold text-[#f2f3f7]">
-                            {plan.duration_months} Months Plan
-                          </p>
-                          <p className="mt-0.5 text-[11px] leading-[14px] text-[#a9a49a]">
-                            ${formatUsd(plan.principal_amount)} invested • {Number(plan.annual_roi_pct || 0)}% APY
-                          </p>
-                        </div>
-                        <span className="shrink-0 font-mono-tabular text-[13px] leading-[18px] font-semibold tabular-nums text-[#3fe397]">
-                          +${formatDailyRate(planDaily)} / day
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
               )}
-            </section>
-
-            <section className="space-y-3">
-              <div className="flex items-baseline justify-between px-1">
-                <h2 className="font-display text-[16px] leading-[22px] font-semibold text-[#f2f3f7]">
-                  Recent Daily Profits
-                </h2>
-                <span className="text-[11px] leading-[14px] text-[#a9a49a]">Auto-added every day</span>
-              </div>
-
-              <div className="flex items-center gap-2 px-1">
-                {(
-                  [
-                    { key: 'ALL', label: 'All' },
-                    { key: '7D', label: '7 Days' },
-                    { key: '30D', label: '30 Days' },
-                  ] as const
-                ).map((chip) => (
-                  <button
-                    key={chip.key}
-                    type="button"
-                    aria-pressed={profitRange === chip.key}
-                    onClick={() => setProfitRange(chip.key)}
-                    className={`rounded-full px-3 py-1 text-[11px] leading-[14px] font-semibold transition-colors ${
-                      profitRange === chip.key
-                        ? 'bg-[#f0b90b] text-[#111319]'
-                        : 'border border-[#262626] bg-black text-[#d3c5ac] hover:text-[#f2f3f7]'
-                    }`}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
-              </div>
-
-              {filteredDailyLogs.length === 0 ? (
-                <div className="space-y-1.5 rounded-xl border border-[#262626] bg-black p-6 text-center">
-                  <p className="text-[14px] font-semibold text-[#f2f3f7]">No daily profits yet</p>
-                  <p className="text-[12px] text-[#a9a49a]">
-                    Daily profits are auto-added every day once your plan is active.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {filteredDailyLogs.slice(0, 30).map((grp, grpIndex) => {
-                    const now = new Date();
-                    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
-                      2,
-                      '0'
-                    )}-${String(now.getDate()).padStart(2, '0')}`;
-                    const yest = new Date(now);
-                    yest.setDate(now.getDate() - 1);
-                    const yestKey = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(
-                      2,
-                      '0'
-                    )}-${String(yest.getDate()).padStart(2, '0')}`;
-                    const shortDate = grp.dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-                    const dayLabel =
-                      grp.dayKey === todayKey
-                        ? `Today (${shortDate})`
-                        : grp.dayKey === yestKey
-                          ? `Yesterday (${shortDate})`
-                          : shortDate;
-                    const planCount = grp.planIds.size;
-                    const breakdown = Object.entries(grp.byPkg);
-
-                    return (
-                      <div
-                        key={grp.dayKey}
-                        className="space-y-3 rounded-xl border border-[#262626] bg-black p-4"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3fe397]/15 text-[#3fe397]">
-                              <span className="material-symbols-outlined text-[20px]">trending_up</span>
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-[14px] leading-[20px] font-semibold text-[#f2f3f7]">{dayLabel}</p>
-                              <p className="truncate text-[11px] leading-[14px] text-[#a9a49a]">
-                                From {planCount} Plan{planCount === 1 ? '' : 's'} • 00:00 UTC
-                              </p>
-                            </div>
-                          </div>
-                          <div className="shrink-0 text-right">
-                            <span className="block font-mono-tabular text-[14px] leading-[20px] font-semibold tabular-nums text-[#3fe397]">
-                              +${formatDailyRate(grp.total)}
-                            </span>
-                            <span className="mt-0.5 inline-flex items-center rounded-full bg-[#3fe397]/15 px-2 py-0.5 text-[10px] leading-[14px] font-medium text-[#3fe397]">
-                              Credited
-                            </span>
-                          </div>
-                        </div>
-
-                        {grpIndex === 0 && breakdown.length > 0 && (
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#262626] pt-2 text-[11px] leading-[14px] text-[#a9a49a]">
-                            {breakdown.map(([pkgLabel, amt]) => (
-                              <span key={`${grp.dayKey}-${pkgLabel}`}>
-                                {pkgLabel}:{' '}
-                                <span className="font-semibold tabular-nums text-[#3fe397]">
-                                  +${formatDailyRate(amt)}
-                                </span>
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-
-            <p className="flex items-center justify-center gap-1.5 pb-1 text-[11px] leading-[14px] text-[#a9a49a]">
-              <span className="material-symbols-outlined text-[15px] text-[#3fe397]">verified_user</span>
-              Safe &amp; Protected • Profit unlocks every 30 days
-            </p>
-          </div>
-        )}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Desktop 2-Column Workspace (~65% Left / ~35% Right) */}
-      <div className="hidden lg:grid grid-cols-12 gap-5 items-stretch">
-        {/* Left Column: Plan Selection (2x2) & My Active Plans (8 cols) */}
-        <div className="col-span-8 flex flex-col gap-5">
+      {hubTab === 'PLANS' && (
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
           {/* 1. Choose Your Investment Plan (2x2 Grid) */}
           <section className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-6">
             <div className="flex items-center justify-between mb-5">
@@ -1858,106 +906,6 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               })}
             </div>
           </section>
-
-          {/* 1. My Active Plans */}
-          <section className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-[#E2E2EA]">
-                My Active Plans ({activePlans.length})
-              </h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-semibold">
-                {activePlans.length > 0 ? 'Active' : 'None'}
-              </span>
-            </div>
-
-            {activePlans.length === 0 ? (
-              <div className="p-5 rounded-xl bg-[#0d0d0d] border border-[#262626] text-center space-y-2">
-                <p className="text-sm font-semibold text-[#E2E2EA]">No active investment plans</p>
-                <p className="text-xs text-[#9B8F79]">
-                  Select a vault plan on the left to start earning daily profits.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {activePlans.slice(0, 4).map((pos) => {
-                  const pct =
-                    pos.duration_months > 0
-                      ? Math.min(100, Math.round((Number(pos.months_paid || 0) / pos.duration_months) * 100))
-                      : 0;
-                  const canClaim = Boolean(pos.can_claim) && Number(pos.claimable_profit || 0) > 0;
-                  const isBusyClaim = claimingId === pos.id;
-
-                  return (
-                    <div key={`desk-act-${pos.id}`} className="p-4 rounded-xl bg-[#0d0d0d] border border-[#262626]">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-semibold text-[#E2E2EA]">
-                          {pos.duration_months} Months Vault
-                        </span>
-                        <span className="px-2 py-0.5 rounded bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-semibold font-mono-tabular">
-                          +{pos.annual_roi_pct}% APR
-                        </span>
-                      </div>
-
-                      <div className="flex items-baseline justify-between mb-3">
-                        <span className="text-xs text-[#9B8F79]">Yield Hub Principal</span>
-                        <span className="text-sm font-bold text-[#E2E2EA] font-mono-tabular">
-                          ${formatUsd(pos.principal_amount)} USDT
-                        </span>
-                      </div>
-
-                      <div className="mb-3">
-                        <div className="flex items-center justify-between text-[11px] text-[#9B8F79] mb-1.5">
-                          <span>Progress: {pct}%</span>
-                          <span className="font-mono-tabular">
-                            {pos.months_paid || 0} / {pos.duration_months} Months
-                          </span>
-                        </div>
-                        <div className="w-full h-2 rounded-full bg-[#171717] overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-[#F0B90B] transition-all"
-                            style={{ width: `${Math.max(4, pct)}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between text-xs text-[#9B8F79] mb-4">
-                        <span>Next Payout</span>
-                        <span className="text-[#F0B90B] font-medium font-mono-tabular">
-                          {typeof pos.days_until_next_payout === 'number' && pos.days_until_next_payout > 0
-                            ? `${pos.days_until_next_payout}d left`
-                            : canClaim
-                              ? 'Ready Now'
-                              : '30d cycle'}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <button
-                          type="button"
-                          disabled={!canClaim || isBusyClaim}
-                          onClick={() => handleClaimMonthlyProfit(pos)}
-                          className="h-9 rounded-lg bg-[#00C77E] text-[#002111] text-xs font-semibold hover:opacity-90 disabled:opacity-45 transition-opacity"
-                        >
-                          {isBusyClaim ? 'Withdrawing...' : 'Withdraw Profit'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openEmergencyExit(pos)}
-                          className="h-9 rounded-lg bg-[#F6465D]/12 border border-[#F6465D]/35 text-[#F6465D] text-xs font-semibold hover:bg-[#F6465D]/20 transition-colors"
-                        >
-                          Early Exit
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </div>
-
-        {/* Right Column: Investment Calculator & Daily Profit History (4 cols) */}
-        <div className="col-span-4 flex flex-col gap-5">
           {/* 2. Investment Calculator & Amount Card */}
           <form
             onSubmit={handleSubscribe}
@@ -2121,7 +1069,106 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               <ArrowUpRight className="w-4 h-4" />
             </button>
           </form>
+        </div>
+      )}
 
+      {hubTab === 'VAULTS' && (
+        <div className="space-y-4">
+          {/* 1. My Active Plans */}
+          <section className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-[#E2E2EA]">
+                My Active Plans ({activePlans.length})
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-semibold">
+                {activePlans.length > 0 ? 'Active' : 'None'}
+              </span>
+            </div>
+
+            {activePlans.length === 0 ? (
+              <div className="p-5 rounded-xl bg-[#0d0d0d] border border-[#262626] text-center space-y-2">
+                <p className="text-sm font-semibold text-[#E2E2EA]">No active investment plans</p>
+                <p className="text-xs text-[#9B8F79]">
+                  Select a vault plan on the left to start earning daily profits.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {activePlans.slice(0, 4).map((pos) => {
+                  const pct =
+                    pos.duration_months > 0
+                      ? Math.min(100, Math.round((Number(pos.months_paid || 0) / pos.duration_months) * 100))
+                      : 0;
+                  const canClaim = Boolean(pos.can_claim) && Number(pos.claimable_profit || 0) > 0;
+                  const isBusyClaim = claimingId === pos.id;
+
+                  return (
+                    <div key={`desk-act-${pos.id}`} className="p-4 rounded-xl bg-[#0d0d0d] border border-[#262626]">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-semibold text-[#E2E2EA]">
+                          {pos.duration_months} Months Vault
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-semibold font-mono-tabular">
+                          +{pos.annual_roi_pct}% APR
+                        </span>
+                      </div>
+
+                      <div className="flex items-baseline justify-between mb-3">
+                        <span className="text-xs text-[#9B8F79]">Yield Hub Principal</span>
+                        <span className="text-sm font-bold text-[#E2E2EA] font-mono-tabular">
+                          ${formatUsd(pos.principal_amount)} USDT
+                        </span>
+                      </div>
+
+                      <div className="mb-3">
+                        <div className="flex items-center justify-between text-[11px] text-[#9B8F79] mb-1.5">
+                          <span>Progress: {pct}%</span>
+                          <span className="font-mono-tabular">
+                            {pos.months_paid || 0} / {pos.duration_months} Months
+                          </span>
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-[#171717] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#F0B90B] transition-all"
+                            style={{ width: `${Math.max(4, pct)}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs text-[#9B8F79] mb-4">
+                        <span>Next Payout</span>
+                        <span className="text-[#F0B90B] font-medium font-mono-tabular">
+                          {typeof pos.days_until_next_payout === 'number' && pos.days_until_next_payout > 0
+                            ? `${pos.days_until_next_payout}d left`
+                            : canClaim
+                              ? 'Ready Now'
+                              : '30d cycle'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          disabled={!canClaim || isBusyClaim}
+                          onClick={() => handleClaimMonthlyProfit(pos)}
+                          className="h-9 rounded-lg bg-[#00C77E] text-[#002111] text-xs font-semibold hover:opacity-90 disabled:opacity-45 transition-opacity"
+                        >
+                          {isBusyClaim ? 'Withdrawing...' : 'Withdraw Profit'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEmergencyExit(pos)}
+                          className="h-9 rounded-lg bg-[#F6465D]/12 border border-[#F6465D]/35 text-[#F6465D] text-xs font-semibold hover:bg-[#F6465D]/20 transition-colors"
+                        >
+                          Early Exit
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
           {/* 2. Daily Profit History */}
           <section className="flex-1 flex flex-col bg-[#0a0a0a] border border-[#262626] rounded-xl p-5">
             <div className="flex items-center justify-between mb-4">
@@ -2152,11 +1199,8 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
               </div>
             )}
           </section>
-        </div>
-      </div>
-
       {/* Vault positions */}
-      <section id="desktop-vault-activity" className="hidden lg:block">
+      <section id="desktop-vault-activity" className="block">
         <div className="overflow-hidden rounded-lg border border-[#262626] bg-[#0a0a0a]">
           <div className="grid grid-cols-1 gap-2.5 border-b border-[#262626] bg-[#0d0d0d] p-3 sm:grid-cols-[minmax(0,1fr)_240px] sm:items-center">
             <div className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-md border border-[#262626] bg-[#000000] p-1">
@@ -2506,6 +1550,74 @@ export const StakingView: React.FC<StakingViewProps> = ({ user, onRefresh, onBac
           </div>
         </div>
       </section>
+        </div>
+      )}
+
+      {hubTab === 'RULES' && (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4">
+            <h3 className="mb-3 font-display text-sm font-bold text-[#F0B90B]">Tier Comparison</h3>
+            <div className="overflow-x-auto no-scrollbar">
+              <table className="w-full text-left text-[11px]">
+                <thead>
+                  <tr className="border-b border-white/10 text-[#A0A0AA]">
+                    <th className="pb-2 font-semibold">Duration</th>
+                    <th className="pb-2 font-semibold">APR</th>
+                    <th className="pb-2 font-semibold">Min Deposit</th>
+                    <th className="pb-2 text-right font-semibold">Early Exit</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 text-[#E2E2EA]">
+                  {PACKAGES.map((pkg) => (
+                    <tr key={pkg.code}>
+                      <td className="whitespace-nowrap py-2.5 font-semibold">{pkg.months} Months</td>
+                      <td className="py-2.5 font-bold text-[#F0B90B]">{pkg.roi}%</td>
+                      <td className="py-2.5 font-mono-tabular">${pkg.minUsd}</td>
+                      <td className="py-2.5 text-right font-semibold text-[#ff6b6b]">{penaltyPctLabel}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="space-y-3 rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4">
+            <h3 className="font-display text-sm font-bold text-white">Key Vault Rules</h3>
+            <ul className="space-y-2.5 text-xs leading-relaxed text-[#B4B4BE]">
+              <li className="flex items-start gap-2.5">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F0B90B]" />
+                <span>
+                  <strong className="text-white">Daily Profit Accrual:</strong> Active vaults earn yield every day
+                  into your Daily Profit Balance. Tap <strong className="text-[#F0B90B]">Claim</strong> to transfer
+                  unlocked earnings to your Available Balance.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3FE397]" />
+                <span>
+                  <strong className="text-white">Maturity Payout:</strong> When a vault completes its term, your
+                  full principal plus return unlocks with zero fees.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff6b6b]" />
+                <span>
+                  <strong className="text-white">{penaltyPctLabel} Early Exit Penalty:</strong> Redeeming before
+                  maturity deducts a flat <strong className="text-[#ff6b6b]">{penaltyPctLabel}</strong> penalty from
+                  principal and forfeits unmatured vault profit.
+                </span>
+              </li>
+            </ul>
+            <button
+              type="button"
+              onClick={() => setHelpSheetOpen(true)}
+              className="inline-flex h-9 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] px-4 text-xs font-semibold text-[#D3C5AC] transition-colors hover:border-[#F0B90B]/50 hover:text-[#F0B90B]"
+            >
+              Open full plan guide
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* MOBILE INVESTMENT PLAN HELP SHEET (< 1024px) */}
       {helpSheetOpen && (
