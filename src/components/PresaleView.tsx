@@ -1064,37 +1064,37 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
 
       {/* KPI strip */}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-            <Rocket className="h-5 w-5" />
+        <div className="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+            <Rocket className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <span className="text-[10px] text-[#9B8F79]">Live Offerings</span>
-            <div className="font-display text-xl font-bold text-[#E2E2EA]">
+            <span className="text-[9.5px] text-[#9B8F79]">Live Offerings</span>
+            <div className="font-display text-lg font-bold text-[#E2E2EA]">
               {liveRounds.length}{' '}
               <span className="text-[10px] font-semibold text-[#3FE397]">Open Now</span>
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-            <Tag className="h-5 w-5" />
+        <div className="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+            <Tag className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <span className="text-[10px] text-[#9B8F79]">Selected Share Price</span>
-            <div className="truncate font-display text-xl font-bold text-[#E2E2EA]">
+            <span className="text-[9.5px] text-[#9B8F79]">Selected Share Price</span>
+            <div className="truncate font-display text-lg font-bold text-[#E2E2EA]">
               {selectedRound ? `$${formatUsd(Number(selectedRound.lot_price || 0))}` : '—'}{' '}
               <span className="text-[10px] font-semibold text-[#9B8F79]">USDT</span>
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-            <Layers className="h-5 w-5" />
+        <div className="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+            <Layers className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <span className="text-[10px] text-[#9B8F79]">1 Lot Size</span>
-            <div className="font-display text-xl font-bold text-[#E2E2EA]">
+            <span className="text-[9.5px] text-[#9B8F79]">1 Lot Size</span>
+            <div className="font-display text-lg font-bold text-[#E2E2EA]">
               {selectedRound ? fmtNum(selectedLotSize) : '—'}{' '}
               <span className="text-[10px] font-semibold text-[#F0B90B]">
                 (${formatUsd(selectedPerLot)})
@@ -1102,12 +1102,12 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
-            <CalendarDays className="h-5 w-5" />
+        <div className="flex items-center gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3.5 py-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F0B90B]">
+            <CalendarDays className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <span className="text-[10px] text-[#9B8F79]">Subscription Period</span>
+            <span className="text-[9.5px] text-[#9B8F79]">Subscription Period</span>
             <div className="truncate font-display text-sm font-bold text-[#E2E2EA]">
               {selectedRound
                 ? `${shortDate(selectedRound.start_at)} – ${shortDate(
