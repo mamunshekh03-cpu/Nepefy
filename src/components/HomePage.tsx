@@ -298,8 +298,8 @@ export const HomePage: React.FC<HomePageProps> = ({
     <div id="top" className="min-h-screen bg-[#000000] text-[#E2E2EA] flex flex-col relative overflow-x-hidden">
       {/* Live Market Ticker Strip */}
       <div className="bg-[#000000] border-b border-white/[0.06]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4 text-xs sm:text-xs">
-          <div className="flex items-center gap-3 overflow-x-auto no-scrollbar min-w-0">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center gap-4 text-xs sm:text-xs">
+          <div className="flex items-center gap-3 overflow-hidden min-w-0 flex-1">
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#171717] border text-xs font-semibold tracking-wider shrink-0 ${
                 marketFeedLive
@@ -317,17 +317,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             </span>
 
             <LiveCoinTicker markets={tickerPairs} onSelectCoin={setBoardSymbol} />
-          </div>
-
-          <div className="hidden xl:flex items-center gap-5 shrink-0 text-xs text-[#9B8F79]">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#3FE397]" />
-              <span>Escrow protected</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-[#F0B90B]" />
-              <span>24/7 settlement</span>
-            </span>
           </div>
         </div>
       </div>
@@ -538,6 +527,16 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               {/* Right 6 Cols: Live Market Board */}
               <div className="lg:col-span-6">
+                <div className="flex items-center justify-end gap-5 mb-3 text-xs text-[#9B8F79]">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.06]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#3FE397]" />
+                    <span>Escrow protected</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.06]">
+                    <Zap className="w-3.5 h-3.5 text-[#F0B90B]" />
+                    <span>24/7 settlement</span>
+                  </span>
+                </div>
                 <HeroMarketBoard
                   markets={markets}
                   marketFeedLive={marketFeedLive}
