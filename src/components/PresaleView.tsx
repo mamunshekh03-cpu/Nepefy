@@ -739,7 +739,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
           />
         </div>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1 lg:max-h-[560px]">
+        <div className="ipo-scroll min-h-0 flex-1 space-y-3 overflow-y-auto pr-2 lg:max-h-[560px]">
           {filteredWorkspaceRounds.length === 0 ? (
             <p className="py-8 text-center text-xs text-[#9B8F79]">
               {list.length === 0
