@@ -874,26 +874,26 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <span className="material-symbols-outlined text-[16px] leading-none">chevron_right</span>
             </button>
           </div>
-          <div className="grid grid-cols-3 gap-2 border-t border-outline-variant/30 pt-3">
-            <div>
+          <div className="grid grid-cols-3 items-stretch gap-2 border-t border-outline-variant/30 pt-3">
+            <div className="flex min-w-0 flex-col justify-between gap-0.5">
               <p className="text-[12px] leading-[16px] text-on-surface-variant">Active Plans</p>
-              <p className="mt-0.5 text-[16px] leading-[22px] font-semibold text-on-surface font-mono-tabular">
+              <p className="text-[16px] leading-[22px] font-semibold text-on-surface font-mono-tabular">
                 {activeStakingPlans} Active
               </p>
             </div>
-            <div>
+            <div className="flex min-w-0 flex-col justify-between gap-0.5">
               <p className="text-[12px] leading-[16px] text-on-surface-variant">Today&apos;s Profit</p>
               <p
-                className={`mt-0.5 text-[16px] leading-[22px] font-semibold font-mono-tabular ${
+                className={`text-[16px] leading-[22px] font-semibold font-mono-tabular ${
                   activeInvestmentPnl >= 0 ? 'text-secondary' : 'text-error'
                 }`}
               >
                 {hideBalance ? '••••' : formatSignedUsd(activeInvestmentPnl)}
               </p>
             </div>
-            <div className="text-right">
+            <div className="flex min-w-0 flex-col justify-between gap-0.5 text-right">
               <p className="text-[12px] leading-[16px] text-on-surface-variant">Open Positions</p>
-              <p className="mt-0.5 text-[16px] leading-[22px] font-semibold text-on-surface font-mono-tabular">
+              <p className="text-[16px] leading-[22px] font-semibold text-on-surface font-mono-tabular">
                 {openPositionCount}
               </p>
             </div>
@@ -902,83 +902,89 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
         {/* Feature slider banner */}
         <section aria-label="Nepefy feature highlights">
-          <div
-            className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b0b0e] shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
-            onTouchStart={(e) => {
-              featureBannerTouchX.current = e.touches[0]?.clientX ?? null;
-            }}
-            onTouchEnd={(e) => {
-              const startX = featureBannerTouchX.current;
-              featureBannerTouchX.current = null;
-              if (startX === null) return;
-              const endX = e.changedTouches[0]?.clientX ?? startX;
-              const dx = endX - startX;
-              if (Math.abs(dx) < 40) return;
-              setFeatureBannerIdx((i) =>
-                dx < 0
-                  ? (i + 1) % FEATURE_BANNERS.length
-                  : (i - 1 + FEATURE_BANNERS.length) % FEATURE_BANNERS.length
-              );
-            }}
-          >
+          <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b0b0e] shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
             <div
-              className="flex transition-transform duration-500 ease-out"
-              style={{ transform: `translateX(-${featureBannerIdx * 100}%)` }}
+              className="relative overflow-hidden"
+              onTouchStart={(e) => {
+                featureBannerTouchX.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                const startX = featureBannerTouchX.current;
+                featureBannerTouchX.current = null;
+                if (startX === null) return;
+                const endX = e.changedTouches[0]?.clientX ?? startX;
+                const dx = endX - startX;
+                if (Math.abs(dx) < 40) return;
+                setFeatureBannerIdx((i) =>
+                  dx < 0
+                    ? (i + 1) % FEATURE_BANNERS.length
+                    : (i - 1 + FEATURE_BANNERS.length) % FEATURE_BANNERS.length
+                );
+              }}
             >
-              {FEATURE_BANNERS.map((banner) => (
-                <button
-                  key={banner.tab}
-                  type="button"
-                  onClick={() => onNavigate(banner.tab)}
-                  className="feature-banner-slide relative block w-full min-w-full max-w-full shrink-0 basis-full overflow-hidden px-4 pb-7 pt-4 text-left"
-                  aria-label={`Open ${banner.title}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="feature-banner-watermark material-symbols-outlined pointer-events-none absolute -bottom-4 right-2 select-none text-[86px] leading-none"
+              <div
+                className="flex transition-transform duration-500 ease-out"
+                style={{ transform: `translateX(-${featureBannerIdx * 100}%)` }}
+              >
+                {FEATURE_BANNERS.map((banner) => (
+                  <button
+                    key={banner.tab}
+                    type="button"
+                    onClick={() => onNavigate(banner.tab)}
+                    className="feature-banner-slide relative block w-full min-w-full max-w-full shrink-0 basis-full overflow-hidden px-4 py-3.5 text-left"
+                    aria-label={`Open ${banner.title}`}
                   >
-                    {banner.icon}
-                  </span>
-                  <div className="relative flex items-center justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F0B90B]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#F0B90B]" />
-                        {banner.eyebrow}
-                      </span>
-                      <h3 className="mt-1.5 text-[16px] font-semibold leading-[21px] text-on-surface">
-                        {banner.title}
-                      </h3>
-                      <p className="mt-0.5 line-clamp-2 text-[12px] leading-[17px] text-on-surface-variant">
-                        {banner.subtitle}
-                      </p>
-                      <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#F0B90B]">
-                        Explore
-                        <span className="material-symbols-outlined text-[14px] leading-none">arrow_forward</span>
+                    <span
+                      aria-hidden="true"
+                      className="feature-banner-watermark material-symbols-outlined pointer-events-none absolute -bottom-4 right-2 select-none text-[86px] leading-none"
+                    >
+                      {banner.icon}
+                    </span>
+                    <div className="relative flex min-h-[104px] items-center justify-between gap-2.5">
+                      <div className="min-w-0 flex-1">
+                        <span className="inline-flex max-w-full items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F0B90B]">
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F0B90B]" />
+                          <span className="truncate">{banner.eyebrow}</span>
+                        </span>
+                        <h3 className="mt-1 line-clamp-2 text-[16px] font-semibold leading-[20px] text-on-surface">
+                          {banner.title}
+                        </h3>
+                        <p className="mt-0.5 line-clamp-2 text-[12px] leading-[16px] text-on-surface-variant">
+                          {banner.subtitle}
+                        </p>
+                        <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold leading-[14px] text-[#F0B90B]">
+                          Explore
+                          <span className="material-symbols-outlined text-[14px] leading-none">arrow_forward</span>
+                        </span>
+                      </div>
+                      <span className="feature-banner-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl min-[380px]:h-14 min-[380px]:w-14">
+                        <span className="material-symbols-outlined text-[24px] leading-none min-[380px]:text-[28px]">{banner.icon}</span>
                       </span>
                     </div>
-                    <span className="feature-banner-icon flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl">
-                      <span className="material-symbols-outlined text-[32px] leading-none">{banner.icon}</span>
-                    </span>
-                  </div>
-                </button>
-              ))}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="absolute bottom-2.5 left-4 flex items-center gap-1.5">
-              {FEATURE_BANNERS.map((banner, idx) => (
-                <button
-                  key={`dot-${banner.tab}`}
-                  type="button"
-                  onClick={() => setFeatureBannerIdx(idx)}
-                  aria-label={`Show ${banner.title} banner`}
-                  aria-current={idx === featureBannerIdx}
-                  className={`feature-dot ${idx === featureBannerIdx ? 'feature-dot-active' : ''}`}
-                />
-              ))}
+            {/* Controls sit below the slides, so the artwork can never be clipped
+                by the dots or the counter on narrow phones. */}
+            <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-2">
+              <div className="flex items-center gap-1.5">
+                {FEATURE_BANNERS.map((banner, idx) => (
+                  <button
+                    key={`dot-${banner.tab}`}
+                    type="button"
+                    onClick={() => setFeatureBannerIdx(idx)}
+                    aria-label={`Show ${banner.title} banner`}
+                    aria-current={idx === featureBannerIdx}
+                    className={`feature-dot ${idx === featureBannerIdx ? 'feature-dot-active' : ''}`}
+                  />
+                ))}
+              </div>
+              <span className="text-[10px] font-medium tabular-nums text-on-surface-variant/80">
+                {featureBannerIdx + 1}/{FEATURE_BANNERS.length}
+              </span>
             </div>
-            <span className="pointer-events-none absolute bottom-2.5 right-4 text-[10px] font-medium tabular-nums text-on-surface-variant/80">
-              {featureBannerIdx + 1}/{FEATURE_BANNERS.length}
-            </span>
           </div>
         </section>
 

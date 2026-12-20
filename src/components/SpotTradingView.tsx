@@ -1378,18 +1378,20 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     {pair.change_24h_pct.toFixed(2)}%
                   </span>
                 </button>
-                <div className="mt-0.5 truncate text-[10px] leading-[13px] text-outline tabular-nums font-mono-tabular">
+              </div>
+              <div className="flex shrink-0 flex-col items-end text-right">
+                <span
+                  className={`text-[20px] leading-[26px] font-bold tabular-nums font-mono-tabular ${
+                    pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#ff3b3b]'
+                  }`}
+                >
+                  {formatUsd(pair.current_price, priceDecimals)}
+                </span>
+                <span className="mt-0.5 max-w-[150px] truncate text-[10px] leading-[13px] text-outline tabular-nums font-mono-tabular">
                   ≈ {formatCompactNumber(pair.current_price > 0 ? turnover24h / pair.current_price : 0)}{' '}
                   {pair.base_asset} 24h Vol
-                </div>
+                </span>
               </div>
-              <span
-                className={`shrink-0 text-right text-[20px] leading-[26px] font-bold tabular-nums font-mono-tabular ${
-                  pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#ff3b3b]'
-                }`}
-              >
-                {formatUsd(pair.current_price, priceDecimals)}
-              </span>
             </div>
 
             {/* 24h High / Low / Turnover: compact single horizontal strip */}
