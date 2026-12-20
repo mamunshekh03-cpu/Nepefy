@@ -213,7 +213,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
   const [lots, setLots] = useState(1);
   const [search, setSearch] = useState('');
   const [upcomingSearch, setUpcomingSearch] = useState('');
-  const [sectorFilter, setSectorFilter] = useState('ALL');
   const [bidFilter, setBidFilter] = useState('ALL');
   const [hideBalance, setHideBalance] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
@@ -348,26 +347,17 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedRoundId]);
 
-  useEffect(() => {
-    setSectorFilter('ALL');
-  }, [tab]);
-
   const workspaceRounds = tab === 'overview' ? overviewRounds : liveRounds;
-  const workspaceSymbols = useMemo(
-    () => Array.from(new Set(workspaceRounds.map((r) => r.token_symbol).filter(Boolean))),
-    [workspaceRounds]
-  );
   const filteredWorkspaceRounds = useMemo(() => {
     const q = search.trim().toLowerCase();
     return workspaceRounds.filter((r) => {
-      const matchSector = sectorFilter === 'ALL' || r.token_symbol === sectorFilter;
       const matchSearch =
         !q ||
         String(r.token_name || '').toLowerCase().includes(q) ||
         String(r.token_symbol || '').toLowerCase().includes(q);
-      return matchSector && matchSearch;
+      return matchSearch;
     });
-  }, [workspaceRounds, sectorFilter, search]);
+  }, [workspaceRounds, search]);
 
   const filteredUpcoming = useMemo(() => {
     const q = upcomingSearch.trim().toLowerCase();
@@ -730,40 +720,11 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
   const renderWorkspace = (list: PresaleRound[], title: string) => (
     <section className="grid grid-cols-1 gap-4 tabular-nums lg:grid-cols-3 lg:items-stretch">
       <div className="flex h-full flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-5">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold text-[#E2E2EA]">{title}</h2>
-            <p className="text-[11px] text-[#9B8F79]">
-              Click any offering below to calculate lots and buy in USDT.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSectorFilter('ALL')}
-              className={`rounded-full px-3 py-1 text-[10px] font-bold transition ${
-                sectorFilter === 'ALL'
-                  ? 'bg-[#F0B90B] text-[#1a1200]'
-                  : 'border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:text-[#F0B90B]'
-              }`}
-            >
-              All ({list.length})
-            </button>
-            {workspaceSymbols.map((sym) => (
-              <button
-                key={sym}
-                type="button"
-                onClick={() => setSectorFilter(sym)}
-                className={`rounded-full px-3 py-1 text-[10px] font-bold transition ${
-                  sectorFilter === sym
-                    ? 'bg-[#F0B90B] text-[#1a1200]'
-                    : 'border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:text-[#F0B90B]'
-                }`}
-              >
-                {sym}
-              </button>
-            ))}
-          </div>
+        <div className="min-w-0">
+          <h2 className="font-display text-lg font-bold text-[#E2E2EA]">{title}</h2>
+          <p className="text-[11px] text-[#9B8F79]">
+            Click any offering below to calculate lots and buy in USDT.
+          </p>
         </div>
 
         <div className="relative">
@@ -1021,7 +982,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               <>
                 <CheckCircle2 className="h-4 w-4" />
                 <span className="truncate">
-                  {selectedRound ? `Buy ${selectedRound.token_symbol} Shares` : 'Select an Offering'}
+                  {selectedRound ? 'Place Bid' : 'Select an Offering'}
                 </span>
               </>
             )}
