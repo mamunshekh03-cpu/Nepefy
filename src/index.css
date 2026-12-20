@@ -68,9 +68,9 @@
   --color-error-container: #7a0f0f;
   --color-on-error-container: #ffd9d9;
 
-  /* Typography */
-  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Typography — standard platform UI font stack (Roboto on Android, SF on iOS, Segoe UI on Windows) */
+  --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
 }
 
 /* P2P Trading page: blend every box border into the black theme instead of the
@@ -82,7 +82,7 @@
 
 @layer base {
   html {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
     font-size: 16px;
     line-height: 1.5;
     color-scheme: dark;
@@ -240,6 +240,125 @@ html:not(.icon-font-ready) .material-symbols-outlined {
   :where(button, a):focus-visible {
     outline: 2px solid rgba(240, 185, 11, 0.56);
     outline-offset: 2px;
+  }
+
+  /* ---------------------------------------------------------------------
+     Mobile theme — one uniform pure-black surface palette (same #000000 as
+     the login screen) + slightly smaller type scale.
+     Only base (unprefixed) utility tokens are targeted via [class~="…"] so
+     desktop variants such as lg:bg-[#171717] stay untouched.
+     --------------------------------------------------------------------- */
+
+  /* Type scale: one notch smaller than desktop (rem-based utilities follow
+     the 15px root below). */
+  html {
+    font-size: 15px;
+  }
+
+  /* Arbitrary pixel type sizes shrink by ~1px per step. */
+  [class~="text-[9px]"] {
+    font-size: 8.5px;
+  }
+  [class~="text-[9.5px]"] {
+    font-size: 9px;
+  }
+  [class~="text-[10px]"] {
+    font-size: 9.5px;
+  }
+  [class~="text-[10.5px]"] {
+    font-size: 10px;
+  }
+  [class~="text-[11px]"] {
+    font-size: 10.5px;
+  }
+  [class~="text-[12px]"] {
+    font-size: 11px;
+  }
+  [class~="text-[12.5px]"] {
+    font-size: 11.5px;
+  }
+  [class~="text-[13px]"] {
+    font-size: 12px;
+  }
+  [class~="text-[14px]"] {
+    font-size: 13px;
+  }
+  [class~="text-[15px]"] {
+    font-size: 14px;
+  }
+  [class~="text-[16px]"] {
+    font-size: 15px;
+  }
+  [class~="text-[17px]"] {
+    font-size: 15.5px;
+  }
+  [class~="text-[18px]"] {
+    font-size: 16px;
+  }
+  [class~="text-[20px]"] {
+    font-size: 18px;
+  }
+  [class~="text-[22px]"] {
+    font-size: 20px;
+  }
+  [class~="text-[24px]"] {
+    font-size: 22px;
+  }
+  [class~="text-[26px]"] {
+    font-size: 24px;
+  }
+  [class~="text-[28px]"] {
+    font-size: 25px;
+  }
+  [class~="text-[30px]"] {
+    font-size: 27px;
+  }
+  [class~="text-[32px]"] {
+    font-size: 28px;
+  }
+  [class~="text-[36px]"] {
+    font-size: 32px;
+  }
+
+  /* Every opaque dark surface becomes the same pure black. */
+  [class~="bg-[#0a0a0a]"],
+  [class~="bg-[#0d0d0d]"],
+  [class~="bg-[#171717]"],
+  [class~="bg-[#080808]"],
+  [class~="bg-[#0f0f0f]"],
+  [class~="bg-[#111111]"],
+  [class~="bg-[#141414]"],
+  [class~="bg-[#1c1c20]"],
+  [class~="bg-[#1f1f1f]"],
+  [class~="bg-[#262626]"],
+  [class~="bg-[#2b2b2b]"],
+  [class~="bg-[#333]"],
+  [class~="bg-[#15182a]"],
+  [class*="bg-[#0a0a0a]/"],
+  [class*="bg-[#0d0d0d]/"],
+  [class*="bg-[#171717]/"],
+  [class*="bg-[#262626]/"] {
+    background-color: #000000 !important;
+  }
+
+  /* Active tabs/pills that relied on a dark-gray fill keep their highlight as
+     a soft gold tint over black. */
+  [class~="bg-[#171717]"][class~="text-[#F0B90B]"],
+  [class~="bg-[#262626]"][class~="text-[#F0B90B]"],
+  [class~="bg-[#0d0d0d]"][class~="text-[#F0B90B]"],
+  [class~="bg-[#0a0a0a]"][class~="text-[#F0B90B]"] {
+    background-color: rgba(240, 185, 11, 0.1) !important;
+  }
+
+  /* Dark surface gradients collapse to the same flat black. */
+  [class~="from-[#0a0a0a]"],
+  [class~="from-[#0d0d0d]"],
+  [class~="from-[#111111]"],
+  [class~="from-[#171717]"],
+  [class~="to-[#0d0d0d]"],
+  [class~="to-[#0a0a0a]"],
+  [class~="to-[#171717]"] {
+    background-image: none !important;
   }
 }
 
