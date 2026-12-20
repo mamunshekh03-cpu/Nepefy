@@ -83,7 +83,7 @@ const FEATURE_BANNERS: Array<{
   {
     tab: 'p2p',
     eyebrow: 'P2P TRADING',
-    title: 'Trade USDT peer to peer',
+    title: 'P2P USDT trading',
     subtitle: 'Fast, secure transfers with flexible payment options.',
     icon: 'swap_horiz',
   },
@@ -111,7 +111,7 @@ const FEATURE_BANNERS: Array<{
   {
     tab: 'funding',
     eyebrow: 'WALLET',
-    title: 'Deposit & withdraw easily',
+    title: 'Deposit & withdraw',
     subtitle: 'Manage deposits, withdrawals and transfers in one place.',
     icon: 'account_balance_wallet',
   },
@@ -930,7 +930,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   key={banner.tab}
                   type="button"
                   onClick={() => onNavigate(banner.tab)}
-                  className="feature-banner-slide relative min-w-full shrink-0 overflow-hidden px-4 pb-7 pt-4 text-left"
+                  className="feature-banner-slide relative block w-full min-w-full max-w-full shrink-0 basis-full overflow-hidden px-4 pb-7 pt-4 text-left"
                   aria-label={`Open ${banner.title}`}
                 >
                   <span
@@ -945,7 +945,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         <span className="h-1.5 w-1.5 rounded-full bg-[#F0B90B]" />
                         {banner.eyebrow}
                       </span>
-                      <h3 className="mt-1.5 truncate text-[18px] font-semibold leading-[24px] text-on-surface">
+                      <h3 className="mt-1.5 text-[16px] font-semibold leading-[21px] text-on-surface">
                         {banner.title}
                       </h3>
                       <p className="mt-0.5 line-clamp-2 text-[12px] leading-[17px] text-on-surface-variant">
