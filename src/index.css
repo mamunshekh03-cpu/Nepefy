@@ -601,3 +601,123 @@ html.root-no-scrollbar::-webkit-scrollbar {
     animation: none !important;
   }
 }
+
+/* ===========================================================================
+   Mobile-only AMOLED refinement
+   - Slightly lifted charcoal surfaces (less harsh than pure #000) while the
+     page base stays deep black.
+   - Monochrome near-white line icons on every mobile screen, like an AMOLED
+     system theme, while semantic green/red/blue and on-accent dark icons
+     keep their colors.
+   =========================================================================== */
+@media (max-width: 1023px) {
+  html,
+  body,
+  #root {
+    background-color: #070709;
+  }
+
+  /* Page-level black backgrounds */
+  [class~="bg-black"],
+  [class~="bg-[#000000]"] {
+    background-color: #070709 !important;
+  }
+
+  /* Cards, panels, headers */
+  [class~="bg-[#0a0a0a]"],
+  [class~="bg-[#080808]"],
+  [class~="bg-[#0d0d0d]"],
+  [class~="bg-[#0f0f0f]"],
+  [class~="bg-[#111111]"],
+  [class~="bg-[#141414]"],
+  [class*="bg-[#0a0a0a]/"],
+  [class*="bg-[#0d0d0d]/"],
+  [class~="bg-surface-low"],
+  [class~="bg-surface-lowest"],
+  [class~="bg-surface-container"],
+  [class~="bg-surface-container-low"],
+  [class~="bg-surface-container-high"],
+  [class~="bg-surface-high"],
+  [class*="bg-surface-low/"],
+  [class*="bg-surface-lowest/"],
+  [class*="bg-surface-container/"],
+  [class*="bg-surface-container-low/"],
+  [class*="bg-surface-container-high/"],
+  [class*="bg-surface-high/"] {
+    background-color: #0d0d10 !important;
+  }
+
+  /* Elevated controls, tabs, inputs */
+  [class~="bg-[#171717]"],
+  [class~="bg-[#1c1c20]"],
+  [class~="bg-[#1f1f1f]"],
+  [class~="bg-[#262626]"],
+  [class~="bg-[#2b2b2b]"],
+  [class~="bg-[#333]"],
+  [class~="bg-[#15182a]"],
+  [class*="bg-[#171717]/"],
+  [class*="bg-[#262626]/"] {
+    background-color: #17171b !important;
+  }
+
+  /* Re-assert active tab / selected pill gold tint after the surface lift. */
+  [class~="bg-[#171717]"][class~="text-[#F0B90B]"],
+  [class~="bg-[#262626]"][class~="text-[#F0B90B]"],
+  [class~="bg-[#0d0d0d]"][class~="text-[#F0B90B]"],
+  [class~="bg-[#0a0a0a]"][class~="text-[#F0B90B]"] {
+    background-color: rgba(240, 185, 11, 0.14) !important;
+  }
+
+  /* AMOLED icons: near-white line icons by default. */
+  :where(svg.lucide, .material-symbols-outlined) {
+    color: #F4F4F6;
+  }
+
+  /* Semantic greens stay green. */
+  :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#3FE397]" i],
+      [class*="text-secondary" i],
+      [class*="text-[#22c55e]" i]
+    ),
+  :where([class*="text-[#3FE397]" i], [class*="text-secondary" i], [class*="text-[#22c55e]" i])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #3FE397;
+  }
+
+  /* Semantic reds stay red. */
+  :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#ff3b3b]" i],
+      [class*="text-[#ff4d4d]" i],
+      [class*="text-error" i]
+    ),
+  :where([class*="text-[#ff3b3b]" i], [class*="text-[#ff4d4d]" i], [class*="text-error" i])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #FF4D4D;
+  }
+
+  /* Semantic blues stay blue. */
+  :where(svg.lucide, .material-symbols-outlined):is([class*="text-[#60A5FA]" i]),
+  :where([class*="text-[#60A5FA]" i])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #60A5FA;
+  }
+
+  /* Icons placed on solid gold buttons / badges stay dark for contrast. */
+  :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#1a1200]" i],
+      [class*="text-[#0a0a0a]" i],
+      [class*="text-[#000000]" i],
+      [class*="text-black" i]
+    ),
+  :where(
+      [class*="text-[#1a1200]" i],
+      [class*="text-[#0a0a0a]" i],
+      [class*="text-[#000000]" i],
+      [class*="text-black" i]
+    )
+    :where(svg.lucide, .material-symbols-outlined),
+  :where([class~="bg-[#F0B90B]"], [class~="bg-[#f0b90b]"], [class~="bg-[#FFD87F]"], [class~="bg-[#ffd87f]"])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #14110A;
+  }
+}
