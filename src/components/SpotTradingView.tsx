@@ -56,6 +56,9 @@ interface Candle {
 
 type Timeframe = '1m' | '5m' | '15m' | '30m' | '1h' | '2h' | '4h' | '1d' | '7d' | '30d';
 
+/** Default number of candles shown in the compact mobile chart. */
+const MOBILE_DEFAULT_ZOOM = 40;
+
 const TIMEFRAME_MS: Record<Timeframe, number> = {
   '1m': 60_000,
   '5m': 300_000,
@@ -260,7 +263,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
   const [zoomBars, setZoomBars] = useState(48);
   const [panOffset, setPanOffset] = useState(0);
   // Mobile compact chart: finger pinch zoom (visible candle count) + one-finger pan.
-  const [mobileZoomCount, setMobileZoomCount] = useState(26);
+  const [mobileZoomCount, setMobileZoomCount] = useState(MOBILE_DEFAULT_ZOOM);
   const [mobilePanOffset, setMobilePanOffset] = useState(0);
   const mobilePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const mobilePinchRef = useRef<{ dist: number; count: number } | null>(null);
@@ -343,7 +346,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
   // Compact mobile chart zoom/pan resets to the latest candles on pair/timeframe change.
   useEffect(() => {
-    setMobileZoomCount(26);
+    setMobileZoomCount(MOBILE_DEFAULT_ZOOM);
     setMobilePanOffset(0);
     mobilePointersRef.current.clear();
     mobilePinchRef.current = null;
@@ -1473,49 +1476,50 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
           {/* 2. Compact Binance-Style Live Candlestick & MA Chart */}
           {mobileChartExpanded && (
             <section className="bg-[#000000] border border-[#0f0f0f] rounded-xl p-2 shadow-sm flex flex-col gap-1.5">
-              <div className="flex items-center justify-between px-0.5 border-b border-[#0f0f0f] pb-1">
-                <span className="text-[10px] font-medium text-[#848E9C] uppercase tracking-wide">Indicators</span>
-                <button
-                  type="button"
-                  aria-label="Open full Binance chart"
-                  onClick={() => setMobileFullChartOpen(true)}
-                  className="w-6 h-6 rounded bg-[#0a0a0a] flex items-center justify-center text-[#848E9C] hover:text-[#F0B90B]"
-                >
-                  <span className="material-symbols-outlined text-[15px]">open_in_full</span>
-                </button>
-              </div>
-
-              <div className="flex items-center gap-1.5 px-0.5 overflow-x-auto no-scrollbar">
-                <button
-                  type="button"
-                  aria-pressed={showMa}
-                  onClick={() => setShowMa((v) => !v)}
-                  className={`px-2 py-0.5 rounded text-[11px] font-semibold shrink-0 ${
-                    showMa ? 'text-[#F0B90B] bg-[#0f0f0f]' : 'text-[#848E9C] hover:text-[#EAECEF]'
-                  }`}
-                >
-                  MA
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={showEma}
-                  onClick={() => setShowEma((v) => !v)}
-                  className={`px-2 py-0.5 rounded text-[11px] font-semibold shrink-0 ${
-                    showEma ? 'text-[#F0B90B] bg-[#0f0f0f]' : 'text-[#848E9C] hover:text-[#EAECEF]'
-                  }`}
-                >
-                  EMA
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={showBoll}
-                  onClick={() => setShowBoll((v) => !v)}
-                  className={`px-2 py-0.5 rounded text-[11px] font-semibold shrink-0 ${
-                    showBoll ? 'text-[#F0B90B] bg-[#0f0f0f]' : 'text-[#848E9C] hover:text-[#EAECEF]'
-                  }`}
-                >
-                  BOLL
-                </button>
+              <div className="flex items-center justify-between gap-1 px-0.5 border-b border-[#0f0f0f] pb-1">
+                <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide text-[#848E9C]">Indicators</span>
+                <div className="flex min-w-0 items-center gap-1">
+                  <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                    <button
+                      type="button"
+                      aria-pressed={showMa}
+                      onClick={() => setShowMa((v) => !v)}
+                      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                        showMa ? 'bg-[#F0B90B]/15 text-[#F0B90B]' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                      }`}
+                    >
+                      MA
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={showEma}
+                      onClick={() => setShowEma((v) => !v)}
+                      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                        showEma ? 'bg-[#F0B90B]/15 text-[#F0B90B]' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                      }`}
+                    >
+                      EMA
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={showBoll}
+                      onClick={() => setShowBoll((v) => !v)}
+                      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                        showBoll ? 'bg-[#F0B90B]/15 text-[#F0B90B]' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                      }`}
+                    >
+                      BOLL
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Open full Binance chart"
+                    onClick={() => setMobileFullChartOpen(true)}
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[#0a0a0a] text-[#848E9C] hover:text-[#F0B90B]"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">open_in_full</span>
+                  </button>
+                </div>
               </div>
 
               {(() => {
@@ -1534,7 +1538,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 const bollLowSlice = indicators.bollLower.slice(startIdx);
                 if (slice.length === 0) {
                   return (
-                    <div className="w-full h-[170px] bg-[#000000] rounded-lg flex items-center justify-center text-[11px] text-[#848E9C]">
+                    <div className="w-full h-[240px] bg-[#000000] rounded-lg flex items-center justify-center text-[11px] text-[#848E9C]">
                       Loading market candles...
                     </div>
                   );
@@ -1546,11 +1550,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 const span = Math.max(maxP - minP, maxP * 0.002 || 1);
                 const maxVol = Math.max(...slice.map((c) => c.vol || 1), 1);
                 const W = 310;
-                const H = 170;
+                const H = 240;
                 const chartTop = 12;
-                const chartBottom = 110;
-                const volTop = 118;
-                const volBottom = 164;
+                const chartBottom = 165;
+                const volTop = 177;
+                const volBottom = 232;
                 const yFor = (val: number) => chartTop + ((maxP - val) / span) * (chartBottom - chartTop);
                 const stepX = W / Math.max(1, slice.length);
                 const barW = Math.max(3, Math.min(18, stepX * 0.72));
@@ -1589,13 +1593,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 return (
                   <>
                   <div
-                    className="w-full h-[170px] bg-[#000000] rounded-lg overflow-hidden relative flex touch-none select-none cursor-grab active:cursor-grabbing"
+                    className="w-full h-[240px] bg-[#000000] rounded-lg overflow-hidden relative flex touch-none select-none cursor-grab active:cursor-grabbing"
                     onPointerDown={handleMobileChartPointerDown}
                     onPointerMove={handleMobileChartPointerMove}
                     onPointerUp={endMobileChartPointer}
                     onPointerCancel={endMobileChartPointer}
                     onDoubleClick={() => {
-                      setMobileZoomCount(26);
+                      setMobileZoomCount(MOBILE_DEFAULT_ZOOM);
                       setMobilePanOffset(0);
                     }}
                   >
@@ -1603,10 +1607,19 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       <span className="text-[26px] font-extrabold tracking-[0.35em] text-white/[0.045] select-none">NEPEFY</span>
                     </div>
                     <svg viewBox={`0 0 ${W} ${H}`} className="flex-1 min-w-0 h-full" preserveAspectRatio="none">
-                      <line x1="0" y1="30" x2={W} y2="30" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
-                      <line x1="0" y1="54" x2={W} y2="54" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
-                      <line x1="0" y1="78" x2={W} y2="78" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
-                      <line x1="0" y1="102" x2={W} y2="102" stroke="#262626" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.55" />
+                      {[0.25, 0.5, 0.75, 1].map((r) => (
+                        <line
+                          key={r}
+                          x1="0"
+                          y1={chartTop + r * (chartBottom - chartTop)}
+                          x2={W}
+                          y2={chartTop + r * (chartBottom - chartTop)}
+                          stroke="#262626"
+                          strokeWidth="1"
+                          strokeDasharray="3 3"
+                          strokeOpacity="0.55"
+                        />
+                      ))}
                       <line x1="0" y1={volTop - 4} x2={W} y2={volTop - 4} stroke="#1c1c1c" strokeWidth="1" />
                       <line
                         x1="0"
