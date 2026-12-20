@@ -35,7 +35,7 @@ detected by its `NepefyAndroid/<version>` user agent.
 | Item | Value |
 | --- | --- |
 | Application ID | `com.nepefy.exchange` |
-| Version | `2.9.12` (versionCode 302) |
+| Version | `2.9.13` (versionCode 303) |
 | Min / target SDK | 23 / 34 |
 | Baked server URL | `https://nepefy-exchange-7ipl.onrender.com` |
 | Output | `android-apk/dist/Nepefy-Exchange.apk` |
