@@ -52,6 +52,71 @@ type EquityRange = '24H' | '7D' | '30D';
 type HoldingsTab = 'HOLDINGS' | 'POSITIONS';
 type MarketWatchFilter = 'TOP' | 'GAINERS' | 'LOSERS' | 'VOL';
 
+const FEATURE_BANNERS: Array<{
+  tab: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  icon: string;
+}> = [
+  {
+    tab: 'spot',
+    eyebrow: 'SPOT TRADING',
+    title: 'Trade live markets',
+    subtitle: 'Buy & sell top coins with live charts and deep liquidity.',
+    icon: 'candlestick_chart',
+  },
+  {
+    tab: 'staking',
+    eyebrow: 'FIXED PLANS',
+    title: 'Grow with fixed returns',
+    subtitle: 'Stake USDT in fixed plans and earn steady daily profit.',
+    icon: 'savings',
+  },
+  {
+    tab: 'presale',
+    eyebrow: 'TOKEN LAUNCH',
+    title: 'Join live IPO shares',
+    subtitle: 'Get early access to promising token offerings.',
+    icon: 'rocket_launch',
+  },
+  {
+    tab: 'p2p',
+    eyebrow: 'P2P TRADING',
+    title: 'Trade USDT peer to peer',
+    subtitle: 'Fast, secure transfers with flexible payment options.',
+    icon: 'swap_horiz',
+  },
+  {
+    tab: 'rewards',
+    eyebrow: 'LOTTERY',
+    title: 'Try your luck daily',
+    subtitle: 'Buy tickets for a chance to win the live jackpot pool.',
+    icon: 'confirmation_number',
+  },
+  {
+    tab: 'referrals',
+    eyebrow: 'REFERRALS',
+    title: 'Earn with your network',
+    subtitle: 'Invite friends and earn rewards on every join.',
+    icon: 'group_add',
+  },
+  {
+    tab: 'market',
+    eyebrow: 'MARKETS',
+    title: 'Track every market',
+    subtitle: 'Explore live prices, gainers, losers and market trends.',
+    icon: 'grid_view',
+  },
+  {
+    tab: 'funding',
+    eyebrow: 'WALLET',
+    title: 'Deposit & withdraw easily',
+    subtitle: 'Manage deposits, withdrawals and transfers in one place.',
+    icon: 'account_balance_wallet',
+  },
+];
+
 const formatCompactVolume = (val?: number): string => {
   const n = Number(val || 0);
   if (!Number.isFinite(n) || n <= 0) return '0 Vol';
@@ -141,6 +206,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const [usdtBdtRate, setUsdtBdtRate] = useState<number>(() => getCurrencyMeta('BDT').referenceRatePerUsdt);
   const [mobileMarketTab, setMobileMarketTab] = useState<'HOT' | 'GAINERS' | 'LOSERS' | 'VOL'>('HOT');
   const [showAllMobileMarkets, setShowAllMobileMarkets] = useState(false);
+  const [featureBannerIdx, setFeatureBannerIdx] = useState(0);
+  const featureBannerTouchX = useRef<number | null>(null);
   const [overviewTab, setOverviewTab] = useState<'MARKETS' | 'HOLDINGS' | 'STAKING'>('MARKETS');
   const [copiedRef, setCopiedRef] = useState(false);
   const [utcNowMs, setUtcNowMs] = useState(() => Date.now());
@@ -211,6 +278,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   useEffect(() => {
     const t = window.setInterval(() => setUtcNowMs(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  // Auto-advance the mobile feature slider banner.
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      setFeatureBannerIdx((i) => (i + 1) % FEATURE_BANNERS.length);
+    }, 4200);
     return () => window.clearInterval(t);
   }, []);
 
@@ -822,6 +897,88 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 {openPositionCount}
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* Feature slider banner */}
+        <section aria-label="Nepefy feature highlights">
+          <div
+            className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b0b0e] shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
+            onTouchStart={(e) => {
+              featureBannerTouchX.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const startX = featureBannerTouchX.current;
+              featureBannerTouchX.current = null;
+              if (startX === null) return;
+              const endX = e.changedTouches[0]?.clientX ?? startX;
+              const dx = endX - startX;
+              if (Math.abs(dx) < 40) return;
+              setFeatureBannerIdx((i) =>
+                dx < 0
+                  ? (i + 1) % FEATURE_BANNERS.length
+                  : (i - 1 + FEATURE_BANNERS.length) % FEATURE_BANNERS.length
+              );
+            }}
+          >
+            <div
+              className="flex transition-transform duration-500 ease-out"
+              style={{ transform: `translateX(-${featureBannerIdx * 100}%)` }}
+            >
+              {FEATURE_BANNERS.map((banner) => (
+                <button
+                  key={banner.tab}
+                  type="button"
+                  onClick={() => onNavigate(banner.tab)}
+                  className="feature-banner-slide relative min-w-full shrink-0 overflow-hidden px-4 pb-7 pt-4 text-left"
+                  aria-label={`Open ${banner.title}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="feature-banner-watermark material-symbols-outlined pointer-events-none absolute -bottom-4 right-2 select-none text-[86px] leading-none"
+                  >
+                    {banner.icon}
+                  </span>
+                  <div className="relative flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F0B90B]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#F0B90B]" />
+                        {banner.eyebrow}
+                      </span>
+                      <h3 className="mt-1.5 truncate text-[18px] font-semibold leading-[24px] text-on-surface">
+                        {banner.title}
+                      </h3>
+                      <p className="mt-0.5 line-clamp-2 text-[12px] leading-[17px] text-on-surface-variant">
+                        {banner.subtitle}
+                      </p>
+                      <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#F0B90B]">
+                        Explore
+                        <span className="material-symbols-outlined text-[14px] leading-none">arrow_forward</span>
+                      </span>
+                    </div>
+                    <span className="feature-banner-icon flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl">
+                      <span className="material-symbols-outlined text-[32px] leading-none">{banner.icon}</span>
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="absolute bottom-2.5 left-4 flex items-center gap-1.5">
+              {FEATURE_BANNERS.map((banner, idx) => (
+                <button
+                  key={`dot-${banner.tab}`}
+                  type="button"
+                  onClick={() => setFeatureBannerIdx(idx)}
+                  aria-label={`Show ${banner.title} banner`}
+                  aria-current={idx === featureBannerIdx}
+                  className={`feature-dot ${idx === featureBannerIdx ? 'feature-dot-active' : ''}`}
+                />
+              ))}
+            </div>
+            <span className="pointer-events-none absolute bottom-2.5 right-4 text-[10px] font-medium tabular-nums text-on-surface-variant/80">
+              {featureBannerIdx + 1}/{FEATURE_BANNERS.length}
+            </span>
           </div>
         </section>
 

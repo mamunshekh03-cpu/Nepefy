@@ -628,6 +628,43 @@ div.black-theme-card {
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
+/* Mobile Home: auto-sliding feature banner under Active Investments. */
+.feature-banner-slide {
+  background-color: #0d0d10;
+  background-image:
+    radial-gradient(circle at 88% 18%, rgba(240, 185, 11, 0.16), transparent 42%),
+    linear-gradient(125deg, #17140a 0%, #0f0f13 48%, #0a0a0d 100%);
+}
+
+.feature-banner-icon {
+  background: linear-gradient(145deg, rgba(240, 185, 11, 0.18), rgba(240, 185, 11, 0.04));
+  border: 1px solid rgba(240, 185, 11, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+.feature-banner-slide .feature-banner-icon .material-symbols-outlined {
+  color: #F0B90B;
+}
+
+.feature-banner-slide .feature-banner-watermark {
+  color: rgba(255, 255, 255, 0.045);
+}
+
+.feature-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.feature-dot-active {
+  width: 16px;
+  background: #F0B90B;
+}
+
 /* ===========================================================================
    Mobile-only AMOLED refinement
    - Slightly lifted charcoal surfaces (less harsh than pure #000) while the
