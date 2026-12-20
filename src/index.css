@@ -14,6 +14,32 @@
   src: url('/fonts/material-symbols-outlined.woff2') format('woff2');
 }
 
+/* Inter (variable, Latin) is self-hosted and scoped to the desktop dashboard
+   via .dashboard-font so the mobile UI keeps its system-font look. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+}
+
+.dashboard-font {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Desktop dashboard "portfolio card" visual: warm copper gradient matching the
+   dashboard accent, used for the hero card and its mini variant. */
+.portfolio-card {
+  background-image:
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, 0.22), transparent 45%),
+    linear-gradient(135deg, #fb8b4c 0%, #e8641f 48%, #a8380e 100%);
+  box-shadow:
+    0 20px 44px -18px rgba(249, 115, 22, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
 /* ---------------------------------------------------------------------------
    Stitch design tokens (Material-3 style dark exchange palette).
    Additive only: these introduce new named utilities (bg-surface, text-primary,
