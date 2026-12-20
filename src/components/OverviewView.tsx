@@ -208,7 +208,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const [showAllMobileMarkets, setShowAllMobileMarkets] = useState(false);
   const [featureBannerIdx, setFeatureBannerIdx] = useState(0);
   const featureBannerTouchX = useRef<number | null>(null);
-  const [overviewTab, setOverviewTab] = useState<'LEDGER' | 'MARKETS' | 'HOLDINGS' | 'STAKING'>('LEDGER');
+  const [overviewTab, setOverviewTab] = useState<'MARKETS' | 'HOLDINGS' | 'STAKING'>('MARKETS');
   const [copiedRef, setCopiedRef] = useState(false);
   const [utcNowMs, setUtcNowMs] = useState(() => Date.now());
   const chartWrapRef = useRef<HTMLDivElement | null>(null);
@@ -1096,143 +1096,990 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </section>
       </div>
 
-      {/* DESKTOP OVERVIEW (>= 1024px): DASHBOARD */}
-      <div
-        className="dashboard-font relative hidden text-[#F4F4F5] lg:block"
-        style={{
-          backgroundImage:
-            'radial-gradient(900px 420px at 88% -6%, rgba(249,115,22,0.09), transparent 62%), radial-gradient(700px 360px at 4% 8%, rgba(249,115,22,0.045), transparent 60%)',
-        }}
-      >
-        {/* Page header */}
-        <section className="flex flex-wrap items-end justify-between gap-4 px-1">
+      {/* DESKTOP OVERVIEW (>= 1024px): PORTFOLIO COMMAND CENTER */}
+      <div className="hidden lg:block space-y-5">
+        {/* Command Header Bar */}
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] px-5 py-3.5">
           <div className="min-w-0">
-            <h1 className="text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#F4F4F5]">Dashboard</h1>
-            <p className="mt-1 text-[13px] leading-[18px] text-[#9CA0A8]">
-              Take full control of your finances — track, manage and grow your USDT.
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-[24px] leading-[32px] font-bold tracking-tight text-on-surface">Portfolio Overview</h1>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border border-[#262626] bg-[#171717] px-2.5 py-0.5 text-[11px] leading-[14px] font-medium ${
+                  isVerified ? 'text-secondary' : 'text-primary'
+                }`}
+              >
+                <ShieldCheck className="h-3 w-3 shrink-0" />
+                {isVerified ? 'KYC Verified' : 'KYC Pending'}
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border border-[#262626] bg-[#171717] px-2.5 py-0.5 text-[11px] leading-[14px] font-medium ${
+                  user.two_fa_enabled ? 'text-primary' : 'text-on-surface-variant'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[13px] leading-none">lock</span>
+                {user.two_fa_enabled ? '2FA Active' : '2FA Off'}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyId}
+                title="Copy Account ID"
+                className="inline-flex items-center gap-1 rounded-full border border-[#262626] bg-[#171717] px-2.5 py-0.5 text-[11px] leading-[14px] font-medium text-on-surface-variant transition-colors hover:text-on-surface"
+              >
+                <span className="font-mono-tabular">UID {accountId}</span>
+                {copiedId ? <Check className="h-3 w-3 text-[#3FE397]" /> : <Copy className="h-3 w-3" />}
+              </button>
+            </div>
+            <p className="mt-0.5 text-[12px] leading-[16px] text-on-surface-variant">
+              Real-time asset valuation, yield performance, custody allocation, and market execution
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-4">
-            <span className="hidden items-center gap-2 text-[12px] text-[#9CA0A8] xl:inline-flex">
-              <span className="h-2 w-2 rounded-full bg-[#4ADE80] shadow-[0_0_10px_rgba(74,222,128,0.7)]" />
-              Live · UTC {utcClock}
-            </span>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="mr-1 hidden items-center gap-2 text-[11px] leading-[14px] font-medium text-on-surface-variant xl:inline-flex">
+              <span className="h-2 w-2 rounded-full bg-secondary" />
+              Mainnet Operational
+              <span className="text-[#262626]">•</span>
+              <span className="font-mono-tabular text-on-surface">UTC {utcClock}</span>
+            </div>
             <button
               type="button"
               onClick={() => onNavigate('funding')}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-[#F97316]/60 bg-[#F97316]/[0.07] px-5 text-[13px] font-medium text-[#FB923C] transition-colors hover:bg-[#F97316]/15"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#F0B90B] px-4 text-[12px] font-bold text-[#000000] transition-colors hover:bg-[#FFD87F]"
             >
-              <ArrowDownToLine className="h-4 w-4" />
-              New transfer
+              <ArrowDownToLine className="h-4 w-4 shrink-0" />
+              Deposit
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('funding')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#262626] bg-[#171717] px-3.5 text-[12px] font-medium text-on-surface transition-colors hover:bg-[#262626]"
+            >
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-primary" />
+              Withdraw
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('p2p')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#262626] bg-[#171717] px-3.5 text-[12px] font-medium text-on-surface transition-colors hover:bg-[#262626]"
+            >
+              <ArrowLeftRight className="h-4 w-4 shrink-0 text-secondary" />
+              P2P Express
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('spot')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#262626] bg-[#171717] px-3.5 text-[12px] font-medium text-on-surface transition-colors hover:bg-[#262626]"
+            >
+              <TrendingUp className="h-4 w-4 shrink-0 text-primary" />
+              Spot Trading
             </button>
           </div>
         </section>
 
         {claimMessage && (
-          <div className="mt-4 flex items-center justify-between rounded-xl border border-[#4ADE80]/25 bg-[#4ADE80]/10 px-4 py-3 text-[12px] text-[#4ADE80]">
+          <div className="flex items-center justify-between rounded-xl border border-[#3FE397]/30 bg-[#3FE397]/10 px-4 py-3 text-xs text-[#3FE397]">
             <span>{claimMessage}</span>
-            <button onClick={() => setClaimMessage(null)} className="font-semibold text-[#E4E4E7] hover:underline">
+            <button onClick={() => setClaimMessage(null)} className="font-semibold text-[#E2E2EA] hover:underline">
               Dismiss
             </button>
           </div>
         )}
 
-        <div className="mt-5 grid grid-cols-12 items-start gap-5">
-          {/* LEFT RAIL */}
-          <div className="col-span-4 flex flex-col gap-5">
-            {/* Portfolio card */}
-            <section className="rounded-2xl border border-[#26262A] bg-[#141416] p-5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[18px] font-medium text-[#F4F4F5]">My portfolio</h2>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('funding')}
-                  className="rounded-lg border border-[#2E2E33] bg-[#1B1B1E] px-3.5 py-1.5 text-[12px] font-medium text-[#D4D4D8] transition-colors hover:bg-[#26262A]"
-                >
-                  Manage
-                </button>
-              </div>
-
-              <div className="portfolio-card relative mt-4 overflow-hidden rounded-2xl p-4 text-white">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/10 blur-2xl"
-                />
-                <div className="relative">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[15px] font-bold tracking-[0.16em]">NEPEFY</span>
-                      <span className="rounded bg-white/20 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]">
-                        {isVerified ? 'Verified' : 'Basic'}
-                      </span>
-                    </div>
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      className="h-5 w-5 rotate-90 text-white/85"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                    >
-                      <path d="M6 9a9 9 0 0 1 9 9" />
-                      <path d="M6 14a4 4 0 0 1 4 4" />
-                      <circle cx="6" cy="19" r="1" fill="currentColor" stroke="none" />
-                    </svg>
-                  </div>
-
-                  <div className="mt-9 text-[16px] font-semibold tracking-[0.18em] tabular-nums">
-                    •••• •••• •••• {accountId.slice(-4).toUpperCase()}
-                  </div>
-
-                  <div className="mt-4 flex items-end justify-between gap-3">
-                    <div>
-                      <div className="text-[8px] uppercase tracking-[0.16em] text-white/70">Member since</div>
-                      <div className="text-[12px] font-semibold">
-                        {Number.isFinite(Date.parse(user.created_at))
-                          ? new Date(user.created_at).getFullYear()
-                          : '—'}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[8px] uppercase tracking-[0.16em] text-white/70">UID</div>
-                      <div className="text-[12px] font-semibold tabular-nums">{user.uid || accountId}</div>
-                    </div>
-                    <div className="flex items-center">
-                      <span className="h-5 w-5 rounded-full bg-white/85" />
-                      <span className="-ml-2.5 h-5 w-5 rounded-full bg-white/40" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="min-w-0">
-                  <div className="text-[11px] text-[#9CA0A8]">Balance</div>
-                  <div className="mt-0.5 truncate text-[16px] font-semibold tabular-nums text-[#F4F4F5]">
-                    {maskBalance(`$${formatUsd(totalEquity)}`)}
-                  </div>
-                </div>
-                <div className="min-w-0 text-right">
-                  <div className="text-[11px] text-[#9CA0A8]">Currency</div>
-                  <div className="mt-0.5 text-[16px] font-semibold text-[#F4F4F5]">USDT</div>
-                </div>
-              </div>
-
+        {/* ROW 1: Balance & Custody (5) + Portfolio Performance (4) + Active Vaults (3) */}
+        <section className="grid grid-cols-12 items-stretch gap-5">
+          {/* My portfolio + custody + allocation */}
+          <div className="col-span-5 flex flex-col justify-between gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[18px] leading-[24px] font-medium text-on-surface">My portfolio</h2>
               <button
                 type="button"
                 onClick={() => onNavigate('funding')}
-                className="mt-3 h-11 w-full rounded-xl border border-[#2E2E33] bg-[#1B1B1E] text-[13px] font-medium text-[#F97316] transition-colors hover:bg-[#222226]"
+                className="rounded-lg border border-[#2E2E33] bg-[#1B1B1E] px-3.5 py-1.5 text-[12px] font-medium text-[#D4D4D8] transition-colors hover:bg-[#26262A]"
               >
-                Deposit funds
+                Manage
               </button>
+            </div>
 
-              <div className="mt-3 grid grid-cols-3 gap-2.5 border-t border-[#26262A] pt-4">
+            <div className="portfolio-card relative overflow-hidden rounded-2xl p-3.5 text-white">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/10 blur-2xl"
+              />
+              <div className="relative">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[14px] font-bold tracking-[0.16em]">NEPEFY</span>
+                    <span className="rounded bg-white/20 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]">
+                      {isVerified ? 'Verified' : 'Basic'}
+                    </span>
+                  </div>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5 rotate-90 text-white/85"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  >
+                    <path d="M6 9a9 9 0 0 1 9 9" />
+                    <path d="M6 14a4 4 0 0 1 4 4" />
+                    <circle cx="6" cy="19" r="1" fill="currentColor" stroke="none" />
+                  </svg>
+                </div>
+
+                <div className="mt-6 text-[15px] font-semibold tracking-[0.18em] tabular-nums">
+                  •••• •••• •••• {accountId.slice(-4).toUpperCase()}
+                </div>
+
+                <div className="mt-3.5 flex items-end justify-between gap-3">
+                  <div>
+                    <div className="text-[8px] uppercase tracking-[0.16em] text-white/70">Member since</div>
+                    <div className="text-[12px] font-semibold">
+                      {Number.isFinite(Date.parse(user.created_at)) ? new Date(user.created_at).getFullYear() : '—'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[8px] uppercase tracking-[0.16em] text-white/70">UID</div>
+                    <div className="text-[12px] font-semibold tabular-nums">{user.uid || accountId}</div>
+                  </div>
+                  <div className="flex items-center">
+                    <span className="h-5 w-5 rounded-full bg-white/85" />
+                    <span className="-ml-2.5 h-5 w-5 rounded-full bg-white/40" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-[11px] text-[#9CA0A8]">
+                  Balance
+                  <button
+                    type="button"
+                    onClick={() => setHideBalance((v) => !v)}
+                    aria-label={hideBalance ? 'Show balances' : 'Hide balances'}
+                    title={hideBalance ? 'Show balances' : 'Hide balances'}
+                    className="rounded p-0.5 transition-colors hover:text-on-surface"
+                  >
+                    {hideBalance ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                  </button>
+                </div>
+                <div className="mt-0.5 truncate text-[16px] font-semibold tabular-nums text-on-surface">
+                  {maskBalance(`$${formatUsd(totalEquity)}`)}
+                </div>
+                <div className="truncate text-[10px] text-[#6B6F76]">
+                  {btcEquivalent > 0
+                    ? `≈ ${hideBalance ? '••••' : `${btcEquivalent.toFixed(6)} BTC`}`
+                    : '≈ 0 BTC'}
+                  {!hideBalance && countryShortCode !== 'USD' && (
+                    <>
+                      {' · '}
+                      {formatFiatAmount(
+                        totalEquity *
+                          (countryShortCode === 'BDT'
+                            ? usdtBdtRate
+                            : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
+                        countryShortCode
+                      )}{' '}
+                      {countryShortCode}
+                    </>
+                  )}
+                </div>
+              </div>
+              <div className="min-w-0 text-right">
+                <div className="text-[11px] text-[#9CA0A8]">Currency</div>
+                <div className="mt-0.5 text-[16px] font-semibold text-on-surface">USDT</div>
+                <div className="truncate text-[10px] text-[#6B6F76]">1 USDT = 1 USD</div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] leading-[14px] text-on-surface-variant font-mono-tabular">
+              <span
+                className={`inline-flex items-center gap-1 font-semibold ${
+                  livePnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                }`}
+              >
+                {livePnl >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                Live PnL{' '}
+                {hideBalance ? '••••' : `${formatSignedUsd(livePnl)} (${livePnlPct >= 0 ? '+' : ''}${livePnlPct.toFixed(2)}%)`}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                Daily
+                <strong className={`font-semibold ${stakingProfitToday >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
+                  {hideBalance ? '••••' : formatSignedUsd(stakingProfitToday)}
+                </strong>
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('funding')}
+              className="h-10 w-full rounded-xl border border-[#2E2E33] bg-[#1B1B1E] text-[13px] font-medium text-[#F97316] transition-colors hover:bg-[#222226]"
+            >
+              Deposit funds
+            </button>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              {(
+                [
+                  { label: 'Rewards', icon: Gift, tab: 'rewards' as string | null },
+                  { label: 'Referral', icon: Users, tab: 'referrals' as string | null },
+                  { label: 'History', icon: Layers, tab: null as string | null },
+                ] as const
+              ).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() =>
+                      item.tab
+                        ? onNavigate(item.tab)
+                        : document.getElementById('overview-ledger')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    }
+                    className="flex flex-col items-center gap-1 rounded-xl border border-[#2A2A2E] bg-[#1A1A1D] py-2.5 text-[#FB923C] transition-colors hover:border-[#F97316]/50 hover:bg-[#1F1F23]"
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span className="text-[11px] font-medium text-[#D4D4D8]">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Custody accounts */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#171717] px-3 py-2">
+                <div className="min-w-0">
+                  <div className="truncate text-[11px] leading-[14px] text-on-surface-variant">Main (USDT)</div>
+                  <div className="mt-0.5 truncate text-[16px] leading-[22px] font-semibold text-on-surface font-mono-tabular">
+                    {maskBalance(`$${formatUsd(user.main_balance)}`)}
+                  </div>
+                </div>
+                <span className="shrink-0 text-[11px] leading-[14px] font-semibold text-primary">
+                  {shareOfEquity(user.main_balance).toFixed(0)}%
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#171717] px-3 py-2">
+                <div className="min-w-0">
+                  <div className="truncate text-[11px] leading-[14px] text-on-surface-variant">Spot Holdings</div>
+                  <div className="mt-0.5 truncate text-[16px] leading-[22px] font-semibold text-on-surface font-mono-tabular">
+                    {maskBalance(`$${formatUsd(spotValue)}`)}
+                  </div>
+                </div>
+                <span className="shrink-0 text-[11px] leading-[14px] font-semibold text-primary">
+                  {shareOfEquity(spotValue).toFixed(0)}%
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#171717] px-3 py-2">
+                <div className="min-w-0">
+                  <div className="truncate text-[11px] leading-[14px] text-on-surface-variant">Fixed Plan &amp; Profit</div>
+                  <div className="mt-0.5 truncate text-[16px] leading-[22px] font-semibold text-[#3FE397] font-mono-tabular">
+                    {maskBalance(`$${formatUsd(activeStakedPrincipal + Number(user.profit_balance || 0))}`)}
+                  </div>
+                </div>
+                <span className="shrink-0 text-[11px] leading-[14px] font-semibold text-[#3FE397]">
+                  {shareOfEquity(activeStakedPrincipal + Number(user.profit_balance || 0)).toFixed(0)}%
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#171717] px-3 py-2">
+                <div className="min-w-0">
+                  <div className="truncate text-[11px] leading-[14px] text-on-surface-variant">Claimable</div>
+                  <div className="mt-0.5 truncate text-[16px] leading-[22px] font-semibold text-primary font-mono-tabular">
+                    {maskBalance(`$${formatUsd(user.claimable_balance)}`)}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleClaim}
+                  disabled={claiming || user.claimable_balance <= 0}
+                  className="inline-flex h-6 shrink-0 items-center gap-1 rounded bg-[#F0B90B] px-2 text-[11px] font-bold text-[#000000] transition-colors hover:bg-[#FFD87F] disabled:bg-[#262626] disabled:text-[#9B8F79]"
+                >
+                  {claiming ? '...' : 'Claim'}
+                </button>
+              </div>
+            </div>
+
+            {/* Allocation bar + escrow strip */}
+            <div className="space-y-2 pt-1">
+              <div className="flex h-2 w-full overflow-hidden rounded-full bg-black/60">
+                {allocationItems.map((it) =>
+                  it.pct > 0.5 ? (
+                    <div
+                      key={it.key}
+                      className={`${it.barClass} h-full transition-all duration-300`}
+                      style={{ width: `${it.pct}%` }}
+                    />
+                  ) : null
+                )}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] leading-[14px] text-on-surface-variant">
+                <span>
+                  Active Plans: <strong className="font-semibold text-on-surface">{activeStakingPlans} Vaults</strong>
+                </span>
+                <span>
+                  Escrow Hold: <strong className="font-semibold text-on-surface">{maskBalance(`$${formatUsd(user.locked_balance)}`)}</strong>
+                </span>
+                <span>
+                  Referral Earned:{' '}
+                  <strong className="font-semibold text-[#3FE397]">{hideBalance ? '••••' : `+$${formatUsd(referralEarned)}`}</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Portfolio Performance */}
+          <div className="col-span-4 flex flex-col gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-[16px] leading-[22px] font-semibold text-on-surface">Portfolio Performance</h2>
+                <div
+                  className={`mt-0.5 text-[11px] leading-[14px] font-medium font-mono-tabular ${
+                    chartSeries.periodDelta >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                  }`}
+                >
+                  {chartRange} Change:{' '}
+                  {hideBalance
+                    ? '••••'
+                    : `${formatSignedUsd(chartSeries.periodDelta)} (${chartSeries.periodDelta >= 0 ? '+' : ''}${chartSeries.periodPct.toFixed(1)}%)`}
+                </div>
+              </div>
+              <div className="inline-flex shrink-0 rounded-lg border border-[#262626] bg-black/40 p-0.5">
+                {(['24H', '7D', '30D'] as const).map((range) => (
+                  <button
+                    key={range}
+                    type="button"
+                    onClick={() => {
+                      setChartRange(range);
+                      setHoverPointIdx(null);
+                    }}
+                    className={`rounded px-2 py-1 text-[11px] font-semibold transition-colors ${
+                      chartRange === range
+                        ? 'bg-[#F0B90B] text-[#000000]'
+                        : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                    }`}
+                  >
+                    {range}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div ref={chartWrapRef} className="w-full min-w-0 flex-1">
+              {(() => {
+                const w = Math.max(320, chartWidth);
+                const h = 140;
+                const yAxisPad = 52;
+                const padLeft = 4;
+                const padRight = w - yAxisPad;
+                const padTop = 12;
+                const padBottom = 14;
+                const pts = chartSeries.points;
+                const rawSpan = chartSeries.maxVal - chartSeries.minVal;
+                const span = rawSpan > 0.01 ? rawSpan : Math.max(10, chartSeries.maxVal * 0.1 || 10);
+                const yLow = Math.max(0, chartSeries.minVal - span * 0.08);
+                const yHigh = chartSeries.maxVal + span * 0.1;
+                const yMid = (yLow + yHigh) / 2;
+                const strokeColor = chartSeries.periodDelta >= 0 ? '#3FE397' : '#ff3b3b';
+
+                const coords = pts.map((p, idx) => {
+                  const x =
+                    pts.length <= 1
+                      ? (padLeft + padRight) / 2
+                      : padLeft + (idx / (pts.length - 1)) * (padRight - padLeft);
+                  const y =
+                    padTop +
+                    (1 - (p.value - yLow) / Math.max(1e-6, yHigh - yLow)) * (h - padTop - padBottom);
+                  return { ...p, x, y };
+                });
+
+                const linePath = coords
+                  .map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
+                  .join(' ');
+                const areaPath =
+                  coords.length > 0
+                    ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(h - padBottom).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(h - padBottom).toFixed(1)} Z`
+                    : '';
+
+                const hoveredPt = hoverPointIdx !== null && coords[hoverPointIdx] ? coords[hoverPointIdx] : null;
+                const activePt = hoveredPt || coords[coords.length - 1];
+                const yTicks = [
+                  { val: yHigh, y: padTop },
+                  { val: yMid, y: padTop + (h - padTop - padBottom) / 2 },
+                  { val: yLow, y: h - padBottom },
+                ];
+                const formatCompactUsd = (v: number) =>
+                  v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${v.toFixed(0)}`;
+
+                return (
+                  <div className="relative space-y-1.5">
+                    {hoveredPt && (
+                      <div
+                        className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#262626] bg-[#171717] px-2.5 py-1 text-xs font-mono-tabular text-[#E2E2EA] shadow-md"
+                        style={{
+                          left: `${Math.min(Math.max((hoveredPt.x / w) * 100, 12), 82)}%`,
+                        }}
+                      >
+                        <span className="mr-1.5 text-[#9B8F79]">{hoveredPt.label}</span>
+                        <span className="font-bold">
+                          {hideBalance ? '••••' : `$${formatUsd(hoveredPt.value)}`}
+                        </span>
+                      </div>
+                    )}
+                    <svg
+                      viewBox={`0 0 ${w} ${h}`}
+                      width={w}
+                      height={h}
+                      className="block h-[140px] w-full overflow-visible"
+                      onMouseLeave={() => setHoverPointIdx(null)}
+                    >
+                      <defs>
+                        <linearGradient id="overview-equity-grad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={strokeColor} stopOpacity="0.28" />
+                          <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0" />
+                        </linearGradient>
+                      </defs>
+
+                      {yTicks.map((tk, i) => (
+                        <g key={i}>
+                          <line
+                            x1={padLeft}
+                            y1={tk.y}
+                            x2={padRight}
+                            y2={tk.y}
+                            stroke={i === yTicks.length - 1 ? '#262626' : '#171717'}
+                            strokeDasharray={i === yTicks.length - 1 ? undefined : '3 3'}
+                            strokeWidth="1"
+                          />
+                          <text
+                            x={w}
+                            y={tk.y + 3}
+                            textAnchor="end"
+                            className="fill-[#9B8F79] text-xs font-mono-tabular"
+                          >
+                            {hideBalance ? '•••' : formatCompactUsd(tk.val)}
+                          </text>
+                        </g>
+                      ))}
+
+                      {hoveredPt && (
+                        <line
+                          x1={hoveredPt.x}
+                          y1={padTop}
+                          x2={hoveredPt.x}
+                          y2={h - padBottom}
+                          stroke="#9B8F79"
+                          strokeDasharray="2 2"
+                          strokeWidth="1"
+                        />
+                      )}
+
+                      {areaPath && <path d={areaPath} fill="url(#overview-equity-grad)" />}
+                      {linePath && (
+                        <path
+                          d={linePath}
+                          fill="none"
+                          stroke={strokeColor}
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      )}
+
+                      {activePt && (
+                        <circle cx={activePt.x} cy={activePt.y} r="4" fill={strokeColor} stroke="#0a0a0a" strokeWidth="2" />
+                      )}
+
+                      {coords.map((c, idx) => (
+                        <rect
+                          key={c.key}
+                          x={c.x - (padRight - padLeft) / Math.max(2, coords.length * 2)}
+                          y={0}
+                          width={(padRight - padLeft) / Math.max(1, coords.length)}
+                          height={h}
+                          fill="transparent"
+                          className="cursor-crosshair"
+                          onMouseEnter={() => setHoverPointIdx(idx)}
+                        />
+                      ))}
+                    </svg>
+
+                    <div
+                      className="flex items-center justify-between text-[11px] font-mono-tabular text-[#9B8F79]"
+                      style={{ paddingRight: '52px' }}
+                    >
+                      <span>{pts[0]?.label}</span>
+                      <span>
+                        High {hideBalance ? '••••' : `$${formatUsd(chartSeries.maxVal)}`} · Low{' '}
+                        {hideBalance ? '••••' : `$${formatUsd(chartSeries.minVal)}`}
+                      </span>
+                      <span>{pts[pts.length - 1]?.label}</span>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 border-t border-[#262626] pt-2.5">
+              <div>
+                <div className="text-[10px] leading-[14px] text-on-surface-variant">Unrealized PnL</div>
+                <div
+                  className={`mt-0.5 text-[12px] leading-[16px] font-semibold font-mono-tabular ${
+                    unrealizedPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                  }`}
+                >
+                  {hideBalance ? '••••' : formatSignedUsd(unrealizedPnl)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] leading-[14px] text-on-surface-variant">Realized Today</div>
+                <div
+                  className={`mt-0.5 text-[12px] leading-[16px] font-semibold font-mono-tabular ${
+                    cleanRealizedTodayPnl >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                  }`}
+                >
+                  {hideBalance ? '••••' : formatSignedUsd(cleanRealizedTodayPnl)}
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-[10px] leading-[14px] text-on-surface-variant">Spot Value</div>
+                <div className="mt-0.5 text-[12px] leading-[16px] font-semibold text-on-surface font-mono-tabular">
+                  {maskBalance(`$${formatUsd(spotValue)}`)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Active Vaults */}
+          <div className="col-span-3 flex flex-col justify-between gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[16px] leading-[22px] font-semibold text-on-surface">Active Vaults</h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('staking')}
+                className="whitespace-nowrap text-[11px] font-semibold text-primary transition-colors hover:text-primary-fixed"
+              >
+                Manage →
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {activeStakingPositions.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-[#262626] bg-[#171717] px-3 py-4 text-center">
+                  <p className="text-[11px] leading-[14px] text-on-surface-variant">No active vaults yet.</p>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('staking')}
+                    className="mt-2 h-7 rounded-md bg-[#F0B90B] px-2.5 text-[11px] font-bold text-[#000000] transition-colors hover:bg-[#FFD87F]"
+                  >
+                    Start Fixed Plan
+                  </button>
+                </div>
+              ) : (
+                activeStakingPositions.slice(0, 2).map((p, i) => {
+                  const startMs = Date.parse(p.created_at);
+                  const endMs = p.maturity_date
+                    ? Date.parse(p.maturity_date)
+                    : startMs + p.duration_months * 30 * 86400000;
+                  const totalDays =
+                    Number.isFinite(startMs) && Number.isFinite(endMs) && endMs > startMs
+                      ? Math.max(1, Math.round((endMs - startMs) / 86400000))
+                      : p.duration_months * 30;
+                  const elapsedDays =
+                    Number.isFinite(startMs) && Number.isFinite(endMs) && endMs > startMs
+                      ? Math.min(totalDays, Math.max(0, Math.floor((utcNowMs - startMs) / 86400000)))
+                      : 0;
+                  const pct = totalDays > 0 ? Math.min(100, (elapsedDays / totalDays) * 100) : 0;
+                  return (
+                    <div key={p.id} className="space-y-1.5 rounded-lg border border-[#262626] bg-[#171717] p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-[12px] leading-[16px] font-semibold text-on-surface">
+                          {p.duration_months} Months Vault
+                        </span>
+                        <span
+                          className={`shrink-0 font-mono-tabular text-[11px] leading-[14px] font-semibold ${
+                            i === 0 ? 'text-[#3FE397]' : 'text-[#F0B90B]'
+                          }`}
+                        >
+                          +{p.annual_roi_pct.toFixed(1)}% APY
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[11px] leading-[14px] text-on-surface-variant font-mono-tabular">
+                        <span>{maskBalance(`$${formatUsd(p.principal_amount)} USDT`)}</span>
+                        <span>
+                          {pct.toFixed(0)}% ({elapsedDays}/{totalDays}d)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/60">
+                        <div
+                          className={`h-full rounded-full ${i === 0 ? 'bg-[#00c77e]' : 'bg-[#F0B90B]'}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="space-y-2 border-t border-[#262626] pt-2">
+              <div className="flex items-center justify-between gap-2 text-[11px] leading-[14px]">
+                <span className="text-on-surface-variant">Next Payout</span>
+                <span className="whitespace-nowrap font-mono-tabular font-semibold text-primary">
+                  {nextPayoutPosition ? formatCountdown(nextPayoutPosition.next_payout_at) : '—'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-black/40 px-3 py-2">
+                <div className="min-w-0">
+                  <div className="text-[10px] leading-[14px] text-on-surface-variant">Invite Code</div>
+                  <div className="truncate text-[12px] leading-[16px] font-semibold text-on-surface font-mono-tabular">
+                    {user.referral_code || accountId}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyRef}
+                  className="h-7 shrink-0 rounded-md bg-[#F0B90B] px-2.5 text-[11px] font-bold text-[#000000] transition-colors hover:bg-[#FFD87F]"
+                >
+                  {copiedRef ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ROW 2: Markets / Holdings / Staking (7) + Recent Activity & Ecosystem (5) */}
+        <section className="grid grid-cols-12 items-stretch gap-5">
+          <div className="col-span-7 flex flex-col overflow-hidden rounded-xl border border-[#262626] bg-[#0d0d0d]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] px-5 py-3.5">
+              <div className="flex flex-wrap items-center gap-2">
                 {(
                   [
-                    { label: 'Rewards', icon: Gift, tab: 'rewards' as string | null },
-                    { label: 'Referral', icon: Users, tab: 'referrals' as string | null },
-                    { label: 'History', icon: Layers, tab: null as string | null },
+                    { key: 'MARKETS', label: `Markets Overview (${Math.min(6, desktopWatchMarkets.length)})` },
+                    { key: 'HOLDINGS', label: `Spot Holdings (${holdings.length})` },
+                    { key: 'STAKING', label: `Fixed Plan Positions (${activeStakingPositions.length})` },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setOverviewTab(tab.key)}
+                    className={`rounded-lg px-3.5 py-1.5 text-[12px] leading-[16px] font-medium transition-colors ${
+                      overviewTab === tab.key
+                        ? 'bg-[#F0B90B] text-[#000000] font-bold'
+                        : 'bg-[#171717] text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('spot')}
+                className="whitespace-nowrap text-[11px] font-semibold text-primary transition-colors hover:text-primary-fixed"
+              >
+                All Markets →
+              </button>
+            </div>
+
+            {overviewTab === 'MARKETS' && (
+              <div className="flex-1 overflow-x-auto">
+                <table className="w-full border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-[#262626] bg-[#111111] text-[11px] leading-[14px] font-medium text-on-surface-variant">
+                      <th className="px-5 py-2.5 text-left">Pair</th>
+                      <th className="px-3 py-2.5 text-right">Last Price</th>
+                      <th className="px-3 py-2.5 text-right">24h Change</th>
+                      <th className="px-3 py-2.5 text-right">24h Volume</th>
+                      <th className="px-5 py-2.5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#262626] font-mono-tabular">
+                    {desktopWatchMarkets.slice(0, 6).map((m) => {
+                      const pDec = getPriceDecimals(m.current_price);
+                      const up = m.change_24h_pct >= 0;
+                      return (
+                        <tr key={m.symbol} className="transition-colors hover:bg-[#171717]/60">
+                          <td className="px-5 py-2.5">
+                            <div className="flex items-center gap-2">
+                              <CryptoIcon symbol={m.base_asset} size="xs" />
+                              <div className="min-w-0 whitespace-nowrap text-[12px] leading-[16px]">
+                                <span className="font-semibold text-on-surface">{m.symbol}</span>{' '}
+                                <span className="font-body-sm text-on-surface-variant">{m.name || m.base_asset}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-2.5 text-right text-[12px] leading-[16px] font-semibold text-on-surface">
+                            ${formatUsd(m.current_price, pDec)}
+                          </td>
+                          <td
+                            className={`whitespace-nowrap px-3 py-2.5 text-right text-[12px] leading-[16px] font-semibold ${
+                              up ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                            }`}
+                          >
+                            {up ? '+' : ''}
+                            {m.change_24h_pct.toFixed(2)}%
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-2.5 text-right text-[12px] leading-[16px] text-on-surface-variant">
+                            {formatCompactVolume(m.turnover_24h)}
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-2.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => onNavigate('spot', m.symbol)}
+                              className="rounded-md bg-[#262626] px-3 py-1 text-[11px] leading-[14px] font-semibold text-primary transition-colors hover:bg-[#333333]"
+                            >
+                              Spot Trading
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {desktopWatchMarkets.length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="px-5 py-8 text-center text-[12px] text-on-surface-variant">
+                          No markets available right now.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {overviewTab === 'HOLDINGS' && (
+              <div className="flex-1 overflow-x-auto">
+                {holdings.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center gap-3 px-6 py-10 text-center">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#F0B90B]">
+                      <Coins className="h-5 w-5" />
+                    </div>
+                    <div className="max-w-xs space-y-1">
+                      <div className="text-sm font-semibold text-[#E2E2EA]">No active spot coin holdings</div>
+                      <div className="text-xs text-[#9B8F79]">
+                        Buy BTC, ETH, SOL, or 25+ listed pairs to track live valuation and P&amp;L here.
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('spot', 'BTC/USDT')}
+                      className="h-9 whitespace-nowrap rounded-lg bg-[#F0B90B] px-4 text-xs font-bold text-[#000000] transition-colors hover:bg-[#FFD87F]"
+                    >
+                      Buy First Asset
+                    </button>
+                  </div>
+                ) : (
+                  <table className="w-full border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-[#262626] bg-[#111111] text-[11px] leading-[14px] font-medium text-on-surface-variant">
+                        <th className="px-5 py-2.5">Asset</th>
+                        <th className="px-3 py-2.5 text-right">Quantity</th>
+                        <th className="px-3 py-2.5 text-right">Entry / Mark</th>
+                        <th className="px-3 py-2.5 text-right">Value &amp; PnL</th>
+                        <th className="px-5 py-2.5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#262626] font-mono-tabular text-xs">
+                      {holdings.map((h) => {
+                        const market = marketByAsset.get(h.asset);
+                        const mark = market ? market.current_price : h.avg_entry_price;
+                        const changePct = market ? market.change_24h_pct : 0;
+                        const sym = market ? market.symbol : `${h.asset}/USDT`;
+                        const costBasis = Number((h.quantity * h.avg_entry_price).toFixed(2));
+                        const val = Number((h.quantity * mark).toFixed(2));
+                        const pnlUsd = Number((val - costBasis).toFixed(2));
+                        const pnlPct = costBasis > 0 ? (pnlUsd / costBasis) * 100 : 0;
+
+                        return (
+                          <tr
+                            key={h.asset}
+                            onClick={() => onNavigate('spot', sym)}
+                            className="group cursor-pointer transition-colors hover:bg-[#171717]/70"
+                          >
+                            <td className="px-5 py-3">
+                              <div className="flex items-center gap-2.5">
+                                <CryptoIcon symbol={h.asset} size="sm" />
+                                <div>
+                                  <div className="flex items-center gap-1.5 font-bold text-[#E2E2EA]">
+                                    <span>{h.asset}</span>
+                                    <span
+                                      className={`text-xs font-semibold font-mono-tabular ${
+                                        changePct >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                                      }`}
+                                    >
+                                      {changePct >= 0 ? '+' : ''}
+                                      {changePct.toFixed(2)}%
+                                    </span>
+                                  </div>
+                                  <div className="text-xs text-[#9B8F79]">{market?.name || sym}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-[#E2E2EA]">
+                              {hideBalance ? '••••' : h.quantity.toFixed(getQtyDecimals(mark))}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-3 text-right">
+                              <div className="font-semibold text-[#E2E2EA]">
+                                ${formatUsd(mark, getPriceDecimals(mark))}
+                              </div>
+                              <div className="text-xs text-[#9B8F79]">
+                                Entry ${formatUsd(h.avg_entry_price, getPriceDecimals(h.avg_entry_price))}
+                              </div>
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-3 text-right">
+                              <div className="font-bold text-[#E2E2EA]">{maskBalance(`$${formatUsd(val)}`)}</div>
+                              <div className={`text-xs font-semibold ${pnlUsd >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'}`}>
+                                {hideBalance
+                                  ? '••••'
+                                  : `${formatSignedUsd(pnlUsd)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`}
+                              </div>
+                            </td>
+                            <td className="whitespace-nowrap px-5 py-3 text-right">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F0B90B] group-hover:underline">
+                                <span>Spot Trading</span>
+                                <ChevronRight className="h-3.5 w-3.5" />
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            )}
+
+            {overviewTab === 'STAKING' && (
+              <div className="grid flex-1 grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+                {activeStakingPositions.length === 0 ? (
+                  <div className="col-span-full flex flex-col items-center justify-center gap-2 py-6 text-center">
+                    <p className="text-[12px] leading-[16px] text-on-surface-variant">No active Fixed Plan plans yet.</p>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('staking')}
+                      className="h-8 rounded-lg bg-[#F0B90B] px-3 text-[11px] font-bold text-[#000000] transition-colors hover:bg-[#FFD87F]"
+                    >
+                      Start Fixed Plan
+                    </button>
+                  </div>
+                ) : (
+                  activeStakingPositions.slice(0, 4).map((p) => (
+                    <div key={p.id} className="space-y-2 rounded-xl border border-[#262626] bg-[#171717] p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[14px] leading-[20px] font-semibold text-on-surface">
+                          {p.duration_months} Months Vault
+                        </span>
+                        <span className="shrink-0 rounded bg-[#F0B90B]/15 px-2 py-0.5 text-[11px] leading-[14px] font-semibold text-[#F0B90B]">
+                          {p.annual_roi_pct.toFixed(1)}% APY
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2 text-[12px] leading-[16px] text-on-surface-variant">
+                        <span>Fixed Plan Principal</span>
+                        <span className="whitespace-nowrap font-mono-tabular text-on-surface">
+                          {maskBalance(`$${formatUsd(p.principal_amount)}`)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2 text-[12px] leading-[16px] text-on-surface-variant">
+                        <span>Profit Paid</span>
+                        <span className="whitespace-nowrap font-mono-tabular text-[#3FE397]">
+                          {hideBalance ? '••••' : `+$${formatUsd(p.total_profit_paid || 0)}`}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2 text-[12px] leading-[16px] text-on-surface-variant">
+                        <span>Next Payout</span>
+                        <span className="whitespace-nowrap font-mono-tabular text-primary">
+                          {p.next_payout_at
+                            ? new Date(p.next_payout_at).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                              })
+                            : '—'}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Recent Activity + Ecosystem */}
+          <div className="col-span-5 flex flex-col gap-5">
+            <div className="flex flex-1 flex-col justify-between gap-3 rounded-xl border border-[#262626] bg-[#0d0d0d] p-5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#262626] pb-2.5">
+                <h2 className="text-[16px] leading-[22px] font-semibold text-on-surface">Recent Activity</h2>
+                <button
+                  type="button"
+                  onClick={() =>
+                    document.getElementById('overview-ledger')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="whitespace-nowrap text-[11px] font-semibold text-primary transition-colors hover:text-primary-fixed"
+                >
+                  Full Ledger →
+                </button>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                {recentActivity.length === 0 ? (
+                  <p className="text-[12px] leading-[16px] text-on-surface-variant">
+                    No recent activity yet. Your deposits, trades and payouts will appear here.
+                  </p>
+                ) : (
+                  recentActivity.slice(0, 3).map((e) => {
+                    const amt = Number(e.amount || 0);
+                    const pending = (e.status || 'SUCCESS').toUpperCase() === 'PENDING';
+                    return (
+                      <div
+                        key={e.id}
+                        className="flex items-center justify-between gap-3 rounded-lg border border-[#262626] bg-[#171717] px-3.5 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate text-[12px] leading-[16px] font-semibold text-on-surface">
+                            {recentActivityLabel(e.tx_type)}
+                          </div>
+                          <div className="truncate text-[11px] leading-[14px] text-on-surface-variant font-mono-tabular">
+                            {new Date(e.created_at).toLocaleString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              hour: 'numeric',
+                              minute: '2-digit',
+                            })}
+                          </div>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <div
+                            className={`text-[13px] leading-[18px] font-semibold font-mono-tabular ${
+                              amt >= 0 ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                            }`}
+                          >
+                            {hideBalance ? '••••' : `${amt >= 0 ? '+' : '-'}$${formatUsd(Math.abs(amt))}`}
+                          </div>
+                          <span
+                            className={`text-[10px] leading-[14px] font-semibold ${
+                              pending ? 'text-[#F0B90B]' : 'text-[#3FE397]'
+                            }`}
+                          >
+                            {pending ? 'Pending' : 'Completed'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="grid grid-cols-4 gap-2 border-t border-[#262626] pt-2">
+                {(
+                  [
+                    { label: 'Spot', icon: TrendingUp, tab: 'spot' },
+                    { label: 'Fixed Plan', icon: Layers, tab: 'staking' },
+                    { label: 'Token Launch', icon: Coins, tab: 'presale' },
+                    { label: 'Jackpot', icon: Trophy, tab: 'rewards' },
                   ] as const
                 ).map((item) => {
                   const Icon = item.icon;
@@ -1240,753 +2087,25 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     <button
                       key={item.label}
                       type="button"
-                      onClick={() =>
-                        item.tab
-                          ? onNavigate(item.tab)
-                          : document.getElementById('overview-ledger')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                      }
-                      className="flex flex-col items-center gap-1.5 rounded-xl border border-[#2A2A2E] bg-[#1A1A1D] py-3 text-[#FB923C] transition-colors hover:border-[#F97316]/50 hover:bg-[#1F1F23]"
+                      onClick={() => onNavigate(item.tab)}
+                      className="rounded-lg border border-[#262626] bg-[#171717] px-2 py-2.5 text-center transition-colors hover:border-[#F0B90B]/60"
                     >
-                      <Icon className="h-5 w-5" />
-                      <span className="text-[11px] font-medium text-[#D4D4D8]">{item.label}</span>
+                      <Icon className="mx-auto mb-0.5 h-4 w-4 text-[#F0B90B]" />
+                      <span className="block text-[11px] leading-[14px] text-on-surface">{item.label}</span>
                     </button>
                   );
                 })}
               </div>
-            </section>
-
-            {/* Annual growth target */}
-            <section className="rounded-2xl border border-[#26262A] bg-[#141416] p-5">
-              <h2 className="text-[18px] font-medium text-[#F4F4F5]">Annual growth target</h2>
-              <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-[#26262A]">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#F97316] to-[#FDBA74]"
-                  style={{ width: `${earningSharePct.toFixed(0)}%` }}
-                />
-              </div>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-[#9CA0A8]">
-                <span>Fixed plan allocation</span>
-                <span className="tabular-nums text-[#D4D4D8]">{earningSharePct.toFixed(0)}%</span>
-              </div>
-              <div className="mt-1.5 text-[13px] text-[#F4F4F5]">+{activeStakedWeightedApr.toFixed(1)}% per year</div>
-              <p className="mt-1 text-[11px] text-[#6B6F76]">
-                Based on {activeStakingPositions.length} active fixed plan{activeStakingPositions.length === 1 ? '' : 's'}.
-              </p>
-            </section>
-          </div>
-
-          {/* MAIN AREA */}
-          <div className="col-span-8 grid grid-cols-10 items-start gap-5">
-            {/* Current balance */}
-            <section className="col-span-3 rounded-2xl border border-[#26262A] bg-[#141416] p-5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[18px] font-medium text-[#F4F4F5]">Current balance</h2>
-                <button
-                  type="button"
-                  onClick={() => setHideBalance((v) => !v)}
-                  aria-label={hideBalance ? 'Show balances' : 'Hide balances'}
-                  className="rounded-md p-1 text-[#9CA0A8] transition-colors hover:bg-[#1F1F23] hover:text-[#F4F4F5]"
-                >
-                  {hideBalance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-              <div className="mt-1 text-[11px] text-[#6B6F76]">Total ≈ {maskBalance(`$${formatUsd(totalEquity)}`)} USDT</div>
-
-              <div className="mt-4 space-y-3.5 border-t border-[#26262A] pt-4">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('funding')}
-                  className="flex w-full items-center gap-2.5 text-left"
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#26A17B]/15 text-[#26A17B]">
-                    <span className="material-symbols-outlined text-[15px] leading-none">attach_money</span>
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#E4E4E7]">USDT Cash</span>
-                  <span className="shrink-0 text-right">
-                    <span className="block text-[13px] font-semibold tabular-nums text-[#F4F4F5]">
-                      {maskBalance(`$${formatUsd(cashAndClaimable)}`)}
-                    </span>
-                    <span
-                      className={`block text-[11px] tabular-nums ${
-                        todayPnlPct >= 0 ? 'text-[#4ADE80]' : 'text-[#F87171]'
-                      }`}
-                    >
-                      {todayPnlPct >= 0 ? '+' : ''}
-                      {todayPnlPct.toFixed(2)}% {todayPnlPct >= 0 ? '↗' : '↘'}
-                    </span>
-                  </span>
-                </button>
-
-                {holdings.slice(0, 3).map((h) => {
-                  const market = marketByAsset.get(h.asset);
-                  const mark = market ? market.current_price : h.avg_entry_price;
-                  const val = h.quantity * mark;
-                  const chg = market ? market.change_24h_pct : 0;
-                  return (
-                    <button
-                      key={h.asset}
-                      type="button"
-                      onClick={() => onNavigate('spot', market?.symbol || `${h.asset}/USDT`)}
-                      className="flex w-full items-center gap-2.5 text-left"
-                    >
-                      <CryptoIcon symbol={h.asset} size="xs" />
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#E4E4E7]">{h.asset}</span>
-                      <span className="shrink-0 text-right">
-                        <span className="block text-[13px] font-semibold tabular-nums text-[#F4F4F5]">
-                          {maskBalance(`$${formatUsd(val)}`)}
-                        </span>
-                        <span
-                          className={`block text-[11px] tabular-nums ${
-                            chg >= 0 ? 'text-[#4ADE80]' : 'text-[#F87171]'
-                          }`}
-                        >
-                          {chg >= 0 ? '+' : ''}
-                          {chg.toFixed(2)}% {chg >= 0 ? '↗' : '↘'}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate('staking')}
-                  className="flex w-full items-center gap-2.5 text-left"
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F97316]/15 text-[#FB923C]">
-                    <Layers className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#E4E4E7]">
-                    Fixed Plans
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <span className="block text-[13px] font-semibold tabular-nums text-[#F4F4F5]">
-                      {maskBalance(`$${formatUsd(activeStakedPrincipal)}`)}
-                    </span>
-                    <span className="block text-[11px] tabular-nums text-[#4ADE80]">
-                      +{activeStakedWeightedApr.toFixed(1)}% APY
-                    </span>
-                  </span>
-                </button>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#26262A] pt-3 text-[11px] text-[#6B6F76]">
-                <span>{activeStakingPlans} plans · {openPositionCount} positions</span>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('spot')}
-                  className="inline-flex items-center gap-0.5 text-[#FB923C] transition-colors hover:text-[#FDBA74]"
-                >
-                  Trade
-                  <ChevronRight className="h-3 w-3" />
-                </button>
-              </div>
-            </section>
-
-            {/* Income chart */}
-            <section className="col-span-4 rounded-2xl border border-[#26262A] bg-[#141416] p-5">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <h2 className="text-[18px] font-medium text-[#F4F4F5]">Income</h2>
-                  <div
-                    className={`mt-1 text-[12px] font-medium tabular-nums ${
-                      chartSeries.periodDelta >= 0 ? 'text-[#4ADE80]' : 'text-[#F87171]'
-                    }`}
-                  >
-                    {chartRange} ·{' '}
-                    {hideBalance
-                      ? '••••'
-                      : `${formatSignedUsd(chartSeries.periodDelta)} (${chartSeries.periodDelta >= 0 ? '+' : ''}${chartSeries.periodPct.toFixed(1)}%)`}
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-3">
-                  {(['24H', '7D', '30D'] as const).map((range) => (
-                    <button
-                      key={range}
-                      type="button"
-                      onClick={() => {
-                        setChartRange(range);
-                        setHoverPointIdx(null);
-                      }}
-                      className={`relative pb-1 text-[12px] transition-colors ${
-                        chartRange === range
-                          ? 'font-semibold text-[#F4F4F5]'
-                          : 'text-[#6B6F76] hover:text-[#D4D4D8]'
-                      }`}
-                    >
-                      {range}
-                      {chartRange === range && (
-                        <span className="absolute -bottom-0.5 left-0 right-0 h-[2px] rounded-full bg-[#F97316]" />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div ref={chartWrapRef} className="mt-4 w-full min-w-0">
-                {(() => {
-                  const w = Math.max(260, chartWidth);
-                  const h = 118;
-                  const yAxisPad = 46;
-                  const padLeft = 2;
-                  const padRight = w - yAxisPad;
-                  const padTop = 10;
-                  const padBottom = 10;
-                  const pts = chartSeries.points;
-                  const rawSpan = chartSeries.maxVal - chartSeries.minVal;
-                  const span = rawSpan > 0.01 ? rawSpan : Math.max(10, chartSeries.maxVal * 0.1 || 10);
-                  const yLow = Math.max(0, chartSeries.minVal - span * 0.08);
-                  const yHigh = chartSeries.maxVal + span * 0.1;
-                  const yMid = (yLow + yHigh) / 2;
-                  const strokeColor = chartSeries.periodDelta >= 0 ? '#FB923C' : '#F87171';
-
-                  const coords = pts.map((p, idx) => {
-                    const x =
-                      pts.length <= 1
-                        ? (padLeft + padRight) / 2
-                        : padLeft + (idx / (pts.length - 1)) * (padRight - padLeft);
-                    const y =
-                      padTop +
-                      (1 - (p.value - yLow) / Math.max(1e-6, yHigh - yLow)) * (h - padTop - padBottom);
-                    return { ...p, x, y };
-                  });
-
-                  const linePath = coords
-                    .map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
-                    .join(' ');
-                  const areaPath =
-                    coords.length > 0
-                      ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(h - padBottom).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(h - padBottom).toFixed(1)} Z`
-                      : '';
-
-                  const hoveredPt = hoverPointIdx !== null && coords[hoverPointIdx] ? coords[hoverPointIdx] : null;
-                  const activePt = hoveredPt || coords[coords.length - 1];
-                  const yTicks = [
-                    { val: yHigh, y: padTop },
-                    { val: yMid, y: padTop + (h - padTop - padBottom) / 2 },
-                    { val: yLow, y: h - padBottom },
-                  ];
-                  const formatCompactUsd = (v: number) =>
-                    v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${v.toFixed(0)}`;
-
-                  return (
-                    <div className="relative">
-                      {hoveredPt && (
-                        <div
-                          className="pointer-events-none absolute -top-1 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#2E2E33] bg-[#1B1B1E] px-2 py-1 text-[10px] tabular-nums text-[#E4E4E7] shadow-lg"
-                          style={{ left: `${Math.min(Math.max((hoveredPt.x / w) * 100, 14), 78)}%` }}
-                        >
-                          <span className="mr-1.5 text-[#9CA0A8]">{hoveredPt.label}</span>
-                          <span className="font-semibold">
-                            {hideBalance ? '••••' : `$${formatUsd(hoveredPt.value)}`}
-                          </span>
-                        </div>
-                      )}
-                      <svg
-                        viewBox={`0 0 ${w} ${h}`}
-                        width={w}
-                        height={h}
-                        className="block h-[118px] w-full overflow-visible"
-                        onMouseLeave={() => setHoverPointIdx(null)}
-                      >
-                        <defs>
-                          <linearGradient id="overview-income-grad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor={strokeColor} stopOpacity="0.25" />
-                            <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
-                          </linearGradient>
-                        </defs>
-
-                        {yTicks.map((tk, i) => (
-                          <g key={i}>
-                            <line
-                              x1={padLeft}
-                              y1={tk.y}
-                              x2={padRight}
-                              y2={tk.y}
-                              stroke={i === yTicks.length - 1 ? '#26262A' : '#1F1F23'}
-                              strokeDasharray={i === yTicks.length - 1 ? undefined : '3 3'}
-                              strokeWidth="1"
-                            />
-                            <text
-                              x={w}
-                              y={tk.y + 3}
-                              textAnchor="end"
-                              className="fill-[#6B6F76] text-[10px] tabular-nums"
-                            >
-                              {hideBalance ? '•••' : formatCompactUsd(tk.val)}
-                            </text>
-                          </g>
-                        ))}
-
-                        {hoveredPt && (
-                          <line
-                            x1={hoveredPt.x}
-                            y1={padTop}
-                            x2={hoveredPt.x}
-                            y2={h - padBottom}
-                            stroke="#6B6F76"
-                            strokeDasharray="2 2"
-                            strokeWidth="1"
-                          />
-                        )}
-
-                        {areaPath && <path d={areaPath} fill="url(#overview-income-grad)" />}
-                        {linePath && (
-                          <path
-                            d={linePath}
-                            fill="none"
-                            stroke={strokeColor}
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        )}
-
-                        {activePt && (
-                          <circle cx={activePt.x} cy={activePt.y} r="4" fill={strokeColor} stroke="#141416" strokeWidth="2" />
-                        )}
-
-                        {coords.map((c, idx) => (
-                          <rect
-                            key={c.key}
-                            x={c.x - (padRight - padLeft) / Math.max(2, coords.length * 2)}
-                            y={0}
-                            width={(padRight - padLeft) / Math.max(1, coords.length)}
-                            height={h}
-                            fill="transparent"
-                            className="cursor-crosshair"
-                            onMouseEnter={() => setHoverPointIdx(idx)}
-                          />
-                        ))}
-                      </svg>
-
-                      <div className="mt-1 flex items-center justify-between text-[10px] tabular-nums text-[#6B6F76]">
-                        <span>{pts[0]?.label}</span>
-                        <span>{pts[pts.length - 1]?.label}</span>
-                      </div>
-                    </div>
-                  );
-                })()}
-              </div>
-            </section>
-
-            {/* Right stack: My asset + My card */}
-            <div className="col-span-3 flex flex-col gap-5">
-              <section className="rounded-2xl border border-[#26262A] bg-[#141416] p-4">
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#9CA0A8]">
-                  <span>My asset</span>
-                  <span className="truncate tabular-nums">{maskBalance(`$${formatUsd(user.main_balance)} USDT`)}</span>
-                </div>
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <CryptoIcon symbol="USDT" size="sm" />
-                    <div className="min-w-0">
-                      <div className="truncate text-[13px] font-medium text-[#F4F4F5]">USDT</div>
-                      <div className="truncate text-[10px] text-[#6B6F76]">Tether</div>
-                    </div>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <div className="text-[15px] font-semibold tabular-nums text-[#F4F4F5]">
-                      {maskBalance(formatUsd(user.main_balance))}
-                    </div>
-                    <div className="text-[10px] text-[#6B6F76]">
-                      ≈{' '}
-                      {formatFiatAmount(
-                        user.main_balance *
-                          (countryShortCode === 'BDT'
-                            ? usdtBdtRate
-                            : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
-                        countryShortCode
-                      )}{' '}
-                      {countryShortCode}
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              <section className="rounded-2xl border border-[#26262A] bg-[#141416] p-4">
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#9CA0A8]">
-                  <span>My card</span>
-                  <span className="truncate tabular-nums">{maskBalance(`$${formatUsd(spotValue)} USD`)}</span>
-                </div>
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <div className="portfolio-card flex h-10 w-14 shrink-0 flex-col justify-between rounded-md p-1.5 text-white">
-                    <span className="text-[5px] font-bold tracking-[0.12em]">NEPEFY</span>
-                    <span className="text-[5px] opacity-80">•••• {accountId.slice(-4).toUpperCase()}</span>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <div className="text-[15px] font-semibold tabular-nums text-[#F4F4F5]">
-                      {maskBalance(`$${formatUsd(spotValue)}`)}
-                    </div>
-                    <div className="text-[10px] text-[#6B6F76]">Spot holdings</div>
-                  </div>
-                </div>
-              </section>
             </div>
-
-            {/* Transactions & tables */}
-            <section
-              id="overview-ledger"
-              className="col-span-10 rounded-2xl border border-[#26262A] bg-[#141416] p-5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-[18px] font-medium text-[#F4F4F5]">Transactions</h2>
-                <div className="flex flex-wrap items-center gap-1">
-                  {(
-                    [
-                      { key: 'LEDGER', label: 'Transactions' },
-                      { key: 'MARKETS', label: 'Markets' },
-                      { key: 'STAKING', label: 'Fixed Plans' },
-                      { key: 'HOLDINGS', label: 'Holdings' },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => setOverviewTab(tab.key)}
-                      className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors ${
-                        overviewTab === tab.key
-                          ? 'bg-[#F97316]/15 text-[#FB923C]'
-                          : 'text-[#9CA0A8] hover:bg-[#1F1F23] hover:text-[#F4F4F5]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-4 overflow-x-auto">
-                {overviewTab === 'LEDGER' && (
-                  <table className="w-full min-w-[820px] border-collapse text-left">
-                    <thead>
-                      <tr className="bg-[#1B1B1E] text-[11px] font-medium text-[#9CA0A8]">
-                        <th className="rounded-l-lg px-4 py-2.5">Time</th>
-                        <th className="px-4 py-2.5">Type</th>
-                        <th className="px-4 py-2.5 text-right">Amount</th>
-                        <th className="px-4 py-2.5 text-right">Fee</th>
-                        <th className="px-4 py-2.5 text-right">Balance</th>
-                        <th className="px-4 py-2.5">Reference</th>
-                        <th className="rounded-r-lg px-4 py-2.5 text-right">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="text-[12px]">
-                      {ledger.slice(0, 6).map((e) => {
-                        const amt = Number(e.amount || 0);
-                        const status = (e.status || 'SUCCESS').toUpperCase();
-                        const pill =
-                          status === 'SUCCESS'
-                            ? 'bg-[#12352A] text-[#4ADE80]'
-                            : status === 'PENDING'
-                              ? 'bg-[#3A3115] text-[#F2CF57]'
-                              : 'bg-[#3A1A1A] text-[#F87171]';
-                        return (
-                          <tr key={e.id} className="border-b border-[#232327] last:border-0 hover:bg-[#1A1A1D]">
-                            <td className="whitespace-nowrap px-4 py-3 text-[#9CA0A8]">
-                              {new Date(e.created_at).toLocaleString('en-US', {
-                                month: 'short',
-                                day: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 font-medium text-[#E4E4E7]">
-                              {recentActivityLabel(e.tx_type)}
-                            </td>
-                            <td
-                              className={`whitespace-nowrap px-4 py-3 text-right tabular-nums ${
-                                amt >= 0 ? 'text-[#4ADE80]' : 'text-[#F87171]'
-                              }`}
-                            >
-                              {amt >= 0 ? '+' : '-'}${formatUsd(Math.abs(amt))}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-[#9CA0A8]">
-                              {e.fee_usd ? `$${formatUsd(e.fee_usd)}` : '--'}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-[#D4D4D8]">
-                              {e.balance_after === null || e.balance_after === undefined
-                                ? '--'
-                                : `$${formatUsd(e.balance_after)}`}
-                            </td>
-                            <td className="max-w-[150px] truncate px-4 py-3 text-[#6B6F76]">{e.reference_id}</td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right">
-                              <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${pill}`}>
-                                {status === 'SUCCESS'
-                                  ? 'Completed'
-                                  : status === 'PENDING'
-                                    ? 'Processing'
-                                    : status === 'REJECTED'
-                                      ? 'Rejected'
-                                      : 'Failed'}
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                      {ledger.length === 0 && (
-                        <tr>
-                          <td colSpan={7} className="px-4 py-8 text-center text-[#6B6F76]">
-                            No transactions yet.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                )}
-
-                {overviewTab === 'MARKETS' && (
-                  <table className="w-full min-w-[720px] border-collapse text-left">
-                    <thead>
-                      <tr className="bg-[#1B1B1E] text-[11px] font-medium text-[#9CA0A8]">
-                        <th className="rounded-l-lg px-4 py-2.5">Pair</th>
-                        <th className="px-4 py-2.5 text-right">Last price</th>
-                        <th className="px-4 py-2.5 text-right">24h change</th>
-                        <th className="px-4 py-2.5 text-right">24h volume</th>
-                        <th className="rounded-r-lg px-4 py-2.5 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="text-[12px] tabular-nums">
-                      {desktopWatchMarkets.slice(0, 6).map((m) => {
-                        const pDec = getPriceDecimals(m.current_price);
-                        const up = m.change_24h_pct >= 0;
-                        return (
-                          <tr key={m.symbol} className="border-b border-[#232327] last:border-0 hover:bg-[#1A1A1D]">
-                            <td className="whitespace-nowrap px-4 py-3">
-                              <div className="flex items-center gap-2.5">
-                                <CryptoIcon symbol={m.base_asset} size="xs" />
-                                <div className="min-w-0">
-                                  <div className="font-semibold text-[#E4E4E7]">{m.symbol}</div>
-                                  <div className="text-[10px] text-[#6B6F76]">{m.name || m.base_asset}</div>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right font-semibold text-[#F4F4F5]">
-                              ${formatUsd(m.current_price, pDec)}
-                            </td>
-                            <td
-                              className={`whitespace-nowrap px-4 py-3 text-right font-semibold ${
-                                up ? 'text-[#4ADE80]' : 'text-[#F87171]'
-                              }`}
-                            >
-                              {up ? '+' : ''}
-                              {m.change_24h_pct.toFixed(2)}%
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right text-[#9CA0A8]">
-                              {formatCompactVolume(m.turnover_24h)}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right">
-                              <button
-                                type="button"
-                                onClick={() => onNavigate('spot', m.symbol)}
-                                className="rounded-md border border-[#2E2E33] bg-[#1B1B1E] px-3 py-1 text-[11px] font-medium text-[#FB923C] transition-colors hover:bg-[#26262A]"
-                              >
-                                Trade
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                      {desktopWatchMarkets.length === 0 && (
-                        <tr>
-                          <td colSpan={5} className="px-4 py-8 text-center text-[#6B6F76]">
-                            No markets available right now.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                )}
-
-                {overviewTab === 'STAKING' && (
-                  <table className="w-full min-w-[720px] border-collapse text-left">
-                    <thead>
-                      <tr className="bg-[#1B1B1E] text-[11px] font-medium text-[#9CA0A8]">
-                        <th className="rounded-l-lg px-4 py-2.5">Plan</th>
-                        <th className="px-4 py-2.5 text-right">Principal</th>
-                        <th className="px-4 py-2.5 text-right">APY</th>
-                        <th className="px-4 py-2.5">Progress</th>
-                        <th className="px-4 py-2.5 text-right">Profit paid</th>
-                        <th className="rounded-r-lg px-4 py-2.5 text-right">Next payout</th>
-                      </tr>
-                    </thead>
-                    <tbody className="text-[12px]">
-                      {activeStakingPositions.slice(0, 5).map((p) => {
-                        const startMs = Date.parse(p.created_at);
-                        const endMs = p.maturity_date
-                          ? Date.parse(p.maturity_date)
-                          : startMs + p.duration_months * 30 * 86400000;
-                        const totalDays =
-                          Number.isFinite(startMs) && Number.isFinite(endMs) && endMs > startMs
-                            ? Math.max(1, Math.round((endMs - startMs) / 86400000))
-                            : p.duration_months * 30;
-                        const elapsedDays =
-                          Number.isFinite(startMs) && Number.isFinite(endMs) && endMs > startMs
-                            ? Math.min(totalDays, Math.max(0, Math.floor((utcNowMs - startMs) / 86400000)))
-                            : 0;
-                        const pct = totalDays > 0 ? Math.min(100, (elapsedDays / totalDays) * 100) : 0;
-                        return (
-                          <tr key={p.id} className="border-b border-[#232327] last:border-0 hover:bg-[#1A1A1D]">
-                            <td className="whitespace-nowrap px-4 py-3 font-medium text-[#E4E4E7]">
-                              {p.duration_months} Months Vault
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-[#F4F4F5]">
-                              {maskBalance(`$${formatUsd(p.principal_amount)}`)}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-[#4ADE80]">
-                              {p.annual_roi_pct.toFixed(1)}%
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="flex items-center gap-2">
-                                <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#26262A]">
-                                  <div
-                                    className="h-full rounded-full bg-gradient-to-r from-[#F97316] to-[#FDBA74]"
-                                    style={{ width: `${pct}%` }}
-                                  />
-                                </div>
-                                <span className="whitespace-nowrap text-[10px] tabular-nums text-[#9CA0A8]">
-                                  {pct.toFixed(0)}%
-                                </span>
-                              </div>
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-[#4ADE80]">
-                              {hideBalance ? '••••' : `+$${formatUsd(p.total_profit_paid || 0)}`}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right text-[#9CA0A8]">
-                              {p.next_payout_at
-                                ? new Date(p.next_payout_at).toLocaleDateString('en-US', {
-                                    month: 'short',
-                                    day: 'numeric',
-                                    year: 'numeric',
-                                  })
-                                : '—'}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                      {activeStakingPositions.length === 0 && (
-                        <tr>
-                          <td colSpan={6} className="px-4 py-8 text-center text-[#6B6F76]">
-                            No active fixed plans yet.{' '}
-                            <button
-                              type="button"
-                              onClick={() => onNavigate('staking')}
-                              className="font-semibold text-[#FB923C] hover:underline"
-                            >
-                              Start one
-                            </button>
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                )}
-
-                {overviewTab === 'HOLDINGS' && (
-                  <table className="w-full min-w-[720px] border-collapse text-left">
-                    <thead>
-                      <tr className="bg-[#1B1B1E] text-[11px] font-medium text-[#9CA0A8]">
-                        <th className="rounded-l-lg px-4 py-2.5">Asset</th>
-                        <th className="px-4 py-2.5 text-right">Quantity</th>
-                        <th className="px-4 py-2.5 text-right">Entry / Mark</th>
-                        <th className="px-4 py-2.5 text-right">Value &amp; PnL</th>
-                        <th className="rounded-r-lg px-4 py-2.5 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="text-[12px] tabular-nums">
-                      {holdings.map((h) => {
-                        const market = marketByAsset.get(h.asset);
-                        const mark = market ? market.current_price : h.avg_entry_price;
-                        const sym = market ? market.symbol : `${h.asset}/USDT`;
-                        const costBasis = Number((h.quantity * h.avg_entry_price).toFixed(2));
-                        const val = Number((h.quantity * mark).toFixed(2));
-                        const pnlUsd = Number((val - costBasis).toFixed(2));
-                        const pnlPct = costBasis > 0 ? (pnlUsd / costBasis) * 100 : 0;
-                        return (
-                          <tr
-                            key={h.asset}
-                            onClick={() => onNavigate('spot', sym)}
-                            className="cursor-pointer border-b border-[#232327] last:border-0 hover:bg-[#1A1A1D]"
-                          >
-                            <td className="whitespace-nowrap px-4 py-3">
-                              <div className="flex items-center gap-2.5">
-                                <CryptoIcon symbol={h.asset} size="sm" />
-                                <div>
-                                  <div className="font-semibold text-[#E4E4E7]">{h.asset}</div>
-                                  <div className="text-[10px] text-[#6B6F76]">{market?.name || sym}</div>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right font-semibold text-[#E4E4E7]">
-                              {hideBalance ? '••••' : h.quantity.toFixed(getQtyDecimals(mark))}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right">
-                              <div className="font-semibold text-[#E4E4E7]">
-                                ${formatUsd(mark, getPriceDecimals(mark))}
-                              </div>
-                              <div className="text-[10px] text-[#6B6F76]">
-                                Entry ${formatUsd(h.avg_entry_price, getPriceDecimals(h.avg_entry_price))}
-                              </div>
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right">
-                              <div className="font-semibold text-[#F4F4F5]">{maskBalance(`$${formatUsd(val)}`)}</div>
-                              <div className={`text-[10px] font-semibold ${pnlUsd >= 0 ? 'text-[#4ADE80]' : 'text-[#F87171]'}`}>
-                                {hideBalance
-                                  ? '••••'
-                                  : `${formatSignedUsd(pnlUsd)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`}
-                              </div>
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right">
-                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#FB923C]">
-                                Trade
-                                <ChevronRight className="h-3 w-3" />
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                      {holdings.length === 0 && (
-                        <tr>
-                          <td colSpan={5} className="px-4 py-8 text-center text-[#6B6F76]">
-                            No spot holdings yet.{' '}
-                            <button
-                              type="button"
-                              onClick={() => onNavigate('spot', 'BTC/USDT')}
-                              className="font-semibold text-[#FB923C] hover:underline"
-                            >
-                              Buy your first asset
-                            </button>
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B6F76]">
-                <span>
-                  Showing{' '}
-                  {overviewTab === 'LEDGER'
-                    ? Math.min(6, ledger.length)
-                    : overviewTab === 'MARKETS'
-                      ? Math.min(6, desktopWatchMarkets.length)
-                      : overviewTab === 'STAKING'
-                        ? Math.min(5, activeStakingPositions.length)
-                        : holdings.length}{' '}
-                  results
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('funding')}
-                  className="text-[#FB923C] transition-colors hover:text-[#FDBA74] hover:underline"
-                >
-                  View wallet →
-                </button>
-              </div>
-            </section>
           </div>
+        </section>
+
+        {/* ROW 3: Transaction History */}
+        <div id="overview-ledger">
+          <TransactionHistoryTable ledger={ledger} />
         </div>
       </div>
+
 
     </>
   );
