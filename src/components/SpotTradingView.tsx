@@ -15,7 +15,6 @@ import {
   Ruler,
   Search,
   Share2,
-  Star,
   TrendingUp,
   ZoomIn,
   ZoomOut,
@@ -1354,78 +1353,69 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       {pair && (
         <div className="lg:hidden flex flex-col w-full gap-2 px-1 pb-4 bg-surface text-on-surface overflow-x-hidden">
           {/* 1. Pair Header (Binance-style: pair, big price, 24h stats, timeframe/tools) */}
-          <section className="bg-surface-low rounded-xl px-3 py-2 shadow-sm">
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => setMobilePairSheetOpen(true)}
-                className="flex items-center gap-1.5 cursor-pointer min-w-0"
-              >
-                <CryptoIcon symbol={pair.base_asset} size="sm" />
-                <span className="text-[17px] leading-[22px] text-on-surface font-bold tracking-tight">
-                  {pair.symbol}
-                </span>
-                <span className="material-symbols-outlined text-outline text-[18px]">arrow_drop_down</span>
-                <span
-                  className={`text-[10px] leading-[13px] px-1.5 py-0.5 rounded font-semibold tabular-nums font-mono-tabular ${
-                    pair.change_24h_pct >= 0
-                      ? 'bg-[#0ECB81]/15 text-[#0ECB81]'
-                      : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
-                  }`}
-                >
-                  {pair.change_24h_pct >= 0 ? '+' : ''}
-                  {pair.change_24h_pct.toFixed(2)}%
-                </span>
-              </button>
-
-              <div className="flex items-center gap-1">
+          <section className="bg-surface-low rounded-xl px-3 py-1.5 shadow-sm">
+            {/* Pair + live price (star favorite removed; desktop keeps its own) */}
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
                 <button
                   type="button"
-                  aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-                  aria-pressed={isFavorite}
-                  onClick={() => toggleFavorite(pair.symbol)}
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
-                    isFavorite ? 'text-[#F0B90B]' : 'text-on-surface-variant hover:text-[#F0B90B]'
-                  }`}
+                  onClick={() => setMobilePairSheetOpen(true)}
+                  className="flex items-center gap-1.5 cursor-pointer min-w-0 max-w-full"
                 >
-                  <Star size={17} fill={isFavorite ? 'currentColor' : 'none'} />
+                  <CryptoIcon symbol={pair.base_asset} size="sm" />
+                  <span className="truncate text-[17px] leading-[22px] text-on-surface font-bold tracking-tight">
+                    {pair.symbol}
+                  </span>
+                  <span className="material-symbols-outlined text-outline text-[18px]">arrow_drop_down</span>
+                  <span
+                    className={`shrink-0 text-[10px] leading-[13px] px-1.5 py-0.5 rounded font-semibold tabular-nums font-mono-tabular ${
+                      pair.change_24h_pct >= 0
+                        ? 'bg-[#0ECB81]/15 text-[#0ECB81]'
+                        : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
+                    }`}
+                  >
+                    {pair.change_24h_pct >= 0 ? '+' : ''}
+                    {pair.change_24h_pct.toFixed(2)}%
+                  </span>
                 </button>
-              </div>
-            </div>
-
-            {/* Big price + 24h High/Low/Turnover */}
-            <div className="flex items-start justify-between gap-2 mt-1">
-              <div className="flex flex-col min-w-0">
-                <span
-                  className={`text-[22px] leading-[28px] font-bold tabular-nums font-mono-tabular ${
-                    pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#ff3b3b]'
-                  }`}
-                >
-                  {formatUsd(pair.current_price, priceDecimals)}
-                </span>
-                <span className="text-[10px] leading-[13px] text-outline tabular-nums font-mono-tabular truncate">
+                <div className="mt-0.5 truncate text-[10px] leading-[13px] text-outline tabular-nums font-mono-tabular">
                   ≈ {formatCompactNumber(pair.current_price > 0 ? turnover24h / pair.current_price : 0)}{' '}
                   {pair.base_asset} 24h Vol
-                </span>
+                </div>
               </div>
-              <div className="grid grid-cols-[auto_auto] gap-x-3 gap-y-[2px] shrink-0 text-right">
-                <span className="text-[10px] text-outline">24h High</span>
-                <span className="text-[10px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+              <span
+                className={`shrink-0 text-right text-[20px] leading-[26px] font-bold tabular-nums font-mono-tabular ${
+                  pair.change_24h_pct >= 0 ? 'text-[#0ECB81]' : 'text-[#ff3b3b]'
+                }`}
+              >
+                {formatUsd(pair.current_price, priceDecimals)}
+              </span>
+            </div>
+
+            {/* 24h High / Low / Turnover: compact single horizontal strip */}
+            <div className="mt-1.5 grid grid-cols-3 gap-2 border-t border-surface-high/50 pt-1.5">
+              <div className="min-w-0">
+                <p className="whitespace-nowrap text-[10px] leading-[13px] text-outline">24h High</p>
+                <p className="mt-0.5 truncate text-[11px] leading-[14px] text-on-surface font-semibold tabular-nums font-mono-tabular">
                   {formatUsd(high24h, priceDecimals)}
-                </span>
-                <span className="text-[10px] text-outline">24h Low</span>
-                <span className="text-[10px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                </p>
+              </div>
+              <div className="min-w-0">
+                <p className="whitespace-nowrap text-[10px] leading-[13px] text-outline">24h Low</p>
+                <p className="mt-0.5 truncate text-[11px] leading-[14px] text-on-surface font-semibold tabular-nums font-mono-tabular">
                   {formatUsd(low24h, priceDecimals)}
-                </span>
-                <span className="text-[10px] text-outline">24h Turnover</span>
-                <span className="text-[10px] text-on-surface font-semibold tabular-nums font-mono-tabular">
+                </p>
+              </div>
+              <div className="min-w-0">
+                <p className="whitespace-nowrap text-[10px] leading-[13px] text-outline">24h Turnover</p>
+                <p className="mt-0.5 truncate text-[11px] leading-[14px] text-on-surface font-semibold tabular-nums font-mono-tabular">
                   {formatCompactNumber(turnover24h)}
-                </span>
+                </p>
               </div>
             </div>
 
             {/* Time / timeframes / chart tools */}
-            <div className="flex items-center justify-between gap-1 mt-2 pt-1.5 border-t border-surface-high/50">
+            <div className="flex items-center justify-between gap-1 mt-1.5 pt-1.5 border-t border-surface-high/50">
               <div className="flex items-center gap-1.5 min-w-0 flex-1">
                 <span className="text-[10px] text-outline shrink-0">Time</span>
                 <div className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
