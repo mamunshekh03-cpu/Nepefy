@@ -208,29 +208,6 @@ html:not(.icon-font-ready) .material-symbols-outlined {
     border-radius: 0.375rem;
   }
 
-  :where(div, section, article, button, a, label)[class*="rounded-"][class*="border"]:is(
-      [class*="bg-[#0d0d0d]" i],
-      [class*="bg-[#0a0a0a]" i],
-      [class*="bg-[#171717]" i],
-      [class*="bg-[#080808]" i],
-      [class*="bg-[#111111]" i],
-      [class*="to-[#0d0d0d]" i]
-    ):not([class~="rounded-none"]):not([class~="rounded-full"]):not([class*="max-lg:rounded-none"]):not([class*="border-l-2"]) {
-    border-color: rgba(148, 163, 184, 0.16);
-    background-image: linear-gradient(110deg, rgba(240, 185, 11, 0.022), transparent 52%);
-  }
-
-  :where(div, section, article, button, a, label)[class*="rounded-"][class*="border-l-2"]:is(
-      [class*="bg-[#0d0d0d]" i],
-      [class*="bg-[#0a0a0a]" i],
-      [class*="bg-[#171717]" i],
-      [class*="bg-[#080808]" i],
-      [class*="bg-[#111111]" i],
-      [class*="to-[#0d0d0d]" i]
-    ):not([class~="rounded-none"]):not([class~="rounded-full"]):not([class*="max-lg:rounded-none"]) {
-    border-left-color: rgba(240, 185, 11, 0.72);
-  }
-
   .auth-form-shell {
     background-image: none;
     border-color: transparent;
@@ -242,53 +219,77 @@ html:not(.icon-font-ready) .material-symbols-outlined {
     outline-offset: 2px;
   }
 
-  /* ---------------------------------------------------------------------
-     Mobile theme — one uniform pure-black surface palette (same #000000 as
-     the login screen). Type stays at the standard 16px-root scale.
-     Only base (unprefixed) utility tokens are targeted via [class~="…"] so
-     desktop variants such as lg:bg-[#171717] stay untouched.
-     --------------------------------------------------------------------- */
+}
 
-  /* Every opaque dark surface becomes the same pure black. */
-  [class~="bg-[#0a0a0a]"],
-  [class~="bg-[#0d0d0d]"],
-  [class~="bg-[#171717]"],
-  [class~="bg-[#080808]"],
-  [class~="bg-[#0f0f0f]"],
-  [class~="bg-[#111111]"],
-  [class~="bg-[#141414]"],
-  [class~="bg-[#1c1c20]"],
-  [class~="bg-[#1f1f1f]"],
-  [class~="bg-[#262626]"],
-  [class~="bg-[#2b2b2b]"],
-  [class~="bg-[#333]"],
-  [class~="bg-[#15182a]"],
-  [class*="bg-[#0a0a0a]/"],
-  [class*="bg-[#0d0d0d]/"],
-  [class*="bg-[#171717]/"],
-  [class*="bg-[#262626]/"] {
-    background-color: #000000 !important;
-  }
+/* ---------------------------------------------------------------------------
+   Unified theme — the mobile pure-black surface palette applied to the whole
+   app (mobile + desktop). Base (unprefixed) utility tokens are matched with
+   [class~="…"] so variant-only classes keep their own behaviour.
+   --------------------------------------------------------------------------- */
 
-  /* Active tabs/pills that relied on a dark-gray fill keep their highlight as
-     a soft gold tint over black. */
-  [class~="bg-[#171717]"][class~="text-[#F0B90B]"],
-  [class~="bg-[#262626]"][class~="text-[#F0B90B]"],
-  [class~="bg-[#0d0d0d]"][class~="text-[#F0B90B]"],
-  [class~="bg-[#0a0a0a]"][class~="text-[#F0B90B]"] {
-    background-color: rgba(240, 185, 11, 0.1) !important;
-  }
+/* Card borders + soft gold sheen on dark surfaces (same treatment as mobile). */
+:where(div, section, article, button, a, label)[class*="rounded-"][class*="border"]:is(
+    [class*="bg-[#0d0d0d]" i],
+    [class*="bg-[#0a0a0a]" i],
+    [class*="bg-[#171717]" i],
+    [class*="bg-[#080808]" i],
+    [class*="bg-[#111111]" i],
+    [class*="to-[#0d0d0d]" i]
+  ):not([class~="rounded-none"]):not([class~="rounded-full"]):not([class*="max-lg:rounded-none"]):not([class*="border-l-2"]) {
+  border-color: rgba(148, 163, 184, 0.16);
+  background-image: linear-gradient(110deg, rgba(240, 185, 11, 0.022), transparent 52%);
+}
 
-  /* Dark surface gradients collapse to the same flat black. */
-  [class~="from-[#0a0a0a]"],
-  [class~="from-[#0d0d0d]"],
-  [class~="from-[#111111]"],
-  [class~="from-[#171717]"],
-  [class~="to-[#0d0d0d]"],
-  [class~="to-[#0a0a0a]"],
-  [class~="to-[#171717]"] {
-    background-image: none !important;
-  }
+:where(div, section, article, button, a, label)[class*="rounded-"][class*="border-l-2"]:is(
+    [class*="bg-[#0d0d0d]" i],
+    [class*="bg-[#0a0a0a]" i],
+    [class*="bg-[#171717]" i],
+    [class*="bg-[#080808]" i],
+    [class*="bg-[#111111]" i],
+    [class*="to-[#0d0d0d]" i]
+  ):not([class~="rounded-none"]):not([class~="rounded-full"]):not([class*="max-lg:rounded-none"]) {
+  border-left-color: rgba(240, 185, 11, 0.72);
+}
+
+/* Every opaque dark surface becomes the same pure black. */
+[class~="bg-[#0a0a0a]"],
+[class~="bg-[#0d0d0d]"],
+[class~="bg-[#171717]"],
+[class~="bg-[#080808]"],
+[class~="bg-[#0f0f0f]"],
+[class~="bg-[#111111]"],
+[class~="bg-[#141414]"],
+[class~="bg-[#1c1c20]"],
+[class~="bg-[#1f1f1f]"],
+[class~="bg-[#262626]"],
+[class~="bg-[#2b2b2b]"],
+[class~="bg-[#333]"],
+[class~="bg-[#15182a]"],
+[class*="bg-[#0a0a0a]/"],
+[class*="bg-[#0d0d0d]/"],
+[class*="bg-[#171717]/"],
+[class*="bg-[#262626]/"] {
+  background-color: #000000 !important;
+}
+
+/* Active tabs/pills that relied on a dark-gray fill keep their highlight as
+   a soft gold tint over black. */
+[class~="bg-[#171717]"][class~="text-[#F0B90B]"],
+[class~="bg-[#262626]"][class~="text-[#F0B90B]"],
+[class~="bg-[#0d0d0d]"][class~="text-[#F0B90B]"],
+[class~="bg-[#0a0a0a]"][class~="text-[#F0B90B]"] {
+  background-color: rgba(240, 185, 11, 0.1) !important;
+}
+
+/* Dark surface gradients collapse to the same flat black. */
+[class~="from-[#0a0a0a]"],
+[class~="from-[#0d0d0d]"],
+[class~="from-[#111111]"],
+[class~="from-[#171717]"],
+[class~="to-[#0d0d0d]"],
+[class~="to-[#0a0a0a]"],
+[class~="to-[#171717]"] {
+  background-image: none !important;
 }
 
 .font-mono-tabular {
