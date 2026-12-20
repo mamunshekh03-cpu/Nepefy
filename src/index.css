@@ -602,18 +602,20 @@ html.root-no-scrollbar::-webkit-scrollbar {
   }
 }
 
-/* Mobile Home: soft golden tint on the Total Portfolio Value card so it stands
-   out as the primary balance panel on the AMOLED black surface. */
-section.portfolio-gold-card {
-  background-color: #17130a !important;
+/* Mobile Home: Total Portfolio Value hero card — a restrained graphite-black
+   gradient that stays in the AMOLED theme family instead of a gold fill. */
+section.portfolio-hero-card {
+  background-color: #121216 !important;
   background-image: linear-gradient(
-    135deg,
-    rgba(240, 185, 11, 0.2) 0%,
-    rgba(240, 185, 11, 0.08) 45%,
-    rgba(240, 185, 11, 0.02) 100%
+    150deg,
+    #191920 0%,
+    #121216 48%,
+    #0b0b0e 100%
   ) !important;
-  border-color: rgba(240, 185, 11, 0.4) !important;
-  box-shadow: 0 8px 26px rgba(240, 185, 11, 0.08);
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 /* Mobile Home: Active Investments and Market Movers cards stay on the same
