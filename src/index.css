@@ -602,6 +602,20 @@ html.root-no-scrollbar::-webkit-scrollbar {
   }
 }
 
+/* Mobile Home: soft golden tint on the Total Portfolio Value card so it stands
+   out as the primary balance panel on the AMOLED black surface. */
+section.portfolio-gold-card {
+  background-color: #17130a !important;
+  background-image: linear-gradient(
+    135deg,
+    rgba(240, 185, 11, 0.2) 0%,
+    rgba(240, 185, 11, 0.08) 45%,
+    rgba(240, 185, 11, 0.02) 100%
+  ) !important;
+  border-color: rgba(240, 185, 11, 0.4) !important;
+  box-shadow: 0 8px 26px rgba(240, 185, 11, 0.08);
+}
+
 /* ===========================================================================
    Mobile-only AMOLED refinement
    - Slightly lifted charcoal surfaces (less harsh than pure #000) while the

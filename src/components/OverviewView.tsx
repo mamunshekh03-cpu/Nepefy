@@ -640,7 +640,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
       <div className="lg:hidden flex flex-col w-full gap-4">
         {/* Total Balance summary card */}
-        <section className="rounded-xl border border-outline-variant/60 bg-surface-container p-4">
+        <section className="portfolio-gold-card rounded-xl border border-outline-variant/60 bg-surface-container p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">Total Portfolio Value</span>
