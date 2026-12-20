@@ -631,20 +631,35 @@ html.root-no-scrollbar::-webkit-scrollbar {
   [class~="bg-[#111111]"],
   [class~="bg-[#141414]"],
   [class*="bg-[#0a0a0a]/"],
-  [class*="bg-[#0d0d0d]/"],
-  [class~="bg-surface-low"],
-  [class~="bg-surface-lowest"],
-  [class~="bg-surface-container"],
-  [class~="bg-surface-container-low"],
-  [class~="bg-surface-container-high"],
-  [class~="bg-surface-high"],
-  [class*="bg-surface-low/"],
-  [class*="bg-surface-lowest/"],
-  [class*="bg-surface-container/"],
-  [class*="bg-surface-container-low/"],
-  [class*="bg-surface-container-high/"],
-  [class*="bg-surface-high/"] {
+  [class*="bg-[#0d0d0d]/"] {
     background-color: #0d0d10 !important;
+  }
+
+  /* Surface tokens keep a subtle elevation ladder so cards, forms and input
+     boxes stay distinguishable from each other on mobile. */
+  [class~="bg-surface-lowest"],
+  [class*="bg-surface-lowest/"] {
+    background-color: #08080a !important;
+  }
+  [class~="bg-surface-low"],
+  [class*="bg-surface-low/"] {
+    background-color: #0c0c0f !important;
+  }
+  [class~="bg-surface-container-low"],
+  [class*="bg-surface-container-low/"] {
+    background-color: #111115 !important;
+  }
+  [class~="bg-surface-container"],
+  [class*="bg-surface-container/"] {
+    background-color: #16161b !important;
+  }
+  [class~="bg-surface-container-high"],
+  [class*="bg-surface-container-high/"] {
+    background-color: #1c1c22 !important;
+  }
+  [class~="bg-surface-high"],
+  [class*="bg-surface-high/"] {
+    background-color: #202027 !important;
   }
 
   /* Elevated controls, tabs, inputs */

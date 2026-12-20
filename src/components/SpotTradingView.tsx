@@ -1740,7 +1740,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             {/* LEFT COLUMN: Trade Order Form */}
             <form
               onSubmit={handleSubmitOrder}
-              className="order-2 col-span-7 min-w-0 overflow-hidden bg-surface-low rounded-xl p-2 flex flex-col gap-2 shadow-sm"
+              className="order-2 col-span-7 min-w-0 overflow-hidden bg-surface-low border border-white/[0.08] rounded-xl p-2 flex flex-col gap-2 shadow-sm"
             >
               {/* Buy / Sell Segmented Toggle */}
               <div className="grid grid-cols-2 gap-1 bg-surface-lowest p-1 rounded-lg">
@@ -1779,7 +1779,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   const next: OrderType = orderType === 'LIMIT' ? 'MARKET' : 'LIMIT';
                   setOrderType(next);
                 }}
-                className="flex items-center justify-between bg-surface-container px-2 py-1.5 rounded-lg text-on-surface"
+                className="flex items-center justify-between bg-surface-container border border-white/[0.09] px-2 py-1.5 rounded-lg text-on-surface"
               >
                 <div className="flex items-center gap-1">
                   <span className="material-symbols-outlined text-outline text-[15px]">info</span>
@@ -1791,7 +1791,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               </button>
 
               {/* Price (USDT) Input */}
-              <div className="flex items-center bg-surface-container rounded-lg px-1.5 py-1">
+              <div className="flex items-center bg-surface-container border border-white/[0.12] focus-within:border-[#F0B90B]/50 rounded-lg px-1.5 py-1">
                 <button
                   type="button"
                   aria-label="Decrease Price"
@@ -1827,7 +1827,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               </div>
 
               {/* Amount (Base) Input */}
-              <div className="flex items-center bg-surface-container rounded-lg px-1.5 py-1">
+              <div className="flex items-center bg-surface-container border border-white/[0.12] focus-within:border-[#F0B90B]/50 rounded-lg px-1.5 py-1">
                 <button
                   type="button"
                   aria-label="Decrease Amount"
@@ -1876,7 +1876,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
               </div>
 
               {/* Total (USDT) Input */}
-              <div className="flex items-center bg-surface-container rounded-lg px-1.5 py-2">
+              <div className="flex items-center bg-surface-container border border-white/[0.14] focus-within:border-[#F0B90B]/60 rounded-lg px-1.5 py-2">
                 <button
                   type="button"
                   aria-label="Decrease Total"
