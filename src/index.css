@@ -616,6 +616,16 @@ section.portfolio-gold-card {
   box-shadow: 0 8px 26px rgba(240, 185, 11, 0.08);
 }
 
+/* Mobile Home: Active Investments and Market Movers cards stay on the same
+   deep AMOLED black surface as the rest of the app instead of the lighter
+   elevated container tone. */
+section.black-theme-card,
+div.black-theme-card {
+  background-color: #0b0b0e !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
 /* ===========================================================================
    Mobile-only AMOLED refinement
    - Slightly lifted charcoal surfaces (less harsh than pure #000) while the

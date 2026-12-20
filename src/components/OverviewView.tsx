@@ -779,7 +779,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </section>
 
         {/* Active investments & positions strip */}
-        <section className="rounded-xl border border-outline-variant/60 bg-surface-container p-4">
+        <section className="black-theme-card rounded-xl border border-outline-variant/60 bg-surface-container p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <span className="h-2 w-2 shrink-0 rounded-full bg-secondary" />
@@ -851,7 +851,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <div className="divide-y divide-outline-variant/30 overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container">
+          <div className="black-theme-card divide-y divide-outline-variant/30 overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container">
             {mobileMarkets.length === 0 ? (
               <div className="px-4 py-6 text-center text-[12px] leading-[16px] text-on-surface-variant">
                 No markets available right now.
