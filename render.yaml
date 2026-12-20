@@ -1,6 +1,6 @@
 # Render Blueprints (production). Deploys this repo/Dockerfile:
-#   "nepefy-exchange" (service srv-dcilov2vcj2c7389k15g) - blueprint exs-dcilohgn74is738o7p90 -
-#   live at https://nepefy-exchange-0jeq.onrender.com
+#   "nepefy-exchange" (service srv-dcjvilmq1p3s738hou50) - blueprint exs-dcjvi53tqb8s73fddu30 -
+#   live at https://nepefy-exchange-7ipl.onrender.com
 # The blueprint matches services by `name`, so do NOT rename the service in the
 # dashboard: a rename makes the next sync create a duplicate service that boots
 # without the `sync: false` secrets and fails its health check.
