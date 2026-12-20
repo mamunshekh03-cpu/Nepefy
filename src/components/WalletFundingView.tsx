@@ -1820,7 +1820,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               <form onSubmit={submitSend} className="flex w-full flex-col space-y-3 pb-8 -mt-1">
                 {/* Asset & available balance card */}
                 <div className="relative flex w-full items-center justify-between overflow-hidden rounded-xl bg-black px-3.5 py-3">
-                  <div className="pointer-events-none absolute -bottom-4 -right-4 h-24 w-24 rounded-full bg-[#f0b90b]/5 blur-xl" />
                   <div className="flex items-center gap-2.5">
                     <CryptoIcon symbol="USDT" className="h-10 w-10" />
                     <div>

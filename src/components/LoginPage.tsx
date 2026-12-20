@@ -363,10 +363,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     <div className="min-h-screen bg-black text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
       {/* Left Institutional Brand Showcase Panel (Desktop) */}
       <aside className="hidden lg:flex lg:col-span-5 lg:h-screen lg:sticky lg:top-0 bg-[#0d0d0d] border-r border-[#262626] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#F0B90B]/10 blur-[110px]"
-        />
         <div className="relative z-10 flex items-center justify-between">
           <button
             type="button"

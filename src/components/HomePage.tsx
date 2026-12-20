@@ -435,13 +435,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       <main className="flex-1">
         {/* SECTION 1: Hero Split */}
-        <section
-          className="relative border-b border-white/[0.06]"
-          style={{
-            background:
-              'radial-gradient(ellipse 68% 60% at 14% 28%, rgba(247, 166, 0, 0.12), transparent 72%), radial-gradient(ellipse 50% 45% at 85% 22%, rgba(247, 166, 0, 0.05), transparent 70%), #000000',
-          }}
-        >
+        <section className="relative border-b border-white/[0.06] bg-[#000000]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-16 lg:pb-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               {/* Left 6 Cols */}

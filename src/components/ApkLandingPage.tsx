@@ -205,7 +205,7 @@ export const ApkLandingPage: React.FC<ApkLandingPageProps> = ({
         </section>
 
         {/* CTA */}
-        <section className="mt-12 rounded-2xl border border-[#F0B90B]/20 bg-gradient-to-b from-[#171307] to-[#0d0d0d] p-6 text-center">
+        <section className="mt-12 rounded-2xl border border-[#F0B90B]/20 bg-[#000000] p-6 text-center">
           <h2 className="text-lg font-bold text-white">Ready to trade on the go?</h2>
           <p className="mx-auto mt-1 max-w-md text-xs text-[#9B8F79]">
             Download the APK{apkVersionLabel}, sign in, and your wallet, positions and offerings are exactly where

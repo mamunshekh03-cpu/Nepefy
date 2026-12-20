@@ -1134,7 +1134,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
 
           <div className="grid grid-cols-2 gap-2.5">
             <div className="relative overflow-hidden rounded-2xl border border-[#F0B90B]/30 bg-[#0d0d0d] p-3.5">
-              <div className="pointer-events-none absolute -right-4 -top-4 h-16 w-16 rounded-full bg-[#F0B90B]/10 blur-xl" />
               <div className="mb-1.5 flex items-center justify-between gap-1.5">
                 <span className="truncate text-[11px] font-medium text-[#D3C5AC]">
                   Available Balance

@@ -39,7 +39,7 @@ export const MCard: React.FC<{
   <div
     className={`rounded-lg border border-[#1f1f1f] bg-[#0d0d0d] p-3.5 ${
       highlighted
-        ? 'border-l-2 border-l-[#f0b90b] bg-gradient-to-r from-[#f0b90b]/[0.035] to-[#0d0d0d]'
+        ? 'border-l-2 border-l-[#f0b90b] bg-[#000000]'
         : ''
     } ${className}`}
   >

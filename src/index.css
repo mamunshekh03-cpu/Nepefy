@@ -237,7 +237,6 @@ html:not(.icon-font-ready) .material-symbols-outlined {
     [class*="to-[#0d0d0d]" i]
   ):not([class~="rounded-none"]):not([class~="rounded-full"]):not([class*="max-lg:rounded-none"]):not([class*="border-l-2"]) {
   border-color: rgba(148, 163, 184, 0.16);
-  background-image: linear-gradient(110deg, rgba(240, 185, 11, 0.022), transparent 52%);
 }
 
 :where(div, section, article, button, a, label)[class*="rounded-"][class*="border-l-2"]:is(
@@ -281,6 +280,24 @@ html:not(.icon-font-ready) .material-symbols-outlined {
   background-color: rgba(240, 185, 11, 0.1) !important;
 }
 
+/* Named surface tokens used by a few views (Jackpot, P2P Send, Spot panels)
+   become the same solid black instead of a dark-gray panel. Progress tracks
+   and dividers (surface-highest / surface-variant) stay untouched. */
+[class~="bg-surface-low"],
+[class~="bg-surface-lowest"],
+[class~="bg-surface-container"],
+[class~="bg-surface-container-low"],
+[class~="bg-surface-container-high"],
+[class~="bg-surface-high"],
+[class*="bg-surface-low/"],
+[class*="bg-surface-lowest/"],
+[class*="bg-surface-container/"],
+[class*="bg-surface-container-low/"],
+[class*="bg-surface-container-high/"],
+[class*="bg-surface-high/"] {
+  background-color: #000000 !important;
+}
+
 /* Dark surface gradients collapse to the same flat black. */
 [class~="from-[#0a0a0a]"],
 [class~="from-[#0d0d0d]"],
@@ -288,7 +305,11 @@ html:not(.icon-font-ready) .material-symbols-outlined {
 [class~="from-[#171717]"],
 [class~="to-[#0d0d0d]"],
 [class~="to-[#0a0a0a]"],
-[class~="to-[#171717]"] {
+[class~="to-[#171717]"],
+[class~="from-surface-high"],
+[class~="via-surface-container"],
+[class~="to-surface-low"],
+[class~="to-surface-lowest"] {
   background-image: none !important;
 }
 
