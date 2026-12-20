@@ -244,81 +244,10 @@ html:not(.icon-font-ready) .material-symbols-outlined {
 
   /* ---------------------------------------------------------------------
      Mobile theme — one uniform pure-black surface palette (same #000000 as
-     the login screen) + slightly smaller type scale.
+     the login screen). Type stays at the standard 16px-root scale.
      Only base (unprefixed) utility tokens are targeted via [class~="…"] so
      desktop variants such as lg:bg-[#171717] stay untouched.
      --------------------------------------------------------------------- */
-
-  /* Type scale: one notch smaller than desktop (rem-based utilities follow
-     the 15px root below). */
-  html {
-    font-size: 15px;
-  }
-
-  /* Arbitrary pixel type sizes shrink by ~1px per step. */
-  [class~="text-[9px]"] {
-    font-size: 8.5px;
-  }
-  [class~="text-[9.5px]"] {
-    font-size: 9px;
-  }
-  [class~="text-[10px]"] {
-    font-size: 9.5px;
-  }
-  [class~="text-[10.5px]"] {
-    font-size: 10px;
-  }
-  [class~="text-[11px]"] {
-    font-size: 10.5px;
-  }
-  [class~="text-[12px]"] {
-    font-size: 11px;
-  }
-  [class~="text-[12.5px]"] {
-    font-size: 11.5px;
-  }
-  [class~="text-[13px]"] {
-    font-size: 12px;
-  }
-  [class~="text-[14px]"] {
-    font-size: 13px;
-  }
-  [class~="text-[15px]"] {
-    font-size: 14px;
-  }
-  [class~="text-[16px]"] {
-    font-size: 15px;
-  }
-  [class~="text-[17px]"] {
-    font-size: 15.5px;
-  }
-  [class~="text-[18px]"] {
-    font-size: 16px;
-  }
-  [class~="text-[20px]"] {
-    font-size: 18px;
-  }
-  [class~="text-[22px]"] {
-    font-size: 20px;
-  }
-  [class~="text-[24px]"] {
-    font-size: 22px;
-  }
-  [class~="text-[26px]"] {
-    font-size: 24px;
-  }
-  [class~="text-[28px]"] {
-    font-size: 25px;
-  }
-  [class~="text-[30px]"] {
-    font-size: 27px;
-  }
-  [class~="text-[32px]"] {
-    font-size: 28px;
-  }
-  [class~="text-[36px]"] {
-    font-size: 32px;
-  }
 
   /* Every opaque dark surface becomes the same pure black. */
   [class~="bg-[#0a0a0a]"],
