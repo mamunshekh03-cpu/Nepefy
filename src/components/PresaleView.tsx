@@ -728,8 +728,8 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
   }
 
   const renderWorkspace = (list: PresaleRound[], title: string) => (
-    <section className="grid grid-cols-1 gap-4 tabular-nums lg:grid-cols-12 lg:items-stretch">
-      <div className="flex h-full flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-6 lg:col-span-7">
+    <section className="grid grid-cols-1 gap-4 tabular-nums lg:grid-cols-3 lg:items-stretch">
+      <div className="flex h-full flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0">
             <h2 className="font-display text-lg font-bold text-[#E2E2EA]">{title}</h2>
@@ -876,11 +876,10 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 lg:col-span-5">
-        <div className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-6">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <h2 className="font-display text-lg font-bold text-[#E2E2EA]">Buy IPO Shares</h2>
+      <div className="flex flex-col gap-4 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="font-display text-lg font-bold text-[#E2E2EA]">Buy IPO Shares</h2>
               <p className="truncate text-[11px] text-[#9B8F79]">
                 Applying for{' '}
                 <span className="font-semibold text-[#F0B90B]">
@@ -1048,9 +1047,9 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               <span>{feedback.text}</span>
             </div>
           )}
-        </div>
+      </div>
 
-        <div className="flex flex-col gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-6">
+        <div className="flex flex-col gap-3.5 rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-base font-bold text-[#E2E2EA]">Offering Summary</h3>
             <span className="rounded-full bg-[#3FE397]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#3FE397]">
@@ -1109,7 +1108,6 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             </div>
           </div>
         </div>
-      </div>
     </section>
   );
 
