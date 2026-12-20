@@ -291,6 +291,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   }, 0);
 
   const openPositions = trades.filter((t) => t.order_mode === 'POSITION' && t.status === 'OPEN');
+  // "Open Positions" counts every live market position the user holds: spot
+  // coin holdings (quantity > 0) plus open leveraged positions. Previously it
+  // only counted 5x margin positions, so spot-only traders always saw 0.
+  const openSpotHoldings = holdings.filter((h) => Number(h.quantity || 0) > 0);
+  const openPositionCount = openSpotHoldings.length + openPositions.length;
   const activeStakingPlans = stakingPositions.filter((p) => p.status === 'ACTIVE').length;
   const openPositionCollateral = openPositions.reduce((acc, t) => acc + Number(t.amount_usd || 0), 0);
   const openPositionsPnl = openPositions.reduce((acc, t) => acc + computePositionPnl(t), 0);
@@ -814,7 +819,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="text-right">
               <p className="text-[12px] leading-[16px] text-on-surface-variant">Open Positions</p>
               <p className="mt-0.5 text-[16px] leading-[22px] font-semibold text-on-surface font-mono-tabular">
-                {openPositions.length}
+                {openPositionCount}
               </p>
             </div>
           </div>
