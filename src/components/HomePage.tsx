@@ -436,7 +436,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <main className="flex-1">
         {/* SECTION 1: Hero Split */}
         <section className="relative border-b border-white/[0.06] bg-[#000000]">
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-16 lg:pb-20">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-12 lg:pt-6 lg:pb-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               {/* Left 6 Cols */}
               <div className="lg:col-span-6 space-y-6">

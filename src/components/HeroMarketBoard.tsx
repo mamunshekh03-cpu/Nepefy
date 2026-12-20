@@ -180,7 +180,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
 
   if (!activePair) {
     return (
-      <div className="rounded-3xl bg-gradient-to-b from-[#0a0a0a] to-[#000000] p-5 space-y-3">
+      <div className="rounded-3xl border border-white/[0.08] bg-[#000000] p-5 space-y-3">
         <div className="flex items-center justify-between gap-4">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#E2E2EA]">
             <span className="w-2 h-2 rounded-full bg-[#F0B90B] animate-pulse" aria-hidden="true" />
@@ -233,7 +233,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
       className={
         showAllCoins
           ? '-mx-[10px] rounded-2xl bg-gradient-to-b from-[#0a0a0a] to-[#000000] px-2 py-4 space-y-3 sm:mx-0 sm:rounded-3xl sm:p-5'
-          : 'rounded-3xl bg-gradient-to-b from-[#0a0a0a] to-[#000000] p-5 space-y-3'
+          : 'rounded-3xl border border-white/[0.08] bg-[#000000] p-5 space-y-3'
       }
     >
       {/* Header */}
