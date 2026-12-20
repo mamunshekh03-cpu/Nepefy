@@ -219,6 +219,88 @@ html:not(.icon-font-ready) .material-symbols-outlined {
     outline-offset: 2px;
   }
 
+  /* Mobile typography — slightly larger than the base scale so text is
+     comfortable to read on phones (rem-based utilities follow the 17px
+     root below). Desktop keeps the standard scale. */
+  html {
+    font-size: 17px;
+  }
+
+  [class~="text-[7px]"] {
+    font-size: 8px;
+  }
+  [class~="text-[7.5px]"] {
+    font-size: 8.5px;
+  }
+  [class~="text-[8px]"] {
+    font-size: 9px;
+  }
+  [class~="text-[8.5px]"] {
+    font-size: 9.5px;
+  }
+  [class~="text-[9px]"] {
+    font-size: 10px;
+  }
+  [class~="text-[9.5px]"] {
+    font-size: 10.5px;
+  }
+  [class~="text-[10px]"] {
+    font-size: 11px;
+  }
+  [class~="text-[10.5px]"] {
+    font-size: 11.5px;
+  }
+  [class~="text-[11px]"] {
+    font-size: 12px;
+  }
+  [class~="text-[12px]"] {
+    font-size: 13px;
+  }
+  [class~="text-[12.5px]"] {
+    font-size: 13.5px;
+  }
+  [class~="text-[13px]"] {
+    font-size: 14px;
+  }
+  [class~="text-[14px]"] {
+    font-size: 15px;
+  }
+  [class~="text-[15px]"] {
+    font-size: 16px;
+  }
+  [class~="text-[16px]"] {
+    font-size: 17px;
+  }
+  [class~="text-[17px]"] {
+    font-size: 18px;
+  }
+  [class~="text-[18px]"] {
+    font-size: 19px;
+  }
+  [class~="text-[20px]"] {
+    font-size: 22px;
+  }
+  [class~="text-[22px]"] {
+    font-size: 24px;
+  }
+  [class~="text-[24px]"] {
+    font-size: 26px;
+  }
+  [class~="text-[26px]"] {
+    font-size: 28px;
+  }
+  [class~="text-[28px]"] {
+    font-size: 30px;
+  }
+  [class~="text-[30px]"] {
+    font-size: 32px;
+  }
+  [class~="text-[32px]"] {
+    font-size: 34px;
+  }
+  [class~="text-[36px]"] {
+    font-size: 38px;
+  }
 }
 
 /* ---------------------------------------------------------------------------
