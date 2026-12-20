@@ -219,11 +219,11 @@ html:not(.icon-font-ready) .material-symbols-outlined {
     outline-offset: 2px;
   }
 
-  /* Mobile typography — readable phone scale. rem-based utilities follow the
-     18px root below, and arbitrary px type utilities get a comfortable bump.
-     Desktop keeps the standard 16px scale. */
+  /* Mobile typography — a slightly larger-than-standard phone scale that stays
+     compact. rem-based utilities follow the 17px root below, and arbitrary px
+     type utilities get a small bump. Desktop keeps the standard 16px scale. */
   html {
-    font-size: 18px;
+    font-size: 17px;
   }
 
   [class~="text-[7px]"],
@@ -232,60 +232,60 @@ html:not(.icon-font-ready) .material-symbols-outlined {
   [class~="text-[8.5px]"],
   [class~="text-[9px]"],
   [class~="text-[9.5px]"] {
-    font-size: 12.5px;
+    font-size: 11px;
   }
   [class~="text-[10px]"],
   [class~="text-[10.5px]"] {
-    font-size: 13px;
+    font-size: 12px;
   }
   [class~="text-[11px]"] {
-    font-size: 13.5px;
+    font-size: 12.5px;
   }
   [class~="text-[12px]"],
   [class~="text-[12.5px]"] {
-    font-size: 14.5px;
+    font-size: 13.5px;
   }
   [class~="text-[13px]"] {
-    font-size: 15px;
+    font-size: 14px;
   }
   [class~="text-[14px]"] {
-    font-size: 16px;
+    font-size: 15px;
   }
   [class~="text-[15px]"] {
-    font-size: 17px;
+    font-size: 16px;
   }
   [class~="text-[16px]"] {
-    font-size: 18px;
+    font-size: 17px;
   }
   [class~="text-[17px]"] {
-    font-size: 19px;
+    font-size: 18px;
   }
   [class~="text-[18px]"] {
-    font-size: 20px;
+    font-size: 19px;
   }
   [class~="text-[20px]"] {
-    font-size: 22px;
+    font-size: 21px;
   }
   [class~="text-[22px]"] {
-    font-size: 24px;
+    font-size: 23px;
   }
   [class~="text-[24px]"] {
-    font-size: 26px;
+    font-size: 25px;
   }
   [class~="text-[26px]"] {
-    font-size: 28px;
+    font-size: 27px;
   }
   [class~="text-[28px]"] {
-    font-size: 30px;
+    font-size: 29px;
   }
   [class~="text-[30px]"] {
-    font-size: 32px;
+    font-size: 31px;
   }
   [class~="text-[32px]"] {
-    font-size: 35px;
+    font-size: 33px;
   }
   [class~="text-[36px]"] {
-    font-size: 39px;
+    font-size: 37px;
   }
 }
 
