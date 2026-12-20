@@ -1406,7 +1406,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 inputMode="decimal"
                 value={filterAmount}
                 onChange={(event) => setFilterAmount(event.target.value.replace(/[^0-9.]/g, ''))}
-                placeholder="Transaction amount"
+                placeholder="Amount"
                 aria-label="Transaction amount"
                 className="min-w-0 flex-1 bg-transparent text-[13px] leading-[18px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none"
               />
