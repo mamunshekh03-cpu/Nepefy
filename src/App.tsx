@@ -169,6 +169,11 @@ export default function App() {
   const initialPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '/';
   const hasReferralParam =
     typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('ref')?.trim());
+  // Only the installed app shell is forced straight to sign-in. Regular mobile
+  // browsers still see the public landing page so anyone can download the APK.
+  const isInstalledAppShell =
+    typeof window !== 'undefined' &&
+    (isAndroidAppShell || window.matchMedia('(display-mode: standalone)').matches);
   const wantsDownload =
     initialPath === '/download' ||
     (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('download') === 'apk');
@@ -177,7 +182,7 @@ export default function App() {
       ? 'DOWNLOAD'
       : hasReferralParam || initialPath === '/signup'
         ? 'SIGNUP'
-        : initialPath === '/login'
+        : initialPath === '/login' || isInstalledAppShell
           ? 'LOGIN'
           : 'HOME';
   const [guestView, setGuestView] = useState<'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD'>(initialGuestView);
@@ -888,7 +893,9 @@ export default function App() {
   }, [user?.id]);
 
   const navigateGuestView = useCallback((view: 'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD') => {
-    const targetView = view;
+    // Inside the installed Android app the public landing page is never shown;
+    // any attempt to go "home" while signed out lands on the login screen.
+    const targetView = isAndroidAppShell && view === 'HOME' ? 'LOGIN' : view;
     setGuestView(targetView);
     if (typeof window !== 'undefined') {
       const targetPath =
@@ -1242,7 +1249,8 @@ export default function App() {
     );
   }
 
-  const effectiveGuestView: 'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD' = guestView;
+  const effectiveGuestView: 'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD' =
+    isAndroidAppShell && guestView === 'HOME' ? 'LOGIN' : guestView;
 
   if (!user) {
     if (effectiveGuestView === 'DOWNLOAD') {

@@ -919,6 +919,13 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        String current = webView != null ? webView.getUrl() : null;
+        if (current != null && isLoginPath(current)) {
+            // Never let a hardware back press walk the WebView back to the
+            // public marketing landing page from the sign-in screen.
+            moveTaskToBack(true);
+            return;
+        }
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
             return;
@@ -932,10 +939,21 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    /** Boot on the public landing page; an active web session opens the app itself. */
+    /** The app always boots on the sign-in screen, never on the landing page. */
     private String appEntryUrl() {
         if (serverUrl == null || serverUrl.isEmpty()) return serverUrl;
-        return serverUrl;
+        return serverUrl + "/login";
+    }
+
+    private static boolean isLoginPath(String url) {
+        try {
+            String path = new URL(url).getPath();
+            if (path == null) return false;
+            path = path.toLowerCase();
+            return path.equals("/login") || path.endsWith("/login");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Override

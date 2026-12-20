@@ -452,7 +452,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <div className="auth-form-shell lg:bg-[#0a0a0a] lg:border lg:border-[#262626] lg:rounded-2xl p-1 sm:p-4 lg:p-8 lg:shadow-2xl">
               <div className="mb-7 text-center lg:mb-6 lg:text-left">
                 <div className="lg:hidden flex justify-center mb-5">
-                  <NepefyLogo size="lg" markSize={34} />
+                  <NepefyLogo size="xl" />
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-[#E2E2EA]">
                 {needs2fa && mode === 'LOGIN'

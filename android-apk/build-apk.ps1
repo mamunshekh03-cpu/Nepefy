@@ -1,7 +1,7 @@
 param(
     [string]$ServerUrl = "https://nepefy-exchange-7ipl.onrender.com",
-    [string]$VersionName = "2.9.13",
-    [int]$VersionCode = 303,
+    [string]$VersionName = "2.9.14",
+    [int]$VersionCode = 304,
     [string]$Output = ""
 )
 
@@ -11,12 +11,14 @@ $repo = Split-Path -Parent $root
 $build = Join-Path $root "build"
 
 function Find-Jdk {
+    # Prefer the bundled JDK 17 first: R8/d8 from build-tools 34 crashes on class
+    # files produced by newer javac (JDK 25), even with --release 11.
     $candidates = @(
-        $env:JAVA_HOME,
         (Join-Path $env:LOCALAPPDATA "jdk17\extracted"),
         "C:\Program Files\Android\Android Studio\jbr",
         "C:\Program Files\Eclipse Adoptium\jdk-17",
-        "C:\Program Files\Java\jdk-17"
+        "C:\Program Files\Java\jdk-17",
+        $env:JAVA_HOME
     )
     foreach ($candidate in $candidates) {
         if (-not $candidate) { continue }

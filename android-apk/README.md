@@ -25,17 +25,18 @@ then offers **Server URL**).
 
 ## Launch behavior
 
-The installed app boots on the public landing page at `{serverUrl}/`, with
-**Log in** / **Create account** entry points. Signed-in users skip the landing
-page because the stored web session opens the trading app directly. The shell is
-detected by its `NepefyAndroid/<version>` user agent.
+The installed app always opens on `{serverUrl}/login` — the public marketing
+landing page is never rendered inside the shell. Pressing Android back on the
+sign-in screen backgrounds the app instead of walking WebView history back to
+the landing page. The shell is detected by its `NepefyAndroid/<version>` user
+agent, and the web bundle forces the sign-in view for it even on wide screens.
 
 ## Current build
 
 | Item | Value |
 | --- | --- |
 | Application ID | `com.nepefy.exchange` |
-| Version | `2.9.13` (versionCode 303) |
+| Version | `2.9.14` (versionCode 304) |
 | Min / target SDK | 23 / 34 |
 | Baked server URL | `https://nepefy-exchange-7ipl.onrender.com` |
 | Output | `android-apk/dist/Nepefy-Exchange.apk` |
