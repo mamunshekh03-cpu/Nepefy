@@ -2,12 +2,15 @@ node_modules/
 build/
 dist/
 dist-server/
+dist-worker/
+.wrangler/
 coverage/
 data/
 .DS_Store
 *.log
 .env*
 !.env.example
+.dev.vars*
 .tmp-*/
 
 # Local tooling / AI Studio scratch artifacts (not part of the app)

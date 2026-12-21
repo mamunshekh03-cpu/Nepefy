@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nepefy",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "alias": {
+    "dotenv/config": "./worker/shims/empty.js",
+    "dotenv": "./worker/shims/empty.js",
+    "better-sqlite3": "./worker/shims/empty.js",
+    "nodemailer": "./worker/shims/empty.js",
+    "vite": "./worker/shims/empty.js",
+    "ws": "./worker/shims/ws.js",
+    "web-push": "./worker/shims/web-push.js",
+    "iconv-lite": "./worker/shims/iconv-lite.js"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ws"]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "REALTIME_HUB",
+        "class_name": "RealtimeHub"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["RealtimeHub"]
+    }
+  ],
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}

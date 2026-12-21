@@ -454,26 +454,156 @@ function createSqliteFallbackDb(): AsyncDbClient {
   };
 }
 
-let activeDb: AsyncDbClient = isPostgres
-  ? createPostgresDb(activePostgresUrl)
-  : createSqliteFallbackDb();
+const workerDbStorage = new AsyncLocalStorage<AsyncDbClient>();
+
+function createWorkerPostgresDb(connectionUrl: string): AsyncDbClient {
+  const isLocal = /localhost|127\.0\.0\.1/.test(connectionUrl);
+  let normalizedUrl = connectionUrl;
+  if (!isLocal) {
+    try {
+      const parsed = new URL(connectionUrl);
+      parsed.searchParams.delete('sslmode');
+      normalizedUrl = parsed.toString();
+    } catch {
+      // keep raw string
+    }
+  }
+
+  let client: pg.Client | null = null;
+  let connectPromise: Promise<pg.Client> | null = null;
+  let savepointDepth = 0;
+  let inTx = false;
+
+  const getClient = async (): Promise<pg.Client> => {
+    if (client) return client;
+    if (!connectPromise) {
+      connectPromise = (async () => {
+        const c = new pg.Client({
+          connectionString: normalizedUrl,
+          ssl: isLocal ? false : { rejectUnauthorized: false },
+          connectionTimeoutMillis: 10_000,
+        });
+        await c.connect();
+        client = c;
+        return c;
+      })();
+    }
+    return connectPromise;
+  };
+
+  const query = async (sql: string, params: any[] = []) => {
+    const c = await getClient();
+    const pgSql = translateSqlForPg(sql);
+    return c.query(pgSql, params);
+  };
+
+  return {
+    prepare(sql: string): PreparedStatement {
+      return {
+        async get(...params: any[]) {
+          const res = await query(sql, params);
+          return res.rows[0];
+        },
+        async all(...params: any[]) {
+          const res = await query(sql, params);
+          return res.rows;
+        },
+        async run(...params: any[]) {
+          const res = await query(sql, params);
+          return { changes: res.rowCount ?? 0 };
+        },
+      };
+    },
+    async exec(sql: string): Promise<void> {
+      const c = await getClient();
+      await c.query(sql);
+    },
+    transaction<T>(fn: () => Promise<T>): () => Promise<T> {
+      return async () => {
+        const c = await getClient();
+        if (inTx) {
+          const spName = `sp_${++savepointDepth}`;
+          await c.query(`SAVEPOINT ${spName}`);
+          try {
+            const res = await fn();
+            await c.query(`RELEASE SAVEPOINT ${spName}`);
+            return res;
+          } catch (err) {
+            await c.query(`ROLLBACK TO SAVEPOINT ${spName}`);
+            throw err;
+          }
+        }
+        inTx = true;
+        await c.query('BEGIN');
+        try {
+          const res = await fn();
+          await c.query('COMMIT');
+          return res;
+        } catch (err) {
+          try {
+            await c.query('ROLLBACK');
+          } catch {
+            // ignore rollback errors on broken connection
+          }
+          throw err;
+        } finally {
+          inTx = false;
+          savepointDepth = 0;
+        }
+      };
+    },
+    async close(): Promise<void> {
+      if (client) {
+        const c = client;
+        client = null;
+        connectPromise = null;
+        await c.end().catch(() => {});
+      }
+    },
+  };
+}
+
+export async function runWithWorkerDb<T>(connectionUrl: string, fn: () => Promise<T>): Promise<T> {
+  const scoped = createWorkerPostgresDb(connectionUrl);
+  try {
+    return await workerDbStorage.run(scoped, fn);
+  } finally {
+    await scoped.close();
+  }
+}
+
+let activeDb: AsyncDbClient | null = (globalThis as any).__NEPEFY_WORKER__
+  ? null
+  : isPostgres
+    ? createPostgresDb(activePostgresUrl)
+    : createSqliteFallbackDb();
+
+function currentDb(): AsyncDbClient {
+  const scoped = workerDbStorage.getStore();
+  if (scoped) return scoped;
+  if (!activeDb) {
+    throw new Error('[db] No active request-scoped database client in Worker mode.');
+  }
+  return activeDb;
+}
 
 export const db: AsyncDbClient = {
   prepare(sql: string): PreparedStatement {
-    return activeDb.prepare(sql);
+    return currentDb().prepare(sql);
   },
   exec(sql: string): Promise<void> {
-    return activeDb.exec(sql);
+    return currentDb().exec(sql);
   },
   transaction<T>(fn: () => Promise<T>): () => Promise<T> {
-    return activeDb.transaction(fn);
+    return currentDb().transaction(fn);
   },
   close(): Promise<void> {
-    return activeDb.close();
+    return currentDb().close();
   },
 };
 
 export function getDatabaseMode(): 'postgres' | 'sqlite' {
+  if (workerDbStorage.getStore()) return 'postgres';
   return isPostgres ? 'postgres' : 'sqlite';
 }
 
@@ -630,7 +760,7 @@ export async function initDatabase(): Promise<void> {
   }
   if (isPostgres) {
     try {
-      await activeDb.exec('SELECT 1');
+      await activeDb!.exec('SELECT 1');
     } catch (primaryErr: any) {
       if (isProduction) {
         throw new Error(
@@ -641,7 +771,7 @@ export async function initDatabase(): Promise<void> {
       let recovered = false;
       if (dotenvUrl && dotenvUrl !== activePostgresUrl) {
         try {
-          await activeDb.close().catch(() => {});
+          await activeDb!.close().catch(() => {});
           activePostgresUrl = dotenvUrl;
           activeDb = createPostgresDb(dotenvUrl);
           await activeDb.exec('SELECT 1');
@@ -654,7 +784,7 @@ export async function initDatabase(): Promise<void> {
         console.warn(
           `[db] PostgreSQL unreachable (${primaryErr?.message || 'connection error'}); falling back to local SQLite.`
         );
-        await activeDb.close().catch(() => {});
+        await activeDb!.close().catch(() => {});
         isPostgres = false;
         activePostgresUrl = '';
         activeDb = createSqliteFallbackDb();

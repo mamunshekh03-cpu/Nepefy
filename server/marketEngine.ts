@@ -130,6 +130,16 @@ function setBoundedCache<T>(cache: Map<string, { ts: number; data: T }>, key: st
 }
 
 let wssInstance: WebSocketServer | null = null;
+let externalBroadcastFn: ((payload: string) => void) | null = null;
+
+export function setMarketBroadcastHandler(fn: (payload: string) => void): void {
+  externalBroadcastFn = fn;
+}
+
+export async function runWorkerMarketTick(): Promise<void> {
+  await syncBinance24hrSnapshot().catch(() => {});
+  await runAdminTargetAndFallbackTick().catch(() => {});
+}
 let binanceWs: WebSocketClient | null = null;
 let binanceWsConnected = false;
 let lastBinanceMessageAt = 0;
@@ -291,6 +301,7 @@ async function seedRealInitialKlines(): Promise<void> {
 }
 
 async function connectBinanceStream(): Promise<void> {
+  if ((globalThis as any).__NEPEFY_WORKER__) return;
   if (binanceReconnectTimer) {
     clearTimeout(binanceReconnectTimer);
     binanceReconnectTimer = null;
@@ -1183,16 +1194,21 @@ export async function addGlobalLiveMarketPair(
 }
 
 export async function broadcastMarkets(): Promise<void> {
-  if (!wssInstance) return;
+  if (!wssInstance && !externalBroadcastFn) return;
   const pairs = await getMarketSnapshot();
   const payload = JSON.stringify({
     type: 'MARKET_SNAPSHOT',
     pairs,
     timestamp: Date.now(),
   });
-  wssInstance.clients.forEach((client: WebSocket) => {
-    if (client.readyState === 1) {
-      client.send(payload);
-    }
-  });
+  if (externalBroadcastFn) {
+    externalBroadcastFn(payload);
+  }
+  if (wssInstance) {
+    wssInstance.clients.forEach((client: WebSocket) => {
+      if (client.readyState === 1) {
+        client.send(payload);
+      }
+    });
+  }
 }

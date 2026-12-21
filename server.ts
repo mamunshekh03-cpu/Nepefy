@@ -28,6 +28,8 @@ import {
   setMarketTradeEventCallback,
   getSpotFeeRates,
   setSpotFeeRates,
+  setMarketBroadcastHandler,
+  runWorkerMarketTick,
   type MarketPairRow,
 } from './server/marketEngine.ts';
 import { COUNTRIES } from './src/lib/countries.ts';
@@ -394,13 +396,13 @@ async function recordAdminAuditLog(params: {
 
 function createRateLimiter(options: { windowMs: number; max: number; keyPrefix: string }) {
   const buckets = new Map<string, { count: number; resetAt: number }>();
-  const cleanupInterval = setInterval(() => {
+  const cleanupInterval = (globalThis as any).__NEPEFY_WORKER__ ? null : setInterval(() => {
     const now = Date.now();
     for (const [k, v] of buckets.entries()) {
       if (v.resetAt <= now) buckets.delete(k);
     }
   }, Math.max(30_000, options.windowMs));
-  cleanupInterval.unref();
+  cleanupInterval?.unref();
 
   return (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const ip = extractClientIp(req);
@@ -777,13 +779,23 @@ function verifyStrict2faAuth(
   return { ok: true };
 }
 
-async function startServer() {
-  assertProductionConfiguration();
-  await initDatabase();
-  if (isSupabaseStorageConfigured()) {
-    ensureStorageBucketPrivate().catch((err) => {
-      console.warn('[storage] Could not enforce private bucket:', err?.message || err);
-    });
+export interface NepefyServerOptions {
+  serverless?: boolean;
+  pushToUser?: (userId: string, payload: unknown) => void;
+  pushToAdmins?: (payload: unknown) => void;
+  broadcastRaw?: (payload: string) => void;
+}
+
+export async function createNepefyServer(opts: NepefyServerOptions = {}) {
+  const isServerless = Boolean(opts.serverless);
+  if (!isServerless) {
+    assertProductionConfiguration();
+    await initDatabase();
+    if (isSupabaseStorageConfigured()) {
+      ensureStorageBucketPrivate().catch((err) => {
+        console.warn('[storage] Could not enforce private bucket:', err?.message || err);
+      });
+    }
   }
 
   const app = express();
@@ -827,11 +839,13 @@ async function startServer() {
       Promise.resolve(fn(req as AuthenticatedRequest, res, next)).catch(next);
     };
 
-  const server = http.createServer(app);
-  const wss = new WebSocketServer({ noServer: true });
-  wss.on('error', (err) => {
-    console.warn('[ws] server error:', err?.message || err);
-  });
+  const server = isServerless ? (null as any) : http.createServer(app);
+  const wss = isServerless ? (null as any) : new WebSocketServer({ noServer: true });
+  if (wss) {
+    wss.on('error', (err: any) => {
+      console.warn('[ws] server error:', err?.message || err);
+    });
+  }
 
   const userSockets = new Map<string, Set<WebSocket>>();
   const userLastSeen = new Map<string, number>();
@@ -873,6 +887,10 @@ async function startServer() {
   };
 
   const pushToUser = (userId: string, payload: unknown) => {
+    if (opts.pushToUser) {
+      opts.pushToUser(userId, payload);
+      return;
+    }
     const sockets = userSockets.get(userId);
     if (!sockets || sockets.size === 0) return;
     const raw = JSON.stringify(payload);
@@ -884,6 +902,10 @@ async function startServer() {
   };
 
   const pushToAdmins = (payload: unknown) => {
+    if (opts.pushToAdmins) {
+      opts.pushToAdmins(payload);
+      return;
+    }
     if (adminSockets.size === 0) return;
     const raw = JSON.stringify(payload);
     for (const sock of adminSockets) {
@@ -892,6 +914,10 @@ async function startServer() {
       }
     }
   };
+
+  if (opts.broadcastRaw) {
+    setMarketBroadcastHandler(opts.broadcastRaw);
+  }
 
   pushUserWsFn = pushToUser;
   pushAdminsWsFn = pushToAdmins;
@@ -909,21 +935,23 @@ async function startServer() {
 
   // Heartbeat: drop sockets that stopped answering (mobile WebView suspension,
   // dead connections) so online/offline presence stays accurate.
-  const wsHeartbeat = setInterval(() => {
-    for (const ws of wss.clients) {
-      if ((ws as any).__alive === false) {
-        ws.terminate();
-        continue;
+  if (wss) {
+    const wsHeartbeat = setInterval(() => {
+      for (const ws of wss.clients) {
+        if ((ws as any).__alive === false) {
+          ws.terminate();
+          continue;
+        }
+        (ws as any).__alive = false;
+        try {
+          ws.ping();
+        } catch {
+          // terminated sockets are cleaned up by the close handler
+        }
       }
-      (ws as any).__alive = false;
-      try {
-        ws.ping();
-      } catch {
-        // terminated sockets are cleaned up by the close handler
-      }
-    }
-  }, 30000);
-  wss.on('close', () => clearInterval(wsHeartbeat));
+    }, 30000);
+    wss.on('close', () => clearInterval(wsHeartbeat));
+  }
 
   setMarketTradeEventCallback((ev) => {
     if (ev.triggerType === 'LIMIT_FILL') {
@@ -950,11 +978,11 @@ async function startServer() {
     }).catch(() => {});
   });
 
-  server.on('upgrade', (req, socket, head) => {
+  if (server) server.on('upgrade', (req: any, socket: any, head: any) => {
     try {
       const url = new URL(req.url || '/', 'http://localhost');
       if (url.pathname === '/ws') {
-        wss.handleUpgrade(req, socket, head, (ws) => {
+        wss.handleUpgrade(req, socket, head, (ws: any) => {
           (ws as any).__authToken = url.searchParams.get('token');
           wss.emit('connection', ws, req);
         });
@@ -968,21 +996,23 @@ async function startServer() {
     }
   });
 
-  const bootSettings = await getPlatformSettings();
-  setSpotFeeRates(bootSettings.spotMakerFeePct, bootSettings.spotTakerFeePct);
-  // Prepare Web Push keys at boot so the first subscriber gets a public key
-  // without racing a keypair generation.
-  await ensureVapidReady().catch(() => {});
-  await initMarketEngine(wss);
+  if (!isServerless) {
+    const bootSettings = await getPlatformSettings();
+    setSpotFeeRates(bootSettings.spotMakerFeePct, bootSettings.spotTakerFeePct);
+    // Prepare Web Push keys at boot so the first subscriber gets a public key
+    // without racing a keypair generation.
+    await ensureVapidReady().catch(() => {});
+    await initMarketEngine(wss);
+  }
 
-  wss.on('connection', async (ws) => {
+  if (wss) wss.on('connection', async (ws: any) => {
     (ws as any).__alive = true;
     ws.on('pong', () => {
       (ws as any).__alive = true;
     });
     await registerSocketIdentity(ws, (ws as any).__authToken);
 
-    ws.on('message', async (raw) => {
+    ws.on('message', async (raw: any) => {
       try {
         const msg = JSON.parse(String(raw));
         if (msg?.type === 'AUTH' && typeof msg.token === 'string') {
@@ -9792,6 +9822,36 @@ async function startServer() {
     }
   }
 
+  // Unmatched /api/* routes return JSON 404 instead of SPA HTML
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
+
+  // Global error handler — never expose internal stack traces in production
+  app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const status = typeof err?.status === 'number' && err.status >= 400 && err.status < 600 ? err.status : 500;
+    if (status >= 500) {
+      console.error('[server error]', err?.message || err);
+    }
+    res.status(status).json({
+      error: status >= 500 && process.env.NODE_ENV === 'production' ? 'Internal server error' : err?.message || 'Request failed',
+    });
+  });
+
+  if (isServerless) {
+    return {
+      app,
+      jobs: {
+        syncStakingDailyProfits: () => syncStakingDailyProfits(),
+        processOverdueJackpotDraws: () => processOverdueJackpotDraws(),
+        expireStaleP2POrders: () => expireStaleP2POrders(),
+        processOpenLimitOrders: () => processOpenLimitOrders(),
+        checkPriceAlerts: () => checkPriceAlerts(),
+        runWorkerMarketTick: () => runWorkerMarketTick(),
+      },
+    };
+  }
+
   // Sync daily staking accruals into users.profit_balance globally every 60s
   // (daily profits accumulate visibly in profit_balance, locked until each 30-day cycle unlocks)
   syncStakingDailyProfits().catch(() => {});
@@ -9816,22 +9876,6 @@ async function startServer() {
   setInterval(() => {
     checkPriceAlerts().catch(() => {});
   }, 20_000);
-
-  // Unmatched /api/* routes return JSON 404 instead of SPA HTML
-  app.all('/api/*', (_req, res) => {
-    res.status(404).json({ error: 'API endpoint not found' });
-  });
-
-  // Global error handler — never expose internal stack traces in production
-  app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    const status = typeof err?.status === 'number' && err.status >= 400 && err.status < 600 ? err.status : 500;
-    if (status >= 500) {
-      console.error('[server error]', err?.message || err);
-    }
-    res.status(status).json({
-      error: status >= 500 && process.env.NODE_ENV === 'production' ? 'Internal server error' : err?.message || 'Request failed',
-    });
-  });
 
   // ---------------------------------------------------------------------------
   // VITE DEV / PROD STATIC SERVING
@@ -9947,7 +9991,9 @@ self.addEventListener('activate', (event) => {
   process.once('SIGINT', gracefulShutdown);
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+if (!(globalThis as any).__NEPEFY_WORKER__) {
+  createNepefyServer().catch((err) => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  });
+}

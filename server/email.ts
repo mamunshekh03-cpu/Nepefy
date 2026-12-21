@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+// Nodemailer is loaded lazily in Node.js only; Cloudflare Workers uses worker-mailer (cloudflare:sockets).
 
 export interface SendOtpResult {
   delivered: boolean;
@@ -81,6 +81,37 @@ export async function sendOtpEmail(params: {
   const errors: string[] = [];
 
   const attemptSmtpPort = async (portToUse: number) => {
+    const smtpFromEmail =
+      smtp.isGmail ||
+      (smtp.user.includes('@') && (/@resend\.dev/i.test(fromEmail) || /@nepefy\.app/i.test(fromEmail)))
+        ? smtp.user
+        : (fromEmail.match(/<([^>]+)>/)?.[1] || fromEmail).trim();
+    const smtpFrom = `Nepefy <${smtpFromEmail}>`;
+
+    if ((globalThis as any).__NEPEFY_WORKER__) {
+      const { WorkerMailer } = await import('worker-mailer');
+      const mailer = await WorkerMailer.connect({
+        host: smtp.host,
+        port: portToUse,
+        secure: portToUse === 465,
+        credentials: {
+          username: smtp.user,
+          password: smtp.pass,
+        },
+        authType: 'plain',
+      });
+      await mailer.send({
+        from: { name: 'Nepefy', email: smtpFromEmail },
+        to: params.to,
+        subject,
+        text: textBody,
+        html: htmlBody,
+      });
+      return;
+    }
+
+    const nodemailerMod = await import('nodemailer');
+    const nodemailer = nodemailerMod.default || nodemailerMod;
     const transporter = nodemailer.createTransport({
       host: smtp.host,
       port: portToUse,
@@ -93,11 +124,6 @@ export async function sendOtpEmail(params: {
         pass: smtp.pass,
       },
     });
-    const smtpFrom =
-      smtp.isGmail ||
-      (smtp.user.includes('@') && (/@resend\.dev/i.test(fromEmail) || /@nepefy\.app/i.test(fromEmail)))
-        ? `Nepefy <${smtp.user}>`
-        : fromEmail;
     await transporter.sendMail({
       from: smtpFrom,
       to: params.to,
