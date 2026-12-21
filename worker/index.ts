@@ -1,6 +1,4 @@
-// Mark runtime as Cloudflare Worker BEFORE importing server modules so
-// Node-only timers, listeners, and auto-bootstrap are skipped.
-(globalThis as any).__NEPEFY_WORKER__ = true;
+import './prelude.ts';
 
 import { httpServerHandler } from 'cloudflare:node';
 import { DurableObject } from 'cloudflare:workers';

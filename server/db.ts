@@ -72,6 +72,14 @@ let activePostgresUrl: string;
 }
 export let isPostgres = Boolean(activePostgresUrl);
 
+/** True inside Cloudflare Workers, including during module init before our flag assignment runs. */
+export function isWorkerRuntime(): boolean {
+  const g = globalThis as any;
+  if (g.__NEPEFY_WORKER__) return true;
+  const ua = typeof g.navigator?.userAgent === 'string' ? g.navigator.userAgent : '';
+  return ua.includes('Cloudflare-Workers');
+}
+
 export interface PreparedStatement {
   get: (...params: any[]) => Promise<any>;
   all: (...params: any[]) => Promise<any[]>;
@@ -456,18 +464,26 @@ function createSqliteFallbackDb(): AsyncDbClient {
 
 const workerDbStorage = new AsyncLocalStorage<AsyncDbClient>();
 
-function createWorkerPostgresDb(connectionUrl: string): AsyncDbClient {
-  const isLocal = /localhost|127\.0\.0\.1/.test(connectionUrl);
-  let normalizedUrl = connectionUrl;
-  if (!isLocal) {
-    try {
-      const parsed = new URL(connectionUrl);
-      parsed.searchParams.delete('sslmode');
-      normalizedUrl = parsed.toString();
-    } catch {
-      // keep raw string
-    }
+function withWorkerSslDisabled(connectionUrl: string): string {
+  // pg merges connectionString over the ssl option, so sslmode in the URL wins.
+  // Hyperdrive's local endpoint rejects SSL; it encrypts the origin hop itself.
+  try {
+    const parsed = new URL(connectionUrl);
+    parsed.searchParams.set('sslmode', 'disable');
+    parsed.searchParams.delete('ssl');
+    return parsed.toString();
+  } catch {
+    const stripped = connectionUrl
+      .replace(/([?&])sslmode=[^&]*/gi, '')
+      .replace(/([?&])ssl=[^&]*/gi, '')
+      .replace(/\?&/g, '?')
+      .replace(/[?&]$/, '');
+    return `${stripped}${stripped.includes('?') ? '&' : '?'}sslmode=disable`;
   }
+}
+
+function createWorkerPostgresDb(connectionUrl: string): AsyncDbClient {
+  const normalizedUrl = withWorkerSslDisabled(connectionUrl);
 
   let client: pg.Client | null = null;
   let connectPromise: Promise<pg.Client> | null = null;
@@ -480,7 +496,7 @@ function createWorkerPostgresDb(connectionUrl: string): AsyncDbClient {
       connectPromise = (async () => {
         const c = new pg.Client({
           connectionString: normalizedUrl,
-          ssl: isLocal ? false : { rejectUnauthorized: false },
+          ssl: false,
           connectionTimeoutMillis: 10_000,
         });
         await c.connect();
@@ -572,19 +588,22 @@ export async function runWithWorkerDb<T>(connectionUrl: string, fn: () => Promis
   }
 }
 
-let activeDb: AsyncDbClient | null = (globalThis as any).__NEPEFY_WORKER__
-  ? null
-  : isPostgres
-    ? createPostgresDb(activePostgresUrl)
-    : createSqliteFallbackDb();
+let activeDb: AsyncDbClient | null = null;
+
+function nodeDb(): AsyncDbClient {
+  if (isWorkerRuntime()) {
+    throw new Error('[db] No active request-scoped database client in Worker mode.');
+  }
+  if (!activeDb) {
+    activeDb = isPostgres ? createPostgresDb(activePostgresUrl) : createSqliteFallbackDb();
+  }
+  return activeDb;
+}
 
 function currentDb(): AsyncDbClient {
   const scoped = workerDbStorage.getStore();
   if (scoped) return scoped;
-  if (!activeDb) {
-    throw new Error('[db] No active request-scoped database client in Worker mode.');
-  }
-  return activeDb;
+  return nodeDb();
 }
 
 export const db: AsyncDbClient = {
@@ -752,6 +771,7 @@ async function hardenSupabasePublicSchema(): Promise<void> {
 }
 
 export async function initDatabase(): Promise<void> {
+  if (!isWorkerRuntime()) nodeDb();
   const isProduction = process.env.NODE_ENV === 'production';
   if (isProduction && !isPostgres) {
     throw new Error(

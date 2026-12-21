@@ -9,7 +9,7 @@ import bcrypt from 'bcryptjs';
 import QRCode from 'qrcode';
 import { WebSocketServer, WebSocket } from 'ws';
 import webPush from 'web-push';
-import { db, getDatabaseMode, initDatabase, generateId, generateShortTicketId, generateUnique8DigitUid, appendLedger } from './server/db.ts';
+import { db, getDatabaseMode, initDatabase, generateId, generateShortTicketId, generateUnique8DigitUid, appendLedger, isWorkerRuntime } from './server/db.ts';
 import { requireAuth, requireAdmin, signToken, verifyToken, hasConfiguredJwtSecret, type AuthenticatedRequest } from './server/auth.ts';
 import { buildOtpAuthUrl, generateBase32Secret, verifyTotpCode } from './server/totp.ts';
 import { ensureStorageBucketPrivate, isSupabaseStorageConfigured, signStoredAssetsDeep, uploadImageAsset } from './server/storage.ts';
@@ -1111,7 +1111,8 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
         uptime: process.uptime(),
         timestamp: new Date().toISOString(),
       });
-    } catch {
+    } catch (err: any) {
+      console.error('[health] database', err?.code || '', err?.message || err);
       res.status(503).json({
         status: 'degraded',
         database: 'unreachable',
@@ -9991,7 +9992,7 @@ self.addEventListener('activate', (event) => {
   process.once('SIGINT', gracefulShutdown);
 }
 
-if (!(globalThis as any).__NEPEFY_WORKER__) {
+if (!isWorkerRuntime()) {
   createNepefyServer().catch((err) => {
     console.error('Failed to start server:', err);
     process.exit(1);
