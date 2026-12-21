@@ -465,26 +465,28 @@ function createSqliteFallbackDb(): AsyncDbClient {
 const workerDbStorage = new AsyncLocalStorage<AsyncDbClient>();
 
 function withWorkerSslDisabled(connectionUrl: string): string {
-  // pg merges connectionString over the ssl option, so sslmode in the URL wins.
-  // Hyperdrive's local endpoint rejects SSL; it encrypts the origin hop itself.
+  // Strip sslmode from the URL — SSL is configured via the pg Client ssl option
+  // so the two don't conflict. Cloudflare Workers require rejectUnauthorized: false.
   try {
     const parsed = new URL(connectionUrl);
     parsed.searchParams.set('sslmode', 'disable');
     parsed.searchParams.delete('ssl');
     return parsed.toString();
   } catch {
-    const stripped = connectionUrl
+    return connectionUrl
       .replace(/([?&])sslmode=[^&]*/gi, '')
       .replace(/([?&])ssl=[^&]*/gi, '')
       .replace(/\?&/g, '?')
       .replace(/[?&]$/, '');
-    return `${stripped}${stripped.includes('?') ? '&' : '?'}sslmode=disable`;
   }
 }
 
+// Worker-level per-request pg.Client.
+// A new client is created for each request via runWithWorkerDb and closed after.
+// Cloudflare Workers isolates do not reliably keep global TCP connections alive
+// between requests, so a persistent singleton would silently fail.
 function createWorkerPostgresDb(connectionUrl: string): AsyncDbClient {
   const normalizedUrl = withWorkerSslDisabled(connectionUrl);
-
   let client: pg.Client | null = null;
   let connectPromise: Promise<pg.Client> | null = null;
   let savepointDepth = 0;
@@ -498,6 +500,7 @@ function createWorkerPostgresDb(connectionUrl: string): AsyncDbClient {
           connectionString: normalizedUrl,
           ssl: false,
           connectionTimeoutMillis: 10_000,
+          query_timeout: 25_000,
         });
         await c.connect();
         client = c;

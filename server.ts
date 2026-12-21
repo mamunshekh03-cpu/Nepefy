@@ -1092,6 +1092,11 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
   }));
 
   app.get('/api/health', ah(async (_req, res) => {
+    // Quick ping — no DB, just Worker boot check
+    if ((_req.query as any).ping === '1') {
+      res.json({ pong: true, ts: Date.now() });
+      return;
+    }
     try {
       await db.prepare('SELECT 1 as ok').get();
       const [adminRow, pairCountRow] = await Promise.all([
@@ -1106,7 +1111,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
         jwtConfigured: hasConfiguredJwtSecret(),
         adminConfigured: Boolean(adminRow),
         marketsCount: Number(pairCountRow?.cnt || 0),
-        wsClients: wss.clients.size,
+        wsClients: wss?.clients?.size ?? 0,
         environment: process.env.NODE_ENV || 'development',
         uptime: process.uptime(),
         timestamp: new Date().toISOString(),

@@ -66,7 +66,8 @@ function syncEnvToProcess(env: Env): void {
 }
 
 function getDbConnectionString(env: Env): string {
-  return env.HYPERDRIVE?.connectionString || env.DATABASE_URL || (process as any).env?.DATABASE_URL || '';
+  // DATABASE_URL direct connection (Hyperdrive bypassed — was timing out).
+  return env.DATABASE_URL || (process as any).env?.DATABASE_URL || '';
 }
 
 // ---------------------------------------------------------------------------
