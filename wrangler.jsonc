@@ -40,5 +40,11 @@
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1
-  }
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "5c2340463c564993a0564a0e5b9898aa"
+    }
+  ]
 }
