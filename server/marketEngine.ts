@@ -89,6 +89,17 @@ function isValidPoint(point: unknown): point is MarketTickPoint {
   );
 }
 
+/** Union two tick histories by timestamp, sorted ascending, capped to `cap` newest points. */
+function mergeTickPoints(a: MarketTickPoint[], b: MarketTickPoint[], cap: number): MarketTickPoint[] {
+  const byTime = new Map<number, MarketTickPoint>();
+  for (const point of [...a, ...b]) {
+    if (isValidPoint(point)) byTime.set(point.time, point);
+  }
+  return Array.from(byTime.values())
+    .sort((x, y) => x.time - y.time)
+    .slice(-cap);
+}
+
 function appendPricePoint(symbol: string, point: MarketTickPoint): void {
   const arr = priceHistory.get(symbol) || [];
   const last = arr[arr.length - 1];
@@ -124,16 +135,13 @@ async function persistPricePoint(symbol: string): Promise<void> {
     }
     // Merge so a fresh isolate (memory has only the latest tick) never shrinks
     // the durable history that earlier ticks/isolate runs already stored.
-    const byTime = new Map<number, MarketTickPoint>();
-    for (const point of [...existing, ...inMemory]) {
-      if (isValidPoint(point)) byTime.set(point.time, point);
-    }
-    const points = Array.from(byTime.values())
-      .sort((a, b) => a.time - b.time)
-      .slice(-HISTORY_STORED_POINTS);
+    const points = mergeTickPoints(existing, inMemory, HISTORY_STORED_POINTS);
     if (points.length === 0) return;
-    // Keep memory in sync so subsequent ticks in this same isolate don't re-read.
-    priceHistory.set(symbol, points.slice(-PRICE_HISTORY_MAX));
+    // Fold the durable points back into memory WITHOUT dropping the longer
+    // in-isolate tick history: the klines fallback builds candles from up to an
+    // hour of 1s ticks, so truncating memory to HISTORY_STORED_POINTS here
+    // collapsed longer timeframes to a single candle after the first persist.
+    priceHistory.set(symbol, mergeTickPoints(priceHistory.get(symbol) || [], points, PRICE_HISTORY_MAX));
     const payload = JSON.stringify(points);
     const updatedAt = new Date(points[points.length - 1].time).toISOString();
     await db
@@ -162,9 +170,25 @@ async function seedPersistedHistory(symbol: string, points: MarketTickPoint[]): 
     await ensureMarketHistoryTable();
     const trimmed = points.slice(-HISTORY_STORED_POINTS);
     if (trimmed.length === 0) return;
-    const payload = JSON.stringify(trimmed);
-    const updatedAt = new Date().toISOString();
-    const row = await db.prepare('SELECT symbol FROM market_history WHERE symbol = ?').get(symbol);
+    const row = (await db.prepare('SELECT points FROM market_history WHERE symbol = ?').get(symbol)) as
+      | { points?: string }
+      | undefined;
+    // Merge with the stored row: seeding runs on every boot, and replacing the
+    // row with 45 fresh candle points used to wipe the tick history that live
+    // ticks had already persisted for the chart.
+    let existing: MarketTickPoint[] = [];
+    if (row?.points) {
+      try {
+        const parsed = JSON.parse(row.points);
+        if (Array.isArray(parsed)) existing = parsed.filter((p) => isValidPoint(p as MarketTickPoint)) as MarketTickPoint[];
+      } catch {
+        existing = [];
+      }
+    }
+    const merged = mergeTickPoints(existing, trimmed, HISTORY_STORED_POINTS);
+    if (merged.length === 0) return;
+    const payload = JSON.stringify(merged);
+    const updatedAt = new Date(merged[merged.length - 1].time).toISOString();
     if (row) {
       await db
         .prepare('UPDATE market_history SET points = ?, updated_at = ? WHERE symbol = ?')
@@ -601,7 +625,10 @@ async function syncBinance24hrSnapshot(): Promise<void> {
 }
 
 async function seedRealInitialKlines(): Promise<void> {
-  const topPairs = ((await db.prepare('SELECT * FROM market_pairs').all()) as MarketPairRow[]).slice(0, 8);
+  const allPairs = (await db.prepare('SELECT * FROM market_pairs').all()) as MarketPairRow[];
+  // Seed the highest-ranked pairs, not whatever order the DB happens to return.
+  allPairs.sort((a, b) => (PAIR_RANK_INDEX.get(a.symbol) ?? 999) - (PAIR_RANK_INDEX.get(b.symbol) ?? 999));
+  const topPairs = allPairs.slice(0, 8);
   await Promise.all(
     topPairs.map(async (pair) => {
       const bSym = toBinanceSymbol(pair.symbol);
@@ -615,7 +642,7 @@ async function seedRealInitialKlines(): Promise<void> {
         return { time: candle.time, price: rounded, bid, ask };
       });
       if (pts.length > 0) {
-        priceHistory.set(pair.symbol, pts);
+        priceHistory.set(pair.symbol, mergeTickPoints(priceHistory.get(pair.symbol) || [], pts, PRICE_HISTORY_MAX));
         await seedPersistedHistory(pair.symbol, pts);
       }
     })
