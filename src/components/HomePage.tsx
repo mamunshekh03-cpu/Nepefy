@@ -11,7 +11,6 @@ import {
   Lock,
   Menu,
   Monitor,
-  QrCode,
   Search,
   Send,
   ShieldCheck,
@@ -128,7 +127,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
   };
 
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isIOS, install } = usePWAInstall();
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [installFeedback, setInstallFeedback] = useState<string | null>(null);
@@ -1160,57 +1159,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                 )}
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pt-4 border-t border-white/[0.08]">
-                  <div className="flex flex-wrap items-center gap-3">
-                    {apkAvailable ? (
-                      <a
-                        href={apkDownloadHref}
-                        download="Nepefy-Exchange.apk"
-                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-                      >
-                        <Download className="w-4 h-4" />
-                        <span>Download Android APK{apkVersionLabel}</span>
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setDownloadModalOpen(true)}
-                        className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
-                      >
-                        <Download className="w-4 h-4" />
-                        <span>Download Android APK</span>
-                      </button>
-                    )}
-
-                    {!isInstalled && (
-                      <button
-                        type="button"
-                        onClick={handleInstantAppInstall}
-                        className="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#E2E2EA] bg-white/[0.05] hover:bg-white/[0.09] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
-                      >
-                        <Smartphone className="w-4 h-4 text-[#F0B90B]" />
-                        <span>{isInstallable ? 'Install app now' : 'Mobile install guide'}</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-3 shrink-0">
-                    {qrDataUrl ? (
-                      <img
-                        src={qrDataUrl}
-                        alt="Scan QR code to install Nepefy mobile app"
-                        className="w-16 h-16 rounded-xl bg-white p-1 shrink-0"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 rounded-xl bg-white/[0.04] flex items-center justify-center shrink-0">
-                        <QrCode className="w-6 h-6 text-[#9B8F79]" />
-                      </div>
-                    )}
-                    <div className="text-xs text-[#9B8F79]">
-                      <div className="font-semibold text-white">Scan QR</div>
-                      <div>Open on mobile</div>
-                    </div>
-                  </div>
+                <div className="flex items-center pt-4 border-t border-white/[0.08]">
+                  <button
+                    type="button"
+                    onClick={handleInstantAppInstall}
+                    className="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#E2E2EA] bg-white/[0.05] hover:bg-white/[0.09] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                  >
+                    <Smartphone className="w-4 h-4 text-[#F0B90B]" />
+                    <span>Mobile install guide</span>
+                  </button>
                 </div>
               </div>
             </div>
