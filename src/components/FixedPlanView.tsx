@@ -942,15 +942,19 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                         type="button"
                         aria-pressed={isSel}
                         onClick={() => setSelectedPkg(pkg.code)}
-                        className={`rounded-xl border p-3 text-left transition-all duration-200 ${
+                        className={`rounded-xl border p-3 text-left transition-colors duration-200 ${
                           isSel
-                            ? 'border-[#F0B90B] bg-[#171717] ring-1 ring-[#F0B90B]'
+                            ? 'border-[#F0B90B] bg-[#F0B90B]/[0.08]'
                             : 'border-[#262626] bg-[#0d0d0d] active:border-[#F0B90B]/40'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className="whitespace-nowrap text-[9.5px] font-extrabold uppercase tracking-wide text-[#D3C5AC]">
-                            {pkg.months} Months
+                          <span
+                            className={`whitespace-nowrap text-[9.5px] font-extrabold uppercase tracking-wide ${
+                              isSel ? 'text-[#F0B90B]' : 'text-[#D3C5AC]'
+                            }`}
+                          >
+                            {isSel ? '✓ ' : ''}{pkg.months} Months
                           </span>
                           <span
                             className={`shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[7.5px] font-extrabold leading-none ${
@@ -1567,11 +1571,12 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   <button
                     key={pkg.code}
                     type="button"
+                    aria-pressed={isSel}
                     onClick={() => setSelectedPkg(pkg.code)}
-                    className={`group select-none rounded-xl p-3.5 text-left transition-all duration-200 sm:rounded-2xl sm:p-5 ${
+                    className={`group select-none rounded-xl p-3.5 text-left transition-colors duration-200 sm:rounded-2xl sm:p-5 ${
                       isSel
-                        ? 'border-[1.5px] border-[#F0B90B] bg-[#171717] shadow-[0_0_24px_rgba(240,185,11,0.16),inset_0_1px_0_rgba(240,185,11,0.10)]'
-                        : 'border border-[#262626] bg-[#0d0d0d] hover:-translate-y-px hover:border-[#F0B90B]/45'
+                        ? 'border-[1.5px] border-[#F0B90B] bg-[#F0B90B]/[0.08]'
+                        : 'border border-[#262626] bg-[#0d0d0d] hover:border-[#F0B90B]/45'
                     }`}
                   >
                     <div className="mb-3 flex items-center justify-between gap-2">
