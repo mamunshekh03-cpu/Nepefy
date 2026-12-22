@@ -1536,7 +1536,7 @@ export default function App() {
       )}
 
       {/* Desktop Top Primary Command Bar (>= 1024px) */}
-      <header className="hidden lg:block sticky top-0 z-40 bg-[#0d0d0d] border-b border-[#262626]">
+      <header className="hidden lg:block sticky top-0 z-40 bg-obsidian-card border-b border-cyan-border/40">
         <div className="max-w-[1560px] mx-auto h-14 px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 min-w-0">
             <button
@@ -1582,10 +1582,10 @@ export default function App() {
                       onClick={() => setActiveTab(item.key)}
                       aria-label={item.label}
                       title={item.label}
-                      className={`group h-14 px-3 text-sm font-semibold border-b-2 transition-all duration-200 ease-out whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer hover:-translate-y-0.5 active:translate-y-0 ${
+                      className={`group h-9 px-3 text-[13px] font-semibold rounded-lg border transition-all duration-200 ease-out whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
                         isActive
-                          ? 'border-[#F0B90B] text-[#F0B90B]'
-                          : 'border-transparent text-[#D3C5AC] hover:text-[#F0B90B] hover:bg-[#F0B90B]/[0.05]'
+                          ? 'border-cyan-border/60 bg-cyan-surface text-cyan-bright'
+                          : 'border-transparent text-slate-400 hover:bg-[#111827] hover:text-slate-100'
                       }`}
                     >
                       <ItemIcon className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
@@ -1598,6 +1598,10 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <span className="hidden xl:inline-flex items-center gap-1 rounded-full border border-cyan-border/50 bg-cyan-surface px-2.5 py-1 text-[11px] font-semibold text-cyan-bright">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#10b981]" />
+              {user.kyc_status === 'VERIFIED' ? 'KYC Verified' : 'KYC Pending'}
+            </span>
             <PWAInstallButton />
             <button
               type="button"
@@ -1774,7 +1778,7 @@ export default function App() {
         </div>
 
         {/* Secondary Live Market Ticker Tape (Desktop) */}
-        <div className="border-t border-[#262626] bg-[#000000]">
+        <div className="border-t border-cyan-border/25 bg-obsidian">
           <div className="max-w-[1560px] mx-auto px-6 py-0.5 flex items-center">
             <LiveCoinTicker
               markets={markets}
@@ -1795,7 +1799,7 @@ export default function App() {
       <GlobalErrorPopup />
 
       {/* Mobile Compact Header (< 1024px) */}
-      <header className="lg:hidden sticky top-0 z-30 h-16 border-b border-[#262626] bg-[#0d0d0d]/95 backdrop-blur-md px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
+      <header className="lg:hidden sticky top-0 z-30 h-16 border-b border-cyan-border/30 bg-obsidian-card/95 backdrop-blur-md px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={() => setMobileNavOpen(true)}

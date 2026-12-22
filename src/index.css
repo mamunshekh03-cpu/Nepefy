@@ -71,6 +71,14 @@
   /* Typography — standard platform UI font stack (Roboto on Android, SF on iOS, Segoe UI on Windows) */
   --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
   --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+
+  /* Obsidian dashboard palette (Overview home) - additive names only, so the
+     rest of the app keeps the black/gold theme. */
+  --color-obsidian: #07090e;
+  --color-obsidian-card: #0d111a;
+  --color-cyan-bright: #06b6d4;
+  --color-cyan-surface: #09242e;
+  --color-cyan-border: #155e75;
 }
 
 /* P2P Trading page: blend every box border into the black theme instead of the
@@ -797,5 +805,46 @@ div.black-theme-card {
   :where([class~="bg-[#F0B90B]"], [class~="bg-[#f0b90b]"], [class~="bg-[#FFD87F]"], [class~="bg-[#ffd87f]"])
     :where(svg.lucide, .material-symbols-outlined) {
     color: #14110A;
+  }
+}
+
+/* Overview dashboard: the AMOLED refinement above paints every mobile icon
+   near-white. Restore only the intentional accents of the Obsidian palette,
+   scoped to the dashboard so no other screen changes. */
+@media (max-width: 1023px) {
+  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-cyan-bright"],
+      [class*="text-[#06b6d4]"]
+    ),
+  .obsidian-dashboard :where([class*="text-cyan-bright"], [class*="text-[#06b6d4]"])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #06b6d4;
+  }
+
+  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#F0B90B]"],
+      [class*="text-[#f0b90b]"]
+    ),
+  .obsidian-dashboard :where([class*="text-[#F0B90B]"], [class*="text-[#f0b90b]"])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #f0b90b;
+  }
+
+  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#10b981]"],
+      [class*="text-[#3FE397]"]
+    ),
+  .obsidian-dashboard :where([class*="text-[#10b981]"], [class*="text-[#3FE397]"])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #10b981;
+  }
+
+  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#ef4444]"],
+      [class*="text-[#ff3b3b]"]
+    ),
+  .obsidian-dashboard :where([class*="text-[#ef4444]"], [class*="text-[#ff3b3b]"])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #ef4444;
   }
 }

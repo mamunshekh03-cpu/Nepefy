@@ -8,13 +8,13 @@ interface TransactionHistoryTableProps {
   title?: string;
 }
 
-function getNormalizedStatus(entry: LedgerEntry): LedgerStatus {
+export function getNormalizedStatus(entry: LedgerEntry): LedgerStatus {
   if (entry.status) return entry.status;
   if (entry.tx_type === 'SPOT_LIQUIDATION') return 'FAILED';
   return 'SUCCESS';
 }
 
-function formatEventLabel(txType: string): string {
+export function formatEventLabel(txType: string): string {
   const upperType = txType.toUpperCase();
   if (upperType === 'WITHDRAW_HOLD') return 'Withdraw';
   if (upperType === 'SEND_OUT') return 'Send';
@@ -37,7 +37,7 @@ function formatPriceText(rawPrice: string): string {
   return `$${num.toLocaleString('en-US', { maximumFractionDigits: num >= 100 ? 2 : 6 })}`;
 }
 
-function formatSimpleDescription(entry: LedgerEntry): string {
+export function formatSimpleDescription(entry: LedgerEntry): string {
   const raw = String(entry.description || '').trim();
   if (!raw) return formatEventLabel(entry.tx_type);
 

@@ -134,8 +134,8 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
       aria-label="Live cryptocurrency market prices"
     >
       {/* Subtle Left & Right Edge Fades */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-[#0a0a0a]/90 to-transparent z-10" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#0a0a0a]/90 to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-obsidian/90 to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-obsidian/90 to-transparent z-10" />
 
       <div ref={trackRef} className="flex items-center w-max shrink-0 will-change-transform">
         {renderTrackItems('track-a', firstCopyRef)}

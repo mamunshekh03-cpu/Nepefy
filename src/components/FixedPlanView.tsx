@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
+import { PLAN_PACKAGES as PACKAGES, type PlanCode } from '../lib/planPackages';
 import { LoadingBars } from './LoadingBars';
 import type {
   StakingDailyLog,
@@ -29,21 +30,8 @@ interface FixedPlanViewProps {
   onNavigateFunding?: (mode?: 'DEPOSIT' | 'WITHDRAW') => void;
 }
 
-type PlanCode = '6M' | '12M' | '24M' | '36M';
-
-const PACKAGES: ReadonlyArray<{
-  code: PlanCode;
-  label: string;
-  badge: string;
-  roi: number;
-  months: number;
-  minUsd: number;
-}> = [
-  { code: '6M', label: '6 Months Vault', badge: 'Starter', roi: 18, months: 6, minUsd: 100 },
-  { code: '12M', label: '12 Months Vault', badge: 'Most Popular', roi: 20, months: 12, minUsd: 100 },
-  { code: '24M', label: '24 Months Vault', badge: 'High Growth', roi: 22, months: 24, minUsd: 500 },
-  { code: '36M', label: '36 Months Vault', badge: 'Max Profit', roi: 25, months: 36, minUsd: 1000 },
-];
+// Plan catalogue lives in src/lib/planPackages.ts so the Overview dashboard
+// and this page never drift apart.
 
 // Mirrors the backend settlement rule (server/investmentMath.ts).
 const EXIT_PENALTY_RATE = 0.05;
