@@ -325,8 +325,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       <header
         className={`sticky top-0 z-40 transition-colors duration-200 border-b ${
           scrolled
-            ? 'bg-[#000000]/90 backdrop-blur-xl border-white/[0.07]'
-            : 'bg-[#000000]/75 backdrop-blur-lg border-white/[0.04]'
+            ? 'bg-obsidian-card/90 backdrop-blur-xl border-cyan-border/30'
+            : 'bg-obsidian-card/75 backdrop-blur-lg border-cyan-border/20'
         }`}
       >
         <div className="max-w-[1360px] mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
@@ -346,7 +346,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <a
                 key={item.href}
                 href={item.href}
-                className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-[#06b6d4] transition-colors whitespace-nowrap shrink-0"
               >
                 {item.label}
               </a>
@@ -435,13 +435,13 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       <main className="flex-1">
         {/* SECTION 1: Hero Split */}
-        <section className="relative border-b border-white/[0.06] bg-[#000000]">
+        <section className="obsidian-landing-hero relative border-b border-white/[0.06] bg-[#000000]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-12 lg:pt-6 lg:pb-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               {/* Left 6 Cols */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] text-xs font-medium text-[#D3C5AC]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#155e75]/60 bg-[#09242e] text-xs font-medium text-[#06b6d4]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#06b6d4]" aria-hidden="true" />
                   <span>Spot · P2P · Fixed Plan — one account, one ledger</span>
                 </div>
 
@@ -469,7 +469,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                   <a
                     href="#markets"
-                    className="min-h-[46px] px-5 py-3 text-sm font-semibold text-[#E2E2EA] bg-white/[0.05] hover:bg-white/[0.09] rounded-full inline-flex items-center gap-2 whitespace-nowrap transition-colors"
+                    className="min-h-[46px] px-5 py-3 text-sm font-semibold text-[#06b6d4] border border-[#155e75]/60 bg-[#09242e] hover:bg-[#0b2f3c] rounded-full inline-flex items-center gap-2 whitespace-nowrap transition-colors"
                   >
                     <span>Explore markets</span>
                   </a>
@@ -548,7 +548,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="max-w-xl">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F0B90B]">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#06b6d4]">
                   Live markets
                 </div>
                 <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.1]">
@@ -827,7 +827,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="max-w-2xl">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F0B90B]">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#06b6d4]">
                   Ecosystem
                 </div>
                 <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.08] text-balance">
@@ -850,7 +850,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Tier 1: Editorial showcase + dual-wallet explanation */}
             <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
               <div className="lg:col-span-7">
-                <div className="relative h-64 sm:h-80 lg:h-[420px] rounded-3xl bg-[#0a0a0a] overflow-hidden">
+                <div className="relative h-64 sm:h-80 lg:h-[420px] rounded-3xl bg-obsidian-card overflow-hidden">
                   {!deskImgFailed ? (
                     <img
                       src={HERO_WORKSTATION_IMG}
@@ -950,7 +950,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
               <div className="lg:col-span-6 space-y-5">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F0B90B]">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#06b6d4]">
                   Fixed-APR Fixed Plan
                 </div>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.08]">
@@ -1053,7 +1053,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Security Matrix */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
               <div className="lg:col-span-5 space-y-4">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F0B90B]">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#06b6d4]">
                   Custody &amp; protection
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.1]">
@@ -1118,7 +1118,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               id="mobile"
               className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-14"
             >
-              <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-[340px] rounded-3xl overflow-hidden bg-[#0a0a0a]">
+              <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-[340px] rounded-3xl overflow-hidden bg-obsidian-card">
                 {!mobileImgFailed ? (
                   <img
                     src={MOBILE_APP_SHOWCASE_IMG}
@@ -1130,7 +1130,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="w-full h-full object-cover block"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#0a0a0a]">
+                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-obsidian-card">
                     <Smartphone className="w-12 h-12 text-[#F0B90B] mb-3" />
                     <div className="text-sm font-semibold text-white">Nepefy Mobile Exchange</div>
                   </div>
@@ -1222,7 +1222,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {/* Left 7 Cols: FAQ Accordion */}
               <div className="lg:col-span-7 space-y-6">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F0B90B]">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#06b6d4]">
                     FAQ
                   </div>
                   <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-white leading-[1.1]">
@@ -1475,7 +1475,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0a0a0a] text-[#E2E2EA] rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl ring-1 ring-white/[0.06]"
+            className="bg-obsidian-card text-[#E2E2EA] rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl ring-1 ring-white/[0.06]"
           >
             <div className="flex items-start justify-between gap-3 border-b border-white/[0.07] pb-3.5">
               <div className="flex items-center gap-2.5">

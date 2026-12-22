@@ -893,6 +893,13 @@ div.black-theme-card {
   }
 }
 
+/* Public landing hero: a subtle Obsidian depth wash behind the headline. */
+.obsidian-landing-hero {
+  background-image:
+    radial-gradient(58% 72% at 88% 0%, rgba(6, 182, 212, 0.12), transparent 62%),
+    radial-gradient(42% 58% at 0% 100%, rgba(240, 185, 11, 0.06), transparent 60%);
+}
+
 /* Overview home: retint the mobile feature slider with the Obsidian cyan
    accent while the gold stays on the primary CTAs. */
 .obsidian-dashboard .feature-banner-slide {
