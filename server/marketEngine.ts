@@ -189,6 +189,221 @@ function scheduleBinanceReconnect(delay = 3000): void {
   }, delay);
 }
 
+const BINANCE_REST_HOSTS = [
+  'https://api.binance.com',
+  'https://api1.binance.com',
+  'https://api3.binance.com',
+  'https://data-api.binance.vision',
+];
+
+// Cloudflare Workers egress is blocked from every Binance host (timeout / 403
+// / 451), so there is no point trying Binance from workerd at all. On Node we
+// still retry the mirrors, with a cooldown after a full failure so one bad
+// region does not pay the timeout on every request.
+const BINANCE_COOLDOWN_MS = 10 * 60 * 1000;
+let binanceRestBlockedUntil = 0;
+let lastBinanceFailureLogAt = 0;
+
+function isBinanceRestCoolingDown(): boolean {
+  return Date.now() < binanceRestBlockedUntil;
+}
+
+function markBinanceRestBlocked(): void {
+  binanceRestBlockedUntil = Date.now() + BINANCE_COOLDOWN_MS;
+}
+
+function canUseBinanceRest(): boolean {
+  if ((globalThis as any).__NEPEFY_WORKER__) return false;
+  return !isBinanceRestCoolingDown();
+}
+
+async function fetchBinanceRest(path: string, timeoutMs = 6000): Promise<any | null> {
+  if (!canUseBinanceRest()) return null;
+  const results = await Promise.allSettled(
+    BINANCE_REST_HOSTS.map(async (host) => {
+      const resp = await fetch(`${host}${path}`, { signal: AbortSignal.timeout(timeoutMs) });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    })
+  );
+  for (const res of results) {
+    if (res.status === 'fulfilled' && res.value != null) return res.value;
+  }
+  markBinanceRestBlocked();
+  if (Date.now() - lastBinanceFailureLogAt > 60_000) {
+    lastBinanceFailureLogAt = Date.now();
+    console.warn(
+      '[market] Binance REST unreachable; using Bybit/OKX fallback:',
+      path,
+      results.map((r) => (r.status === 'rejected' ? String((r.reason as any)?.message || r.reason) : 'ok')).join(' | ')
+    );
+  }
+  return null;
+}
+
+/** Resolve with the first provider that yields a non-null result. */
+async function firstSuccess<T>(tasks: Promise<T | null | undefined>[]): Promise<T | null> {
+  return new Promise((resolve) => {
+    let remaining = tasks.length;
+    if (remaining === 0) {
+      resolve(null);
+      return;
+    }
+    let settled = false;
+    for (const task of tasks) {
+      task
+        .then((value) => {
+          if (!settled && value != null) {
+            settled = true;
+            resolve(value);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          remaining -= 1;
+          if (!settled && remaining === 0) resolve(null);
+        });
+    }
+  });
+}
+
+interface NormalizedTicker {
+  symbol: string;
+  lastPrice: number;
+  priceChangePercent: number;
+  highPrice: number;
+  lowPrice: number;
+  quoteVolume: number;
+}
+
+function normalizeBybitTicker(item: any): NormalizedTicker | null {
+  const symbol = String(item?.symbol || '').toUpperCase();
+  const lastPrice = Number(item?.lastPrice);
+  if (!symbol || !Number.isFinite(lastPrice) || lastPrice <= 0) return null;
+  return {
+    symbol,
+    lastPrice,
+    priceChangePercent: Number(item?.price24hPcnt || 0) * 100,
+    highPrice: Number(item?.highPrice24h || lastPrice),
+    lowPrice: Number(item?.lowPrice24h || lastPrice),
+    quoteVolume: Number(item?.turnover24h || 0),
+  };
+}
+
+function normalizeOkxTicker(item: any): NormalizedTicker | null {
+  const instId = String(item?.instId || '');
+  if (!instId.endsWith('-USDT')) return null;
+  const symbol = instId.replace('-', '').toUpperCase();
+  const lastPrice = Number(item?.last);
+  if (!Number.isFinite(lastPrice) || lastPrice <= 0) return null;
+  const open = Number(item?.open24h || 0);
+  return {
+    symbol,
+    lastPrice,
+    priceChangePercent: open > 0 ? ((lastPrice - open) / open) * 100 : 0,
+    highPrice: Number(item?.high24h || lastPrice),
+    lowPrice: Number(item?.low24h || lastPrice),
+    quoteVolume: Number(item?.volCcy24h || 0),
+  };
+}
+
+async function fetchTickers24h(symbols: string[]): Promise<NormalizedTicker[] | null> {
+  const wanted = new Set(symbols.map((s) => s.toUpperCase()));
+
+  const binanceTask = (async () => {
+    if (!canUseBinanceRest()) return null;
+    const rows = await fetchBinanceRest(
+      `/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(symbols))}`
+    );
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    const tickers = rows
+      .map(
+        (r: any): NormalizedTicker => ({
+          symbol: String(r?.symbol || '').toUpperCase(),
+          lastPrice: Number(r?.lastPrice),
+          priceChangePercent: Number(r?.priceChangePercent || 0),
+          highPrice: Number(r?.highPrice || r?.lastPrice),
+          lowPrice: Number(r?.lowPrice || r?.lastPrice),
+          quoteVolume: Number(r?.quoteVolume || 0),
+        })
+      )
+      .filter((t) => wanted.has(t.symbol) && Number.isFinite(t.lastPrice) && t.lastPrice > 0);
+    return tickers.length > 0 ? tickers : null;
+  })().catch(() => null);
+
+  const bybitTask = (async () => {
+    const resp = await fetch('https://api.bybit.com/v5/market/tickers?category=spot', {
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!resp.ok) return null;
+    const body = (await resp.json()) as any;
+    if (body?.retCode !== 0 || !Array.isArray(body?.result?.list)) return null;
+    const tickers = body.result.list
+      .map(normalizeBybitTicker)
+      .filter((t: NormalizedTicker | null): t is NormalizedTicker => Boolean(t && wanted.has(t.symbol)));
+    return tickers.length > 0 ? tickers : null;
+  })().catch(() => null);
+
+  const okxTask = (async () => {
+    const resp = await fetch('https://www.okx.com/api/v5/market/tickers?instType=SPOT', {
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!resp.ok) return null;
+    const body = (await resp.json()) as any;
+    if (body?.code !== '0' || !Array.isArray(body?.data)) return null;
+    const tickers = body.data
+      .map(normalizeOkxTicker)
+      .filter((t: NormalizedTicker | null): t is NormalizedTicker => Boolean(t && wanted.has(t.symbol)));
+    return tickers.length > 0 ? tickers : null;
+  })().catch(() => null);
+
+  const primary = await firstSuccess<NormalizedTicker[]>([binanceTask, bybitTask, okxTask]);
+  const covered = new Set((primary || []).map((t) => t.symbol));
+  const missing = symbols.filter((s) => !covered.has(s.toUpperCase()));
+  if (missing.length === 0) return primary;
+
+  // Some listed coins (e.g. TON) are not on Bybit/OKX spot. Top up just those
+  // symbols from Coinbase's public stats endpoint so their prices don't freeze.
+  const supplemental = await fetchCoinbaseTickers(missing);
+  if (supplemental.length === 0) return primary;
+  return [...(primary || []), ...supplemental];
+}
+
+async function fetchCoinbaseTickers(symbols: string[]): Promise<NormalizedTicker[]> {
+  const tasks = symbols.map(async (sym): Promise<NormalizedTicker | null> => {
+    const upper = sym.toUpperCase();
+    if (!upper.endsWith('USDT')) return null;
+    const base = upper.slice(0, -4);
+    try {
+      const resp = await fetch(
+        `https://api.exchange.coinbase.com/products/${encodeURIComponent(base)}-USD/stats`,
+        {
+          signal: AbortSignal.timeout(4000),
+          headers: { 'User-Agent': 'NepefyExchange/1.0', Accept: 'application/json' },
+        }
+      );
+      if (!resp.ok) return null;
+      const stats = (await resp.json()) as any;
+      const lastPrice = Number(stats?.last);
+      if (!Number.isFinite(lastPrice) || lastPrice <= 0) return null;
+      const open = Number(stats?.open || 0);
+      const volume = Number(stats?.volume || 0);
+      return {
+        symbol: upper,
+        lastPrice,
+        priceChangePercent: open > 0 ? ((lastPrice - open) / open) * 100 : 0,
+        highPrice: Number(stats?.high || lastPrice),
+        lowPrice: Number(stats?.low || lastPrice),
+        quoteVolume: Number.isFinite(volume) ? volume * lastPrice : 0,
+      };
+    } catch {
+      return null;
+    }
+  });
+  const results = await Promise.all(tasks);
+  return results.filter((t): t is NormalizedTicker => Boolean(t));
+}
+
 async function syncBinance24hrSnapshot(): Promise<void> {
   try {
     const pairs = (await db.prepare('SELECT * FROM market_pairs').all()) as MarketPairRow[];
@@ -204,13 +419,8 @@ async function syncBinance24hrSnapshot(): Promise<void> {
     }
     if (binanceSymbols.length === 0) return;
 
-    const url = `https://api.binance.com/api/v3/ticker/24hr?symbols=${encodeURIComponent(
-      JSON.stringify(binanceSymbols)
-    )}`;
-    const resp = await fetch(url, { signal: AbortSignal.timeout(6000) });
-    if (!resp.ok) return;
-
-    const tickers = (await resp.json()) as any[];
+    const tickers = await fetchTickers24h(binanceSymbols);
+    if (!tickers || tickers.length === 0) return;
     const nowIso = new Date().toISOString();
     const nowMs = Date.now();
     const updateStmt = db.prepare(
@@ -220,12 +430,12 @@ async function syncBinance24hrSnapshot(): Promise<void> {
     const processedRows: { symbol: string; baseAsset: string; price: number; spreadBps: number }[] = [];
     await db.transaction(async () => {
       for (const t of tickers) {
-        const pair = binanceToPair.get(String(t.symbol).toUpperCase());
+        const pair = binanceToPair.get(t.symbol);
         if (!pair) continue;
 
         if (pair.target_price !== null && pair.target_price > 0) continue;
 
-        const lastPrice = Number(t.lastPrice);
+        const lastPrice = t.lastPrice;
         if (!Number.isFinite(lastPrice) || lastPrice <= 0) continue;
 
         const decimals = getPriceDecimals(lastPrice);
@@ -270,31 +480,16 @@ async function seedRealInitialKlines(): Promise<void> {
     topPairs.map(async (pair) => {
       const bSym = toBinanceSymbol(pair.symbol);
       if (!bSym) return;
-      const seedUrls = [
-        `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
-        `https://api1.binance.com/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
-        `https://api3.binance.com/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
-        `https://data-api.binance.vision/api/v3/klines?symbol=${bSym}&interval=1m&limit=45`,
-      ];
-      for (const seedUrl of seedUrls) {
-        try {
-          const resp = await fetch(seedUrl, { signal: AbortSignal.timeout(10000) });
-          if (!resp.ok) continue;
-          const rows = (await resp.json()) as any[];
-          const pts: MarketTickPoint[] = rows.map((r) => {
-            const close = Number(r[4]);
-            const decimals = getPriceDecimals(close);
-            const rounded = Number(close.toFixed(decimals));
-            const { bid, ask } = computeBidAsk(rounded, pair.spread_bps);
-            return { time: Number(r[0]), price: rounded, bid, ask };
-          });
-          if (pts.length > 0) {
-            priceHistory.set(pair.symbol, pts);
-            break;
-          }
-        } catch {
-          // try next endpoint
-        }
+      const candles = await fetchKlinesFromProviders(pair.symbol, bSym, '1m', 45);
+      if (!candles || candles.length === 0) return;
+      const pts: MarketTickPoint[] = candles.map((candle) => {
+        const decimals = getPriceDecimals(candle.close);
+        const rounded = Number(candle.close.toFixed(decimals));
+        const { bid, ask } = computeBidAsk(rounded, pair.spread_bps);
+        return { time: candle.time, price: rounded, bid, ask };
+      });
+      if (pts.length > 0) {
+        priceHistory.set(pair.symbol, pts);
       }
     })
   );
@@ -496,6 +691,111 @@ export async function getMarketSnapshot() {
   });
 }
 
+const BYBIT_KLINE_INTERVALS: Record<string, string> = {
+  '1m': '1',
+  '5m': '5',
+  '15m': '15',
+  '30m': '30',
+  '1h': '60',
+  '2h': '120',
+  '4h': '240',
+  '1d': 'D',
+  '7d': 'W',
+  '30d': 'M',
+};
+
+const OKX_KLINE_INTERVALS: Record<string, string> = {
+  '1m': '1m',
+  '5m': '5m',
+  '15m': '15m',
+  '30m': '30m',
+  '1h': '1H',
+  '2h': '2H',
+  '4h': '4H',
+  '1d': '1D',
+  '7d': '1W',
+  '30d': '1M',
+};
+
+function normalizeCandles(rows: unknown, limit: number): LiveCandle[] {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .map((row: any) => ({
+      time: Number(row?.[0]),
+      open: Number(row?.[1]),
+      high: Number(row?.[2]),
+      low: Number(row?.[3]),
+      close: Number(row?.[4]),
+      vol: Number(row?.[5]),
+    }))
+    .filter(
+      (candle) =>
+        Number.isFinite(candle.time) &&
+        Number.isFinite(candle.open) &&
+        Number.isFinite(candle.high) &&
+        Number.isFinite(candle.low) &&
+        Number.isFinite(candle.close) &&
+        Number.isFinite(candle.vol) &&
+        candle.open > 0 &&
+        candle.high >= candle.low &&
+        candle.low > 0 &&
+        candle.close > 0
+    )
+    .sort((a, b) => a.time - b.time)
+    .slice(-limit);
+}
+
+/**
+ * Fetch OHLCV candles from Binance (when reachable), Bybit and OKX in parallel
+ * and return whichever provider responds first with usable data. Workers
+ * cannot reach Binance at all, so the Bybit/OKX race keeps charts fast (~300ms)
+ * instead of waiting for an 8s Binance timeout on every request.
+ */
+async function fetchKlinesFromProviders(
+  symbol: string,
+  bSym: string,
+  safeInterval: string,
+  safeLimit: number
+): Promise<LiveCandle[] | null> {
+  const binanceInterval = safeInterval === '7d' ? '1w' : safeInterval === '30d' ? '1M' : safeInterval;
+
+  const binanceTask = (async () => {
+    if (!canUseBinanceRest()) return null;
+    const rows = await fetchBinanceRest(
+      `/api/v3/klines?symbol=${bSym}&interval=${binanceInterval}&limit=${safeLimit}`,
+      8000
+    );
+    const candles = normalizeCandles(rows, safeLimit);
+    return candles.length > 0 ? candles : null;
+  })().catch(() => null);
+
+  const bybitTask = (async () => {
+    const resp = await fetch(
+      `https://api.bybit.com/v5/market/kline?category=spot&symbol=${bSym}&interval=${BYBIT_KLINE_INTERVALS[safeInterval]}&limit=${safeLimit}`,
+      { signal: AbortSignal.timeout(8000) }
+    );
+    if (!resp.ok) return null;
+    const body = (await resp.json()) as any;
+    if (body?.retCode !== 0) return null;
+    const candles = normalizeCandles(body?.result?.list, safeLimit);
+    return candles.length > 0 ? candles : null;
+  })().catch(() => null);
+
+  const okxTask = (async () => {
+    const resp = await fetch(
+      `https://www.okx.com/api/v5/market/history-candles?instId=${encodeURIComponent(symbol.replace('/', '-'))}&bar=${OKX_KLINE_INTERVALS[safeInterval]}&limit=${safeLimit}`,
+      { signal: AbortSignal.timeout(8000) }
+    );
+    if (!resp.ok) return null;
+    const body = (await resp.json()) as any;
+    if (body?.code !== '0') return null;
+    const candles = normalizeCandles(body?.data, safeLimit);
+    return candles.length > 0 ? candles : null;
+  })().catch(() => null);
+
+  return await firstSuccess<LiveCandle[]>([binanceTask, bybitTask, okxTask]);
+}
+
 export async function fetchLiveKlines(
   symbol: string,
   interval: string = '30m',
@@ -504,8 +804,6 @@ export async function fetchLiveKlines(
   const bSym = toBinanceSymbol(symbol);
   const allowedIntervals = new Set(['1m', '5m', '15m', '30m', '1h', '2h', '4h', '1d', '7d', '30d']);
   const safeInterval = allowedIntervals.has(interval) ? interval : '30m';
-  // Binance uses 1w / 1M for our 7D / 30D options.
-  const binanceInterval = safeInterval === '7d' ? '1w' : safeInterval === '30d' ? '1M' : safeInterval;
   const safeLimit = Math.min(300, Math.max(10, Number(limit) || 40));
   const cacheKey = `${symbol}:${safeInterval}:${safeLimit}`;
 
@@ -521,120 +819,14 @@ export async function fetchLiveKlines(
   };
 
   if (bSym) {
-    // Try all Binance API mirrors in parallel and use the first one that
-    // responds. The primary endpoint times out from some deployment regions
-    // (e.g. Render SG), so the mirrors significantly improve reliability.
-    const endpoints = [
-      `https://api.binance.com/api/v3/klines?symbol=${bSym}&interval=${binanceInterval}&limit=${safeLimit}`,
-      `https://api1.binance.com/api/v3/klines?symbol=${bSym}&interval=${binanceInterval}&limit=${safeLimit}`,
-      `https://api3.binance.com/api/v3/klines?symbol=${bSym}&interval=${binanceInterval}&limit=${safeLimit}`,
-      `https://data-api.binance.vision/api/v3/klines?symbol=${bSym}&interval=${binanceInterval}&limit=${safeLimit}`,
-    ];
-    const results = await Promise.allSettled(
-      endpoints.map((url) =>
-        fetch(url, { signal: AbortSignal.timeout(8000) }).then(async (resp) => {
-          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-          return (await resp.json()) as any[];
-        })
-      )
-    );
-    for (const res of results) {
-      if (res.status !== 'fulfilled' || !Array.isArray(res.value) || res.value.length === 0) continue;
-      const data: LiveCandle[] = res.value.map((r) => ({
-        time: Number(r[0]),
-        open: Number(r[1]),
-        high: Number(r[2]),
-        low: Number(r[3]),
-        close: Number(r[4]),
-        vol: Number(r[5]),
-      }));
-      if (data.length > 0) {
-        return cacheCandles(data);
-      }
-    }
-
-    // Binance REST can be unavailable from some regions. Keep the chart
-    // populated with real OHLCV history from other public spot-market APIs.
-    const bybitIntervals: Record<string, string> = {
-      '1m': '1',
-      '5m': '5',
-      '15m': '15',
-      '30m': '30',
-      '1h': '60',
-      '2h': '120',
-      '4h': '240',
-      '1d': 'D',
-      '7d': 'W',
-      '30d': 'M',
-    };
-    const okxIntervals: Record<string, string> = {
-      '1m': '1m',
-      '5m': '5m',
-      '15m': '15m',
-      '30m': '30m',
-      '1h': '1H',
-      '2h': '2H',
-      '4h': '4H',
-      '1d': '1D',
-      '7d': '1W',
-      '30d': '1M',
-    };
-    const toCandles = (rows: unknown): LiveCandle[] => {
-      if (!Array.isArray(rows)) return [];
-      return rows
-        .map((row: any) => ({
-          time: Number(row?.[0]),
-          open: Number(row?.[1]),
-          high: Number(row?.[2]),
-          low: Number(row?.[3]),
-          close: Number(row?.[4]),
-          vol: Number(row?.[5]),
-        }))
-        .filter(
-          (candle) =>
-            Number.isFinite(candle.time) &&
-            Number.isFinite(candle.open) &&
-            Number.isFinite(candle.high) &&
-            Number.isFinite(candle.low) &&
-            Number.isFinite(candle.close) &&
-            Number.isFinite(candle.vol) &&
-            candle.open > 0 &&
-            candle.high >= candle.low &&
-            candle.low > 0 &&
-            candle.close > 0
-        )
-        .sort((a, b) => a.time - b.time)
-        .slice(-safeLimit);
-    };
-    const alternativeResults = await Promise.allSettled([
-      fetch(
-        `https://api.bybit.com/v5/market/kline?category=spot&symbol=${bSym}&interval=${bybitIntervals[safeInterval]}&limit=${safeLimit}`,
-        { signal: AbortSignal.timeout(8000) }
-      ).then(async (resp) => {
-        if (!resp.ok) throw new Error(`Bybit HTTP ${resp.status}`);
-        const body = (await resp.json()) as any;
-        if (body?.retCode !== 0) throw new Error('Bybit returned no candle data');
-        return toCandles(body?.result?.list);
-      }),
-      fetch(
-        `https://www.okx.com/api/v5/market/history-candles?instId=${encodeURIComponent(symbol.replace('/', '-'))}&bar=${okxIntervals[safeInterval]}&limit=${safeLimit}`,
-        { signal: AbortSignal.timeout(8000) }
-      ).then(async (resp) => {
-        if (!resp.ok) throw new Error(`OKX HTTP ${resp.status}`);
-        const body = (await resp.json()) as any;
-        if (body?.code !== '0') throw new Error('OKX returned no candle data');
-        return toCandles(body?.data);
-      }),
-    ]);
-    for (const result of alternativeResults) {
-      if (result.status === 'fulfilled' && result.value.length > 0) {
-        return cacheCandles(result.value);
-      }
+    const providerCandles = await fetchKlinesFromProviders(symbol, bSym, safeInterval, safeLimit);
+    if (providerCandles && providerCandles.length > 0) {
+      return cacheCandles(providerCandles);
     }
   }
 
-  // Binance REST klines unreachable (regional/network). If we have a recent
-  // good Binance response (<=5 min old), reuse it and refresh only the current
+  // All exchange klines endpoints unreachable (regional/network). If we have a
+  // recent good response (<=5 min old), reuse it and refresh only the current
   // (last) candle from the live tick stream so the chart keeps full history
   // instead of collapsing to a single tick-candle.
   const now = Date.now();
@@ -671,11 +863,109 @@ export async function fetchLiveKlines(
   return fallback;
 }
 
-export async function fetchLiveOrderBookAndTrades(symbol: string): Promise<{
+interface OrderBookPayload {
   asks: { price: number; qty: number; total: number }[];
   bids: { price: number; qty: number; total: number }[];
   recentTrades: { id: string; price: number; qty: number; isBuy: boolean; time: number }[];
-}> {
+}
+
+function buildBookLevels(rows: unknown, limit = 15): { price: number; qty: number; total: number }[] {
+  if (!Array.isArray(rows)) return [];
+  let cumulative = 0;
+  const levels: { price: number; qty: number; total: number }[] = [];
+  for (const row of rows.slice(0, limit)) {
+    const arr = row as any[];
+    const price = Number(arr?.[0]);
+    const qty = Number(arr?.[1]);
+    if (!Number.isFinite(price) || !Number.isFinite(qty) || price <= 0 || qty <= 0) continue;
+    cumulative += qty;
+    levels.push({ price, qty, total: cumulative });
+  }
+  return levels;
+}
+
+async function fetchOrderBookFromProviders(symbol: string, bSym: string): Promise<OrderBookPayload | null> {
+  const okxInst = encodeURIComponent(symbol.replace('/', '-'));
+
+  const binanceTask = (async () => {
+    if (!canUseBinanceRest()) return null;
+    const [depth, rawTrades] = await Promise.all([
+      fetchBinanceRest(`/api/v3/depth?symbol=${bSym}&limit=20`, 4000),
+      fetchBinanceRest(`/api/v3/trades?symbol=${bSym}&limit=20`, 4000),
+    ]);
+    if (!depth || !Array.isArray(rawTrades)) return null;
+    const asks = buildBookLevels((depth as any).asks);
+    const bids = buildBookLevels((depth as any).bids);
+    if (asks.length === 0 || bids.length === 0) return null;
+    const recentTrades = rawTrades
+      .slice()
+      .reverse()
+      .map((t: any) => ({
+        id: String(t.id),
+        price: Number(t.price),
+        qty: Number(t.qty),
+        isBuy: !t.isBuyerMaker,
+        time: Number(t.time),
+      }));
+    return { asks, bids, recentTrades };
+  })().catch(() => null);
+
+  const bybitTask = (async () => {
+    const [bookResp, tradesResp] = await Promise.all([
+      fetch(`https://api.bybit.com/v5/market/orderbook?category=spot&symbol=${bSym}&limit=20`, {
+        signal: AbortSignal.timeout(5000),
+      }),
+      fetch(`https://api.bybit.com/v5/market/recent-trade?category=spot&symbol=${bSym}&limit=20`, {
+        signal: AbortSignal.timeout(5000),
+      }),
+    ]);
+    if (!bookResp.ok || !tradesResp.ok) return null;
+    const bookBody = (await bookResp.json()) as any;
+    const tradesBody = (await tradesResp.json()) as any;
+    if (bookBody?.retCode !== 0 || tradesBody?.retCode !== 0) return null;
+    const asks = buildBookLevels(bookBody?.result?.a);
+    const bids = buildBookLevels(bookBody?.result?.b);
+    if (asks.length === 0 || bids.length === 0) return null;
+    const recentTrades = (Array.isArray(tradesBody?.result?.list) ? tradesBody.result.list : []).map((t: any) => ({
+      id: String(t.execId ?? t.seq ?? ''),
+      price: Number(t.price),
+      qty: Number(t.size),
+      isBuy: String(t.side).toLowerCase() === 'buy',
+      time: Number(t.time),
+    }));
+    return { asks, bids, recentTrades };
+  })().catch(() => null);
+
+  const okxTask = (async () => {
+    const [bookResp, tradesResp] = await Promise.all([
+      fetch(`https://www.okx.com/api/v5/market/books?instId=${okxInst}&sz=20`, {
+        signal: AbortSignal.timeout(5000),
+      }),
+      fetch(`https://www.okx.com/api/v5/market/trades?instId=${okxInst}&limit=20`, {
+        signal: AbortSignal.timeout(5000),
+      }),
+    ]);
+    if (!bookResp.ok || !tradesResp.ok) return null;
+    const bookBody = (await bookResp.json()) as any;
+    const tradesBody = (await tradesResp.json()) as any;
+    if (bookBody?.code !== '0' || tradesBody?.code !== '0') return null;
+    const asks = buildBookLevels(bookBody?.data?.[0]?.asks);
+    const bids = buildBookLevels(bookBody?.data?.[0]?.bids);
+    if (asks.length === 0 || bids.length === 0) return null;
+    const recentTrades = (Array.isArray(tradesBody?.data) ? tradesBody.data : []).map((t: any) => ({
+      id: String(t.tradeId ?? ''),
+      price: Number(t.px),
+      qty: Number(t.sz),
+      isBuy: String(t.side).toLowerCase() === 'buy',
+      time: Number(t.ts),
+    }));
+    return { asks, bids, recentTrades };
+  })().catch(() => null);
+
+  return await firstSuccess<OrderBookPayload>([binanceTask, bybitTask, okxTask]);
+}
+
+export async function fetchLiveOrderBookAndTrades(symbol: string): Promise<OrderBookPayload> {
   const cacheKey = symbol;
   const cached = bookCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < 1500) {
@@ -684,53 +974,10 @@ export async function fetchLiveOrderBookAndTrades(symbol: string): Promise<{
 
   const bSym = toBinanceSymbol(symbol);
   if (bSym) {
-    try {
-      const [depthRes, tradesRes] = await Promise.all([
-        fetch(`https://api.binance.com/api/v3/depth?symbol=${bSym}&limit=20`, {
-          signal: AbortSignal.timeout(4000),
-        }),
-        fetch(`https://api.binance.com/api/v3/trades?symbol=${bSym}&limit=20`, {
-          signal: AbortSignal.timeout(4000),
-        }),
-      ]);
-
-      if (depthRes.ok && tradesRes.ok) {
-        const depth = (await depthRes.json()) as { asks: [string, string][]; bids: [string, string][] };
-        const rawTrades = (await tradesRes.json()) as any[];
-
-        let askCum = 0;
-        const asks = (depth.asks || []).slice(0, 15).map(([pStr, qStr]) => {
-          const price = Number(pStr);
-          const qty = Number(qStr);
-          askCum += qty;
-          return { price, qty, total: askCum };
-        });
-
-        let bidCum = 0;
-        const bids = (depth.bids || []).slice(0, 15).map(([pStr, qStr]) => {
-          const price = Number(pStr);
-          const qty = Number(qStr);
-          bidCum += qty;
-          return { price, qty, total: bidCum };
-        });
-
-        const recentTrades = rawTrades
-          .slice()
-          .reverse()
-          .map((t) => ({
-            id: String(t.id),
-            price: Number(t.price),
-            qty: Number(t.qty),
-            isBuy: !t.isBuyerMaker,
-            time: Number(t.time),
-          }));
-
-        const data = { asks, bids, recentTrades };
-        setBoundedCache(bookCache, cacheKey, { ts: Date.now(), data });
-        return data;
-      }
-    } catch {
-      // Fallback below
+    const data = await fetchOrderBookFromProviders(symbol, bSym);
+    if (data) {
+      setBoundedCache(bookCache, cacheKey, { ts: Date.now(), data });
+      return data;
     }
   }
 
@@ -1120,16 +1367,13 @@ export async function addGlobalLiveMarketPair(
   }
 
   const bSym = `${base}USDT`;
-  const resp = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${encodeURIComponent(bSym)}`, {
-    signal: AbortSignal.timeout(6000),
-  });
+  const tickers = await fetchTickers24h([bSym]);
+  const ticker = tickers?.find((t) => t.symbol === bSym);
 
-  if (!resp.ok) {
-    throw new Error(`${symbol} was not found on the global Binance live feed.`);
+  if (!ticker) {
+    throw new Error(`${symbol} was not found on the global live market feeds.`);
   }
-
-  const ticker = (await resp.json()) as any;
-  const lastPrice = Number(ticker?.lastPrice);
+  const lastPrice = ticker.lastPrice;
   if (!Number.isFinite(lastPrice) || lastPrice <= 0) {
     throw new Error(`Invalid live price returned for ${symbol}.`);
   }
@@ -1151,33 +1395,15 @@ export async function addGlobalLiveMarketPair(
     `)
     .run(symbol, base, coinName, roundedPrice, safeSpread, changePct, high24, low24, turnover24, nowIso);
 
-  const seedUrls = [
-    `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
-    `https://api1.binance.com/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
-    `https://api3.binance.com/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
-    `https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(bSym)}&interval=1m&limit=45`,
-  ];
-  let seeded = false;
-  for (const seedUrl of seedUrls) {
-    try {
-      const kResp = await fetch(seedUrl, { signal: AbortSignal.timeout(10000) });
-      if (!kResp.ok) continue;
-      const rows = (await kResp.json()) as any[];
-      const pts: MarketTickPoint[] = rows.map((r) => {
-        const close = Number(Number(r[4]).toFixed(decimals));
-        const { bid, ask } = computeBidAsk(close, safeSpread);
-        return { time: Number(r[0]), price: close, bid, ask };
-      });
-      if (pts.length > 0) {
-        priceHistory.set(symbol, pts);
-        seeded = true;
-        break;
-      }
-    } catch {
-      // try next endpoint
-    }
-  }
-  if (!seeded) {
+  const candles = await fetchKlinesFromProviders(symbol, bSym, '1m', 45);
+  if (candles && candles.length > 0) {
+    const pts: MarketTickPoint[] = candles.map((candle) => {
+      const close = Number(candle.close.toFixed(decimals));
+      const { bid, ask } = computeBidAsk(close, safeSpread);
+      return { time: candle.time, price: close, bid, ask };
+    });
+    priceHistory.set(symbol, pts);
+  } else {
     const { bid, ask } = computeBidAsk(roundedPrice, safeSpread);
     priceHistory.set(symbol, [{ time: Date.now(), price: roundedPrice, bid, ask }]);
   }

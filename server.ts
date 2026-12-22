@@ -8,7 +8,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import QRCode from 'qrcode';
 import { WebSocketServer, WebSocket } from 'ws';
-import webPush from 'web-push';
+import { buildPushPayload, type VapidKeys } from '@block65/webcrypto-web-push';
 import { db, getDatabaseMode, initDatabase, generateId, generateShortTicketId, generateUnique8DigitUid, appendLedger, isWorkerRuntime } from './server/db.ts';
 import { requireAuth, requireAdmin, signToken, verifyToken, hasConfiguredJwtSecret, type AuthenticatedRequest } from './server/auth.ts';
 import { buildOtpAuthUrl, generateBase32Secret, verifyTotpCode } from './server/totp.ts';
@@ -48,6 +48,8 @@ import {
   toCents,
   type ExitEligibility,
 } from './server/investmentMath.ts';
+
+declare const __NEPEFY_BUILD_VERSION__: string | undefined;
 
 const PORT = process.env.NODE_ENV === 'production' ? Number(process.env.PORT || 3000) : 3000;
 
@@ -127,6 +129,12 @@ let webBuildVersionCache: { value: string; at: number } | null = null;
 function computeWebBuildVersion(): string {
   const explicit = String(process.env.APP_BUILD_VERSION || '').trim();
   if (explicit) return explicit.slice(0, 40);
+  // Cloudflare Workers have no filesystem access to dist/, so the Worker entry
+  // sets the bundle fingerprint on globalThis at startup.
+  const baked = (globalThis as any).__NEPEFY_BUILD_VERSION__;
+  if (typeof baked === 'string' && baked) {
+    return baked.slice(0, 40);
+  }
   try {
     const distPath = path.resolve(process.cwd(), 'dist');
     const indexPath = path.join(distPath, 'index.html');
@@ -217,7 +225,25 @@ let pushAdminsWsFn: ((payload: unknown) => void) | null = null;
  * keypair is generated once and persisted in platform_settings so existing
  * device subscriptions stay valid across restarts and redeploys.
  */
-let vapidReadyPromise: Promise<{ publicKey: string; configured: boolean }> | null = null;
+let vapidReadyPromise: Promise<{ publicKey: string; privateKey: string; configured: boolean }> | null = null;
+
+function base64UrlEncode(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function generateVapidKeyPair(): Promise<{ publicKey: string; privateKey: string }> {
+  // Web Crypto works identically in Node 20+ and Cloudflare Workers.
+  const pair = (await crypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' },
+    true,
+    ['sign', 'verify']
+  )) as CryptoKeyPair;
+  const publicRaw = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
+  const privateJwk = (await crypto.subtle.exportKey('jwk', pair.privateKey)) as JsonWebKey;
+  return { publicKey: base64UrlEncode(publicRaw), privateKey: String(privateJwk.d || '') };
+}
 
 async function resolveVapidKeys(): Promise<{ publicKey: string; privateKey: string }> {
   const envPublic = String(process.env.VAPID_PUBLIC_KEY || '').trim();
@@ -236,7 +262,7 @@ async function resolveVapidKeys(): Promise<{ publicKey: string; privateKey: stri
     return { publicKey: storedPublic, privateKey: storedPrivate };
   }
 
-  const generated = webPush.generateVAPIDKeys();
+  const generated = await generateVapidKeyPair();
   const now = new Date().toISOString();
   const upsert = db.prepare(`
     INSERT INTO platform_settings (key, value, updated_at) VALUES (?, ?, ?)
@@ -247,16 +273,18 @@ async function resolveVapidKeys(): Promise<{ publicKey: string; privateKey: stri
   return generated;
 }
 
-function ensureVapidReady(): Promise<{ publicKey: string; configured: boolean }> {
+function ensureVapidReady(): Promise<{ publicKey: string; privateKey: string; configured: boolean }> {
   if (!vapidReadyPromise) {
     vapidReadyPromise = (async () => {
       try {
         const keys = await resolveVapidKeys();
-        const subject = String(process.env.VAPID_SUBJECT || '').trim() || 'mailto:support@nepefy.app';
-        webPush.setVapidDetails(subject, keys.publicKey, keys.privateKey);
-        return { publicKey: keys.publicKey, configured: true };
+        return {
+          publicKey: keys.publicKey,
+          privateKey: keys.privateKey,
+          configured: Boolean(keys.publicKey && keys.privateKey),
+        };
       } catch {
-        return { publicKey: '', configured: false };
+        return { publicKey: '', privateKey: '', configured: false };
       }
     })();
   }
@@ -286,19 +314,31 @@ async function sendWebPushToUser(
       linkTab: payload.linkTab || null,
       notificationId: payload.notificationId || null,
     });
+    const subject = String(process.env.VAPID_SUBJECT || '').trim() || 'mailto:support@nepefy.app';
+    const vapid: VapidKeys = {
+      subject,
+      publicKey: ready.publicKey,
+      privateKey: ready.privateKey,
+    };
 
     await Promise.all(
       subs.map(async (sub) => {
         try {
-          await webPush.sendNotification(
-            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-            body
+          const requestInit = await buildPushPayload(
+            { data: body, options: { ttl: 60, urgency: 'normal' } },
+            {
+              endpoint: sub.endpoint,
+              expirationTime: null,
+              keys: { p256dh: sub.p256dh, auth: sub.auth },
+            },
+            vapid
           );
-        } catch (err: any) {
-          const statusCode = Number(err?.statusCode || 0);
-          if (statusCode === 404 || statusCode === 410) {
+          const resp = await fetch(sub.endpoint, requestInit as RequestInit);
+          if (resp.status === 404 || resp.status === 410) {
             await db.prepare('DELETE FROM push_subscriptions WHERE id = ?').run(sub.id).catch(() => {});
           }
+        } catch {
+          // Best-effort per device; keep delivering to the remaining devices.
         }
       })
     );
@@ -801,7 +841,12 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use(compression());
+  // Cloudflare Workers already compress responses at the edge; running the
+  // Node compression middleware inside workerd double-compresses the body
+  // (and corrupts JSON payloads), so skip it in serverless/Worker mode.
+  if (!isServerless) {
+    app.use(compression());
+  }
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -1716,12 +1761,20 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
     return process.env.APP_URL || req.headers.origin || (host ? `${req.protocol}://${host}` : 'http://localhost:3000');
   };
 
-  const qrDataUrlFor = (payload: string) =>
-    QRCode.toDataURL(payload, {
+  // SVG output works in both Node and Cloudflare Workers (toDataURL needs a
+  // canvas element, which the Workers runtime does not provide).
+  const qrDataUrlFor = async (payload: string): Promise<string> => {
+    const svg = await QRCode.toString(payload, {
+      type: 'svg',
       width: 240,
       margin: 2,
       color: { dark: '#000000', light: '#FFFFFF' },
     });
+    const bytes = new TextEncoder().encode(svg);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return `data:image/svg+xml;base64,${btoa(binary)}`;
+  };
 
   app.post('/api/auth/qr/create', ah(async (req, res) => {
     await pruneQrSessions();

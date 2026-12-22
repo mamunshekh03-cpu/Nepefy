@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
     private static final String KEY_WEB_VERSION = "web_version";
     // Domains that must migrate to the current baked default on app update.
     private static final String[] RETIRED_SERVER_HOSTS = {
+            "nepefy-exchange-7ipl.onrender.com",
             "nepefy-exchange-dzl5.onrender.com",
             "nepefy-exchange-aue6.onrender.com",
             "nepefy-exchange-trjc.onrender.com",

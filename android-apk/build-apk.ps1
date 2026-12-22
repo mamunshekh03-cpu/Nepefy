@@ -1,7 +1,7 @@
 param(
-    [string]$ServerUrl = "https://nepefy-exchange-7ipl.onrender.com",
-    [string]$VersionName = "2.9.14",
-    [int]$VersionCode = 304,
+    [string]$ServerUrl = "https://nepefy.mamunshekh03.workers.dev",
+    [string]$VersionName = "2.9.15",
+    [int]$VersionCode = 305,
     [string]$Output = ""
 )
 

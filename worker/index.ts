@@ -4,7 +4,11 @@ import { httpServerHandler } from 'cloudflare:node';
 import { DurableObject } from 'cloudflare:workers';
 import { runWithWorkerDb } from '../server/db.ts';
 import { verifyToken } from '../server/auth.ts';
+import { getMarketSnapshot } from '../server/marketEngine.ts';
 import { createNepefyServer } from '../server.ts';
+import { BUILD_VERSION } from './build-version.ts';
+
+(globalThis as any).__NEPEFY_BUILD_VERSION__ = BUILD_VERSION;
 
 export interface Env {
   ASSETS: Fetcher;
@@ -57,6 +61,7 @@ function syncEnvToProcess(env: Env): void {
   const procEnv = (process as any).env || {};
   (process as any).env = procEnv;
   if (!procEnv.NODE_ENV) procEnv.NODE_ENV = 'production';
+  if (!procEnv.APP_BUILD_VERSION) procEnv.APP_BUILD_VERSION = BUILD_VERSION;
   for (const key of ENV_KEYS) {
     const val = env[key];
     if (typeof val === 'string' && val.length > 0) {
@@ -132,6 +137,23 @@ export class RealtimeHub extends DurableObject<Env> {
 
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(attachment);
+
+    // Send the initial market snapshot right after the socket opens so the
+    // client marks the live feed as connected instead of waiting for the next
+    // cron broadcast.
+    const dbUrl = getDbConnectionString(this.env);
+    if (dbUrl) {
+      this.ctx.waitUntil(
+        (async () => {
+          try {
+            const pairs = await runWithWorkerDb(dbUrl, () => getMarketSnapshot());
+            server.send(JSON.stringify({ type: 'MARKET_SNAPSHOT', pairs, timestamp: Date.now() }));
+          } catch {
+            // Snapshot is best-effort; the client also polls REST as a fallback.
+          }
+        })()
+      );
+    }
 
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -271,7 +293,22 @@ export default {
       });
     }
 
-    // 3. Everything else -> Workers Static Assets (dist/ + SPA fallback)
+    // 3. Hashed assets must 404 when missing instead of falling back to
+    // index.html (a stale client asking for a removed JS chunk would otherwise
+    // receive HTML and fail with a dynamic-import error).
+    if (url.pathname.startsWith('/assets/')) {
+      const assetRes = await env.ASSETS.fetch(request);
+      const contentType = assetRes.headers.get('content-type') || '';
+      if (assetRes.ok && contentType.includes('text/html')) {
+        return new Response('Asset not found', {
+          status: 404,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+        });
+      }
+      return assetRes;
+    }
+
+    // 4. Everything else -> Workers Static Assets (dist/ + SPA fallback)
     return env.ASSETS.fetch(request);
   },
 
