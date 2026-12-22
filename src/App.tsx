@@ -484,7 +484,19 @@ export default function App() {
     }, 0);
     if (latestTimestamp < latestMarketTimestampRef.current) return;
     latestMarketTimestampRef.current = latestTimestamp;
-    setMarkets(pairs);
+    setMarkets((previous) => {
+      if (previous.length === 0) return pairs;
+      const previousBySymbol = new Map(previous.map((pair) => [pair.symbol, pair]));
+      return pairs.map((pair) => {
+        const old = previousBySymbol.get(pair.symbol);
+        // A snapshot without tick history must not wipe the chart data that an
+        // earlier snapshot already delivered.
+        if (old && (pair.history?.length || 0) === 0 && (old.history?.length || 0) > 0) {
+          return { ...pair, history: old.history };
+        }
+        return pair;
+      });
+    });
   }, []);
 
   useEffect(() => {
@@ -549,11 +561,17 @@ export default function App() {
       }
     };
 
+    // The server pushes a market snapshot on connect and then once per minute
+    // from the cron tick, so a 6s window marked a healthy feed dead and polled
+    // /api/markets every 2s. An open socket with a snapshot from the last 70s is
+    // live; REST polling is only the fallback.
     const feedWatchdog = setInterval(() => {
-      const feedIsFresh = lastMarketFrameAt > 0 && Date.now() - lastMarketFrameAt < 6000;
+      const socketOpen = activeSocket?.readyState === WebSocket.OPEN;
+      const feedIsFresh =
+        socketOpen && lastMarketFrameAt > 0 && Date.now() - lastMarketFrameAt < 70000;
       setMarketFeedLive(feedIsFresh);
       if (!feedIsFresh) void pollMarkets();
-    }, 2000);
+    }, 5000);
 
     const connect = () => {
       if (closed || activeSocket) return;

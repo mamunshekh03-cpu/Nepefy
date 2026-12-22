@@ -962,6 +962,12 @@ export async function initDatabase(): Promise<void> {
       updated_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS market_history (
+      symbol TEXT PRIMARY KEY,
+      points TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS user_coin_holdings (
       user_id TEXT NOT NULL,
       asset TEXT NOT NULL,

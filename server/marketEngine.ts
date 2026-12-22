@@ -49,6 +49,91 @@ const priceHistory = new Map<string, MarketTickPoint[]>();
 // Keep ~60 minutes of 1s ticks so the klines fallback can build real candles
 // for every timeframe the UI exposes (1m .. 1d) when public candle APIs fail.
 const PRICE_HISTORY_MAX = 3600;
+// A Worker isolate (and a server restart) loses the in-memory map, so recent
+// points are also persisted per pair in the database and merged back into every
+// /api/markets snapshot. Writes are throttled to keep the tick path cheap.
+const HISTORY_PERSIST_MS = 20000;
+const HISTORY_STORED_POINTS = 240;
+const HISTORY_RETURNED_POINTS = 30;
+const lastHistoryPersistAt = new Map<string, number>();
+
+function appendPricePoint(symbol: string, point: MarketTickPoint): void {
+  const arr = priceHistory.get(symbol) || [];
+  const last = arr[arr.length - 1];
+  if (last && point.time - last.time < 1000) {
+    last.price = point.price;
+    last.bid = point.bid;
+    last.ask = point.ask;
+  } else {
+    arr.push(point);
+    if (arr.length > PRICE_HISTORY_MAX) arr.shift();
+  }
+  priceHistory.set(symbol, arr);
+}
+
+async function persistPricePoint(symbol: string, point: MarketTickPoint): Promise<void> {
+  const now = Date.now();
+  if (now - (lastHistoryPersistAt.get(symbol) || 0) < HISTORY_PERSIST_MS) return;
+  lastHistoryPersistAt.set(symbol, now);
+  try {
+    const row = (await db.prepare('SELECT points FROM market_history WHERE symbol = ?').get(symbol)) as
+      | { points?: string }
+      | undefined;
+    let points: MarketTickPoint[] = [];
+    if (row?.points) {
+      try {
+        const parsed = JSON.parse(row.points);
+        if (Array.isArray(parsed)) points = parsed;
+      } catch {
+        points = [];
+      }
+    }
+    const last = points[points.length - 1];
+    if (last && point.time - last.time < 1000) points[points.length - 1] = point;
+    else points.push(point);
+    if (points.length > HISTORY_STORED_POINTS) points.splice(0, points.length - HISTORY_STORED_POINTS);
+    const payload = JSON.stringify(points);
+    const updatedAt = new Date(now).toISOString();
+    if (row) {
+      await db
+        .prepare('UPDATE market_history SET points = ?, updated_at = ? WHERE symbol = ?')
+        .run(payload, updatedAt, symbol);
+    } else {
+      await db
+        .prepare('INSERT INTO market_history (symbol, points, updated_at) VALUES (?, ?, ?)')
+        .run(symbol, payload, updatedAt);
+    }
+  } catch {
+    // Best effort: live prices keep working even if history cannot be stored.
+  }
+}
+
+async function recordPricePoint(symbol: string, point: MarketTickPoint): Promise<void> {
+  appendPricePoint(symbol, point);
+  await persistPricePoint(symbol, point);
+}
+
+async function seedPersistedHistory(symbol: string, points: MarketTickPoint[]): Promise<void> {
+  try {
+    const trimmed = points.slice(-HISTORY_STORED_POINTS);
+    if (trimmed.length === 0) return;
+    const payload = JSON.stringify(trimmed);
+    const updatedAt = new Date().toISOString();
+    const row = await db.prepare('SELECT symbol FROM market_history WHERE symbol = ?').get(symbol);
+    if (row) {
+      await db
+        .prepare('UPDATE market_history SET points = ?, updated_at = ? WHERE symbol = ?')
+        .run(payload, updatedAt, symbol);
+    } else {
+      await db
+        .prepare('INSERT INTO market_history (symbol, points, updated_at) VALUES (?, ?, ?)')
+        .run(symbol, payload, updatedAt);
+    }
+    lastHistoryPersistAt.set(symbol, Date.now());
+  } catch {
+    // Best effort.
+  }
+}
 const klineCache = new Map<string, { ts: number; data: LiveCandle[] }>();
 // Last successful exchange candles kept briefly to bridge transient outages.
 const lastGoodKlines = new Map<string, { ts: number; data: LiveCandle[] }>();
@@ -448,12 +533,6 @@ async function syncBinance24hrSnapshot(): Promise<void> {
         await updateStmt.run(roundedPrice, changePct, high24, low24, turnover24, nowIso, pair.symbol);
         lastDbPersistBySymbol.set(pair.symbol, nowMs);
 
-        const { bid, ask } = computeBidAsk(roundedPrice, pair.spread_bps);
-        const arr = priceHistory.get(pair.symbol) || [];
-        arr.push({ time: nowMs, price: roundedPrice, bid, ask });
-        if (arr.length > PRICE_HISTORY_MAX) arr.shift();
-        priceHistory.set(pair.symbol, arr);
-
         processedRows.push({
           symbol: pair.symbol,
           baseAsset: pair.base_asset,
@@ -464,6 +543,8 @@ async function syncBinance24hrSnapshot(): Promise<void> {
     })();
 
     for (const row of processedRows) {
+      const { bid, ask } = computeBidAsk(row.price, row.spreadBps);
+      await recordPricePoint(row.symbol, { time: nowMs, price: row.price, bid, ask });
       await processPendingLimitOrders(row.symbol, row.baseAsset, row.price, row.spreadBps);
       await processPositionLiquidations(row.symbol, row.price);
     }
@@ -490,6 +571,7 @@ async function seedRealInitialKlines(): Promise<void> {
       });
       if (pts.length > 0) {
         priceHistory.set(pair.symbol, pts);
+        await seedPersistedHistory(pair.symbol, pts);
       }
     })
   );
@@ -583,17 +665,7 @@ async function connectBinanceStream(): Promise<void> {
           .run(roundedPrice, changePct, roundedHigh, roundedLow, roundedTurnover, nowIso, symbol);
 
         const { bid, ask } = computeBidAsk(roundedPrice, pair.spread_bps);
-        const arr = priceHistory.get(symbol) || [];
-        const last = arr[arr.length - 1];
-        if (!last || nowMs - last.time >= 1000) {
-          arr.push({ time: nowMs, price: roundedPrice, bid, ask });
-          if (arr.length > PRICE_HISTORY_MAX) arr.shift();
-          priceHistory.set(symbol, arr);
-        } else {
-          last.price = roundedPrice;
-          last.bid = bid;
-          last.ask = ask;
-        }
+        await recordPricePoint(symbol, { time: nowMs, price: roundedPrice, bid, ask });
 
         await processPendingLimitOrders(symbol, pair.base_asset, roundedPrice, pair.spread_bps);
         await processPositionLiquidations(symbol, roundedPrice);
@@ -680,13 +752,49 @@ export async function getMarketSnapshot() {
     return a.symbol.localeCompare(b.symbol);
   });
 
+  // Durable history written by whichever isolate handled the tick.
+  const persisted = new Map<string, MarketTickPoint[]>();
+  try {
+    const rows = (await db.prepare('SELECT symbol, points FROM market_history').all()) as {
+      symbol: string;
+      points: string;
+    }[];
+    for (const row of rows) {
+      try {
+        const parsed = JSON.parse(row.points);
+        if (Array.isArray(parsed) && parsed.length > 0) persisted.set(row.symbol, parsed);
+      } catch {
+        // Ignore a malformed row; live ticks still work.
+      }
+    }
+  } catch {
+    // History is optional; never fail the market snapshot because of it.
+  }
+
   return pairs.map((pair) => {
     const { bid, ask } = computeBidAsk(pair.current_price, pair.spread_bps);
+    const memory = priceHistory.get(pair.symbol) || [];
+    const saved = persisted.get(pair.symbol) || [];
+    let history: MarketTickPoint[] = [];
+    if (saved.length === 0) {
+      history = memory.slice(-HISTORY_RETURNED_POINTS);
+    } else if (memory.length === 0) {
+      history = saved.slice(-HISTORY_RETURNED_POINTS);
+    } else {
+      const merged = [...saved, ...memory].sort((a, b) => a.time - b.time);
+      const dedup: MarketTickPoint[] = [];
+      for (const point of merged) {
+        const last = dedup[dedup.length - 1];
+        if (last && last.time === point.time) dedup[dedup.length - 1] = point;
+        else dedup.push(point);
+      }
+      history = dedup.slice(-HISTORY_RETURNED_POINTS);
+    }
     return {
       ...pair,
       bid,
       ask,
-      history: priceHistory.get(pair.symbol) || [],
+      history,
     };
   });
 }
@@ -1308,10 +1416,7 @@ export async function runAdminTargetAndFallbackTick(): Promise<void> {
       await updateStmt.run(nextPrice, nextTarget, nextChange, nowIso, pair.symbol);
 
       const { bid, ask } = computeBidAsk(nextPrice, pair.spread_bps);
-      const arr = priceHistory.get(pair.symbol) || [];
-      arr.push({ time: nowMs, price: nextPrice, bid, ask });
-      if (arr.length > PRICE_HISTORY_MAX) arr.shift();
-      priceHistory.set(pair.symbol, arr);
+      await recordPricePoint(pair.symbol, { time: nowMs, price: nextPrice, bid, ask });
 
       await processPendingLimitOrders(pair.symbol, pair.base_asset, nextPrice, pair.spread_bps);
       await processPositionLiquidations(pair.symbol, nextPrice);
@@ -1329,10 +1434,7 @@ export async function runAdminTargetAndFallbackTick(): Promise<void> {
 export async function recordManualPriceUpdate(symbol: string, newPrice: number, spreadBps: number): Promise<void> {
   const nowMs = Date.now();
   const { bid, ask } = computeBidAsk(newPrice, spreadBps);
-  const arr = priceHistory.get(symbol) || [];
-  arr.push({ time: nowMs, price: newPrice, bid, ask });
-  if (arr.length > PRICE_HISTORY_MAX) arr.shift();
-  priceHistory.set(symbol, arr);
+  await recordPricePoint(symbol, { time: nowMs, price: newPrice, bid, ask });
 
   const pair = (await db.prepare('SELECT base_asset FROM market_pairs WHERE symbol = ?').get(symbol)) as
     | { base_asset: string }
@@ -1413,6 +1515,7 @@ export async function addGlobalLiveMarketPair(
     priceHistory.set(symbol, [{ time: Date.now(), price: roundedPrice, bid, ask }]);
   }
 
+  await seedPersistedHistory(symbol, priceHistory.get(symbol) || []);
   await connectBinanceStream();
   await broadcastMarkets();
 
