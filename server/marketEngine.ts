@@ -78,6 +78,17 @@ function ensureMarketHistoryTable(): Promise<void> {
   return marketHistoryTableReady;
 }
 
+function isValidPoint(point: unknown): point is MarketTickPoint {
+  if (!point || typeof point !== 'object') return false;
+  const p = point as Record<string, unknown>;
+  return (
+    Number.isFinite(p.time) &&
+    Number.isFinite(p.price) &&
+    Number.isFinite(p.bid) &&
+    Number.isFinite(p.ask)
+  );
+}
+
 function appendPricePoint(symbol: string, point: MarketTickPoint): void {
   const arr = priceHistory.get(symbol) || [];
   const last = arr[arr.length - 1];
@@ -98,8 +109,31 @@ async function persistPricePoint(symbol: string): Promise<void> {
   lastHistoryPersistAt.set(symbol, now);
   try {
     await ensureMarketHistoryTable();
-    const points = (priceHistory.get(symbol) || []).slice(-HISTORY_STORED_POINTS);
+    const inMemory = (priceHistory.get(symbol) || []).slice(-HISTORY_STORED_POINTS);
+    let existing: MarketTickPoint[] = [];
+    const row = (await db.prepare('SELECT points FROM market_history WHERE symbol = ?').get(symbol)) as
+      | { points?: string }
+      | undefined;
+    if (row?.points) {
+      try {
+        const parsed = JSON.parse(row.points);
+        if (Array.isArray(parsed)) existing = parsed.filter((p) => isValidPoint(p as MarketTickPoint)) as MarketTickPoint[];
+      } catch {
+        existing = [];
+      }
+    }
+    // Merge so a fresh isolate (memory has only the latest tick) never shrinks
+    // the durable history that earlier ticks/isolate runs already stored.
+    const byTime = new Map<number, MarketTickPoint>();
+    for (const point of [...existing, ...inMemory]) {
+      if (isValidPoint(point)) byTime.set(point.time, point);
+    }
+    const points = Array.from(byTime.values())
+      .sort((a, b) => a.time - b.time)
+      .slice(-HISTORY_STORED_POINTS);
     if (points.length === 0) return;
+    // Keep memory in sync so subsequent ticks in this same isolate don't re-read.
+    priceHistory.set(symbol, points.slice(-PRICE_HISTORY_MAX));
     const payload = JSON.stringify(points);
     const updatedAt = new Date(points[points.length - 1].time).toISOString();
     await db
