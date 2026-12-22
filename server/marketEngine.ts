@@ -275,6 +275,49 @@ function buildCandlesFromTicks(ticks: MarketTickPoint[], interval: string, limit
 const bookCache = new Map<string, { ts: number; data: any }>();
 const lastDbPersistBySymbol = new Map<string, number>();
 
+// ── On-demand live quote overlay ─────────────────────────────────────────────
+// In Worker deployments there is no long-lived Binance stream: the cron only
+// refreshes market_pairs once a minute, which makes the UI feel frozen. The
+// snapshot route refreshes a small in-isolate ticker cache (at most once per
+// second) and overlays it on the DB rows, so displayed prices move every second
+// like a real trading terminal without writing to the database on every tick.
+const LIVE_QUOTE_TTL_MS = 1000;
+const LIVE_QUOTE_MAX_AGE_MS = 5000;
+let liveQuotes = new Map<string, NormalizedTicker>();
+let liveQuotesAt = 0;
+let liveQuoteRefreshInFlight: Promise<void> | null = null;
+
+export async function refreshLiveQuotes(): Promise<void> {
+  // The Node deployment keeps the DB fresh from the Binance socket; only the
+  // socketless (Worker) runtime or a dropped stream needs the overlay.
+  if (binanceWsConnected) return;
+  if (Date.now() - liveQuotesAt < LIVE_QUOTE_TTL_MS) return;
+  if (liveQuoteRefreshInFlight) return liveQuoteRefreshInFlight;
+  liveQuoteRefreshInFlight = (async () => {
+    try {
+      const pairs = (await db.prepare('SELECT symbol FROM market_pairs').all()) as { symbol: string }[];
+      const symbols = pairs.map((p) => toBinanceSymbol(p.symbol)).filter((s): s is string => Boolean(s));
+      if (symbols.length === 0) return;
+      const tickers = await fetchTickers24h(symbols, { topUp: false });
+      if (!tickers || tickers.length === 0) return;
+      liveQuotes = new Map(tickers.map((t) => [t.symbol, t]));
+      liveQuotesAt = Date.now();
+    } catch {
+      // Best effort: keep the last quotes (or the DB rows) if upstream fails.
+    } finally {
+      liveQuoteRefreshInFlight = null;
+    }
+  })();
+  return liveQuoteRefreshInFlight;
+}
+
+function getLiveQuote(symbol: string): NormalizedTicker | null {
+  if (binanceWsConnected) return null;
+  if (liveQuotesAt === 0 || Date.now() - liveQuotesAt > LIVE_QUOTE_MAX_AGE_MS) return null;
+  const binanceSymbol = toBinanceSymbol(symbol);
+  return binanceSymbol ? liveQuotes.get(binanceSymbol) || null : null;
+}
+
 function setBoundedCache<T>(cache: Map<string, { ts: number; data: T }>, key: string, value: { ts: number; data: T }, maxEntries = 200): void {
   if (cache.size >= maxEntries) {
     const oldestKey = cache.keys().next().value;
@@ -461,7 +504,7 @@ function normalizeOkxTicker(item: any): NormalizedTicker | null {
   };
 }
 
-async function fetchTickers24h(symbols: string[]): Promise<NormalizedTicker[] | null> {
+async function fetchTickers24h(symbols: string[], opts: { topUp?: boolean } = {}): Promise<NormalizedTicker[] | null> {
   const wanted = new Set(symbols.map((s) => s.toUpperCase()));
 
   const binanceTask = (async () => {
@@ -518,6 +561,9 @@ async function fetchTickers24h(symbols: string[]): Promise<NormalizedTicker[] | 
 
   // Some listed coins (e.g. TON) are not on Bybit/OKX spot. Top up just those
   // symbols from Coinbase's public stats endpoint so their prices don't freeze.
+  // The per-second overlay refresh opts out: N individual Coinbase calls every
+  // second would be too chatty; the cron snapshot fills them in each minute.
+  if (opts.topUp === false) return primary;
   const supplemental = await fetchCoinbaseTickers(missing);
   if (supplemental.length === 0) return primary;
   return [...(primary || []), ...supplemental];
@@ -845,7 +891,13 @@ export async function getMarketSnapshot() {
   }
 
   return pairs.map((pair) => {
-    const { bid, ask } = computeBidAsk(pair.current_price, pair.spread_bps);
+    // Overlay the per-second quote cache (Worker deployments) so the UI ticks
+    // even though market_pairs itself is only written once a minute by cron.
+    const quote = getLiveQuote(pair.symbol);
+    const basePrice = quote && Number.isFinite(quote.lastPrice) && quote.lastPrice > 0 ? quote.lastPrice : pair.current_price;
+    const decimals = getPriceDecimals(basePrice);
+    const displayPrice = Number(basePrice.toFixed(decimals));
+    const { bid, ask } = computeBidAsk(displayPrice, pair.spread_bps);
     const memory = priceHistory.get(pair.symbol) || [];
     const saved = persisted.get(pair.symbol) || [];
     let history: MarketTickPoint[] = [];
@@ -865,6 +917,16 @@ export async function getMarketSnapshot() {
     }
     return {
       ...pair,
+      current_price: displayPrice,
+      ...(quote
+        ? {
+            change_24h_pct: Number(Number(quote.priceChangePercent || 0).toFixed(2)),
+            high_24h: Number(Number(quote.highPrice || displayPrice).toFixed(decimals)),
+            low_24h: Number(Number(quote.lowPrice || displayPrice).toFixed(decimals)),
+            turnover_24h: Number(Number(quote.quoteVolume || 0).toFixed(2)),
+            updated_at: new Date(liveQuotesAt).toISOString(),
+          }
+        : {}),
       bid,
       ask,
       history,
@@ -989,7 +1051,7 @@ export async function fetchLiveKlines(
   const cacheKey = `${symbol}:${safeInterval}:${safeLimit}`;
 
   const cached = klineCache.get(cacheKey);
-  if (cached && Date.now() - cached.ts < 3000) {
+  if (cached && Date.now() - cached.ts < 1500) {
     return cached.data;
   }
 

@@ -561,17 +561,18 @@ export default function App() {
       }
     };
 
-    // The server pushes a market snapshot on connect and then once per minute
-    // from the cron tick, so a 6s window marked a healthy feed dead and polled
-    // /api/markets every 2s. An open socket with a snapshot from the last 70s is
-    // live; REST polling is only the fallback.
+    // Quotes should tick every second like a trading terminal. The Node server
+    // pushes a snapshot on every price change (~1s), so while frames are fresh
+    // the socket alone is enough. Worker deployments only push once a minute
+    // from the cron, so fall back to REST polling every 2s to keep prices
+    // moving (the /api/markets route overlays an in-isolate live quote cache).
     const feedWatchdog = setInterval(() => {
       const socketOpen = activeSocket?.readyState === WebSocket.OPEN;
-      const feedIsFresh =
-        socketOpen && lastMarketFrameAt > 0 && Date.now() - lastMarketFrameAt < 70000;
-      setMarketFeedLive(feedIsFresh);
-      if (!feedIsFresh) void pollMarkets();
-    }, 5000);
+      const frameAge = lastMarketFrameAt > 0 ? Date.now() - lastMarketFrameAt : Infinity;
+      setMarketFeedLive(socketOpen && frameAge < 70000);
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (!socketOpen || frameAge > 2000) void pollMarkets();
+    }, 2000);
 
     const connect = () => {
       if (closed || activeSocket) return;

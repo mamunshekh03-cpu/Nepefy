@@ -433,7 +433,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       }
     };
     fetchCandles(true);
-    const timer = setInterval(() => fetchCandles(false), 4000);
+    const timer = setInterval(() => fetchCandles(false), 2000);
     return () => {
       cancelled = true;
       clearInterval(timer);
@@ -473,7 +473,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
       }
     };
     fetchBook();
-    const timer = setInterval(fetchBook, 3000);
+    const timer = setInterval(fetchBook, 1500);
     return () => {
       cancelled = true;
       clearInterval(timer);

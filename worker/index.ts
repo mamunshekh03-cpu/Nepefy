@@ -4,7 +4,7 @@ import { httpServerHandler } from 'cloudflare:node';
 import { DurableObject } from 'cloudflare:workers';
 import { runWithWorkerDb } from '../server/db.ts';
 import { verifyToken } from '../server/auth.ts';
-import { getMarketSnapshot } from '../server/marketEngine.ts';
+import { getMarketSnapshot, refreshLiveQuotes } from '../server/marketEngine.ts';
 import { createNepefyServer } from '../server.ts';
 import { BUILD_VERSION } from './build-version.ts';
 
@@ -146,7 +146,10 @@ export class RealtimeHub extends DurableObject<Env> {
       this.ctx.waitUntil(
         (async () => {
           try {
-            const pairs = await runWithWorkerDb(dbUrl, () => getMarketSnapshot());
+            const pairs = await runWithWorkerDb(dbUrl, async () => {
+              await refreshLiveQuotes();
+              return getMarketSnapshot();
+            });
             server.send(JSON.stringify({ type: 'MARKET_SNAPSHOT', pairs, timestamp: Date.now() }));
           } catch {
             // Snapshot is best-effort; the client also polls REST as a fallback.

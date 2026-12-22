@@ -17,6 +17,7 @@ import { isEmailProviderConfigured, sendOtpEmail } from './server/email.ts';
 import {
   initMarketEngine,
   getMarketSnapshot,
+  refreshLiveQuotes,
   computeBidAsk,
   addGlobalLiveMarketPair,
   calculatePositionPnl,
@@ -4459,6 +4460,9 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
   }));
 
   app.get('/api/markets', ah(async (_req, res) => {
+    // Refresh the in-isolate quote cache (≤1/s) so Worker deployments show
+    // per-second prices instead of waiting for the once-a-minute cron write.
+    await refreshLiveQuotes().catch(() => {});
     res.json({ pairs: await getMarketSnapshot() });
   }));
 
