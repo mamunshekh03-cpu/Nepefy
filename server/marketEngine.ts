@@ -57,6 +57,27 @@ const HISTORY_STORED_POINTS = 240;
 const HISTORY_RETURNED_POINTS = 30;
 const lastHistoryPersistAt = new Map<string, number>();
 
+// The Worker boot path skips initDatabase(), so a table added after the
+// database was first provisioned would never exist there. Create just this
+// table once per isolate (idempotent), and retry after a failure.
+let marketHistoryTableReady: Promise<void> | null = null;
+function ensureMarketHistoryTable(): Promise<void> {
+  if (!marketHistoryTableReady) {
+    marketHistoryTableReady = db
+      .exec(
+        `CREATE TABLE IF NOT EXISTS market_history (
+          symbol TEXT PRIMARY KEY,
+          points TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );`
+      )
+      .catch(() => {
+        marketHistoryTableReady = null;
+      });
+  }
+  return marketHistoryTableReady;
+}
+
 function appendPricePoint(symbol: string, point: MarketTickPoint): void {
   const arr = priceHistory.get(symbol) || [];
   const last = arr[arr.length - 1];
@@ -76,6 +97,7 @@ async function persistPricePoint(symbol: string, point: MarketTickPoint): Promis
   if (now - (lastHistoryPersistAt.get(symbol) || 0) < HISTORY_PERSIST_MS) return;
   lastHistoryPersistAt.set(symbol, now);
   try {
+    await ensureMarketHistoryTable();
     const row = (await db.prepare('SELECT points FROM market_history WHERE symbol = ?').get(symbol)) as
       | { points?: string }
       | undefined;
@@ -115,6 +137,7 @@ async function recordPricePoint(symbol: string, point: MarketTickPoint): Promise
 
 async function seedPersistedHistory(symbol: string, points: MarketTickPoint[]): Promise<void> {
   try {
+    await ensureMarketHistoryTable();
     const trimmed = points.slice(-HISTORY_STORED_POINTS);
     if (trimmed.length === 0) return;
     const payload = JSON.stringify(trimmed);
@@ -755,6 +778,7 @@ export async function getMarketSnapshot() {
   // Durable history written by whichever isolate handled the tick.
   const persisted = new Map<string, MarketTickPoint[]>();
   try {
+    await ensureMarketHistoryTable();
     const rows = (await db.prepare('SELECT symbol, points FROM market_history').all()) as {
       symbol: string;
       points: string;
