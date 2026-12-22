@@ -3,9 +3,9 @@
 Full-stack USDT exchange platform: real-time spot trading, dual-wallet staking, P2P escrow, presale ticket lots, quarterly jackpot draws, KYC, support desk, and an administrative treasury ledger.
 
 - **Frontend:** React 19 + TypeScript + Vite 8 + Tailwind CSS, installable PWA
-- **Backend:** Express 4 + `ws` (single process, single port)
+- **Backend:** Cloudflare Workers (Express-compatible fetch handler + Durable Object WebSocket hub)
 - **Database:** PostgreSQL (Supabase) in production, SQLite only for local development
-- **Market data:** live Binance 24h snapshot + `miniTicker` WebSocket stream + klines
+- **Market data:** live 24h tickers + klines + order books with Bybit/OKX/Coinbase failover
 
 There is no seeded demo data. Accounts, balances, trades, tickets, and lottery draws are produced only by real user activity.
 
@@ -45,68 +45,51 @@ npm test            # financial math unit tests
 
 ---
 
-## Production deployment
+## Production deployment (Cloudflare Workers)
 
-### 1. Environment
+Production runs on Cloudflare Workers at **https://nepefy.mamunshekh03.workers.dev**.
 
-Production boots are **fail-closed**. The server refuses to start when:
+- **Automatic deploy:** pushing to `main` triggers `.github/workflows/deploy-cloudflare.yml`, which runs type-check + tests, builds the client and Worker, and runs `wrangler deploy`.
+- **Manual deploy:** `npm run deploy:cf` (requires `wrangler login` or `CLOUDFLARE_API_TOKEN` with Workers Scripts edit permission).
+- **Required GitHub secret:** `CLOUDFLARE_API_TOKEN` (the account ID is set in the workflow).
 
-- `JWT_SECRET` is missing or shorter than 32 characters
-- `DATABASE_URL` is missing (the SQLite fallback is disabled)
-- PostgreSQL is unreachable
-- No email provider is configured
-- `ALLOW_OTP_PREVIEW=true` (it would leak OTP codes in API responses)
+Worker bindings live in `wrangler.jsonc`: static assets (`dist/` → `ASSETS`), `HYPERDRIVE` (PostgreSQL pooler), the `REALTIME_HUB` Durable Object for `/ws`, and the `* * * * *` cron trigger that refreshes market data.
+
+### 1. Environment (Worker secrets)
+
+Production boots are **fail-closed**. Configure secrets with `npx wrangler secret put <NAME>`:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `NODE_ENV` | yes | Must be `production` |
-| `PORT` | no | Listen port (default `3000`) |
-| `DATABASE_URL` | yes | PostgreSQL connection string |
+| `DATABASE_URL` | yes | PostgreSQL connection string (Supabase pooler) |
 | `JWT_SECRET` | yes | ≥ 32 random characters. Generate: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `RESEND_API_KEY` | one of | Resend API delivery (needs a verified sender domain) |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | one of | SMTP delivery (Gmail: 16-char App Password, port 465 or 587) |
-| `GMAIL_USER` / `GMAIL_APP_PASSWORD` | optional | Shorthand aliases for Gmail SMTP |
 | `EMAIL_FROM` | no | Sender header, defaults to `Nepefy <no-reply@nepefy.app>` |
-| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_STORAGE_BUCKET` | optional | Uploads; without it images are stored inline as data URLs |
-| `INITIAL_ADMIN_EMAIL` / `INITIAL_ADMIN_PASSWORD` | no | Creates the first admin on an empty database |
-| `ANDROID_APK_URL` | no | Remote APK download URL (or drop the file at `public/downloads/nepefy.apk`) |
+| `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_STORAGE_BUCKET` | optional | Uploads; without it images are stored inline as data URLs |
+| `APP_URL` | yes | Public Worker URL |
+| `NODE_ENV` | yes | `production` |
 
-Never commit `.env`. Use your host's secret manager.
+Never commit `.env`. Local development can keep using `.env`; production values are stored as encrypted Worker secrets.
 
-### 2. Build
-
-```bash
-npm ci                 # dev dependencies are needed for the build step
-npm run build          # dist/ (client) + dist-server/server.js (bundled Express server)
-npm start              # boots NODE_ENV=production on $PORT
-```
-
-`npm run build` runs `build:client` (Vite) and `build:server` (esbuild bundle, node20 target, node_modules kept external).
-
-### 3. Run
+### 2. Build and check
 
 ```bash
-NODE_ENV=production PORT=3000 node scripts/start-prod.mjs
+npm ci
+npx tsc --noEmit
+npm test
+npm run build          # dist/ (client) + dist-worker/index.js (Worker bundle)
 ```
 
-`scripts/start-prod.mjs` sets `NODE_ENV=production`, verifies that `dist/index.html` and `dist-server/server.js` exist, then starts the server. Static assets are served from `dist/` with immutable caching for hashed assets and `no-cache` for `index.html` and the service worker.
+`npm run build` runs `build:client` (Vite) and `build:worker` (esbuild + build-version fingerprint written to `worker/build-version.ts`).
 
-Health check: `GET /api/health` returns `{ status: "ok", database, marketsCount, wsClients, uptime }`.
+### 3. Health check
 
-### 4. Docker
+`GET /api/health` returns `{ status: "ok", database, marketsCount, wsClients, uptime }`.
 
-```bash
-docker build -t nepefy-exchange .
-docker run -p 3000:3000 --env-file .env nepefy-exchange
-```
+Static assets are served from `public/_headers` rules: hashed `/assets/*` are immutable, while `/`, `index.html`, `sw.js`, and the manifest are `no-cache`. Security headers (HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP) are applied to static responses.
 
-The image runs a two-stage build (client + server) and keeps only production dependencies at runtime. `data/` is declared as a volume for the optional local SQLite file.
-
-### 5. Reverse proxy
-
-Terminate TLS in front of the app (Nginx, Caddy, Cloudflare, or your PaaS load balancer). The server already sets `trust proxy`, HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and `Cache-Control: no-store` on `/api`.
-
-WebSocket clients connect to `/ws` on the same origin — make sure the proxy forwards `Upgrade`/`Connection` headers.
+WebSocket clients connect to `wss://<worker-host>/ws`; the Durable Object sends an initial `MARKET_SNAPSHOT` on connect.
 
 ---
 
@@ -131,7 +114,9 @@ server/storage.ts      Supabase Storage uploads
 server/totp.ts         RFC 6238 TOTP for 2FA
 server/financialMath.ts Pure financial calculations (+ unit tests)
 src/                   React application
-scripts/start-prod.mjs Production entrypoint
+worker/                Cloudflare Worker entry, Durable Object hub, build version
+scripts/build-worker.mjs Worker bundle + build-version generator
+.github/workflows/     GitHub Actions auto-deploy to Cloudflare Workers
 ```
 
 ## Operational notes
