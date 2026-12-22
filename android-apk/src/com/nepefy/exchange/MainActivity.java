@@ -33,6 +33,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -89,6 +90,8 @@ public class MainActivity extends Activity {
     private boolean pendingStartAlerts = false;
     private String pendingNotificationLink = null;
     private boolean updateCheckDone = false;
+    private boolean webUpdateReloadPending = false;
+    private int blankReloadAttempts = 0;
     private long updateDownloadId = -1;
     private BroadcastReceiver downloadReceiver;
     private String knownWebVersion = "";
@@ -199,6 +202,11 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 progressBar.setVisibility(View.GONE);
+                try {
+                    view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+                } catch (Exception ignored) {
+                }
+                scheduleBlankCheck();
                 if (!updateCheckDone) {
                     updateCheckDone = true;
                     checkForAppUpdate(false);
@@ -206,6 +214,21 @@ public class MainActivity extends Activity {
                 if (pendingNotificationLink != null) {
                     webView.postDelayed(MainActivity.this::notifyWebPendingLink, 700);
                 }
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // The WebView renderer died (usually low memory): the view is
+                // unusable and stays blank forever unless it is recreated.
+                Log.w(TAG, "WebView render process gone");
+                if (webView != null) {
+                    ViewGroup parent = (ViewGroup) webView.getParent();
+                    if (parent != null) parent.removeView(webView);
+                    webView.destroy();
+                    webView = null;
+                }
+                recreate();
+                return true;
             }
 
             @Override
@@ -569,6 +592,17 @@ public class MainActivity extends Activity {
         }
 
         /**
+         * Called by the web page once it has unregistered its service worker and
+         * deleted every cache entry. Only then is it safe to reload: reloading
+         * earlier can leave the old worker in control, serving a stale shell that
+         * points at JS chunks the new deploy already deleted (blank screen).
+         */
+        @JavascriptInterface
+        public void onWebUpdateCleanupDone() {
+            runOnUiThread(MainActivity.this::reloadForWebUpdate);
+        }
+
+        /**
          * Called by the web app after login. Android WebView has no Web Push, so
          * the JWT is handed to a native foreground poller that raises heads-up
          * notifications (P2P trade requests etc.) while the app is closed.
@@ -684,18 +718,87 @@ public class MainActivity extends Activity {
     private void applyWebUpdate() {
         if (webView == null || isFinishing()) return;
         toastOnUi("Updating to the latest version...");
-        // Drop the service worker + its caches so the reload cannot serve a stale shell.
-        String script = "(function(){try{if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations()"
-                + ".then(function(rs){rs.forEach(function(r){r.unregister();});});}}catch(e){}"
-                + "try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}"
-                + "return 'ok';})()";
+        webUpdateReloadPending = true;
+        // Drop the service worker + its caches so the reload cannot serve a stale
+        // shell. The page calls back through the JS bridge when the cleanup has
+        // actually finished; reloading on a fixed 500 ms timer raced it and could
+        // leave the old worker in control of a shell whose JS chunks are gone.
+        String script = "(function(){try{"
+                + "var done=function(){try{NepefyAndroid.onWebUpdateCleanupDone();}catch(e){}};"
+                + "var tasks=[];"
+                + "try{if(navigator.serviceWorker){tasks.push(navigator.serviceWorker.getRegistrations()"
+                + ".then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));}}catch(e){}"
+                + "try{if(window.caches){tasks.push(caches.keys()"
+                + ".then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}}catch(e){}"
+                + "Promise.all(tasks).then(done, done);"
+                + "}catch(e){try{NepefyAndroid.onWebUpdateCleanupDone();}catch(_){}}"
+                + "return 'started';})()";
         webView.evaluateJavascript(script, null);
+        // Safety net: if the page is already broken and cannot run the script,
+        // still try one clean reload instead of waiting forever.
+        versionHandler.postDelayed(() -> {
+            if (webUpdateReloadPending) reloadForWebUpdate();
+        }, 4000);
+    }
+
+    private void reloadForWebUpdate() {
+        if (!webUpdateReloadPending || webView == null || isFinishing()) return;
+        webUpdateReloadPending = false;
         versionHandler.postDelayed(() -> {
             if (webView == null) return;
-            webView.clearCache(true);
+            try {
+                webView.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+                webView.clearCache(true);
+            } catch (Exception ignored) {
+            }
             updateCheckDone = false;
-            webView.loadUrl(appEntryUrl());
-        }, 500);
+            blankReloadAttempts = 0;
+            // The query string bypasses any navigation fallback still cached by
+            // a service worker that has not shut down yet.
+            webView.loadUrl(appEntryUrl() + "?v=" + System.currentTimeMillis());
+        }, 150);
+    }
+
+    /**
+     * A WebView can finish loading while React never mounts (deleted chunk,
+     * renderer crash, broken cache). Without this check the user is left on a
+     * permanently blank screen; recover once automatically, then offer the
+     * server URL dialog.
+     */
+    private void scheduleBlankCheck() {
+        final WebView view = webView;
+        if (view == null) return;
+        versionHandler.postDelayed(() -> {
+            if (webView != view || isFinishing()) return;
+            view.evaluateJavascript(
+                    "(function(){try{var r=document.getElementById('root');"
+                            + "return r&&r.children.length?'ok':'blank';}catch(e){return 'blank';}})()",
+                    value -> {
+                        String result = value == null ? "" : value.replace("\"", "");
+                        if (!"blank".equals(result)) {
+                            blankReloadAttempts = 0;
+                            return;
+                        }
+                        handleBlankPage();
+                    });
+        }, 12000);
+    }
+
+    private void handleBlankPage() {
+        if (webView == null || isFinishing()) return;
+        if (blankReloadAttempts < 1) {
+            blankReloadAttempts++;
+            Log.w(TAG, "Blank page detected - forcing a clean reload");
+            try {
+                webView.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+                webView.clearCache(true);
+            } catch (Exception ignored) {
+            }
+            webView.loadUrl(appEntryUrl() + "?r=" + System.currentTimeMillis());
+            return;
+        }
+        Log.w(TAG, "Blank page persists - offering server URL");
+        showServerDialog();
     }
 
     // ---------------- OTA App Update ----------------

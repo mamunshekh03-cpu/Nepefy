@@ -36,7 +36,7 @@ agent, and the web bundle forces the sign-in view for it even on wide screens.
 | Item | Value |
 | --- | --- |
 | Application ID | `com.nepefy.exchange` |
-| Version | `2.9.15` (versionCode 305) |
+| Version | `2.9.16` (versionCode 306) |
 | Min / target SDK | 23 / 34 |
 | Baked server URL | `https://nepefy.mamunshekh03.workers.dev` |
 | Output | `android-apk/dist/Nepefy-Exchange.apk` |
