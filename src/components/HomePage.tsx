@@ -1159,7 +1159,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                 )}
 
-                <div className="flex items-center pt-4 border-t border-white/[0.08]">
+                <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.08]">
+                  {apkAvailable && (
+                    <a
+                      href={apkDownloadHref}
+                      download="Nepefy-Exchange.apk"
+                      className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>Download Android APK{apkVersionLabel}</span>
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={handleInstantAppInstall}
