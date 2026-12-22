@@ -27,8 +27,6 @@ import { COUNTRIES } from '../lib/countries';
 import { SUPPORTED_FIAT_CODES } from '../lib/currencies';
 import type { MarketPair, PlatformSettings } from '../types';
 import { CryptoIcon } from './CryptoIcon';
-import { HeroMarketBoard } from './HeroMarketBoard';
-import { LiveCoinTicker } from './LiveCoinTicker';
 import { LegalDocsModal, type LegalDocTab } from './LegalDocsModal';
 import { NepefyLogo, NepefyMark } from './NepefyLogo';
 import heroWorkstationImg from '../assets/images/crypto_global_desk_hero_1795978558377.jpg';
@@ -56,6 +54,55 @@ const STAKING_PLANS = [
 
 const TICKER_STRIP_LIMIT = 7;
 const TOP_MARKET_COUNT = 10;
+
+interface MarketChartGeometry {
+  linePath: string;
+  areaPath: string;
+  min: number;
+  max: number;
+  hasHistory: boolean;
+}
+
+/** Builds the hero market-board sparkline from the pair's real tick history. */
+function buildMarketChart(market: MarketPair | null): MarketChartGeometry {
+  const prices = (market?.history || [])
+    .map((point) => Number(point.price))
+    .filter((price) => Number.isFinite(price) && price > 0);
+  const current = Number(market?.current_price || 0);
+  if (prices.length < 2) {
+    prices.length = 0;
+    if (current > 0) prices.push(current * 0.998, current);
+  }
+  if (prices.length < 2) {
+    return { linePath: '', areaPath: '', min: current, max: current, hasHistory: false };
+  }
+
+  const series = prices.slice(-48);
+  const min = Math.min(...series);
+  const max = Math.max(...series);
+  const span = max - min || Math.max(1e-6, max * 0.002);
+  const width = 420;
+  const height = 140;
+  const padTop = 12;
+  const padBottom = 22;
+  const coords = series.map((value, index) => ({
+    x: (index / (series.length - 1)) * width,
+    y:
+      padTop +
+      (1 - (value - min + span * 0.08) / (max - min + span * 0.16)) *
+        (height - padTop - padBottom),
+  }));
+  const linePath = coords
+    .map((c, index) => `${index === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
+    .join(' ');
+  return {
+    linePath,
+    areaPath: `${linePath} L ${width} ${height} L 0 ${height} Z`,
+    min,
+    max,
+    hasHistory: true,
+  };
+}
 
 export const HomePage: React.FC<HomePageProps> = ({
   markets,
@@ -194,6 +241,30 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   const tickerPairs = useMemo(() => markets.slice(0, TICKER_STRIP_LIMIT), [markets]);
 
+  // Hero market board, fed by the same live pairs as the rest of the page.
+  const boardMarket = markets.find((m) => m.symbol === boardSymbol) || markets[0] || null;
+  const boardChart = buildMarketChart(boardMarket);
+  const boardTabs = useMemo(() => {
+    const preferred = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT'];
+    const picked: MarketPair[] = [];
+    for (const symbol of preferred) {
+      const found = markets.find((m) => m.symbol === symbol);
+      if (found) picked.push(found);
+    }
+    for (const m of markets) {
+      if (picked.length >= 4) break;
+      if (!picked.some((p) => p.symbol === m.symbol)) picked.push(m);
+    }
+    return picked.slice(0, 4);
+  }, [markets]);
+  const boardOthers = markets.filter((m) => m.symbol !== boardMarket?.symbol).slice(0, 3);
+  const boardUp = Number(boardMarket?.change_24h_pct || 0) >= 0;
+  const boardTrend = boardUp ? '#10B981' : '#EF4444';
+  const totalMarketTurnover = useMemo(
+    () => markets.reduce((sum, m) => sum + Number(m.turnover_24h || 0), 0),
+    [markets]
+  );
+
   const activeConvertPair = useMemo(() => {
     return markets.find((m) => m.symbol === convertSymbol) || markets[0];
   }, [markets, convertSymbol]);
@@ -298,112 +369,121 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div id="top" className="min-h-screen bg-[#000000] text-[#E2E2EA] flex flex-col relative overflow-x-hidden">
       {/* Live Market Ticker Strip */}
-      <div className="bg-[#000000] border-b border-white/[0.06]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center gap-4 text-xs sm:text-xs">
-          <div className="flex items-center gap-3 overflow-hidden min-w-0 flex-1">
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#171717] border text-xs font-semibold tracking-wider shrink-0 ${
-                marketFeedLive
-                  ? 'border-[#3FE397]/30 text-[#3FE397]'
-                  : 'border-[#F0B90B]/30 text-[#F0B90B]'
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  marketFeedLive ? 'bg-[#3FE397]' : 'bg-[#F0B90B] animate-pulse'
-                }`}
-                aria-hidden="true"
-              />
-              <span>{marketFeedLive ? 'LIVE' : 'SYNCING'}</span>
-            </span>
+      <div className="w-full border-b border-white/[0.07] bg-[#090D14]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-10 max-w-[1380px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#F5C242]/30 bg-[#F5C242]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F5C242]">
+            <span className={`h-1.5 w-1.5 rounded-full bg-[#F5C242] ${marketFeedLive ? '' : 'animate-pulse'}`} />
+            {marketFeedLive ? 'Global Live Feed' : 'Syncing Feed'}
+          </div>
 
-            <LiveCoinTicker markets={tickerPairs} onSelectCoin={setBoardSymbol} />
+          <div className="ticker-scroll flex items-center gap-6 overflow-x-auto whitespace-nowrap text-xs lg:gap-9">
+            {tickerPairs.map((pair) => {
+              const up = Number(pair.change_24h_pct || 0) >= 0;
+              return (
+                <button
+                  key={`ticker-${pair.symbol}`}
+                  type="button"
+                  onClick={() => setBoardSymbol(pair.symbol)}
+                  className="inline-flex items-center gap-1.5 transition hover:opacity-80"
+                >
+                  <CryptoIcon symbol={pair.base_asset} size="xs" />
+                  <span className="font-bold text-white">{pair.base_asset}</span>
+                  <span className="tabular-nums text-slate-300">
+                    ${formatUsd(pair.current_price, getPriceDecimals(pair.current_price))}
+                  </span>
+                  <span className={`font-semibold ${up ? 'text-[#10B981]' : 'text-[#EF4444]'}`}>
+                    {up ? '+' : ''}
+                    {Number(pair.change_24h_pct || 0).toFixed(2)}%
+                  </span>
+                </button>
+              );
+            })}
+            {tickerPairs.length === 0 && (
+              <span className="text-slate-500">Connecting live market feed…</span>
+            )}
           </div>
         </div>
       </div>
 
       {/* Main Sticky Navigation Header */}
       <header
-        className={`sticky top-0 z-40 transition-colors duration-200 border-b ${
+        className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
           scrolled
-            ? 'bg-obsidian-card/90 backdrop-blur-xl border-cyan-border/30'
-            : 'bg-obsidian-card/75 backdrop-blur-lg border-cyan-border/20'
+            ? 'border-white/[0.07] bg-[#06090E]/90 backdrop-blur-xl'
+            : 'border-white/[0.04] bg-[#06090E]/75 backdrop-blur-lg'
         }`}
       >
-        <div className="max-w-[1360px] mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
-          <a
-            href="#top"
-            className="inline-flex items-center whitespace-nowrap shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F0B90B]"
-            aria-label="Nepefy Home"
-          >
+        <nav className="mx-auto flex h-20 max-w-[1380px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+          <a href="#top" className="flex shrink-0 items-center gap-3" aria-label="Nepefy Home">
             <NepefyLogo size="sm" darkMode />
           </a>
 
-          <nav
-            aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#D3C5AC]"
-          >
+          <div className="hidden items-center gap-7 text-sm font-medium text-slate-300 xl:flex">
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="hover:text-[#06b6d4] transition-colors whitespace-nowrap shrink-0"
+                className="whitespace-nowrap transition-colors hover:text-white"
               >
                 {item.label}
               </a>
             ))}
-          </nav>
+            <a href="#markets" className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F5C242]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#14B8A6]" />
+              Global Network
+            </a>
+          </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-3">
             <button
               type="button"
               onClick={() => onOpenAuth('LOGIN')}
-              className="hidden sm:inline-flex px-4 py-2 text-xs sm:text-sm font-medium text-[#E2E2EA] hover:text-white bg-white/[0.05] hover:bg-white/[0.09] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white/25 hover:bg-white/[0.09] sm:inline-flex"
             >
               Log in
             </button>
             <button
               type="button"
               onClick={() => onOpenAuth('SIGNUP')}
-              className="px-4 py-2 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_4px_18px_rgba(247,166,0,0.25)]"
+              className="inline-flex items-center justify-center rounded-full bg-[#F5C242] px-5 py-2.5 text-sm font-bold text-[#06090E] shadow-[0_0_24px_rgba(245,194,66,0.3)] transition hover:bg-[#FFD15C] hover:shadow-[0_0_32px_rgba(245,194,66,0.45)] active:scale-95 sm:px-6"
             >
-              Create account
+              Create Account
             </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden min-w-[42px] min-h-[42px] flex items-center justify-center rounded-full bg-white/[0.05] text-[#E2E2EA] hover:bg-white/[0.09] cursor-pointer"
+              className="flex min-h-[42px] min-w-[42px] items-center justify-center rounded-full bg-white/[0.05] text-[#E2E2EA] hover:bg-white/[0.09] xl:hidden"
             >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
-        </div>
+        </nav>
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-white/[0.07] bg-[#000000] px-4 py-4 space-y-2">
+          <div className="border-t border-white/[0.07] bg-[#06090E] px-4 py-4 xl:hidden">
             <div className="space-y-1">
               {navItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2.5 text-sm font-medium text-[#E2E2EA] hover:bg-white/[0.05] rounded-lg"
+                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#E2E2EA] hover:bg-white/[0.05]"
                 >
                   {item.label}
                 </a>
               ))}
             </div>
-            <div className="pt-3 border-t border-white/[0.07] grid grid-cols-2 gap-2.5">
+            <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-white/[0.07] pt-3">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onOpenAuth('LOGIN');
                 }}
-                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#E2E2EA] bg-white/[0.06] rounded-full text-center cursor-pointer"
+                className="min-h-[44px] rounded-full bg-white/[0.06] px-4 py-2 text-center text-xs font-semibold text-[#E2E2EA]"
               >
                 Log in
               </button>
@@ -413,7 +493,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   setMobileMenuOpen(false);
                   onOpenAuth('SIGNUP');
                 }}
-                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#000000] bg-[#F0B90B] rounded-full text-center cursor-pointer"
+                className="min-h-[44px] rounded-full bg-[#F5C242] px-4 py-2 text-center text-xs font-semibold text-[#06090E]"
               >
                 Create account
               </button>
@@ -423,8 +503,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       </header>
 
       {publicSettings?.maintenanceMode && (
-        <div className="border-b border-[#F0B90B]/30 bg-[#F0B90B]/10 px-4 sm:px-6 py-2.5">
-          <div className="max-w-[1360px] mx-auto flex items-center gap-2.5 text-xs text-[#FFD87F]">
+        <div className="border-b border-[#F5C242]/30 bg-[#F5C242]/10 px-4 sm:px-6 py-2.5">
+          <div className="max-w-[1360px] mx-auto flex items-center gap-2.5 text-xs text-[#FFD15C]">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>
               <strong className="font-semibold">Maintenance Notice:</strong>{' '}
@@ -436,109 +516,310 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       <main className="flex-1">
         {/* SECTION 1: Hero Split */}
-        <section className="obsidian-landing-hero relative border-b border-white/[0.06] bg-[#000000]">
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-12 lg:pt-6 lg:pb-16">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              {/* Left 6 Cols */}
-              <div className="lg:col-span-6 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#155e75]/60 bg-[#09242e] text-xs font-medium text-[#06b6d4]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#06b6d4]" aria-hidden="true" />
-                  <span>Spot · P2P · Fixed Plan — one account, one ledger</span>
+        <section className="relative overflow-hidden border-b border-white/[0.06] bg-[#06090E]">
+          <div className="world-dots pointer-events-none absolute right-0 top-0 h-[620px] w-full opacity-55 lg:w-3/5" />
+          <div className="relative mx-auto max-w-[1380px] px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pt-16">
+            <div className="relative z-10 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+              {/* Left: brand value & CTAs */}
+              <div className="flex flex-col items-start lg:col-span-7">
+                <div className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-[#14B8A6]/30 bg-[#14B8A6]/10 px-4 py-1.5 text-[11px] font-semibold tracking-wide text-[#5EEAD4] shadow-[0_0_20px_rgba(20,184,166,0.12)] sm:text-xs">
+                  <span className="material-symbols-outlined text-[16px] leading-none text-[#14B8A6]">public</span>
+                  <span className="uppercase">
+                    Global Crypto Trading Platform — {SUPPORTED_FIAT_CODES.length}+ Fiat Currencies
+                  </span>
                 </div>
 
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-balance max-w-xl">
-                  <span className="block text-white">Spot Trading.</span>
-                  <span className="block text-[#F0B90B] sm:bg-gradient-to-r sm:from-[#F0B90B] sm:to-[#FFD87F] sm:bg-clip-text sm:text-transparent">
-                    Fixed Plan: grow your balance.
-                  </span>
+                <h1 className="mb-4 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl xl:text-[62px]">
+                  <span className="block text-white">Trade Crypto Globally.</span>
+                  <span className="mt-1 block text-[#F5C242]">Grow Your Wealth on Nepefy.</span>
                 </h1>
 
-                <p className="text-sm sm:text-base lg:text-lg text-[#9B8F79] leading-relaxed max-w-xl">
-                  Deep spot order books, escrow-protected P2P in {SUPPORTED_FIAT_CODES.length} fiat currencies
-                  and fixed-term Fixed Plan vaults up to 25% APR. Engineered on a single auditable ledger, live 24/7.
+                <p className="mb-4 text-lg font-semibold tracking-tight text-slate-200 sm:text-xl">
+                  The Trusted Global Crypto Trading Hub
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3.5 pt-1">
+                <p className="mb-8 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-[17px]">
+                  Access deep spot order books, escrow-protected P2P trading in {SUPPORTED_FIAT_CODES.length}+ fiat
+                  currencies, and fixed-term vaults up to {STAKING_PLANS[STAKING_PLANS.length - 1].apr}% APR. Trade
+                  securely from anywhere on a unified, auditable ledger with 24/7 liquidity.
+                </p>
+
+                <div className="mb-8 flex w-full flex-wrap items-center gap-4 sm:w-auto">
                   <button
                     type="button"
                     onClick={() => onOpenAuth('SIGNUP')}
-                    className="min-h-[46px] px-6 py-3 text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer shadow-[0_8px_24px_rgba(247,166,0,0.25)]"
+                    className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#F5C242] px-7 py-3.5 text-sm font-bold text-[#06090E] shadow-[0_10px_30px_rgba(245,194,66,0.28)] transition hover:bg-[#FFD15C] hover:shadow-[0_14px_38px_rgba(245,194,66,0.4)] active:scale-[0.98] sm:w-auto sm:text-base"
                   >
-                    <span>Create free account</span>
-                    <ArrowRight className="w-4 h-4" />
+                    Create Free Account
+                    <ArrowRight className="h-4 w-4" />
                   </button>
 
                   <a
                     href="#markets"
-                    className="min-h-[46px] px-5 py-3 text-sm font-semibold text-[#06b6d4] border border-[#155e75]/60 bg-[#09242e] hover:bg-[#0b2f3c] rounded-full inline-flex items-center gap-2 whitespace-nowrap transition-colors"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-[#14B8A6]/50 hover:bg-white/[0.08] sm:w-auto sm:text-base"
                   >
-                    <span>Explore markets</span>
+                    Explore Global Markets
                   </a>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#9B8F79] pt-1">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-[#3FE397]" />
-                    <span>No deposit fees</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-[#3FE397]" />
-                    <span>Email OTP + TOTP 2FA</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-[#3FE397]" />
-                    <span>Withdrawals 24/7</span>
-                  </span>
+                <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs text-slate-300 sm:text-sm">
+                  {[
+                    'No deposit fees',
+                    'Email OTP + TOTP 2FA',
+                    '24/7 Global Withdrawals',
+                    'Escrow Protected',
+                  ].map((item) => (
+                    <div key={item} className="inline-flex items-center gap-1.5">
+                      <span className="font-bold text-[#10B981]">✓</span>
+                      {item}
+                    </div>
+                  ))}
                 </div>
 
-                {/* Inline KPI stats */}
-                <div className="pt-3 max-w-xl">
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 border-t border-white/[0.08] pt-5">
-                    <div>
-                      <div className="text-[11px] font-semibold tracking-[0.12em] text-[#9B8F79] uppercase">Pairs</div>
-                      <div className="text-xl font-bold font-mono-tabular text-white mt-0.5">
-                        {markets.length > 0 ? `${markets.length}+` : '—'}
-                      </div>
+                <div className="grid w-full grid-cols-2 gap-6 border-t border-white/[0.09] pt-7 sm:grid-cols-3 md:grid-cols-5">
+                  <div>
+                    <div className="text-2xl font-extrabold tracking-tight text-white sm:text-[26px]">
+                      {SUPPORTED_FIAT_CODES.length}+
                     </div>
-                    <div>
-                      <div className="text-[11px] font-semibold tracking-[0.12em] text-[#9B8F79] uppercase">Fiat P2P</div>
-                      <div className="text-xl font-bold font-mono-tabular text-white mt-0.5">
-                        {SUPPORTED_FIAT_CODES.length}
-                      </div>
+                    <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                      Fiat Currencies
                     </div>
-                    <div>
-                      <div className="text-[11px] font-semibold tracking-[0.12em] text-[#9B8F79] uppercase">Max APR</div>
-                      <div className="text-xl font-bold font-mono-tabular text-white mt-0.5">
-                        {STAKING_PLANS[STAKING_PLANS.length - 1].apr}%
-                      </div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-extrabold tracking-tight text-white sm:text-[26px]">
+                      {markets.length > 0 ? formatCompactUsd(totalMarketTurnover) : '—'}
                     </div>
-                    <div>
-                      <div className="text-[11px] font-semibold tracking-[0.12em] text-[#9B8F79] uppercase">Support</div>
-                      <div className="text-xl font-bold font-mono-tabular text-white mt-0.5">24/7</div>
+                    <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                      24h Market Vol
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-extrabold tracking-tight text-[#F5C242] sm:text-[26px]">
+                      {STAKING_PLANS[STAKING_PLANS.length - 1].apr}%
+                    </div>
+                    <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                      Max APR
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-extrabold tracking-tight text-white sm:text-[26px]">24/7</div>
+                    <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                      Global Support
+                    </div>
+                  </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <div className="text-2xl font-extrabold tracking-tight text-white sm:text-[26px]">
+                      {COUNTRIES.length}
+                    </div>
+                    <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                      Countries
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Right 6 Cols: Live Market Board */}
-              <div className="lg:col-span-6">
-                <div className="flex items-center justify-end gap-5 mb-3 text-xs text-[#9B8F79]">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.06]">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#3FE397]" />
-                    <span>Escrow protected</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.06]">
-                    <Zap className="w-3.5 h-3.5 text-[#F0B90B]" />
-                    <span>24/7 settlement</span>
-                  </span>
+              {/* Right: interactive market board */}
+              <div className="relative lg:col-span-5">
+                <div className="pointer-events-none absolute -inset-4 rounded-[2rem] bg-gradient-to-tr from-[#14B8A6]/15 via-transparent to-[#F5C242]/10 blur-2xl" />
+
+                <div className="glass-card relative overflow-hidden rounded-3xl p-5 sm:p-6">
+                  <svg
+                    className="pointer-events-none absolute -bottom-14 -right-14 h-56 w-56 opacity-[0.06]"
+                    viewBox="0 0 200 200"
+                    fill="none"
+                  >
+                    <circle cx="100" cy="100" r="88" stroke="#14B8A6" strokeWidth="2" />
+                    <ellipse cx="100" cy="100" rx="45" ry="88" stroke="#14B8A6" strokeWidth="1.5" />
+                    <ellipse cx="100" cy="100" rx="88" ry="38" stroke="#F5C242" strokeWidth="1.5" />
+                    <line x1="12" y1="100" x2="188" y2="100" stroke="#14B8A6" strokeWidth="1.2" />
+                    <line x1="100" y1="12" x2="100" y2="188" stroke="#14B8A6" strokeWidth="1.2" />
+                  </svg>
+
+                  <div className="mb-5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold sm:text-sm">
+                      <span className="pulse-gold h-2 w-2 rounded-full bg-[#F5C242]" />
+                      <span className="text-white">Market board</span>
+                      <span className="text-slate-500">•</span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5C242]">
+                        {marketFeedLive ? 'Live Global Feed' : 'Connecting'}
+                      </span>
+                    </div>
+                    <a href="#markets" className="text-xs font-medium text-slate-400 transition hover:text-white">
+                      All markets
+                    </a>
+                  </div>
+
+                  <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-1">
+                    {boardTabs.map((pair) => {
+                      const active = pair.symbol === boardMarket?.symbol;
+                      return (
+                        <button
+                          key={`board-tab-${pair.symbol}`}
+                          type="button"
+                          onClick={() => setBoardSymbol(pair.symbol)}
+                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition ${
+                            active
+                              ? 'border-[#F5C242]/45 bg-[#F5C242]/15 font-bold text-[#F5C242]'
+                              : 'border-white/10 bg-white/[0.03] font-semibold text-slate-300 hover:bg-white/[0.07]'
+                          }`}
+                        >
+                          <CryptoIcon symbol={pair.base_asset} size="xs" />
+                          {pair.base_asset}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {boardMarket ? (
+                    <>
+                      <div className="mb-4 flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <CryptoIcon
+                            symbol={boardMarket.base_asset}
+                            className="h-11 w-11 rounded-full shadow-[0_0_20px_rgba(20,184,166,0.25)]"
+                          />
+                          <div>
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-lg font-bold text-white">{boardMarket.base_asset}</span>
+                              <span className="text-sm font-medium text-slate-400">/USDT</span>
+                            </div>
+                            <div className="text-xs text-slate-400">{boardMarket.name}</div>
+                          </div>
+                        </div>
+
+                        <div className="text-right">
+                          <div className="text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-[26px]">
+                            ${formatUsd(boardMarket.current_price, getPriceDecimals(boardMarket.current_price))}
+                          </div>
+                          <div
+                            className={`inline-flex items-center gap-1 text-xs font-bold ${
+                              boardUp ? 'text-[#10B981]' : 'text-[#EF4444]'
+                            }`}
+                          >
+                            <span>{boardUp ? '↗' : '↘'}</span>
+                            {boardUp ? '+' : ''}
+                            {Number(boardMarket.change_24h_pct || 0).toFixed(2)}% 24h
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="relative mb-5 h-36 w-full overflow-hidden rounded-xl border border-white/[0.06] bg-[#070B12]/80 sm:h-40">
+                        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between px-3 py-4">
+                          {[0, 1, 2, 3].map((i) => (
+                            <div key={i} className="w-full border-b border-white/[0.04]" />
+                          ))}
+                        </div>
+
+                        <svg viewBox="0 0 420 140" preserveAspectRatio="none" className="h-full w-full">
+                          <defs>
+                            <linearGradient id="landing-chart-grad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stopColor={boardTrend} stopOpacity="0.32" />
+                              <stop offset="100%" stopColor={boardTrend} stopOpacity="0" />
+                            </linearGradient>
+                          </defs>
+                          {boardChart.areaPath && <path d={boardChart.areaPath} fill="url(#landing-chart-grad)" />}
+                          {boardChart.linePath && (
+                            <path
+                              d={boardChart.linePath}
+                              fill="none"
+                              stroke={boardTrend}
+                              strokeWidth="2.4"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          )}
+                        </svg>
+
+                        <div className="pointer-events-none absolute bottom-2 right-2 top-2 flex flex-col items-end justify-between text-[10px] font-medium tabular-nums">
+                          <span className="text-slate-500">
+                            ${formatUsd(boardChart.max, getPriceDecimals(boardChart.max))}
+                          </span>
+                          <span
+                            className="rounded px-2 py-0.5 font-bold text-[#06090E]"
+                            style={{ backgroundColor: boardTrend }}
+                          >
+                            ${formatUsd(boardMarket.current_price, getPriceDecimals(boardMarket.current_price))}
+                          </span>
+                          <span className="text-slate-500">
+                            ${formatUsd(boardChart.min, getPriceDecimals(boardChart.min))}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="mb-5 grid grid-cols-3 gap-2.5 sm:gap-3">
+                        <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                            24h High
+                          </div>
+                          <div className="text-xs font-bold text-white tabular-nums sm:text-sm">
+                            ${formatUsd(Number(boardMarket.high_24h ?? boardChart.max), getPriceDecimals(Number(boardMarket.high_24h ?? boardChart.max)))}
+                          </div>
+                        </div>
+                        <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                            24h Low
+                          </div>
+                          <div className="text-xs font-bold text-white tabular-nums sm:text-sm">
+                            ${formatUsd(Number(boardMarket.low_24h ?? boardChart.min), getPriceDecimals(Number(boardMarket.low_24h ?? boardChart.min)))}
+                          </div>
+                        </div>
+                        <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                            Turnover
+                          </div>
+                          <div className="text-xs font-bold text-white tabular-nums sm:text-sm">
+                            {formatCompactUsd(boardMarket.turnover_24h)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5 border-t border-white/[0.08] pt-4">
+                        {boardOthers.map((pair) => {
+                          const up = Number(pair.change_24h_pct || 0) >= 0;
+                          return (
+                            <button
+                              key={`board-other-${pair.symbol}`}
+                              type="button"
+                              onClick={() => setBoardSymbol(pair.symbol)}
+                              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 transition hover:bg-white/[0.05]"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <CryptoIcon symbol={pair.base_asset} size="sm" />
+                                <span className="text-sm font-bold text-white">
+                                  {pair.base_asset}
+                                  <span className="font-medium text-slate-400">/USDT</span>
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-5 text-sm tabular-nums">
+                                <span className="font-semibold text-white">
+                                  ${formatUsd(pair.current_price, getPriceDecimals(pair.current_price))}
+                                </span>
+                                <span
+                                  className={`w-14 text-right font-semibold ${
+                                    up ? 'text-[#10B981]' : 'text-[#EF4444]'
+                                  }`}
+                                >
+                                  {up ? '+' : ''}
+                                  {Number(pair.change_24h_pct || 0).toFixed(2)}%
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex min-h-[320px] flex-col items-center justify-center gap-2 text-center">
+                      <span className="material-symbols-outlined text-[32px] leading-none text-[#F5C242]">
+                        candlestick_chart
+                      </span>
+                      <p className="text-sm font-semibold text-white">Connecting live market feed…</p>
+                      <p className="max-w-[240px] text-xs text-slate-400">
+                        Prices appear the moment the global market stream is ready.
+                      </p>
+                    </div>
+                  )}
                 </div>
-                <HeroMarketBoard
-                  markets={markets}
-                  marketFeedLive={marketFeedLive}
-                  selectedSymbol={boardSymbol}
-                  onSelectSymbol={setBoardSymbol}
-                  onTradeClick={() => onOpenAuth('LOGIN')}
-                />
               </div>
             </div>
           </div>
@@ -549,7 +830,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="max-w-xl">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#06b6d4]">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#14B8A6]">
                   Live markets
                 </div>
                 <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.1]">
@@ -575,7 +856,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       onClick={() => setMarketFilter(tab.key)}
                       className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors whitespace-nowrap cursor-pointer ${
                         marketFilter === tab.key
-                          ? 'bg-[#F0B90B] text-[#000000]'
+                          ? 'bg-[#F5C242] text-[#000000]'
                           : 'text-[#9B8F79] hover:text-white'
                       }`}
                     >
@@ -592,7 +873,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search coin..."
                     aria-label="Filter cryptocurrency markets"
-                    className="h-9 w-full sm:w-48 pl-9 pr-3 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-full focus:outline-none focus:ring-1 focus:ring-[#F0B90B]/60"
+                    className="h-9 w-full sm:w-48 pl-9 pr-3 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-full focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
                   />
                 </div>
               </div>
@@ -601,8 +882,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Spot Conversion Estimator — flat strip */}
             <div className="mt-10 flex flex-col gap-4 border-y border-white/[0.07] py-5 lg:flex-row lg:items-center">
               <div className="flex items-center gap-3 lg:w-52 shrink-0">
-                <div className="w-9 h-9 rounded-full bg-[#F0B90B]/10 flex items-center justify-center shrink-0">
-                  <ArrowLeftRight className="w-4 h-4 text-[#F0B90B]" />
+                <div className="w-9 h-9 rounded-full bg-[#F5C242]/10 flex items-center justify-center shrink-0">
+                  <ArrowLeftRight className="w-4 h-4 text-[#F5C242]" />
                 </div>
                 <div>
                   <div className="text-sm font-semibold text-white">Spot estimator</div>
@@ -611,7 +892,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               <div className="grid flex-1 grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-4 py-2.5 focus-within:ring-1 focus-within:ring-[#F0B90B]/50">
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-4 py-2.5 focus-within:ring-1 focus-within:ring-[#F5C242]/50">
                   <input
                     type="number"
                     min="1"
@@ -635,7 +916,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onChange={(e) => setConvertSymbol(e.target.value)}
                     aria-label="Select cryptocurrency for quote"
                     disabled={markets.length === 0}
-                    className="bg-[#0d0d0d] border-0 rounded-md px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-[#F0B90B]/60 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="bg-[#0d0d0d] border-0 rounded-md px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {markets.length === 0 && <option value="">No live pairs</option>}
                     {markets.map((m) => (
@@ -650,7 +931,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenAuth('SIGNUP')}
-                className="min-h-[40px] px-6 py-2.5 text-xs font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0"
+                className="min-h-[40px] px-6 py-2.5 text-xs font-semibold text-[#000000] bg-[#F5C242] hover:bg-[#FFD15C] rounded-full transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0"
               >
                 <span>Buy {activeConvertPair?.base_asset || 'Crypto'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -732,7 +1013,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onOpenAuth('LOGIN')}
-                                className="px-3.5 py-1.5 text-xs font-semibold text-[#E2E2EA] hover:text-[#000000] bg-white/[0.05] hover:bg-[#F0B90B] rounded-full transition-colors cursor-pointer"
+                                className="px-3.5 py-1.5 text-xs font-semibold text-[#E2E2EA] hover:text-[#000000] bg-white/[0.05] hover:bg-[#F5C242] rounded-full transition-colors cursor-pointer"
                               >
                                 Spot Trading
                               </button>
@@ -789,7 +1070,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenAuth('LOGIN')}
-                            className="px-3.5 py-1.5 text-xs font-semibold text-[#000000] bg-[#F0B90B] rounded-full cursor-pointer"
+                            className="px-3.5 py-1.5 text-xs font-semibold text-[#000000] bg-[#F5C242] rounded-full cursor-pointer"
                           >
                             Spot Trading
                           </button>
@@ -828,7 +1109,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="max-w-2xl">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#06b6d4]">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#14B8A6]">
                   Ecosystem
                 </div>
                 <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.08] text-balance">
@@ -841,7 +1122,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenAuth('SIGNUP')}
-                className="min-h-[44px] px-6 py-2.5 text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap self-start md:self-auto cursor-pointer"
+                className="min-h-[44px] px-6 py-2.5 text-sm font-semibold text-[#000000] bg-[#F5C242] hover:bg-[#FFD15C] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap self-start md:self-auto cursor-pointer"
               >
                 <span>Open account</span>
                 <ArrowRight className="w-4 h-4" />
@@ -864,7 +1145,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#111111] to-[#000000] p-6 text-center">
-                      <Monitor className="w-12 h-12 text-[#F0B90B] mb-3" />
+                      <Monitor className="w-12 h-12 text-[#F5C242] mb-3" />
                       <div className="text-sm font-semibold text-white">Spot &amp; Margin Execution Workstation</div>
                     </div>
                   )}
@@ -874,7 +1155,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   />
                 </div>
                 <div className="mt-5 space-y-2">
-                  <div className="text-xs font-medium tracking-wide text-[#F0B90B]">
+                  <div className="text-xs font-medium tracking-wide text-[#F5C242]">
                     Spot markets · Orderbook depth · 5x isolated positions
                   </div>
                   <h3 className="text-xl sm:text-2xl font-bold text-white">
@@ -889,7 +1170,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               <div className="lg:col-span-5 lg:pl-12 lg:border-l border-white/[0.08]">
                 <div className="space-y-4">
-                  <div className="text-xs font-medium tracking-wide text-[#F0B90B]">Dual-wallet custody</div>
+                  <div className="text-xs font-medium tracking-wide text-[#F5C242]">Dual-wallet custody</div>
                   <h3 className="text-2xl sm:text-3xl font-bold text-white leading-snug">
                     A clean line between capital and yield
                   </h3>
@@ -910,7 +1191,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                   <div className="py-4 flex items-center justify-between gap-4">
                     <span className="text-sm text-[#E2E2EA] font-medium">03 · Escrow &amp; withdrawal hold</span>
-                    <span className="text-xs text-[#F0B90B]">Isolated protection</span>
+                    <span className="text-xs text-[#F5C242]">Isolated protection</span>
                   </div>
                 </div>
               </div>
@@ -919,7 +1200,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Tier 2: Flat three-column product pillars */}
             <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
               <div className="border-t border-white/[0.09] pt-6 space-y-2.5">
-                <div className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">01 · Spot &amp; 5x margin</div>
+                <div className="text-xs font-mono-tabular font-semibold text-[#F5C242]">01 · Spot &amp; 5x margin</div>
                 <h3 className="text-lg font-bold text-white">Sub-second execution desk</h3>
                 <p className="text-sm text-[#9B8F79] leading-relaxed">
                   Place limit or market orders across {markets.length > 0 ? `${markets.length}+` : 'all'} live pairs
@@ -927,7 +1208,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </p>
               </div>
               <div className="border-t border-white/[0.09] pt-6 space-y-2.5">
-                <div className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">02 · Token Launch &amp; jackpot</div>
+                <div className="text-xs font-mono-tabular font-semibold text-[#F5C242]">02 · Token Launch &amp; jackpot</div>
                 <h3 className="text-lg font-bold text-white">Principal-safe lot offerings</h3>
                 <p className="text-sm text-[#9B8F79] leading-relaxed">
                   Join monthly token lots with full principal protection on unallocated draws,
@@ -935,7 +1216,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </p>
               </div>
               <div className="border-t border-white/[0.09] pt-6 space-y-2.5">
-                <div className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">03 · P2P &amp; rewards</div>
+                <div className="text-xs font-mono-tabular font-semibold text-[#F5C242]">03 · P2P &amp; rewards</div>
                 <h3 className="text-lg font-bold text-white">Global escrow &amp; 15 USDT bonus</h3>
                 <p className="text-sm text-[#9B8F79] leading-relaxed">
                   Buy or sell USDT in {SUPPORTED_FIAT_CODES.length} fiat currencies with 15-minute dispute-backed
@@ -951,7 +1232,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
               <div className="lg:col-span-6 space-y-5">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#06b6d4]">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#14B8A6]">
                   Fixed-APR Fixed Plan
                 </div>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.08]">
@@ -972,11 +1253,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onClick={() => setStakePlanId(plan.id)}
                         className={`p-3.5 rounded-2xl text-left transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#F0B90B]/10 text-[#F0B90B] ring-1 ring-[#F0B90B]/60'
+                            ? 'bg-[#F5C242]/10 text-[#F5C242] ring-1 ring-[#F5C242]/60'
                             : 'bg-white/[0.03] text-[#D3C5AC] hover:bg-white/[0.06]'
                         }`}
                       >
-                        <div className={`text-xs ${active ? 'text-[#F0B90B]/80' : 'text-[#9B8F79]'}`}>
+                        <div className={`text-xs ${active ? 'text-[#F5C242]/80' : 'text-[#9B8F79]'}`}>
                           {plan.label}
                         </div>
                         <div className="text-lg font-bold font-mono-tabular text-[#3FE397] mt-0.5">
@@ -1000,7 +1281,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <label htmlFor="stake-amount-input" className="block text-xs text-[#9B8F79] mb-1.5">
                     Allocation amount (USDT)
                   </label>
-                  <div className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-4 py-3 focus-within:ring-1 focus-within:ring-[#F0B90B]/50">
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-4 py-3 focus-within:ring-1 focus-within:ring-[#F5C242]/50">
                     <input
                       id="stake-amount-input"
                       type="number"
@@ -1029,7 +1310,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                   <div>
                     <div className="text-xs text-[#9B8F79]">Maturity total</div>
-                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-[#F0B90B] mt-0.5">
+                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-[#F5C242] mt-0.5">
                       ${formatUsd(stakingPreview.totalReturn)}
                     </div>
                   </div>
@@ -1038,7 +1319,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('SIGNUP')}
-                  className="w-full min-h-[46px] py-2.5 text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[46px] py-2.5 text-sm font-semibold text-[#000000] bg-[#F5C242] hover:bg-[#FFD15C] rounded-full transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Fixed Plan at {selectedPlan.apr}% APR</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1054,7 +1335,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Security Matrix */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
               <div className="lg:col-span-5 space-y-4">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#06b6d4]">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#14B8A6]">
                   Custody &amp; protection
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.1]">
@@ -1068,7 +1349,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenAuth('SIGNUP')}
-                    className="min-h-[44px] px-6 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 cursor-pointer"
+                    className="min-h-[44px] px-6 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F5C242] hover:bg-[#FFD15C] rounded-full transition-colors inline-flex items-center gap-2 cursor-pointer"
                   >
                     <ShieldCheck className="w-4 h-4" />
                     <span>Protect your account</span>
@@ -1104,7 +1385,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="py-5 border-t border-white/[0.08] space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono-tabular font-semibold text-[#F0B90B]">{item.step}</span>
+                      <span className="text-xs font-mono-tabular font-semibold text-[#F5C242]">{item.step}</span>
                       <Lock className="w-4 h-4 text-[#9B8F79]" />
                     </div>
                     <h3 className="text-sm font-bold text-white">{item.title}</h3>
@@ -1132,7 +1413,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-obsidian-card">
-                    <Smartphone className="w-12 h-12 text-[#F0B90B] mb-3" />
+                    <Smartphone className="w-12 h-12 text-[#F5C242] mb-3" />
                     <div className="text-sm font-semibold text-white">Nepefy Mobile Exchange</div>
                   </div>
                 )}
@@ -1164,7 +1445,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <a
                       href={apkDownloadHref}
                       download="Nepefy-Exchange.apk"
-                      className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                      className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F5C242] hover:bg-[#FFD15C] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap"
                     >
                       <Download className="w-4 h-4" />
                       <span>Download Android APK{apkVersionLabel}</span>
@@ -1175,7 +1456,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onClick={handleInstantAppInstall}
                     className="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#E2E2EA] bg-white/[0.05] hover:bg-white/[0.09] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                   >
-                    <Smartphone className="w-4 h-4 text-[#F0B90B]" />
+                    <Smartphone className="w-4 h-4 text-[#F5C242]" />
                     <span>Mobile install guide</span>
                   </button>
                 </div>
@@ -1191,7 +1472,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {/* Left 7 Cols: FAQ Accordion */}
               <div className="lg:col-span-7 space-y-6">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#06b6d4]">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#14B8A6]">
                     FAQ
                   </div>
                   <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-white leading-[1.1]">
@@ -1216,7 +1497,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           <span className="text-sm font-semibold text-white">{item.q}</span>
                           <ChevronDown
                             className={`w-4 h-4 text-[#9B8F79] shrink-0 transition-transform duration-200 ${
-                              isOpen ? 'rotate-180 text-[#F0B90B]' : ''
+                              isOpen ? 'rotate-180 text-[#F5C242]' : ''
                             }`}
                           />
                         </button>
@@ -1271,7 +1552,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenAuth('LOGIN')}
-                        className="px-4 py-2 text-xs font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-full cursor-pointer"
+                        className="px-4 py-2 text-xs font-semibold text-[#000000] bg-[#F5C242] hover:bg-[#FFD15C] rounded-full cursor-pointer"
                       >
                         Sign in to support
                       </button>
@@ -1291,7 +1572,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onChange={(e) => setContactForm((p) => ({ ...p, firstName: e.target.value }))}
                         placeholder="First Name"
                         required
-                        className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F0B90B]/60"
+                        className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
                       />
                       <input
                         type="text"
@@ -1299,7 +1580,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onChange={(e) => setContactForm((p) => ({ ...p, lastName: e.target.value }))}
                         placeholder="Last Name"
                         required
-                        className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F0B90B]/60"
+                        className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
                       />
                     </div>
                     <input
@@ -1308,7 +1589,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       onChange={(e) => setContactForm((p) => ({ ...p, email: e.target.value }))}
                       placeholder="Email Address"
                       required
-                      className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F0B90B]/60"
+                      className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
                     />
                     <textarea
                       rows={4}
@@ -1317,12 +1598,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                       placeholder="How can our exchange desk help?"
                       required
                       minLength={5}
-                      className="w-full p-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F0B90B]/60 resize-none"
+                      className="w-full p-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60 resize-none"
                     />
                     <button
                       type="submit"
                       disabled={contactSubmitting}
-                      className="w-full min-h-[44px] h-11 text-xs font-semibold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 rounded-full inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] h-11 text-xs font-semibold text-[#000000] bg-[#F5C242] hover:bg-[#FFD15C] disabled:opacity-60 rounded-full inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>{contactSubmitting ? 'Submitting...' : 'Submit inquiry'}</span>
@@ -1350,32 +1631,32 @@ export const HomePage: React.FC<HomePageProps> = ({
             <h3 className="text-sm font-semibold text-white">Exchange</h3>
             <ul className="space-y-2 text-xs sm:text-sm text-[#9B8F79]">
               <li>
-                <a href="#markets" className="hover:text-[#F0B90B] transition-colors">
+                <a href="#markets" className="hover:text-[#F5C242] transition-colors">
                   Live Markets
                 </a>
               </li>
               <li>
-                <a href="#products" className="hover:text-[#F0B90B] transition-colors">
+                <a href="#products" className="hover:text-[#F5C242] transition-colors">
                   Spot, P2P &amp; Fixed Plan
                 </a>
               </li>
               <li>
-                <a href="#earn" className="hover:text-[#F0B90B] transition-colors">
+                <a href="#earn" className="hover:text-[#F5C242] transition-colors">
                   Fixed-APR Fixed Plan
                 </a>
               </li>
               <li>
-                <a href="#security" className="hover:text-[#F0B90B] transition-colors">
+                <a href="#security" className="hover:text-[#F5C242] transition-colors">
                   Custody Security
                 </a>
               </li>
               <li>
-                <a href="#mobile" className="hover:text-[#F0B90B] transition-colors">
+                <a href="#mobile" className="hover:text-[#F5C242] transition-colors">
                   Mobile &amp; APK
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-[#F0B90B] transition-colors">
+                <a href="#faq" className="hover:text-[#F5C242] transition-colors">
                   FAQ &amp; Support
                 </a>
               </li>
@@ -1388,28 +1669,28 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={() => openLegal('TERMS')}
-                className="hover:text-[#F0B90B] cursor-pointer"
+                className="hover:text-[#F5C242] cursor-pointer"
               >
                 Terms of Service
               </button>
               <button
                 type="button"
                 onClick={() => openLegal('PRIVACY')}
-                className="hover:text-[#F0B90B] cursor-pointer"
+                className="hover:text-[#F5C242] cursor-pointer"
               >
                 Privacy Policy
               </button>
               <button
                 type="button"
                 onClick={() => openLegal('RISK')}
-                className="hover:text-[#F0B90B] cursor-pointer"
+                className="hover:text-[#F5C242] cursor-pointer"
               >
                 Risk Disclosure
               </button>
               <button
                 type="button"
                 onClick={() => openLegal('AML')}
-                className="hover:text-[#F0B90B] cursor-pointer"
+                className="hover:text-[#F5C242] cursor-pointer"
               >
                 AML &amp; KYC Policy
               </button>
@@ -1427,7 +1708,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             ) : null}
             <a
               href="#top"
-              className="inline-flex items-center gap-1.5 text-[#9B8F79] hover:text-[#F0B90B] transition-colors"
+              className="inline-flex items-center gap-1.5 text-[#9B8F79] hover:text-[#F5C242] transition-colors"
             >
               <span>Back to Top</span>
               <ArrowUp className="w-3.5 h-3.5" />
@@ -1478,7 +1759,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <a
                   href={apkDownloadHref}
                   download="Nepefy-Exchange.apk"
-                  className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-semibold rounded-full inline-flex items-center justify-center gap-2"
+                  className="w-full h-10 bg-[#F5C242] hover:bg-[#FFD15C] text-[#000000] text-xs font-semibold rounded-full inline-flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Nepefy-Exchange.apk</span>
@@ -1504,7 +1785,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         setDownloadModalOpen(false);
                       }
                     }}
-                    className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-semibold rounded-full inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full h-10 bg-[#F5C242] hover:bg-[#FFD15C] text-[#000000] text-xs font-semibold rounded-full inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Download className="w-4 h-4" />
                     <span>Install Nepefy App on This Device</span>
@@ -1532,7 +1813,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         setDownloadModalOpen(false);
                         onOpenDownloadPage();
                       }}
-                      className="text-[#F0B90B] font-semibold hover:underline cursor-pointer"
+                      className="text-[#F5C242] font-semibold hover:underline cursor-pointer"
                     >
                       Open full download page →
                     </button>

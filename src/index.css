@@ -815,19 +815,23 @@ div.black-theme-card {
     color: #60A5FA;
   }
 
-  /* Obsidian cyan accents stay cyan. */
+  /* Obsidian cyan/teal accents stay cyan/teal. */
   :where(svg.lucide, .material-symbols-outlined):is(
       [class*="text-[#06b6d4]" i],
+      [class*="text-[#14b8a6]" i],
       [class*="text-cyan-bright" i]
     ),
-  :where([class*="text-[#06b6d4]" i], [class*="text-cyan-bright" i])
+  :where([class*="text-[#06b6d4]" i], [class*="text-[#14b8a6]" i], [class*="text-cyan-bright" i])
     :where(svg.lucide, .material-symbols-outlined) {
     color: #06b6d4;
   }
 
   /* Gold icons stay gold. */
-  :where(svg.lucide, .material-symbols-outlined):is([class*="text-[#F0B90B]" i]),
-  :where([class*="text-[#F0B90B]" i])
+  :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#F0B90B]" i],
+      [class*="text-[#F5C242]" i]
+    ),
+  :where([class*="text-[#F0B90B]" i], [class*="text-[#F5C242]" i])
     :where(svg.lucide, .material-symbols-outlined) {
     color: #F0B90B;
   }
@@ -924,4 +928,41 @@ div.black-theme-card {
 
 .obsidian-dashboard .feature-dot-active {
   background: #06b6d4;
+}
+
+
+/* ---------------------------------------------------------------------------
+   Public landing page (HomePage) - Obsidian marketing surface.
+--------------------------------------------------------------------------- */
+.ticker-scroll::-webkit-scrollbar {
+  display: none;
+}
+.ticker-scroll {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.glass-card {
+  background: linear-gradient(180deg, rgba(13, 19, 29, 0.88) 0%, rgba(9, 13, 21, 0.94) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 24px 60px -15px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.world-dots {
+  background-image: radial-gradient(rgba(20, 184, 166, 0.25) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(ellipse at 70% 40%, black 20%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse at 70% 40%, black 20%, transparent 72%);
+}
+
+@keyframes landingLivePulse {
+  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 8px #f5c242; }
+  50% { opacity: 0.45; transform: scale(0.9); box-shadow: 0 0 2px #f5c242; }
+}
+.pulse-gold {
+  animation: landingLivePulse 2s ease-in-out infinite;
 }
