@@ -548,26 +548,41 @@ function createWorkerPostgresDb(connectionUrl: string): AsyncDbClient {
             await c.query(`RELEASE SAVEPOINT ${spName}`);
             return res;
           } catch (err) {
-            await c.query(`ROLLBACK TO SAVEPOINT ${spName}`);
+            try {
+              await c.query(`ROLLBACK TO SAVEPOINT ${spName}`);
+            } catch {
+              // Connection/tx state is broken; drop it so the next query reconnects.
+              inTx = false;
+              savepointDepth = 0;
+              const broken = client;
+              client = null;
+              connectPromise = null;
+              await broken?.end().catch(() => {});
+            }
             throw err;
           }
         }
         inTx = true;
-        await c.query('BEGIN');
+        savepointDepth = 0;
         try {
+          await c.query('BEGIN');
           const res = await fn();
           await c.query('COMMIT');
+          inTx = false;
           return res;
         } catch (err) {
           try {
             await c.query('ROLLBACK');
           } catch {
-            // ignore rollback errors on broken connection
+            // Connection/tx state is broken; drop it so the next query reconnects.
+            const broken = client;
+            client = null;
+            connectPromise = null;
+            await broken?.end().catch(() => {});
           }
-          throw err;
-        } finally {
           inTx = false;
           savepointDepth = 0;
+          throw err;
         }
       };
     },

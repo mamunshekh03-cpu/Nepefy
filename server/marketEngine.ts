@@ -92,47 +92,35 @@ function appendPricePoint(symbol: string, point: MarketTickPoint): void {
   priceHistory.set(symbol, arr);
 }
 
-async function persistPricePoint(symbol: string, point: MarketTickPoint): Promise<void> {
+async function persistPricePoint(symbol: string): Promise<void> {
   const now = Date.now();
   if (now - (lastHistoryPersistAt.get(symbol) || 0) < HISTORY_PERSIST_MS) return;
   lastHistoryPersistAt.set(symbol, now);
   try {
     await ensureMarketHistoryTable();
-    const row = (await db.prepare('SELECT points FROM market_history WHERE symbol = ?').get(symbol)) as
-      | { points?: string }
-      | undefined;
-    let points: MarketTickPoint[] = [];
-    if (row?.points) {
-      try {
-        const parsed = JSON.parse(row.points);
-        if (Array.isArray(parsed)) points = parsed;
-      } catch {
-        points = [];
-      }
-    }
-    const last = points[points.length - 1];
-    if (last && point.time - last.time < 1000) points[points.length - 1] = point;
-    else points.push(point);
-    if (points.length > HISTORY_STORED_POINTS) points.splice(0, points.length - HISTORY_STORED_POINTS);
+    const points = (priceHistory.get(symbol) || []).slice(-HISTORY_STORED_POINTS);
+    if (points.length === 0) return;
     const payload = JSON.stringify(points);
-    const updatedAt = new Date(now).toISOString();
-    if (row) {
-      await db
-        .prepare('UPDATE market_history SET points = ?, updated_at = ? WHERE symbol = ?')
-        .run(payload, updatedAt, symbol);
-    } else {
-      await db
-        .prepare('INSERT INTO market_history (symbol, points, updated_at) VALUES (?, ?, ?)')
-        .run(symbol, payload, updatedAt);
-    }
-  } catch {
+    const updatedAt = new Date(points[points.length - 1].time).toISOString();
+    await db
+      .prepare(
+        `INSERT INTO market_history (symbol, points, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT(symbol) DO UPDATE SET points = excluded.points, updated_at = excluded.updated_at`
+      )
+      .run(symbol, payload, updatedAt);
+  } catch (err) {
     // Best effort: live prices keep working even if history cannot be stored.
+    console.warn(
+      '[market-history] save failed',
+      symbol,
+      err instanceof Error ? err.message : String(err)
+    );
   }
 }
 
 async function recordPricePoint(symbol: string, point: MarketTickPoint): Promise<void> {
   appendPricePoint(symbol, point);
-  await persistPricePoint(symbol, point);
+  await persistPricePoint(symbol);
 }
 
 async function seedPersistedHistory(symbol: string, points: MarketTickPoint[]): Promise<void> {
