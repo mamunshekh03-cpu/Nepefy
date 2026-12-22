@@ -251,9 +251,23 @@ Copy-Item $Output (Join-Path $publicDir "nepefy.apk") -Force
 Copy-Item $Output (Join-Path $repo "Nepefy-Exchange.apk") -Force
 
 $apk = Get-Item $Output
+
+# Release metadata for the landing page, so the advertised APK version always
+# matches the file that is actually served (ASCII JSON, no BOM).
+$apkHash = (Get-FileHash $Output -Algorithm SHA256).Hash.ToLower()
+$apkMeta = [ordered]@{
+    versionName = $VersionName
+    versionCode = $VersionCode
+    sizeBytes   = $apk.Length
+    sha256      = $apkHash
+    builtAt     = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+} | ConvertTo-Json
+Set-Content -Path (Join-Path $publicDir "nepefy-apk.json") -Value $apkMeta -Encoding ASCII
+
 Write-Host ""
 Write-Host "APK built successfully." -ForegroundColor Green
 Write-Host "  File:      $($apk.FullName)"
 Write-Host "  Size:      $([math]::Round($apk.Length / 1MB, 2)) MB"
 Write-Host "  Download:  $ServerUrl/downloads/nepefy.apk"
 Write-Host "  Published: $(Join-Path $publicDir 'nepefy.apk')"
+Write-Host "  Metadata:  $(Join-Path $publicDir 'nepefy-apk.json')"

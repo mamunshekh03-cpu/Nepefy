@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { apiFetch, formatUsd, formatCompactUsd, getPriceDecimals } from '../lib/api';
+import { resolveApkVersion, useApkRelease } from '../lib/apkRelease';
 import { COUNTRIES } from '../lib/countries';
 import { SUPPORTED_FIAT_CODES } from '../lib/currencies';
 import type { MarketPair, PlatformSettings } from '../types';
@@ -132,8 +133,9 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [installFeedback, setInstallFeedback] = useState<string | null>(null);
 
+  const apkRelease = useApkRelease();
   const apkAvailable = Boolean(publicSettings?.androidApkAvailable);
-  const apkVersion = publicSettings?.androidApkVersion || '';
+  const apkVersion = resolveApkVersion(publicSettings?.androidApkVersion, apkRelease);
   const apkVersionLabel = apkVersion ? ` v${apkVersion}` : '';
   const apkUrl = (publicSettings?.androidApkUrl || '').trim();
   const apkDownloadHref = apkUrl || '/downloads/nepefy.apk';
@@ -1451,9 +1453,9 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="border-t border-white/[0.06]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#9B8F79]">
             <span>© {new Date().getFullYear()} Nepefy Exchange · All Rights Reserved</span>
-            {publicSettings?.androidApkVersion ? (
+            {apkVersion ? (
               <span className="text-[11px] font-mono-tabular text-[#9B8F79]">
-                Android App v{publicSettings.androidApkVersion}
+                Android App v{apkVersion}
               </span>
             ) : null}
             <a

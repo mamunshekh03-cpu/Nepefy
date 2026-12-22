@@ -12,6 +12,7 @@ import {
   Wallet,
   Zap,
 } from 'lucide-react';
+import { resolveApkVersion, useApkRelease } from '../lib/apkRelease';
 import type { PlatformSettings } from '../types';
 import { NepefyLogo } from './NepefyLogo';
 
@@ -44,7 +45,8 @@ export const ApkLandingPage: React.FC<ApkLandingPageProps> = ({
   onGoLogin,
   onGoSignup,
 }) => {
-  const apkVersion = publicSettings?.androidApkVersion || '';
+  const apkRelease = useApkRelease();
+  const apkVersion = resolveApkVersion(publicSettings?.androidApkVersion, apkRelease);
   const apkVersionLabel = apkVersion ? ` v${apkVersion}` : '';
   const apkUrl = (publicSettings?.androidApkUrl || '').trim();
   const downloadHref = apkUrl || '/downloads/nepefy.apk';
