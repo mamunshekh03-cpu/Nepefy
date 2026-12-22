@@ -21,29 +21,29 @@
    arbitrary-value usage and the desktop layout are unaffected.
 --------------------------------------------------------------------------- */
 @theme {
-  /* Surfaces — pure-black app shell (matches the login screen). */
-  --color-surface: #000000;
-  --color-surface-dim: #000000;
-  --color-surface-lowest: #000000;
-  --color-surface-low: #0a0a0a;
-  --color-surface-container: #0d0d0d;
-  --color-surface-container-low: #0d0d0d;
-  --color-surface-container-high: #171717;
-  --color-surface-high: #171717;
-  --color-surface-highest: #262626;
-  --color-surface-variant: #2b2b2b;
+  /* Surfaces - the Obsidian app shell (deep navy-black with slate cards). */
+  --color-surface: #07090e;
+  --color-surface-dim: #07090e;
+  --color-surface-lowest: #07090e;
+  --color-surface-low: #0a0f18;
+  --color-surface-container: #0d111a;
+  --color-surface-container-low: #0a0f18;
+  --color-surface-container-high: #111827;
+  --color-surface-high: #111827;
+  --color-surface-highest: #1e293b;
+  --color-surface-variant: #1e293b;
 
   /* Text & outline */
-  --color-on-surface: #e2e2ea;
-  --color-on-surface-variant: #d3c5ac;
-  --color-outline: #9b8f79;
-  --color-outline-variant: #4f4633;
+  --color-on-surface: #f8fafc;
+  --color-on-surface-variant: #94a3b8;
+  --color-outline: #64748b;
+  --color-outline-variant: #1e293b;
 
-  /* Primary — Stitch gold */
-  --color-primary: #ffd87f;
-  --color-on-primary: #3f2e00;
+  /* Primary - Obsidian gold */
+  --color-primary: #f0b90b;
+  --color-on-primary: #000000;
   --color-primary-container: #f0b90b;
-  --color-on-primary-container: #644b00;
+  --color-on-primary-container: #000000;
   /* Fixed primary tones used by yellow CTA buttons (dark text on yellow). */
   --color-primary-fixed: #ffd87f;
   --color-primary-fixed-dim: #d9a400;
@@ -56,14 +56,14 @@
   --color-secondary-container: #00c77e;
   --color-on-secondary-container: #00391f;
 
-  /* Tertiary — loss / danger accent */
-  --color-tertiary: #ff4d4d;
+  /* Tertiary - loss / danger accent */
+  --color-tertiary: #ef4444;
   --color-on-tertiary: #2b0000;
   --color-tertiary-container: #7a1414;
   --color-on-tertiary-container: #ffd6d6;
 
-  /* Error — solid red instead of the old pastel pink */
-  --color-error: #ff3b3b;
+  /* Error - solid red */
+  --color-error: #ef4444;
   --color-on-error: #1a0000;
   --color-error-container: #7a0f0f;
   --color-on-error-container: #ffd9d9;
@@ -72,8 +72,7 @@
   --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
   --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
 
-  /* Obsidian dashboard palette (Overview home) - additive names only, so the
-     rest of the app keeps the black/gold theme. */
+  /* Obsidian palette used across the app shell, dashboards and cards. */
   --color-obsidian: #07090e;
   --color-obsidian-card: #0d111a;
   --color-cyan-bright: #06b6d4;
@@ -123,14 +122,14 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #000000;
+    background: #07090e;
   }
   ::-webkit-scrollbar-thumb {
-    background: #262626;
+    background: #155e75;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a3a3a;
+    background: #0891b2;
   }
 
   /* Hide the browser's native ▲▼ spinner arrows on every number input
@@ -326,29 +325,40 @@ html:not(.icon-font-ready) .material-symbols-outlined {
   border-left-color: rgba(240, 185, 11, 0.72);
 }
 
-/* Every opaque dark surface becomes the same pure black. */
-[class~="bg-[#0a0a0a]"],
-[class~="bg-[#0d0d0d]"],
-[class~="bg-[#171717]"],
+/* Opaque dark surfaces become Obsidian tiers instead of pure black. */
 [class~="bg-[#080808]"],
-[class~="bg-[#0f0f0f]"],
+[class~="bg-[#0a0a0a]"],
+[class~="bg-[#0f0f0f]"] {
+  background-color: #07090e !important;
+}
+
+[class~="bg-[#0d0d0d]"],
 [class~="bg-[#111111]"],
-[class~="bg-[#141414]"],
+[class~="bg-[#141414]"] {
+  background-color: #0d111a !important;
+}
+
+[class~="bg-[#171717]"],
 [class~="bg-[#1c1c20]"],
-[class~="bg-[#1f1f1f]"],
+[class~="bg-[#1f1f1f]"] {
+  background-color: #111827 !important;
+}
+
 [class~="bg-[#262626]"],
 [class~="bg-[#2b2b2b]"],
 [class~="bg-[#333]"],
-[class~="bg-[#15182a]"],
-[class*="bg-[#0a0a0a]/"],
-[class*="bg-[#0d0d0d]/"],
-[class*="bg-[#171717]/"],
-[class*="bg-[#262626]/"] {
-  background-color: #000000 !important;
+[class~="bg-[#15182a]"] {
+  background-color: #1e293b !important;
+}
+
+/* The app shell itself sits on the deepest Obsidian tone. */
+[class~="bg-black"],
+[class~="bg-[#000000]"] {
+  background-color: #07090e !important;
 }
 
 /* Active tabs/pills that relied on a dark-gray fill keep their highlight as
-   a soft gold tint over black. */
+   a soft gold tint. */
 [class~="bg-[#171717]"][class~="text-[#F0B90B]"],
 [class~="bg-[#262626]"][class~="text-[#F0B90B]"],
 [class~="bg-[#0d0d0d]"][class~="text-[#F0B90B]"],
@@ -356,25 +366,21 @@ html:not(.icon-font-ready) .material-symbols-outlined {
   background-color: rgba(240, 185, 11, 0.1) !important;
 }
 
-/* Named surface tokens used by a few views (Jackpot, P2P Send, Spot panels)
-   become the same solid black instead of a dark-gray panel. Progress tracks
-   and dividers (surface-highest / surface-variant) stay untouched. */
+/* Named surface tokens follow the same Obsidian elevation ladder. */
 [class~="bg-surface-low"],
-[class~="bg-surface-lowest"],
+[class~="bg-surface-lowest"] {
+  background-color: #07090e !important;
+}
 [class~="bg-surface-container"],
-[class~="bg-surface-container-low"],
+[class~="bg-surface-container-low"] {
+  background-color: #0d111a !important;
+}
 [class~="bg-surface-container-high"],
-[class~="bg-surface-high"],
-[class*="bg-surface-low/"],
-[class*="bg-surface-lowest/"],
-[class*="bg-surface-container/"],
-[class*="bg-surface-container-low/"],
-[class*="bg-surface-container-high/"],
-[class*="bg-surface-high/"] {
-  background-color: #000000 !important;
+[class~="bg-surface-high"] {
+  background-color: #111827 !important;
 }
 
-/* Dark surface gradients collapse to the same flat black. */
+/* Legacy dark surface gradients collapse to a flat Obsidian panel. */
 [class~="from-[#0a0a0a]"],
 [class~="from-[#0d0d0d]"],
 [class~="from-[#111111]"],
@@ -387,6 +393,27 @@ html:not(.icon-font-ready) .material-symbols-outlined {
 [class~="to-surface-low"],
 [class~="to-surface-lowest"] {
   background-image: none !important;
+}
+
+/* Cool neutral text and alert tones on the Obsidian palette. */
+[class~="text-[#E2E2EA]"],
+[class~="text-[#EAECEF]"] {
+  color: #f8fafc;
+}
+[class~="text-[#D3C5AC]"] {
+  color: #cbd5e1;
+}
+[class~="text-[#9B8F79]"],
+[class~="text-[#848E9C]"],
+[class~="text-[#B8AB93]"] {
+  color: #94a3b8;
+}
+[class~="text-[#FF3B3B]"],
+[class~="text-[#FF4D4D]"] {
+  color: #ef4444;
+}
+[class~="border-[#262626]"] {
+  border-color: #1e293b;
 }
 
 .font-mono-tabular {
@@ -638,7 +665,7 @@ div.black-theme-card {
 
 /* Mobile Home: auto-sliding feature banner under Active Investments. */
 .feature-banner-slide {
-  background-color: #0d0d10;
+  background-color: #0d111a;
   background-image:
     radial-gradient(circle at 88% 18%, rgba(240, 185, 11, 0.16), transparent 42%),
     linear-gradient(125deg, #17140a 0%, #0f0f13 48%, #0a0a0d 100%);
@@ -685,13 +712,13 @@ div.black-theme-card {
   html,
   body,
   #root {
-    background-color: #070709;
+    background-color: #07090e;
   }
 
   /* Page-level black backgrounds */
   [class~="bg-black"],
   [class~="bg-[#000000]"] {
-    background-color: #070709 !important;
+    background-color: #07090e !important;
   }
 
   /* Cards, panels, headers */
@@ -703,34 +730,34 @@ div.black-theme-card {
   [class~="bg-[#141414]"],
   [class*="bg-[#0a0a0a]/"],
   [class*="bg-[#0d0d0d]/"] {
-    background-color: #0d0d10 !important;
+    background-color: #0d111a !important;
   }
 
   /* Surface tokens keep a subtle elevation ladder so cards, forms and input
      boxes stay distinguishable from each other on mobile. */
   [class~="bg-surface-lowest"],
   [class*="bg-surface-lowest/"] {
-    background-color: #08080a !important;
+    background-color: #07090e !important;
   }
   [class~="bg-surface-low"],
   [class*="bg-surface-low/"] {
-    background-color: #0c0c0f !important;
+    background-color: #0a0f18 !important;
   }
   [class~="bg-surface-container-low"],
   [class*="bg-surface-container-low/"] {
-    background-color: #111115 !important;
+    background-color: #0a0f18 !important;
   }
   [class~="bg-surface-container"],
   [class*="bg-surface-container/"] {
-    background-color: #16161b !important;
+    background-color: #0d111a !important;
   }
   [class~="bg-surface-container-high"],
   [class*="bg-surface-container-high/"] {
-    background-color: #1c1c22 !important;
+    background-color: #111827 !important;
   }
   [class~="bg-surface-high"],
   [class*="bg-surface-high/"] {
-    background-color: #202027 !important;
+    background-color: #111827 !important;
   }
 
   /* Elevated controls, tabs, inputs */
@@ -743,7 +770,7 @@ div.black-theme-card {
   [class~="bg-[#15182a]"],
   [class*="bg-[#171717]/"],
   [class*="bg-[#262626]/"] {
-    background-color: #17171b !important;
+    background-color: #111827 !important;
   }
 
   /* Re-assert active tab / selected pill gold tint after the surface lift. */
@@ -778,7 +805,7 @@ div.black-theme-card {
     ),
   :where([class*="text-[#ff3b3b]" i], [class*="text-[#ff4d4d]" i], [class*="text-error" i])
     :where(svg.lucide, .material-symbols-outlined) {
-    color: #FF4D4D;
+    color: #ef4444;
   }
 
   /* Semantic blues stay blue. */
@@ -786,6 +813,23 @@ div.black-theme-card {
   :where([class*="text-[#60A5FA]" i])
     :where(svg.lucide, .material-symbols-outlined) {
     color: #60A5FA;
+  }
+
+  /* Obsidian cyan accents stay cyan. */
+  :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#06b6d4]" i],
+      [class*="text-cyan-bright" i]
+    ),
+  :where([class*="text-[#06b6d4]" i], [class*="text-cyan-bright" i])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #06b6d4;
+  }
+
+  /* Gold icons stay gold. */
+  :where(svg.lucide, .material-symbols-outlined):is([class*="text-[#F0B90B]" i]),
+  :where([class*="text-[#F0B90B]" i])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #F0B90B;
   }
 
   /* Icons placed on solid gold buttons / badges stay dark for contrast. */

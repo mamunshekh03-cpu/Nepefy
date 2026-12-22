@@ -2356,7 +2356,7 @@ export default function App() {
           className={`${
             activeTab === 'p2p'
               ? 'hidden'
-              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#0a0a0a]/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]'
+              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-obsidian-card/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]'
           }`}
         >
           {(
@@ -2379,13 +2379,13 @@ export default function App() {
                   setActiveTab(item.key);
                 }}
                 className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
-                  isActive ? 'text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  isActive ? 'text-[#06b6d4] font-semibold' : 'text-[#94a3b8] hover:text-[#f8fafc]'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
+                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#06b6d4]" aria-hidden="true" />
                 )}
-                <Icon className={`w-5 h-5 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
+                <Icon className={`w-5 h-5 ${isActive ? 'text-[#06b6d4]' : 'text-[#94a3b8]'}`} />
                 <span className="text-xs tracking-tight leading-none">{item.label}</span>
               </button>
             );
@@ -2397,7 +2397,7 @@ export default function App() {
       {isAdmin && (
         <nav
           aria-label="Admin mobile bottom navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#0a0a0a]/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-obsidian-card/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
         >
           {(
             [
@@ -2419,14 +2419,14 @@ export default function App() {
                   setActiveTab('admin');
                 }}
                 className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
-                  isActive ? 'text-[#F0B90B] font-semibold' : 'text-[#848E9C] hover:text-[#EAECEF]'
+                  isActive ? 'text-[#06b6d4] font-semibold' : 'text-[#94a3b8] hover:text-[#f8fafc]'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
+                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#06b6d4]" aria-hidden="true" />
                 )}
                 <div className="relative">
-                  <Icon className={`w-5 h-5 ${isActive ? 'text-[#F0B90B]' : 'text-[#848E9C]'}`} />
+                  <Icon className={`w-5 h-5 ${isActive ? 'text-[#06b6d4]' : 'text-[#94a3b8]'}`} />
                   {badgeCount !== undefined && badgeCount > 0 && (
                     <span className="absolute -top-1 -right-2 px-1 min-w-[14px] h-3.5 rounded-full bg-[#F0B90B] text-[#000000] text-[10px] font-bold font-mono-tabular flex items-center justify-center leading-none">
                       {badgeCount}
@@ -2448,7 +2448,7 @@ export default function App() {
             }`}
           >
             {!['DASHBOARD', 'USERS', 'DEPOSITS', 'WITHDRAWALS'].includes(adminTab) && (
-              <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#F0B90B]" aria-hidden="true" />
+              <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#06b6d4]" aria-hidden="true" />
             )}
             <Menu className="w-5 h-5" />
             <span className="text-xs tracking-tight leading-none">Menu</span>
