@@ -1178,6 +1178,76 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const hasAmountFilter =
     filterAmount.trim() !== '' && Number.isFinite(filterAmountNumber) && filterAmountNumber > 0;
 
+  // Explain why an amount search has no matches and suggest the nearest acceptable amount.
+  const amountSearchInsight = useMemo(() => {
+    if (!hasAmountFilter) return null;
+    const base = (offers ?? []).filter((offer) => {
+      if (offer.side !== targetMakerSide) return false;
+      if (user?.id && offer.creator_id === user.id) return false;
+      if (
+        filterCurrency !== ALL_CURRENCIES_VALUE &&
+        String(offer.fiat_currency || 'USD').toUpperCase() !== filterCurrency
+      ) {
+        return false;
+      }
+      const methods = parseOfferMethods(offer.payment_method);
+      if (filterPayments.length > 0 && !methods.some((method) => filterPayments.includes(method))) return false;
+      if (verifiedOnly && offer.creator_kyc_status !== 'VERIFIED') return false;
+      if (fastWindowOnly && Number(offer.payment_window_min || 15) > 15) return false;
+      return true;
+    });
+
+    let minAccepted = Infinity;
+    let maxAccepted = 0;
+    for (const offer of base) {
+      const { effectiveMin, effectiveMax } = getOfferBounds(offer);
+      const multiplier =
+        filterCurrency === ALL_CURRENCIES_VALUE
+          ? 1
+          : offerPriceIn(offer, filterCurrency) || Number(offer.rate_usd) || 0;
+      const low = effectiveMin * multiplier;
+      const high = effectiveMax * multiplier;
+      if (low < minAccepted) minAccepted = low;
+      if (high > maxAccepted) maxAccepted = high;
+    }
+    if (!Number.isFinite(minAccepted) || maxAccepted <= 0) {
+      return {
+        minAccepted: null as number | null,
+        maxAccepted: null as number | null,
+        suggestion: null as number | null,
+        direction: null as 'low' | 'high' | null,
+      };
+    }
+    let suggestion: number | null = null;
+    let direction: 'low' | 'high' | null = null;
+    if (filterAmountNumber < minAccepted) {
+      suggestion = minAccepted;
+      direction = 'low';
+    } else if (filterAmountNumber > maxAccepted) {
+      suggestion = maxAccepted;
+      direction = 'high';
+    }
+    return { minAccepted, maxAccepted, suggestion, direction };
+  }, [
+    hasAmountFilter,
+    offers,
+    targetMakerSide,
+    user?.id,
+    filterCurrency,
+    filterPayments,
+    verifiedOnly,
+    fastWindowOnly,
+    filterAmountNumber,
+  ]);
+
+  const formatSearchAmount = (value: number) => {
+    const rounded = Number(value.toFixed(2));
+    return `${rounded.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${filterAmountUnit}`;
+  };
+  const applySuggestedSearchAmount = (value: number) => {
+    setFilterAmount(String(Number(value.toFixed(2))));
+  };
+
   // If the account's local currency has no live offers yet, fall back to every currency.
   useEffect(() => {
     if (loading || autoCurrencyFallbackRef.current) return;
@@ -2478,16 +2548,35 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                       <p className="text-xs text-on-surface-variant">
                         Adjust your amount, payment or verified filter, switch Buy/Sell, or post a new P2P offer.
                       </p>
-                      {hasAmountFilter && (
-                        <button
-                          type="button"
-                          onClick={() => setFilterAmount('')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary-container px-3 text-[12px] font-semibold text-primary transition-transform active:scale-95"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                          Clear amount search
-                        </button>
+                      {amountSearchInsight?.suggestion != null && amountSearchInsight.direction && (
+                        <p className="text-xs font-medium text-on-surface-variant">
+                          {amountSearchInsight.direction === 'low'
+                            ? `Lowest limit among live offers is ${formatSearchAmount(amountSearchInsight.suggestion)}.`
+                            : `Highest limit among live offers is ${formatSearchAmount(amountSearchInsight.suggestion)}.`}
+                        </p>
                       )}
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        {amountSearchInsight?.suggestion != null && (
+                          <button
+                            type="button"
+                            onClick={() => applySuggestedSearchAmount(amountSearchInsight.suggestion!)}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary-container px-3 text-[12px] font-semibold text-on-primary-fixed transition-transform active:scale-95"
+                          >
+                            <span className="material-symbols-outlined text-[15px] leading-none">search</span>
+                            Search {formatSearchAmount(amountSearchInsight.suggestion)}
+                          </button>
+                        )}
+                        {hasAmountFilter && (
+                          <button
+                            type="button"
+                            onClick={() => setFilterAmount('')}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary-container px-3 text-[12px] font-semibold text-primary transition-transform active:scale-95"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                            Clear amount search
+                          </button>
+                        )}
+                      </div>
                       {filterCurrency !== ALL_CURRENCIES_VALUE && (
                         <button
                           type="button"
@@ -2684,16 +2773,35 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         <p className="text-xs text-outline">
                           Adjust your amount or payment filter, switch Buy/Sell, or post a new P2P offer.
                         </p>
-                        {hasAmountFilter && (
-                          <button
-                            type="button"
-                            onClick={() => setFilterAmount('')}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-primary-container px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary-container/10"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                            Clear amount search
-                          </button>
+                        {amountSearchInsight?.suggestion != null && amountSearchInsight.direction && (
+                          <p className="text-xs font-medium text-on-surface-variant">
+                            {amountSearchInsight.direction === 'low'
+                              ? `Lowest limit among live offers is ${formatSearchAmount(amountSearchInsight.suggestion)}.`
+                              : `Highest limit among live offers is ${formatSearchAmount(amountSearchInsight.suggestion)}.`}
+                          </p>
                         )}
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                          {amountSearchInsight?.suggestion != null && (
+                            <button
+                              type="button"
+                              onClick={() => applySuggestedSearchAmount(amountSearchInsight.suggestion!)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-3 py-1.5 text-xs font-semibold text-on-primary-fixed transition-opacity hover:opacity-90"
+                            >
+                              <span className="material-symbols-outlined text-[15px] leading-none">search</span>
+                              Search {formatSearchAmount(amountSearchInsight.suggestion)}
+                            </button>
+                          )}
+                          {hasAmountFilter && (
+                            <button
+                              type="button"
+                              onClick={() => setFilterAmount('')}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-primary-container px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary-container/10"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                              Clear amount search
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ) : (
