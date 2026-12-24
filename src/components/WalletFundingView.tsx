@@ -2310,6 +2310,13 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           ? `≈ $${formatUsd(user.main_balance)} USD`
                           : `≈ ${formatFiatAmount(user.main_balance * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
                     </div>
+                    {Number(user.bonus_balance || 0) > 0 && (
+                      <div className="pt-1">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#F0B90B] font-mono-tabular">
+                          Bonus Balance: {hideBalance ? '••••' : `$${formatUsd(Number(user.bonus_balance || 0))} USDT`}
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] leading-[14px] font-medium font-mono-tabular shrink-0 ${
@@ -3056,6 +3063,26 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </div>
             </form>
           ) : activeTab === 'WITHDRAW' ? (
+            platformSettings && platformSettings.directWithdrawEnabled === false ? (
+              <div className="p-6 space-y-4">
+                <div className="rounded-xl border border-[#F0B90B]/30 bg-[#F0B90B]/10 p-4 space-y-2">
+                  <h3 className="text-sm font-bold text-[#F0B90B]">
+                    Direct USDT Withdrawals Are Disabled
+                  </h3>
+                  <p className="text-xs text-[#D3C5AC] leading-relaxed">
+                    All external fiat settlements on Nepefy are processed securely through the P2P Marketplace with escrow protection. Sell your USDT directly to verified buyers via bKash, Nagad, Rocket, or Bank Transfer.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab?.('p2p')}
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#F0B90B] text-[#000000] text-sm font-bold hover:bg-[#FFD87F] transition-colors cursor-pointer"
+                >
+                  <span>Go to P2P Trading</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
             <form onSubmit={submitWithdraw} className="divide-y divide-[#262626]">
               {/* 1. Payout Channel */}
               <div className="p-5 space-y-2.5">
@@ -3187,6 +3214,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 </div>
               </div>
             </form>
+            )
           ) : (
             <form onSubmit={submitSend} className="divide-y divide-[#262626]">
               {/* 1. Recipient */}

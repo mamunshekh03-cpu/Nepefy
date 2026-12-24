@@ -47,9 +47,11 @@ export interface UserProfile {
   kyc_submission?: KycSubmission | null;
   verification?: UserVerificationSummary;
   main_balance: number;
+  bonus_balance?: number;
   claimable_balance: number;
   locked_balance: number;
   profit_balance?: number;
+  is_verified_merchant?: boolean | number;
   referral_code: string;
   referred_by: string | null;
   first_deposit_rewarded: number;
@@ -70,6 +72,11 @@ export interface PlatformSettings {
   spotMakerFeePct?: number;
   spotTakerFeePct?: number;
   stakingEmergencyPenaltyRate: number;
+  depositBonusEnabled?: boolean;
+  depositBonusPct?: number;
+  depositBonusMinUsd?: number;
+  depositBonusMaxUsd?: number;
+  directWithdrawEnabled?: boolean;
   maintenanceMode: boolean;
   maintenanceMessage: string;
   androidApkUrl?: string;

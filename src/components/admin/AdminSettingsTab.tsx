@@ -55,6 +55,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
   const [spotMakerFeePct, setSpotMakerFeePct] = useState(String(s.spotMakerFeePct ?? 0.02));
   const [spotTakerFeePct, setSpotTakerFeePct] = useState(String(s.spotTakerFeePct ?? 0.03));
   const [penaltyPct, setPenaltyPct] = useState(String((s.stakingEmergencyPenaltyRate * 100).toFixed(2)));
+  const [depositBonusEnabled, setDepositBonusEnabled] = useState(s.depositBonusEnabled !== false);
+  const [depositBonusPct, setDepositBonusPct] = useState(String(s.depositBonusPct ?? 5));
+  const [depositBonusMinUsd, setDepositBonusMinUsd] = useState(String(s.depositBonusMinUsd ?? 10));
+  const [depositBonusMaxUsd, setDepositBonusMaxUsd] = useState(String(s.depositBonusMaxUsd ?? 0));
+  const [directWithdrawEnabled, setDirectWithdrawEnabled] = useState(Boolean(s.directWithdrawEnabled));
   const [maintenanceMode, setMaintenanceMode] = useState(Boolean(s.maintenanceMode));
   const [maintenanceMessage, setMaintenanceMessage] = useState(s.maintenanceMessage);
   const [androidApkUrl, setAndroidApkUrl] = useState(s.androidApkUrl || '');
@@ -93,6 +98,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
     setSpotMakerFeePct(String(initialSettings.spotMakerFeePct ?? 0.02));
     setSpotTakerFeePct(String(initialSettings.spotTakerFeePct ?? 0.03));
     setPenaltyPct(String((initialSettings.stakingEmergencyPenaltyRate * 100).toFixed(2)));
+    setDepositBonusEnabled(initialSettings.depositBonusEnabled !== false);
+    setDepositBonusPct(String(initialSettings.depositBonusPct ?? 5));
+    setDepositBonusMinUsd(String(initialSettings.depositBonusMinUsd ?? 10));
+    setDepositBonusMaxUsd(String(initialSettings.depositBonusMaxUsd ?? 0));
+    setDirectWithdrawEnabled(Boolean(initialSettings.directWithdrawEnabled));
     setMaintenanceMode(Boolean(initialSettings.maintenanceMode));
     setMaintenanceMessage(initialSettings.maintenanceMessage);
     setAndroidApkUrl(initialSettings.androidApkUrl || '');
@@ -119,6 +129,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
           spotMakerFeePct: Number(spotMakerFeePct),
           spotTakerFeePct: Number(spotTakerFeePct),
           stakingEmergencyPenaltyRate: Number(rate.toFixed(4)),
+          depositBonusEnabled,
+          depositBonusPct: Number(depositBonusPct),
+          depositBonusMinUsd: Number(depositBonusMinUsd),
+          depositBonusMaxUsd: Number(depositBonusMaxUsd),
+          directWithdrawEnabled,
           maintenanceMode,
           maintenanceMessage: maintenanceMessage.trim(),
           androidApkUrl: androidApkUrl.trim(),
@@ -412,6 +427,75 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
         </section>
 
         {/* Mobile App & Android APK Distribution */}
+        {/* P2P Deposit Bonus & Direct Withdrawal Policy */}
+        <section className="lg:col-span-2 border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#262626] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-semibold text-[#E2E2EA]">P2P Deposit Bonus &amp; Withdrawal Policy</h3>
+              <p className="text-xs text-[#9B8F79]">
+                Configure the automatic deposit bonus credited upon admin approval and whether direct platform withdrawals are allowed.
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F0B90B]/10 text-[#F0B90B] border border-[#F0B90B]/30">
+              P2P Ecosystem
+            </span>
+          </div>
+          <div className="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            <label className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3.5 py-2.5 cursor-pointer">
+              <span className="text-xs font-semibold text-[#E2E2EA]">Auto Deposit Bonus</span>
+              <input
+                type="checkbox"
+                checked={depositBonusEnabled}
+                onChange={(e) => setDepositBonusEnabled(e.target.checked)}
+                className="accent-[#F0B90B] w-4 h-4"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-[11px] font-medium text-[#9B8F79]">Bonus Rate (%)</span>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="100"
+                value={depositBonusPct}
+                onChange={(e) => setDepositBonusPct(e.target.value)}
+                className="w-full h-9 px-3 rounded-lg bg-[#0d0d0d] border border-[#262626] text-xs font-mono-tabular text-[#E2E2EA] focus:outline-none focus:border-[#F0B90B]"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-[11px] font-medium text-[#9B8F79]">Min Deposit (USD)</span>
+              <input
+                type="number"
+                step="1"
+                min="0"
+                value={depositBonusMinUsd}
+                onChange={(e) => setDepositBonusMinUsd(e.target.value)}
+                className="w-full h-9 px-3 rounded-lg bg-[#0d0d0d] border border-[#262626] text-xs font-mono-tabular text-[#E2E2EA] focus:outline-none focus:border-[#F0B90B]"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-[11px] font-medium text-[#9B8F79]">Max Bonus (0 = unlimited)</span>
+              <input
+                type="number"
+                step="1"
+                min="0"
+                value={depositBonusMaxUsd}
+                onChange={(e) => setDepositBonusMaxUsd(e.target.value)}
+                className="w-full h-9 px-3 rounded-lg bg-[#0d0d0d] border border-[#262626] text-xs font-mono-tabular text-[#E2E2EA] focus:outline-none focus:border-[#F0B90B]"
+              />
+            </label>
+            <label className="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#0d0d0d] px-3.5 py-2.5 cursor-pointer">
+              <span className="text-xs font-semibold text-[#E2E2EA]">Allow Direct Withdraw</span>
+              <input
+                type="checkbox"
+                checked={directWithdrawEnabled}
+                onChange={(e) => setDirectWithdrawEnabled(e.target.checked)}
+                className="accent-[#3FE397] w-4 h-4"
+              />
+            </label>
+          </div>
+        </section>
+
         <section className="lg:col-span-2 border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
           <div className="px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d]">
             <h3 className="text-sm font-semibold text-[#E2E2EA]">Mobile App &amp; Android APK Distribution</h3>
