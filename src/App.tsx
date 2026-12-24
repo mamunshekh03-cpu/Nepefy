@@ -76,8 +76,9 @@ const ApkLandingPage = lazy(() =>
   import('./components/ApkLandingPage').then((m) => ({ default: m.ApkLandingPage }))
 );
 const SignupPage = lazy(() => import('./components/SignupPage').then((m) => ({ default: m.SignupPage })));
-const OverviewView = lazy(() => import('./components/OverviewView').then((m) => ({ default: m.OverviewView })));
-const WalletFundingView = lazy(() => import('./components/WalletFundingView').then((m) => ({ default: m.WalletFundingView })));
+const OverviewWalletView = lazy(() =>
+  import('./components/OverviewWalletView').then((m) => ({ default: m.OverviewWalletView }))
+);
 const P2PSendView = lazy(() => import('./components/P2PSendView').then((m) => ({ default: m.P2PSendView })));
 import { P2PNewOrderModal } from './components/P2PNewOrderModal';
 import { P2POrderAcceptedModal } from './components/P2POrderAcceptedModal';
@@ -94,14 +95,13 @@ const TransactionHistoryView = lazy(() => import('./components/TransactionHistor
 type NavKey = 'overview' | 'funding' | 'history' | 'p2p' | 'spot' | 'market' | 'staking' | 'presale' | 'rewards' | 'referrals' | 'support' | 'profile' | 'admin';
 
 const NAV_ITEMS: { key: NavKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { key: 'overview', label: 'Overview & Wallet', icon: LayoutDashboard },
   { key: 'p2p', label: 'P2P Trading', icon: Users },
   { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
   { key: 'staking', label: 'Fixed Plan', icon: Layers },
   { key: 'presale', label: 'Token Launch', icon: Sparkles },
   { key: 'rewards', label: 'Jackpot', icon: Trophy },
   { key: 'referrals', label: 'Referral Rewards', icon: Gift },
-  { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
   { key: 'history', label: 'Transaction History', icon: History },
   { key: 'support', label: 'Support Chat', icon: Headphones },
 ];
@@ -1668,7 +1668,8 @@ export default function App() {
       <nav className="p-4 space-y-1 flex-1 overflow-y-auto">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = activeTab === item.key;
+          const isActive =
+            activeTab === item.key || (item.key === 'overview' && activeTab === 'funding');
           return (
             <button
               key={item.key}
@@ -2344,13 +2345,23 @@ export default function App() {
               </div>
             }
           >
-            {!isAdmin && activeTab === 'overview' && (
-              <OverviewView
+            {!isAdmin && (activeTab === 'overview' || activeTab === 'funding') && (
+              <OverviewWalletView
                 user={user}
                 holdings={holdings}
                 ledger={ledger}
                 markets={markets}
                 onRefresh={refreshProfile}
+                initialSection={
+                  activeTab === 'funding'
+                    ? fundingInitialMode === 'DEPOSIT' ||
+                      fundingInitialMode === 'WITHDRAW' ||
+                      fundingInitialMode === 'SEND'
+                      ? fundingInitialMode
+                      : 'WALLET'
+                    : 'OVERVIEW'
+                }
+                initialSectionNonce={fundingModeNonce}
                 onNavigate={(t, symbol) => {
                   if (t === 'profile') setProfileSubTab('PERSONAL');
                   if (t === 'funding') {
@@ -2359,24 +2370,13 @@ export default function App() {
                       setFundingModeNonce((n) => n + 1);
                     } else {
                       setFundingInitialMode(null);
+                      setFundingModeNonce((n) => n + 1);
                     }
                   } else if (symbol) {
                     setSpotSelectedSymbol(symbol);
                   }
                   setActiveTab(t as NavKey);
                 }}
-              />
-            )}
-            {!isAdmin && activeTab === 'funding' && (
-              <WalletFundingView
-                user={user}
-                holdings={holdings}
-                ledger={ledger}
-                markets={markets}
-                onRefresh={refreshProfile}
-                initialMode={fundingInitialMode}
-                initialModeNonce={fundingModeNonce}
-                onNavigateTab={(t) => setActiveTab(t as NavKey)}
               />
             )}
             {!isAdmin && activeTab === 'history' && (
@@ -2563,7 +2563,8 @@ export default function App() {
             ] as const
           ).map((item) => {
             const Icon = item.icon;
-            const isActive = activeTab === item.key;
+            const isActive =
+            activeTab === item.key || (item.key === 'overview' && activeTab === 'funding');
             return (
               <button
                 key={item.key}
