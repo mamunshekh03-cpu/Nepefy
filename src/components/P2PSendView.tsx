@@ -1248,6 +1248,17 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setFilterAmount(String(Number(value.toFixed(2))));
   };
 
+  const filterAmountRatePerUsdt =
+    filterCurrency === ALL_CURRENCIES_VALUE ? 1 : fiatPerUsd(filterCurrency);
+  const filterAmountUsdtApprox =
+    hasAmountFilter && filterAmountRatePerUsdt > 0
+      ? filterCurrency === ALL_CURRENCIES_VALUE
+        ? filterAmountNumber
+        : filterAmountNumber / filterAmountRatePerUsdt
+      : null;
+  const formatUsdtApprox = (value: number) =>
+    value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
   // If the account's local currency has no live offers yet, fall back to every currency.
   useEffect(() => {
     if (loading || autoCurrencyFallbackRef.current) return;
@@ -1752,6 +1763,29 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             />
 
           </div>
+
+          <p className="flex items-start gap-1.5 text-[11px] leading-4 text-on-surface-variant">
+            <span className="material-symbols-outlined mt-px text-[13px] leading-none text-primary">search</span>
+            {hasAmountFilter ? (
+              <span>
+                Searching offers that accept{' '}
+                <span className="font-semibold text-on-surface">
+                  {filterAmount} {filterAmountUnit}
+                </span>
+                {filterCurrency !== ALL_CURRENCIES_VALUE && filterAmountUsdtApprox !== null && (
+                  <>
+                    {' '}(≈ {formatUsdtApprox(filterAmountUsdtApprox)} USDT at {filterAmountRatePerUsdt.toLocaleString('en-US', { maximumFractionDigits: 2 })} {filterAmountUnit}/USDT)
+                  </>
+                )}{' '}
+                — {filteredOffers.length} match{filteredOffers.length === 1 ? '' : 'es'}
+              </span>
+            ) : (
+              <span>
+                Searches the transaction amount in {filterAmountUnit} and matches offers whose Min–Available limit range
+                accepts it.
+              </span>
+            )}
+          </p>
 
           {showMobileAdvancedFilters && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-outline-variant/40 bg-surface-container-low p-2.5">
@@ -2521,6 +2555,33 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 buttonClassName="w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2.5 text-xs font-medium text-on-surface hover:border-primary/60"
               />
             </div>
+
+            <p className="flex items-start gap-1.5 text-[11px] leading-4 text-on-surface-variant">
+              <Search className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+              {hasAmountFilter ? (
+                <span>
+                  Matching offers that accept{' '}
+                  <span className="font-semibold text-on-surface">
+                    {filterAmount} {filterAmountUnit}
+                  </span>
+                  {filterCurrency !== ALL_CURRENCIES_VALUE && filterAmountUsdtApprox !== null && (
+                    <>
+                      {' '}
+                      (≈ {formatUsdtApprox(filterAmountUsdtApprox)} USDT at{' '}
+                      {filterAmountRatePerUsdt.toLocaleString('en-US', { maximumFractionDigits: 2 })}{' '}
+                      {filterAmountUnit}/USDT)
+                    </>
+                  )}{' '}
+                  within each offer&apos;s Min–Available limit — {filteredOffers.length} match
+                  {filteredOffers.length === 1 ? '' : 'es'}.
+                </span>
+              ) : (
+                <span>
+                  Search by transaction amount in {filterAmountUnit}: each offer&apos;s limit range (Min limit × live
+                  rate up to Available balance × live rate) is checked against the amount you enter.
+                </span>
+              )}
+            </p>
           </section>
 
           {/* Merchant offer cards (< 1024px) */}
