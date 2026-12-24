@@ -1950,7 +1950,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               </div>
 
               {offerPaymentAccounts.length > 0 && (
-                <div className="mt-2.5 space-y-2.5">
+                <div className="mt-2.5 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
                   {offerPaymentAccounts.map((account) => {
                     const meta = getOfferPaymentFieldMeta(account.method);
                     const dotColor = PAYMENT_ACCENT_COLOR[account.method] || '#9B8F79';
