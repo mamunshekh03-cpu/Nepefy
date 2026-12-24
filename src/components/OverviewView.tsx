@@ -1125,52 +1125,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <div className="mr-1 hidden items-center gap-2 text-[11px] leading-[14px] font-medium text-slate-400 xl:inline-flex">
+            <div className="hidden items-center gap-2 text-[11px] leading-[14px] font-medium text-slate-400 xl:inline-flex">
               <span className="h-2 w-2 rounded-full bg-[#3FE397]" />
               Mainnet Operational
               <span className="text-[#1e293b]">•</span>
               <span className="font-mono-tabular text-slate-50">UTC {utcClock}</span>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('funding')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#F0B90B] px-4 text-[12px] font-bold text-[#000000] transition-colors hover:bg-[#FFD87F]"
-            >
-              <ArrowDownToLine className="h-4 w-4 shrink-0" />
-              Deposit
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('funding')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#1e293b] bg-[#111827] px-3.5 text-[12px] font-medium text-slate-50 transition-colors hover:bg-[#1e293b]"
-            >
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-[#F0B90B]" />
-              Withdraw
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('p2p')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#1e293b] bg-[#111827] px-3.5 text-[12px] font-medium text-slate-50 transition-colors hover:bg-[#1e293b]"
-            >
-              <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#3FE397]" />
-              P2P Express
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('spot')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#1e293b] bg-[#111827] px-3.5 text-[12px] font-medium text-slate-50 transition-colors hover:bg-[#1e293b]"
-            >
-              <TrendingUp className="h-4 w-4 shrink-0 text-[#F0B90B]" />
-              Spot Trading
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('funding')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#1e293b] bg-[#111827] px-3.5 text-[12px] font-medium text-slate-50 transition-colors hover:bg-[#1e293b]"
-            >
-              <Wallet className="h-4 w-4 shrink-0 text-[#06b6d4]" />
-              Wallet
-            </button>
           </div>
         </section>
 

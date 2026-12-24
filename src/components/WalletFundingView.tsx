@@ -2278,33 +2278,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   Unified custody across Main Wallet, Spot Trading, Token Launch, and Fixed Plan Vaults.
                 </p>
               </div>
-
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => jumpToTerminal('DEPOSIT')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#F0B90B] text-[#000000] text-sm font-bold hover:bg-[#FFD87F] transition-colors"
-                >
-                  <ArrowDownLeft className="w-4 h-4" />
-                  <span>Deposit</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => jumpToTerminal('WITHDRAW')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] text-sm font-semibold hover:bg-[#262626] transition-colors"
-                >
-                  <ArrowUpRight className="w-4 h-4 text-[#ff3b3b]" />
-                  <span>Withdraw</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => jumpToTerminal('SEND')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] text-sm font-semibold hover:bg-[#262626] transition-colors"
-                >
-                  <Send className="w-4 h-4 text-[#3FE397]" />
-                  <span>Send UID</span>
-                </button>
-              </div>
             </section>
 
             {/* Top Summary Grid: Balance + Wallet Allocation + Limits & Security */}
