@@ -2255,14 +2255,14 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         return (
           <div className="hidden lg:flex flex-col gap-5">
             {/* Page Header */}
-            <section className="bg-[#0d111a] border border-[#1e293b] rounded-xl p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-[#f8fafc]">
+            <section className="bg-[#0d111a] border border-[#1e293b] rounded-xl px-5 py-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="text-xl leading-7 font-bold tracking-[-0.015em] text-[#f8fafc]">
                     Wallet &amp; Asset Vault
                   </h1>
                   <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0a0f18] border border-[#1e293b] text-[11px] leading-[14px] font-medium ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0a0f18] border border-[#1e293b] text-[11px] leading-[14px] font-medium ${
                       user.kyc_status === 'VERIFIED' ? 'text-[#3FE397]' : 'text-[#F0B90B]'
                     }`}
                   >
@@ -2274,7 +2274,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     {user.kyc_status === 'VERIFIED' ? 'KYC Verified' : 'Standard Account'}
                   </span>
                 </div>
-                <p className="text-sm text-[#cbd5e1] text-pretty">
+                <p className="text-xs text-[#94a3b8] text-pretty">
                   Unified custody across Main Wallet, Spot Trading, Token Launch, and Fixed Plan Vaults.
                 </p>
               </div>
