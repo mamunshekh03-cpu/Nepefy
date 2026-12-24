@@ -4461,38 +4461,52 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
     }
 
     // If user wants to BUY USDT, match against active SELL offers (and vice versa).
+    // Query only base production columns so Worker isolates work even before
+    // additive migrations run.
     const offerSide = side === 'BUY' ? 'SELL' : 'BUY';
-    const candidates = (await db
+    const rawCandidates = (await db
       .prepare(
-        `SELECT o.*, u.full_name AS creator_name, u.is_verified_merchant,
-                COALESCE(ms.completed_orders, 0) AS completed_orders,
-                COALESCE(ms.total_orders, 0) AS total_orders
+        `SELECT o.*,
+                u.full_name AS creator_name,
+                u.kyc_status AS creator_kyc_status,
+                (SELECT COUNT(*) FROM p2p_orders po WHERE (po.seller_id = o.creator_id OR po.buyer_id = o.creator_id) AND po.status IN ('COMPLETED', 'RESOLVED_BUYER')) AS completed_orders,
+                (SELECT COUNT(*) FROM p2p_orders po WHERE po.seller_id = o.creator_id OR po.buyer_id = o.creator_id) AS total_orders
          FROM p2p_offers o
          JOIN users u ON u.id = o.creator_id
-         LEFT JOIN merchant_stats ms ON ms.user_id = o.creator_id
          WHERE o.status = 'ACTIVE'
            AND o.side = ?
            AND UPPER(o.fiat_currency) = ?
            AND o.available_amount >= ?
            AND o.min_limit <= ?
-           AND o.max_limit >= ?
            AND o.creator_id <> ?`
       )
-      .all(offerSide, fiatCurrency, amountUsdt, amountUsdt, amountUsdt, req.auth!.userId)) as any[];
+      .all(offerSide, fiatCurrency, amountUsdt, amountUsdt, req.auth!.userId)) as any[];
+
+    const candidates = rawCandidates.filter((o) => {
+      const maxLim = o.max_limit != null && Number(o.max_limit) > 0 ? Number(o.max_limit) : Number(o.available_amount || 0);
+      return amountUsdt <= maxLim;
+    });
 
     const filtered = paymentMethod
       ? candidates.filter((o) => String(o.payment_method || '').toLowerCase().includes(paymentMethod))
       : candidates;
 
-    const ranked = filtered.sort((a, b) => {
-      // Best price first (lowest for BUY, highest for SELL), then verified merchant, then completions.
-      const priceDiff =
-        side === 'BUY' ? Number(a.rate_usd) - Number(b.rate_usd) : Number(b.rate_usd) - Number(a.rate_usd);
-      if (priceDiff !== 0) return priceDiff;
-      const verDiff = Number(b.is_verified_merchant || 0) - Number(a.is_verified_merchant || 0);
-      if (verDiff !== 0) return verDiff;
-      return Number(b.completed_orders || 0) - Number(a.completed_orders || 0);
-    });
+    const ranked = filtered
+      .map((o) => ({
+        ...o,
+        is_verified_merchant: Boolean(o.is_verified_merchant) || o.creator_kyc_status === 'VERIFIED',
+        completed_orders: Number(o.completed_orders || 0),
+        total_orders: Number(o.total_orders || 0),
+      }))
+      .sort((a, b) => {
+        // Best price first (lowest for BUY, highest for SELL), then verified merchant, then completions.
+        const priceDiff =
+          side === 'BUY' ? Number(a.rate_usd) - Number(b.rate_usd) : Number(b.rate_usd) - Number(a.rate_usd);
+        if (priceDiff !== 0) return priceDiff;
+        const verDiff = Number(Boolean(b.is_verified_merchant)) - Number(Boolean(a.is_verified_merchant));
+        if (verDiff !== 0) return verDiff;
+        return Number(b.completed_orders || 0) - Number(a.completed_orders || 0);
+      });
 
     const best = ranked[0] || null;
     res.json({
