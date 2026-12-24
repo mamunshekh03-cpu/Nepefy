@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
   History,
   LayoutDashboard,
-  Send,
   Wallet as WalletIcon,
 } from 'lucide-react';
 import type { CoinHolding, LedgerEntry, MarketPair, UserProfile } from '../types';
@@ -25,15 +22,12 @@ interface OverviewWalletViewProps {
 }
 
 const SECTION_TABS: Array<{
-  key: OverviewWalletSection;
+  key: 'OVERVIEW' | 'WALLET';
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { key: 'OVERVIEW', label: 'Overview', icon: LayoutDashboard },
   { key: 'WALLET', label: 'Wallet', icon: WalletIcon },
-  { key: 'DEPOSIT', label: 'Deposit', icon: ArrowDownLeft },
-  { key: 'WITHDRAW', label: 'Withdraw', icon: ArrowUpRight },
-  { key: 'SEND', label: 'Send', icon: Send },
 ];
 
 export const OverviewWalletView: React.FC<OverviewWalletViewProps> = ({
@@ -89,7 +83,8 @@ export const OverviewWalletView: React.FC<OverviewWalletViewProps> = ({
         >
           {SECTION_TABS.map((tab) => {
             const Icon = tab.icon;
-            const active = section === tab.key;
+            const active =
+              tab.key === 'OVERVIEW' ? section === 'OVERVIEW' : section !== 'OVERVIEW';
             return (
               <button
                 key={tab.key}
