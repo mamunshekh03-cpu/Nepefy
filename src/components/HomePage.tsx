@@ -505,7 +505,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </span>
                 </div>
 
-                <h1 className="mb-4 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl xl:text-[62px]">
+                <h1 className="mb-4 text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl xl:text-[48px]">
                   <span className="block text-white">Trade Crypto Globally.</span>
                   <span className="mt-1 block text-[#F5C242]">Grow Your Wealth on Nepefy.</span>
                 </h1>
