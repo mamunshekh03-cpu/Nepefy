@@ -1309,7 +1309,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setPostingOffer(true);
     const payload = {
       side: offerSide,
-      total_amount: walletAvailableUsdt,
+      total_amount: editingOfferId ? Number(offerTotal) : walletAvailableUsdt,
       min_limit: Number(offerMin),
       rate_usd: Number(offerRate),
       fiat_currency: offerCurrency,
@@ -1360,7 +1360,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setOfferSide(offer.side);
     setOfferCurrency(String(offer.fiat_currency || 'USD').toUpperCase());
     // Preserve the offer's actual total_amount when editing (especially important for BUY ads or partially filled ads).
-    setOfferTotal(String(walletAvailableUsdt));
+    setOfferTotal(String(Number(offer.total_amount || 0)));
     setOfferMin(String(Number(offer.min_limit)));
     setOfferRate(String(Number(offer.rate_usd)));
     const parsedAccounts = parseOfferPaymentAccounts(offer).map((account) => {
@@ -1693,7 +1693,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 {mobileMoreMenuOpen && (
                   <div className="absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container py-1 shadow-xl">
                     {[
-                      { label: 'Post New Offer', action: () => { setEditingOfferId(null); setOfferPaymentAccounts(buildDefaultOfferAccounts()); setShowPostOffer(true); setActiveSection('MARKET'); } },
+                      { label: 'Post New Offer', action: () => { setEditingOfferId(null); setOfferTotal(String(walletAvailableUsdt)); setOfferPaymentAccounts(buildDefaultOfferAccounts()); setShowPostOffer(true); setActiveSection('MARKET'); } },
                       { label: 'My P2P Ads', action: () => setActiveSection('USER_CENTER') },
                       { label: "Beginner's Guide", action: () => setActiveSection('HELP_USER_GUIDE') },
                       { label: 'Escrow Rules', action: () => setActiveSection('HELP_ESCROW_RULES') },
@@ -1969,7 +1969,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               <input
                 type="number"
                 readOnly
-                value={walletAvailableUsdt}
+                value={editingOfferId ? offerTotal : walletAvailableUsdt}
                 aria-label="Total Available (USDT) synced from wallet balance"
                 className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#0f0f0f] border border-[#262626] text-[#E2E2EA] rounded-lg cursor-not-allowed opacity-90 focus:outline-none"
               />

@@ -597,10 +597,115 @@ function createWorkerPostgresDb(connectionUrl: string): AsyncDbClient {
   };
 }
 
+// The Worker boot path skips initDatabase(), so additive column migrations must
+// also run in the Worker runtime before the first request touches the database.
+const WORKER_SCHEMA_COLUMNS: Array<[string, string, string]> = [
+  ['users', 'status', "TEXT NOT NULL DEFAULT 'ACTIVE'"],
+  ['users', 'kyc_status', "TEXT NOT NULL DEFAULT 'UNVERIFIED'"],
+  ['users', 'password_hash', "TEXT NOT NULL DEFAULT ''"],
+  ['users', 'strong_password_set', 'INTEGER NOT NULL DEFAULT 0'],
+  ['users', 'avatar_url', 'TEXT'],
+  ['users', 'last_seen_at', 'TEXT'],
+  ['users', 'suspension_reason', 'TEXT'],
+  ['users', 'phone', "TEXT NOT NULL DEFAULT ''"],
+  ['users', 'country', "TEXT NOT NULL DEFAULT ''"],
+  ['users', 'date_of_birth', "TEXT NOT NULL DEFAULT ''"],
+  ['users', 'address', "TEXT NOT NULL DEFAULT ''"],
+  ['users', 'occupation', "TEXT NOT NULL DEFAULT ''"],
+  ['users', 'bio', "TEXT NOT NULL DEFAULT ''"],
+  ['users', 'two_fa_enabled', 'INTEGER NOT NULL DEFAULT 0'],
+  ['users', 'two_fa_secret', 'TEXT'],
+  ['users', 'uid', 'TEXT'],
+  ['users', 'profit_balance', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['users', 'bonus_balance', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['users', 'is_verified_merchant', 'INTEGER NOT NULL DEFAULT 0'],
+  ['spot_trades', 'limit_price', 'DOUBLE PRECISION'],
+  ['spot_trades', 'fee_usd', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['spot_trades', 'fee_role', "TEXT NOT NULL DEFAULT 'TAKER'"],
+  ['spot_trades', 'is_liquidated', 'INTEGER NOT NULL DEFAULT 0'],
+  ['spot_trades', 'tp_price', 'DOUBLE PRECISION'],
+  ['spot_trades', 'sl_price', 'DOUBLE PRECISION'],
+  ['market_pairs', 'high_24h', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['market_pairs', 'low_24h', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['market_pairs', 'turnover_24h', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['staking_positions', 'months_paid', 'INTEGER NOT NULL DEFAULT 0'],
+  ['staking_positions', 'penalty_amount', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['staking_positions', 'emergency_payout_at', 'TEXT'],
+  ['staking_positions', 'accrued_days', 'INTEGER NOT NULL DEFAULT 0'],
+  ['staking_positions', 'accrued_profit', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['staking_positions', 'next_daily_accrual_at', 'TEXT'],
+  ['staking_positions', 'min_lockin_months', 'INTEGER NOT NULL DEFAULT 0'],
+  ['staking_positions', 'lockin_end_at', 'TEXT'],
+  ['staking_positions', 'total_profit_withdrawn', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['staking_positions', 'last_profit_credit_month', 'INTEGER NOT NULL DEFAULT 0'],
+  ['staking_positions', 'principal_returned', 'INTEGER NOT NULL DEFAULT 0'],
+  ['staking_positions', 'matured_at', 'TEXT'],
+  ['staking_positions', 'exit_requested_at', 'TEXT'],
+  ['staking_positions', 'exit_settled_at', 'TEXT'],
+  ['staking_positions', 'exit_eligibility', 'TEXT'],
+  ['staking_positions', 'exit_final_refund', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['staking_positions', 'exit_penalty_amount', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['staking_positions', 'exit_recovered_profit', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['lucky_draws', 'title', "TEXT NOT NULL DEFAULT 'Quarterly Jackpot'"],
+  ['lucky_draws', 'ticket_price', 'DOUBLE PRECISION NOT NULL DEFAULT 1.00'],
+  ['lucky_draws', 'winner_name', 'TEXT'],
+  ['lucky_draws', 'winning_ticket_number', 'TEXT'],
+  ['lucky_draws', 'draw_hash', 'TEXT'],
+  ['jackpot_tickets', 'ticket_numbers', "TEXT NOT NULL DEFAULT '[]'"],
+  ['jackpot_tickets', 'winning_ticket_number', 'TEXT'],
+  ['withdraw_requests', 'fee_usd', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['p2p_offers', 'fiat_currency', "TEXT NOT NULL DEFAULT 'USD'"],
+  ['p2p_offers', 'payment_accounts', 'TEXT'],
+  ['p2p_offers', 'payment_window_min', 'INTEGER NOT NULL DEFAULT 15'],
+  ['p2p_orders', 'fee_usd', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['p2p_orders', 'fiat_currency', "TEXT NOT NULL DEFAULT 'USD'"],
+  ['p2p_orders', 'seller_payment_snapshot', 'TEXT'],
+  ['p2p_orders', 'expires_at', 'TEXT'],
+  ['p2p_orders', 'paid_at', 'TEXT'],
+  ['p2p_orders', 'escrow_from_main', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['p2p_orders', 'escrow_from_bonus', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['kyc_submissions', 'doc_back_data', 'TEXT'],
+  ['presale_rounds', 'face_value', 'DOUBLE PRECISION NOT NULL DEFAULT 10.00'],
+  ['presale_rounds', 'lot_size', 'INTEGER NOT NULL DEFAULT 50'],
+  ['presale_rounds', 'issue_price', 'DOUBLE PRECISION NOT NULL DEFAULT 1.50'],
+  ['presale_rounds', 'total_issue_size', 'DOUBLE PRECISION NOT NULL DEFAULT 0'],
+  ['presale_rounds', 'listing_date', 'TEXT'],
+  ['presale_rounds', 'min_lots', 'INTEGER NOT NULL DEFAULT 1'],
+  ['presale_rounds', 'max_lots', 'INTEGER NOT NULL DEFAULT 500'],
+  ['presale_rounds', 'start_at', 'TEXT'],
+  ['presale_rounds', 'end_at', 'TEXT'],
+  ['presale_rounds', 'winning_number', 'TEXT'],
+  ['presale_rounds', 'logo_url', 'TEXT'],
+  ['presale_tickets', 'ticket_numbers', 'TEXT'],
+  ['p2p_messages', 'read_at', 'TEXT'],
+  ['deposit_requests', 'network', "TEXT NOT NULL DEFAULT 'INTERNAL'"],
+  ['deposit_requests', 'deposit_address', "TEXT NOT NULL DEFAULT ''"],
+];
+
+let workerSchemaColumnsReady: Promise<void> | null = null;
+async function ensureWorkerSchemaColumns(): Promise<void> {
+  if (!workerSchemaColumnsReady) {
+    workerSchemaColumnsReady = (async () => {
+      const sql =
+        WORKER_SCHEMA_COLUMNS.map(
+          ([table, column, def]) => `ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${column} ${def}`
+        ).join(';\n') + ';';
+      await db.exec(sql);
+    })().catch((err) => {
+      workerSchemaColumnsReady = null;
+      console.warn('[db] worker schema column migration failed:', err?.message || err);
+    });
+  }
+  await workerSchemaColumnsReady;
+}
+
 export async function runWithWorkerDb<T>(connectionUrl: string, fn: () => Promise<T>): Promise<T> {
   const scoped = createWorkerPostgresDb(connectionUrl);
   try {
-    return await workerDbStorage.run(scoped, fn);
+    return await workerDbStorage.run(scoped, async () => {
+      await ensureWorkerSchemaColumns();
+      return fn();
+    });
   } finally {
     await scoped.close();
   }
