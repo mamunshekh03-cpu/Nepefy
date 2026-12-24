@@ -3113,6 +3113,13 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
     const { amount, gateway, destination_address, proof_note } = req.body || {};
     const numAmount = Number(amount);
     const settings = await getPlatformSettings();
+    if (!settings.directWithdrawEnabled) {
+      res.status(403).json({
+        error: 'Direct USDT withdrawals are disabled on Nepefy. Please sell your USDT via P2P Trading to receive fiat directly.',
+        code: 'DIRECT_WITHDRAW_DISABLED',
+      });
+      return;
+    }
     const withdrawFee = settings.withdrawFeeUsd;
     if (!Number.isFinite(numAmount) || numAmount < settings.minWithdrawUsd || numAmount > settings.maxWithdrawUsd) {
       res.status(400).json({
@@ -3704,16 +3711,23 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
         }
 
         const escrowTotal = Number((amt + p2pFee).toFixed(2));
-        if (seller.main_balance < escrowTotal) {
+        const alloc = allocateP2PFunds({
+          mainBalance: Number(seller.main_balance || 0),
+          bonusBalance: Number(seller.bonus_balance || 0),
+          requiredAmountUsd: escrowTotal,
+        });
+        if (!alloc.ok) {
           throw new Error(
-            `Seller has insufficient Main Balance to fund P2P escrow (${escrowTotal.toFixed(2)} including ${p2pFee.toFixed(2)} fee)`
+            `Seller has insufficient balance (Main + Bonus) to fund P2P escrow ($${escrowTotal.toFixed(2)} including $${p2pFee.toFixed(2)} fee)`
           );
         }
 
-        const nextSellerMain = Number((seller.main_balance - escrowTotal).toFixed(2));
-        const nextSellerLocked = Number((seller.locked_balance + escrowTotal).toFixed(2));
-        await db.prepare('UPDATE users SET main_balance = ?, locked_balance = ? WHERE id = ?').run(
+        const nextSellerMain = alloc.remainingMain;
+        const nextSellerBonus = alloc.remainingBonus;
+        const nextSellerLocked = Number((Number(seller.locked_balance || 0) + escrowTotal).toFixed(2));
+        await db.prepare('UPDATE users SET main_balance = ?, bonus_balance = ?, locked_balance = ? WHERE id = ?').run(
           nextSellerMain,
+          nextSellerBonus,
           nextSellerLocked,
           sellerId
         );
@@ -3754,8 +3768,8 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
         const paymentSnapshot = sellerPm ? JSON.stringify(sellerPm) : null;
 
         await db.prepare(`
-          INSERT INTO p2p_orders (id, offer_id, buyer_id, seller_id, amount_vusd, fee_usd, fiat_total, fiat_currency, payment_method, seller_payment_snapshot, status, expires_at, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ESCROW_LOCKED', ?, ?, ?)
+          INSERT INTO p2p_orders (id, offer_id, buyer_id, seller_id, amount_vusd, fee_usd, escrow_from_main, escrow_from_bonus, fiat_total, fiat_currency, payment_method, seller_payment_snapshot, status, expires_at, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ESCROW_LOCKED', ?, ?, ?)
         `).run(
           orderId,
           offer.id,
@@ -3763,12 +3777,31 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
           sellerId,
           amt,
           p2pFee,
+          alloc.fromMain,
+          alloc.fromBonus,
           fiatTotal,
           fiatCurrency,
           chosenMethod,
           paymentSnapshot,
           expiresAt,
           now,
+          now
+        );
+
+        await db.prepare(`
+          INSERT INTO escrow_positions (id, order_id, seller_id, buyer_id, from_main_usd, from_bonus_usd, fee_usd, total_locked_usd, status, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'LOCKED', ?, ?)
+          ON CONFLICT(order_id) DO NOTHING
+        `).run(generateId('ESC'), orderId, sellerId, buyerId, alloc.fromMain, alloc.fromBonus, p2pFee, escrowTotal, now, now);
+
+        await db.prepare(`
+          INSERT INTO p2p_order_events (id, order_id, actor_id, actor_role, event_type, note, created_at)
+          VALUES (?, ?, ?, 'BUYER', 'ESCROW_LOCKED', ?, ?)
+        `).run(
+          generateId('PEV'),
+          orderId,
+          buyerId,
+          `Locked $${escrowTotal.toFixed(2)} (Main: $${alloc.fromMain.toFixed(2)}, Bonus: $${alloc.fromBonus.toFixed(2)})`,
           now
         );
 
@@ -3779,7 +3812,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
           -escrowTotal,
           nextSellerMain,
           orderId,
-          `P2P Escrow locked ($${amt.toFixed(2)} + $${p2pFee.toFixed(2)} P2P fee) for ${orderId}`
+          `P2P Escrow locked ($${amt.toFixed(2)} + $${p2pFee.toFixed(2)} P2P fee; Main $${alloc.fromMain.toFixed(2)}, Bonus $${alloc.fromBonus.toFixed(2)}) for ${orderId}`
         );
 
         const lockMsg = await insertP2PMessage({
@@ -4012,11 +4045,33 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
         await db.prepare('UPDATE users SET locked_balance = ? WHERE id = ?').run(nextSellerLocked, seller.id);
         await db.prepare('UPDATE users SET main_balance = ? WHERE id = ?').run(nextBuyerMain, buyer.id);
 
+        const releaseNow = new Date().toISOString();
         await db.prepare('UPDATE p2p_orders SET status = ?, updated_at = ? WHERE id = ?').run(
           'COMPLETED',
-          new Date().toISOString(),
+          releaseNow,
           order.id
         );
+
+        await db.prepare("UPDATE escrow_positions SET status = 'RELEASED', updated_at = ? WHERE order_id = ?").run(
+          releaseNow,
+          order.id
+        );
+        await db.prepare(`
+          INSERT INTO p2p_order_events (id, order_id, actor_id, actor_role, event_type, note, created_at)
+          VALUES (?, ?, ?, 'SELLER', 'RELEASED', ?, ?)
+        `).run(generateId('PEV'), order.id, userId, `Released $${Number(order.amount_vusd).toFixed(2)} to buyer`, releaseNow);
+
+        await db
+          .prepare(
+            `INSERT INTO merchant_stats (user_id, total_orders, completed_orders, total_volume_usd, updated_at)
+             VALUES (?, 1, 1, ?, ?)
+             ON CONFLICT(user_id) DO UPDATE SET
+               total_orders = merchant_stats.total_orders + 1,
+               completed_orders = merchant_stats.completed_orders + 1,
+               total_volume_usd = merchant_stats.total_volume_usd + excluded.total_volume_usd,
+               updated_at = excluded.updated_at`
+          )
+          .run(seller.id, Number(order.amount_vusd || 0), releaseNow);
 
         await appendLedger(
           buyer.id,
@@ -4163,14 +4218,28 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
         const actor = (await db.prepare('SELECT full_name FROM users WHERE id = ?').get(userId)) as { full_name: string };
         const p2pFee = Number(order.fee_usd || 0);
         const totalLockedForOrder = Number((order.amount_vusd + p2pFee).toFixed(2));
-        const nextSellerLocked = Math.max(0, Number((seller.locked_balance - totalLockedForOrder).toFixed(2)));
-        const nextSellerMain = Number((seller.main_balance + totalLockedForOrder).toFixed(2));
+        const refundFromBonus = Math.min(totalLockedForOrder, Math.max(0, Number(order.escrow_from_bonus || 0)));
+        const refundFromMain = Number((totalLockedForOrder - refundFromBonus).toFixed(2));
+        const nextSellerLocked = Math.max(0, Number((Number(seller.locked_balance || 0) - totalLockedForOrder).toFixed(2)));
+        const nextSellerMain = Number((Number(seller.main_balance || 0) + refundFromMain).toFixed(2));
+        const nextSellerBonus = Number((Number(seller.bonus_balance || 0) + refundFromBonus).toFixed(2));
+        const cancelNow = new Date().toISOString();
 
-        await db.prepare('UPDATE users SET main_balance = ?, locked_balance = ? WHERE id = ?').run(
+        await db.prepare('UPDATE users SET main_balance = ?, bonus_balance = ?, locked_balance = ? WHERE id = ?').run(
           nextSellerMain,
+          nextSellerBonus,
           nextSellerLocked,
           seller.id
         );
+
+        await db.prepare("UPDATE escrow_positions SET status = 'REFUNDED', updated_at = ? WHERE order_id = ?").run(
+          cancelNow,
+          order.id
+        );
+        await db.prepare(`
+          INSERT INTO p2p_order_events (id, order_id, actor_id, actor_role, event_type, note, created_at)
+          VALUES (?, ?, ?, ?, 'CANCELLED', ?, ?)
+        `).run(generateId('PEV'), order.id, userId, order.buyer_id === userId ? 'BUYER' : 'SELLER', 'Escrow refunded', cancelNow);
 
         if (offer) {
           const restoredAvail = Number((offer.available_amount + order.amount_vusd).toFixed(2));
@@ -4234,9 +4303,26 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
     const actorRole = order.buyer_id === userId ? 'Buyer' : 'Seller';
 
     const result = await db.transaction(async () => {
+      const disputeNow = new Date().toISOString();
       await db.prepare(`
         UPDATE p2p_orders SET status = 'DISPUTED', dispute_reason = ?, dispute_opened_by = ?, updated_at = ? WHERE id = ?
-      `).run(cleanReason, userId, new Date().toISOString(), order.id);
+      `).run(cleanReason, userId, disputeNow, order.id);
+
+      await db.prepare("UPDATE escrow_positions SET status = 'FROZEN', updated_at = ? WHERE order_id = ?").run(
+        disputeNow,
+        order.id
+      );
+
+      await db.prepare(`
+        INSERT INTO disputes (id, order_id, opened_by, reason, status, created_at)
+        VALUES (?, ?, ?, ?, 'OPEN', ?)
+        ON CONFLICT(order_id) DO NOTHING
+      `).run(generateId('DSP'), order.id, userId, cleanReason, disputeNow);
+
+      await db.prepare(`
+        INSERT INTO p2p_order_events (id, order_id, actor_id, actor_role, event_type, note, created_at)
+        VALUES (?, ?, ?, ?, 'DISPUTED', ?, ?)
+      `).run(generateId('PEV'), order.id, userId, actorRole.toUpperCase(), cleanReason, disputeNow);
 
       const disputeMsg = await insertP2PMessage({
         orderId: order.id,
@@ -4276,6 +4362,150 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
     }
 
     res.json({ order: result.order, message: result.message });
+  }));
+
+  // Phase 4/5: Structured dispute evidence submission
+  app.post('/api/p2p/disputes/:orderId/evidence', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    const order = (await db.prepare('SELECT id, buyer_id, seller_id, status FROM p2p_orders WHERE id = ?').get(req.params.orderId)) as any;
+    if (!order || (order.buyer_id !== userId && order.seller_id !== userId && req.auth!.role !== 'ADMIN')) {
+      res.status(403).json({ error: 'Not authorized for this dispute' });
+      return;
+    }
+    const dispute = (await db.prepare('SELECT id, status FROM disputes WHERE order_id = ?').get(order.id)) as any;
+    if (!dispute) {
+      res.status(404).json({ error: 'Dispute record not found for this order' });
+      return;
+    }
+    const cleanNote = String(req.body?.note || '').trim().slice(0, 600);
+    const attachment = req.body?.attachment_data ? String(req.body.attachment_data) : null;
+    if (!cleanNote && !attachment) {
+      res.status(400).json({ error: 'Provide an evidence note or image attachment' });
+      return;
+    }
+    const storedAttachment =
+      attachment && (RASTER_IMAGE_DATA_URL_RE.test(attachment) || /^https?:\/\//i.test(attachment))
+        ? await uploadImageAsset(attachment, 'p2p', userId)
+        : null;
+    const id = generateId('DEV');
+    const now = new Date().toISOString();
+    await db
+      .prepare(
+        `INSERT INTO dispute_evidence (id, dispute_id, submitted_by, note, attachment_data, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+      .run(id, dispute.id, userId, cleanNote, storedAttachment, now);
+    res.status(201).json({ id, dispute_id: dispute.id, note: cleanNote, attachment_data: storedAttachment, created_at: now });
+  }));
+
+  // Phase 4: Merchant performance statistics
+  app.get('/api/p2p/merchants/:userId/stats', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const targetId = req.params.userId;
+    const row = (await db.prepare('SELECT * FROM merchant_stats WHERE user_id = ?').get(targetId)) as any;
+    const userRow = (await db
+      .prepare('SELECT id, full_name, kyc_status, is_verified_merchant FROM users WHERE id = ?')
+      .get(targetId)) as any;
+    if (!userRow) {
+      res.status(404).json({ error: 'Merchant not found' });
+      return;
+    }
+    const total = Number(row?.total_orders || 0);
+    const completed = Number(row?.completed_orders || 0);
+    res.json({
+      merchant: {
+        user_id: userRow.id,
+        full_name: userRow.full_name,
+        kyc_status: userRow.kyc_status,
+        is_verified_merchant: Boolean(userRow.is_verified_merchant),
+      },
+      stats: {
+        total_orders: total,
+        completed_orders: completed,
+        cancelled_orders: Number(row?.cancelled_orders || 0),
+        disputed_orders: Number(row?.disputed_orders || 0),
+        total_volume_usd: Number(row?.total_volume_usd || 0),
+        completion_rate_pct: total > 0 ? Number(((completed / total) * 100).toFixed(1)) : 100,
+      },
+    });
+  }));
+
+  // Phase 3: Bonus wallet history for the authenticated user
+  app.get('/api/wallet/bonus-history', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.userId;
+    const userRow = (await db.prepare('SELECT bonus_balance FROM users WHERE id = ?').get(userId)) as
+      | { bonus_balance?: number }
+      | undefined;
+    const rows = await db
+      .prepare('SELECT * FROM bonus_transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT 100')
+      .all(userId);
+    res.json({
+      bonus_balance: Number(userRow?.bonus_balance || 0),
+      transactions: rows,
+    });
+  }));
+
+  // Phase 5: P2P Express offer matching engine (never auto-verifies fiat payment)
+  app.post('/api/p2p/express/match', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
+    const side = String(req.body?.side || 'BUY').toUpperCase();
+    const amountUsdt = Number(req.body?.amount_usdt || 0);
+    const fiatCurrency = String(req.body?.fiat_currency || 'BDT').trim().toUpperCase();
+    const paymentMethod = String(req.body?.payment_method || '').trim().toLowerCase();
+
+    if (!['BUY', 'SELL'].includes(side)) {
+      res.status(400).json({ error: 'side must be BUY or SELL' });
+      return;
+    }
+    if (!Number.isFinite(amountUsdt) || amountUsdt <= 0) {
+      res.status(400).json({ error: 'amount_usdt must be a positive number' });
+      return;
+    }
+
+    // If user wants to BUY USDT, match against active SELL offers (and vice versa).
+    const offerSide = side === 'BUY' ? 'SELL' : 'BUY';
+    const candidates = (await db
+      .prepare(
+        `SELECT o.*, u.full_name AS creator_name, u.is_verified_merchant,
+                COALESCE(ms.completed_orders, 0) AS completed_orders,
+                COALESCE(ms.total_orders, 0) AS total_orders
+         FROM p2p_offers o
+         JOIN users u ON u.id = o.creator_id
+         LEFT JOIN merchant_stats ms ON ms.user_id = o.creator_id
+         WHERE o.status = 'ACTIVE'
+           AND o.side = ?
+           AND UPPER(o.fiat_currency) = ?
+           AND o.available_amount >= ?
+           AND o.min_limit <= ?
+           AND o.max_limit >= ?
+           AND o.creator_id <> ?`
+      )
+      .all(offerSide, fiatCurrency, amountUsdt, amountUsdt, amountUsdt, req.auth!.userId)) as any[];
+
+    const filtered = paymentMethod
+      ? candidates.filter((o) => String(o.payment_method || '').toLowerCase().includes(paymentMethod))
+      : candidates;
+
+    const ranked = filtered.sort((a, b) => {
+      // Best price first (lowest for BUY, highest for SELL), then verified merchant, then completions.
+      const priceDiff =
+        side === 'BUY' ? Number(a.rate_usd) - Number(b.rate_usd) : Number(b.rate_usd) - Number(a.rate_usd);
+      if (priceDiff !== 0) return priceDiff;
+      const verDiff = Number(b.is_verified_merchant || 0) - Number(a.is_verified_merchant || 0);
+      if (verDiff !== 0) return verDiff;
+      return Number(b.completed_orders || 0) - Number(a.completed_orders || 0);
+    });
+
+    const best = ranked[0] || null;
+    res.json({
+      matched: Boolean(best),
+      offer: best
+        ? {
+            ...best,
+            estimated_fiat_total: Number((amountUsdt * Number(best.rate_usd || 0)).toFixed(2)),
+          }
+        : null,
+      alternatives: ranked.slice(1, 5),
+      notice: 'Express matching selects the best active offer. Always confirm actual fiat receipt before releasing escrow.',
+    });
   }));
 
   app.get('/api/p2p/orders/:id/messages', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
