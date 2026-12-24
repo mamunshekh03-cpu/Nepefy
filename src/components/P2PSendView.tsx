@@ -590,7 +590,6 @@ const CurrencyIcon: React.FC<{ code: string; size?: 'sm' | 'md' }> = ({ code, si
 interface MarketCurrencySelectProps {
   value: string;
   onChange: (value: string) => void;
-  pinnedCode?: string;
   className?: string;
   buttonClassName?: string;
   align?: 'left' | 'right';
@@ -600,7 +599,6 @@ interface MarketCurrencySelectProps {
 const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
   value,
   onChange,
-  pinnedCode,
   className = '',
   buttonClassName = '',
   align = 'right',
@@ -649,22 +647,14 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
   }, [open, align]);
 
   const orderedItems = useMemo(() => {
-    const alphabetical = [...MARKET_CURRENCY_ITEMS].sort((a, b) => {
+    return [...MARKET_CURRENCY_ITEMS].sort((a, b) => {
       const aSentinel = a.code === ALL_CURRENCIES_VALUE;
       const bSentinel = b.code === ALL_CURRENCIES_VALUE;
       if (aSentinel) return 1;
       if (bSentinel) return -1;
       return a.label.localeCompare(b.label);
     });
-    if (pinnedCode) {
-      const pinnedIndex = alphabetical.findIndex((item) => item.code === pinnedCode);
-      if (pinnedIndex > 0) {
-        const [pinned] = alphabetical.splice(pinnedIndex, 1);
-        alphabetical.unshift(pinned);
-      }
-    }
-    return alphabetical;
-  }, [pinnedCode]);
+  }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
   const filteredItems = useMemo(
@@ -1747,7 +1737,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               <MarketCurrencySelect
                 value={filterCurrency}
                 onChange={setFilterCurrency}
-                pinnedCode={accountCurrency}
                 align="right"
                 className="shrink-0"
                 buttonClassName="h-9 shrink-0 rounded-md px-1 text-[13px] leading-[18px] font-semibold text-on-surface"
@@ -2534,7 +2523,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               <MarketCurrencySelect
                 value={filterCurrency}
                 onChange={setFilterCurrency}
-                pinnedCode={accountCurrency}
                 align="left"
                 className="min-w-0 sm:col-span-2"
                 buttonClassName="w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2.5 text-xs font-medium text-on-surface hover:border-primary/60"
