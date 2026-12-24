@@ -1863,11 +1863,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               />
             </div>
 
-            <div className="col-span-2 xl:col-span-3">
-              <div className="flex items-center justify-between mb-1">
+            <div className="col-span-2 xl:col-span-1">
+              <div className="flex items-center justify-between gap-2 mb-1">
                 <label className="block text-xs font-medium text-[#D3C5AC]">Payment Methods</label>
-                <span className="text-[11px] font-semibold text-[#F0B90B]">
-                  {offerPaymentAccounts.length} selected · add multiple with account numbers
+                <span className="text-[11px] font-semibold text-[#F0B90B] whitespace-nowrap">
+                  {offerPaymentAccounts.length} selected · add multiple
                 </span>
               </div>
               <div className="relative" ref={offerMethodsRef}>
@@ -1948,94 +1948,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   </div>
                 )}
               </div>
-
-              {offerPaymentAccounts.length > 0 && (
-                <div className="mt-2.5 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
-                  {offerPaymentAccounts.map((account) => {
-                    const meta = getOfferPaymentFieldMeta(account.method);
-                    const dotColor = PAYMENT_ACCENT_COLOR[account.method] || '#9B8F79';
-                    return (
-                      <div
-                        key={account.method}
-                        className="rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5 space-y-2"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E2E2EA]">
-                            <span
-                              className="w-[3px] h-3 rounded-full shrink-0"
-                              style={{ backgroundColor: dotColor }}
-                              aria-hidden="true"
-                            />
-                            {account.method}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => toggleOfferMethod(account.method)}
-                            aria-label={`Remove ${account.method}`}
-                            className="p-1 -mr-1 text-[#9B8F79] hover:text-[#ff3b3b] rounded transition-colors"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <div>
-                            <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
-                              Account Type
-                            </label>
-                            <SelectDropdown
-                              value={account.account_type}
-                              onChange={(val) =>
-                                updateOfferPaymentAccount(account.method, { account_type: val })
-                              }
-                              options={OFFER_ACCOUNT_TYPE_OPTIONS.map((opt) => ({
-                                value: opt.value,
-                                label: opt.label,
-                              }))}
-                              buttonClassName="w-full h-8 px-2.5 text-xs bg-[#171717] border border-[#262626] rounded-lg hover:border-[#4A4D55] text-[#E2E2EA]"
-                              menuClassName="w-full"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
-                              {meta.numberTitle}
-                            </label>
-                            <input
-                              type="text"
-                              required={offerSide === 'SELL'}
-                              value={account.account_number}
-                              onChange={(e) =>
-                                updateOfferPaymentAccount(account.method, { account_number: e.target.value })
-                              }
-                              placeholder={meta.numberPlaceholder}
-                              className="w-full h-8 px-2.5 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
-                            />
-                          </div>
-                          {meta.showDetails && (
-                            <div className="sm:col-span-2">
-                              <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
-                                {meta.detailsTitle}
-                              </label>
-                              <input
-                                type="text"
-                                required={offerSide === 'SELL' && meta.detailsRequired}
-                                value={account.extra_details}
-                                onChange={(e) =>
-                                  updateOfferPaymentAccount(account.method, { extra_details: e.target.value })
-                                }
-                                placeholder={meta.detailsPlaceholder}
-                                className="w-full h-8 px-2.5 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
             </div>
 
-            <div className="col-span-2 xl:col-span-3">
+            <div className="col-span-2 xl:col-span-2">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <label className="block text-xs font-medium text-[#D3C5AC]">Settlement Terms</label>
                 <span
@@ -2057,6 +1972,91 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 className="w-full min-h-[80px] px-3 py-2 text-xs leading-relaxed bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B] resize-none overflow-hidden"
               />
             </div>
+
+            {offerPaymentAccounts.length > 0 && (
+              <div className="col-span-2 xl:col-span-3 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+                {offerPaymentAccounts.map((account) => {
+                  const meta = getOfferPaymentFieldMeta(account.method);
+                  const dotColor = PAYMENT_ACCENT_COLOR[account.method] || '#9B8F79';
+                  return (
+                    <div
+                      key={account.method}
+                      className="rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E2E2EA]">
+                          <span
+                            className="w-[3px] h-3 rounded-full shrink-0"
+                            style={{ backgroundColor: dotColor }}
+                            aria-hidden="true"
+                          />
+                          {account.method}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => toggleOfferMethod(account.method)}
+                          aria-label={`Remove ${account.method}`}
+                          className="p-1 -mr-1 text-[#9B8F79] hover:text-[#ff3b3b] rounded transition-colors"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
+                            Account Type
+                          </label>
+                          <SelectDropdown
+                            value={account.account_type}
+                            onChange={(val) =>
+                              updateOfferPaymentAccount(account.method, { account_type: val })
+                            }
+                            options={OFFER_ACCOUNT_TYPE_OPTIONS.map((opt) => ({
+                              value: opt.value,
+                              label: opt.label,
+                            }))}
+                            buttonClassName="w-full h-8 px-2.5 text-xs bg-[#171717] border border-[#262626] rounded-lg hover:border-[#4A4D55] text-[#E2E2EA]"
+                            menuClassName="w-full"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
+                            {meta.numberTitle}
+                          </label>
+                          <input
+                            type="text"
+                            required={offerSide === 'SELL'}
+                            value={account.account_number}
+                            onChange={(e) =>
+                              updateOfferPaymentAccount(account.method, { account_number: e.target.value })
+                            }
+                            placeholder={meta.numberPlaceholder}
+                            className="w-full h-8 px-2.5 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                          />
+                        </div>
+                        {meta.showDetails && (
+                          <div className="sm:col-span-2">
+                            <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
+                              {meta.detailsTitle}
+                            </label>
+                            <input
+                              type="text"
+                              required={offerSide === 'SELL' && meta.detailsRequired}
+                              value={account.extra_details}
+                              onChange={(e) =>
+                                updateOfferPaymentAccount(account.method, { extra_details: e.target.value })
+                              }
+                              placeholder={meta.detailsPlaceholder}
+                              className="w-full h-8 px-2.5 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="col-span-2 xl:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
               <span className="text-xs text-[#9B8F79]">
