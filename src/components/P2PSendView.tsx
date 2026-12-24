@@ -2739,10 +2739,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               </span>
                             </div>
                             <div className="flex items-center gap-3">
-                              <span className="flex items-center gap-1.5">
+                              <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                                 <span className="text-on-surface-variant">Min</span>
                                 <span className="font-medium text-on-surface tabular-nums">
                                   {formatUsd(effectiveMin)} USDT
+                                </span>
+                                <span className="text-[11px] text-primary/90 tabular-nums">
+                                  ({priceSymbol}
+                                  {formatFiatRate(effectiveMin * pricePerUsdt, priceCur)} {priceCur})
                                 </span>
                               </span>
                             </div>
@@ -2950,6 +2954,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             </div>
                             <div className="text-xs leading-4 text-on-surface-variant">
                               Min {formatUsd(effectiveMin)} USDT
+                            </div>
+                            <div className="text-[11px] leading-4 text-primary/90">
+                              Min {priceSymbol}
+                              {formatFiatRate(effectiveMin * pricePerUsdt, priceCur)} {priceCur}
                             </div>
                           </td>
 
