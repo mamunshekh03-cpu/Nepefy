@@ -1762,6 +1762,7 @@ export default function App() {
                     { key: 'rewards', label: 'Jackpot', icon: Trophy },
                     { key: 'referrals', label: 'Referrals', icon: Gift },
                     { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
+                    { key: 'history', label: 'History', icon: History },
                   ] as const
                 ).map((item) => {
                   const isActive = activeTab === item.key;
