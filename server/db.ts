@@ -2029,7 +2029,7 @@ async function ensureCorePlatformBootstrap(): Promise<void> {
 
 export async function appendLedger(
   userId: string,
-  walletType: 'MAIN' | 'CLAIMABLE',
+  walletType: 'MAIN' | 'CLAIMABLE' | 'BONUS',
   txType: string,
   amount: number,
   balanceAfter: number,

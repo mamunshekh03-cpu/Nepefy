@@ -15,6 +15,12 @@ import { buildOtpAuthUrl, generateBase32Secret, verifyTotpCode } from './server/
 import { ensureStorageBucketPrivate, isSupabaseStorageConfigured, signStoredAssetsDeep, uploadImageAsset } from './server/storage.ts';
 import { isEmailProviderConfigured, sendOtpEmail } from './server/email.ts';
 import {
+  allocateP2PFunds,
+  computeDepositBonus,
+  isLedgerBalanced,
+  type DoubleEntryLine,
+} from './server/p2pBonusMath.ts';
+import {
   initMarketEngine,
   getMarketSnapshot,
   refreshLiveQuotes,
@@ -97,6 +103,11 @@ export interface PlatformSettingsConfig {
   spotMakerFeePct: number;
   spotTakerFeePct: number;
   stakingEmergencyPenaltyRate: number;
+  depositBonusEnabled: boolean;
+  depositBonusPct: number;
+  depositBonusMinUsd: number;
+  depositBonusMaxUsd: number;
+  directWithdrawEnabled: boolean;
   maintenanceMode: boolean;
   maintenanceMessage: string;
   androidApkUrl: string;
@@ -206,6 +217,11 @@ async function getPlatformSettings(): Promise<PlatformSettingsConfig> {
     spotMakerFeePct: Math.min(5, num('spot_maker_fee_pct', 0.02)),
     spotTakerFeePct: Math.min(5, num('spot_taker_fee_pct', 0.03)),
     stakingEmergencyPenaltyRate: Math.min(0.25, num('staking_emergency_penalty_rate', 0.005)),
+    depositBonusEnabled: map.get('deposit_bonus_enabled') !== '0',
+    depositBonusPct: Math.min(100, num('deposit_bonus_pct', 5)),
+    depositBonusMinUsd: num('deposit_bonus_min_usd', 10),
+    depositBonusMaxUsd: num('deposit_bonus_max_usd', 0),
+    directWithdrawEnabled: map.get('direct_withdraw_enabled') === '1',
     maintenanceMode: map.get('maintenance_mode') === '1',
     maintenanceMessage:
       map.get('maintenance_message') || 'Scheduled exchange maintenance is in progress. Please check back shortly.',
@@ -3014,7 +3030,9 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
   }));
 
   app.post('/api/deposits', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
-    const { amount, gateway, trx_id, screenshot_data } = req.body || {};
+    const { amount, gateway, trx_id, screenshot_data, network, deposit_address } = req.body || {};
+    const cleanNetwork = String(network || 'INTERNAL').trim().toUpperCase().slice(0, 24) || 'INTERNAL';
+    const cleanAddress = String(deposit_address || '').trim().slice(0, 128);
     const numAmount = Number(amount);
     const settings = await getPlatformSettings();
     if (!Number.isFinite(numAmount) || numAmount < settings.minDepositUsd || numAmount > settings.maxDepositUsd) {
@@ -3068,9 +3086,9 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
     const now = new Date().toISOString();
     try {
       await db.prepare(`
-        INSERT INTO deposit_requests (id, user_id, amount, gateway, trx_id, screenshot_data, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, 'PENDING', ?)
-      `).run(id, req.auth!.userId, Number(numAmount.toFixed(2)), gateway, cleanTrx, storedScreenshot, now);
+        INSERT INTO deposit_requests (id, user_id, amount, gateway, trx_id, screenshot_data, network, deposit_address, status, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)
+      `).run(id, req.auth!.userId, Number(numAmount.toFixed(2)), gateway, cleanTrx, storedScreenshot, cleanNetwork, cleanAddress, now);
     } catch (insertErr: any) {
       const errMsg = String(insertErr?.message || '').toLowerCase();
       if (errMsg.includes('unique') || errMsg.includes('duplicate') || insertErr?.code === '23505') {
@@ -7568,6 +7586,9 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       ['spotMakerFeePct', 'spot_maker_fee_pct', 0, 5],
       ['spotTakerFeePct', 'spot_taker_fee_pct', 0, 5],
       ['stakingEmergencyPenaltyRate', 'staking_emergency_penalty_rate', 0, 0.25],
+      ['depositBonusPct', 'deposit_bonus_pct', 0, 100],
+      ['depositBonusMinUsd', 'deposit_bonus_min_usd', 0, 100000],
+      ['depositBonusMaxUsd', 'deposit_bonus_max_usd', 0, 100000],
     ];
     for (const [prop, dbKey, minVal, maxVal] of numFields) {
       if (body[prop] !== undefined) {
@@ -7578,6 +7599,12 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
         }
         updates.push([dbKey, String(parsed)]);
       }
+    }
+    if (body.depositBonusEnabled !== undefined) {
+      updates.push(['deposit_bonus_enabled', body.depositBonusEnabled ? '1' : '0']);
+    }
+    if (body.directWithdrawEnabled !== undefined) {
+      updates.push(['direct_withdraw_enabled', body.directWithdrawEnabled ? '1' : '0']);
     }
     if (body.maintenanceMode !== undefined) {
       updates.push(['maintenance_mode', body.maintenanceMode ? '1' : '0']);
@@ -8273,19 +8300,30 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
 
   app.post('/api/admin/deposits/:id/review', requireAdmin, ah(async (req: AuthenticatedRequest, res) => {
     const { decision, admin_note } = req.body || {};
-    if (!['APPROVE', 'REJECT'].includes(decision)) {
-      res.status(400).json({ error: 'Decision must be APPROVE or REJECT' });
+    if (!['APPROVE', 'REJECT', 'UNDER_REVIEW', 'HOLD'].includes(decision)) {
+      res.status(400).json({ error: 'Decision must be APPROVE, REJECT, UNDER_REVIEW, or HOLD' });
       return;
     }
+
+    const settings = await getPlatformSettings();
+    let awardedBonusAmount = 0;
 
     try {
       const updated = await db.transaction(async () => {
         const dep = (await db.prepare('SELECT * FROM deposit_requests WHERE id = ?').get(req.params.id)) as any;
         if (!dep) throw new Error('Deposit request not found');
-        if (dep.status !== 'PENDING') throw new Error('Deposit already reviewed');
+        if (!['PENDING', 'UNDER_REVIEW', 'ON_HOLD'].includes(String(dep.status || ''))) {
+          throw new Error('Deposit already reviewed');
+        }
 
         const now = new Date().toISOString();
-        const status = decision === 'APPROVE' ? 'APPROVED' : 'REJECTED';
+        const statusMap: Record<string, string> = {
+          APPROVE: 'APPROVED',
+          REJECT: 'REJECTED',
+          UNDER_REVIEW: 'UNDER_REVIEW',
+          HOLD: 'ON_HOLD',
+        };
+        const status = statusMap[decision];
 
         await db.prepare(`
           UPDATE deposit_requests SET status = ?, admin_note = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?
@@ -8293,11 +8331,63 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
 
         if (decision === 'APPROVE') {
           const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(dep.user_id)) as any;
-          const nextMain = Number((user.main_balance + dep.amount).toFixed(2));
-          await db.prepare('UPDATE users SET main_balance = ?, first_deposit_rewarded = 1 WHERE id = ?').run(
-            nextMain,
-            user.id
-          );
+          const nextMain = Number((Number(user.main_balance || 0) + Number(dep.amount || 0)).toFixed(2));
+          let nextBonus = Number(user.bonus_balance || 0);
+
+          // Check duplicate bonus credit using deposit_id
+          const existingBonus = await db
+            .prepare('SELECT id FROM bonus_transactions WHERE deposit_id = ?')
+            .get(dep.id);
+
+          const bonusCalc = computeDepositBonus({
+            depositAmountUsd: Number(dep.amount || 0),
+            enabled: settings.depositBonusEnabled,
+            bonusPct: settings.depositBonusPct,
+            minDepositUsd: settings.depositBonusMinUsd,
+            maxBonusUsd: settings.depositBonusMaxUsd,
+            alreadyClaimed: Boolean(existingBonus),
+          });
+
+          if (bonusCalc.eligible && bonusCalc.bonusAmount > 0) {
+            awardedBonusAmount = bonusCalc.bonusAmount;
+            nextBonus = Number((nextBonus + bonusCalc.bonusAmount).toFixed(2));
+            await db
+              .prepare(
+                'UPDATE users SET main_balance = ?, bonus_balance = ?, first_deposit_rewarded = 1 WHERE id = ?'
+              )
+              .run(nextMain, nextBonus, user.id);
+
+            await db
+              .prepare(
+                `INSERT INTO bonus_transactions (id, user_id, deposit_id, tx_type, deposit_amount_usd, bonus_pct, amount_usd, balance_after, funding_source, description, created_at)
+                 VALUES (?, ?, ?, 'DEPOSIT_BONUS', ?, ?, ?, ?, 'PROMO_RESERVE', ?, ?)`
+              )
+              .run(
+                generateId('BON'),
+                user.id,
+                dep.id,
+                Number(dep.amount || 0),
+                bonusCalc.bonusPct,
+                bonusCalc.bonusAmount,
+                nextBonus,
+                `${bonusCalc.bonusPct}% Deposit Bonus for ${dep.id}`,
+                now
+              );
+
+            await appendLedger(
+              user.id,
+              'BONUS',
+              'DEPOSIT_BONUS',
+              bonusCalc.bonusAmount,
+              nextBonus,
+              dep.id,
+              `Auto ${bonusCalc.bonusPct}% Deposit Bonus on ${dep.gateway} deposit (${dep.trx_id})`
+            );
+          } else {
+            await db
+              .prepare('UPDATE users SET main_balance = ?, first_deposit_rewarded = 1 WHERE id = ?')
+              .run(nextMain, user.id);
+          }
 
           await appendLedger(
             user.id,
@@ -8309,30 +8399,81 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
             `Approved ${dep.gateway} deposit (TrxID: ${dep.trx_id})`
           );
 
+          // Balanced double-entry ledger transaction for deposit (+ optional bonus)
+          const txId = generateId('LTX');
+          const entryLines: DoubleEntryLine[] = [
+            { account: 'PLATFORM_TREASURY', direction: 'DEBIT', amountUsd: Number(dep.amount) },
+            { account: 'USER_MAIN', direction: 'CREDIT', amountUsd: Number(dep.amount) },
+          ];
+          if (awardedBonusAmount > 0) {
+            entryLines.push(
+              { account: 'PROMO_RESERVE', direction: 'DEBIT', amountUsd: awardedBonusAmount },
+              { account: 'USER_BONUS', direction: 'CREDIT', amountUsd: awardedBonusAmount }
+            );
+          }
+          if (isLedgerBalanced(entryLines)) {
+            await db
+              .prepare(
+                `INSERT INTO ledger_transactions (id, idempotency_key, tx_type, reference_id, description, created_by, created_at)
+                 VALUES (?, ?, 'DEPOSIT_APPROVAL', ?, ?, ?, ?)`
+              )
+              .run(
+                txId,
+                `DEP_APPROVE:${dep.id}`,
+                dep.id,
+                `Deposit ${dep.id} approved${awardedBonusAmount > 0 ? ` + ${awardedBonusAmount} bonus` : ''}`,
+                req.auth!.userId,
+                now
+              );
+            for (const line of entryLines) {
+              await db
+                .prepare(
+                  `INSERT INTO ledger_entries (id, transaction_id, user_id, account_code, direction, amount_usd, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)`
+                )
+                .run(generateId('LEN'), txId, user.id, line.account, line.direction, line.amountUsd, now);
+            }
+          }
+
           // Evaluate referral bonus when referred user balance reaches $500.00 & referrer has 10+ verified signups
           if (user.referred_by) {
             await syncReferralRewardsForReferrer(user.referred_by);
           }
         }
 
+        await recordAdminAuditLog({
+          req,
+          actionType: `DEPOSIT_${status}`,
+          targetType: 'deposit_request',
+          targetId: dep.id,
+          summary: `Deposit ${dep.id} ($${Number(dep.amount).toFixed(2)}) marked ${status}${awardedBonusAmount > 0 ? ` (+$${awardedBonusAmount.toFixed(2)} bonus)` : ''}`,
+        });
+
         return await db.prepare('SELECT * FROM deposit_requests WHERE id = ?').get(dep.id);
       })();
 
       const depRow = updated as any;
-      if (depRow) {
+      if (depRow && (decision === 'APPROVE' || decision === 'REJECT' || decision === 'HOLD')) {
         await createUserNotification({
           userId: depRow.user_id,
           category: 'FUNDING',
-          title: decision === 'APPROVE' ? 'Deposit Approved' : 'Deposit Rejected',
+          title:
+            decision === 'APPROVE'
+              ? 'Deposit Approved'
+              : decision === 'HOLD'
+                ? 'Deposit On Hold'
+                : 'Deposit Rejected',
           message:
             decision === 'APPROVE'
-              ? `+$${Number(depRow.amount).toFixed(2)} USDT via ${depRow.gateway} (${depRow.trx_id}) was credited to your Main Balance.`
-              : `Your ${depRow.gateway} deposit of $${Number(depRow.amount).toFixed(2)} (${depRow.trx_id}) was rejected${admin_note ? `: ${admin_note}` : '.'}`,
+              ? `+$${Number(depRow.amount).toFixed(2)} USDT via ${depRow.gateway} (${depRow.trx_id}) was credited to your Main Balance${awardedBonusAmount > 0 ? ` plus +$${awardedBonusAmount.toFixed(2)} USDT bonus!` : '.'}`
+              : decision === 'HOLD'
+                ? `Your ${depRow.gateway} deposit of $${Number(depRow.amount).toFixed(2)} (${depRow.trx_id}) is on hold for verification${admin_note ? `: ${admin_note}` : '.'}`
+                : `Your ${depRow.gateway} deposit of $${Number(depRow.amount).toFixed(2)} (${depRow.trx_id}) was rejected${admin_note ? `: ${admin_note}` : '.'}`,
           linkTab: 'funding',
         });
       }
 
-      res.json({ deposit: updated });
+      res.json({ deposit: updated, bonusAwardedUsd: awardedBonusAmount });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Review failed' });
     }
