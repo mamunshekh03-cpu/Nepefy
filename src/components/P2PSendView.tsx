@@ -713,9 +713,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const [showPostOffer, setShowPostOffer] = useState(false);
   const [offerSide, setOfferSide] = useState<'BUY' | 'SELL'>('SELL');
   const [offerCurrency, setOfferCurrency] = useState(() => getAccountCurrency(user.country));
-  const [offerTotal, setOfferTotal] = useState(() =>
-    String(Number(Number(user.main_balance || 0).toFixed(2)))
+  const walletAvailableUsdt = Number(
+    (Number(user.main_balance || 0) + Number(user.bonus_balance || 0)).toFixed(2)
   );
+  const [offerTotal, setOfferTotal] = useState(() => String(walletAvailableUsdt));
   const [offerMin, setOfferMin] = useState('10');
   const [offerRate, setOfferRate] = useState('130.00');
   const [offerMethods, setOfferMethods] = useState<string[]>(['bKash']);
@@ -1017,7 +1018,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setPostingOffer(true);
     const payload = {
       side: offerSide,
-      total_amount: Number(offerTotal),
+      total_amount: walletAvailableUsdt,
       min_limit: Number(offerMin),
       rate_usd: Number(offerRate),
       fiat_currency: offerCurrency,
@@ -1062,7 +1063,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setOfferSide(offer.side);
     setOfferCurrency(String(offer.fiat_currency || 'USD').toUpperCase());
     // Preserve the offer's actual total_amount when editing (especially important for BUY ads or partially filled ads).
-    setOfferTotal(String(Number(Number(offer.total_amount || 0).toFixed(2))));
+    setOfferTotal(String(walletAvailableUsdt));
     setOfferMin(String(Number(offer.min_limit)));
     setOfferRate(String(Number(offer.rate_usd)));
     setOfferMethods(parseOfferMethods(offer.payment_method));
@@ -1309,7 +1310,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 cancelOfferForm();
               } else {
                 setEditingOfferId(null);
-                setOfferTotal(String(Math.max(10, Number(Number(user.main_balance || 0).toFixed(2)))));
+                setOfferTotal(String(walletAvailableUsdt));
                 setShowPostOffer(true);
               }
               setNotice(null);
@@ -1557,7 +1558,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               </h2>
               <p className="text-xs text-[#9B8F79]">
                 {editingOfferId ? (
-                  'Update your live Buy or Sell USDT advertisement · Total Available, limits, price and terms can be edited'
+                  'Update your live Buy or Sell USDT advertisement · Total Available is synced automatically from your wallet balance'
                 ) : (
                   <>Publish a Buy or Sell USDT offer to the live marketplace · Escrow fee ${formatUsd(p2pFeeUsd)} per filled order</>
                 )}
@@ -1618,24 +1619,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-medium text-[#D3C5AC]">Total Available (USDT)</label>
-                {offerSide === 'SELL' && (
-                  <button
-                    type="button"
-                    onClick={() => setOfferTotal(String(Number(Number(user.main_balance || 0).toFixed(2))))}
-                    className="text-[11px] font-semibold text-[#F0B90B] hover:underline"
-                  >
-                    Max
-                  </button>
-                )}
+                <span className="text-[10px] font-semibold text-[#3FE397]">Wallet Balance</span>
               </div>
               <input
                 type="number"
-                min="10"
-                step="0.01"
-                required
-                value={offerTotal}
-                onChange={(e) => setOfferTotal(e.target.value)}
-                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                readOnly
+                value={walletAvailableUsdt}
+                aria-label="Total Available (USDT) synced from wallet balance"
+                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#0f0f0f] border border-[#262626] text-[#E2E2EA] rounded-lg cursor-not-allowed opacity-90 focus:outline-none"
               />
             </div>
             <div>
