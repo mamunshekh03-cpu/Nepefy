@@ -282,7 +282,7 @@ const lastDbPersistBySymbol = new Map<string, number>();
 // second) and overlays it on the DB rows, so displayed prices move every second
 // like a real trading terminal without writing to the database on every tick.
 const LIVE_QUOTE_TTL_MS = 1000;
-const LIVE_QUOTE_MAX_AGE_MS = 5000;
+const LIVE_QUOTE_MAX_AGE_MS = 15000;
 let liveQuotes = new Map<string, NormalizedTicker>();
 let liveQuotesAt = 0;
 let liveQuoteRefreshInFlight: Promise<void> | null = null;
@@ -295,13 +295,29 @@ export async function refreshLiveQuotes(): Promise<void> {
   if (liveQuoteRefreshInFlight) return liveQuoteRefreshInFlight;
   liveQuoteRefreshInFlight = (async () => {
     try {
-      const pairs = (await db.prepare('SELECT symbol FROM market_pairs').all()) as { symbol: string }[];
+      const pairs = (await db.prepare('SELECT symbol, spread_bps, target_price FROM market_pairs').all()) as Pick<
+        MarketPairRow,
+        'symbol' | 'spread_bps' | 'target_price'
+      >[];
       const symbols = pairs.map((p) => toBinanceSymbol(p.symbol)).filter((s): s is string => Boolean(s));
       if (symbols.length === 0) return;
       const tickers = await fetchTickers24h(symbols, { topUp: false });
       if (!tickers || tickers.length === 0) return;
+      const now = Date.now();
       liveQuotes = new Map(tickers.map((t) => [t.symbol, t]));
-      liveQuotesAt = Date.now();
+      liveQuotesAt = now;
+      // Also record fresh ticks in memory so sparklines and chart fallbacks
+      // advance every second even when the DB cron only runs once a minute.
+      for (const pair of pairs) {
+        if (pair.target_price !== null && pair.target_price > 0) continue;
+        const bSym = toBinanceSymbol(pair.symbol);
+        const t = bSym ? liveQuotes.get(bSym) : undefined;
+        if (!t || !Number.isFinite(t.lastPrice) || t.lastPrice <= 0) continue;
+        const decimals = getPriceDecimals(t.lastPrice);
+        const price = Number(t.lastPrice.toFixed(decimals));
+        const { bid, ask } = computeBidAsk(price, pair.spread_bps ?? 15);
+        appendPricePoint(pair.symbol, { time: now, price, bid, ask });
+      }
     } catch {
       // Best effort: keep the last quotes (or the DB rows) if upstream fails.
     } finally {
@@ -893,7 +909,9 @@ export async function getMarketSnapshot() {
   return pairs.map((pair) => {
     // Overlay the per-second quote cache (Worker deployments) so the UI ticks
     // even though market_pairs itself is only written once a minute by cron.
-    const quote = getLiveQuote(pair.symbol);
+    // Never override pairs with an active admin target_price.
+    const hasAdminTarget = pair.target_price !== null && pair.target_price > 0;
+    const quote = hasAdminTarget ? null : getLiveQuote(pair.symbol);
     const basePrice = quote && Number.isFinite(quote.lastPrice) && quote.lastPrice > 0 ? quote.lastPrice : pair.current_price;
     const decimals = getPriceDecimals(basePrice);
     const displayPrice = Number(basePrice.toFixed(decimals));

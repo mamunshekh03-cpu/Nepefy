@@ -4449,6 +4449,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
         usdtBdtRateCache = { ...usdtBdtRateCache, fetchedAt: now };
       }
     }
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     res.json({
       pair: 'USDT/BDT',
       rate: usdtBdtRateCache.rate,
@@ -4460,6 +4461,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
   }));
 
   app.get('/api/markets', ah(async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     // Refresh the in-isolate quote cache (≤1/s) so Worker deployments show
     // per-second prices instead of waiting for the once-a-minute cron write.
     await refreshLiveQuotes().catch(() => {});
@@ -4467,6 +4469,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
   }));
 
   app.get('/api/markets/klines', ah(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const symbol = String(req.query.symbol || 'BTC/USDT');
     const interval = String(req.query.interval || '30m');
     const limit = Number(req.query.limit || 40);
@@ -4475,6 +4478,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
   }));
 
   app.get('/api/markets/book', ah(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const symbol = String(req.query.symbol || 'BTC/USDT');
     const data = await fetchLiveOrderBookAndTrades(symbol);
     res.json({ symbol, ...data });

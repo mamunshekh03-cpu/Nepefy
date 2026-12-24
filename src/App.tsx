@@ -33,7 +33,7 @@ import {
   QrCode,
   Info,
 } from 'lucide-react';
-import { apiFetch, formatUsd, getStoredToken, setStoredToken, syncAndroidBackgroundAlerts } from './lib/api';
+import { apiFetch, formatUsd, getPriceDecimals, getStoredToken, setStoredToken, syncAndroidBackgroundAlerts } from './lib/api';
 import { getInstalledAppVersion, isInstalledAndroidApp } from './lib/appVersion';
 import { formatFiatAmount } from './lib/currencies';
 import type { CoinHolding, LedgerEntry, MarketPair, P2POrder, PlatformSettings, SupportLiveSignal, UserNotification, UserProfile } from './types';
@@ -297,6 +297,7 @@ export default function App() {
 
   const wsRef = useRef<WebSocket | null>(null);
   const latestMarketTimestampRef = useRef(0);
+  const lastDirectTickAtRef = useRef(0);
   const desktopUserMenuRef = useRef<HTMLDivElement | null>(null);
   const currentUserIdRef = useRef<string | null>(null);
   const knownNotificationIdsRef = useRef<Set<string> | null>(null);
@@ -482,16 +483,25 @@ export default function App() {
       const timestamp = Date.parse(pair.updated_at);
       return Number.isFinite(timestamp) ? Math.max(latest, timestamp) : latest;
     }, 0);
-    if (latestTimestamp < latestMarketTimestampRef.current) return;
-    latestMarketTimestampRef.current = latestTimestamp;
+    if (latestTimestamp > latestMarketTimestampRef.current) {
+      latestMarketTimestampRef.current = latestTimestamp;
+    }
     setMarkets((previous) => {
       if (previous.length === 0) return pairs;
       const previousBySymbol = new Map(previous.map((pair) => [pair.symbol, pair]));
       return pairs.map((pair) => {
         const old = previousBySymbol.get(pair.symbol);
+        if (!old) return pair;
+        const nextTs = Date.parse(pair.updated_at);
+        const oldTs = Date.parse(old.updated_at);
+        // Merge per pair so a cold Worker isolate returning older DB rows never
+        // overwrites a newer real-time tick already delivered for that pair.
+        if (Number.isFinite(oldTs) && (!Number.isFinite(nextTs) || nextTs < oldTs)) {
+          return old;
+        }
         // A snapshot without tick history must not wipe the chart data that an
         // earlier snapshot already delivered.
-        if (old && (pair.history?.length || 0) === 0 && (old.history?.length || 0) > 0) {
+        if ((pair.history?.length || 0) === 0 && (old.history?.length || 0) > 0) {
           return { ...pair, history: old.history };
         }
         return pair;
@@ -501,7 +511,7 @@ export default function App() {
 
   useEffect(() => {
     refreshProfile();
-    apiFetch<{ pairs: MarketPair[] }>('/api/markets')
+    apiFetch<{ pairs: MarketPair[] }>('/api/markets', { cache: 'no-store' })
       .then((res) => applyMarketSnapshot(res.pairs))
       .catch(() => {});
     apiFetch<{ settings: PlatformSettings }>('/api/public/settings')
@@ -552,7 +562,7 @@ export default function App() {
       if (closed || marketPollInFlight) return;
       marketPollInFlight = true;
       try {
-        const res = await apiFetch<{ pairs: MarketPair[] }>('/api/markets');
+        const res = await apiFetch<{ pairs: MarketPair[] }>('/api/markets', { cache: 'no-store' });
         if (!closed) applyMarketSnapshot(res.pairs);
       } catch {
         // Keep the last good snapshot while the feed reconnects.
@@ -569,9 +579,11 @@ export default function App() {
     const feedWatchdog = setInterval(() => {
       const socketOpen = activeSocket?.readyState === WebSocket.OPEN;
       const frameAge = lastMarketFrameAt > 0 ? Date.now() - lastMarketFrameAt : Infinity;
-      setMarketFeedLive(socketOpen && frameAge < 70000);
+      const directAge = lastDirectTickAtRef.current > 0 ? Date.now() - lastDirectTickAtRef.current : Infinity;
+      const directLive = directAge < 10000;
+      setMarketFeedLive(directLive || (socketOpen && frameAge < 70000));
       if (typeof document !== 'undefined' && document.hidden) return;
-      if (!socketOpen || frameAge > 2000) void pollMarkets();
+      if (!directLive && (!socketOpen || frameAge > 2000)) void pollMarkets();
     }, 2000);
 
     const connect = () => {
@@ -849,7 +861,8 @@ export default function App() {
       };
 
       ws.onerror = () => {
-        if (activeSocket === ws) setMarketFeedLive(false);
+        const directLive = lastDirectTickAtRef.current > 0 && Date.now() - lastDirectTickAtRef.current < 10000;
+        if (activeSocket === ws && !directLive) setMarketFeedLive(false);
         try {
           ws.close();
         } catch {
@@ -862,7 +875,8 @@ export default function App() {
         activeSocket = null;
         if (wsRef.current === ws) wsRef.current = null;
         lastMarketFrameAt = 0;
-        setMarketFeedLive(false);
+        const directLive = lastDirectTickAtRef.current > 0 && Date.now() - lastDirectTickAtRef.current < 10000;
+        if (!directLive) setMarketFeedLive(false);
         if (!closed) {
           reconnectTimer = setTimeout(connect, 2500);
         }
@@ -890,6 +904,160 @@ export default function App() {
       ws?.close();
     };
   }, [applyMarketSnapshot, refreshProfile]);
+
+  // Direct browser WebSocket to Binance public miniTicker stream for true
+  // per-second live prices across Landing Page, Markets, Overview & Spot
+  // without waiting on Cloudflare Worker egress or minute-based crons.
+  // Automatically falls back to backend /ws + /api/markets polling if blocked.
+  useEffect(() => {
+    let closed = false;
+    let binanceWs: WebSocket | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let failCount = 0;
+
+    const connectDirect = () => {
+      if (closed || binanceWs) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
+      let ws: WebSocket;
+      try {
+        ws = new WebSocket('wss://stream.binance.com:9443/ws/!miniTicker@arr');
+      } catch {
+        return;
+      }
+      binanceWs = ws;
+
+      ws.onmessage = (event) => {
+        if (closed) return;
+        let payload: unknown;
+        try {
+          payload = JSON.parse(event.data);
+        } catch {
+          return;
+        }
+        if (!Array.isArray(payload) || payload.length === 0) return;
+
+        const updates = new Map<
+          string,
+          { price: number; open: number; high: number; low: number; quoteVol: number; time: number }
+        >();
+        for (const row of payload) {
+          if (!row || typeof row !== 'object') continue;
+          const r = row as Record<string, unknown>;
+          const rawSym = String(r.s || '').toUpperCase();
+          if (!rawSym.endsWith('USDT')) continue;
+          const price = Number(r.c);
+          if (!Number.isFinite(price) || price <= 0) continue;
+          const open = Number(r.o);
+          const high = Number(r.h);
+          const low = Number(r.l);
+          const quoteVol = Number(r.q);
+          const eventTime = Number(r.E);
+          updates.set(rawSym, {
+            price,
+            open: Number.isFinite(open) && open > 0 ? open : price,
+            high: Number.isFinite(high) && high > 0 ? high : price,
+            low: Number.isFinite(low) && low > 0 ? low : price,
+            quoteVol: Number.isFinite(quoteVol) && quoteVol >= 0 ? quoteVol : 0,
+            time: Number.isFinite(eventTime) && eventTime > 0 ? eventTime : Date.now(),
+          });
+        }
+        if (updates.size === 0) return;
+
+        failCount = 0;
+        const nowMs = Date.now();
+        lastDirectTickAtRef.current = nowMs;
+        if (nowMs > latestMarketTimestampRef.current) {
+          latestMarketTimestampRef.current = nowMs;
+        }
+        setMarketFeedLive(true);
+
+        setMarkets((previous) => {
+          if (previous.length === 0) return previous;
+          let changed = false;
+          const next = previous.map((pair) => {
+            // Respect active admin target_price overrides.
+            if (pair.target_price !== null && pair.target_price > 0) return pair;
+            const bSym = pair.symbol.replace('/', '').toUpperCase();
+            const tick = updates.get(bSym);
+            if (!tick) return pair;
+            const decimals = getPriceDecimals(tick.price);
+            const displayPrice = Number(tick.price.toFixed(decimals));
+            const halfSpread = (Number(pair.spread_bps) || 15) / 20000;
+            const bid = Number((displayPrice * (1 - halfSpread)).toFixed(decimals));
+            const ask = Number((displayPrice * (1 + halfSpread)).toFixed(decimals));
+            const changePct = tick.open > 0 ? Number((((tick.price - tick.open) / tick.open) * 100).toFixed(2)) : pair.change_24h_pct;
+            const high24 = Number(tick.high.toFixed(decimals));
+            const low24 = Number(tick.low.toFixed(decimals));
+            const turnover24 = Number(tick.quoteVol.toFixed(2));
+            const prevHistory = Array.isArray(pair.history) ? pair.history : [];
+            const lastPt = prevHistory[prevHistory.length - 1];
+            let nextHistory = prevHistory;
+            if (!lastPt || nowMs - lastPt.time >= 1000) {
+              nextHistory = [...prevHistory.slice(-29), { time: nowMs, price: displayPrice, bid, ask }];
+            } else if (lastPt.price !== displayPrice) {
+              nextHistory = [
+                ...prevHistory.slice(0, -1),
+                { time: lastPt.time, price: displayPrice, bid, ask },
+              ];
+            }
+            changed = true;
+            return {
+              ...pair,
+              current_price: displayPrice,
+              bid,
+              ask,
+              change_24h_pct: changePct,
+              high_24h: high24,
+              low_24h: low24,
+              turnover_24h: turnover24,
+              updated_at: new Date(nowMs).toISOString(),
+              history: nextHistory,
+            };
+          });
+          return changed ? next : previous;
+        });
+      };
+
+      ws.onerror = () => {
+        try {
+          ws.close();
+        } catch {
+          // handled in onclose
+        }
+      };
+
+      ws.onclose = () => {
+        if (binanceWs !== ws) return;
+        binanceWs = null;
+        if (closed) return;
+        failCount += 1;
+        const delay = Math.min(30000, 2000 * Math.pow(2, Math.min(failCount - 1, 4)));
+        reconnectTimer = setTimeout(connectDirect, delay);
+      };
+    };
+
+    connectDirect();
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && !binanceWs) {
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+        connectDirect();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      closed = true;
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      const ws = binanceWs;
+      binanceWs = null;
+      ws?.close();
+    };
+  }, []);
 
   // Authenticate existing WebSocket immediately when user logs in
   useEffect(() => {
