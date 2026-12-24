@@ -1753,28 +1753,18 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
           </div>
 
-          <p className="flex items-start gap-1.5 text-[11px] leading-4 text-on-surface-variant">
-            <span className="material-symbols-outlined mt-px text-[13px] leading-none text-primary">search</span>
-            {hasAmountFilter ? (
+          {hasAmountFilter && (
+            <p className="flex items-center gap-1.5 text-[11px] leading-4 text-on-surface-variant">
+              <span className="material-symbols-outlined text-[13px] leading-none text-primary">search</span>
               <span>
-                Searching offers that accept{' '}
-                <span className="font-semibold text-on-surface">
-                  {filterAmount} {filterAmountUnit}
-                </span>
+                {filterAmount} {filterAmountUnit}
                 {filterCurrency !== ALL_CURRENCIES_VALUE && filterAmountUsdtApprox !== null && (
-                  <>
-                    {' '}(≈ {formatUsdtApprox(filterAmountUsdtApprox)} USDT at {filterAmountRatePerUsdt.toLocaleString('en-US', { maximumFractionDigits: 2 })} {filterAmountUnit}/USDT)
-                  </>
+                  <> ≈ {formatUsdtApprox(filterAmountUsdtApprox)} USDT</>
                 )}{' '}
-                — {filteredOffers.length} match{filteredOffers.length === 1 ? '' : 'es'}
+                · {filteredOffers.length} match{filteredOffers.length === 1 ? '' : 'es'}
               </span>
-            ) : (
-              <span>
-                Searches the transaction amount in {filterAmountUnit} and matches offers whose Min–Available limit range
-                accepts it.
-              </span>
-            )}
-          </p>
+            </p>
+          )}
 
           {showMobileAdvancedFilters && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-outline-variant/40 bg-surface-container-low p-2.5">
@@ -2418,15 +2408,15 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           {/* LEFT 8 COLS: FILTERS, OFFER BOOK & HOW IT WORKS */}
           <div className="flex min-w-0 flex-col gap-6 lg:col-span-9">
           {/* Filter & Controls Card */}
-          <section className="hidden flex-col gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-5 lg:flex">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant/60 pb-4">
-              <div className="flex flex-wrap items-center gap-4">
+          <section className="hidden flex-col gap-2.5 rounded-xl border border-outline-variant bg-surface-container-low p-3.5 lg:flex">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/60 pb-2.5">
+              <div className="flex flex-wrap items-center gap-3">
                 {/* Buy / Sell Toggle */}
-                <div className="inline-flex rounded-lg border border-outline-variant bg-surface-lowest p-1">
+                <div className="inline-flex rounded-lg border border-outline-variant bg-surface-lowest p-0.5">
                   <button
                     type="button"
                     onClick={() => setTradeIntent('BUY')}
-                    className={`rounded-md px-6 py-2 text-sm font-semibold transition-colors ${
+                    className={`rounded-md px-5 py-1.5 text-xs font-semibold transition-colors ${
                       tradeIntent === 'BUY'
                         ? 'bg-secondary-container text-on-secondary-container'
                         : 'text-on-surface-variant hover:text-on-surface'
@@ -2437,7 +2427,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setTradeIntent('SELL')}
-                    className={`rounded-md px-6 py-2 text-sm font-semibold transition-colors ${
+                    className={`rounded-md px-5 py-1.5 text-xs font-semibold transition-colors ${
                       tradeIntent === 'SELL'
                         ? 'bg-error-container text-on-error-container'
                         : 'text-on-surface-variant hover:text-on-surface'
@@ -2448,12 +2438,12 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setFastWindowOnly((value) => !value)}
                   aria-pressed={fastWindowOnly}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     fastWindowOnly
                       ? 'border-primary-container bg-primary-container/10 text-primary'
                       : 'border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface'
@@ -2466,7 +2456,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   type="button"
                   onClick={() => setVerifiedOnly((value) => !value)}
                   aria-pressed={verifiedOnly}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     verifiedOnly
                       ? 'border-primary-container bg-primary-container/10 text-primary'
                       : 'border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface'
@@ -2479,18 +2469,18 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   type="button"
                   onClick={() => loadP2P(true)}
                   disabled={refreshing}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container px-3 py-1.5 text-xs font-medium text-on-surface-variant transition-colors hover:text-primary"
+                  className="inline-flex items-center gap-1 rounded-lg border border-outline-variant bg-surface-container px-2.5 py-1 text-[11px] font-medium text-on-surface-variant transition-colors hover:text-primary"
                 >
-                  <RotateCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+                  <RotateCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                   <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
                 </button>
               </div>
             </div>
 
             {/* Search & Dropdown Filters */}
-            <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-12">
+            <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
               <div className="relative flex items-center sm:col-span-4">
-                <Search className="pointer-events-none absolute left-3 h-[18px] w-[18px] text-on-surface-variant" />
+                <Search className="pointer-events-none absolute left-3 h-4 w-4 text-on-surface-variant" />
                 <input
                   type="text"
                   inputMode="decimal"
@@ -2502,7 +2492,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   }}
                   placeholder={`Search amount in ${filterAmountUnit}`}
                   aria-label="Search offers by transaction amount"
-                  className="w-full rounded-lg border border-outline-variant bg-surface-lowest py-2.5 pl-9 pr-16 text-sm font-mono-tabular text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+                  className="w-full rounded-lg border border-outline-variant bg-surface-lowest py-2 pl-9 pr-16 text-[13px] font-mono-tabular text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
                 />
                 {hasAmountFilter ? (
                   <button
@@ -2525,14 +2515,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 onChange={setFilterCurrency}
                 align="left"
                 className="min-w-0 sm:col-span-2"
-                buttonClassName="w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2.5 text-xs font-medium text-on-surface hover:border-primary/60"
+                buttonClassName="w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2 text-xs font-medium text-on-surface hover:border-primary/60"
               />
 
               <PaymentMethodMultiSelect
                 value={filterPayments}
                 onChange={setFilterPayments}
                 className="min-w-0 sm:col-span-3"
-                buttonClassName="w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2.5 text-xs font-medium text-on-surface hover:border-primary/60"
+                buttonClassName="w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2 text-xs font-medium text-on-surface hover:border-primary/60"
               />
 
               <SelectDropdown
@@ -2540,36 +2530,22 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 onChange={(val) => setSortBy(val)}
                 options={[...SORT_OPTIONS]}
                 className="min-w-0 sm:col-span-3"
-                buttonClassName="w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2.5 text-xs font-medium text-on-surface hover:border-primary/60"
+                buttonClassName="w-full rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2 text-xs font-medium text-on-surface hover:border-primary/60"
               />
             </div>
 
-            <p className="flex items-start gap-1.5 text-[11px] leading-4 text-on-surface-variant">
-              <Search className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-              {hasAmountFilter ? (
+            {hasAmountFilter && (
+              <p className="flex items-center gap-1.5 text-[11px] leading-4 text-on-surface-variant">
+                <Search className="h-3 w-3 shrink-0 text-primary" />
                 <span>
-                  Matching offers that accept{' '}
-                  <span className="font-semibold text-on-surface">
-                    {filterAmount} {filterAmountUnit}
-                  </span>
+                  {filterAmount} {filterAmountUnit}
                   {filterCurrency !== ALL_CURRENCIES_VALUE && filterAmountUsdtApprox !== null && (
-                    <>
-                      {' '}
-                      (≈ {formatUsdtApprox(filterAmountUsdtApprox)} USDT at{' '}
-                      {filterAmountRatePerUsdt.toLocaleString('en-US', { maximumFractionDigits: 2 })}{' '}
-                      {filterAmountUnit}/USDT)
-                    </>
+                    <> ≈ {formatUsdtApprox(filterAmountUsdtApprox)} USDT</>
                   )}{' '}
-                  within each offer&apos;s Min–Available limit — {filteredOffers.length} match
-                  {filteredOffers.length === 1 ? '' : 'es'}.
+                  · {filteredOffers.length} match{filteredOffers.length === 1 ? '' : 'es'}
                 </span>
-              ) : (
-                <span>
-                  Search by transaction amount in {filterAmountUnit}: each offer&apos;s limit range (Min limit × live
-                  rate up to Available balance × live rate) is checked against the amount you enter.
-                </span>
-              )}
-            </p>
+              </p>
+            )}
           </section>
 
           {/* Merchant offer cards (< 1024px) */}
