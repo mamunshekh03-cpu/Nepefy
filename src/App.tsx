@@ -33,6 +33,8 @@ import {
   QrCode,
   Info,
   History,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { apiFetch, formatUsd, getPriceDecimals, getStoredToken, setStoredToken, syncAndroidBackgroundAlerts } from './lib/api';
 import { getInstalledAppVersion, isInstalledAndroidApp } from './lib/appVersion';
@@ -253,6 +255,25 @@ export default function App() {
   const [spotSelectedSymbol, setSpotSelectedSymbol] = useState<string>('BTC/USDT');
   const [marketSelectedSymbol, setMarketSelectedSymbol] = useState<string>('BTC/USDT');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [desktopSidebarHidden, setDesktopSidebarHidden] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return localStorage.getItem('nepefy_sidebar_hidden') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleDesktopSidebar = useCallback(() => {
+    setDesktopSidebarHidden((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('nepefy_sidebar_hidden', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
   const [openPairSheetNonce, setOpenPairSheetNonce] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileProfileMenuOpen, setMobileProfileMenuOpen] = useState(false);
@@ -1729,7 +1750,20 @@ export default function App() {
       {/* Desktop Top Primary Command Bar (>= 1024px) */}
       <header className="hidden lg:block sticky top-0 z-40 bg-obsidian-card border-b border-cyan-border/40">
         <div className="max-w-[1560px] mx-auto h-14 px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={toggleDesktopSidebar}
+              aria-label={desktopSidebarHidden ? 'Show sidebar menu' : 'Hide sidebar menu'}
+              title={desktopSidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
+              className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] transition-colors shrink-0 cursor-pointer"
+            >
+              {desktopSidebarHidden ? (
+                <PanelLeftOpen className="w-4 h-4 text-cyan-bright" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4 text-slate-300" />
+              )}
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -1749,44 +1783,6 @@ export default function App() {
                 </span>
               )}
             </button>
-
-            {!isAdmin && (
-              <nav aria-label="Desktop primary navigation" className="flex items-center gap-2">
-                {(
-                  [
-                    { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-                    { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
-                    { key: 'p2p', label: 'P2P Trading', icon: Users },
-                    { key: 'staking', label: 'Fixed Plan', icon: Layers },
-                    { key: 'presale', label: 'Token Launch', icon: Sparkles },
-                    { key: 'rewards', label: 'Jackpot', icon: Trophy },
-                    { key: 'referrals', label: 'Referrals', icon: Gift },
-                    { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
-                    { key: 'history', label: 'History', icon: History },
-                  ] as const
-                ).map((item) => {
-                  const isActive = activeTab === item.key;
-                  const ItemIcon = item.icon;
-                  return (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() => setActiveTab(item.key)}
-                      aria-label={item.label}
-                      title={item.label}
-                      className={`group h-9 px-3 text-[13px] font-semibold rounded-lg border transition-all duration-200 ease-out whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
-                        isActive
-                          ? 'border-cyan-border/60 bg-cyan-surface text-cyan-bright'
-                          : 'border-transparent text-slate-400 hover:bg-[#111827] hover:text-slate-100'
-                      }`}
-                    >
-                      <ItemIcon className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
-                      <span className="hidden xl:inline">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-            )}
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
@@ -2320,9 +2316,9 @@ export default function App() {
           </div>
         )}
 
-        <div className={isAdmin ? 'flex-1 flex min-w-0' : 'flex-1 flex flex-col min-w-0'}>
-          {isAdmin && (
-            <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 border-r border-[#262626] bg-[#0d0d0d]">
+        <div className="flex-1 flex min-w-0">
+          {!desktopSidebarHidden && (
+            <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 border-r border-[#262626] bg-[#0d0d0d]">
               <div className="sticky top-[89px] max-h-[calc(100vh-89px)] flex flex-col flex-1 overflow-hidden">
                 {renderSidebarNavigation(false)}
               </div>
