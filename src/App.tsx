@@ -1755,19 +1755,17 @@ export default function App() {
       <header className="hidden lg:block sticky top-0 z-40 bg-obsidian-card border-b border-cyan-border/40">
         <div className="max-w-[1560px] mx-auto h-14 px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={toggleDesktopSidebar}
-              aria-label={desktopSidebarHidden ? 'Show sidebar menu' : 'Hide sidebar menu'}
-              title={desktopSidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
-              className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] transition-colors shrink-0 cursor-pointer"
-            >
-              {desktopSidebarHidden ? (
-                <PanelLeftOpen className="w-4 h-4 text-cyan-bright" />
-              ) : (
-                <PanelLeftClose className="w-4 h-4 text-slate-300" />
-              )}
-            </button>
+            {desktopSidebarHidden && (
+              <button
+                type="button"
+                onClick={toggleDesktopSidebar}
+                aria-label="Show sidebar menu"
+                title="Show sidebar"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[#262626] bg-[#171717] hover:bg-[#262626] text-cyan-bright transition-colors shrink-0 cursor-pointer"
+              >
+                <PanelLeftOpen className="w-4 h-4" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -2321,6 +2319,16 @@ export default function App() {
             <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 border-r border-[#262626] bg-[#0d0d0d]">
               <div className="sticky top-[89px] max-h-[calc(100vh-89px)] flex flex-col flex-1 overflow-hidden">
                 {renderSidebarNavigation(false)}
+                <div className="px-4 py-3 border-t border-[#262626] shrink-0">
+                  <button
+                    type="button"
+                    onClick={toggleDesktopSidebar}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] transition-colors cursor-pointer"
+                  >
+                    <PanelLeftClose className="w-4 h-4 shrink-0" />
+                    <span>Hide Sidebar</span>
+                  </button>
+                </div>
               </div>
             </aside>
           )}
