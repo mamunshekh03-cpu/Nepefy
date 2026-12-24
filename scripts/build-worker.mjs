@@ -59,13 +59,6 @@ const workerShimsPlugin = {
         export class WebSocketServer { constructor() {} on() {} }
         export default WebSocket;
       `,
-      'web-push': `
-        export default {
-          setVapidDetails: () => {},
-          generateVAPIDKeys: () => ({ publicKey: '', privateKey: '' }),
-          sendNotification: async () => {},
-        };
-      `,
     };
 
     for (const [modName, code] of Object.entries(shims)) {

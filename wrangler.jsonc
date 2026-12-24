@@ -11,7 +11,6 @@
     "nodemailer": "./worker/shims/empty.js",
     "vite": "./worker/shims/empty.js",
     "ws": "./worker/shims/ws.js",
-    "web-push": "./worker/shims/web-push.js",
     "iconv-lite": "./worker/shims/iconv-lite.js"
   },
   "assets": {

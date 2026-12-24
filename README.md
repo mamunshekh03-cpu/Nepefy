@@ -40,7 +40,7 @@ Useful commands:
 
 ```bash
 npm run lint        # TypeScript type-check (tsc --noEmit)
-npm test            # financial math unit tests
+npm test            # unit tests (financial, investment and P2P bonus math)
 ```
 
 ---
