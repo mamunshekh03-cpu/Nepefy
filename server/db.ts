@@ -1378,6 +1378,11 @@ export async function initDatabase(): Promise<void> {
     ['spot_maker_fee_pct', '0.02'],
     ['spot_taker_fee_pct', '0.03'],
     ['staking_emergency_penalty_rate', '0.005'],
+    ['deposit_bonus_enabled', '1'],
+    ['deposit_bonus_pct', '5'],
+    ['deposit_bonus_min_usd', '10'],
+    ['deposit_bonus_max_usd', '0'],
+    ['direct_withdraw_enabled', '0'],
     ['maintenance_mode', '0'],
     ['maintenance_message', 'Scheduled exchange maintenance is in progress. Please check back shortly.'],
   ];
@@ -1706,6 +1711,126 @@ export async function initDatabase(): Promise<void> {
   await ensureColumn('presale_rounds', 'logo_url', 'TEXT');
   await ensureColumn('presale_tickets', 'ticket_numbers', 'TEXT');
   await ensureColumn('p2p_messages', 'read_at', 'TEXT');
+
+  // --- Phase 2: P2P Ecosystem additive migrations (safe on existing data) ---
+  await ensureColumn('users', 'bonus_balance', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
+  await ensureColumn('users', 'is_verified_merchant', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('deposit_requests', 'network', "TEXT NOT NULL DEFAULT 'INTERNAL'");
+  await ensureColumn('deposit_requests', 'deposit_address', "TEXT NOT NULL DEFAULT ''");
+  await ensureColumn('p2p_orders', 'escrow_from_main', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
+  await ensureColumn('p2p_orders', 'escrow_from_bonus', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
+
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS ledger_transactions (
+      id TEXT PRIMARY KEY,
+      idempotency_key TEXT UNIQUE,
+      tx_type TEXT NOT NULL,
+      reference_id TEXT NOT NULL DEFAULT '',
+      description TEXT NOT NULL DEFAULT '',
+      created_by TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS ledger_entries (
+      id TEXT PRIMARY KEY,
+      transaction_id TEXT NOT NULL,
+      user_id TEXT,
+      account_code TEXT NOT NULL,
+      direction TEXT NOT NULL,
+      amount_usd DOUBLE PRECISION NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ledger_entries_tx ON ledger_entries(transaction_id);
+    CREATE INDEX IF NOT EXISTS idx_ledger_entries_user ON ledger_entries(user_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS bonus_campaigns (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      bonus_pct DOUBLE PRECISION NOT NULL DEFAULT 5,
+      min_deposit_usd DOUBLE PRECISION NOT NULL DEFAULT 10,
+      max_bonus_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      starts_at TEXT,
+      ends_at TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS bonus_transactions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      deposit_id TEXT UNIQUE,
+      campaign_id TEXT,
+      tx_type TEXT NOT NULL,
+      deposit_amount_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+      bonus_pct DOUBLE PRECISION NOT NULL DEFAULT 0,
+      amount_usd DOUBLE PRECISION NOT NULL,
+      balance_after DOUBLE PRECISION NOT NULL,
+      funding_source TEXT NOT NULL DEFAULT 'PROMO_RESERVE',
+      description TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_bonus_tx_user ON bonus_transactions(user_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS escrow_positions (
+      id TEXT PRIMARY KEY,
+      order_id TEXT UNIQUE NOT NULL,
+      seller_id TEXT NOT NULL,
+      buyer_id TEXT NOT NULL,
+      from_main_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+      from_bonus_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+      fee_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+      total_locked_usd DOUBLE PRECISION NOT NULL,
+      status TEXT NOT NULL DEFAULT 'LOCKED',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS p2p_order_events (
+      id TEXT PRIMARY KEY,
+      order_id TEXT NOT NULL,
+      actor_id TEXT,
+      actor_role TEXT NOT NULL DEFAULT 'SYSTEM',
+      event_type TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_p2p_events_order ON p2p_order_events(order_id, created_at ASC);
+
+    CREATE TABLE IF NOT EXISTS disputes (
+      id TEXT PRIMARY KEY,
+      order_id TEXT UNIQUE NOT NULL,
+      opened_by TEXT NOT NULL,
+      reason TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'OPEN',
+      resolution TEXT,
+      resolved_by TEXT,
+      resolution_note TEXT,
+      created_at TEXT NOT NULL,
+      resolved_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS dispute_evidence (
+      id TEXT PRIMARY KEY,
+      dispute_id TEXT NOT NULL,
+      submitted_by TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '',
+      attachment_data TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS merchant_stats (
+      user_id TEXT PRIMARY KEY,
+      total_orders INTEGER NOT NULL DEFAULT 0,
+      completed_orders INTEGER NOT NULL DEFAULT 0,
+      cancelled_orders INTEGER NOT NULL DEFAULT 0,
+      disputed_orders INTEGER NOT NULL DEFAULT 0,
+      total_volume_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
+  `);
+
+  try {
+    await db.exec(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_deposit_requests_trx_id_unique ON deposit_requests(trx_id);'
+    );
+  } catch {
+    // Existing legacy rows may contain duplicate trx_id values; skip unique index safely until cleaned.
+  }
 
   const findUnusedLotNumber = (used: Set<string>): string | null => {
     for (let n = 100000; n < 1000000; n++) {
