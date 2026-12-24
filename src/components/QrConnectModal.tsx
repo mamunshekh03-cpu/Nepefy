@@ -471,20 +471,12 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
               </div>
 
               {handoff && handoffSecondsLeft > 0 && (
-                <div className="space-y-1.5">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#171717] border border-[#262626]">
-                    <span className="text-xs text-[#9B8F79]">Connect Code:</span>
-                    <span className="text-sm font-bold font-mono-tabular tracking-[0.2em] text-[#F0B90B]">
-                      {handoff.pairCode}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#9B8F79] leading-relaxed">
-                    Scan this QR with your phone camera or enter the code on the Login screen · Expires in{' '}
-                    <span className="font-mono-tabular text-[#E2E2EA]">
-                      {Math.floor(handoffSecondsLeft / 60)}:{String(handoffSecondsLeft % 60).padStart(2, '0')}
-                    </span>
-                  </p>
-                </div>
+                <p className="text-xs text-[#9B8F79] leading-relaxed">
+                  Scan this QR with your phone camera · Expires in{' '}
+                  <span className="font-mono-tabular text-[#E2E2EA]">
+                    {Math.floor(handoffSecondsLeft / 60)}:{String(handoffSecondsLeft % 60).padStart(2, '0')}
+                  </span>
+                </p>
               )}
 
               <button
