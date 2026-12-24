@@ -807,6 +807,47 @@ function verifySensitiveActionAuth(
 
 const ALLOWED_PAYMENT_METHODS = ['Binance Pay', 'Bybit Pay', 'Nagad', 'bKash', 'Rocket', 'uPay', 'Bank Wire'] as const;
 
+type OfferPaymentAccountEntry = {
+  method: string;
+  account_label: string;
+  account_number: string;
+  extra_details: string;
+};
+
+/** Accept offer-specific payment accounts as an array or JSON string, keeping only valid selected methods. */
+function sanitizeOfferPaymentAccounts(raw: unknown, selectedMethods: string[]): OfferPaymentAccountEntry[] {
+  let list: unknown[] = [];
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) list = parsed;
+    } catch {
+      list = [];
+    }
+  } else if (Array.isArray(raw)) {
+    list = raw;
+  }
+  const byMethod = new Map<string, OfferPaymentAccountEntry>();
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Record<string, unknown>;
+    const method = String(rec.method || '').trim();
+    if (!ALLOWED_PAYMENT_METHODS.includes(method as any)) continue;
+    if (!selectedMethods.includes(method)) continue;
+    const accountNumber = String(rec.account_number || '').trim().slice(0, 100);
+    if (accountNumber.length < 3) continue;
+    const accountLabel = String(rec.account_label || '').trim().slice(0, 80);
+    const extraDetails = String(rec.extra_details || '').trim().slice(0, 160);
+    byMethod.set(method, {
+      method,
+      account_label: accountLabel,
+      account_number: accountNumber,
+      extra_details: extraDetails,
+    });
+  }
+  return selectedMethods.filter((method) => byMethod.has(method)).map((method) => byMethod.get(method)!);
+}
+
 function verifyStrict2faAuth(
   user: any,
   body: any
@@ -3403,6 +3444,40 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
 
   const ALLOWED_P2P_CURRENCIES = new Set(COUNTRIES.map((c) => c.shortCode.toUpperCase()));
 
+  /** Resolve per-method receiving accounts for an offer, falling back to the seller's saved profile methods. */
+  const resolveOfferPaymentAccounts = async (
+    userId: string,
+    rawAccounts: unknown,
+    selectedMethods: string[]
+  ): Promise<OfferPaymentAccountEntry[]> => {
+    const byMethod = new Map(
+      sanitizeOfferPaymentAccounts(rawAccounts, selectedMethods).map((entry) => [entry.method, entry])
+    );
+    for (const method of selectedMethods) {
+      if (byMethod.has(method)) continue;
+      const savedPm = (await db
+        .prepare(`
+          SELECT method, account_label, account_number, extra_details
+          FROM user_payment_methods
+          WHERE user_id = ? AND method = ?
+          ORDER BY is_default DESC, updated_at DESC
+          LIMIT 1
+        `)
+        .get(userId, method)) as any;
+      const accountNumber = String(savedPm?.account_number || '').trim().slice(0, 100);
+      if (accountNumber.length < 3) continue;
+      byMethod.set(method, {
+        method,
+        account_label: String(savedPm?.account_label || '').trim().slice(0, 80),
+        account_number: accountNumber,
+        extra_details: String(savedPm?.extra_details || '').trim().slice(0, 160),
+      });
+    }
+    return selectedMethods
+      .map((method) => byMethod.get(method))
+      .filter((entry): entry is OfferPaymentAccountEntry => Boolean(entry));
+  };
+
   app.post('/api/p2p/offers', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
     const { side, total_amount, min_limit, rate_usd, fiat_currency, payment_method, payment_window_min, terms } = req.body || {};
     const total = Number(total_amount);
@@ -3442,6 +3517,13 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       return;
     }
     const cleanPaymentMethods = Array.from(new Set(rawMethods)).join(', ');
+    const selectedMethodList = cleanPaymentMethods.split(', ');
+    const resolvedPaymentAccounts = await resolveOfferPaymentAccounts(
+      req.auth!.userId,
+      req.body?.payment_accounts,
+      selectedMethodList
+    );
+    const paymentAccountsPayload = resolvedPaymentAccounts.length ? JSON.stringify(resolvedPaymentAccounts) : null;
 
     const userId = req.auth!.userId;
     const user = (await db.prepare('SELECT main_balance FROM users WHERE id = ?').get(userId)) as { main_balance: number };
@@ -3452,8 +3534,8 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
 
     const id = generateId('P2P');
     await db.prepare(`
-      INSERT INTO p2p_offers (id, creator_id, side, total_amount, available_amount, min_limit, max_limit, rate_usd, fiat_currency, payment_method, payment_window_min, terms, status, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?)
+      INSERT INTO p2p_offers (id, creator_id, side, total_amount, available_amount, min_limit, max_limit, rate_usd, fiat_currency, payment_method, payment_accounts, payment_window_min, terms, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?)
     `).run(
       id,
       userId,
@@ -3465,6 +3547,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       Number(rate.toFixed(4)),
       currency,
       cleanPaymentMethods,
+      paymentAccountsPayload,
       windowMin,
       String(terms || `Fast settlement within ${windowMin} minutes.`).slice(0, 300),
       new Date().toISOString()
@@ -3537,6 +3620,13 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       return;
     }
     const cleanPaymentMethods = Array.from(new Set(rawMethods)).join(', ');
+    const selectedMethodList = cleanPaymentMethods.split(', ');
+    const resolvedPaymentAccounts = await resolveOfferPaymentAccounts(
+      req.auth!.userId,
+      req.body?.payment_accounts,
+      selectedMethodList
+    );
+    const paymentAccountsPayload = resolvedPaymentAccounts.length ? JSON.stringify(resolvedPaymentAccounts) : null;
 
     if (offer.side === 'SELL' && total > Number(offer.total_amount)) {
       const user = (await db.prepare('SELECT main_balance FROM users WHERE id = ?').get(req.auth!.userId)) as { main_balance: number };
@@ -3548,7 +3638,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
 
     await db.prepare(`
       UPDATE p2p_offers
-      SET total_amount = ?, available_amount = ?, status = ?, min_limit = ?, max_limit = ?, rate_usd = ?, fiat_currency = ?, payment_method = ?, payment_window_min = ?, terms = ?
+      SET total_amount = ?, available_amount = ?, status = ?, min_limit = ?, max_limit = ?, rate_usd = ?, fiat_currency = ?, payment_method = ?, payment_accounts = ?, payment_window_min = ?, terms = ?
       WHERE id = ?
     `).run(
       Number(total.toFixed(2)),
@@ -3559,6 +3649,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       Number(rate.toFixed(4)),
       currency,
       cleanPaymentMethods,
+      paymentAccountsPayload,
       windowMin,
       String(terms || offer.terms || `Fast settlement within ${windowMin} minutes.`).slice(0, 300),
       offer.id
@@ -3748,15 +3839,41 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
             ? String(requestedMethod).trim()
             : allowedMethods[0] || 'Binance Pay';
 
-        const sellerPm = (await db
-          .prepare(`
-            SELECT method, account_label, account_number, extra_details
-            FROM user_payment_methods
-            WHERE user_id = ? AND method = ?
-            ORDER BY is_default DESC, updated_at DESC
-            LIMIT 1
-          `)
-          .get(sellerId, chosenMethod)) as any;
+        let sellerPm: any = null;
+        if (offer.side === 'SELL' && offer.payment_accounts) {
+          try {
+            const offerAccounts = JSON.parse(String(offer.payment_accounts));
+            if (Array.isArray(offerAccounts)) {
+              const match = offerAccounts.find(
+                (acc: any) =>
+                  acc &&
+                  String(acc.method || '').trim() === chosenMethod &&
+                  String(acc.account_number || '').trim().length >= 3
+              );
+              if (match) {
+                sellerPm = {
+                  method: chosenMethod,
+                  account_label: String(match.account_label || '').trim(),
+                  account_number: String(match.account_number || '').trim(),
+                  extra_details: String(match.extra_details || '').trim(),
+                };
+              }
+            }
+          } catch {
+            sellerPm = null;
+          }
+        }
+        if (!sellerPm) {
+          sellerPm = (await db
+            .prepare(`
+              SELECT method, account_label, account_number, extra_details
+              FROM user_payment_methods
+              WHERE user_id = ? AND method = ?
+              ORDER BY is_default DESC, updated_at DESC
+              LIMIT 1
+            `)
+            .get(sellerId, chosenMethod)) as any;
+        }
 
         const orderId = generateId('ORD');
         const now = new Date().toISOString();

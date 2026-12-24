@@ -174,6 +174,62 @@ const PAYMENT_ACCENT_COLOR: Record<string, string> = {
   'Bank Wire': '#3B82F6',
 };
 
+interface OfferPaymentAccount {
+  method: string;
+  account_label: string;
+  account_number: string;
+  extra_details: string;
+}
+
+function getOfferPaymentFieldMeta(method: string) {
+  if (method === 'Binance Pay') {
+    return {
+      labelTitle: 'Account Holder / Pay Name',
+      labelPlaceholder: 'e.g. Account Holder Name',
+      numberTitle: 'Binance Pay ID / Email / UID',
+      numberPlaceholder: 'e.g. 904182775',
+      detailsTitle: 'Account Note (Optional)',
+      detailsPlaceholder: 'e.g. Verified personal Binance Pay',
+      detailsRequired: false,
+      showDetails: false,
+    };
+  }
+  if (method === 'Bybit Pay') {
+    return {
+      labelTitle: 'Account Holder / Pay Name',
+      labelPlaceholder: 'e.g. Account Holder Name',
+      numberTitle: 'Bybit UID / Email',
+      numberPlaceholder: 'e.g. 88412095',
+      detailsTitle: 'Account Note (Optional)',
+      detailsPlaceholder: 'e.g. Personal Bybit UID',
+      detailsRequired: false,
+      showDetails: false,
+    };
+  }
+  if (method === 'Bank Wire') {
+    return {
+      labelTitle: 'Account Holder Name',
+      labelPlaceholder: 'e.g. Account Holder Name',
+      numberTitle: 'Bank Account Number / IBAN',
+      numberPlaceholder: 'e.g. 1204008921045',
+      detailsTitle: 'Bank Name, Branch & Routing Number',
+      detailsPlaceholder: 'e.g. Bank Name, Branch, Routing Number',
+      detailsRequired: true,
+      showDetails: true,
+    };
+  }
+  return {
+    labelTitle: 'Account Holder Name',
+    labelPlaceholder: 'e.g. Account Holder Name',
+    numberTitle: `${method} Mobile Number`,
+    numberPlaceholder: 'e.g. 017XXXXXXXX',
+    detailsTitle: 'Account Type / Note (Optional)',
+    detailsPlaceholder: 'e.g. Personal wallet',
+    detailsRequired: false,
+    showDetails: false,
+  };
+}
+
 const WINDOW_OPTIONS = [
   { value: 15, label: '15 min' },
   { value: 30, label: '30 min' },
@@ -193,6 +249,31 @@ function parseOfferMethods(rawMethod?: string | null): string[] {
     .map((s) => s.trim())
     .filter(Boolean);
   return parts.length > 0 ? parts : ['Binance Pay'];
+}
+
+/** Parse an offer's saved per-method receiving accounts, keeping one row per selected method. */
+function parseOfferPaymentAccounts(offer: P2POffer): OfferPaymentAccount[] {
+  const methods = parseOfferMethods(offer.payment_method);
+  let list: any[] = [];
+  if (typeof offer.payment_accounts === 'string' && offer.payment_accounts.trim()) {
+    try {
+      const parsed = JSON.parse(offer.payment_accounts);
+      if (Array.isArray(parsed)) list = parsed;
+    } catch {
+      list = [];
+    }
+  } else if (Array.isArray(offer.payment_accounts)) {
+    list = offer.payment_accounts as any[];
+  }
+  return methods.map((method) => {
+    const match = list.find((item) => item && String(item.method || '').trim() === method);
+    return {
+      method,
+      account_label: match ? String(match.account_label || '') : '',
+      account_number: match ? String(match.account_number || '') : '',
+      extra_details: match ? String(match.extra_details || '') : '',
+    };
+  });
 }
 
 function formatLimitNumber(amount: number, code?: string | null): string {
@@ -719,11 +800,66 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const [offerTotal, setOfferTotal] = useState(() => String(walletAvailableUsdt));
   const [offerMin, setOfferMin] = useState('10');
   const [offerRate, setOfferRate] = useState('130.00');
-  const [offerMethods, setOfferMethods] = useState<string[]>(['bKash']);
+  const [offerPaymentAccounts, setOfferPaymentAccounts] = useState<OfferPaymentAccount[]>([
+    { method: 'bKash', account_label: '', account_number: '', extra_details: '' },
+  ]);
+  const offerMethods = useMemo(() => offerPaymentAccounts.map((account) => account.method), [offerPaymentAccounts]);
   const [offerMethodsOpen, setOfferMethodsOpen] = useState(false);
   const offerMethodsRef = useRef<HTMLDivElement>(null);
   useClickOutside(offerMethodsRef, offerMethodsOpen, () => setOfferMethodsOpen(false));
   const [offerWindowMin, setOfferWindowMin] = useState<number>(15);
+
+  const offerAccountFromSaved = (method: string): OfferPaymentAccount => {
+    const saved = savedPaymentMethods.find((pm) => pm.method === method);
+    return {
+      method,
+      account_label: saved?.account_label || '',
+      account_number: saved?.account_number || '',
+      extra_details: saved?.extra_details || '',
+    };
+  };
+
+  const buildDefaultOfferAccounts = (): OfferPaymentAccount[] => [offerAccountFromSaved('bKash')];
+
+  // Prefill empty account rows from the user's saved profile payment methods.
+  useEffect(() => {
+    if (savedPaymentMethods.length === 0) return;
+    setOfferPaymentAccounts((prev) => {
+      let changed = false;
+      const next = prev.map((row) => {
+        if (row.account_number.trim()) return row;
+        const saved = savedPaymentMethods.find((pm) => pm.method === row.method);
+        if (!saved) return row;
+        changed = true;
+        return {
+          ...row,
+          account_label: row.account_label || saved.account_label || '',
+          account_number: saved.account_number || '',
+          extra_details: row.extra_details || saved.extra_details || '',
+        };
+      });
+      return changed ? next : prev;
+    });
+  }, [savedPaymentMethods]);
+
+  const toggleOfferMethod = (method: string) => {
+    setOfferPaymentAccounts((prev) => {
+      if (prev.some((row) => row.method === method)) {
+        return prev.filter((row) => row.method !== method);
+      }
+      return [...prev, offerAccountFromSaved(method)];
+    });
+  };
+
+  const updateOfferPaymentAccount = (
+    method: string,
+    field: 'account_label' | 'account_number' | 'extra_details',
+    value: string
+  ) => {
+    setOfferPaymentAccounts((prev) =>
+      prev.map((row) => (row.method === method ? { ...row, [field]: value } : row))
+    );
+  };
   const [offerTerms, setOfferTerms] = useState('Instant release upon confirmation.');
   const [postingOffer, setPostingOffer] = useState(false);
 
@@ -1015,6 +1151,23 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const handleCreateOffer = async (e: React.FormEvent) => {
     e.preventDefault();
     setNotice(null);
+    if (offerPaymentAccounts.length === 0) {
+      setNotice({ type: 'err', text: 'Select at least one payment method.' });
+      return;
+    }
+    if (offerSide === 'SELL') {
+      for (const account of offerPaymentAccounts) {
+        const meta = getOfferPaymentFieldMeta(account.method);
+        if (account.account_number.trim().length < 3) {
+          setNotice({ type: 'err', text: `Enter a valid ${meta.numberTitle} for ${account.method}.` });
+          return;
+        }
+        if (meta.detailsRequired && account.extra_details.trim().length < 3) {
+          setNotice({ type: 'err', text: `Enter ${meta.detailsTitle.toLowerCase()} for ${account.method}.` });
+          return;
+        }
+      }
+    }
     setPostingOffer(true);
     const payload = {
       side: offerSide,
@@ -1022,7 +1175,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       min_limit: Number(offerMin),
       rate_usd: Number(offerRate),
       fiat_currency: offerCurrency,
-      payment_method: offerMethods.length > 0 ? offerMethods.join(', ') : 'bKash',
+      payment_method: offerPaymentAccounts.map((account) => account.method).join(', '),
+      payment_accounts: offerPaymentAccounts.map((account) => ({
+        method: account.method,
+        account_label: account.account_label.trim(),
+        account_number: account.account_number.trim(),
+        extra_details: account.extra_details.trim(),
+      })),
       payment_window_min: offerWindowMin,
       terms: offerTerms,
     };
@@ -1066,7 +1225,18 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     setOfferTotal(String(walletAvailableUsdt));
     setOfferMin(String(Number(offer.min_limit)));
     setOfferRate(String(Number(offer.rate_usd)));
-    setOfferMethods(parseOfferMethods(offer.payment_method));
+    const parsedAccounts = parseOfferPaymentAccounts(offer).map((account) => {
+      if (account.account_number.trim()) return account;
+      const saved = savedPaymentMethods.find((pm) => pm.method === account.method);
+      if (!saved) return account;
+      return {
+        ...account,
+        account_label: account.account_label || saved.account_label || '',
+        account_number: saved.account_number || '',
+        extra_details: account.extra_details || saved.extra_details || '',
+      };
+    });
+    setOfferPaymentAccounts(parsedAccounts);
     setOfferWindowMin(Number(offer.payment_window_min || 15));
     setOfferTerms(offer.terms || '');
     setShowPostOffer(true);
@@ -1311,6 +1481,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               } else {
                 setEditingOfferId(null);
                 setOfferTotal(String(walletAvailableUsdt));
+                setOfferPaymentAccounts(buildDefaultOfferAccounts());
                 setShowPostOffer(true);
               }
               setNotice(null);
@@ -1385,7 +1556,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 {mobileMoreMenuOpen && (
                   <div className="absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container py-1 shadow-xl">
                     {[
-                      { label: 'Post New Offer', action: () => { setEditingOfferId(null); setShowPostOffer(true); setActiveSection('MARKET'); } },
+                      { label: 'Post New Offer', action: () => { setEditingOfferId(null); setOfferPaymentAccounts(buildDefaultOfferAccounts()); setShowPostOffer(true); setActiveSection('MARKET'); } },
                       { label: 'My P2P Ads', action: () => setActiveSection('USER_CENTER') },
                       { label: "Beginner's Guide", action: () => setActiveSection('HELP_USER_GUIDE') },
                       { label: 'Escrow Rules', action: () => setActiveSection('HELP_ESCROW_RULES') },
@@ -1649,47 +1820,173 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               />
             </div>
 
-            <div className="col-span-2 xl:col-span-2 relative" ref={offerMethodsRef}>
-              <div className="flex items-center justify-between mb-1.5">
+            <div className="col-span-2 xl:col-span-2">
+              <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-medium text-[#D3C5AC]">Payment Methods</label>
                 <span className="text-[11px] font-semibold text-[#F0B90B]">
-                  {offerMethods.length} selected · click to add multiple
+                  {offerPaymentAccounts.length} selected · add multiple with account numbers
                 </span>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {AVAILABLE_PAYMENT_METHODS.map((method) => {
-                  const selected = offerMethods.includes(method);
-                  const dotColor = PAYMENT_ACCENT_COLOR[method] || '#9B8F79';
-                  return (
-                    <button
-                      key={method}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => {
-                        setOfferMethods((prev) => {
-                          if (prev.includes(method)) {
-                            return prev.length > 1 ? prev.filter((m) => m !== method) : prev;
-                          }
-                          return [...prev, method];
-                        });
-                      }}
-                      className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                        selected
-                          ? 'border-[#F0B90B]/60 bg-[#F0B90B]/12 text-[#F0B90B] font-semibold'
-                          : 'border-[#262626] bg-[#171717] text-[#E2E2EA] hover:border-[#4A4D55] hover:bg-[#202020]'
-                      }`}
-                    >
-                      <span
-                        className="w-[3px] h-3 rounded-full shrink-0"
-                        style={{ backgroundColor: dotColor }}
-                        aria-hidden="true"
-                      />
-                      <span>{method}</span>
-                      {selected && <Check className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />}
-                    </button>
-                  );
-                })}
+              <div className="relative" ref={offerMethodsRef}>
+                <button
+                  type="button"
+                  onClick={() => setOfferMethodsOpen((prev) => !prev)}
+                  aria-expanded={offerMethodsOpen}
+                  aria-haspopup="listbox"
+                  className="w-full h-9 px-3 text-xs bg-[#171717] border border-[#262626] rounded-lg hover:border-[#4A4D55] text-[#E2E2EA] flex items-center justify-between gap-2 transition-colors"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    {offerPaymentAccounts.length === 0 ? (
+                      <span className="text-[#9B8F79]">Select payment methods</span>
+                    ) : (
+                      <>
+                        <span className="flex items-center gap-1 shrink-0">
+                          {offerPaymentAccounts.slice(0, 4).map((acc) => (
+                            <span
+                              key={acc.method}
+                              className="w-[3px] h-3 rounded-full"
+                              style={{ backgroundColor: PAYMENT_ACCENT_COLOR[acc.method] || '#9B8F79' }}
+                              aria-hidden="true"
+                            />
+                          ))}
+                        </span>
+                        <span className="truncate font-medium">{offerPaymentAccounts.map((acc) => acc.method).join(', ')}</span>
+                      </>
+                    )}
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#9B8F79] shrink-0 transition-transform ${
+                      offerMethodsOpen ? 'rotate-180 text-[#F0B90B]' : ''
+                    }`}
+                  />
+                </button>
+
+                {offerMethodsOpen && (
+                  <div className="absolute left-0 top-full mt-1.5 w-full bg-[#0a0a0a] border border-[#262626] rounded-lg shadow-2xl z-50 overflow-hidden">
+                    <div className="py-1 max-h-64 overflow-y-auto" role="listbox" aria-multiselectable="true">
+                      {AVAILABLE_PAYMENT_METHODS.map((method) => {
+                        const selected = offerMethods.includes(method);
+                        const dotColor = PAYMENT_ACCENT_COLOR[method] || '#9B8F79';
+                        return (
+                          <button
+                            key={method}
+                            type="button"
+                            role="option"
+                            aria-selected={selected}
+                            onClick={() => toggleOfferMethod(method)}
+                            className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#171717]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
+                                selected
+                                  ? 'border-[#F0B90B] bg-[#F0B90B] text-[#000000]'
+                                  : 'border-[#4A4D55] bg-transparent text-transparent'
+                              }`}
+                            >
+                              <Check className="h-3 w-3" strokeWidth={3.5} />
+                            </span>
+                            <span
+                              className="w-[3px] h-3 rounded-full shrink-0"
+                              style={{ backgroundColor: dotColor }}
+                              aria-hidden="true"
+                            />
+                            <span
+                              className={`flex-1 truncate font-medium ${
+                                selected ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'
+                              }`}
+                            >
+                              {method}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
+
+              {offerPaymentAccounts.length > 0 && (
+                <div className="mt-2.5 space-y-2.5">
+                  {offerPaymentAccounts.map((account) => {
+                    const meta = getOfferPaymentFieldMeta(account.method);
+                    const dotColor = PAYMENT_ACCENT_COLOR[account.method] || '#9B8F79';
+                    return (
+                      <div
+                        key={account.method}
+                        className="rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E2E2EA]">
+                            <span
+                              className="w-[3px] h-3 rounded-full shrink-0"
+                              style={{ backgroundColor: dotColor }}
+                              aria-hidden="true"
+                            />
+                            {account.method}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => toggleOfferMethod(account.method)}
+                            aria-label={`Remove ${account.method}`}
+                            className="p-1 -mr-1 text-[#9B8F79] hover:text-[#ff3b3b] rounded transition-colors"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
+                              {meta.labelTitle}
+                            </label>
+                            <input
+                              type="text"
+                              value={account.account_label}
+                              onChange={(e) =>
+                                updateOfferPaymentAccount(account.method, 'account_label', e.target.value)
+                              }
+                              placeholder={meta.labelPlaceholder}
+                              className="w-full h-8 px-2.5 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
+                              {meta.numberTitle}
+                            </label>
+                            <input
+                              type="text"
+                              required={offerSide === 'SELL'}
+                              value={account.account_number}
+                              onChange={(e) =>
+                                updateOfferPaymentAccount(account.method, 'account_number', e.target.value)
+                              }
+                              placeholder={meta.numberPlaceholder}
+                              className="w-full h-8 px-2.5 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                            />
+                          </div>
+                          {meta.showDetails && (
+                            <div className="sm:col-span-2">
+                              <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
+                                {meta.detailsTitle}
+                              </label>
+                              <input
+                                type="text"
+                                required={offerSide === 'SELL' && meta.detailsRequired}
+                                value={account.extra_details}
+                                onChange={(e) =>
+                                  updateOfferPaymentAccount(account.method, 'extra_details', e.target.value)
+                                }
+                                placeholder={meta.detailsPlaceholder}
+                                className="w-full h-8 px-2.5 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <div className="col-span-2 xl:col-span-1">
@@ -1704,7 +2001,16 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
             <div className="col-span-2 xl:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
               <span className="text-xs text-[#9B8F79]">
-                Selected channels: <strong className="text-[#E2E2EA]">{offerMethods.join(', ')}</strong>
+                Selected channels:{' '}
+                <strong className="text-[#E2E2EA]">
+                  {offerPaymentAccounts
+                    .map((account) =>
+                      account.account_number.trim()
+                        ? `${account.method} (${account.account_number.trim()})`
+                        : account.method
+                    )
+                    .join(', ') || 'None'}
+                </strong>
               </span>
               <button
                 type="submit"
@@ -1890,6 +2196,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   type="button"
                   onClick={() => {
                     setActiveSection('MARKET');
+                    setEditingOfferId(null);
+                    setOfferPaymentAccounts(buildDefaultOfferAccounts());
                     setShowPostOffer(true);
                     setMoreMenuOpen(false);
                   }}
@@ -2941,6 +3249,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     <button
                       type="button"
                       onClick={() => {
+                        setEditingOfferId(null);
+                        setOfferPaymentAccounts(buildDefaultOfferAccounts());
                         setShowPostOffer(true);
                         setActiveSection('MARKET');
                       }}

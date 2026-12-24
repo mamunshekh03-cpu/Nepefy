@@ -915,6 +915,7 @@ export async function initDatabase(): Promise<void> {
       rate_usd DOUBLE PRECISION NOT NULL,
       fiat_currency TEXT NOT NULL DEFAULT 'USD',
       payment_method TEXT NOT NULL,
+      payment_accounts TEXT,
       payment_window_min INTEGER NOT NULL DEFAULT 15,
       terms TEXT,
       status TEXT NOT NULL DEFAULT 'ACTIVE',
@@ -1689,6 +1690,7 @@ export async function initDatabase(): Promise<void> {
 
   await ensureColumn('withdraw_requests', 'fee_usd', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
   await ensureColumn('p2p_offers', 'fiat_currency', "TEXT NOT NULL DEFAULT 'USD'");
+  await ensureColumn('p2p_offers', 'payment_accounts', 'TEXT');
   await ensureColumn('p2p_offers', 'payment_window_min', 'INTEGER NOT NULL DEFAULT 15');
   await ensureColumn('p2p_orders', 'fee_usd', 'DOUBLE PRECISION NOT NULL DEFAULT 0');
   await ensureColumn('p2p_orders', 'fiat_currency', "TEXT NOT NULL DEFAULT 'USD'");

@@ -224,6 +224,13 @@ export interface WithdrawRequest {
   reviewed_at: string | null;
 }
 
+export interface P2PPaymentAccount {
+  method: UserPaymentMethodType;
+  account_label: string;
+  account_number: string;
+  extra_details: string;
+}
+
 export interface P2POffer {
   id: string;
   creator_id: string;
@@ -245,6 +252,8 @@ export interface P2POffer {
   rate_usd: number;
   fiat_currency?: string;
   payment_method: string;
+  /** JSON array of per-method receiving accounts (method, account_label, account_number, extra_details). */
+  payment_accounts?: string | null;
   terms: string;
   status: string;
   created_at: string;
