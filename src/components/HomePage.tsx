@@ -28,6 +28,7 @@ import { SUPPORTED_FIAT_CODES } from '../lib/currencies';
 import type { MarketPair, PlatformSettings } from '../types';
 import { CryptoIcon } from './CryptoIcon';
 import { LegalDocsModal, type LegalDocTab } from './LegalDocsModal';
+import { LiveCoinTicker } from './LiveCoinTicker';
 import { NepefyLogo, NepefyMark } from './NepefyLogo';
 import heroWorkstationImg from '../assets/images/crypto_global_desk_hero_1795978558377.jpg';
 import mobileAppShowcaseImg from '../assets/images/crypto_mobile_app_mockup_1795978557531.jpg';
@@ -52,7 +53,6 @@ const STAKING_PLANS = [
   { id: '36M', months: 36, apr: 25, label: '36 Months' },
 ] as const;
 
-const TICKER_STRIP_LIMIT = 7;
 const TOP_MARKET_COUNT = 10;
 
 interface MarketChartGeometry {
@@ -239,8 +239,6 @@ export const HomePage: React.FC<HomePageProps> = ({
     };
   }, [downloadModalOpen, qrDataUrl, apkAvailable, apkUrl]);
 
-  const tickerPairs = useMemo(() => markets.slice(0, TICKER_STRIP_LIMIT), [markets]);
-
   // Hero market board, fed by the same live pairs as the rest of the page.
   const boardMarket = markets.find((m) => m.symbol === boardSymbol) || markets[0] || null;
   const boardChart = buildMarketChart(boardMarket);
@@ -376,32 +374,10 @@ export const HomePage: React.FC<HomePageProps> = ({
             {marketFeedLive ? 'Global Live Feed' : 'Syncing Feed'}
           </div>
 
-          <div className="ticker-scroll flex items-center gap-6 overflow-x-auto whitespace-nowrap text-xs lg:gap-9">
-            {tickerPairs.map((pair) => {
-              const up = Number(pair.change_24h_pct || 0) >= 0;
-              return (
-                <button
-                  key={`ticker-${pair.symbol}`}
-                  type="button"
-                  onClick={() => setBoardSymbol(pair.symbol)}
-                  className="inline-flex items-center gap-1.5 transition hover:opacity-80"
-                >
-                  <CryptoIcon symbol={pair.base_asset} size="xs" />
-                  <span className="font-bold text-white">{pair.base_asset}</span>
-                  <span className="tabular-nums text-slate-300">
-                    ${formatUsd(pair.current_price, getPriceDecimals(pair.current_price))}
-                  </span>
-                  <span className={`font-semibold ${up ? 'text-[#10B981]' : 'text-[#EF4444]'}`}>
-                    {up ? '+' : ''}
-                    {Number(pair.change_24h_pct || 0).toFixed(2)}%
-                  </span>
-                </button>
-              );
-            })}
-            {tickerPairs.length === 0 && (
-              <span className="text-slate-500">Connecting live market feed…</span>
-            )}
-          </div>
+          <LiveCoinTicker
+            markets={markets}
+            onSelectCoin={(symbol) => setBoardSymbol(symbol)}
+          />
         </div>
       </div>
 
