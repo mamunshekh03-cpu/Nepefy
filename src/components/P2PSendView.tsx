@@ -1165,6 +1165,19 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     return sorted;
   }, [offers, targetMakerSide, filterCurrency, filterPayments, filterAmount, sortBy, verifiedOnly, fastWindowOnly, user?.id]);
 
+  // Sanitize the marketplace amount search (digits + a single decimal point).
+  const handleFilterAmountChange = (raw: string) => {
+    const cleaned = raw.replace(/[^0-9.]/g, '');
+    const dotIndex = cleaned.indexOf('.');
+    setFilterAmount(
+      dotIndex === -1 ? cleaned : cleaned.slice(0, dotIndex + 1) + cleaned.slice(dotIndex + 1).replace(/\./g, '')
+    );
+  };
+  const filterAmountUnit = filterCurrency === ALL_CURRENCIES_VALUE ? 'USDT' : filterCurrency;
+  const filterAmountNumber = Number(filterAmount);
+  const hasAmountFilter =
+    filterAmount.trim() !== '' && Number.isFinite(filterAmountNumber) && filterAmountNumber > 0;
+
   // If the account's local currency has no live offers yet, fall back to every currency.
   useEffect(() => {
     if (loading || autoCurrencyFallbackRef.current) return;
@@ -1463,57 +1476,57 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           : ''
       }`}
     >
-      <header className="hidden lg:flex flex-col gap-6 rounded-xl border border-outline-variant bg-surface-container-low p-6 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0 space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-on-surface">
+      <header className="hidden lg:flex items-center justify-between gap-4 rounded-xl border border-outline-variant bg-surface-container-low px-5 py-4">
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-[24px] leading-[30px] font-bold tracking-[-0.02em] text-on-surface">
               P2P Trading
             </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container px-3 py-1 text-[11px] leading-none font-semibold tracking-[0.02em] text-primary">
-              <ShieldCheck className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface-container px-2.5 py-0.5 text-[10px] leading-none font-semibold tracking-[0.02em] text-primary">
+              <ShieldCheck className="h-3 w-3" />
               Zero Fees
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container px-3 py-1 text-[11px] leading-none font-semibold tracking-[0.02em] text-secondary">
-              <ShieldCheck className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface-container px-2.5 py-0.5 text-[10px] leading-none font-semibold tracking-[0.02em] text-secondary">
+              <ShieldCheck className="h-3 w-3" />
               Escrow Protected
             </span>
           </div>
-          <p className="max-w-2xl text-sm leading-5 text-on-surface-variant">
+          <p className="max-w-2xl text-xs leading-5 text-on-surface-variant">
             Buy and sell USDT directly with verified local merchants using zero trading fees and automated escrow.
           </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-outline">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] leading-4 text-outline">
             {['Verified local merchants', 'Automated escrow lock', 'Instant USDT release'].map((item) => (
-              <span key={item} className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-secondary" />
+              <span key={item} className="inline-flex items-center gap-1">
+                <Check className="h-3 w-3 text-secondary" />
                 {item}
               </span>
             ))}
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setExpressOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
           >
-            <Zap className="h-[18px] w-[18px]" />
+            <Zap className="h-4 w-4" />
             <span>P2P Express</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveSection('ORDERS')}
-            className="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container px-4 py-2.5 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container px-3.5 py-2 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
           >
-            <FileText className="h-[18px] w-[18px] text-primary" />
+            <FileText className="h-4 w-4 text-primary" />
             <span>P2P Orders ({(orders ?? []).length})</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveSection('USER_CENTER')}
-            className="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container px-4 py-2.5 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container px-3.5 py-2 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
           >
-            <UserCheck className="h-[18px] w-[18px] text-on-surface-variant" />
+            <UserCheck className="h-4 w-4 text-on-surface-variant" />
             <span>User Center</span>
           </button>
           <button
@@ -1529,9 +1542,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               }
               setNotice(null);
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary-container px-5 py-2.5 text-sm font-semibold text-on-primary-fixed transition-colors hover:bg-primary-fixed-dim"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary-fixed transition-colors hover:bg-primary-fixed-dim"
           >
-            {showPostOffer ? <X className="h-[18px] w-[18px]" /> : <Plus className="h-[18px] w-[18px]" />}
+            {showPostOffer ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             <span>{showPostOffer ? 'Close Form' : 'Post New Ad'}</span>
           </button>
         </div>
@@ -1630,11 +1643,25 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 type="text"
                 inputMode="decimal"
                 value={filterAmount}
-                onChange={(event) => setFilterAmount(event.target.value.replace(/[^0-9.]/g, ''))}
-                placeholder="Amount"
-                aria-label="Transaction amount"
+                onChange={(event) => handleFilterAmountChange(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') event.currentTarget.blur();
+                  if (event.key === 'Escape') setFilterAmount('');
+                }}
+                placeholder="Search amount"
+                aria-label="Search offers by transaction amount"
                 className="min-w-0 flex-1 bg-transparent text-[13px] leading-[18px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none"
               />
+              {hasAmountFilter && (
+                <button
+                  type="button"
+                  onClick={() => setFilterAmount('')}
+                  aria-label="Clear amount search"
+                  className="ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
               <span aria-hidden="true" className="mx-1.5 h-[22px] w-px shrink-0 bg-outline-variant/50" />
               <MarketCurrencySelect
                 value={filterCurrency}
@@ -2372,18 +2399,32 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               <div className="relative flex items-center sm:col-span-4">
                 <Search className="pointer-events-none absolute left-3 h-[18px] w-[18px] text-on-surface-variant" />
                 <input
-                  type="number"
-                  min="0"
-                  step="any"
+                  type="text"
+                  inputMode="decimal"
                   value={filterAmount}
-                  onChange={(e) => setFilterAmount(e.target.value)}
-                  placeholder="Enter amount"
-                  aria-label="Transaction amount"
-                  className="w-full rounded-lg border border-outline-variant bg-surface-lowest py-2.5 pl-9 pr-14 text-sm font-mono-tabular text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+                  onChange={(e) => handleFilterAmountChange(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.currentTarget.blur();
+                    if (e.key === 'Escape') setFilterAmount('');
+                  }}
+                  placeholder={`Search amount in ${filterAmountUnit}`}
+                  aria-label="Search offers by transaction amount"
+                  className="w-full rounded-lg border border-outline-variant bg-surface-lowest py-2.5 pl-9 pr-16 text-sm font-mono-tabular text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
                 />
-                <span className="pointer-events-none absolute right-3 text-xs font-semibold text-primary">
-                  {filterCurrency === ALL_CURRENCIES_VALUE ? 'ALL' : filterCurrency}
-                </span>
+                {hasAmountFilter ? (
+                  <button
+                    type="button"
+                    onClick={() => setFilterAmount('')}
+                    aria-label="Clear amount search"
+                    className="absolute right-2 inline-flex h-7 w-7 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                ) : (
+                  <span className="pointer-events-none absolute right-3 text-xs font-semibold text-primary">
+                    {filterAmountUnit}
+                  </span>
+                )}
               </div>
 
               <MarketCurrencySelect
@@ -2428,13 +2469,25 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   return (
                     <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-8 text-center space-y-3">
                       <div className="text-sm font-medium text-on-surface">
-                        {filterCurrency !== ALL_CURRENCIES_VALUE
-                          ? `No ${tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers in ${filterCurrency} right now`
-                          : `No matching ${tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers found`}
+                        {hasAmountFilter
+                          ? `No ${tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers accept ${filterAmount} ${filterAmountUnit} right now`
+                          : filterCurrency !== ALL_CURRENCIES_VALUE
+                            ? `No ${tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers in ${filterCurrency} right now`
+                            : `No matching ${tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers found`}
                       </div>
                       <p className="text-xs text-on-surface-variant">
                         Adjust your amount, payment or verified filter, switch Buy/Sell, or post a new P2P offer.
                       </p>
+                      {hasAmountFilter && (
+                        <button
+                          type="button"
+                          onClick={() => setFilterAmount('')}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary-container px-3 text-[12px] font-semibold text-primary transition-transform active:scale-95"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                          Clear amount search
+                        </button>
+                      )}
                       {filterCurrency !== ALL_CURRENCIES_VALUE && (
                         <button
                           type="button"
@@ -2624,11 +2677,23 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     <tr>
                       <td colSpan={5} className="space-y-2 px-5 py-12 text-center">
                         <div className="text-sm font-medium text-on-surface">
-                          No matching {tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers found
+                          {hasAmountFilter
+                            ? `No offers accept ${filterAmount} ${filterAmountUnit} right now`
+                            : `No matching ${tradeIntent === 'BUY' ? 'Sell' : 'Buy'} offers found`}
                         </div>
                         <p className="text-xs text-outline">
                           Adjust your amount or payment filter, switch Buy/Sell, or post a new P2P offer.
                         </p>
+                        {hasAmountFilter && (
+                          <button
+                            type="button"
+                            onClick={() => setFilterAmount('')}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-primary-container px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary-container/10"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                            Clear amount search
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ) : (
