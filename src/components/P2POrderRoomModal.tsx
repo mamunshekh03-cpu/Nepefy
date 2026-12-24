@@ -52,6 +52,7 @@ interface P2POrderRoomModalProps {
 
 interface ParsedPaymentSnapshot {
   method?: string;
+  account_type?: string;
   account_label?: string;
   account_number?: string;
   extra_details?: string;
@@ -794,6 +795,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
     : ['Please pay & upload the receipt', 'Received — releasing USDT now'];
 
   const paymentRows: Array<{ key: string; label: string; value?: string | null; mono?: boolean; highlight?: boolean }> = [
+    { key: 'type', label: 'Account Type', value: sellerSnapshot?.account_type },
     { key: 'name', label: 'Account name', value: sellerSnapshot?.account_label },
     { key: 'number', label: 'Account / Pay ID', value: sellerSnapshot?.account_number, mono: true },
     ...(sellerSnapshot?.extra_details

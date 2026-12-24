@@ -809,6 +809,7 @@ const ALLOWED_PAYMENT_METHODS = ['Binance Pay', 'Bybit Pay', 'Nagad', 'bKash', '
 
 type OfferPaymentAccountEntry = {
   method: string;
+  account_type: 'Merchant' | 'Personal';
   account_label: string;
   account_number: string;
   extra_details: string;
@@ -836,10 +837,12 @@ function sanitizeOfferPaymentAccounts(raw: unknown, selectedMethods: string[]): 
     if (!selectedMethods.includes(method)) continue;
     const accountNumber = String(rec.account_number || '').trim().slice(0, 100);
     if (accountNumber.length < 3) continue;
+    const accountType = String(rec.account_type || '').trim().toLowerCase() === 'merchant' ? 'Merchant' : 'Personal';
     const accountLabel = String(rec.account_label || '').trim().slice(0, 80);
     const extraDetails = String(rec.extra_details || '').trim().slice(0, 160);
     byMethod.set(method, {
       method,
+      account_type: accountType,
       account_label: accountLabel,
       account_number: accountNumber,
       extra_details: extraDetails,
@@ -3483,6 +3486,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       if (accountNumber.length < 3) continue;
       byMethod.set(method, {
         method,
+        account_type: 'Personal',
         account_label: String(savedPm?.account_label || '').trim().slice(0, 80),
         account_number: accountNumber,
         extra_details: String(savedPm?.extra_details || '').trim().slice(0, 160),
@@ -3881,6 +3885,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
               if (match) {
                 sellerPm = {
                   method: chosenMethod,
+                  account_type: String(match.account_type || '').trim().toLowerCase() === 'merchant' ? 'Merchant' : 'Personal',
                   account_label: String(match.account_label || '').trim(),
                   account_number: String(match.account_number || '').trim(),
                   extra_details: String(match.extra_details || '').trim(),

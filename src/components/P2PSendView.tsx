@@ -200,9 +200,20 @@ function limitOfferTermsWords(text: string, maxWords: number): string {
   return out;
 }
 
+const OFFER_ACCOUNT_TYPE_OPTIONS = [
+  { value: 'Personal', label: 'Personal' },
+  { value: 'Merchant', label: 'Merchant' },
+] as const;
+
+type OfferAccountType = (typeof OFFER_ACCOUNT_TYPE_OPTIONS)[number]['value'];
+
+function normalizeOfferAccountType(raw: unknown): OfferAccountType {
+  return String(raw || '').trim().toLowerCase() === 'merchant' ? 'Merchant' : 'Personal';
+}
+
 interface OfferPaymentAccount {
   method: string;
-  account_label: string;
+  account_type: OfferAccountType;
   account_number: string;
   extra_details: string;
 }
@@ -210,8 +221,6 @@ interface OfferPaymentAccount {
 function getOfferPaymentFieldMeta(method: string) {
   if (method === 'Binance Pay') {
     return {
-      labelTitle: 'Account Holder / Pay Name',
-      labelPlaceholder: 'e.g. Account Holder Name',
       numberTitle: 'Binance Pay ID / Email / UID',
       numberPlaceholder: 'e.g. 904182775',
       detailsTitle: 'Account Note (Optional)',
@@ -222,8 +231,6 @@ function getOfferPaymentFieldMeta(method: string) {
   }
   if (method === 'Bybit Pay') {
     return {
-      labelTitle: 'Account Holder / Pay Name',
-      labelPlaceholder: 'e.g. Account Holder Name',
       numberTitle: 'Bybit UID / Email',
       numberPlaceholder: 'e.g. 88412095',
       detailsTitle: 'Account Note (Optional)',
@@ -234,8 +241,6 @@ function getOfferPaymentFieldMeta(method: string) {
   }
   if (method === 'Bank Wire') {
     return {
-      labelTitle: 'Account Holder Name',
-      labelPlaceholder: 'e.g. Account Holder Name',
       numberTitle: 'Bank Account Number / IBAN',
       numberPlaceholder: 'e.g. 1204008921045',
       detailsTitle: 'Bank Name, Branch & Routing Number',
@@ -245,8 +250,6 @@ function getOfferPaymentFieldMeta(method: string) {
     };
   }
   return {
-    labelTitle: 'Account Holder Name',
-    labelPlaceholder: 'e.g. Account Holder Name',
     numberTitle: `${method} Mobile Number`,
     numberPlaceholder: 'e.g. 017XXXXXXXX',
     detailsTitle: 'Account Type / Note (Optional)',
@@ -295,7 +298,7 @@ function parseOfferPaymentAccounts(offer: P2POffer): OfferPaymentAccount[] {
     const match = list.find((item) => item && String(item.method || '').trim() === method);
     return {
       method,
-      account_label: match ? String(match.account_label || '') : '',
+      account_type: normalizeOfferAccountType(match?.account_type),
       account_number: match ? String(match.account_number || '') : '',
       extra_details: match ? String(match.extra_details || '') : '',
     };
@@ -827,7 +830,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
   const [offerMin, setOfferMin] = useState('10');
   const [offerRate, setOfferRate] = useState('130.00');
   const [offerPaymentAccounts, setOfferPaymentAccounts] = useState<OfferPaymentAccount[]>([
-    { method: 'bKash', account_label: '', account_number: '', extra_details: '' },
+    { method: 'bKash', account_type: 'Personal', account_number: '', extra_details: '' },
   ]);
   const offerMethods = useMemo(() => offerPaymentAccounts.map((account) => account.method), [offerPaymentAccounts]);
   const [offerMethodsOpen, setOfferMethodsOpen] = useState(false);
@@ -839,7 +842,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     const saved = savedPaymentMethods.find((pm) => pm.method === method);
     return {
       method,
-      account_label: saved?.account_label || '',
+      account_type: 'Personal',
       account_number: saved?.account_number || '',
       extra_details: saved?.extra_details || '',
     };
@@ -859,7 +862,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
         changed = true;
         return {
           ...row,
-          account_label: row.account_label || saved.account_label || '',
           account_number: saved.account_number || '',
           extra_details: row.extra_details || saved.extra_details || '',
         };
@@ -879,11 +881,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
   const updateOfferPaymentAccount = (
     method: string,
-    field: 'account_label' | 'account_number' | 'extra_details',
-    value: string
+    patch: Partial<Pick<OfferPaymentAccount, 'account_type' | 'account_number' | 'extra_details'>>
   ) => {
     setOfferPaymentAccounts((prev) =>
-      prev.map((row) => (row.method === method ? { ...row, [field]: value } : row))
+      prev.map((row) => (row.method === method ? { ...row, ...patch } : row))
     );
   };
   const [offerTerms, setOfferTerms] = useState('Instant release upon confirmation.');
@@ -1221,7 +1222,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       payment_method: offerPaymentAccounts.map((account) => account.method).join(', '),
       payment_accounts: offerPaymentAccounts.map((account) => ({
         method: account.method,
-        account_label: account.account_label.trim(),
+        account_type: account.account_type,
         account_number: account.account_number.trim(),
         extra_details: account.extra_details.trim(),
       })),
@@ -1274,7 +1275,6 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       if (!saved) return account;
       return {
         ...account,
-        account_label: account.account_label || saved.account_label || '',
         account_number: saved.account_number || '',
         extra_details: account.extra_details || saved.extra_details || '',
       };
@@ -1980,16 +1980,19 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <div>
                             <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
-                              {meta.labelTitle}
+                              Account Type
                             </label>
-                            <input
-                              type="text"
-                              value={account.account_label}
-                              onChange={(e) =>
-                                updateOfferPaymentAccount(account.method, 'account_label', e.target.value)
+                            <SelectDropdown
+                              value={account.account_type}
+                              onChange={(val) =>
+                                updateOfferPaymentAccount(account.method, { account_type: val })
                               }
-                              placeholder={meta.labelPlaceholder}
-                              className="w-full h-8 px-2.5 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                              options={OFFER_ACCOUNT_TYPE_OPTIONS.map((opt) => ({
+                                value: opt.value,
+                                label: opt.label,
+                              }))}
+                              buttonClassName="w-full h-8 px-2.5 text-xs bg-[#171717] border border-[#262626] rounded-lg hover:border-[#4A4D55] text-[#E2E2EA]"
+                              menuClassName="w-full"
                             />
                           </div>
                           <div>
@@ -2001,7 +2004,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               required={offerSide === 'SELL'}
                               value={account.account_number}
                               onChange={(e) =>
-                                updateOfferPaymentAccount(account.method, 'account_number', e.target.value)
+                                updateOfferPaymentAccount(account.method, { account_number: e.target.value })
                               }
                               placeholder={meta.numberPlaceholder}
                               className="w-full h-8 px-2.5 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
@@ -2017,7 +2020,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                 required={offerSide === 'SELL' && meta.detailsRequired}
                                 value={account.extra_details}
                                 onChange={(e) =>
-                                  updateOfferPaymentAccount(account.method, 'extra_details', e.target.value)
+                                  updateOfferPaymentAccount(account.method, { extra_details: e.target.value })
                                 }
                                 placeholder={meta.detailsPlaceholder}
                                 className="w-full h-8 px-2.5 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"

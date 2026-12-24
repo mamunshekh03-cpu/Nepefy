@@ -226,9 +226,10 @@ export interface WithdrawRequest {
 
 export interface P2PPaymentAccount {
   method: UserPaymentMethodType;
-  account_label: string;
+  account_type?: 'Merchant' | 'Personal';
+  account_label?: string;
   account_number: string;
-  extra_details: string;
+  extra_details?: string;
 }
 
 export interface P2POffer {
