@@ -848,6 +848,21 @@ function sanitizeOfferPaymentAccounts(raw: unknown, selectedMethods: string[]): 
   return selectedMethods.filter((method) => byMethod.has(method)).map((method) => byMethod.get(method)!);
 }
 
+const OFFER_TERMS_MAX_WORDS = 1000;
+const OFFER_TERMS_MAX_CHARS = 12000;
+
+function normalizeOfferTerms(
+  raw: unknown,
+  fallback: string
+): { ok: true; value: string } | { ok: false; error: string } {
+  const text = String(raw ?? '').trim() || fallback;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  if (words > OFFER_TERMS_MAX_WORDS) {
+    return { ok: false, error: `Settlement terms cannot exceed ${OFFER_TERMS_MAX_WORDS} words.` };
+  }
+  return { ok: true, value: text.slice(0, OFFER_TERMS_MAX_CHARS) };
+}
+
 function verifyStrict2faAuth(
   user: any,
   body: any
@@ -3524,6 +3539,11 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       selectedMethodList
     );
     const paymentAccountsPayload = resolvedPaymentAccounts.length ? JSON.stringify(resolvedPaymentAccounts) : null;
+    const termsResult = normalizeOfferTerms(terms, `Fast settlement within ${windowMin} minutes.`);
+    if (!termsResult.ok) {
+      res.status(400).json({ error: termsResult.error });
+      return;
+    }
 
     const userId = req.auth!.userId;
     const user = (await db.prepare('SELECT main_balance FROM users WHERE id = ?').get(userId)) as { main_balance: number };
@@ -3549,7 +3569,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       cleanPaymentMethods,
       paymentAccountsPayload,
       windowMin,
-      String(terms || `Fast settlement within ${windowMin} minutes.`).slice(0, 300),
+      termsResult.value,
       new Date().toISOString()
     );
 
@@ -3627,6 +3647,14 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       selectedMethodList
     );
     const paymentAccountsPayload = resolvedPaymentAccounts.length ? JSON.stringify(resolvedPaymentAccounts) : null;
+    const termsResult = normalizeOfferTerms(
+      terms,
+      String(offer.terms || `Fast settlement within ${windowMin} minutes.`)
+    );
+    if (!termsResult.ok) {
+      res.status(400).json({ error: termsResult.error });
+      return;
+    }
 
     if (offer.side === 'SELL' && total > Number(offer.total_amount)) {
       const user = (await db.prepare('SELECT main_balance FROM users WHERE id = ?').get(req.auth!.userId)) as { main_balance: number };
@@ -3651,7 +3679,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       cleanPaymentMethods,
       paymentAccountsPayload,
       windowMin,
-      String(terms || offer.terms || `Fast settlement within ${windowMin} minutes.`).slice(0, 300),
+      termsResult.value,
       offer.id
     );
 

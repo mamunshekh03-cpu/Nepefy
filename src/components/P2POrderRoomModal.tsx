@@ -2673,7 +2673,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     )}
 
                     {order.offer_terms && (
-                      <p className="mt-2.5 text-[11px] leading-relaxed text-[#9B8F79]">
+                      <p className="mt-2.5 text-[11px] leading-relaxed text-[#9B8F79] whitespace-pre-wrap break-words">
                         <span className="font-semibold text-[#D3C5AC]">Terms:</span> {order.offer_terms}
                       </p>
                     )}

@@ -174,6 +174,32 @@ const PAYMENT_ACCENT_COLOR: Record<string, string> = {
   'Bank Wire': '#3B82F6',
 };
 
+const OFFER_TERMS_MAX_WORDS = 1000;
+
+function countOfferTermWords(text: string): number {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+/** Keep the settlement terms within the word limit while preserving line breaks. */
+function limitOfferTermsWords(text: string, maxWords: number): string {
+  if (countOfferTermWords(text) <= maxWords) return text;
+  const parts = text.split(/(\s+)/);
+  let words = 0;
+  let out = '';
+  for (const part of parts) {
+    if (!part) continue;
+    if (/^\s+$/.test(part)) {
+      if (words < maxWords) out += part;
+      continue;
+    }
+    if (words >= maxWords) break;
+    out += part;
+    words += 1;
+  }
+  return out;
+}
+
 interface OfferPaymentAccount {
   method: string;
   account_label: string;
@@ -861,7 +887,17 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
     );
   };
   const [offerTerms, setOfferTerms] = useState('Instant release upon confirmation.');
+  const offerTermsRef = useRef<HTMLTextAreaElement>(null);
+  const offerTermsWordCount = countOfferTermWords(offerTerms);
   const [postingOffer, setPostingOffer] = useState(false);
+
+  // Auto-grow the Settlement Terms box as the user types or presses Enter.
+  useEffect(() => {
+    const el = offerTermsRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.max(el.scrollHeight + 2, 80)}px`;
+  }, [offerTerms, showPostOffer]);
 
   // Selected offer for Trade Drawer/Modal
   const [selectedOffer, setSelectedOffer] = useState<P2POffer | null>(null);
@@ -1167,6 +1203,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           return;
         }
       }
+    }
+    if (offerTermsWordCount > OFFER_TERMS_MAX_WORDS) {
+      setNotice({
+        type: 'err',
+        text: `Settlement terms cannot exceed ${OFFER_TERMS_MAX_WORDS} words.`,
+      });
+      return;
     }
     setPostingOffer(true);
     const payload = {
@@ -1820,7 +1863,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               />
             </div>
 
-            <div className="col-span-2 xl:col-span-2">
+            <div className="col-span-2 xl:col-span-3">
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-medium text-[#D3C5AC]">Payment Methods</label>
                 <span className="text-[11px] font-semibold text-[#F0B90B]">
@@ -1989,13 +2032,26 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               )}
             </div>
 
-            <div className="col-span-2 xl:col-span-1">
-              <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Settlement Terms</label>
-              <input
-                type="text"
+            <div className="col-span-2 xl:col-span-3">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label className="block text-xs font-medium text-[#D3C5AC]">Settlement Terms</label>
+                <span
+                  className={`text-[11px] font-mono-tabular ${
+                    offerTermsWordCount >= OFFER_TERMS_MAX_WORDS ? 'text-[#F0B90B] font-semibold' : 'text-[#9B8F79]'
+                  }`}
+                >
+                  {offerTermsWordCount} / {OFFER_TERMS_MAX_WORDS} words
+                </span>
+              </div>
+              <textarea
+                ref={offerTermsRef}
+                rows={3}
                 value={offerTerms}
-                onChange={(e) => setOfferTerms(e.target.value)}
-                className="w-full h-9 px-3 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                onChange={(e) =>
+                  setOfferTerms(limitOfferTermsWords(e.target.value, OFFER_TERMS_MAX_WORDS))
+                }
+                placeholder="Write your settlement terms and conditions (up to 1000 words)..."
+                className="w-full min-h-[80px] px-3 py-2 text-xs leading-relaxed bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B] resize-none overflow-hidden"
               />
             </div>
 
