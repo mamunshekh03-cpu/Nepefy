@@ -47,7 +47,7 @@ export const OverviewWalletView: React.FC<OverviewWalletViewProps> = ({
   const handleOverviewNavigate = (tab: string, symbol?: string) => {
     if (tab === 'funding') {
       if (symbol === 'DEPOSIT' || symbol === 'WITHDRAW' || symbol === 'SEND') {
-        selectSection(symbol);
+        onNavigate('payout', symbol);
       } else {
         selectSection('WALLET');
       }
@@ -91,9 +91,11 @@ export const OverviewWalletView: React.FC<OverviewWalletViewProps> = ({
         ledger={ledger}
         markets={markets}
         onRefresh={onRefresh}
+        view="WALLET"
         initialMode={walletMode}
         initialModeNonce={fundingNonce}
         onNavigateTab={(t) => onNavigate(t)}
+        onOpenPayout={(mode) => onNavigate('payout', mode)}
       />
     </div>
   );

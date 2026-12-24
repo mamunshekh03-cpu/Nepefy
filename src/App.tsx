@@ -91,11 +91,13 @@ const ProfileView = lazy(() => import('./components/ProfileView').then((m) => ({
 const AdminConsoleView = lazy(() => import('./components/AdminConsoleView').then((m) => ({ default: m.AdminConsoleView })));
 const SupportChatCenter = lazy(() => import('./components/SupportChatCenter').then((m) => ({ default: m.SupportChatCenter })));
 const TransactionHistoryView = lazy(() => import('./components/TransactionHistoryView').then((m) => ({ default: m.TransactionHistoryView })));
+const WalletFundingView = lazy(() => import('./components/WalletFundingView').then((m) => ({ default: m.WalletFundingView })));
 
-type NavKey = 'overview' | 'funding' | 'history' | 'p2p' | 'spot' | 'market' | 'staking' | 'presale' | 'rewards' | 'referrals' | 'support' | 'profile' | 'admin';
+type NavKey = 'overview' | 'funding' | 'payout' | 'history' | 'p2p' | 'spot' | 'market' | 'staking' | 'presale' | 'rewards' | 'referrals' | 'support' | 'profile' | 'admin';
 
 const NAV_ITEMS: { key: NavKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { key: 'overview', label: 'Overview & Wallet', icon: LayoutDashboard },
+  { key: 'payout', label: 'Payout', icon: ArrowLeftRight },
   { key: 'p2p', label: 'P2P Trading', icon: Users },
   { key: 'spot', label: 'Spot Trading', icon: CandlestickChart },
   { key: 'staking', label: 'Fixed Plan', icon: Layers },
@@ -1196,6 +1198,7 @@ export default function App() {
     const validTabs = new Set<NavKey>([
       'overview',
       'funding',
+      'payout',
       'history',
       'p2p',
       'spot',
@@ -2360,10 +2363,17 @@ export default function App() {
                 initialSectionNonce={fundingModeNonce}
                 onNavigate={(t, symbol) => {
                   if (t === 'profile') setProfileSubTab('PERSONAL');
-                  if (t === 'funding') {
+                  if (t === 'payout') {
                     if (symbol === 'DEPOSIT' || symbol === 'WITHDRAW' || symbol === 'SEND') {
                       setFundingInitialMode(symbol);
                       setFundingModeNonce((n) => n + 1);
+                    }
+                  } else if (t === 'funding') {
+                    if (symbol === 'DEPOSIT' || symbol === 'WITHDRAW' || symbol === 'SEND') {
+                      setFundingInitialMode(symbol);
+                      setFundingModeNonce((n) => n + 1);
+                      setActiveTab('payout');
+                      return;
                     } else {
                       setFundingInitialMode(null);
                       setFundingModeNonce((n) => n + 1);
@@ -2373,6 +2383,19 @@ export default function App() {
                   }
                   setActiveTab(t as NavKey);
                 }}
+              />
+            )}
+            {!isAdmin && activeTab === 'payout' && (
+              <WalletFundingView
+                user={user}
+                holdings={holdings}
+                ledger={ledger}
+                markets={markets}
+                onRefresh={refreshProfile}
+                view="PAYOUT"
+                initialMode={fundingInitialMode || 'DEPOSIT'}
+                initialModeNonce={fundingModeNonce}
+                onNavigateTab={(t) => setActiveTab(t as NavKey)}
               />
             )}
             {!isAdmin && activeTab === 'history' && (

@@ -56,6 +56,9 @@ interface WalletFundingViewProps {
   initialMode?: 'DEPOSIT' | 'WITHDRAW' | 'SEND' | null;
   initialModeNonce?: number;
   onNavigateTab?: (tab: string) => void;
+  /** 'WALLET' shows balances & asset vault only; 'PAYOUT' shows Deposit/Withdraw/Send payment system only. */
+  view?: 'ALL' | 'WALLET' | 'PAYOUT';
+  onOpenPayout?: (mode: 'DEPOSIT' | 'WITHDRAW' | 'SEND') => void;
 }
 
 const DEPOSIT_PRESETS = [100, 500, 1000, 5000];
@@ -261,6 +264,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   initialMode,
   initialModeNonce,
   onNavigateTab,
+  view = 'ALL',
+  onOpenPayout,
 }) => {
   const [deposits, setDeposits] = useState<DepositRequest[]>([]);
   const [withdrawals, setWithdrawals] = useState<WithdrawRequest[]>([]);
@@ -268,8 +273,12 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [hideBalance, setHideBalance] = useState(false);
   const [mobileWalletTab, setMobileWalletTab] = useState<
     'HOME' | 'DEPOSIT' | 'WITHDRAW' | 'SEND'
-  >(initialMode || 'HOME');
-  useHistoryOverlay(mobileWalletTab !== 'HOME', () => setMobileWalletTab('HOME'), 'wallet-subview');
+  >(view === 'PAYOUT' ? initialMode || 'DEPOSIT' : view === 'WALLET' ? 'HOME' : initialMode || 'HOME');
+  useHistoryOverlay(
+    view === 'ALL' && mobileWalletTab !== 'HOME',
+    () => setMobileWalletTab('HOME'),
+    'wallet-subview'
+  );
 
   // Deposit state
   const [depAmount, setDepAmount] = useState('500');
@@ -485,10 +494,17 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!initialMode) return;
+    if (view === 'WALLET') {
+      setMobileWalletTab('HOME');
+      return;
+    }
+    if (!initialMode) {
+      if (view === 'PAYOUT') setMobileWalletTab((cur) => (cur === 'HOME' ? 'DEPOSIT' : cur));
+      return;
+    }
     setActiveTab(initialMode);
     setMobileWalletTab(initialMode);
-  }, [initialMode, initialModeNonce]);
+  }, [initialMode, initialModeNonce, view]);
 
   const openMobileHistory = () => {
     setSubmittedDepositReceipt(null);
@@ -895,6 +911,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           iconClass: 'text-[#3FE397]',
                           tileClass: 'bg-[#3FE397]/15',
                           onClick: () => {
+                            if (view === 'WALLET' && onOpenPayout) {
+                              onOpenPayout('DEPOSIT');
+                              return;
+                            }
                             switchMode('DEPOSIT');
                             setMobileWalletTab('DEPOSIT');
                           },
@@ -905,6 +925,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           iconClass: 'text-[#F0B90B]',
                           tileClass: 'bg-[#F0B90B]/15',
                           onClick: () => {
+                            if (view === 'WALLET' && onOpenPayout) {
+                              onOpenPayout('SEND');
+                              return;
+                            }
                             switchMode('SEND');
                             setMobileWalletTab('SEND');
                           },
@@ -915,6 +939,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           iconClass: 'text-[#ff3b3b]',
                           tileClass: 'bg-[#ff3b3b]/15',
                           onClick: () => {
+                            if (view === 'WALLET' && onOpenPayout) {
+                              onOpenPayout('WITHDRAW');
+                              return;
+                            }
                             switchMode('WITHDRAW');
                             setMobileWalletTab('WITHDRAW');
                           },
@@ -1096,7 +1124,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 <button
                   type="button"
                   aria-label="Go back"
-                  onClick={() => setMobileWalletTab('HOME')}
+                  onClick={() => {
+                    if (view === 'PAYOUT') onNavigateTab?.('funding');
+                    else setMobileWalletTab('HOME');
+                  }}
                   className="w-10 h-10 -ml-2 flex items-center justify-center text-on-surface hover:text-primary rounded-full"
                 >
                   <span className="material-symbols-outlined">arrow_back</span>
@@ -2211,9 +2242,15 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         const dailyUsedPct = Math.min(100, (dailyUsedUsd / dailyLimitUsd) * 100);
 
         const jumpToTerminal = (mode: 'DEPOSIT' | 'WITHDRAW' | 'SEND') => {
+          if (view === 'WALLET' && onOpenPayout) {
+            onOpenPayout(mode);
+            return;
+          }
           switchMode(mode);
           document.getElementById('desktop-funding-terminal')?.scrollIntoView({ behavior: 'smooth' });
         };
+
+        if (view === 'PAYOUT') return null;
 
         return (
           <div className="hidden lg:flex flex-col gap-5">
@@ -2621,7 +2658,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       )}
 
       {/* Two-column wallet terminal and settlement overview */}
-      <div id="desktop-funding-terminal" className="hidden lg:grid lg:grid-cols-12 gap-4 items-start">
+      <div
+        id="desktop-funding-terminal"
+        className={view === 'WALLET' ? 'hidden' : 'hidden lg:grid lg:grid-cols-12 gap-4 items-start'}
+      >
         {/* Funding terminal */}
         <section className="lg:col-span-7 border border-[#262626] rounded-lg bg-[#0a0a0a] overflow-hidden">
           <div className="flex flex-wrap items-center justify-between px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d] gap-3">
