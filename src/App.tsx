@@ -1787,10 +1787,6 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="hidden xl:inline-flex items-center gap-1 rounded-full border border-cyan-border/50 bg-cyan-surface px-2.5 py-1 text-[11px] font-semibold text-cyan-bright">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#10b981]" />
-              {user.kyc_status === 'VERIFIED' ? 'KYC Verified' : 'KYC Pending'}
-            </span>
             <PWAInstallButton />
             <button
               type="button"
