@@ -36,7 +36,6 @@ import { CryptoIcon, GatewayLogo } from './CryptoIcon';
 import { SelectDropdown } from './SelectDropdown';
 import { SecurityConfirmModal, type SensitiveActionAuthPayload } from './SecurityConfirmModal';
 import { QrScannerModal } from './QrScannerModal';
-import { TransactionHistoryTable } from './TransactionHistoryTable';
 import {
   MAppHeader,
   MButton,
@@ -279,7 +278,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [hideSmallBalances, setHideSmallBalances] = useState(false);
   const [assetSearch, setAssetSearch] = useState('');
   const [desktopAssetTab, setDesktopAssetTab] = useState<'OVERVIEW' | 'SPOT' | 'FUNDING' | 'EARN'>('OVERVIEW');
-  const [showAllMobileTx, setShowAllMobileTx] = useState(false);
   const [submittedDepositReceipt, setSubmittedDepositReceipt] = useState<{
     amount: number;
     gateway: 'Binance' | 'Bybit';
@@ -496,11 +494,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
     setSubmittedDepositReceipt(null);
     setSubmittedWithdrawReceipt(null);
     setSubmittedSendReceipt(null);
-    setMobileWalletTab('HOME');
-    setShowAllMobileTx(true);
-    window.setTimeout(() => {
-      document.getElementById('mobile-recent-tx')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
+    onNavigateTab?.('history');
   };
 
   useEffect(() => {
@@ -1093,95 +1087,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               })()}
             </section>
 
-            {/* Recent Transactions */}
-            <section
-              id="mobile-recent-tx"
-              className="bg-black rounded-xl p-4 border border-[#1a1a1a] space-y-3"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="text-[18px] leading-[24px] font-semibold text-on-surface">Recent Transactions</h3>
-                {ledger.length > 5 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAllMobileTx((v) => !v)}
-                    className="text-[12px] leading-[16px] font-medium text-primary-container hover:underline flex items-center gap-0.5"
-                  >
-                    <span>{showAllMobileTx ? 'Show Less' : 'View All'}</span>
-                    <span className="material-symbols-outlined text-[16px]">chevron_right</span>
-                  </button>
-                )}
-              </div>
-
-              {ledger.length === 0 ? (
-                <div className="py-6 text-center text-xs text-on-surface-variant">
-                  No transactions yet. Your activity will appear here.
-                </div>
-              ) : (
-                <div className="divide-y divide-[#1a1a1a]">
-                  {ledger.slice(0, showAllMobileTx ? 20 : 5).map((entry) => {
-                    const status = entry.status || 'SUCCESS';
-                    const isPending = status === 'PENDING';
-                    const isNegative = status === 'REJECTED' || status === 'FAILED';
-                    const isInflow = entry.amount > 0 && !isNegative;
-                    const isOutflow = entry.amount < 0 || isNegative;
-                    const amountText =
-                      entry.amount > 0
-                        ? isNegative
-                          ? `$${formatUsd(entry.amount)}`
-                          : `+$${formatUsd(entry.amount)}`
-                        : entry.amount < 0
-                          ? `-$${formatUsd(Math.abs(entry.amount))}`
-                          : `$${formatUsd(0)}`;
-                    return (
-                      <div key={entry.id} className="py-2.5 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div
-                            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                              isInflow
-                                ? 'bg-secondary/15 text-secondary'
-                                : isOutflow
-                                  ? 'bg-[#ff3b3b]/12 text-[#ff3b3b]'
-                                  : 'bg-[#0a0a0a] text-on-surface-variant'
-                            }`}
-                          >
-                            <span className="material-symbols-outlined text-[18px]">
-                              {isInflow ? 'arrow_downward' : entry.tx_type.toUpperCase().includes('SEND') ? 'send' : 'arrow_upward'}
-                            </span>
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-[14px] leading-[20px] text-on-surface font-medium truncate">
-                              {mobileTxTitle(entry.tx_type)}
-                            </div>
-                            <div className="text-[12px] leading-[16px] text-on-surface-variant truncate">
-                              {formatDateTime(entry.created_at)}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="text-right shrink-0">
-                          <div
-                            className={`text-[16px] leading-[22px] font-semibold tabular-nums font-mono-tabular ${
-                              isInflow ? 'text-secondary' : isOutflow ? 'text-error' : 'text-on-surface-variant'
-                            }`}
-                          >
-                            {hideBalance ? '••••' : amountText}
-                          </div>
-                          <div className="text-[11px] leading-[14px] text-on-surface-variant">
-                            {isPending
-                              ? 'Under Review'
-                              : status === 'REJECTED'
-                                ? 'Rejected'
-                                : status === 'FAILED'
-                                  ? 'Failed'
-                                  : 'Completed'}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
           </div>
         ) : (
           /* ===================== Sub-flows: Deposit / Withdraw / Send ===================== */
@@ -3552,11 +3457,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() =>
-                  document
-                    .getElementById('desktop-tx-history')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }
+                onClick={() => onNavigateTab?.('history')}
                 className="font-semibold text-[#F0B90B] hover:text-[#FFD87F] transition-colors"
               >
                 View All →
@@ -3564,11 +3465,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             </div>
           </section>
         </aside>
-      </div>
-
-      {/* Full-Width Transaction History at Bottom (desktop; mobile uses the Recent Transactions list above) */}
-      <div id="desktop-tx-history" className="hidden lg:block scroll-mt-24">
-        <TransactionHistoryTable ledger={ledger} />
       </div>
 
       {previewImage && (

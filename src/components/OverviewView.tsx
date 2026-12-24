@@ -37,8 +37,6 @@ import type {
 } from '../types';
 import { CryptoIcon } from './CryptoIcon';
 
-import { TransactionHistoryTable } from './TransactionHistoryTable';
-
 interface OverviewViewProps {
   user: UserProfile;
   holdings: CoinHolding[];
@@ -2002,10 +2000,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
         </section>
 
-        {/* ROW 3: Transaction History */}
-        <div id="overview-ledger">
-          <TransactionHistoryTable ledger={ledger} />
-        </div>
       </div>
 
 

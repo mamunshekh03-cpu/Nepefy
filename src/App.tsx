@@ -32,6 +32,7 @@ import {
   CandlestickChart,
   QrCode,
   Info,
+  History,
 } from 'lucide-react';
 import { apiFetch, formatUsd, getPriceDecimals, getStoredToken, setStoredToken, syncAndroidBackgroundAlerts } from './lib/api';
 import { getInstalledAppVersion, isInstalledAndroidApp } from './lib/appVersion';
@@ -86,8 +87,9 @@ const ReferralRewardsView = lazy(() => import('./components/ReferralRewardsView'
 const ProfileView = lazy(() => import('./components/ProfileView').then((m) => ({ default: m.ProfileView })));
 const AdminConsoleView = lazy(() => import('./components/AdminConsoleView').then((m) => ({ default: m.AdminConsoleView })));
 const SupportChatCenter = lazy(() => import('./components/SupportChatCenter').then((m) => ({ default: m.SupportChatCenter })));
+const TransactionHistoryView = lazy(() => import('./components/TransactionHistoryView').then((m) => ({ default: m.TransactionHistoryView })));
 
-type NavKey = 'overview' | 'funding' | 'p2p' | 'spot' | 'market' | 'staking' | 'presale' | 'rewards' | 'referrals' | 'support' | 'profile' | 'admin';
+type NavKey = 'overview' | 'funding' | 'history' | 'p2p' | 'spot' | 'market' | 'staking' | 'presale' | 'rewards' | 'referrals' | 'support' | 'profile' | 'admin';
 
 const NAV_ITEMS: { key: NavKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -98,6 +100,7 @@ const NAV_ITEMS: { key: NavKey; label: string; icon: React.ComponentType<{ class
   { key: 'rewards', label: 'Jackpot', icon: Trophy },
   { key: 'referrals', label: 'Referral Rewards', icon: Gift },
   { key: 'funding', label: 'Wallet', icon: ArrowLeftRight },
+  { key: 'history', label: 'Transaction History', icon: History },
   { key: 'support', label: 'Support Chat', icon: Headphones },
 ];
 
@@ -1172,6 +1175,7 @@ export default function App() {
     const validTabs = new Set<NavKey>([
       'overview',
       'funding',
+      'history',
       'p2p',
       'spot',
       'market',
@@ -2376,6 +2380,12 @@ export default function App() {
                 initialMode={fundingInitialMode}
                 initialModeNonce={fundingModeNonce}
                 onNavigateTab={(t) => setActiveTab(t as NavKey)}
+              />
+            )}
+            {!isAdmin && activeTab === 'history' && (
+              <TransactionHistoryView
+                ledger={ledger}
+                onBack={() => setActiveTab('overview')}
               />
             )}
             {!isAdmin && activeTab === 'p2p' && (
