@@ -20,6 +20,7 @@ import {
   TrendingUp,
   Trophy,
   Users,
+  Wallet,
 } from 'lucide-react';
 import { apiFetch, formatUsd, getPriceDecimals, getQtyDecimals } from '../lib/api';
 import { getCountryShortCode } from '../lib/countries';
@@ -1161,6 +1162,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             >
               <TrendingUp className="h-4 w-4 shrink-0 text-[#F0B90B]" />
               Spot Trading
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('funding')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#1e293b] bg-[#111827] px-3.5 text-[12px] font-medium text-slate-50 transition-colors hover:bg-[#1e293b]"
+            >
+              <Wallet className="h-4 w-4 shrink-0 text-[#06b6d4]" />
+              Wallet
             </button>
           </div>
         </section>
