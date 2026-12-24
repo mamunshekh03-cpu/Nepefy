@@ -1649,68 +1649,47 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               />
             </div>
 
-            <div className="relative" ref={offerMethodsRef}>
-              <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Payment Methods</label>
-              <button
-                type="button"
-                onClick={() => setOfferMethodsOpen((prev) => !prev)}
-                aria-expanded={offerMethodsOpen}
-                className="w-full h-9 px-3 text-xs bg-[#171717] border border-[#262626] rounded-lg hover:border-[#4A4D55] text-[#E2E2EA] flex items-center justify-between gap-2 text-left transition-colors"
-              >
-                <span className="flex items-center gap-2 min-w-0 truncate">
-                  <span
-                    className="w-[3px] h-3 rounded-full shrink-0"
-                    style={{ backgroundColor: PAYMENT_ACCENT_COLOR[offerMethods[0]] || '#9B8F79' }}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">
-                    {offerMethods.length === 1
-                      ? offerMethods[0]
-                      : `${offerMethods.join(', ')} (${offerMethods.length})`}
-                  </span>
+            <div className="col-span-2 xl:col-span-2 relative" ref={offerMethodsRef}>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-medium text-[#D3C5AC]">Payment Methods</label>
+                <span className="text-[11px] font-semibold text-[#F0B90B]">
+                  {offerMethods.length} selected · click to add multiple
                 </span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#9B8F79] shrink-0 transition-transform ${
-                    offerMethodsOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-
-              {offerMethodsOpen && (
-                <div className="absolute left-0 top-full mt-1.5 w-full bg-[#171717] border border-[#262626] rounded-lg shadow-xl z-50 py-1">
-                  {AVAILABLE_PAYMENT_METHODS.map((method) => {
-                    const selected = offerMethods.includes(method);
-                    const dotColor = PAYMENT_ACCENT_COLOR[method] || '#9B8F79';
-                    return (
-                      <button
-                        key={method}
-                        type="button"
-                        onClick={() => {
-                          setOfferMethods((prev) => {
-                            if (prev.includes(method)) {
-                              return prev.length > 1 ? prev.filter((m) => m !== method) : prev;
-                            }
-                            return [...prev, method];
-                          });
-                        }}
-                        className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[#262626] transition-colors whitespace-nowrap ${
-                          selected ? 'bg-[#F0B90B]/12 text-[#F0B90B] font-semibold' : 'text-[#E2E2EA]'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <span
-                            className="w-[3px] h-3 rounded-full shrink-0"
-                            style={{ backgroundColor: dotColor }}
-                            aria-hidden="true"
-                          />
-                          <span className="truncate">{method}</span>
-                        </span>
-                        {selected && <Check className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {AVAILABLE_PAYMENT_METHODS.map((method) => {
+                  const selected = offerMethods.includes(method);
+                  const dotColor = PAYMENT_ACCENT_COLOR[method] || '#9B8F79';
+                  return (
+                    <button
+                      key={method}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setOfferMethods((prev) => {
+                          if (prev.includes(method)) {
+                            return prev.length > 1 ? prev.filter((m) => m !== method) : prev;
+                          }
+                          return [...prev, method];
+                        });
+                      }}
+                      className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                        selected
+                          ? 'border-[#F0B90B]/60 bg-[#F0B90B]/12 text-[#F0B90B] font-semibold'
+                          : 'border-[#262626] bg-[#171717] text-[#E2E2EA] hover:border-[#4A4D55] hover:bg-[#202020]'
+                      }`}
+                    >
+                      <span
+                        className="w-[3px] h-3 rounded-full shrink-0"
+                        style={{ backgroundColor: dotColor }}
+                        aria-hidden="true"
+                      />
+                      <span>{method}</span>
+                      {selected && <Check className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="col-span-2 xl:col-span-1">
