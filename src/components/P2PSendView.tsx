@@ -36,6 +36,7 @@ import type { P2POffer, P2POrder, UserPaymentMethod, UserProfile } from '../type
 import { CryptoIcon, GatewayLogo } from './CryptoIcon';
 import { LoadingBars } from './LoadingBars';
 import { P2PAppealsSupportPage, P2PEscrowRulesPage, P2PUserGuidePage } from './P2PHelpPages';
+import { P2PExpressModal } from './P2PExpressModal';
 import { P2POrderRoomModal, type P2PLiveSignal } from './P2POrderRoomModal';
 import { SelectDropdown, useClickOutside } from './SelectDropdown';
 
@@ -727,6 +728,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
   // Selected offer for Trade Drawer/Modal
   const [selectedOffer, setSelectedOffer] = useState<P2POffer | null>(null);
+  const [expressOpen, setExpressOpen] = useState(false);
   const [selectedTradeMethod, setSelectedTradeMethod] = useState<string>('bKash');
   const [tradeAmount, setTradeAmount] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
@@ -1276,6 +1278,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setExpressOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
+          >
+            <Zap className="h-[18px] w-[18px]" />
+            <span>P2P Express</span>
+          </button>
           <button
             type="button"
             onClick={() => setActiveSection('ORDERS')}
@@ -3373,6 +3383,16 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           }}
         />
       )}
+
+      <P2PExpressModal
+        open={expressOpen}
+        defaultCurrency={filterCurrency === ALL_CURRENCIES_VALUE ? accountCurrency : filterCurrency}
+        onClose={() => setExpressOpen(false)}
+        onSelectMatchedOffer={(offer, amountUsdt) => {
+          openTradeModal(offer);
+          setTradeAmount(String(Number(amountUsdt.toFixed(2))));
+        }}
+      />
 
     </div>
   );

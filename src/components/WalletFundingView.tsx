@@ -249,7 +249,7 @@ type UnifiedQueueItem = {
   created_at: string;
   gateway: 'Binance' | 'Bybit';
   ref: string;
-  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  status: 'PENDING' | 'UNDER_REVIEW' | 'ON_HOLD' | 'APPROVED' | 'REJECTED';
   amount: number;
   fee_usd: number;
   screenshot_data?: string;

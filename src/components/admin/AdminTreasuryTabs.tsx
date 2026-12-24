@@ -10,8 +10,8 @@ interface AdminDepositsTabProps {
   data: AdminOverviewData;
   metrics: AdminMetrics;
   filteredDeposits: DepositRequest[];
-  depositStatusFilter: 'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED';
-  setDepositStatusFilter: (v: 'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED') => void;
+  depositStatusFilter: 'ALL' | 'PENDING' | 'UNDER_REVIEW' | 'ON_HOLD' | 'APPROVED' | 'REJECTED';
+  setDepositStatusFilter: (v: 'ALL' | 'PENDING' | 'UNDER_REVIEW' | 'ON_HOLD' | 'APPROVED' | 'REJECTED') => void;
   depositGatewayFilter: 'ALL' | 'Binance' | 'Bybit';
   setDepositGatewayFilter: (v: 'ALL' | 'Binance' | 'Bybit') => void;
   depositSearch: string;
@@ -60,7 +60,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
         <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
-              {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((st) => (
+              {(['ALL', 'PENDING', 'UNDER_REVIEW', 'ON_HOLD', 'APPROVED', 'REJECTED'] as const).map((st) => (
                 <button
                   key={st}
                   type="button"
@@ -69,7 +69,13 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                     depositStatusFilter === st ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                   }`}
                 >
-                  {st === 'ALL' ? 'All' : st.charAt(0) + st.slice(1).toLowerCase()}
+                  {st === 'ALL'
+                    ? 'All'
+                    : st === 'UNDER_REVIEW'
+                      ? 'Review'
+                      : st === 'ON_HOLD'
+                        ? 'Hold'
+                        : st.charAt(0) + st.slice(1).toLowerCase()}
                 </button>
               ))}
             </div>
@@ -154,7 +160,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                   ) : (
                     <span className="text-xs text-[#9B8F79]">No proof</span>
                   )}
-                  {d.status === 'PENDING' && (
+                  {['PENDING', 'UNDER_REVIEW', 'ON_HOLD'].includes(d.status) && (
                     <>
                       <button
                         type="button"
@@ -170,6 +176,36 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                         className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#00C77E] text-white text-xs font-medium whitespace-nowrap"
                       >
                         Approve
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runAction(async () => {
+                            await apiFetch(`/api/admin/deposits/${d.id}/review`, {
+                              method: 'POST',
+                              body: JSON.stringify({ decision: 'UNDER_REVIEW', admin_note: 'Checking blockchain confirmation' }),
+                            });
+                            return `Marked deposit ${d.id} as Under Review.`;
+                          })
+                        }
+                        className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-xs font-medium whitespace-nowrap"
+                      >
+                        Review
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runAction(async () => {
+                            await apiFetch(`/api/admin/deposits/${d.id}/review`, {
+                              method: 'POST',
+                              body: JSON.stringify({ decision: 'HOLD', admin_note: 'Placed on hold for verification' }),
+                            });
+                            return `Placed deposit ${d.id} on hold.`;
+                          })
+                        }
+                        className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-lg border border-[#F0B90B]/30 bg-[#F0B90B]/10 text-[#F0B90B] text-xs font-medium whitespace-nowrap"
+                      >
+                        Hold
                       </button>
                       <button
                         type="button"
@@ -260,8 +296,8 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right">
-                      {d.status === 'PENDING' ? (
-                        <div className="inline-flex items-center gap-2">
+                      {['PENDING', 'UNDER_REVIEW', 'ON_HOLD'].includes(d.status) ? (
+                        <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() =>
@@ -273,9 +309,39 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                                 return `Approved deposit ${d.id} ($${formatUsd(d.amount)}) to ${d.user_name}'s Main Balance.`;
                               })
                             }
-                            className="px-3 py-1.5 bg-[#00C77E] hover:bg-[#00A96B] text-white font-medium rounded-lg whitespace-nowrap"
+                            className="px-2.5 py-1.5 bg-[#00C77E] hover:bg-[#00A96B] text-white font-medium rounded-lg whitespace-nowrap"
                           >
                             Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              runAction(async () => {
+                                await apiFetch(`/api/admin/deposits/${d.id}/review`, {
+                                  method: 'POST',
+                                  body: JSON.stringify({ decision: 'UNDER_REVIEW', admin_note: 'Checking blockchain confirmation' }),
+                                });
+                                return `Marked deposit ${d.id} as Under Review.`;
+                              })
+                            }
+                            className="px-2.5 py-1.5 border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 font-medium rounded-lg whitespace-nowrap"
+                          >
+                            Review
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              runAction(async () => {
+                                await apiFetch(`/api/admin/deposits/${d.id}/review`, {
+                                  method: 'POST',
+                                  body: JSON.stringify({ decision: 'HOLD', admin_note: 'Placed on hold for verification' }),
+                                });
+                                return `Placed deposit ${d.id} on hold.`;
+                              })
+                            }
+                            className="px-2.5 py-1.5 border border-[#F0B90B]/30 bg-[#F0B90B]/10 text-[#F0B90B] hover:bg-[#F0B90B]/20 font-medium rounded-lg whitespace-nowrap"
+                          >
+                            Hold
                           </button>
                           <button
                             type="button"
@@ -288,7 +354,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                                 return `Rejected deposit ${d.id}.`;
                               })
                             }
-                            className="px-3 py-1.5 border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] hover:bg-[#ff3b3b]/20 font-medium rounded-lg whitespace-nowrap"
+                            className="px-2.5 py-1.5 border border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b] hover:bg-[#ff3b3b]/20 font-medium rounded-lg whitespace-nowrap"
                           >
                             Reject
                           </button>

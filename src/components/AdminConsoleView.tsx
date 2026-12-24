@@ -92,7 +92,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   const [adjustNote, setAdjustNote] = useState('');
 
   // Deposits & Withdrawals filters
-  const [depositStatusFilter, setDepositStatusFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
+  const [depositStatusFilter, setDepositStatusFilter] = useState<'ALL' | 'PENDING' | 'UNDER_REVIEW' | 'ON_HOLD' | 'APPROVED' | 'REJECTED'>('ALL');
   const [depositGatewayFilter, setDepositGatewayFilter] = useState<'ALL' | 'Binance' | 'Bybit'>('ALL');
   const [depositSearch, setDepositSearch] = useState('');
 

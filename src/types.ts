@@ -200,7 +200,9 @@ export interface DepositRequest {
   gateway: 'Binance' | 'Bybit';
   trx_id: string;
   screenshot_data: string;
-  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  network?: string;
+  deposit_address?: string;
+  status: 'PENDING' | 'UNDER_REVIEW' | 'ON_HOLD' | 'APPROVED' | 'REJECTED';
   admin_note: string | null;
   created_at: string;
   reviewed_at: string | null;
@@ -239,6 +241,7 @@ export interface P2POffer {
   total_amount: number;
   available_amount: number;
   min_limit: number;
+  max_limit?: number;
   rate_usd: number;
   fiat_currency?: string;
   payment_method: string;
