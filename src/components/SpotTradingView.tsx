@@ -2904,7 +2904,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 fontSize={isCompactChart ? '10.5' : '13'}
                                 fontWeight="600"
                                 fill="#9B8F79"
-                                fontFamily="JetBrains Mono, monospace"
+                                fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                               >
                                 {formatUsd(val, priceDecimals)}
                               </text>
@@ -2918,7 +2918,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           fontSize="11"
                           fontWeight="500"
                           fill="#9B8F79"
-                          fontFamily="JetBrains Mono, monospace"
+                          fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                         >
                           Vol: {formatCompactNumber(activeCandle?.vol ?? 0)}
                         </text>
@@ -2929,7 +2929,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           fontSize="11"
                           fontWeight="500"
                           fill="#9B8F79"
-                          fontFamily="JetBrains Mono, monospace"
+                          fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                         >
                           {formatCompactNumber(maxVol)}
                         </text>
@@ -2940,7 +2940,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                           fontSize="11"
                           fontWeight="500"
                           fill="#9B8F79"
-                          fontFamily="JetBrains Mono, monospace"
+                          fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                         >
                           0
                         </text>
@@ -2968,7 +2968,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   fontSize="11.5"
                                   fontWeight="500"
                                   fill="#9B8F79"
-                                  fontFamily="JetBrains Mono, monospace"
+                                  fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                                 >
                                   {formatCandleTime(sampleTime)}
                                 </text>
@@ -3132,10 +3132,10 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 .map((val, idx) => `${idxToX(idx).toFixed(1)},${rsiToY(val).toFixed(1)}`)
                                 .join(' ')}
                             />
-                            <text x={svgW - 6} y={rsiToY(70) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill="#9B8F79" fontFamily="JetBrains Mono, monospace">
+                            <text x={svgW - 6} y={rsiToY(70) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill="#9B8F79" fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
                               70
                             </text>
-                            <text x={svgW - 6} y={rsiToY(30) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill="#9B8F79" fontFamily="JetBrains Mono, monospace">
+                            <text x={svgW - 6} y={rsiToY(30) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill="#9B8F79" fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
                               30
                             </text>
                           </g>
@@ -3201,7 +3201,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               fontSize="12.5"
                               fontWeight="700"
                               fill="#3FE397"
-                              fontFamily="JetBrains Mono, monospace"
+                              fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                             >
                               {formatUsd(candles[peakHighIdx].high, priceDecimals)}
                             </text>
@@ -3216,7 +3216,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               fontSize="12.5"
                               fontWeight="700"
                               fill="#ff3b3b"
-                              fontFamily="JetBrains Mono, monospace"
+                              fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                             >
                               {formatUsd(candles[troughLowIdx].low, priceDecimals)}
                             </text>
@@ -3241,7 +3241,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 fontSize="10.5"
                                 fontWeight="700"
                                 fill="#000000"
-                                fontFamily="JetBrains Mono, monospace"
+                                fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                               >
                                 {ord.order_mode === 'LIMIT' ? `Limit ${ord.side}` : `Entry ${ord.side}`}
                               </text>
@@ -3264,7 +3264,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 fontSize="10.5"
                                 fontWeight="700"
                                 fill="#F0B90B"
-                                fontFamily="JetBrains Mono, monospace"
+                                fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                               >
                                 {formatUsd(hp, priceDecimals)}
                               </text>
@@ -3342,7 +3342,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 fontSize="11"
                                 fontWeight="700"
                                 fill="#ffffff"
-                                fontFamily="JetBrains Mono, monospace"
+                                fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                               >
                                 {isPos ? '+' : ''}
                                 {pct.toFixed(2)}% · {barsDelta} bars
@@ -3380,7 +3380,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 fontSize={isCompactChart ? '11.5' : '14'}
                                 fontWeight="700"
                                 fill={liveTextColor}
-                                fontFamily="JetBrains Mono, monospace"
+                                fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                               >
                                 {formatUsd(pair.current_price, priceDecimals)}
                               </text>
@@ -3427,7 +3427,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   fontSize={isCompactChart ? '11' : '13.5'}
                                   fontWeight="700"
                                   fill="#E2E2EA"
-                                  fontFamily="JetBrains Mono, monospace"
+                                  fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                                 >
                                   {formatUsd(hoverYPrice, priceDecimals)}
                                 </text>
@@ -3449,7 +3449,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               fontSize="11"
                               fontWeight="700"
                               fill="#E2E2EA"
-                              fontFamily="JetBrains Mono, monospace"
+                              fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                             >
                               {formatCandleTime(candles[hoverIdx].time)}
                             </text>
@@ -3692,7 +3692,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                   fontSize="9"
                                   fontWeight="600"
                                   fill="#E2E2EA"
-                                  fontFamily="JetBrains Mono, monospace"
+                                  fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                                 >
                                   ${formatUsd(hoveredDepth.price, priceDecimals)} · {hoveredDepth.total.toFixed(qtyDecimals)}
                                 </text>
@@ -3704,7 +3704,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               textAnchor="middle"
                               fontSize="9.5"
                               fill="#9B8F79"
-                              fontFamily="JetBrains Mono, monospace"
+                              fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
                             >
                               Mid ${formatUsd(pair.current_price, priceDecimals)}
                             </text>

@@ -497,9 +497,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
     setSubmittedWithdrawReceipt(null);
     setSubmittedSendReceipt(null);
     setMobileWalletTab('HOME');
+    setShowAllMobileTx(true);
     window.setTimeout(() => {
-      openMobileHistory();
-    }, 60);
+      document.getElementById('mobile-recent-tx')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
   };
 
   useEffect(() => {

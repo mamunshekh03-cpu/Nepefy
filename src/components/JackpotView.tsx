@@ -154,7 +154,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
   const parsedCount = Math.max(0, Math.min(100, Math.floor(Number(ticketCount) || 0)));
   const totalCost = Number((parsedCount * ticketPrice).toFixed(2));
   const poolContribution = Number((totalCost * 0.8).toFixed(2));
-  const treasuryFee = Number((totalCost * 0.2).toFixed(2));
+  const treasuryFee = Number((totalCost - poolContribution).toFixed(2));
 
   const myActiveTicketCount = jackpot?.myActiveTicketCount ?? 0;
   const totalActiveTickets = jackpot?.totalActiveTickets ?? 0;

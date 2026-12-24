@@ -1581,8 +1581,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 value={offerCurrency}
                 onChange={(val) => {
                   setOfferCurrency(val);
-                  const meta = getCurrencyMeta(val);
-                  setOfferRate(String(meta.referenceRatePerUsdt));
+                  const liveRate = fiatPerUsd(val);
+                  setOfferRate(String(Number(liveRate.toFixed(val === 'BDT' ? 2 : getCurrencyMeta(val).decimals))));
                 }}
                 options={CURRENCY_POST_OPTIONS}
                 searchable
