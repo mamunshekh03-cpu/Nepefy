@@ -322,7 +322,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   const handleInstantAppInstall = async () => {
     setInstallFeedback(null);
-    if (isInstallable) {
+    if (!apkAvailable && isInstallable) {
       const ok = await install();
       if (ok) {
         setInstallFeedback('Nepefy mobile app installed onto your device.');
@@ -1417,22 +1417,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                 )}
 
                 <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.08]">
-                  {apkAvailable && (
-                    <a
-                      href={apkDownloadHref}
-                      download="Nepefy-Exchange.apk"
-                      className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F5C242] hover:bg-[#FFD15C] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Download Android APK{apkVersionLabel}</span>
-                    </a>
-                  )}
                   <button
                     type="button"
                     onClick={handleInstantAppInstall}
-                    className="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#E2E2EA] bg-white/[0.05] hover:bg-white/[0.09] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                    className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#000000] bg-[#F5C242] hover:bg-[#FFD15C] rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                   >
-                    <Smartphone className="w-4 h-4 text-[#F5C242]" />
+                    <Smartphone className="w-4 h-4" />
                     <span>Mobile install guide</span>
                   </button>
                 </div>
@@ -1738,7 +1728,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className="w-full h-10 bg-[#F5C242] hover:bg-[#FFD15C] text-[#000000] text-xs font-semibold rounded-full inline-flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Download Nepefy-Exchange.apk</span>
+                  <span>Download Android APK{apkVersionLabel}</span>
                 </a>
               </div>
             ) : (
