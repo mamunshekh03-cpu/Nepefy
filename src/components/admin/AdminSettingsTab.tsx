@@ -141,6 +141,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
         });
         return 'Platform gateway, fee, limit, mobile APK, and maintenance settings updated live.';
       });
+      window.dispatchEvent(new Event('nepefy:platform-settings'));
     } finally {
       setSaving(false);
     }

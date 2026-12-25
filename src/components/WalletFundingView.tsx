@@ -523,6 +523,20 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
     loadFundingData().catch(() => {});
   }, []);
 
+  // Live-refresh platform settings when the Admin console saves them
+  // (AdminSettingsTab dispatches 'nepefy:platform-settings').
+  useEffect(() => {
+    const refreshSettings = () => {
+      apiFetch<{ settings: PlatformSettings }>('/api/public/settings')
+        .then((d) => {
+          if (d?.settings) setPlatformSettings(d.settings);
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('nepefy:platform-settings', refreshSettings);
+    return () => window.removeEventListener('nepefy:platform-settings', refreshSettings);
+  }, []);
+
   useEffect(() => {
     if (view === 'WALLET') {
       setMobileWalletTab('HOME');
