@@ -221,7 +221,7 @@ async function getPlatformSettings(): Promise<PlatformSettingsConfig> {
     depositBonusPct: Math.min(100, num('deposit_bonus_pct', 5)),
     depositBonusMinUsd: num('deposit_bonus_min_usd', 10),
     depositBonusMaxUsd: num('deposit_bonus_max_usd', 0),
-    directWithdrawEnabled: map.get('direct_withdraw_enabled') === '1',
+    directWithdrawEnabled: false,
     maintenanceMode: map.get('maintenance_mode') === '1',
     maintenanceMessage:
       map.get('maintenance_message') || 'Scheduled exchange maintenance is in progress. Please check back shortly.',
@@ -3168,90 +3168,11 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
     res.json({ withdrawals: rows });
   }));
 
-  app.post('/api/withdrawals', requireAuth, ah(async (req: AuthenticatedRequest, res) => {
-    const { amount, gateway, destination_address, proof_note } = req.body || {};
-    const numAmount = Number(amount);
-    const settings = await getPlatformSettings();
-    if (!settings.directWithdrawEnabled) {
-      res.status(403).json({
-        error: 'Direct USDT withdrawals are disabled on Nepefy. Please sell your USDT via P2P Trading to receive fiat directly.',
-        code: 'DIRECT_WITHDRAW_DISABLED',
-      });
-      return;
-    }
-    const withdrawFee = settings.withdrawFeeUsd;
-    if (!Number.isFinite(numAmount) || numAmount < settings.minWithdrawUsd || numAmount > settings.maxWithdrawUsd) {
-      res.status(400).json({
-        error: `Withdrawal amount must be between $${settings.minWithdrawUsd.toFixed(2)} and $${settings.maxWithdrawUsd.toLocaleString()}`,
-      });
-      return;
-    }
-    if (!['Binance', 'Bybit'].includes(gateway)) {
-      res.status(400).json({ error: 'Gateway must be Binance or Bybit' });
-      return;
-    }
-    if (!destination_address || String(destination_address).trim().length < 4) {
-      res.status(400).json({ error: 'Destination Binance/Bybit UID or address is required' });
-      return;
-    }
-
-    const userId = req.auth!.userId;
-    try {
-      const row = await db.transaction(async () => {
-        const user = (await db.prepare('SELECT * FROM users WHERE id = ?').get(userId)) as any;
-        const totalHold = Number((numAmount + withdrawFee).toFixed(2));
-        if (user.main_balance < totalHold) {
-          throw new Error(
-            `Insufficient Main Balance. Required: $${totalHold.toFixed(2)} ($${numAmount.toFixed(2)} + $${withdrawFee.toFixed(2)} fee)`
-          );
-        }
-        const authCheck = verifySensitiveActionAuth(user, req.body);
-        if (!authCheck.ok) {
-          const authErr: any = new Error(authCheck.error);
-          authErr.status = authCheck.status;
-          throw authErr;
-        }
-        const nextMain = Number((user.main_balance - totalHold).toFixed(2));
-        const nextLocked = Number((user.locked_balance + totalHold).toFixed(2));
-        await db.prepare('UPDATE users SET main_balance = ?, locked_balance = ? WHERE id = ?').run(
-          nextMain,
-          nextLocked,
-          userId
-        );
-
-        const id = generateId('WDR');
-        const now = new Date().toISOString();
-        await db.prepare(`
-          INSERT INTO withdraw_requests (id, user_id, amount, fee_usd, gateway, destination_address, proof_note, status, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)
-        `).run(
-          id,
-          userId,
-          Number(numAmount.toFixed(2)),
-          withdrawFee,
-          gateway,
-          String(destination_address).trim(),
-          proof_note ? String(proof_note).trim() : '',
-          now
-        );
-
-        await appendLedger(
-          userId,
-          'MAIN',
-          'WITHDRAW_HOLD',
-          -totalHold,
-          nextMain,
-          id,
-          `Withdrawal hold ($${numAmount.toFixed(2)} + $${withdrawFee.toFixed(2)} fee via ${gateway}: ${String(destination_address).trim()})`
-        );
-
-        return await db.prepare('SELECT * FROM withdraw_requests WHERE id = ?').get(id);
-      })();
-
-      res.status(201).json({ withdrawal: row });
-    } catch (err: any) {
-      res.status(err.status || 400).json({ error: err.message || 'Withdrawal request failed' });
-    }
+  app.post('/api/withdrawals', requireAuth, ah(async (_req: AuthenticatedRequest, res) => {
+    res.status(403).json({
+      error: 'Direct USDT withdrawals are disabled on Nepefy. Please sell your USDT via P2P Trading to receive fiat directly.',
+      code: 'DIRECT_WITHDRAW_DISABLED',
+    });
   }));
 
   // ---------------------------------------------------------------------------
@@ -8027,9 +7948,8 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
     if (body.depositBonusEnabled !== undefined) {
       updates.push(['deposit_bonus_enabled', body.depositBonusEnabled ? '1' : '0']);
     }
-    if (body.directWithdrawEnabled !== undefined) {
-      updates.push(['direct_withdraw_enabled', body.directWithdrawEnabled ? '1' : '0']);
-    }
+    // Direct USDT withdrawals are permanently disabled (P2P-only rule).
+    updates.push(['direct_withdraw_enabled', '0']);
     if (body.maintenanceMode !== undefined) {
       updates.push(['maintenance_mode', body.maintenanceMode ? '1' : '0']);
     }
@@ -8102,7 +8022,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       ...(body.depositBonusPct !== undefined ? { depositBonusPct: Number(body.depositBonusPct) } : {}),
       ...(body.depositBonusMinUsd !== undefined ? { depositBonusMinUsd: Number(body.depositBonusMinUsd) } : {}),
       ...(body.depositBonusMaxUsd !== undefined ? { depositBonusMaxUsd: Number(body.depositBonusMaxUsd) } : {}),
-      ...(body.directWithdrawEnabled !== undefined ? { directWithdrawEnabled: Boolean(body.directWithdrawEnabled) } : {}),
+      directWithdrawEnabled: false,
       ...(body.maintenanceMode !== undefined ? { maintenanceMode: Boolean(body.maintenanceMode) } : {}),
       ...(body.maintenanceMessage !== undefined
         ? { maintenanceMessage: String(body.maintenanceMessage).trim().slice(0, 280) || 'Scheduled maintenance in progress.' }

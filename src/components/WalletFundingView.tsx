@@ -3031,7 +3031,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </div>
             </form>
           ) : activeTab === 'WITHDRAW' ? (
-            platformSettings && platformSettings.directWithdrawEnabled === false ? (
+            true ? (
               <div className="p-6 space-y-4">
                 <div className="rounded-xl border border-[#F0B90B]/30 bg-[#F0B90B]/10 p-4 space-y-2">
                   <h3 className="text-sm font-bold text-[#F0B90B]">
