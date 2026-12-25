@@ -204,8 +204,8 @@ async function getPlatformSettings(): Promise<PlatformSettingsConfig> {
   const apkUrl = resolveValidApkUrl(map.get('android_apk_url')) || resolveValidApkUrl(process.env.ANDROID_APK_URL);
   const localApkExists = fs.existsSync(LOCAL_APK_PATH);
   return {
-    binancePayId: map.get('binance_pay_id') || '904182775',
-    bybitUid: map.get('bybit_uid') || '55109283',
+    binancePayId: map.get('binance_pay_id') || '',
+    bybitUid: map.get('bybit_uid') || '',
     minDepositUsd: Math.max(1, num('min_deposit_usd', 10)),
     maxDepositUsd: Math.max(10, num('max_deposit_usd', 100000)),
     minWithdrawUsd: Math.max(1, num('min_withdraw_usd', 10)),

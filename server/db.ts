@@ -1471,8 +1471,8 @@ export async function initDatabase(): Promise<void> {
 
   const nowSettings = new Date().toISOString();
   const defaultPlatformSettings: [string, string][] = [
-    ['binance_pay_id', '904182775'],
-    ['bybit_uid', '55109283'],
+    ['binance_pay_id', ''],
+    ['bybit_uid', ''],
     ['min_deposit_usd', '10'],
     ['max_deposit_usd', '100000'],
     ['min_withdraw_usd', '10'],

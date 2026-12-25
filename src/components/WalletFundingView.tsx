@@ -83,22 +83,22 @@ const GATEWAY_INFO: Record<
   Binance: {
     depositChannelLabel: 'Binance Pay · Zero Fee',
     officeLabel: 'Official Binance Pay ID',
-    officeId: '904182775',
+    officeId: '',
     trxLabel: 'Binance TrxID',
     trxPlaceholder: 'BN9948201190X',
     destinationLabel: 'Binance Pay ID / UID or TRC20',
     withdrawPlaceholder: 'e.g. BINANCE-UID-449102 or TRC20 address',
-    eta: '5–15 min review',
+    eta: '',
   },
   Bybit: {
     depositChannelLabel: 'Bybit Internal · Zero Fee',
     officeLabel: 'Official Bybit UID',
-    officeId: '55109283',
+    officeId: '',
     trxLabel: 'Bybit TrxID',
     trxPlaceholder: 'BYB883920145',
     destinationLabel: 'Bybit UID or TRC20',
     withdrawPlaceholder: 'e.g. BYBIT-UID-882104 or TRC20 address',
-    eta: '5–15 min review',
+    eta: '',
   },
 };
 
@@ -1309,7 +1309,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </div>
                   <div className="w-full flex items-center justify-between gap-3 bg-black px-4 py-3 rounded-xl border border-[#1e293b]">
                     <span className="text-[20px] leading-[28px] text-on-surface font-bold tracking-wider font-mono-tabular truncate">
-                      {activeDepInfo.officeId}
+                      {activeDepInfo.officeId || '—'}
                     </span>
                     <button
                       type="button"
@@ -2843,10 +2843,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   <div className="flex items-center justify-between gap-3 bg-[#0a0f18] border border-[#1e293b] rounded-lg px-4 py-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="font-mono-tabular text-base font-bold text-[#f8fafc] tracking-wide truncate">
-                        {activeDepInfo.officeId}
-                      </span>
-                      <span className="hidden xl:inline-block text-xs text-[#64748b] truncate">
-                        · {activeDepInfo.eta}
+                        {activeDepInfo.officeId || '—'}
                       </span>
                     </div>
                     <button
@@ -3467,7 +3464,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <span className="text-[#94a3b8]">Channel &amp; Review</span>
                     <span className="text-[#cbd5e1]">
                       {depGateway === 'Binance' ? 'Binance Pay' : 'Bybit UID'} ·{' '}
-                      {avgSettlementMins !== null ? `~${avgSettlementMins} min` : activeDepInfo.eta}
+                      {avgSettlementMins !== null ? `~${avgSettlementMins} min` : '—'}
                     </span>
                   </div>
                 </div>

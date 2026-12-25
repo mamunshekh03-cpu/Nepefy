@@ -23,8 +23,8 @@ interface AdminSettingsTabProps {
 }
 
 const DEFAULT_SETTINGS: PlatformSettings = {
-  binancePayId: '904182775',
-  bybitUid: '55109283',
+  binancePayId: '',
+  bybitUid: '',
   minDepositUsd: 10,
   maxDepositUsd: 100000,
   minWithdrawUsd: 10,
