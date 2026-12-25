@@ -465,6 +465,8 @@ export default function App() {
           setUser(res.user);
           if (res.user.role === 'ADMIN') {
             setActiveTab((prev) => (prev === 'profile' ? 'profile' : 'admin'));
+          } else {
+             // Do not reset tab to 'overview' on refresh
           }
           setHoldings(res.holdings);
           setLedger(res.ledger);

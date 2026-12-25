@@ -3169,6 +3169,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   required
                   value={sendRecipient}
                   onChange={(e) => setSendRecipient(e.target.value)}
+                  onFocus={() => setRecipientFocused(true)}
+                  onBlur={() => {
+                    setRecipientFocused(false);
+                    setRecipientSuggestions([]);
+                  }}
                   placeholder="Enter recipient email or User ID"
                   className="w-full h-10 px-3 text-sm font-mono-tabular text-[#f8fafc] placeholder:text-[#94a3b8] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                 />
