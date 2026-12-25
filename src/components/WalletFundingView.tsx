@@ -2908,13 +2908,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#94a3b8] font-mono-tabular">
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#94a3b8] font-mono-tabular">
                     <span>Min: ${formatUsd(minDepositUsd)} USDT</span>
-                    {displayCurrency !== 'USD' && parsedDepAmount > 0 && (
-                      <span className="text-[#F0B90B] font-semibold">
-                        ≈ {formatFiatAmount(parsedDepAmount * fiatRatePerUsdt, displayCurrency)}
-                      </span>
-                    )}
                     <span>Max: ${formatUsd(maxDepositUsd)} USDT</span>
                   </div>
 
@@ -2998,14 +2993,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </button>
                   </div>
                 )}
-
-                {/* Concise security note so card stays balanced without wasting height */}
-                <div className="flex items-center gap-2 rounded-lg border border-[#1e293b] bg-[#0a0f18] px-2.5 py-1.5 text-[10px] text-[#94a3b8]">
-                  <span className="material-symbols-outlined text-[14px] text-[#F0B90B] shrink-0">info</span>
-                  <span className="leading-snug">
-                    Send from your own {depGateway} wallet. No QR needed — see verification steps in Summary.
-                  </span>
-                </div>
               </div>
 
               {/* Action Footer */}
@@ -3411,86 +3398,46 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             </span>
           </div>
 
-          <div className="p-3.5 space-y-2.5 shrink-0">
+          <div className="p-4 space-y-3 shrink-0">
             {activeTab === 'DEPOSIT' ? (
               <>
-                {/* Highlighted Net Credit */}
-                <div className="rounded-lg border border-[#3FE397]/25 bg-[#3FE397]/[0.06] px-3 py-2 flex items-center justify-between gap-2">
+                {/* Clean Net Credit Header */}
+                <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#1e293b]">
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-[#94a3b8] font-semibold">
-                      Net Credit to Main Balance
-                    </div>
+                    <div className="text-xs font-medium text-[#94a3b8]">Net Credit to Main Balance</div>
                     {displayCurrency !== 'USD' && parsedDepAmount > 0 && (
-                      <div className="text-[10px] text-[#cbd5e1] font-mono-tabular mt-0.5">
+                      <div className="text-[11px] text-[#94a3b8] font-mono-tabular mt-0.5">
                         ≈ {formatFiatAmount(parsedDepAmount * fiatRatePerUsdt, displayCurrency)}
                       </div>
                     )}
                   </div>
                   <div className="text-right">
-                    <div className="text-base font-bold font-mono-tabular text-[#3FE397] leading-tight">
+                    <div className="text-lg font-bold font-mono-tabular text-[#3FE397] leading-tight">
                       +${formatUsd(parsedDepAmount)} USDT
                     </div>
                     {depositBonusEligible && (
-                      <div className="text-[10px] font-semibold font-mono-tabular text-[#F0B90B]">
+                      <div className="text-[11px] font-semibold font-mono-tabular text-[#F0B90B]">
                         +${formatUsd(estimatedDepositBonus)} Bonus ({depositBonusPct}%)
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Detailed Breakdown */}
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] bg-[#0a0f18] border border-[#1e293b] rounded-lg px-3 py-2.5">
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
+                {/* Clean Single-Column Key-Value List */}
+                <div className="space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
                     <span className="text-[#94a3b8]">Deposit Amount</span>
-                    <span className="font-mono-tabular font-semibold text-[#f8fafc]">
-                      ${formatUsd(parsedDepAmount)}
+                    <span className="font-mono-tabular font-medium text-[#f8fafc]">
+                      ${formatUsd(parsedDepAmount)} USDT
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
+                  <div className="flex items-center justify-between">
                     <span className="text-[#94a3b8]">Treasury Fee</span>
-                    <span className="font-mono-tabular font-semibold text-[#3FE397]">$0.00</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Current Balance</span>
-                    <span className="font-mono-tabular font-medium text-[#cbd5e1]">
-                      ${formatUsd(user.main_balance)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Projected Balance</span>
-                    <span className="font-mono-tabular font-semibold text-[#f8fafc]">
-                      ${formatUsd(projectedBalanceAfterDeposit)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Payment Rail</span>
-                    <span className="font-semibold text-[#f8fafc] truncate">
-                      {depGateway === 'Binance' ? 'Binance Pay' : 'Bybit UID'}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Review ETA</span>
-                    <span className="font-medium text-[#cbd5e1]">
-                      {avgSettlementMins !== null ? `~${avgSettlementMins} min` : activeDepInfo.eta}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Official ID</span>
-                    <span className="font-mono-tabular font-medium text-[#f8fafc] truncate">
-                      {activeDepInfo.officeId}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Limits</span>
-                    <span className="font-mono-tabular text-[#cbd5e1]">
-                      ${formatUsd(minDepositUsd)}–${formatUsd(maxDepositUsd)}
-                    </span>
+                    <span className="font-mono-tabular font-semibold text-[#3FE397]">$0.00 (Free)</span>
                   </div>
                   {depositBonusEnabled && depositBonusPct > 0 && (
-                    <div className="flex items-center justify-between gap-1 col-span-2 pt-1.5 border-t border-[#1e293b]/80">
-                      <span className="text-[#94a3b8]">
-                        Deposit Bonus ({depositBonusPct}% to Bonus Wallet)
-                      </span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#94a3b8]">Bonus Wallet ({depositBonusPct}%)</span>
                       <span className="font-mono-tabular font-semibold text-[#F0B90B]">
                         {depositBonusEligible
                           ? `+$${formatUsd(estimatedDepositBonus)} USDT`
@@ -3498,185 +3445,170 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       </span>
                     </div>
                   )}
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#94a3b8]">Main Balance</span>
+                    <span className="font-mono-tabular text-[#cbd5e1]">
+                      ${formatUsd(user.main_balance)}{' '}
+                      <span className="text-[#64748b] mx-1">→</span>{' '}
+                      <span className="font-semibold text-[#f8fafc]">
+                        ${formatUsd(projectedBalanceAfterDeposit)}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#94a3b8]">Channel &amp; Review</span>
+                    <span className="text-[#cbd5e1]">
+                      {depGateway === 'Binance' ? 'Binance Pay' : 'Bybit UID'} ·{' '}
+                      {avgSettlementMins !== null ? `~${avgSettlementMins} min` : activeDepInfo.eta}
+                    </span>
+                  </div>
                 </div>
 
-                {/* Live Verification Checklist & Guide */}
-                <div className="rounded-lg border border-[#1e293b] bg-[#0a0f18] px-3 py-2 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] uppercase tracking-wider font-semibold text-[#cbd5e1]">
-                      Submission Checklist
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {[
-                        { label: 'Amount', ok: depAmountValid },
-                        { label: 'TrxID', ok: depTrxValid },
-                        { label: 'Proof', ok: depProofValid },
-                      ].map((step) => (
-                        <span
-                          key={step.label}
-                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border ${
-                            step.ok
-                              ? 'border-[#3FE397]/40 bg-[#3FE397]/10 text-[#3FE397]'
-                              : 'border-[#1e293b] bg-[#111827] text-[#64748b]'
-                          }`}
-                        >
-                          {step.ok ? (
-                            <Check className="w-2.5 h-2.5" />
-                          ) : (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#475569]" />
-                          )}
-                          {step.label}
-                        </span>
-                      ))}
-                    </div>
+                {/* Minimal Inline Readiness Strip */}
+                <div className="pt-2.5 border-t border-[#1e293b]/70 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-[#94a3b8]">Proof Status</span>
+                  <div className="flex items-center gap-3">
+                    {[
+                      { label: 'Amount', ok: depAmountValid },
+                      { label: 'TrxID', ok: depTrxValid },
+                      { label: 'Screenshot', ok: depProofValid },
+                    ].map((step) => (
+                      <span
+                        key={step.label}
+                        className={`inline-flex items-center gap-1 font-medium ${
+                          step.ok ? 'text-[#3FE397]' : 'text-[#64748b]'
+                        }`}
+                      >
+                        {step.ok ? (
+                          <Check className="w-3 h-3" />
+                        ) : (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#475569]" />
+                        )}
+                        {step.label}
+                      </span>
+                    ))}
                   </div>
-                  <p className="text-[10px] leading-relaxed text-[#94a3b8]">
-                    Send USDT to <strong className="text-[#f8fafc]">{activeDepInfo.officeLabel}</strong>, then submit the
-                    exact amount, TrxID, and screenshot. Admin verifies manually — Main Balance{depositBonusEnabled && depositBonusPct > 0 ? ' and any eligible deposit bonus are' : ' is'} credited automatically upon approval.
-                  </p>
                 </div>
               </>
             ) : activeTab === 'WITHDRAW' ? (
               <>
-                <div className="rounded-lg border border-[#ef4444]/25 bg-[#ef4444]/[0.06] px-3 py-2 flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#1e293b]">
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-[#94a3b8] font-semibold">
-                      Total Deducted
-                    </div>
+                    <div className="text-xs font-medium text-[#94a3b8]">Total Deducted</div>
                     {displayCurrency !== 'USD' && totalWithdrawDebit > 0 && (
-                      <div className="text-[10px] text-[#cbd5e1] font-mono-tabular mt-0.5">
+                      <div className="text-[11px] text-[#94a3b8] font-mono-tabular mt-0.5">
                         ≈ {formatFiatAmount(totalWithdrawDebit * fiatRatePerUsdt, displayCurrency)}
                       </div>
                     )}
                   </div>
-                  <span className="text-base font-bold font-mono-tabular text-[#ef4444]">
+                  <span className="text-lg font-bold font-mono-tabular text-[#ef4444]">
                     -${formatUsd(totalWithdrawDebit)} USDT
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] bg-[#0a0f18] border border-[#1e293b] rounded-lg px-3 py-2.5">
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Net Payout</span>
-                    <span className="font-mono-tabular font-semibold text-[#f8fafc]">
-                      ${formatUsd(parsedWdrAmount)}
+                <div className="space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#94a3b8]">Net Payout Sent</span>
+                    <span className="font-mono-tabular font-medium text-[#f8fafc]">
+                      ${formatUsd(parsedWdrAmount)} USDT
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
+                  <div className="flex items-center justify-between">
                     <span className="text-[#94a3b8]">Network Fee</span>
-                    <span className="font-mono-tabular font-medium text-[#cbd5e1]">
-                      ${formatUsd(withdrawFeeUsd)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Current Balance</span>
                     <span className="font-mono-tabular text-[#cbd5e1]">
-                      ${formatUsd(user.main_balance)}
+                      ${formatUsd(withdrawFeeUsd)} USDT
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Projected Balance</span>
-                    <span className="font-mono-tabular font-semibold text-[#f8fafc]">
-                      ${formatUsd(projectedBalanceAfterWithdraw)}
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#94a3b8]">Main Balance</span>
+                    <span className="font-mono-tabular text-[#cbd5e1]">
+                      ${formatUsd(user.main_balance)}{' '}
+                      <span className="text-[#64748b] mx-1">→</span>{' '}
+                      <span className="font-semibold text-[#f8fafc]">
+                        ${formatUsd(projectedBalanceAfterWithdraw)}
+                      </span>
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
+                  <div className="flex items-center justify-between">
                     <span className="text-[#94a3b8]">Payout Rail</span>
-                    <span className="font-semibold text-[#f8fafc]">{wdrGateway}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Security Auth</span>
-                    <span className="font-medium text-[#3FE397]">
-                      {user.two_fa_enabled ? '2FA' : 'Password'}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 pt-1.5 border-t border-[#1e293b]/80">
-                    <span className="text-[#94a3b8]">Limits</span>
-                    <span className="font-mono-tabular text-[#cbd5e1]">
-                      ${formatUsd(minWithdrawUsd)} – ${formatUsd(maxWithdrawable)} USDT
+                    <span className="text-[#cbd5e1]">
+                      {wdrGateway} · {user.two_fa_enabled ? '2FA' : 'Password'}
                     </span>
                   </div>
                 </div>
               </>
             ) : (
               <>
-                <div className="rounded-lg border border-[#ef4444]/25 bg-[#ef4444]/[0.06] px-3 py-2 flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#1e293b]">
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-[#94a3b8] font-semibold">
-                      Total Deducted
-                    </div>
+                    <div className="text-xs font-medium text-[#94a3b8]">Total Deducted</div>
                     {displayCurrency !== 'USD' && totalSendDebit > 0 && (
-                      <div className="text-[10px] text-[#cbd5e1] font-mono-tabular mt-0.5">
+                      <div className="text-[11px] text-[#94a3b8] font-mono-tabular mt-0.5">
                         ≈ {formatFiatAmount(totalSendDebit * fiatRatePerUsdt, displayCurrency)}
                       </div>
                     )}
                   </div>
-                  <span className="text-base font-bold font-mono-tabular text-[#ef4444]">
+                  <span className="text-lg font-bold font-mono-tabular text-[#ef4444]">
                     -${formatUsd(totalSendDebit)} USDT
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] bg-[#0a0f18] border border-[#1e293b] rounded-lg px-3 py-2.5">
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Recipient Gets</span>
+                <div className="space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#94a3b8]">Recipient Receives</span>
                     <span className="font-mono-tabular font-semibold text-[#3FE397]">
-                      ${formatUsd(recipientReceivesAmount)}
+                      ${formatUsd(recipientReceivesAmount)} USDT
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
+                  <div className="flex items-center justify-between">
                     <span className="text-[#94a3b8]">Transfer Fee</span>
-                    <span className="font-mono-tabular font-medium text-[#cbd5e1]">
-                      ${formatUsd(sendFeeUsd)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Current Balance</span>
                     <span className="font-mono-tabular text-[#cbd5e1]">
-                      ${formatUsd(user.main_balance)}
+                      ${formatUsd(sendFeeUsd)} USDT
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Projected Balance</span>
-                    <span className="font-mono-tabular font-semibold text-[#f8fafc]">
-                      ${formatUsd(projectedBalanceAfterSend)}
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#94a3b8]">Main Balance</span>
+                    <span className="font-mono-tabular text-[#cbd5e1]">
+                      ${formatUsd(user.main_balance)}{' '}
+                      <span className="text-[#64748b] mx-1">→</span>{' '}
+                      <span className="font-semibold text-[#f8fafc]">
+                        ${formatUsd(projectedBalanceAfterSend)}
+                      </span>
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Recipient</span>
-                    <span className="font-medium text-[#f8fafc] truncate">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[#94a3b8] shrink-0">Recipient</span>
+                    <span className="text-[#f8fafc] truncate">
                       {matchedRecipient
                         ? matchedRecipient.full_name || matchedRecipient.email
                         : sendRecipient.trim() || '—'}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-1 col-span-2 sm:col-span-1">
-                    <span className="text-[#94a3b8]">Settlement</span>
-                    <span className="font-medium text-[#3FE397]">Instant</span>
-                  </div>
                 </div>
               </>
             )}
+          </div>
 
-            {/* Quick Account Funding Stats */}
-            <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-md border border-[#1e293b] bg-[#0a0f18] px-2.5 py-1.5">
-                <div className="text-[9px] uppercase tracking-wider text-[#94a3b8]">Pending</div>
-                <div className="text-[11px] font-bold font-mono-tabular text-[#F0B90B] truncate">
-                  {pendingQueueItems.length} · ${formatUsd(pendingQueueTotal)}
-                </div>
-              </div>
-              <div className="rounded-md border border-[#1e293b] bg-[#0a0f18] px-2.5 py-1.5">
-                <div className="text-[9px] uppercase tracking-wider text-[#94a3b8]">Total Deposited</div>
-                <div className="text-[11px] font-bold font-mono-tabular text-[#3FE397] truncate">
-                  ${formatUsd(approvedDepositsTotal)}
-                </div>
-              </div>
-              <div className="rounded-md border border-[#1e293b] bg-[#0a0f18] px-2.5 py-1.5">
-                <div className="text-[9px] uppercase tracking-wider text-[#94a3b8]">Total Withdrawn</div>
-                <div className="text-[11px] font-bold font-mono-tabular text-[#cbd5e1] truncate">
-                  ${formatUsd(approvedWithdrawalsTotal)}
-                </div>
-              </div>
-            </div>
+          {/* Slim Single-Line Account Funding Totals */}
+          <div className="px-4 py-2 border-t border-[#1e293b] bg-[#0a0f18]/40 flex items-center justify-between gap-3 text-[11px] shrink-0">
+            <span className="text-[#94a3b8]">
+              Pending:{' '}
+              <strong className="font-mono-tabular text-[#F0B90B]">
+                {pendingQueueItems.length} (${formatUsd(pendingQueueTotal)})
+              </strong>
+            </span>
+            <span className="text-[#94a3b8]">
+              Deposited:{' '}
+              <strong className="font-mono-tabular text-[#3FE397]">
+                ${formatUsd(approvedDepositsTotal)}
+              </strong>
+            </span>
+            <span className="text-[#94a3b8]">
+              Withdrawn:{' '}
+              <strong className="font-mono-tabular text-[#cbd5e1]">
+                ${formatUsd(approvedWithdrawalsTotal)}
+              </strong>
+            </span>
           </div>
 
           {/* Unified Deposit & Withdrawal Queue fills remaining equal height */}
