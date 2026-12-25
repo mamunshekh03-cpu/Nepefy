@@ -40,7 +40,28 @@ if (typeof document !== 'undefined') {
   }
 }
 
-if (import.meta.env.PROD) {
+const isNativeAndroidShell =
+  typeof window !== 'undefined' &&
+  (Boolean((window as Window & { NepefyAndroid?: unknown }).NepefyAndroid) ||
+    (typeof navigator !== 'undefined' && /NepefyAndroid\//.test(navigator.userAgent || '')));
+
+const clearServiceWorkerAndCaches = () => {
+  if (typeof window === 'undefined') return;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((registrations) => Promise.all(registrations.map((r) => r.unregister())))
+      .catch(() => {});
+  }
+  if ('caches' in window) {
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+      .catch(() => {});
+  }
+};
+
+if (import.meta.env.PROD && !isNativeAndroidShell) {
   // Registering the worker immediately made it download the cached shell while
   // the app's own JS/CSS was still in flight, which on mobile data roughly
   // doubled the time to an interactive screen. Wait until the page has loaded
@@ -83,17 +104,11 @@ if (import.meta.env.PROD) {
       window.location.reload();
     });
   }
-} else if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  navigator.serviceWorker
-    .getRegistrations()
-    .then((registrations) => Promise.all(registrations.map((r) => r.unregister())))
-    .catch(() => {});
-  if ('caches' in window) {
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
-      .catch(() => {});
-  }
+} else {
+  // In development and inside the Android APK WebView shell (which manages its
+  // own cache and auto-reloads via /api/public/app-version), never keep a PWA
+  // service worker active — stale SW shells cause blank screens after updates.
+  clearServiceWorkerAndCaches();
 }
 
 createRoot(document.getElementById('root')!).render(

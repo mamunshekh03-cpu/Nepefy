@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
     private static final String PREFS = "nepefy_prefs";
     private static final String KEY_SERVER_URL = "server_url";
     private static final String KEY_WEB_VERSION = "web_version";
+    private static final String KEY_LAST_APK_VERSION_CODE = "last_apk_version_code";
     // Domains that must migrate to the current baked default on app update.
     private static final String[] RETIRED_SERVER_HOSTS = {
             "nepefy-exchange-7ipl.onrender.com",
@@ -146,9 +147,28 @@ public class MainActivity extends Activity {
 
         configureWebView();
         webView.addJavascriptInterface(new NepefyAndroidBridge(), "NepefyAndroid");
+
+        // After an APK update, clear the WebView cache so the fresh build never
+        // boots a stale HTML shell referencing removed hashed JS/CSS chunks.
+        int lastApkVersionCode = prefs.getInt(KEY_LAST_APK_VERSION_CODE, -1);
+        String entryUrl = appEntryUrl();
+        if (lastApkVersionCode != AppConfig.VERSION_CODE) {
+            prefs.edit()
+                    .putInt(KEY_LAST_APK_VERSION_CODE, AppConfig.VERSION_CODE)
+                    .putString(KEY_WEB_VERSION, "")
+                    .apply();
+            knownWebVersion = "";
+            try {
+                webView.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+                webView.clearCache(true);
+            } catch (Exception ignored) {
+            }
+            entryUrl = entryUrl + "?v=" + System.currentTimeMillis();
+        }
+
         // The installed app always opens on the login screen - never the public
         // marketing landing page.
-        webView.loadUrl(appEntryUrl());
+        webView.loadUrl(entryUrl);
         handleNotificationIntent(getIntent());
     }
 
@@ -251,6 +271,15 @@ public class MainActivity extends Activity {
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public Bitmap getDefaultVideoPoster() {
+                // Prevent Android WebView from showing its default broken/robot
+                // icon bitmap on black screens or uninitialized video elements.
+                Bitmap poster = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+                poster.eraseColor(Color.parseColor(BACKGROUND));
+                return poster;
+            }
+
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
                 // HTTPS origin-এ WebView getUserMedia-র পারমিশন গ্রান্ট।
@@ -781,7 +810,7 @@ public class MainActivity extends Activity {
                         }
                         handleBlankPage();
                     });
-        }, 12000);
+        }, 5000);
     }
 
     private void handleBlankPage() {
