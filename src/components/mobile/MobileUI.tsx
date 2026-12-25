@@ -10,23 +10,22 @@ import React from 'react';
  */
 
 export const MColors = {
-  background: '#000000',
-  surface: '#050505',
-  surfaceCard: '#0a0a0a',
-  surfaceElevated: '#121212',
-  surfaceHighest: '#1c1c1c',
-  surfaceInput: '#050505',
-  primary: '#ca8a04',
-  primaryBright: '#eab308',
-  secondary: '#15803d',
-  errorBright: '#dc2626',
-  darkBlue: '#1e3a8a',
-  textPrimary: '#ffffff',
-  textOnSurface: '#ffffff',
-  textSecondary: '#cbd5e1',
-  textMuted: '#94a3b8',
-  border: '#1a1a1a',
-  borderSubtle: '#121212',
+  background: '#0e100f',
+  surface: '#131614',
+  surfaceCard: '#171a18',
+  surfaceElevated: '#1d211f',
+  surfaceHighest: '#252927',
+  surfaceInput: '#171a18',
+  primary: '#18c964',
+  primaryBright: '#34d87c',
+  secondary: '#18c964',
+  errorBright: '#f35151',
+  textPrimary: '#f5f7f6',
+  textOnSurface: '#f5f7f6',
+  textSecondary: '#9ca6a0',
+  textMuted: '#6e7772',
+  border: '#252927',
+  borderSubtle: '#1f2421',
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -59,15 +58,15 @@ export const MButton: React.FC<{
   disabled?: boolean;
   className?: string;
   type?: 'button' | 'submit';
-}> = ({ label, onPress, icon, variant = 'gold', disabled, className = '', type = 'button' }) => {
+}> = ({ label, onPress, icon, variant = 'green', disabled, className = '', type = 'button' }) => {
   const bg = {
-    gold: 'bg-[#ca8a04]',
-    green: 'bg-[#15803d]',
-    red: 'bg-[#dc2626]',
-    blue: 'bg-[#1e3a8a]',
-    ghost: 'bg-[#1e3a8a]',
+    gold: 'bg-[#18c964]',
+    green: 'bg-[#18c964]',
+    red: 'bg-[#f35151]',
+    blue: 'bg-[#1d211f] border border-[#252927]',
+    ghost: 'bg-[#1d211f] border border-[#252927]',
   }[variant];
-  const text = variant === 'gold' ? 'text-[#000000]' : 'text-[#ffffff]';
+  const text = variant === 'ghost' || variant === 'blue' || variant === 'red' ? 'text-[#f5f7f6]' : 'text-[#051c0e]';
   return (
     <button
       type={type}

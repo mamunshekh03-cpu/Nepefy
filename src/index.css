@@ -708,11 +708,11 @@ div.black-theme-card {
   html,
   body,
   #root {
-    background-color: #000000 !important;
-    color: #ffffff;
+    background-color: #0e100f !important;
+    color: #f5f7f6;
   }
 
-  /* Pure Dark Black mobile background & card elevation ladder */
+  /* Matte Charcoal canvas & layered card surface system */
   [class~="bg-black"],
   [class~="bg-[#000000]"],
   [class~="bg-[#07090e]"],
@@ -721,17 +721,18 @@ div.black-theme-card {
   [class~="bg-surface-lowest"],
   [class~="bg-surface-dim"],
   [class*="bg-surface-lowest/"] {
-    background-color: #000000 !important;
+    background-color: #0e100f !important;
   }
 
   [class~="bg-[#080808]"],
   [class~="bg-[#0a0a0a]"],
   [class~="bg-[#0f0f0f]"],
+  [class~="bg-[#050505]"],
   [class~="bg-surface-low"],
   [class*="bg-[#0a0a0a]/"],
   [class*="bg-surface-low/"],
   [class*="bg-surface-container-low/"] {
-    background-color: #050505 !important;
+    background-color: #131614 !important;
   }
 
   [class~="bg-[#0d0d0d]"],
@@ -744,36 +745,49 @@ div.black-theme-card {
   [class*="bg-[#0d0d0d]/"],
   [class*="bg-obsidian-card/"],
   [class*="bg-surface-container/"] {
-    background-color: #0a0a0a !important;
+    background-color: #171a18 !important;
   }
 
   [class~="bg-[#171717]"],
   [class~="bg-[#111827]"],
   [class~="bg-[#1c1c20]"],
   [class~="bg-[#1f1f1f]"],
+  [class~="bg-[#121212]"],
   [class~="bg-surface-high"],
   [class~="bg-surface-container-high"],
   [class*="bg-[#171717]/"],
   [class*="bg-[#262626]/"],
   [class*="bg-surface-container-high/"],
   [class*="bg-surface-high/"] {
-    background-color: #121212 !important;
+    background-color: #1d211f !important;
   }
 
-  /* Active tab / selected pill tint */
+  /* Soft charcoal hairline borders across mobile cards and inputs */
+  [class~="border-[#1e293b]"],
+  [class~="border-[#262626]"],
+  [class~="border-[#1f1f1f]"],
+  [class~="border-[#1a1a1a]"],
+  [class~="border-[#111111]"],
+  [class~="border-slate-800"],
+  [class*="border-cyan-border"] {
+    border-color: #252927 !important;
+  }
+
+  /* Active tab / selected pill uses subtle emerald tint */
   [class~="bg-[#171717]"][class~="text-[#F0B90B]"],
   [class~="bg-[#262626]"][class~="text-[#F0B90B]"],
   [class~="bg-[#0d0d0d]"][class~="text-[#F0B90B]"],
   [class~="bg-[#0a0a0a]"][class~="text-[#F0B90B]"] {
-    background-color: rgba(202, 138, 4, 0.18) !important;
+    background-color: rgba(24, 201, 100, 0.14) !important;
+    color: #18c964 !important;
   }
 
-  /* Mobile Button Palette: Dark Yellow (Black text), Dark Green (White text),
-     Red (White text), Dark Blue (White text) */
+  /* Primary solid CTAs -> Emerald Green with dark ink */
   button:is(
     [class~="bg-[#F0B90B]"],
     [class~="bg-[#f0b90b]"],
     [class~="bg-[#F5C242]"],
+    [class~="bg-[#ca8a04]"],
     [class~="bg-primary"],
     [class~="bg-primary-container"]
   ),
@@ -781,17 +795,21 @@ div.black-theme-card {
     [class~="bg-[#F0B90B]"],
     [class~="bg-[#f0b90b]"],
     [class~="bg-[#F5C242]"],
+    [class~="bg-[#ca8a04]"],
     [class~="bg-primary"],
     [class~="bg-primary-container"]
   ) {
-    background-color: #ca8a04 !important;
-    color: #000000 !important;
+    background-color: #18c964 !important;
+    border-color: #18c964 !important;
+    color: #051c0e !important;
   }
 
+  /* Secondary green buttons -> Emerald Green */
   button:is(
     [class~="bg-[#3FE397]"],
     [class~="bg-[#3fe397]"],
     [class~="bg-[#10b981]"],
+    [class~="bg-[#15803d]"],
     [class~="bg-[#22c55e]"],
     [class~="bg-[#00c77e]"],
     [class~="bg-secondary"],
@@ -801,37 +819,20 @@ div.black-theme-card {
     [class~="bg-[#3FE397]"],
     [class~="bg-[#3fe397]"],
     [class~="bg-[#10b981]"],
+    [class~="bg-[#15803d]"],
     [class~="bg-[#22c55e]"],
     [class~="bg-[#00c77e]"],
     [class~="bg-secondary"],
     [class~="bg-secondary-container"]
   ) {
-    background-color: #15803d !important;
-    color: #ffffff !important;
-  }
-  button:is(
-    [class~="bg-[#3FE397]"],
-    [class~="bg-[#3fe397]"],
-    [class~="bg-[#10b981]"],
-    [class~="bg-[#22c55e]"],
-    [class~="bg-[#00c77e]"],
-    [class~="bg-secondary"],
-    [class~="bg-secondary-container"]
-  ) *,
-  a:is(
-    [class~="bg-[#3FE397]"],
-    [class~="bg-[#3fe397]"],
-    [class~="bg-[#10b981]"],
-    [class~="bg-[#22c55e]"],
-    [class~="bg-[#00c77e]"],
-    [class~="bg-secondary"],
-    [class~="bg-secondary-container"]
-  ) * {
-    color: #ffffff !important;
+    background-color: #18c964 !important;
+    color: #051c0e !important;
   }
 
+  /* Danger / Loss buttons -> Coral Red */
   button:is(
     [class~="bg-[#ef4444]"],
+    [class~="bg-[#dc2626]"],
     [class~="bg-[#ff3b3b]"],
     [class~="bg-[#ff4d4d]"],
     [class~="bg-error"],
@@ -839,156 +840,101 @@ div.black-theme-card {
   ),
   a:is(
     [class~="bg-[#ef4444]"],
+    [class~="bg-[#dc2626]"],
     [class~="bg-[#ff3b3b]"],
     [class~="bg-[#ff4d4d]"],
     [class~="bg-error"],
     [class~="bg-tertiary"]
   ) {
-    background-color: #dc2626 !important;
-    color: #ffffff !important;
-  }
-  button:is(
-    [class~="bg-[#ef4444]"],
-    [class~="bg-[#ff3b3b]"],
-    [class~="bg-[#ff4d4d]"],
-    [class~="bg-error"],
-    [class~="bg-tertiary"]
-  ) *,
-  a:is(
-    [class~="bg-[#ef4444]"],
-    [class~="bg-[#ff3b3b]"],
-    [class~="bg-[#ff4d4d]"],
-    [class~="bg-error"],
-    [class~="bg-tertiary"]
-  ) * {
+    background-color: #f35151 !important;
     color: #ffffff !important;
   }
 
-  button:is(
-    [class~="bg-[#06b6d4]"],
-    [class~="bg-[#0891b2]"],
-    [class~="bg-[#2563eb]"],
-    [class~="bg-[#1d4ed8]"],
-    [class~="bg-[#1e3a8a]"],
-    [class~="bg-cyan-bright"]
-  ),
-  a:is(
-    [class~="bg-[#06b6d4]"],
-    [class~="bg-[#0891b2]"],
-    [class~="bg-[#2563eb]"],
-    [class~="bg-[#1d4ed8]"],
-    [class~="bg-[#1e3a8a]"],
-    [class~="bg-cyan-bright"]
-  ) {
-    background-color: #1e3a8a !important;
-    color: #ffffff !important;
-  }
-  button:is(
-    [class~="bg-[#06b6d4]"],
-    [class~="bg-[#0891b2]"],
-    [class~="bg-[#2563eb]"],
-    [class~="bg-[#1d4ed8]"],
-    [class~="bg-[#1e3a8a]"],
-    [class~="bg-cyan-bright"]
-  ) *,
-  a:is(
-    [class~="bg-[#06b6d4]"],
-    [class~="bg-[#0891b2]"],
-    [class~="bg-[#2563eb]"],
-    [class~="bg-[#1d4ed8]"],
-    [class~="bg-[#1e3a8a]"],
-    [class~="bg-cyan-bright"]
-  ) * {
-    color: #ffffff !important;
-  }
-
-  /* White & Black crisp font combination */
+  /* Crisp Charcoal & White typography */
   [class~="text-on-surface"],
   [class~="text-[#E2E2EA]"],
-  [class~="text-[#f8fafc]"] {
-    color: #ffffff !important;
+  [class~="text-[#f8fafc]"],
+  [class~="text-slate-50"] {
+    color: #f5f7f6 !important;
+  }
+  [class~="text-slate-400"],
+  [class~="text-[#94a3b8]"],
+  [class~="text-[#9B8F79]"] {
+    color: #9ca6a0 !important;
   }
 
-  /* AMOLED icons: crisp white line icons by default. */
+  /* Map legacy gold/cyan text accents cleanly to Emerald Green on mobile */
+  [class~="text-[#06b6d4]"],
+  [class~="text-cyan-bright"],
+  [class~="text-[#F0B90B]"],
+  [class~="text-[#f0b90b]"],
+  [class~="text-[#ca8a04]"],
+  [class~="text-[#3FE397]"],
+  [class~="text-[#3fe397]"],
+  [class~="text-secondary"] {
+    color: #18c964 !important;
+  }
+
+  /* Icons default to crisp off-white */
   :where(svg.lucide, .material-symbols-outlined) {
-    color: #ffffff;
+    color: #d7deda;
   }
 
-  /* Semantic greens stay green. */
+  /* Emerald accent icons */
   :where(svg.lucide, .material-symbols-outlined):is(
       [class*="text-[#3FE397]" i],
       [class*="text-secondary" i],
-      [class*="text-[#22c55e]" i]
-    ),
-  :where([class*="text-[#3FE397]" i], [class*="text-secondary" i], [class*="text-[#22c55e]" i])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #3FE397;
-  }
-
-  /* Semantic reds stay red. */
-  :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-[#ff3b3b]" i],
-      [class*="text-[#ff4d4d]" i],
-      [class*="text-error" i]
-    ),
-  :where([class*="text-[#ff3b3b]" i], [class*="text-[#ff4d4d]" i], [class*="text-error" i])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #ef4444;
-  }
-
-  /* Semantic blues stay blue. */
-  :where(svg.lucide, .material-symbols-outlined):is([class*="text-[#60A5FA]" i]),
-  :where([class*="text-[#60A5FA]" i])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #60A5FA;
-  }
-
-  /* Obsidian cyan/teal accents stay cyan/teal. */
-  :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#22c55e]" i],
       [class*="text-[#06b6d4]" i],
-      [class*="text-[#14b8a6]" i],
-      [class*="text-cyan-bright" i]
-    ),
-  :where([class*="text-[#06b6d4]" i], [class*="text-[#14b8a6]" i], [class*="text-cyan-bright" i])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #06b6d4;
-  }
-
-  /* Gold icons stay gold. */
-  :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#18c964]" i],
       [class*="text-[#F0B90B]" i],
-      [class*="text-[#F5C242]" i]
-    ),
-  :where([class*="text-[#F0B90B]" i], [class*="text-[#F5C242]" i])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #F0B90B;
-  }
-
-  /* Icons & text placed on dark yellow buttons / badges stay black (#000000). */
-  :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-[#1a1200]" i],
-      [class*="text-[#0a0a0a]" i],
-      [class*="text-[#000000]" i],
-      [class*="text-black" i]
+      [class*="text-[#f0b90b]" i],
+      [class*="text-[#ca8a04]" i]
     ),
   :where(
-      [class*="text-[#1a1200]" i],
-      [class*="text-[#0a0a0a]" i],
-      [class*="text-[#000000]" i],
-      [class*="text-black" i]
+      [class*="text-[#3FE397]" i],
+      [class*="text-secondary" i],
+      [class*="text-[#22c55e]" i],
+      [class*="text-[#06b6d4]" i],
+      [class*="text-[#18c964]" i],
+      [class*="text-[#F0B90B]" i],
+      [class*="text-[#f0b90b]" i],
+      [class*="text-[#ca8a04]" i]
     )
-    :where(svg.lucide, .material-symbols-outlined),
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #18c964;
+  }
+
+  /* Semantic coral red icons */
+  :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#ff3b3b]" i],
+      [class*="text-[#ef4444]" i],
+      [class*="text-[#f35151]" i],
+      [class*="text-error" i]
+    ),
+  :where(
+      [class*="text-[#ff3b3b]" i],
+      [class*="text-[#ef4444]" i],
+      [class*="text-[#f35151]" i],
+      [class*="text-error" i]
+    )
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #f35151;
+  }
+
+  /* Icons & text on solid Emerald buttons stay dark charcoal ink */
   :where(
       [class~="bg-[#F0B90B]"],
       [class~="bg-[#f0b90b]"],
-      [class~="bg-[#FFD87F]"],
-      [class~="bg-[#ffd87f]"],
       [class~="bg-[#ca8a04]"],
+      [class~="bg-[#18c964]"],
+      [class~="bg-[#3FE397]"],
+      [class~="bg-[#3fe397]"],
       [class~="bg-primary"],
       [class~="bg-primary-container"]
     )
     :where(svg.lucide, .material-symbols-outlined, span) {
-    color: #000000 !important;
+    color: #051c0e !important;
   }
 }
 
@@ -1040,29 +986,29 @@ div.black-theme-card {
     radial-gradient(42% 58% at 0% 100%, rgba(240, 185, 11, 0.06), transparent 60%);
 }
 
-/* Overview home: Dark Black + Dark Yellow feature slider banner. */
+/* Overview home: Matte Charcoal + Emerald Green feature slider banner. */
 .obsidian-dashboard .feature-banner-slide {
-  background-color: #0a0a0a;
+  background-color: #171a18;
   background-image:
-    radial-gradient(circle at 88% 18%, rgba(202, 138, 4, 0.2), transparent 45%),
-    linear-gradient(125deg, #121212 0%, #0a0a0a 52%, #000000 100%);
+    radial-gradient(circle at 88% 18%, rgba(24, 201, 100, 0.2), transparent 48%),
+    linear-gradient(125deg, #0d2618 0%, #171a18 55%, #0e100f 100%);
 }
 
 .obsidian-dashboard .feature-banner-icon {
-  background: #ca8a04;
-  border-color: #ca8a04;
+  background: rgba(24, 201, 100, 0.16);
+  border-color: rgba(24, 201, 100, 0.4);
 }
 
 .obsidian-dashboard .feature-banner-slide .feature-banner-icon .material-symbols-outlined {
-  color: #000000 !important;
+  color: #18c964 !important;
 }
 
 .obsidian-dashboard .feature-banner-slide .feature-banner-watermark {
-  color: rgba(202, 138, 4, 0.12);
+  color: rgba(24, 201, 100, 0.08);
 }
 
 .obsidian-dashboard .feature-dot-active {
-  background: #ca8a04;
+  background: #18c964;
 }
 
 

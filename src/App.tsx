@@ -2713,14 +2713,14 @@ export default function App() {
                   setActiveTab(item.key);
                 }}
                 className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
-                  isActive ? 'text-[#06b6d4] font-semibold' : 'text-[#94a3b8] hover:text-[#f8fafc]'
+                  isActive ? 'text-[#18c964] font-semibold' : 'text-[#7c8680] hover:text-[#f5f7f6]'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#06b6d4]" aria-hidden="true" />
+                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#18c964]" aria-hidden="true" />
                 )}
-                <Icon className={`w-5 h-5 ${isActive ? 'text-[#06b6d4]' : 'text-[#94a3b8]'}`} />
-                <span className="text-xs whitespace-nowrap tracking-tight leading-none">{item.label}</span>
+                <Icon className={`w-5 h-5 ${isActive ? 'text-[#18c964]' : 'text-[#7c8680]'}`} />
+                <span className="text-[11px] whitespace-nowrap tracking-tight leading-none">{item.label}</span>
               </button>
             );
           })}
