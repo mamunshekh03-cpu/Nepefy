@@ -3424,11 +3424,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#1e293b]">
                   <div>
                     <div className="text-sm font-medium text-[#94a3b8]">Net Credit to Main Balance</div>
-                    {displayCurrency !== 'USD' && parsedDepAmount > 0 && (
-                      <div className="text-xs text-[#94a3b8] font-mono-tabular mt-1">
-                        ≈ {formatFiatAmount(parsedDepAmount * fiatRatePerUsdt, displayCurrency)}
-                      </div>
-                    )}
                   </div>
                   <div className="text-right">
                     <div className="text-2xl font-bold font-mono-tabular text-[#3FE397] leading-tight">
@@ -3466,12 +3461,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   )}
                   <div className="flex items-center justify-between">
                     <span className="text-[#94a3b8]">Main Balance</span>
-                    <span className="font-mono-tabular text-[#cbd5e1]">
-                      ${formatUsd(user.main_balance)}{' '}
-                      <span className="text-[#64748b] mx-1">→</span>{' '}
-                      <span className="font-semibold text-[#f8fafc]">
-                        ${formatUsd(projectedBalanceAfterDeposit)}
-                      </span>
+                    <span className="font-mono-tabular font-semibold text-[#f8fafc]">
+                      ${formatUsd(projectedBalanceAfterDeposit)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
