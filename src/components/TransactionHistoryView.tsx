@@ -61,45 +61,45 @@ export const TransactionHistoryView: React.FC<TransactionHistoryViewProps> = ({
       </div>
 
       {/* Summary KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 flex items-center justify-between gap-3">
-          <div>
-            <div className="text-[11px] font-medium text-[#9B8F79] uppercase tracking-wider">
-              Total Entries
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-3 sm:p-4 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] font-medium text-[#9B8F79] uppercase tracking-wider truncate">
+              Entries
             </div>
-            <div className="text-xl font-bold text-[#E2E2EA] font-mono-tabular mt-1">
+            <div className="text-base sm:text-xl font-bold text-[#E2E2EA] font-mono-tabular mt-0.5 sm:mt-1 truncate">
               {stats.total}
             </div>
           </div>
-          <div className="w-10 h-10 rounded-full bg-[#F0B90B]/10 flex items-center justify-center shrink-0">
+          <div className="hidden sm:flex w-10 h-10 rounded-full bg-[#F0B90B]/10 items-center justify-center shrink-0">
             <ListOrdered className="w-5 h-5 text-[#F0B90B]" />
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 flex items-center justify-between gap-3">
-          <div>
-            <div className="text-[11px] font-medium text-[#9B8F79] uppercase tracking-wider">
-              Total Inflows
+        <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-3 sm:p-4 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] font-medium text-[#9B8F79] uppercase tracking-wider truncate">
+              Inflows
             </div>
-            <div className="text-xl font-bold text-[#3FE397] font-mono-tabular mt-1">
+            <div className="text-base sm:text-xl font-bold text-[#3FE397] font-mono-tabular mt-0.5 sm:mt-1 truncate">
               +${formatUsd(stats.inflows)}
             </div>
           </div>
-          <div className="w-10 h-10 rounded-full bg-[#3FE397]/10 flex items-center justify-center shrink-0">
+          <div className="hidden sm:flex w-10 h-10 rounded-full bg-[#3FE397]/10 items-center justify-center shrink-0">
             <ArrowDownLeft className="w-5 h-5 text-[#3FE397]" />
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-4 flex items-center justify-between gap-3">
-          <div>
-            <div className="text-[11px] font-medium text-[#9B8F79] uppercase tracking-wider">
-              Total Outflows
+        <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] p-3 sm:p-4 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] font-medium text-[#9B8F79] uppercase tracking-wider truncate">
+              Outflows
             </div>
-            <div className="text-xl font-bold text-[#ef4444] font-mono-tabular mt-1">
+            <div className="text-base sm:text-xl font-bold text-[#ef4444] font-mono-tabular mt-0.5 sm:mt-1 truncate">
               -${formatUsd(stats.outflows)}
             </div>
           </div>
-          <div className="w-10 h-10 rounded-full bg-[#ef4444]/10 flex items-center justify-center shrink-0">
+          <div className="hidden sm:flex w-10 h-10 rounded-full bg-[#ef4444]/10 items-center justify-center shrink-0">
             <ArrowUpRight className="w-5 h-5 text-[#ef4444]" />
           </div>
         </div>

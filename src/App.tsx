@@ -2084,8 +2084,23 @@ export default function App() {
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <PWAInstallButton />
+          {!isAdmin && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('history')}
+              aria-label="Transaction History"
+              title="Transaction History"
+              className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors shrink-0 ${
+                activeTab === 'history'
+                  ? 'text-[#F0B90B] bg-[#171717]'
+                  : 'text-[#9B8F79] hover:text-[#F0B90B] hover:bg-[#171717]'
+              }`}
+            >
+              <History className="w-5 h-5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
