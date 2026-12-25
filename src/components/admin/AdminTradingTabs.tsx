@@ -374,7 +374,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
           </div>
         )}
 
-        <div className="hidden md:block overflow-x-auto">
+        <div className="overview-table-scroll hidden md:block overflow-x-auto">
           {p2pSubTab === 'ORDERS' ? (
             <table className="w-full text-left border-collapse">
               <thead>
@@ -1089,7 +1089,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
           </div>
         )}
 
-        <div className="hidden md:block overflow-x-auto">
+        <div className="overview-table-scroll hidden md:block overflow-x-auto">
           {spotSubTab === 'MARKETS' ? (
             <table className="w-full text-left border-collapse">
               <thead>

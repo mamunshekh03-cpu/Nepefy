@@ -711,59 +711,36 @@ div.black-theme-card {
     background-color: #07090e;
   }
 
-  /* Page-level black backgrounds */
-  [class~="bg-black"],
-  [class~="bg-[#000000]"] {
-    background-color: #07090e !important;
-  }
+  /* Page-level black backgrounds are already #07090e in the unified theme above. */
 
-  /* Cards, panels, headers */
+  /* Cards, panels, headers (exact #0d0d0d/#111111/#141414 already match #0d111a globally). */
   [class~="bg-[#0a0a0a]"],
   [class~="bg-[#080808]"],
-  [class~="bg-[#0d0d0d]"],
   [class~="bg-[#0f0f0f]"],
-  [class~="bg-[#111111]"],
-  [class~="bg-[#141414]"],
   [class*="bg-[#0a0a0a]/"],
   [class*="bg-[#0d0d0d]/"] {
     background-color: #0d111a !important;
   }
 
   /* Surface tokens keep a subtle elevation ladder so cards, forms and input
-     boxes stay distinguishable from each other on mobile. */
-  [class~="bg-surface-lowest"],
+     boxes stay distinguishable from each other on mobile (exact matches set globally). */
   [class*="bg-surface-lowest/"] {
     background-color: #07090e !important;
   }
   [class~="bg-surface-low"],
-  [class*="bg-surface-low/"] {
-    background-color: #0a0f18 !important;
-  }
-  [class~="bg-surface-container-low"],
+  [class*="bg-surface-low/"],
   [class*="bg-surface-container-low/"] {
     background-color: #0a0f18 !important;
   }
-  [class~="bg-surface-container"],
   [class*="bg-surface-container/"] {
     background-color: #0d111a !important;
   }
-  [class~="bg-surface-container-high"],
-  [class*="bg-surface-container-high/"] {
-    background-color: #111827 !important;
-  }
-  [class~="bg-surface-high"],
+  [class*="bg-surface-container-high/"],
   [class*="bg-surface-high/"] {
     background-color: #111827 !important;
   }
 
-  /* Elevated controls, tabs, inputs */
-  [class~="bg-[#171717]"],
-  [class~="bg-[#1c1c20]"],
-  [class~="bg-[#1f1f1f]"],
-  [class~="bg-[#262626]"],
-  [class~="bg-[#2b2b2b]"],
-  [class~="bg-[#333]"],
-  [class~="bg-[#15182a]"],
+  /* Elevated controls, tabs, inputs (alpha-variant overrides only). */
   [class*="bg-[#171717]/"],
   [class*="bg-[#262626]/"] {
     background-color: #111827 !important;

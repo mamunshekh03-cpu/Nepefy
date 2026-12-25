@@ -2179,7 +2179,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                 ))}
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-[#262626] bg-[#0d0d0d]">
+              <div className="overview-table-scroll overflow-x-auto rounded-xl border border-[#262626] bg-[#0d0d0d]">
                 <table className="w-full min-w-[820px] text-left">
                   <thead>
                     <tr className="border-b border-[#262626] text-[9px] font-bold uppercase tracking-wide text-[#9B8F79]">
@@ -2274,7 +2274,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               No ended IPOs yet.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-[#262626] bg-[#0d0d0d]">
+            <div className="overview-table-scroll overflow-x-auto rounded-xl border border-[#262626] bg-[#0d0d0d]">
               <table className="w-full min-w-[900px] text-left">
                 <thead>
                   <tr className="border-b border-[#262626] text-[9px] font-bold uppercase tracking-wide text-[#9B8F79]">

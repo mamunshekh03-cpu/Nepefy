@@ -1849,7 +1849,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
           </div>
 
           {/* Desktop positions table */}
-          <div className="hidden overflow-x-auto md:block">
+          <div className="overview-table-scroll hidden overflow-x-auto md:block">
             <table className="w-full min-w-[900px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-800 text-[12px] text-slate-400">

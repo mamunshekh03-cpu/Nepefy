@@ -348,7 +348,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
           )}
         </div>
 
-        <div className="hidden md:block overflow-x-auto">
+        <div className="overview-table-scroll hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
@@ -1039,7 +1039,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
           ))}
         </div>
 
-        <div className="hidden md:block overflow-x-auto">
+        <div className="overview-table-scroll hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
@@ -1213,7 +1213,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
           )}
         </div>
 
-        <div className="hidden md:block overflow-x-auto">
+        <div className="overview-table-scroll hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">

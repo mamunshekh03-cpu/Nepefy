@@ -709,7 +709,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                       </div>
                     ))}
                   </div>
-                  <div className="hidden md:block overflow-x-auto flex-1">
+                  <div className="overview-table-scroll hidden md:block overflow-x-auto flex-1">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
@@ -820,7 +820,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                       ))
                     )}
                   </div>
-                  <div className="hidden md:block overflow-x-auto flex-1">
+                  <div className="overview-table-scroll hidden md:block overflow-x-auto flex-1">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
@@ -1027,7 +1027,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
               )}
             </div>
 
-            <div className="hidden md:block overflow-x-auto">
+            <div className="overview-table-scroll hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
@@ -1238,7 +1238,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
             )}
           </div>
 
-          <div className="hidden md:block overflow-x-auto">
+          <div className="overview-table-scroll hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
@@ -1435,7 +1435,7 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
         )}
       </div>
 
-      <div className="hidden md:block overflow-x-auto">
+      <div className="overview-table-scroll hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
