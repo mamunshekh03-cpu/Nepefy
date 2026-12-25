@@ -8069,21 +8069,58 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
     }
 
     const now = new Date().toISOString();
-    const upsert = db.prepare(`
-      INSERT INTO platform_settings (key, value, updated_at) VALUES (?, ?, ?)
-      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-    `);
-    await db.transaction(async () => {
+    if (updates.length > 0) {
+      const placeholders = updates.map(() => '(?, ?, ?)').join(', ');
+      const params: string[] = [];
       for (const [k, v] of updates) {
-        await upsert.run(k, v, now);
+        params.push(k, v, now);
       }
-    })();
+      await db
+        .prepare(
+          `INSERT INTO platform_settings (key, value, updated_at) VALUES ${placeholders}
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+        )
+        .run(...params);
+    }
 
-    const updatedSettings = await getPlatformSettings();
+    const updatedSettings = {
+      ...currentSettings,
+      ...(body.binancePayId !== undefined ? { binancePayId: String(body.binancePayId).trim().slice(0, 80) } : {}),
+      ...(body.bybitUid !== undefined ? { bybitUid: String(body.bybitUid).trim().slice(0, 80) } : {}),
+      ...(body.minDepositUsd !== undefined ? { minDepositUsd: Number(body.minDepositUsd) } : {}),
+      ...(body.maxDepositUsd !== undefined ? { maxDepositUsd: Number(body.maxDepositUsd) } : {}),
+      ...(body.minWithdrawUsd !== undefined ? { minWithdrawUsd: Number(body.minWithdrawUsd) } : {}),
+      ...(body.maxWithdrawUsd !== undefined ? { maxWithdrawUsd: Number(body.maxWithdrawUsd) } : {}),
+      ...(body.withdrawFeeUsd !== undefined ? { withdrawFeeUsd: Number(body.withdrawFeeUsd) } : {}),
+      ...(body.p2pFeeUsd !== undefined ? { p2pFeeUsd: Number(body.p2pFeeUsd) } : {}),
+      ...(body.sendFeeUsd !== undefined ? { sendFeeUsd: Number(body.sendFeeUsd) } : {}),
+      ...(body.presaleNetworkFeeUsd !== undefined ? { presaleNetworkFeeUsd: Number(body.presaleNetworkFeeUsd) } : {}),
+      ...(body.spotMakerFeePct !== undefined ? { spotMakerFeePct: Number(body.spotMakerFeePct) } : {}),
+      ...(body.spotTakerFeePct !== undefined ? { spotTakerFeePct: Number(body.spotTakerFeePct) } : {}),
+      ...(body.stakingEmergencyPenaltyRate !== undefined ? { stakingEmergencyPenaltyRate: Number(body.stakingEmergencyPenaltyRate) } : {}),
+      ...(body.depositBonusEnabled !== undefined ? { depositBonusEnabled: Boolean(body.depositBonusEnabled) } : {}),
+      ...(body.depositBonusPct !== undefined ? { depositBonusPct: Number(body.depositBonusPct) } : {}),
+      ...(body.depositBonusMinUsd !== undefined ? { depositBonusMinUsd: Number(body.depositBonusMinUsd) } : {}),
+      ...(body.depositBonusMaxUsd !== undefined ? { depositBonusMaxUsd: Number(body.depositBonusMaxUsd) } : {}),
+      ...(body.directWithdrawEnabled !== undefined ? { directWithdrawEnabled: Boolean(body.directWithdrawEnabled) } : {}),
+      ...(body.maintenanceMode !== undefined ? { maintenanceMode: Boolean(body.maintenanceMode) } : {}),
+      ...(body.maintenanceMessage !== undefined
+        ? { maintenanceMessage: String(body.maintenanceMessage).trim().slice(0, 280) || 'Scheduled maintenance in progress.' }
+        : {}),
+      ...(body.androidApkUrl !== undefined
+        ? { androidApkUrl: resolveValidApkUrl(String(body.androidApkUrl || '').trim()) || '' }
+        : {}),
+      ...(body.androidApkVersion !== undefined
+        ? { androidApkVersion: String(body.androidApkVersion || '').trim().slice(0, 24) || '2.9.11' }
+        : {}),
+    };
     setSpotFeeRates(updatedSettings.spotMakerFeePct, updatedSettings.spotTakerFeePct);
 
-    // Sync updated presale network fee to all OPEN/UPCOMING rounds
-    if (body.presaleNetworkFeeUsd !== undefined) {
+    // Sync updated presale network fee to all OPEN/UPCOMING rounds only when changed
+    if (
+      body.presaleNetworkFeeUsd !== undefined &&
+      Number(body.presaleNetworkFeeUsd) !== Number(currentSettings.presaleNetworkFeeUsd)
+    ) {
       const newFee = Number(body.presaleNetworkFeeUsd);
       if (Number.isFinite(newFee) && newFee >= 0) {
         await db.prepare(

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ErrorPopupModal } from './ErrorPopup';
+import { ErrorPopupModal, SuccessPopupModal } from './ErrorPopup';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { SupportChatCenter } from './SupportChatCenter';
@@ -223,7 +223,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
     try {
       const msg = await fn();
       setNotice({ type: 'ok', text: msg });
-      await Promise.all([loadOverview(true), onRefreshUser()]);
+      void Promise.all([loadOverview(true), onRefreshUser()]).catch(() => {});
     } catch (err: any) {
       setNotice({ type: 'err', text: err.message || 'Admin operation failed' });
     }
@@ -774,26 +774,17 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
 
       {/* Active Full-Width Module Viewport */}
       <div className="min-w-0 space-y-5">
-          {/* Error popup (project-wide): wrong message উপরে banner নয়, popup box-এ */}
+          {/* Error & Success popups: centered modals so page layout never shifts */}
           <ErrorPopupModal
             open={notice?.type === 'err'}
             message={notice?.text || ''}
             onClose={() => setNotice(null)}
           />
-          {notice && notice.type === 'ok' && (
-            <div
-              className={`border text-xs px-4 py-3 rounded-xl flex items-center justify-between gap-4 ${
-                notice.type === 'ok'
-                  ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#3FE397]'
-                  : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
-              }`}
-            >
-              <span>{notice.text}</span>
-              <button type="button" onClick={() => setNotice(null)} className="font-medium hover:underline shrink-0">
-                Dismiss
-              </button>
-            </div>
-          )}
+          <SuccessPopupModal
+            open={notice?.type === 'ok'}
+            message={notice?.text || ''}
+            onClose={() => setNotice(null)}
+          />
 
           {tab === 'DASHBOARD' && data && metrics && (
             <AdminDashboardTab

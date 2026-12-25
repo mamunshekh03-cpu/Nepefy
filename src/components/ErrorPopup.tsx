@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { useHistoryOverlay } from '../hooks/useHistoryOverlay';
 
 export interface ErrorPopupModalProps {
@@ -59,6 +59,77 @@ export const ErrorPopupModal: React.FC<ErrorPopupModalProps> = ({
             className="rounded-lg bg-[#ff3b3b] px-4 py-2 text-[13px] leading-[18px] font-bold text-white transition-all hover:bg-[#ff5252] active:scale-95"
           >
             Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export interface SuccessPopupModalProps {
+  open: boolean;
+  message: string;
+  title?: string;
+  onClose: () => void;
+  autoCloseMs?: number;
+}
+
+/**
+ * Centered success popup modal (matches ErrorPopupModal styling).
+ * Used in Admin Console so Save/Update actions never shift the page layout.
+ */
+export const SuccessPopupModal: React.FC<SuccessPopupModalProps> = ({
+  open,
+  message,
+  title = 'Saved successfully',
+  onClose,
+  autoCloseMs = 3000,
+}) => {
+  useHistoryOverlay(open, onClose, 'success-popup');
+
+  useEffect(() => {
+    if (!open || !autoCloseMs) return;
+    const timer = window.setTimeout(onClose, autoCloseMs);
+    return () => window.clearTimeout(timer);
+  }, [open, autoCloseMs, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+      role="status"
+      aria-live="polite"
+      aria-label={title}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-[#3FE397]/40 bg-[#07150f] p-5 shadow-2xl">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#3FE397]/15 text-[#3FE397]">
+            <CheckCircle2 className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[15px] leading-[20px] font-bold text-[#c7ffe2]">{title}</h3>
+            <p className="mt-1 text-[13px] leading-[19px] text-[#7ef0b9]">{message}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Dismiss message"
+            className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#7ef0b9] transition-colors hover:bg-[#3FE397]/15 hover:text-[#c7ffe2]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="mt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg bg-[#3FE397] px-4 py-2 text-[13px] leading-[18px] font-bold text-[#04140d] transition-all hover:bg-[#62eba9] active:scale-95"
+          >
+            OK
           </button>
         </div>
       </div>
