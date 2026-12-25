@@ -283,7 +283,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   );
 
   // Deposit state
-  const [depAmount, setDepAmount] = useState('500');
+  const [depAmount, setDepAmount] = useState('');
   const [depGateway, setDepGateway] = useState<'Binance' | 'Bybit'>('Binance');
   const [depChannelTab, setDepChannelTab] = useState<'Binance' | 'Bybit' | 'On-Chain'>('Binance');
   const [hideSmallBalances, setHideSmallBalances] = useState(false);
@@ -2908,6 +2908,9 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </div>
 
                   <div className="relative flex items-center">
+                    <span className="absolute left-3.5 text-base font-bold font-mono-tabular text-[#94a3b8] pointer-events-none">
+                      $
+                    </span>
                     <input
                       type="number"
                       min={minDepositUsd}
@@ -2916,7 +2919,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       required
                       value={depAmount}
                       onChange={(e) => setDepAmount(e.target.value)}
-                      className="w-full h-12 pl-4 pr-24 text-lg font-bold font-mono-tabular text-[#f8fafc] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      placeholder="0.00"
+                      className="w-full h-12 pl-8 pr-24 text-lg font-bold font-mono-tabular text-[#f8fafc] placeholder:text-[#64748b] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
                     <span className="absolute right-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#94a3b8] pointer-events-none">
                       <CryptoIcon symbol="USDT" size="sm" />
@@ -3342,7 +3346,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     required
                     value={sendAmount}
                     onChange={(e) => setSendAmount(e.target.value)}
-                    className="w-full h-12 pl-8 pr-16 text-lg font-bold font-mono-tabular text-[#f8fafc] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                    placeholder="0.00"
+                    className="w-full h-12 pl-8 pr-16 text-lg font-bold font-mono-tabular text-[#f8fafc] placeholder:text-[#64748b] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
                   <span className="absolute right-3.5 text-xs font-semibold text-[#94a3b8] pointer-events-none">
                     USDT
