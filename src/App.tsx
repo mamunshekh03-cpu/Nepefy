@@ -42,11 +42,19 @@ import { formatFiatAmount } from './lib/currencies';
 import type { CoinHolding, LedgerEntry, MarketPair, P2POrder, PlatformSettings, SupportLiveSignal, UserNotification, UserProfile } from './types';
 import type { P2PLiveSignal } from './components/P2POrderRoomModal';
 import type { ProfileTab } from './components/ProfileView';
-import { QrConnectModal, type QrPairParams } from './components/QrConnectModal';
-import { LegalDocsModal, type LegalDocTab } from './components/LegalDocsModal';
+import type { QrPairParams } from './components/QrConnectModal';
+import type { LegalDocTab } from './components/LegalDocsModal';
+const QrConnectModal = lazy(() =>
+  import('./components/QrConnectModal').then((m) => ({ default: m.QrConnectModal }))
+);
+const LegalDocsModal = lazy(() =>
+  import('./components/LegalDocsModal').then((m) => ({ default: m.LegalDocsModal }))
+);
 import { NepefyLogo, NepefyMark } from './components/NepefyLogo';
 import { LiveCoinTicker } from './components/LiveCoinTicker';
-import { HeroMarketBoard } from './components/HeroMarketBoard';
+const HeroMarketBoard = lazy(() =>
+  import('./components/HeroMarketBoard').then((m) => ({ default: m.HeroMarketBoard }))
+);
 import { NotificationBell } from './components/NotificationBell';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -80,8 +88,12 @@ const OverviewView = lazy(() =>
   import('./components/OverviewView').then((m) => ({ default: m.OverviewView }))
 );
 const P2PSendView = lazy(() => import('./components/P2PSendView').then((m) => ({ default: m.P2PSendView })));
-import { P2PNewOrderModal } from './components/P2PNewOrderModal';
-import { P2POrderAcceptedModal } from './components/P2POrderAcceptedModal';
+const P2PNewOrderModal = lazy(() =>
+  import('./components/P2PNewOrderModal').then((m) => ({ default: m.P2PNewOrderModal }))
+);
+const P2POrderAcceptedModal = lazy(() =>
+  import('./components/P2POrderAcceptedModal').then((m) => ({ default: m.P2POrderAcceptedModal }))
+);
 const SpotTradingView = lazy(() => import('./components/SpotTradingView').then((m) => ({ default: m.SpotTradingView })));
 const FixedPlanView = lazy(() => import('./components/FixedPlanView').then((m) => ({ default: m.FixedPlanView })));
 const PresaleView = lazy(() => import('./components/PresaleView').then((m) => ({ default: m.PresaleView })));
@@ -1052,8 +1064,7 @@ export default function App() {
 
         failCount = 0;
         if (!flushTimer) {
-          const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 1024;
-          flushTimer = setTimeout(flushMarketUpdates, isMobileViewport ? 750 : 400);
+          flushTimer = setTimeout(flushMarketUpdates, 500);
         }
       };
 
@@ -2130,7 +2141,8 @@ export default function App() {
         )}
 
         {newOrderAlert && (
-          <P2PNewOrderModal
+          <Suspense fallback={null}>
+            <P2PNewOrderModal
             order={newOrderAlert}
             onAccept={() => {
               const ord = newOrderAlert;
@@ -2173,11 +2185,13 @@ export default function App() {
                   });
                 });
             }}
-          />
+            />
+          </Suspense>
         )}
 
         {acceptedOrderAlert && (
-          <P2POrderAcceptedModal
+          <Suspense fallback={null}>
+            <P2POrderAcceptedModal
             order={acceptedOrderAlert}
             onViewDetails={() => {
               const id = acceptedOrderAlert.id;
@@ -2200,7 +2214,8 @@ export default function App() {
               setActiveTab('p2p');
             }}
             onDismiss={() => setAcceptedOrderAlert(null)}
-          />
+            />
+          </Suspense>
         )}
 
         {p2pAlert && (
@@ -2698,16 +2713,24 @@ export default function App() {
 
       
 
-      <QrConnectModal
-        open={qrConnectOpen}
-        onClose={() => {
-          setQrConnectOpen(false);
-          setQrPairParams(null);
-        }}
-        initialPair={qrPairParams}
-        userEmail={user.email}
-      />
-      <LegalDocsModal open={legalOpen} initialTab={legalTab} onClose={() => setLegalOpen(false)} />
+      {qrConnectOpen && (
+        <Suspense fallback={null}>
+          <QrConnectModal
+            open={qrConnectOpen}
+            onClose={() => {
+              setQrConnectOpen(false);
+              setQrPairParams(null);
+            }}
+            initialPair={qrPairParams}
+            userEmail={user.email}
+          />
+        </Suspense>
+      )}
+      {legalOpen && (
+        <Suspense fallback={null}>
+          <LegalDocsModal open={legalOpen} initialTab={legalTab} onClose={() => setLegalOpen(false)} />
+        </Suspense>
+      )}
       <OfflineIndicator />
     </div>
   );
