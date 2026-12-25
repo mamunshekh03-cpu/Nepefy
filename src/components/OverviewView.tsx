@@ -719,22 +719,22 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
       <div className="obsidian-dashboard lg:hidden flex flex-col w-full gap-4">
         {/* Total Balance summary card */}
-        <section className="rounded-xl border border-[#155e75]/50 bg-obsidian-card p-4">
+        <section className="rounded-xl border border-[#1a1a1a] bg-[#0a0a0a] p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <span className="text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-[#06b6d4]">Total Portfolio Value</span>
+              <span className="text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-[#ca8a04]">Total Portfolio Value</span>
               <button
                 type="button"
                 onClick={() => setHideBalance((v) => !v)}
                 aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                className="-my-2 -ml-2 inline-flex h-11 w-11 items-center justify-center text-slate-400 transition-colors active:scale-95 hover:text-slate-50"
+                className="-my-2 -ml-2 inline-flex h-11 w-11 items-center justify-center text-white/70 transition-colors active:scale-95 hover:text-white"
               >
                 <span className="material-symbols-outlined text-[16px] leading-none">
                   {hideBalance ? 'visibility_off' : 'visibility'}
                 </span>
               </button>
             </div>
-            <span className="rounded-full bg-[#09242e] px-2 py-0.5 text-[11px] leading-[14px] font-medium text-[#06b6d4]">
+            <span className="rounded-full bg-[#1e3a8a] px-2.5 py-0.5 text-[11px] leading-[14px] font-semibold text-white">
               USDT
             </span>
           </div>
@@ -771,10 +771,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
 
           <div className="mt-3 flex items-center gap-2">
-            <span className="text-[12px] leading-[16px] text-slate-400">Live PnL</span>
+            <span className="text-[12px] leading-[16px] text-slate-300">Live PnL</span>
             <span
-              className={`inline-flex items-center gap-1 text-[12px] leading-[16px] font-semibold font-mono-tabular ${
-                livePnl >= 0 ? 'text-[#3FE397]' : 'text-[#ef4444]'
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] leading-[16px] font-semibold font-mono-tabular text-white ${
+                livePnl >= 0 ? 'bg-[#15803d]' : 'bg-[#dc2626]'
               }`}
             >
               <span className="material-symbols-outlined text-[14px] leading-none">
@@ -793,19 +793,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   label: 'Deposit',
                   tab: 'funding',
                   arg: 'DEPOSIT',
-                  className: 'bg-[#F0B90B] text-[#000000]',
+                  className: 'bg-[#ca8a04] text-[#000000]',
                 },
                 {
                   label: 'Withdraw',
                   tab: 'funding',
                   arg: 'WITHDRAW',
-                  className: 'bg-[#111827] border border-slate-800 text-slate-50',
+                  className: 'bg-[#dc2626] text-white',
                 },
                 {
                   label: 'Send',
                   tab: 'funding',
                   arg: 'SEND',
-                  className: 'bg-[#111827] border border-slate-800 text-slate-50',
+                  className: 'bg-[#1e3a8a] text-white',
                 },
               ] as Array<{ label: string; tab: string; arg?: string; className: string }>
             ).map((action) => (
@@ -843,10 +843,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 onClick={() => onNavigate(service.tab)}
                 className="flex flex-col items-center gap-1.5 rounded-xl p-2 transition-transform active:scale-95 hover:bg-obsidian-card"
               >
-                <div className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[#155e75]/60 bg-[#09242e] text-[#06b6d4]">
-                  <span className="material-symbols-outlined text-[22px] leading-none">{service.icon}</span>
+                <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-[#ca8a04] text-[#000000]">
+                  <span className="material-symbols-outlined text-[22px] leading-none text-[#000000]">{service.icon}</span>
                   {service.dot && (
-                    <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#F0B90B]" />
+                    <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-black bg-[#dc2626]" />
                   )}
                 </div>
                 <span className="text-center text-[11px] leading-[14px] font-medium text-slate-50">
@@ -861,16 +861,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <section className="rounded-xl border border-slate-800 bg-obsidian-card p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-[#3FE397]" />
-              <h2 className="truncate text-[16px] leading-[22px] font-semibold text-slate-50">Active Investments</h2>
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[#15803d]" />
+              <h2 className="truncate text-[16px] leading-[22px] font-semibold text-white">Active Investments</h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('staking')}
-              className="-my-3 flex min-h-[44px] shrink-0 items-center gap-0.5 px-1 text-[12px] leading-[16px] font-medium text-[#06b6d4] transition-opacity active:opacity-70"
+              className="-my-3 flex min-h-[44px] shrink-0 items-center gap-0.5 px-1 text-[12px] leading-[16px] font-semibold text-[#ca8a04] transition-opacity active:opacity-70"
             >
               View
-              <span className="material-symbols-outlined text-[16px] leading-none">chevron_right</span>
+              <span className="material-symbols-outlined text-[16px] leading-none text-[#ca8a04]">chevron_right</span>
             </button>
           </div>
           <div className="grid grid-cols-3 items-stretch gap-2 border-t border-slate-800 pt-3">
@@ -941,19 +941,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     </span>
                     <div className="relative flex min-h-[104px] items-center justify-between gap-2.5">
                       <div className="min-w-0 flex-1">
-                        <span className="inline-flex max-w-full items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#06b6d4]">
-                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#06b6d4]" />
+                        <span className="inline-flex max-w-full items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ca8a04]">
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ca8a04]" />
                           <span className="truncate">{banner.eyebrow}</span>
                         </span>
-                        <h3 className="mt-1 line-clamp-2 text-[16px] font-semibold leading-[20px] text-slate-50">
+                        <h3 className="mt-1 line-clamp-2 text-[16px] font-semibold leading-[20px] text-white">
                           {banner.title}
                         </h3>
-                        <p className="mt-0.5 line-clamp-2 text-[12px] leading-[16px] text-slate-400">
+                        <p className="mt-0.5 line-clamp-2 text-[12px] leading-[16px] text-slate-300">
                           {banner.subtitle}
                         </p>
-                        <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold leading-[14px] text-[#06b6d4]">
+                        <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold leading-[14px] text-[#ca8a04]">
                           Explore
-                          <span className="material-symbols-outlined text-[14px] leading-none">arrow_forward</span>
+                          <span className="material-symbols-outlined text-[14px] leading-none text-[#ca8a04]">arrow_forward</span>
                         </span>
                       </div>
                       <span className="feature-banner-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl min-[380px]:h-14 min-[380px]:w-14">
@@ -1007,10 +1007,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     key={tab.key}
                     type="button"
                     onClick={() => setMobileMarketTab(tab.key)}
-                    className={`inline-flex min-h-[44px] items-center justify-center rounded-full px-2.5 text-[11px] leading-[14px] font-medium transition-colors active:scale-95 ${
+                    className={`inline-flex min-h-[44px] items-center justify-center rounded-full px-3 text-[11px] leading-[14px] font-semibold transition-colors active:scale-95 ${
                       active
-                        ? 'border border-[#155e75] bg-[#09242e] text-[#06b6d4]'
-                        : 'bg-obsidian-card text-slate-400 hover:text-slate-50'
+                        ? 'bg-[#1e3a8a] text-white border border-[#1e3a8a]'
+                        : 'bg-[#0a0a0a] border border-[#1a1a1a] text-white/80 hover:text-white'
                     }`}
                   >
                     {tab.label}
@@ -1055,8 +1055,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         ${formatUsd(m.current_price, pDec)}
                       </p>
                       <span
-                        className={`mt-0.5 inline-block rounded px-2 py-0.5 text-[11px] leading-[14px] font-medium font-mono-tabular ${
-                          isUp ? 'bg-[#3FE397]/15 text-[#3FE397]' : 'bg-[#ef4444]/15 text-[#ef4444]'
+                        className={`mt-0.5 inline-block rounded px-2 py-0.5 text-[11px] leading-[14px] font-semibold font-mono-tabular text-white ${
+                          isUp ? 'bg-[#15803d]' : 'bg-[#dc2626]'
                         }`}
                       >
                         {isUp ? '+' : ''}
