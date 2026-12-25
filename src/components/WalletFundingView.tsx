@@ -1810,7 +1810,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </span>
                   </div>
                   <label
-                    htmlFor="mob-send-recipient"
+                    htmlFor="mob-send-recipient-lookup"
                     className="block text-[12px] leading-[16px] font-medium text-on-surface-variant"
                   >
                     {sendMethodTab === 'internal'
@@ -1819,10 +1819,17 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </label>
                   <div className={`relative flex h-14 items-center rounded-lg border px-3 transition-colors bg-[#0d111a] ${matchedRecipient ? 'border-[#3FE397]/70' : 'border-transparent focus-within:border-[#f0b90b]/70'}`}>
                     <input
-                      id="mob-send-recipient"
-                      type="text"
+                      id="mob-send-recipient-lookup"
+                      name="nepefy_mob_recipient_query"
+                      type="search"
                       required
-                      autoComplete="off"
+                      autoComplete="new-password"
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      data-lpignore="true"
+                      data-1p-ignore="true"
+                      data-form-type="other"
                       value={sendRecipient}
                       onChange={(e) => handleSendRecipientChange(e.target.value)}
                       onFocus={() => setRecipientFocused(true)}
@@ -1832,7 +1839,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           ? 'e.g. 894120482 or alex@email.com'
                           : 'Enter TRC20, ERC20 or BEP20 address'
                       }
-                      className={`w-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] leading-[22px] text-on-surface outline-none placeholder:text-on-surface-variant/50 ${matchedRecipient ? 'pr-20' : 'pr-14'}`}
+                      className={`w-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] leading-[22px] text-on-surface outline-none placeholder:text-on-surface-variant/50 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden ${matchedRecipient ? 'pr-20' : 'pr-14'}`}
                     />
                     <div className="absolute right-2 flex items-center gap-1">
                       {matchedRecipient && (
@@ -3166,7 +3173,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             </form>
             )
           ) : (
-            <form onSubmit={submitSend} className="flex-1 flex flex-col divide-y divide-[#1e293b]">
+            <form onSubmit={submitSend} autoComplete="off" className="flex-1 flex flex-col divide-y divide-[#1e293b]">
               {/* 1. Recipient */}
               <div className="p-5 space-y-2.5">
                 <div className="flex items-center justify-between">
@@ -3184,15 +3191,23 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 </div>
                 <div className="relative">
                   <input
-                    type="text"
+                    id="send-recipient-lookup"
+                    name="nepefy_recipient_query"
+                    type="search"
                     required
-                    autoComplete="off"
+                    autoComplete="new-password"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-form-type="other"
                     value={sendRecipient}
                     onChange={(e) => handleSendRecipientChange(e.target.value)}
                     onFocus={() => setRecipientFocused(true)}
                     onBlur={() => setRecipientFocused(false)}
                     placeholder="Enter recipient email or User ID"
-                    className={`w-full h-10 pl-3 text-sm font-mono-tabular text-[#f8fafc] placeholder:text-[#94a3b8] bg-[#111827] border rounded-lg focus:outline-none transition-colors ${
+                    className={`w-full h-10 pl-3 text-sm font-mono-tabular text-[#f8fafc] placeholder:text-[#94a3b8] bg-[#111827] border rounded-lg focus:outline-none transition-colors [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden ${
                       matchedRecipient
                         ? 'pr-10 border-[#3FE397] focus:border-[#3FE397]'
                         : 'pr-3 border-[#1e293b] focus:border-[#F0B90B]'
