@@ -3554,21 +3554,36 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </>
             ) : (
               <>
+                {/* Clean Total Deducted Header (matches Deposit Summary) */}
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#1e293b]">
                   <div>
                     <div className="text-sm font-medium text-[#94a3b8]">Total Deducted</div>
-                    {displayCurrency !== 'USD' && totalSendDebit > 0 && (
-                      <div className="text-xs text-[#94a3b8] font-mono-tabular mt-1">
-                        ≈ {formatFiatAmount(totalSendDebit * fiatRatePerUsdt, displayCurrency)}
-                      </div>
-                    )}
                   </div>
-                  <span className="text-2xl font-bold font-mono-tabular text-[#ef4444]">
-                    -${formatUsd(totalSendDebit)} USDT
-                  </span>
+                  <div className="text-right">
+                    <div className="text-2xl font-bold font-mono-tabular text-[#ef4444] leading-tight">
+                      -${formatUsd(totalSendDebit)} USDT
+                    </div>
+                  </div>
                 </div>
 
+                {/* Clean Single-Column Key-Value List */}
                 <div className="space-y-2.5 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#94a3b8]">Send Amount</span>
+                    <span className="font-mono-tabular font-medium text-[#f8fafc]">
+                      ${formatUsd(parsedSendAmount)} USDT
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#94a3b8]">Transfer Fee</span>
+                    <span
+                      className={`font-mono-tabular font-semibold ${
+                        sendFeeUsd <= 0 ? 'text-[#3FE397]' : 'text-[#cbd5e1]'
+                      }`}
+                    >
+                      {sendFeeUsd <= 0 ? '$0.00 (Free)' : `$${formatUsd(sendFeeUsd)} USDT`}
+                    </span>
+                  </div>
                   <div className="flex items-center justify-between">
                     <span className="text-[#94a3b8]">Recipient Receives</span>
                     <span className="font-mono-tabular font-semibold text-[#3FE397]">
@@ -3576,28 +3591,48 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#94a3b8]">Transfer Fee</span>
-                    <span className="font-mono-tabular text-[#cbd5e1]">
-                      ${formatUsd(sendFeeUsd)} USDT
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
                     <span className="text-[#94a3b8]">Main Balance</span>
-                    <span className="font-mono-tabular text-[#cbd5e1]">
-                      ${formatUsd(user.main_balance)}{' '}
-                      <span className="text-[#64748b] mx-1">→</span>{' '}
-                      <span className="font-semibold text-[#f8fafc]">
-                        ${formatUsd(projectedBalanceAfterSend)}
-                      </span>
+                    <span className="font-mono-tabular font-semibold text-[#f8fafc]">
+                      ${formatUsd(projectedBalanceAfterSend)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[#94a3b8] shrink-0">Recipient</span>
-                    <span className="text-[#f8fafc] truncate">
+                    <span className="text-[#94a3b8] shrink-0">Recipient &amp; Speed</span>
+                    <span className="text-[#cbd5e1] truncate">
                       {matchedRecipient
                         ? matchedRecipient.full_name || matchedRecipient.email
-                        : sendRecipient.trim() || '—'}
+                        : sendRecipient.trim() || '—'}{' '}
+                      · Instant
                     </span>
+                  </div>
+                </div>
+
+                {/* Minimal Inline Readiness Strip */}
+                <div className="pt-3 border-t border-[#1e293b]/70 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[#94a3b8]">Transfer Status</span>
+                  <div className="flex items-center gap-3.5">
+                    {[
+                      { label: 'Recipient', ok: Boolean(sendRecipient.trim()) },
+                      { label: 'Amount', ok: parsedSendAmount > sendFeeUsd },
+                      {
+                        label: 'Balance',
+                        ok: parsedSendAmount > 0 && parsedSendAmount <= user.main_balance,
+                      },
+                    ].map((step) => (
+                      <span
+                        key={step.label}
+                        className={`inline-flex items-center gap-1.5 font-medium ${
+                          step.ok ? 'text-[#3FE397]' : 'text-[#64748b]'
+                        }`}
+                      >
+                        {step.ok ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#475569]" />
+                        )}
+                        {step.label}
+                      </span>
+                    ))}
                   </div>
                 </div>
               </>
