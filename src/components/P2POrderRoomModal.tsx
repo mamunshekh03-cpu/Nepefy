@@ -1084,7 +1084,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="bg-[#0a0a0a] border-0 sm:border sm:border-[#262626] rounded-none sm:rounded-xl max-w-5xl w-full h-full sm:h-auto max-h-[100dvh] sm:max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl"
+          className="bg-[#0a0a0a] border-0 sm:border sm:border-[#262626] rounded-none sm:rounded-xl max-w-5xl w-full h-full sm:h-auto max-h-[100dvh] sm:max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:pt-0 sm:pb-0"
         >
           {showDisputeView ? (
             <div className="flex flex-col flex-1 min-h-0">
@@ -2997,7 +2997,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
       {/* Full-screen chat (mobile) — Back returns to the screen underneath */}
       {showChatView && (
-        <div className="fixed inset-0 z-[65] bg-[#0a0a0a] flex flex-col lg:hidden">
+        <div className="fixed inset-0 z-[65] bg-[#0a0a0a] flex flex-col lg:hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           <div className="flex-1 min-h-0 flex flex-col">{chatBody}</div>
         </div>
       )}
@@ -3008,7 +3008,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
       {previewImg && (
         <div
           onClick={() => setPreviewImg(null)}
-          className="fixed inset-0 z-[120] bg-black/95 flex flex-col p-3"
+          className="fixed inset-0 z-[120] bg-black/95 flex flex-col p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
         >
           <div className="flex items-center justify-between gap-2 px-1 pb-2 shrink-0">
             <span className="text-xs font-semibold text-[#E2E2EA]">Payment screenshot</span>

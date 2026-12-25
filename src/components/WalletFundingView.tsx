@@ -3437,18 +3437,19 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       {previewImage && (
         <div
           onClick={() => setPreviewImage(null)}
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0d111a] border border-[#1e293b] rounded-xl max-w-lg w-full p-5 space-y-4"
+            className="bg-[#0d111a] border border-[#1e293b] rounded-xl max-w-lg w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-4 sm:p-5 space-y-4 my-auto"
           >
             <div className="flex items-center justify-between border-b border-[#1e293b] pb-3">
               <h3 className="text-sm font-semibold text-[#f8fafc]">Deposit Screenshot Proof</h3>
               <button
                 type="button"
+                aria-label="Close deposit proof preview"
                 onClick={() => setPreviewImage(null)}
-                className="p-1 text-[#94a3b8] hover:text-[#f8fafc] rounded-md"
+                className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center text-[#94a3b8] hover:text-[#f8fafc] rounded-md shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3456,7 +3457,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             <img
               src={previewImage}
               alt="Deposit proof"
-              className="w-full max-h-96 object-contain rounded-lg border border-[#1e293b]"
+              className="w-full max-h-[65dvh] object-contain rounded-lg border border-[#1e293b]"
             />
           </div>
         </div>
@@ -3969,7 +3970,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
           aria-label="USDT Sent Successfully"
           className="fixed inset-0 z-50 bg-surface text-on-surface flex flex-col justify-between overflow-y-auto"
         >
-          <div className="w-full max-w-md mx-auto min-h-screen flex flex-col justify-between px-4 py-4">
+          <div className="w-full max-w-md mx-auto min-h-screen flex flex-col justify-between px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
             {/* Top Header */}
             <header className="flex items-center justify-between w-full pt-1 pb-2">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/15 border border-secondary-container/30 text-secondary text-[11px] leading-[14px] font-medium">

@@ -34,7 +34,7 @@ export const ErrorPopupModal: React.FC<ErrorPopupModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-sm rounded-2xl border border-[#ff3b3b]/40 bg-[#170607] p-5 shadow-2xl">
+      <div className="w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-[#ff3b3b]/40 bg-[#170607] p-5 shadow-2xl">
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#ff3b3b]/15 text-[#ff5b5b]">
             <AlertTriangle className="h-5 w-5" />

@@ -31,7 +31,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-      <div className="w-full max-w-3xl bg-[#0a0a0a] border border-[#262626] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div className="w-full max-w-3xl bg-[#0a0a0a] border border-[#262626] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-2rem)]">
         <div className="px-6 py-4 border-b border-[#262626] flex items-center justify-between gap-4 bg-[#0d0d0d] shrink-0">
           <div>
             <h2 className="text-base font-bold text-[#E2E2EA]">Nepefy Legal &amp; Compliance Center</h2>

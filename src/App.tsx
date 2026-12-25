@@ -1729,7 +1729,7 @@ export default function App() {
           <div className="fixed inset-0 bg-black/70 backdrop-blur-xs" onClick={() => setMobileNavOpen(false)} />
           <aside className="relative w-64 max-w-full bg-[#0d0d0d] border-r border-[#262626] flex flex-col justify-between z-10 h-full">
             <div className="flex-1 flex flex-col min-h-0">
-              <div className="h-16 px-5 border-b border-[#262626] flex items-center justify-between shrink-0">
+              <div className="min-h-16 px-5 border-b border-[#262626] flex items-center justify-between shrink-0 pt-[env(safe-area-inset-top)]">
                 <div className="flex items-center gap-2">
                   <NepefyLogo size="sm" />
                   {isAdmin && (
@@ -1739,8 +1739,10 @@ export default function App() {
                   )}
                 </div>
                 <button
+                  type="button"
+                  aria-label="Close navigation"
                   onClick={() => setMobileNavOpen(false)}
-                  className="p-1.5 text-[#9B8F79] hover:text-[#E2E2EA]"
+                  className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1985,7 +1987,7 @@ export default function App() {
       <GlobalErrorPopup />
 
       {/* Mobile Compact Header (< 1024px) */}
-      <header className="lg:hidden sticky top-0 z-30 h-16 border-b border-cyan-border/30 bg-obsidian-card/95 backdrop-blur-md px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
+      <header className="lg:hidden sticky top-0 z-30 h-[calc(4rem+env(safe-area-inset-top))] border-b border-cyan-border/30 bg-obsidian-card/95 backdrop-blur-md px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={() => setMobileNavOpen(true)}
@@ -2001,7 +2003,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab(isAdmin ? 'admin' : 'overview')}
-            className="flex items-center gap-2 shrink-0"
+            className="flex items-center gap-2 shrink-0 min-h-[44px]"
           >
             <NepefyLogo size="sm" />
           </button>
@@ -2335,7 +2337,7 @@ export default function App() {
           <div className="flex-1 flex flex-col min-w-0">
             <main
               className={`flex-1 w-full mx-auto ${
-                !isAdmin && activeTab === 'p2p' ? 'pb-0 lg:pb-8' : 'pb-24 lg:pb-8'
+                !isAdmin && activeTab === 'p2p' ? 'pb-0 lg:pb-8' : 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8'
               } ${
                 !isAdmin && activeTab === 'spot'
                   ? 'px-0 lg:px-6 pt-1 lg:py-4 max-w-[1560px]'
@@ -2580,7 +2582,7 @@ export default function App() {
           className={`${
             activeTab === 'p2p'
               ? 'hidden'
-              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-obsidian-card/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]'
+              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-obsidian-card/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]'
           }`}
         >
           {(
@@ -2621,7 +2623,7 @@ export default function App() {
       {isAdmin && (
         <nav
           aria-label="Admin mobile bottom navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-obsidian-card/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-obsidian-card/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
         >
           {(
             [

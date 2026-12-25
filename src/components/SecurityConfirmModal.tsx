@@ -84,11 +84,11 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
   return (
     <div
       onClick={() => !busy && onClose()}
-      className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl"
+        className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-md w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl my-auto"
       >
         <div className="flex items-start justify-between gap-3 border-b border-[#262626] pb-3.5">
           <div className="flex items-center gap-2.5">

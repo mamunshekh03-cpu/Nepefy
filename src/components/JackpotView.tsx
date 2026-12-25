@@ -861,7 +861,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
         </div>
 
         {/* Quick Sticky Action Strip above Bottom Nav */}
-        <div className="sticky bottom-16 z-30 mt-5 -mx-3.5 px-3.5 py-2.5 bg-surface-lowest/95 backdrop-blur-xl border-t border-surface-high/60">
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 mt-5 -mx-3.5 px-3.5 py-2.5 bg-surface-lowest/95 backdrop-blur-xl border-t border-surface-high/60">
           <div className="flex items-center justify-between gap-3">
             <div>
               <span className="text-[11px] text-on-surface-variant block">Your Active Entries</span>
@@ -902,7 +902,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
           aria-label="Payment Successful"
           className="lg:hidden fixed inset-0 z-50 bg-surface text-on-surface flex flex-col overflow-hidden"
         >
-          <header className="shrink-0 h-14 px-4 flex items-center justify-between bg-surface/90 backdrop-blur-xl border-b border-surface-high/60">
+          <header className="shrink-0 min-h-14 px-4 flex items-center justify-between bg-surface/90 backdrop-blur-xl border-b border-surface-high/60 pt-[env(safe-area-inset-top)]">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -926,7 +926,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             </button>
           </header>
 
-          <div className="flex-1 overflow-y-auto px-4 pt-3 pb-24 space-y-4 select-none">
+          <div className="flex-1 overflow-y-auto px-4 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] space-y-4 select-none">
             {/* Celebration Sparkles & Success Hero */}
             <div className="relative w-full rounded-xl bg-surface-low p-4 overflow-hidden shadow-lg flex flex-col items-center text-center">
               <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-secondary-container/15 rounded-full blur-3xl pointer-events-none" />

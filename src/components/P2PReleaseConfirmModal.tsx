@@ -102,7 +102,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-[#0d0d0d] border border-[#4f4633]/50 rounded-xl shadow-2xl px-4 pt-4 pb-5 flex flex-col gap-4"
+        className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-[#0d0d0d] border border-[#4f4633]/50 rounded-xl shadow-2xl px-4 pt-4 pb-5 flex flex-col gap-4 my-auto"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3">

@@ -5342,7 +5342,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
           className="lg:hidden fixed inset-0 z-50 bg-[#000000] text-[#EAECEF] flex flex-col overflow-hidden"
         >
           {/* Top AppBar (Binance Style) */}
-          <header className="shrink-0 h-13 px-3 flex items-center justify-between bg-[#000000] border-b border-[#0f0f0f]">
+          <header className="shrink-0 min-h-13 px-3 flex items-center justify-between bg-[#000000] border-b border-[#0f0f0f] pt-[env(safe-area-inset-top)]">
             <div className="flex items-center gap-1">
               <button
                 type="button"
@@ -5953,7 +5953,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
           className="lg:hidden fixed inset-0 z-50 bg-surface text-on-surface flex flex-col overflow-hidden"
         >
           {/* TopAppBar + Filters */}
-          <header className="shrink-0 bg-surface">
+          <header className="shrink-0 bg-surface pt-[env(safe-area-inset-top)]">
             <div className="flex justify-between items-center w-full px-4 h-14">
               <button
                 type="button"

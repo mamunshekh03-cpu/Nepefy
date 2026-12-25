@@ -40,7 +40,7 @@ export const PWAInstallButton: React.FC = () => {
 
         {showIOSGuide && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-            <div className="w-full max-w-sm rounded-xl bg-[#0a0a0a] border border-[#262626] p-6 shadow-2xl">
+            <div className="w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl bg-[#0a0a0a] border border-[#262626] p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-[#262626] pb-3">
                 <div className="flex items-center gap-2.5">
                   <NepefyMark size={24} />

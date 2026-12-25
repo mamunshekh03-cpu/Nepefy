@@ -131,11 +131,11 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl border border-[#262626] bg-[#0d0d0d] text-[#E2E2EA] shadow-2xl overflow-hidden"
+        className="w-full max-w-lg max-h-[calc(100dvh-1.5rem)] rounded-2xl border border-[#262626] bg-[#0d0d0d] text-[#E2E2EA] shadow-2xl overflow-y-auto my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#262626]">
@@ -152,7 +152,7 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close P2P Express"
-            className="p-1.5 rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] cursor-pointer"
+            className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>

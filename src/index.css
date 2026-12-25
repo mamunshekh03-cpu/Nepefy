@@ -103,7 +103,6 @@
     overscroll-behavior: none;
     overscroll-behavior-y: none;
     overflow-x: clip;
-    touch-action: pan-y;
   }
 
   body {
@@ -114,7 +113,6 @@
     overscroll-behavior: none;
     overscroll-behavior-y: none;
     overflow-x: clip;
-    touch-action: pan-y;
   }
 
   ::-webkit-scrollbar {
@@ -181,7 +179,6 @@ html:not(.icon-font-ready) .material-symbols-outlined {
     overflow: hidden;
     overscroll-behavior: none;
     overscroll-behavior-y: none;
-    touch-action: pan-y;
   }
 
   #root {
@@ -191,7 +188,6 @@ html:not(.icon-font-ready) .material-symbols-outlined {
     overflow-x: hidden;
     overscroll-behavior: none;
     overscroll-behavior-y: none;
-    touch-action: pan-y;
   }
 
   :root {
@@ -227,11 +223,9 @@ html:not(.icon-font-ready) .material-symbols-outlined {
   }
 
   /* Mobile typography — a slightly larger-than-standard phone scale that stays
-     compact. rem-based utilities follow the 17px root below, and arbitrary px
-     type utilities get a small bump. Desktop keeps the standard 16px scale. */
-  html {
-    font-size: 17px;
-  }
+     compact. Keep the root at the standard 16px so rem-based layout utilities
+     (header/nav heights, spacing, modals) stay aligned; bump arbitrary px type
+     utilities directly instead. Desktop keeps the standard 16px scale. */
 
   [class~="text-[7px]"],
   [class~="text-[7.5px]"],
@@ -965,4 +959,19 @@ div.black-theme-card {
 }
 .pulse-gold {
   animation: landingLivePulse 2s ease-in-out infinite;
+}
+
+/* Mobile form controls must stay at least 16px, otherwise iOS Safari
+   auto-zooms the page when an input receives focus. */
+@media (max-width: 1023px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Safe-area helper for notched devices / home indicator (used by fixed docks). */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }

@@ -252,7 +252,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
       className="fixed inset-0 z-[80] overflow-y-auto bg-[#0d0d0d] text-left sm:inset-auto sm:right-3 sm:top-[68px] sm:max-h-[80vh] sm:w-[440px] sm:rounded-2xl sm:border sm:border-[#262626] sm:bg-[#0a0a0a] sm:shadow-2xl"
     >
       {/* Mobile header */}
-      <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-[#262626] bg-[#0d0d0d]/95 px-3 backdrop-blur-md sm:hidden">
+      <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between border-b border-[#262626] bg-[#0d0d0d]/95 px-3 backdrop-blur-md sm:hidden pt-[env(safe-area-inset-top)]">
         <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"
@@ -277,7 +277,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
         </button>
       </div>
 
-      <div className="px-3 pb-6 pt-3 sm:px-4 sm:pb-8 sm:pt-4">
+      <div className="px-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pb-8 sm:pt-4">
         {/* Desktop title row */}
         <div className="mb-3 hidden items-center justify-between gap-3 sm:flex">
           <div>

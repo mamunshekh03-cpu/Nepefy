@@ -1653,7 +1653,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             }}
             className="absolute inset-0 bg-black/75 backdrop-blur-sm"
           />
-          <div className="relative max-h-[90dvh] w-full max-w-[540px] overflow-y-auto rounded-t-[24px] border-t border-[#F0B90B]/40 bg-[#0d0d0d] p-5 pb-7 shadow-[0_-15px_50px_rgba(240,185,11,0.12)]">
+          <div className="relative max-h-[calc(90dvh-env(safe-area-inset-top))] w-full max-w-[540px] overflow-y-auto rounded-t-[24px] border-t border-[#F0B90B]/40 bg-[#0d0d0d] p-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] shadow-[0_-15px_50px_rgba(240,185,11,0.12)]">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-[#262626]" />
 
             <div className="mb-4 flex items-start justify-between gap-3">

@@ -1187,11 +1187,11 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
       {showNewModal && (
         <div
           onClick={() => !creatingThread && setShowNewModal(false)}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+            className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-md w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl my-auto"
           >
             <div className="flex items-center justify-between border-b border-[#262626] pb-3">
               <div>
@@ -1208,7 +1208,8 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                 type="button"
                 disabled={creatingThread}
                 onClick={() => setShowNewModal(false)}
-                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded-md"
+                aria-label="Close new conversation"
+                className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] rounded-md shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1271,14 +1272,14 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                   type="button"
                   disabled={creatingThread}
                   onClick={() => setShowNewModal(false)}
-                  className="px-4 h-9 text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#262626]"
+                  className="px-4 min-h-[44px] text-xs font-medium border border-[#262626] bg-[#171717] rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#262626]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingThread}
-                  className="px-4 h-9 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] rounded-lg"
+                  className="px-4 min-h-[44px] text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] rounded-lg"
                 >
                   {creatingThread ? 'Starting...' : 'Start Chat'}
                 </button>
@@ -1292,18 +1293,19 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
       {previewImg && (
         <div
           onClick={() => setPreviewImg(null)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-2xl w-full p-4 space-y-3"
+            className="bg-[#0a0a0a] border border-[#262626] rounded-xl max-w-2xl w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-4 space-y-3 my-auto"
           >
             <div className="flex items-center justify-between border-b border-[#262626] pb-2">
               <span className="text-xs font-semibold text-[#E2E2EA]">Attachment Preview</span>
               <button
                 type="button"
                 onClick={() => setPreviewImg(null)}
-                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
+                aria-label="Close attachment preview"
+                className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] rounded shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1311,7 +1313,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
             <img
               src={previewImg}
               alt="Full size attachment"
-              className="w-full max-h-[75vh] object-contain rounded-lg border border-[#262626] bg-[#000000]"
+              className="w-full max-h-[65dvh] object-contain rounded-lg border border-[#262626] bg-[#000000]"
             />
           </div>
         </div>

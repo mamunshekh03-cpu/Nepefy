@@ -1708,7 +1708,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           </div>
 
           {/* Transaction amount + currency, payment methods, filters */}
-          <div className="flex items-stretch gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
             <div className="flex h-11 min-w-0 flex-1 items-center rounded-lg border border-outline-variant/60 bg-surface-container-low pl-3 pr-1.5">
               <input
                 type="text"
@@ -1721,14 +1721,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 }}
                 placeholder="Search amount"
                 aria-label="Search offers by transaction amount"
-                className="min-w-0 flex-1 bg-transparent text-[13px] leading-[18px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none"
+                className="h-full min-w-0 flex-1 bg-transparent text-[13px] leading-[18px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none"
               />
               {hasAmountFilter && (
                 <button
                   type="button"
                   onClick={() => setFilterAmount('')}
                   aria-label="Clear amount search"
-                  className="ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
+                  className="ml-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -1739,7 +1739,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 onChange={setFilterCurrency}
                 align="right"
                 className="shrink-0"
-                buttonClassName="h-9 shrink-0 rounded-md px-1 text-[13px] leading-[18px] font-semibold text-on-surface"
+                buttonClassName="h-10 shrink-0 rounded-md px-2 text-[13px] leading-[18px] font-semibold text-on-surface"
               />
             </div>
 
@@ -1747,7 +1747,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               value={filterPayments}
               onChange={setFilterPayments}
               align="right"
-              className="min-w-0 flex-1"
+              className="min-w-0 sm:flex-1"
               buttonClassName="h-11 w-full min-w-0 rounded-lg border border-outline-variant/60 bg-surface-container-low px-3 text-[13px] leading-[18px] font-semibold text-on-surface"
             />
 
@@ -3727,11 +3727,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       {selectedOffer && (
         <div
           onClick={() => !placingOrder && setSelectedOffer(null)}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0a0a0a] border border-[#262626] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl"
+            className="bg-[#0a0a0a] border border-[#262626] rounded-2xl max-w-md w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto shadow-2xl my-auto"
           >
             <div className="px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
