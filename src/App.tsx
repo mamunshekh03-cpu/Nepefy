@@ -1278,9 +1278,19 @@ export default function App() {
 
   const handleAuthenticated = async (loggedInUser: UserProfile) => {
     setUser(loggedInUser);
-    setActiveTab(loggedInUser.role === 'ADMIN' ? 'admin' : 'overview');
+    
+    // Preserve the current tab if it's valid, otherwise default to overview/admin
+    const validTabs = new Set<NavKey>([
+      'overview', 'funding', 'payout', 'history', 'p2p', 'spot', 'market',
+      'staking', 'presale', 'rewards', 'referrals', 'support', 'profile', 'admin'
+    ]);
+    const hashTab = window.location.hash.replace('#', '') as NavKey;
+    const currentTab = validTabs.has(hashTab) ? hashTab : (loggedInUser.role === 'ADMIN' ? 'admin' : 'overview');
+    
+    setActiveTab(currentTab);
+    
     if (typeof window !== 'undefined' && window.location.pathname !== '/') {
-      window.history.replaceState(null, '', '/');
+      window.history.replaceState(null, '', `/#${currentTab}`);
     }
     await refreshProfile();
   };
