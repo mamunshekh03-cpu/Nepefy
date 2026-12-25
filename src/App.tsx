@@ -1592,8 +1592,38 @@ export default function App() {
       .map((s) => s[0]?.toUpperCase())
       .join('') || 'U';
 
-  const renderSidebarNavigation = (closeDrawerOnSelect: boolean) => {
+  const renderSidebarNavigation = (closeDrawerOnSelect: boolean, collapsed = false) => {
     if (isAdmin) {
+      if (collapsed) {
+        return (
+          <nav className="py-2 px-2 space-y-1 flex-1 overflow-y-auto overflow-x-hidden">
+            {ADMIN_NAV_GROUPS.flatMap((group) => group.items).map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === 'admin' && adminTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  title={item.label}
+                  aria-label={item.label}
+                  onClick={() => {
+                    setAdminTab(item.id);
+                    setActiveTab('admin');
+                    if (closeDrawerOnSelect) setMobileNavOpen(false);
+                  }}
+                  className={`relative w-11 h-11 mx-auto flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                      : 'text-[#9B8F79] hover:bg-[#171717] hover:text-[#E2E2EA]'
+                  }`}
+                >
+                  <Icon className="w-[19px] h-[19px] shrink-0" />
+                </button>
+              );
+            })}
+          </nav>
+        );
+      }
       return (
         <nav className="p-3 space-y-2 flex-1 overflow-y-auto">
           {ADMIN_NAV_GROUPS.map((group) => {
@@ -1714,10 +1744,34 @@ export default function App() {
     }
 
     return (
-      <nav className="p-4 space-y-1 flex-1 overflow-y-auto">
+      <nav className={`${collapsed ? 'py-2 px-2' : 'p-4 pt-2'} space-y-1 flex-1 overflow-y-auto overflow-x-hidden`}>
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.key;
+          if (collapsed) {
+            return (
+              <button
+                key={item.key}
+                type="button"
+                title={item.label}
+                aria-label={item.label}
+                onClick={() => {
+                  setActiveTab(item.key);
+                  if (closeDrawerOnSelect) setMobileNavOpen(false);
+                }}
+                className={`relative w-11 h-11 mx-auto flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
+                    : 'text-[#9B8F79] hover:bg-[#171717] hover:text-[#E2E2EA]'
+                }`}
+              >
+                <Icon className={`w-[19px] h-[19px] shrink-0 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
+                {item.key === 'support' && supportUnreadCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#F0B90B]" />
+                )}
+              </button>
+            );
+          }
           return (
             <button
               key={item.key}
@@ -1802,17 +1856,6 @@ export default function App() {
       <header className="hidden lg:block sticky top-0 z-40 bg-obsidian-card border-b border-cyan-border/40">
         <div className="max-w-[1560px] mx-auto h-14 px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            {desktopSidebarHidden && (
-              <button
-                type="button"
-                onClick={toggleDesktopSidebar}
-                aria-label="Show sidebar menu"
-                title="Show sidebar"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[#262626] bg-[#171717] hover:bg-[#262626] text-cyan-bright transition-colors shrink-0 cursor-pointer"
-              >
-                <PanelLeftOpen className="w-4 h-4" />
-              </button>
-            )}
             <button
               type="button"
               onClick={() => {
@@ -2366,23 +2409,37 @@ export default function App() {
         )}
 
         <div className="flex-1 flex min-w-0">
-          {!desktopSidebarHidden && (
-            <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 border-r border-[#262626] bg-[#0d0d0d]">
-              <div className="sticky top-[89px] max-h-[calc(100vh-89px)] flex flex-col flex-1 overflow-hidden">
-                {renderSidebarNavigation(false)}
-                <div className="px-4 py-3 border-t border-[#262626] shrink-0">
-                  <button
-                    type="button"
-                    onClick={toggleDesktopSidebar}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] transition-colors cursor-pointer"
-                  >
-                    <PanelLeftClose className="w-4 h-4 shrink-0" />
-                    <span>Hide Sidebar</span>
-                  </button>
-                </div>
+          <aside
+            className={`hidden lg:flex lg:flex-col shrink-0 border-r border-[#262626] bg-[#0d0d0d] transition-[width] duration-200 ${
+              desktopSidebarHidden ? 'w-16' : 'w-60'
+            }`}
+          >
+            <div className="sticky top-[89px] max-h-[calc(100vh-89px)] flex flex-col flex-1 overflow-hidden">
+              <div className={`${desktopSidebarHidden ? 'px-2 pt-3 pb-2' : 'px-4 pt-3 pb-2'} border-b border-[#262626] shrink-0`}>
+                <button
+                  type="button"
+                  onClick={toggleDesktopSidebar}
+                  title={desktopSidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
+                  aria-label={desktopSidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
+                  className={
+                    desktopSidebarHidden
+                      ? 'w-11 h-9 mx-auto flex items-center justify-center rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] transition-colors cursor-pointer'
+                      : 'w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] transition-colors cursor-pointer whitespace-nowrap'
+                  }
+                >
+                  {desktopSidebarHidden ? (
+                    <PanelLeftOpen className="w-4 h-4 shrink-0" />
+                  ) : (
+                    <>
+                      <PanelLeftClose className="w-4 h-4 shrink-0" />
+                      <span>Hide Sidebar</span>
+                    </>
+                  )}
+                </button>
               </div>
-            </aside>
-          )}
+              {renderSidebarNavigation(false, desktopSidebarHidden)}
+            </div>
+          </aside>
           <div className="flex-1 flex flex-col min-w-0">
             <main
               className={`flex-1 w-full mx-auto ${
