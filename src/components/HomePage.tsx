@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Download,
+  Loader2,
   Lock,
   Menu,
   Monitor,
@@ -1569,9 +1570,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <button
                       type="submit"
                       disabled={contactSubmitting}
-                      className="w-full min-h-[44px] h-11 text-xs font-semibold text-[#000000] bg-[#F5C242] hover:bg-[#FFD15C] disabled:opacity-60 rounded-full inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] h-11 text-xs font-semibold text-[#000000] bg-[#F5C242] hover:bg-[#FFD15C] disabled:opacity-75 disabled:cursor-wait rounded-full inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
-                      <Send className="w-3.5 h-3.5" />
+                      {contactSubmitting ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Send className="w-3.5 h-3.5" />
+                      )}
                       <span>{contactSubmitting ? 'Submitting...' : 'Submit inquiry'}</span>
                     </button>
                   </form>

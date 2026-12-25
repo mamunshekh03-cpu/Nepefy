@@ -10,6 +10,7 @@ import {
   Copy,
   Eye,
   EyeOff,
+  Loader2,
   Send,
   ShieldCheck,
   X,
@@ -2115,12 +2116,16 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     disabled={sendBusy || sendMethodTab === 'onchain'}
                     className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#f0b90b] text-[14px] leading-[20px] font-bold text-[#251a00] shadow-lg transition-transform active:scale-[0.98] disabled:opacity-50"
                   >
-                    <span
-                      className="material-symbols-outlined text-[20px]"
-                      style={{ fontVariationSettings: "'FILL' 1" }}
-                    >
-                      send
-                    </span>
+                    {sendBusy ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <span
+                        className="material-symbols-outlined text-[20px]"
+                        style={{ fontVariationSettings: "'FILL' 1" }}
+                      >
+                        send
+                      </span>
+                    )}
                     <span>
                       {sendBusy
                         ? 'Sending USDT...'
@@ -3363,9 +3368,12 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 <button
                   type="submit"
                   disabled={sendBusy}
-                  className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-sm font-bold rounded-lg transition-colors"
+                  className="w-full h-10 inline-flex items-center justify-center gap-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-75 disabled:cursor-wait text-[#000000] text-sm font-bold rounded-lg transition-colors"
                 >
-                  {sendBusy ? 'Sending USDT...' : `Send $${formatUsd(recipientReceivesAmount)} USDT`}
+                  {sendBusy && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>
+                    {sendBusy ? 'Sending USDT...' : `Send $${formatUsd(recipientReceivesAmount)} USDT`}
+                  </span>
                 </button>
                 <div className="flex items-center justify-center gap-1.5 text-[10px] text-[#94a3b8]">
                   <ShieldCheck className="w-3 h-3 text-[#3FE397]" />

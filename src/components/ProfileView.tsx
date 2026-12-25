@@ -12,6 +12,7 @@ import {
   EyeOff,
   FileCheck2,
   Info,
+  Loader2,
   Lock,
   LogOut,
   Monitor,
@@ -1488,9 +1489,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="px-4 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] rounded-lg transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-75 disabled:cursor-wait text-[#000000] rounded-lg transition-colors whitespace-nowrap"
                 >
-                  {savingProfile ? 'Saving...' : 'Save Changes'}
+                  {savingProfile && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{savingProfile ? 'Saving...' : 'Save Changes'}</span>
                 </button>
               </div>
             )}
@@ -2182,13 +2184,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   type="submit"
                   disabled={savingMethod}
-                  className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-xs font-bold rounded-lg transition-colors whitespace-nowrap"
+                  className="w-full h-10 inline-flex items-center justify-center gap-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-75 disabled:cursor-wait text-[#000000] text-xs font-bold rounded-lg transition-colors whitespace-nowrap"
                 >
-                  {savingMethod
-                    ? 'Saving...'
-                    : editingMethodId
-                    ? 'Update & Confirm with 2FA'
-                    : 'Set Payment Method & Confirm 2FA'}
+                  {savingMethod && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>
+                    {savingMethod
+                      ? 'Saving...'
+                      : editingMethodId
+                      ? 'Update & Confirm with 2FA'
+                      : 'Set Payment Method & Confirm 2FA'}
+                  </span>
                 </button>
               </form>
 
@@ -2450,13 +2455,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="submit"
               disabled={savingPassword}
-              className="w-full h-10 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-xs font-bold rounded-lg transition-colors"
+              className="w-full h-10 inline-flex items-center justify-center gap-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-75 disabled:cursor-wait text-[#000000] text-xs font-bold rounded-lg transition-colors"
             >
-              {savingPassword
-                ? 'Updating...'
-                : user.has_password
-                ? 'Update Account Password'
-                : 'Set Account Password'}
+              {savingPassword && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>
+                {savingPassword
+                  ? 'Updating...'
+                  : user.has_password
+                  ? 'Update Account Password'
+                  : 'Set Account Password'}
+              </span>
             </button>
           </form>
 

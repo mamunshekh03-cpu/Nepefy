@@ -9,6 +9,7 @@ import {
   Copy,
   ImagePlus,
   Info,
+  Loader2,
   Lock,
   Maximize2,
   MessageSquare,
@@ -1267,9 +1268,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   type="button"
                   disabled={busyAction}
                   onClick={handleSubmitAppeal}
-                  className="w-full h-11 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-black text-sm font-bold transition-colors"
+                  className="w-full h-11 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-75 disabled:cursor-wait text-black text-sm font-bold transition-colors"
                 >
-                  {busyAction ? 'Submitting...' : 'Submit Appeal'}
+                  {busyAction && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{busyAction ? 'Submitting...' : 'Submit Appeal'}</span>
                 </button>
                 <button
                   type="button"
