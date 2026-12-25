@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Copy, Download, Search, ShieldAlert } from 'lucide-react';
+import { Check, Copy, Download, Loader2, Search, ShieldAlert } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../../lib/api';
 import { SelectDropdown } from '../SelectDropdown';
 import type { JackpotTicket, LedgerEntry, ReferralItem } from '../../types';
@@ -67,6 +67,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
   const [winningTicketInput, setWinningTicketInput] = useState('');
   const [confirmExecuteOpen, setConfirmExecuteOpen] = useState(false);
   const [copiedDrawId, setCopiedDrawId] = useState<string | null>(null);
+  const [savingPool, setSavingPool] = useState(false);
 
   const openDrawPool = Number(jackpotStats.openDraw?.prize_pool ?? 0);
   const seedSharePct =
@@ -579,26 +580,34 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                   <div className="flex flex-col sm:flex-row gap-2.5">
                     <button
                       type="button"
-                      onClick={() =>
-                        runAction(async () => {
-                          await apiFetch('/api/admin/lucky-draw/update-pool', {
-                            method: 'POST',
-                            body: JSON.stringify({
-                              title: jackpotTitleInput,
-                              quarter_label: quarterInput,
-                              prize_pool: Number(poolInput),
-                              ticket_price: Number(jackpotTicketPriceInput),
-                              draw_at: jackpotDrawAtInput ? new Date(jackpotDrawAtInput).toISOString() : undefined,
-                            }),
+                      disabled={savingPool}
+                      onClick={async () => {
+                        if (savingPool) return;
+                        setSavingPool(true);
+                        try {
+                          await runAction(async () => {
+                            await apiFetch('/api/admin/lucky-draw/update-pool', {
+                              method: 'POST',
+                              body: JSON.stringify({
+                                title: jackpotTitleInput,
+                                quarter_label: quarterInput,
+                                prize_pool: Number(poolInput),
+                                ticket_price: Number(jackpotTicketPriceInput),
+                                draw_at: jackpotDrawAtInput ? new Date(jackpotDrawAtInput).toISOString() : undefined,
+                              }),
+                            });
+                            return `Saved 3-month Jackpot configuration (${quarterInput} · Pool $${formatUsd(
+                              Number(poolInput)
+                            )}).`;
                           });
-                          return `Saved 3-month Jackpot configuration (${quarterInput} · Pool $${formatUsd(
-                            Number(poolInput)
-                          )}).`;
-                        })
-                      }
-                      className="flex-1 h-10 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] text-xs font-semibold rounded-lg whitespace-nowrap"
+                        } finally {
+                          setSavingPool(false);
+                        }
+                      }}
+                      className="flex-1 h-10 inline-flex items-center justify-center gap-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] disabled:opacity-75 disabled:cursor-wait text-[#E2E2EA] text-xs font-semibold rounded-lg whitespace-nowrap"
                     >
-                      Save Schedule &amp; Pool
+                      {savingPool && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                      <span>{savingPool ? 'Saving...' : 'Save Schedule & Pool'}</span>
                     </button>
                     <button
                       type="button"

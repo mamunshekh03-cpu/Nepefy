@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Database, HardDrive, KeyRound, Mail, RefreshCw, Save, Server, Settings, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Database, HardDrive, KeyRound, Loader2, Mail, RefreshCw, Save, Server, Settings, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
 import type { PlatformSettings } from '../../types';
 import type { RunActionFn } from './adminTypes';
@@ -66,6 +66,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
   const [androidApkVersion, setAndroidApkVersion] = useState(s.androidApkVersion || '2.9.11');
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [checkingHealth, setCheckingHealth] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const loadHealth = async () => {
     setCheckingHealth(true);
@@ -109,39 +110,45 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
     setAndroidApkVersion(initialSettings.androidApkVersion || '2.9.11');
   }, [initialSettings]);
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
+    setSaving(true);
     const rate = Math.max(0, Math.min(25, Number(penaltyPct) || 0)) / 100;
-    runAction(async () => {
-      await apiFetch('/api/admin/settings', {
-        method: 'PUT',
-        body: JSON.stringify({
-          binancePayId: binancePayId.trim(),
-          bybitUid: bybitUid.trim(),
-          minDepositUsd: Number(minDepositUsd),
-          maxDepositUsd: Number(maxDepositUsd),
-          minWithdrawUsd: Number(minWithdrawUsd),
-          maxWithdrawUsd: Number(maxWithdrawUsd),
-          withdrawFeeUsd: Number(withdrawFeeUsd),
-          p2pFeeUsd: Number(p2pFeeUsd),
-          sendFeeUsd: Number(sendFeeUsd),
-          presaleNetworkFeeUsd: Number(presaleNetworkFeeUsd),
-          spotMakerFeePct: Number(spotMakerFeePct),
-          spotTakerFeePct: Number(spotTakerFeePct),
-          stakingEmergencyPenaltyRate: Number(rate.toFixed(4)),
-          depositBonusEnabled,
-          depositBonusPct: Number(depositBonusPct),
-          depositBonusMinUsd: Number(depositBonusMinUsd),
-          depositBonusMaxUsd: Number(depositBonusMaxUsd),
-          directWithdrawEnabled,
-          maintenanceMode,
-          maintenanceMessage: maintenanceMessage.trim(),
-          androidApkUrl: androidApkUrl.trim(),
-          androidApkVersion: androidApkVersion.trim() || '2.9.11',
-        }),
+    try {
+      await runAction(async () => {
+        await apiFetch('/api/admin/settings', {
+          method: 'PUT',
+          body: JSON.stringify({
+            binancePayId: binancePayId.trim(),
+            bybitUid: bybitUid.trim(),
+            minDepositUsd: Number(minDepositUsd),
+            maxDepositUsd: Number(maxDepositUsd),
+            minWithdrawUsd: Number(minWithdrawUsd),
+            maxWithdrawUsd: Number(maxWithdrawUsd),
+            withdrawFeeUsd: Number(withdrawFeeUsd),
+            p2pFeeUsd: Number(p2pFeeUsd),
+            sendFeeUsd: Number(sendFeeUsd),
+            presaleNetworkFeeUsd: Number(presaleNetworkFeeUsd),
+            spotMakerFeePct: Number(spotMakerFeePct),
+            spotTakerFeePct: Number(spotTakerFeePct),
+            stakingEmergencyPenaltyRate: Number(rate.toFixed(4)),
+            depositBonusEnabled,
+            depositBonusPct: Number(depositBonusPct),
+            depositBonusMinUsd: Number(depositBonusMinUsd),
+            depositBonusMaxUsd: Number(depositBonusMaxUsd),
+            directWithdrawEnabled,
+            maintenanceMode,
+            maintenanceMessage: maintenanceMessage.trim(),
+            androidApkUrl: androidApkUrl.trim(),
+            androidApkVersion: androidApkVersion.trim() || '2.9.11',
+          }),
+        });
+        return 'Platform gateway, fee, limit, mobile APK, and maintenance settings updated live.';
       });
-      return 'Platform gateway, fee, limit, mobile APK, and maintenance settings updated live.';
-    });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -162,10 +169,15 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
 
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-1.5 h-8 px-3.5 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-md transition-colors whitespace-nowrap shrink-0"
+          disabled={saving}
+          className="inline-flex items-center justify-center gap-1.5 h-8 px-3.5 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-75 disabled:cursor-wait text-[#000000] rounded-md transition-colors whitespace-nowrap shrink-0"
         >
-          <Save className="w-3.5 h-3.5" />
-          <span>Save Settings</span>
+          {saving ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <Save className="w-3.5 h-3.5" />
+          )}
+          <span>{saving ? 'Saving...' : 'Save Settings'}</span>
         </button>
       </div>
 

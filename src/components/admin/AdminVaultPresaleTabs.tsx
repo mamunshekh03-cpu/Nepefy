@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../../lib/api';
 import type { PresaleRound, PresaleTicket, StakingExitRequest, StakingPosition } from '../../types';
 import type { AdminMetrics, AdminOverviewData, RunActionFn, StakingFilter } from './adminTypes';
@@ -570,29 +571,36 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
     setEditLogo(r.logo_url || '');
   };
 
-  const saveEdit = () => {
-    if (!editRound) return;
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  const saveEdit = async () => {
+    if (!editRound || savingEdit) return;
+    setSavingEdit(true);
     const round = editRound;
     const spl = Math.max(1, editSharesPerLotNum);
     const totalLots = Math.max(Math.max(1, Number(round.sold_lots || 0)), editTotalLots);
-    runAction(async () => {
-      await apiFetch(`/api/admin/presale/rounds/${round.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          share_price: Number(editSharePrice),
-          shares_per_lot: spl,
-          total_lots: totalLots,
-          projected_win_payout: Number(editWinPayout),
-          start_at: editOpenDate ? new Date(editOpenDate).toISOString() : '',
-          end_at: editCloseDate ? new Date(editCloseDate).toISOString() : '',
-          min_lots: Number(editMinLots) || 1,
-          ...(Number(editMaxLots) > 0 ? { max_lots: Number(editMaxLots) } : {}),
-          logo_url: editLogo,
-        }),
+    try {
+      await runAction(async () => {
+        await apiFetch(`/api/admin/presale/rounds/${round.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            share_price: Number(editSharePrice),
+            shares_per_lot: spl,
+            total_lots: totalLots,
+            projected_win_payout: Number(editWinPayout),
+            start_at: editOpenDate ? new Date(editOpenDate).toISOString() : '',
+            end_at: editCloseDate ? new Date(editCloseDate).toISOString() : '',
+            min_lots: Number(editMinLots) || 1,
+            ...(Number(editMaxLots) > 0 ? { max_lots: Number(editMaxLots) } : {}),
+            logo_url: editLogo,
+          }),
+        });
+        setEditRound(null);
+        return `Token Launch round ${round.token_symbol} updated.`;
       });
-      setEditRound(null);
-      return `Token Launch round ${round.token_symbol} updated.`;
-    });
+    } finally {
+      setSavingEdit(false);
+    }
   };
   return (
     <div className="space-y-5">
@@ -878,9 +886,11 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             <button
               type="button"
               onClick={saveEdit}
-              className="h-9 px-5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg"
+              disabled={savingEdit}
+              className="h-9 px-5 inline-flex items-center justify-center gap-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-75 disabled:cursor-wait text-[#000000] text-xs font-bold rounded-lg"
             >
-              Save Changes
+              {savingEdit && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{savingEdit ? 'Saving...' : 'Save Changes'}</span>
             </button>
           </div>
         </div>
