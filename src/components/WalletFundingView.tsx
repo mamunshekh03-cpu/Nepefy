@@ -355,7 +355,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       return;
     }
     const q = sendRecipient.trim();
-    if (q.length < 3) {
+    if (q.length < 1) {
       setRecipientSuggestions([]);
       return;
     }
@@ -380,7 +380,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const showRecipientSuggestions =
     sendMethodTab === 'internal' &&
     recipientFocused &&
-    sendRecipient.trim().length >= 3 &&
+    sendRecipient.trim().length >= 1 &&
     sendRecipient.trim().toLowerCase() !== suggestionsDismissedFor &&
     recipientSuggestions.length > 0;
 
@@ -897,8 +897,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       {hideBalance
                         ? '••••••••'
                         : displayCurrency === 'USD'
-                          ? `≈ $${formatUsd(user.main_balance)} USD`
-                          : `≈ ${formatFiatAmount(user.main_balance * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
+                          ? ''
+                          : ''}
                     </p>
                   </div>
 
@@ -1955,11 +1955,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </div>
                   <div className="-mx-4 -mb-4 flex items-center justify-between rounded-b-xl bg-black/50 p-3">
                     <div className="flex items-center gap-1 text-[12px] leading-[16px] text-on-surface-variant">
-                      <span>≈</span>
-                      <span className="font-semibold tabular-nums text-on-surface">
-                        ${formatUsd(parsedSendAmount)}
-                      </span>
-                      <span>USD</span>
                     </div>
                     <div
                       className={`flex items-center gap-1 text-[10px] leading-[14px] ${
@@ -2268,8 +2263,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       {hideBalance
                         ? '••••••••'
                         : displayCurrency === 'USD'
-                          ? `≈ $${formatUsd(user.main_balance)} USD`
-                          : `≈ ${formatFiatAmount(user.main_balance * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
+                          ? ''
+                          : ''}
                     </div>
                     {Number(user.bonus_balance || 0) > 0 && (
                       <div className="pt-1">
@@ -2882,9 +2877,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <span>Min: ${formatUsd(minDepositUsd)} USDT</span>
                     {parsedDepAmount > 0 && (
                       <span className="text-[#F0B90B] font-semibold">
-                        {displayCurrency === 'USD'
-                          ? `≈ $${formatUsd(parsedDepAmount)} USD`
-                          : `≈ ${formatFiatAmount(parsedDepAmount * fiatRatePerUsdt, displayCurrency)} ${displayCurrency}`}
                       </span>
                     )}
                     <span>Max: ${formatUsd(maxDepositUsd)} USDT</span>
@@ -3083,7 +3075,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   <span className="font-mono-tabular">Min: ${formatUsd(minWithdrawUsd)} USDT</span>
                   {displayCurrency !== 'USD' && parsedWdrAmount > 0 && (
                     <span className="font-mono-tabular text-[#cbd5e1] font-medium">
-                      ≈ {formatFiatAmount(parsedWdrAmount * fiatRatePerUsdt, displayCurrency)} {displayCurrency}
                     </span>
                   )}
                   <span className="font-mono-tabular">Max: ${formatUsd(maxWithdrawable)}</span>
@@ -3212,7 +3203,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   <span className="font-mono-tabular">Flat fee: ${formatUsd(sendFeeUsd)} USDT</span>
                   {displayCurrency !== 'USD' && parsedSendAmount > 0 && (
                     <span className="font-mono-tabular text-[#cbd5e1] font-medium">
-                      ≈ {formatFiatAmount(parsedSendAmount * fiatRatePerUsdt, displayCurrency)} {displayCurrency}
                     </span>
                   )}
                   <span className="font-mono-tabular">Max: ${formatUsd(maxSendable)}</span>

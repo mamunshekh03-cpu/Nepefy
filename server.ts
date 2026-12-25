@@ -3379,7 +3379,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
   // কোনো ADMIN / Master Administrator account কখনোই suggestion-এ আসবে না)।
   app.get('/api/transfers/recipient-suggestions', requireAuth, ah(async (req, res) => {
     const query = String(req.query.q || '').trim().toLowerCase().slice(0, 64);
-    if (query.length < 3) {
+    if (query.length < 1) {
       res.json({ suggestions: [] });
       return;
     }
