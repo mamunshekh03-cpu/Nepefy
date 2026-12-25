@@ -252,13 +252,13 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
       className="fixed inset-0 z-[80] overflow-y-auto bg-[#0d0d0d] text-left sm:inset-auto sm:right-3 sm:top-[68px] sm:max-h-[80vh] sm:w-[440px] sm:rounded-2xl sm:border sm:border-[#262626] sm:bg-[#0a0a0a] sm:shadow-2xl"
     >
       {/* Mobile header */}
-      <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between border-b border-[#262626] bg-[#0d0d0d]/95 px-3 backdrop-blur-md sm:hidden pt-[env(safe-area-inset-top)]">
+      <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between border-b border-[#262626] bg-[#0d0d0d]/95 px-3 backdrop-blur-sm sm:hidden pt-[env(safe-area-inset-top)]">
         <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"
             aria-label="Close notifications"
             onClick={() => setOpen(false)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#e2e2ea] transition-colors hover:text-[#F0B90B]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#e2e2ea] transition-colors hover:text-[#F0B90B]"
           >
             <span className="material-symbols-outlined text-[22px]">arrow_back</span>
           </button>

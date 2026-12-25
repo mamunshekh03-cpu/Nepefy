@@ -3970,7 +3970,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
           aria-label="USDT Sent Successfully"
           className="fixed inset-0 z-50 bg-surface text-on-surface flex flex-col justify-between overflow-y-auto"
         >
-          <div className="w-full max-w-md mx-auto min-h-screen flex flex-col justify-between px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <div className="w-full max-w-md mx-auto min-h-dvh flex flex-col justify-between px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
             {/* Top Header */}
             <header className="flex items-center justify-between w-full pt-1 pb-2">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/15 border border-secondary-container/30 text-secondary text-[11px] leading-[14px] font-medium">

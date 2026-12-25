@@ -365,7 +365,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   ];
 
   return (
-    <div id="top" className="min-h-screen bg-[#000000] text-[#E2E2EA] flex flex-col relative overflow-x-hidden">
+    <div id="top" className="min-h-dvh bg-[#000000] text-[#E2E2EA] flex flex-col relative overflow-x-hidden">
       {/* Live Market Ticker Strip */}
       <div className="w-full border-b border-white/[0.07] bg-[#090D14]/95 backdrop-blur-md">
         <div className="mx-auto flex h-10 max-w-[1380px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -430,7 +430,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="flex min-h-[42px] min-w-[42px] items-center justify-center rounded-full bg-white/[0.05] text-[#E2E2EA] hover:bg-white/[0.09] xl:hidden"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/[0.05] text-[#E2E2EA] hover:bg-white/[0.09] xl:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>

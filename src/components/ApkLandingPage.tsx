@@ -64,7 +64,7 @@ export const ApkLandingPage: React.FC<ApkLandingPageProps> = ({
   }, [apkUrl, qrDataUrl]);
 
   return (
-    <div className="min-h-screen bg-[#000000] text-[#E2E2EA]">
+    <div className="min-h-dvh bg-[#000000] text-[#E2E2EA]">
       {/* Header */}
       <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-black/80 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-3 px-5">

@@ -45,7 +45,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0a0a0a] border border-[#262626] rounded-t-2xl sm:rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto"
+            className="bg-[#0a0a0a] border border-[#262626] rounded-t-2xl sm:rounded-xl max-w-md w-full p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-5 shadow-2xl max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-[#262626] pb-3">
               <div>
@@ -57,7 +57,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
               <button
                 type="button"
                 onClick={() => setAdjustTarget(null)}
-                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded-md"
+                className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded-md"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -150,7 +150,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewImg(null)}
-                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded-md"
+                className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded-md"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -188,7 +188,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
               <button
                 type="button"
                 onClick={() => setInspectP2pOrder(null)}
-                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded-md"
+                className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded-md"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -5959,7 +5959,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 type="button"
                 aria-label="Back"
                 onClick={() => setMobilePairSheetOpen(false)}
-                className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-high hover:text-on-surface active:scale-95 transition-all duration-150"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-high hover:text-on-surface active:scale-95 transition-all duration-150"
               >
                 <span className="material-symbols-outlined text-[22px]">arrow_back</span>
               </button>
@@ -5968,7 +5968,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                 type="button"
                 aria-label="Close Markets"
                 onClick={() => setMobilePairSheetOpen(false)}
-                className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-high hover:text-on-surface active:scale-95 transition-all duration-150"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-high hover:text-on-surface active:scale-95 transition-all duration-150"
               >
                 <span className="material-symbols-outlined text-[22px]">close</span>
               </button>

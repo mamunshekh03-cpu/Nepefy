@@ -940,7 +940,71 @@ export default function App() {
     let closed = false;
     let binanceWs: WebSocket | null = null;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let flushTimer: ReturnType<typeof setTimeout> | null = null;
     let failCount = 0;
+    const pendingUpdates = new Map<
+      string,
+      { price: number; open: number; high: number; low: number; quoteVol: number; time: number }
+    >();
+
+    const flushMarketUpdates = () => {
+      flushTimer = null;
+      if (closed || pendingUpdates.size === 0) return;
+      const updates = new Map(pendingUpdates);
+      pendingUpdates.clear();
+      const nowMs = Date.now();
+      lastDirectTickAtRef.current = nowMs;
+      if (nowMs > latestMarketTimestampRef.current) {
+        latestMarketTimestampRef.current = nowMs;
+      }
+      setMarketFeedLive(true);
+
+      setMarkets((previous) => {
+        if (previous.length === 0) return previous;
+        let changed = false;
+        const next = previous.map((pair) => {
+          // Respect active admin target_price overrides.
+          if (pair.target_price !== null && pair.target_price > 0) return pair;
+          const bSym = pair.symbol.replace('/', '').toUpperCase();
+          const tick = updates.get(bSym);
+          if (!tick) return pair;
+          const decimals = getPriceDecimals(tick.price);
+          const displayPrice = Number(tick.price.toFixed(decimals));
+          const halfSpread = (Number(pair.spread_bps) || 15) / 20000;
+          const bid = Number((displayPrice * (1 - halfSpread)).toFixed(decimals));
+          const ask = Number((displayPrice * (1 + halfSpread)).toFixed(decimals));
+          const changePct = tick.open > 0 ? Number((((tick.price - tick.open) / tick.open) * 100).toFixed(2)) : pair.change_24h_pct;
+          const high24 = Number(tick.high.toFixed(decimals));
+          const low24 = Number(tick.low.toFixed(decimals));
+          const turnover24 = Number(tick.quoteVol.toFixed(2));
+          const prevHistory = Array.isArray(pair.history) ? pair.history : [];
+          const lastPt = prevHistory[prevHistory.length - 1];
+          let nextHistory = prevHistory;
+          if (!lastPt || nowMs - lastPt.time >= 1000) {
+            nextHistory = [...prevHistory.slice(-29), { time: nowMs, price: displayPrice, bid, ask }];
+          } else if (lastPt.price !== displayPrice) {
+            nextHistory = [
+              ...prevHistory.slice(0, -1),
+              { time: lastPt.time, price: displayPrice, bid, ask },
+            ];
+          }
+          changed = true;
+          return {
+            ...pair,
+            current_price: displayPrice,
+            bid,
+            ask,
+            change_24h_pct: changePct,
+            high_24h: high24,
+            low_24h: low24,
+            turnover_24h: turnover24,
+            updated_at: new Date(nowMs).toISOString(),
+            history: nextHistory,
+          };
+        });
+        return changed ? next : previous;
+      });
+    };
 
     const connectDirect = () => {
       if (closed || binanceWs) return;
@@ -963,10 +1027,6 @@ export default function App() {
         }
         if (!Array.isArray(payload) || payload.length === 0) return;
 
-        const updates = new Map<
-          string,
-          { price: number; open: number; high: number; low: number; quoteVol: number; time: number }
-        >();
         for (const row of payload) {
           if (!row || typeof row !== 'object') continue;
           const r = row as Record<string, unknown>;
@@ -979,7 +1039,7 @@ export default function App() {
           const low = Number(r.l);
           const quoteVol = Number(r.q);
           const eventTime = Number(r.E);
-          updates.set(rawSym, {
+          pendingUpdates.set(rawSym, {
             price,
             open: Number.isFinite(open) && open > 0 ? open : price,
             high: Number.isFinite(high) && high > 0 ? high : price,
@@ -988,61 +1048,13 @@ export default function App() {
             time: Number.isFinite(eventTime) && eventTime > 0 ? eventTime : Date.now(),
           });
         }
-        if (updates.size === 0) return;
+        if (pendingUpdates.size === 0) return;
 
         failCount = 0;
-        const nowMs = Date.now();
-        lastDirectTickAtRef.current = nowMs;
-        if (nowMs > latestMarketTimestampRef.current) {
-          latestMarketTimestampRef.current = nowMs;
+        if (!flushTimer) {
+          const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 1024;
+          flushTimer = setTimeout(flushMarketUpdates, isMobileViewport ? 750 : 400);
         }
-        setMarketFeedLive(true);
-
-        setMarkets((previous) => {
-          if (previous.length === 0) return previous;
-          let changed = false;
-          const next = previous.map((pair) => {
-            // Respect active admin target_price overrides.
-            if (pair.target_price !== null && pair.target_price > 0) return pair;
-            const bSym = pair.symbol.replace('/', '').toUpperCase();
-            const tick = updates.get(bSym);
-            if (!tick) return pair;
-            const decimals = getPriceDecimals(tick.price);
-            const displayPrice = Number(tick.price.toFixed(decimals));
-            const halfSpread = (Number(pair.spread_bps) || 15) / 20000;
-            const bid = Number((displayPrice * (1 - halfSpread)).toFixed(decimals));
-            const ask = Number((displayPrice * (1 + halfSpread)).toFixed(decimals));
-            const changePct = tick.open > 0 ? Number((((tick.price - tick.open) / tick.open) * 100).toFixed(2)) : pair.change_24h_pct;
-            const high24 = Number(tick.high.toFixed(decimals));
-            const low24 = Number(tick.low.toFixed(decimals));
-            const turnover24 = Number(tick.quoteVol.toFixed(2));
-            const prevHistory = Array.isArray(pair.history) ? pair.history : [];
-            const lastPt = prevHistory[prevHistory.length - 1];
-            let nextHistory = prevHistory;
-            if (!lastPt || nowMs - lastPt.time >= 1000) {
-              nextHistory = [...prevHistory.slice(-29), { time: nowMs, price: displayPrice, bid, ask }];
-            } else if (lastPt.price !== displayPrice) {
-              nextHistory = [
-                ...prevHistory.slice(0, -1),
-                { time: lastPt.time, price: displayPrice, bid, ask },
-              ];
-            }
-            changed = true;
-            return {
-              ...pair,
-              current_price: displayPrice,
-              bid,
-              ask,
-              change_24h_pct: changePct,
-              high_24h: high24,
-              low_24h: low24,
-              turnover_24h: turnover24,
-              updated_at: new Date(nowMs).toISOString(),
-              history: nextHistory,
-            };
-          });
-          return changed ? next : previous;
-        });
       };
 
       ws.onerror = () => {
@@ -1080,6 +1092,8 @@ export default function App() {
       closed = true;
       document.removeEventListener('visibilitychange', onVisibility);
       if (reconnectTimer) clearTimeout(reconnectTimer);
+      if (flushTimer) clearTimeout(flushTimer);
+      pendingUpdates.clear();
       const ws = binanceWs;
       binanceWs = null;
       ws?.close();
@@ -1459,7 +1473,7 @@ export default function App() {
 
   if (booting) {
     return (
-      <div className="min-h-screen bg-[#000000] flex flex-col items-center justify-center gap-4 px-6">
+      <div className="min-h-dvh bg-[#000000] flex flex-col items-center justify-center gap-4 px-6">
         <NepefyLogo size="lg" loading />
       </div>
     );
@@ -1473,7 +1487,7 @@ export default function App() {
       return (
         <Suspense
           fallback={
-            <div className="min-h-screen bg-[#000000] flex flex-col items-center justify-center gap-4 px-6">
+            <div className="min-h-dvh bg-[#000000] flex flex-col items-center justify-center gap-4 px-6">
               <NepefyLogo size="lg" loading />
             </div>
           }
@@ -1491,7 +1505,7 @@ export default function App() {
       return (
         <Suspense
           fallback={
-            <div className="min-h-screen bg-[#000000] flex flex-col items-center justify-center gap-4 px-6">
+            <div className="min-h-dvh bg-[#000000] flex flex-col items-center justify-center gap-4 px-6">
               <NepefyLogo size="lg" loading />
             </div>
           }
@@ -1509,7 +1523,7 @@ export default function App() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#000000] flex flex-col items-center justify-center gap-3.5 px-6">
+          <div className="min-h-dvh bg-[#000000] flex flex-col items-center justify-center gap-3.5 px-6">
             <NepefyMark size={44} loading />
             <span className="text-xs font-medium text-[#9B8F79]">
               {effectiveGuestView === 'SIGNUP' ? 'Loading sign up...' : 'Loading sign in...'}
@@ -1722,7 +1736,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#000000] text-[#E2E2EA] flex flex-col">
+    <div className="min-h-dvh bg-[#000000] text-[#E2E2EA] flex flex-col">
       {/* Mobile Sidebar Drawer (< 1024px) */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
@@ -1987,7 +2001,7 @@ export default function App() {
       <GlobalErrorPopup />
 
       {/* Mobile Compact Header (< 1024px) */}
-      <header className="lg:hidden sticky top-0 z-30 h-[calc(4rem+env(safe-area-inset-top))] border-b border-cyan-border/30 bg-obsidian-card/95 backdrop-blur-md px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
+      <header className="lg:hidden sticky top-0 z-30 h-[calc(4rem+env(safe-area-inset-top))] border-b border-cyan-border/30 bg-obsidian-card/95 backdrop-blur-sm px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={() => setMobileNavOpen(true)}
@@ -2230,7 +2244,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setP2pAlert(null)}
-                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
+                className="min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 inline-flex items-center justify-center p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
                 aria-label="Dismiss notification"
               >
                 <X className="w-4 h-4" />
@@ -2267,7 +2281,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setSupportAlert(null)}
-                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
+                className="min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 inline-flex items-center justify-center p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
                 aria-label="Dismiss support notification"
               >
                 <X className="w-4 h-4" />
@@ -2307,7 +2321,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setNotifAlert(null)}
-                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
+                className="min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 inline-flex items-center justify-center p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
                 aria-label="Dismiss notification"
               >
                 <X className="w-4 h-4" />
@@ -2582,7 +2596,7 @@ export default function App() {
           className={`${
             activeTab === 'p2p'
               ? 'hidden'
-              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-obsidian-card/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]'
+              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-obsidian-card/95 backdrop-blur-sm border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]'
           }`}
         >
           {(
@@ -2590,7 +2604,7 @@ export default function App() {
               { key: 'overview', label: 'Home', icon: Home },
               { key: 'presale', label: 'IPO', icon: Sparkles },
               { key: 'spot', label: 'Trade', icon: CandlestickChart },
-              { key: 'staking', label: 'Fixed Plan', icon: Layers },
+              { key: 'staking', label: 'Plan', icon: Layers },
               { key: 'funding', label: 'Wallet', icon: WalletIcon },
             ] as const
           ).map((item) => {
@@ -2612,7 +2626,7 @@ export default function App() {
                   <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#06b6d4]" aria-hidden="true" />
                 )}
                 <Icon className={`w-5 h-5 ${isActive ? 'text-[#06b6d4]' : 'text-[#94a3b8]'}`} />
-                <span className="text-xs tracking-tight leading-none">{item.label}</span>
+                <span className="text-xs whitespace-nowrap tracking-tight leading-none">{item.label}</span>
               </button>
             );
           })}
@@ -2623,7 +2637,7 @@ export default function App() {
       {isAdmin && (
         <nav
           aria-label="Admin mobile bottom navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-obsidian-card/95 backdrop-blur-md border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-obsidian-card/95 backdrop-blur-sm border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
         >
           {(
             [
@@ -2677,7 +2691,7 @@ export default function App() {
               <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#06b6d4]" aria-hidden="true" />
             )}
             <Menu className="w-5 h-5" />
-            <span className="text-xs tracking-tight leading-none">Menu</span>
+            <span className="text-xs whitespace-nowrap tracking-tight leading-none">Menu</span>
           </button>
         </nav>
       )}

@@ -360,7 +360,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   }, [mode, needs2fa, loading, totpCode]);
 
   return (
-    <div className="min-h-screen bg-black text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
+    <div className="min-h-dvh bg-black text-[#E2E2EA] flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
       {/* Left Institutional Brand Showcase Panel (Desktop) */}
       <aside className="hidden lg:flex lg:col-span-5 lg:h-screen lg:sticky lg:top-0 bg-[#0d0d0d] border-r border-[#262626] p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
         <div className="relative z-10 flex items-center justify-between">

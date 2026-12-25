@@ -770,7 +770,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
   };
 
   return (
-    <div className="min-h-screen bg-obsidian text-slate-50 antialiased">
+    <div className="min-h-dvh bg-obsidian text-slate-50 antialiased">
 {/* ================= MOBILE FIXED PLAN DESIGN ================= */}
         <div className="mx-auto w-full max-w-[540px] space-y-4 pb-2 lg:hidden">
           <header className="flex items-center justify-between gap-2">

@@ -54,7 +54,7 @@ export const P2POrderAcceptedModal: React.FC<P2POrderAcceptedModalProps> = ({
         aria-modal="true"
         aria-label="Order accepted"
         onClick={(e) => e.stopPropagation()}
-        className="nepefy-animate-modal-enter w-full max-w-[430px] bg-[#171717] border-t sm:border border-[#262626] rounded-t-2xl sm:rounded-2xl p-5 pb-7 shadow-2xl flex flex-col gap-4 max-h-[92dvh] overflow-y-auto"
+        className="nepefy-animate-modal-enter w-full max-w-[430px] bg-[#171717] border-t sm:border border-[#262626] rounded-t-2xl sm:rounded-2xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-7 shadow-2xl flex flex-col gap-4 max-h-[92dvh] overflow-y-auto"
       >
         {/* Drag handle (mobile) */}
         <div className="w-10 h-1 bg-[#333] rounded-full mx-auto -mt-1 sm:hidden shrink-0" />

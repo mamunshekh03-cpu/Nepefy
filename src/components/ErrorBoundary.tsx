@@ -39,7 +39,7 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#000000] flex items-center justify-center p-6">
+        <div className="min-h-dvh bg-[#000000] flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-[#0a0a0a] border border-[#262626] rounded-2xl p-7 text-center space-y-4">
             <div className="flex justify-center pb-1">
               <NepefyLogo size="sm" />
