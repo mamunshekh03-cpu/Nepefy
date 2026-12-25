@@ -773,16 +773,16 @@ div.black-theme-card {
     border-color: #252927 !important;
   }
 
-  /* Active tab / selected pill uses subtle emerald tint */
+  /* Active tab / selected pill uses subtle gold tint */
   [class~="bg-[#171717]"][class~="text-[#F0B90B]"],
   [class~="bg-[#262626]"][class~="text-[#F0B90B]"],
   [class~="bg-[#0d0d0d]"][class~="text-[#F0B90B]"],
   [class~="bg-[#0a0a0a]"][class~="text-[#F0B90B]"] {
-    background-color: rgba(24, 201, 100, 0.14) !important;
-    color: #18c964 !important;
+    background-color: rgba(240, 185, 11, 0.1) !important;
+    color: #F0B90B !important;
   }
 
-  /* Primary solid CTAs -> Emerald Green with dark ink */
+  /* Primary solid CTAs -> Gold with dark ink */
   button:is(
     [class~="bg-[#F0B90B]"],
     [class~="bg-[#f0b90b]"],
@@ -799,12 +799,12 @@ div.black-theme-card {
     [class~="bg-primary"],
     [class~="bg-primary-container"]
   ) {
-    background-color: #18c964 !important;
-    border-color: #18c964 !important;
-    color: #051c0e !important;
+    background-color: #F5C242 !important;
+    border-color: #F5C242 !important;
+    color: #06090E !important;
   }
 
-  /* Secondary green buttons -> Emerald Green */
+  /* Secondary buttons -> Gold */
   button:is(
     [class~="bg-[#3FE397]"],
     [class~="bg-[#3fe397]"],
@@ -825,8 +825,8 @@ div.black-theme-card {
     [class~="bg-secondary"],
     [class~="bg-secondary-container"]
   ) {
-    background-color: #18c964 !important;
-    color: #051c0e !important;
+    background-color: #F5C242 !important;
+    color: #06090E !important;
   }
 
   /* Danger / Loss buttons -> Coral Red */
@@ -863,7 +863,7 @@ div.black-theme-card {
     color: #9ca6a0 !important;
   }
 
-  /* Map legacy gold/cyan text accents cleanly to Emerald Green on mobile */
+  /* Map legacy gold/cyan text accents to Gold on mobile */
   [class~="text-[#06b6d4]"],
   [class~="text-cyan-bright"],
   [class~="text-[#F0B90B]"],
@@ -872,7 +872,7 @@ div.black-theme-card {
   [class~="text-[#3FE397]"],
   [class~="text-[#3fe397]"],
   [class~="text-secondary"] {
-    color: #18c964 !important;
+    color: #F0B90B !important;
   }
 
   /* Icons default to crisp off-white */
@@ -880,7 +880,7 @@ div.black-theme-card {
     color: #d7deda;
   }
 
-  /* Emerald accent icons */
+  /* Gold accent icons */
   :where(svg.lucide, .material-symbols-outlined):is(
       [class*="text-[#3FE397]" i],
       [class*="text-secondary" i],
@@ -902,7 +902,7 @@ div.black-theme-card {
       [class*="text-[#ca8a04]" i]
     )
     :where(svg.lucide, .material-symbols-outlined) {
-    color: #18c964;
+    color: #F0B90B !important;
   }
 
   /* Semantic coral red icons */
@@ -922,19 +922,17 @@ div.black-theme-card {
     color: #f35151;
   }
 
-  /* Icons & text on solid Emerald buttons stay dark charcoal ink */
+  /* Icons & text on solid Gold buttons stay dark ink */
   :where(
       [class~="bg-[#F0B90B]"],
       [class~="bg-[#f0b90b]"],
       [class~="bg-[#ca8a04]"],
-      [class~="bg-[#18c964]"],
-      [class~="bg-[#3FE397]"],
-      [class~="bg-[#3fe397]"],
+      [class~="bg-[#F5C242]"],
       [class~="bg-primary"],
       [class~="bg-primary-container"]
     )
     :where(svg.lucide, .material-symbols-outlined, span) {
-    color: #051c0e !important;
+    color: #06090E !important;
   }
 }
 
