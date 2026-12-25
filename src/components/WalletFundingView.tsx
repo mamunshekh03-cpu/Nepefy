@@ -1241,54 +1241,15 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 {/* Step 1: Send USDT */}
                 <div className="bg-black rounded-2xl p-4 flex flex-col items-center gap-3 border border-[#1e293b] shadow-lg">
                   <h2 className="w-full text-[17px] leading-[22px] font-semibold text-on-surface">
-                    Step 1: Send USDT to this ID
+                    Step 1: Send USDT to the Admin UID
                   </h2>
-                  <div className="bg-inverse-surface p-3 rounded-2xl shadow-sm flex items-center justify-center relative">
-                    <svg
-                      aria-label="QR Code"
-                      className="w-36 h-36 text-surface-lowest"
-                      fill="currentColor"
-                      viewBox="0 0 100 100"
-                    >
-                      <rect height="24" rx="3" width="24" x="6" y="6" />
-                      <rect fill="#f8fafc" height="16" rx="1.5" width="16" x="10" y="10" />
-                      <rect height="8" rx="1" width="8" x="14" y="14" />
-                      <rect height="24" rx="3" width="24" x="70" y="6" />
-                      <rect fill="#f8fafc" height="16" rx="1.5" width="16" x="74" y="10" />
-                      <rect height="8" rx="1" width="8" x="78" y="14" />
-                      <rect height="24" rx="3" width="24" x="6" y="70" />
-                      <rect fill="#f8fafc" height="16" rx="1.5" width="16" x="10" y="74" />
-                      <rect height="8" rx="1" width="8" x="14" y="78" />
-                      <rect height="6" rx="1" width="6" x="36" y="8" />
-                      <rect height="6" rx="1" width="6" x="46" y="8" />
-                      <rect height="6" rx="1" width="6" x="58" y="8" />
-                      <rect height="6" rx="1" width="10" x="36" y="18" />
-                      <rect height="6" rx="1" width="12" x="52" y="18" />
-                      <rect height="10" rx="1" width="6" x="8" y="36" />
-                      <rect height="6" rx="1" width="6" x="18" y="36" />
-                      <rect height="6" rx="1" width="10" x="8" y="52" />
-                      <rect height="10" rx="1" width="8" x="22" y="48" />
-                      <rect height="6" rx="1" width="6" x="36" y="36" />
-                      <rect height="6" rx="1" width="6" x="58" y="36" />
-                      <rect height="6" rx="1" width="8" x="70" y="36" />
-                      <rect height="6" rx="1" width="10" x="84" y="36" />
-                      <rect height="12" rx="1" width="6" x="70" y="48" />
-                      <rect height="6" rx="1" width="12" x="82" y="48" />
-                      <rect height="8" rx="1" width="6" x="88" y="58" />
-                      <rect height="6" rx="1" width="8" x="36" y="58" />
-                      <rect height="6" rx="1" width="12" x="50" y="58" />
-                      <rect height="10" rx="1" width="6" x="36" y="70" />
-                      <rect height="6" rx="1" width="6" x="48" y="70" />
-                      <rect height="6" rx="1" width="10" x="60" y="70" />
-                      <rect height="12" rx="1" width="6" x="76" y="70" />
-                      <rect height="6" rx="1" width="6" x="88" y="70" />
-                      <rect height="6" rx="1" width="12" x="46" y="82" />
-                      <rect height="12" rx="1" width="8" x="64" y="82" />
-                      <rect height="8" rx="1" width="12" x="82" y="86" />
-                    </svg>
-                    <div className="absolute w-7 h-7 rounded-full bg-primary flex items-center justify-center shadow-sm">
-                      <span className="material-symbols-outlined text-[16px] text-on-primary font-bold">qr_code</span>
-                    </div>
+                  <div className="w-full flex items-start gap-2.5 rounded-xl border border-[#1e293b] bg-[#0d111a] px-3.5 py-3">
+                    <span className="material-symbols-outlined mt-0.5 text-[18px] leading-none text-primary">info</span>
+                    <p className="text-[12px] leading-[17px] text-on-surface-variant">
+                      From your own {depGateway === 'Binance' ? 'Binance' : 'Bybit'} wallet, send USDT to the official{' '}
+                      {activeDepInfo.officeLabel} below. Then enter the amount, TxID and payment screenshot — no QR needed.
+                      Admin verifies manually and your Main Balance is credited automatically, including any deposit bonus.
+                    </p>
                   </div>
                   <div className="w-full flex items-center justify-between gap-3 bg-black px-4 py-3 rounded-xl border border-[#1e293b]">
                     <span className="text-[20px] leading-[28px] text-on-surface font-bold tracking-wider font-mono-tabular truncate">
@@ -2755,7 +2716,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               <div className="p-5 space-y-4">
                 {/* 3-Step Flow Indicator */}
                 <div className="grid grid-cols-3 gap-2">
-                  {['Select Channel', 'Pay ID & QR', 'Amount & Proof'].map((label, index) => {
+                  {['Select Channel', 'Send USDT to UID', 'Amount & Proof'].map((label, index) => {
                     const active = index === 0;
                     return (
                       <div
@@ -2822,7 +2783,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </div>
                 </div>
 
-                {/* 2. Pay ID + QR */}
+                {/* 2. Official Admin UID */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#f8fafc]">
@@ -2830,50 +2791,15 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </span>
                     <span className="text-[11px] text-[#94a3b8]">{activeDepInfo.eta}</span>
                   </div>
-                  <div className="bg-[#0a0f18] border border-[#1e293b] rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
-                    <div className="bg-white p-2 rounded-lg shrink-0 shadow-sm">
-                      <svg
-                        aria-label="Deposit QR Code"
-                        className="w-[72px] h-[72px] text-[#0c0e14]"
-                        fill="currentColor"
-                        viewBox="0 0 100 100"
-                      >
-                        <rect height="24" rx="3" width="24" x="6" y="6" />
-                        <rect fill="#ffffff" height="16" rx="1.5" width="16" x="10" y="10" />
-                        <rect height="8" rx="1" width="8" x="14" y="14" />
-                        <rect height="24" rx="3" width="24" x="70" y="6" />
-                        <rect fill="#ffffff" height="16" rx="1.5" width="16" x="74" y="10" />
-                        <rect height="8" rx="1" width="8" x="78" y="14" />
-                        <rect height="24" rx="3" width="24" x="6" y="70" />
-                        <rect fill="#ffffff" height="16" rx="1.5" width="16" x="10" y="74" />
-                        <rect height="8" rx="1" width="8" x="14" y="78" />
-                        <rect height="6" rx="1" width="6" x="36" y="8" />
-                        <rect height="6" rx="1" width="6" x="46" y="8" />
-                        <rect height="6" rx="1" width="6" x="58" y="8" />
-                        <rect height="6" rx="1" width="10" x="36" y="18" />
-                        <rect height="6" rx="1" width="12" x="52" y="18" />
-                        <rect height="10" rx="1" width="6" x="8" y="36" />
-                        <rect height="6" rx="1" width="6" x="18" y="36" />
-                        <rect height="6" rx="1" width="10" x="8" y="52" />
-                        <rect height="10" rx="1" width="8" x="22" y="48" />
-                        <rect height="6" rx="1" width="6" x="36" y="36" />
-                        <rect height="6" rx="1" width="6" x="58" y="36" />
-                        <rect height="6" rx="1" width="8" x="70" y="36" />
-                        <rect height="6" rx="1" width="10" x="84" y="36" />
-                        <rect height="12" rx="1" width="6" x="70" y="48" />
-                        <rect height="6" rx="1" width="12" x="82" y="48" />
-                        <rect height="8" rx="1" width="6" x="88" y="58" />
-                        <rect height="6" rx="1" width="8" x="36" y="58" />
-                        <rect height="6" rx="1" width="12" x="50" y="58" />
-                        <rect height="10" rx="1" width="6" x="36" y="70" />
-                        <rect height="6" rx="1" width="6" x="48" y="70" />
-                        <rect height="6" rx="1" width="10" x="60" y="70" />
-                        <rect height="12" rx="1" width="6" x="76" y="70" />
-                        <rect height="6" rx="1" width="6" x="88" y="70" />
-                        <rect height="6" rx="1" width="12" x="46" y="82" />
-                        <rect height="12" rx="1" width="8" x="64" y="82" />
-                        <rect height="8" rx="1" width="12" x="82" y="86" />
-                      </svg>
+                  <div className="bg-[#0a0f18] border border-[#1e293b] rounded-xl p-4 space-y-3">
+                    <div className="flex items-start gap-2.5 rounded-lg border border-[#1e293b] bg-[#0d111a] px-3 py-2.5 text-[11px] leading-relaxed text-[#94a3b8]">
+                      <span className="material-symbols-outlined mt-0.5 text-[16px] leading-none text-[#F0B90B]">info</span>
+                      <span>
+                        Send USDT from your own {depGateway === 'Binance' ? 'Binance' : 'Bybit'} wallet to the official{' '}
+                        <strong className="text-[#f8fafc]">{activeDepInfo.officeLabel}</strong> below. Then add the amount,
+                        TxID and payment screenshot. No QR needed — admin verifies manually and your Main Balance is credited
+                        automatically with any deposit bonus.
+                      </span>
                     </div>
                     <div className="flex-1 min-w-0 w-full space-y-2">
                       <div className="flex items-center justify-between gap-2">
