@@ -5,6 +5,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Check,
+  CheckCircle2,
   Clock,
   Copy,
   Eye,
@@ -347,16 +348,29 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [recipientSuggestions, setRecipientSuggestions] = useState<RecipientSuggestion[]>([]);
   const [recipientFocused, setRecipientFocused] = useState(false);
   const [suggestionsDismissedFor, setSuggestionsDismissedFor] = useState('');
+  const [matchedRecipient, setMatchedRecipient] = useState<RecipientSuggestion | null>(null);
 
-  // টাইপ করার সাথে সাথে matched email/name/UID suggestion লোড (250ms debounce)।
+  const isExactRecipientMatch = (suggestion: RecipientSuggestion, rawQuery: string) => {
+    const q = rawQuery.trim().toLowerCase();
+    if (!q) return false;
+    return (
+      suggestion.email.trim().toLowerCase() === q ||
+      (suggestion.uid && suggestion.uid.trim().toLowerCase() === q) ||
+      suggestion.id.trim().toLowerCase() === q
+    );
+  };
+
+  // টাইপ করার সাথে সাথে matched email/name/UID suggestion লোড (150ms debounce)।
   useEffect(() => {
     if (sendMethodTab !== 'internal') {
       setRecipientSuggestions([]);
+      setMatchedRecipient(null);
       return;
     }
     const q = sendRecipient.trim();
     if (q.length < 1) {
       setRecipientSuggestions([]);
+      setMatchedRecipient(null);
       return;
     }
     let cancelled = false;
@@ -365,17 +379,31 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         `/api/transfers/recipient-suggestions?q=${encodeURIComponent(q)}`
       )
         .then((res) => {
-          if (!cancelled) setRecipientSuggestions(res.suggestions || []);
+          if (cancelled) return;
+          const list = Array.isArray(res?.suggestions) ? res.suggestions : [];
+          setRecipientSuggestions(list);
+          const exact = list.find((item) => isExactRecipientMatch(item, q)) || null;
+          setMatchedRecipient((prev) => {
+            if (exact) return exact;
+            if (prev && isExactRecipientMatch(prev, q)) return prev;
+            return null;
+          });
         })
         .catch(() => {
           if (!cancelled) setRecipientSuggestions([]);
         });
-    }, 250);
+    }, 150);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
   }, [sendRecipient, sendMethodTab]);
+
+  const handleSendRecipientChange = (value: string) => {
+    setSendRecipient(value);
+    setSuggestionsDismissedFor('');
+    setMatchedRecipient((prev) => (prev && isExactRecipientMatch(prev, value) ? prev : null));
+  };
 
   const showRecipientSuggestions =
     sendMethodTab === 'internal' &&
@@ -386,6 +414,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
   const selectRecipientSuggestion = (suggestion: RecipientSuggestion) => {
     setSendRecipient(suggestion.email);
+    setMatchedRecipient(suggestion);
     setSuggestionsDismissedFor(suggestion.email.trim().toLowerCase());
     setRecipientSuggestions([]);
   };
@@ -1788,26 +1817,30 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       ? 'Send to Pay ID, UID, Email, or Phone'
                       : 'Crypto Wallet Address'}
                   </label>
-                  <div className="relative flex h-14 items-center rounded-lg border border-transparent bg-[#0d111a] px-3 transition-colors focus-within:border-[#f0b90b]/70">
+                  <div className={`relative flex h-14 items-center rounded-lg border px-3 transition-colors bg-[#0d111a] ${matchedRecipient ? 'border-[#3FE397]/70' : 'border-transparent focus-within:border-[#f0b90b]/70'}`}>
                     <input
                       id="mob-send-recipient"
                       type="text"
                       required
+                      autoComplete="off"
                       value={sendRecipient}
-                      onChange={(e) => setSendRecipient(e.target.value)}
+                      onChange={(e) => handleSendRecipientChange(e.target.value)}
                       onFocus={() => setRecipientFocused(true)}
-                      onBlur={() => {
-                        setRecipientFocused(false);
-                        setRecipientSuggestions([]);
-                      }}
+                      onBlur={() => setRecipientFocused(false)}
                       placeholder={
                         sendMethodTab === 'internal'
                           ? 'e.g. 894120482 or alex@email.com'
                           : 'Enter TRC20, ERC20 or BEP20 address'
                       }
-                      className="w-full min-w-0 flex-1 border-0 bg-transparent p-0 pr-14 text-[15px] leading-[22px] text-on-surface outline-none placeholder:text-on-surface-variant/50"
+                      className={`w-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] leading-[22px] text-on-surface outline-none placeholder:text-on-surface-variant/50 ${matchedRecipient ? 'pr-20' : 'pr-14'}`}
                     />
                     <div className="absolute right-2 flex items-center gap-1">
+                      {matchedRecipient && (
+                        <CheckCircle2
+                          aria-label="Recipient verified"
+                          className="h-5 w-5 shrink-0 text-[#3FE397]"
+                        />
+                      )}
                       <button
                         type="button"
                         aria-label="Scan recipient QR"
@@ -3019,30 +3052,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   buttonClassName="w-full h-10 px-3 text-sm font-semibold bg-[#111827] border border-[#1e293b] rounded-lg hover:border-[#4A4D55] focus:outline-none focus:border-[#F0B90B] text-[#f8fafc]"
                   menuClassName="w-full"
                 />
-                {showRecipientSuggestions && (
-                  <div role="listbox" aria-label="Matching recipients" className="relative z-40 mt-2 max-h-72 overflow-y-auto rounded-lg border border-[#1e293b] bg-black shadow-2xl">
-                    {recipientSuggestions.map((suggestion, index) => (
-                      <button key={suggestion.id || suggestion.email} type="button" role="option" aria-selected={false} onMouseDown={(e) => { e.preventDefault(); selectRecipientSuggestion(suggestion); }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-[#111827]">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white" style={{ backgroundColor: RECENT_AVATAR_COLORS[index % RECENT_AVATAR_COLORS.length] }}>
-                          {recentRecipientInitials(suggestion.full_name || suggestion.email)}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] leading-[18px] font-semibold text-on-surface">
-                            {suggestion.full_name || suggestion.email}
-                          </span>
-                          <span className="block truncate text-[11px] leading-[14px] text-on-surface-variant">
-                            {suggestion.email}
-                          </span>
-                        </span>
-                        {suggestion.uid && (
-                          <span className="shrink-0 font-mono-tabular text-[10px] tabular-nums text-on-surface-variant">
-                            UID {suggestion.uid}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
 
               {/* 2. Amount */}
@@ -3162,43 +3171,94 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               <div className="p-5 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-[#f8fafc]">1. Recipient Email or ID</span>
-                  <span className="text-xs text-[#3FE397]">Instant internal</span>
+                  <span className="inline-flex items-center gap-1 text-xs text-[#3FE397]">
+                    {matchedRecipient ? (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>Verified</span>
+                      </>
+                    ) : (
+                      <span>Instant internal</span>
+                    )}
+                  </span>
                 </div>
-                <input
-                  type="text"
-                  required
-                  value={sendRecipient}
-                  onChange={(e) => setSendRecipient(e.target.value)}
-                  onFocus={() => setRecipientFocused(true)}
-                  onBlur={() => {
-                    setRecipientFocused(false);
-                    setRecipientSuggestions([]);
-                  }}
-                  placeholder="Enter recipient email or User ID"
-                  className="w-full h-10 px-3 text-sm font-mono-tabular text-[#f8fafc] placeholder:text-[#94a3b8] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
-                />
-                {showRecipientSuggestions && (
-                  <div role="listbox" aria-label="Matching recipients" className="relative z-40 mt-2 max-h-72 overflow-y-auto rounded-lg border border-[#1e293b] bg-black shadow-2xl">
-                    {recipientSuggestions.map((suggestion, index) => (
-                      <button key={suggestion.id || suggestion.email} type="button" role="option" aria-selected={false} onMouseDown={(e) => { e.preventDefault(); selectRecipientSuggestion(suggestion); }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-[#111827]">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white" style={{ backgroundColor: RECENT_AVATAR_COLORS[index % RECENT_AVATAR_COLORS.length] }}>
-                          {recentRecipientInitials(suggestion.full_name || suggestion.email)}
+                <div className="relative">
+                  <input
+                    type="text"
+                    required
+                    autoComplete="off"
+                    value={sendRecipient}
+                    onChange={(e) => handleSendRecipientChange(e.target.value)}
+                    onFocus={() => setRecipientFocused(true)}
+                    onBlur={() => setRecipientFocused(false)}
+                    placeholder="Enter recipient email or User ID"
+                    className={`w-full h-10 pl-3 text-sm font-mono-tabular text-[#f8fafc] placeholder:text-[#94a3b8] bg-[#111827] border rounded-lg focus:outline-none transition-colors ${
+                      matchedRecipient
+                        ? 'pr-10 border-[#3FE397] focus:border-[#3FE397]'
+                        : 'pr-3 border-[#1e293b] focus:border-[#F0B90B]'
+                    }`}
+                  />
+                  {matchedRecipient && (
+                    <CheckCircle2
+                      aria-label="Recipient verified"
+                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#3FE397]"
+                    />
+                  )}
+                  {showRecipientSuggestions && (
+                    <div
+                      role="listbox"
+                      aria-label="Matching recipients"
+                      className="absolute inset-x-0 top-[calc(100%+6px)] z-40 max-h-72 overflow-y-auto rounded-lg border border-[#1e293b] bg-[#0a0f18] shadow-2xl"
+                    >
+                      {recipientSuggestions.map((suggestion, index) => (
+                        <button
+                          key={suggestion.id || suggestion.email}
+                          type="button"
+                          role="option"
+                          aria-selected={false}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            selectRecipientSuggestion(suggestion);
+                          }}
+                          className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-[#111827]"
+                        >
+                          <span
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                            style={{ backgroundColor: RECENT_AVATAR_COLORS[index % RECENT_AVATAR_COLORS.length] }}
+                          >
+                            {recentRecipientInitials(suggestion.full_name || suggestion.email)}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13px] leading-[18px] font-semibold text-[#f8fafc]">
+                              {suggestion.full_name || suggestion.email}
+                            </span>
+                            <span className="block truncate text-[11px] leading-[14px] text-[#94a3b8]">
+                              {suggestion.email}
+                            </span>
+                          </span>
+                          {suggestion.uid && (
+                            <span className="shrink-0 font-mono-tabular text-[10px] tabular-nums text-[#94a3b8]">
+                              UID {suggestion.uid}
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {matchedRecipient && (
+                  <div className="flex items-center gap-2 rounded-lg border border-[#3FE397]/30 bg-[#3FE397]/10 px-3 py-2 text-xs">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#3FE397]" />
+                    <div className="min-w-0 flex-1">
+                      <span className="font-semibold text-[#f8fafc]">
+                        {matchedRecipient.full_name || matchedRecipient.email}
+                      </span>
+                      {matchedRecipient.uid && (
+                        <span className="ml-2 font-mono-tabular text-[#3FE397]">
+                          UID {matchedRecipient.uid}
                         </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] leading-[18px] font-semibold text-on-surface">
-                            {suggestion.full_name || suggestion.email}
-                          </span>
-                          <span className="block truncate text-[11px] leading-[14px] text-on-surface-variant">
-                            {suggestion.email}
-                          </span>
-                        </span>
-                        {suggestion.uid && (
-                          <span className="shrink-0 font-mono-tabular text-[10px] tabular-nums text-on-surface-variant">
-                            UID {suggestion.uid}
-                          </span>
-                        )}
-                      </button>
-                    ))}
+                      )}
+                    </div>
                   </div>
                 )}
               </div>

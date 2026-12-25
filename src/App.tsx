@@ -251,7 +251,15 @@ export default function App() {
       window.history.replaceState({}, '', `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`);
     }
   }, [user?.id]);
-  const [activeTab, setActiveTab] = useState<NavKey>('overview');
+  const [activeTab, setActiveTab] = useState<NavKey>(() => {
+    if (typeof window === 'undefined') return 'overview';
+    const hashTab = window.location.hash.replace('#', '') as NavKey;
+    const valid = new Set<NavKey>([
+      'overview', 'funding', 'payout', 'history', 'p2p', 'spot', 'market',
+      'staking', 'presale', 'rewards', 'referrals', 'support', 'profile', 'admin',
+    ]);
+    return valid.has(hashTab) && hashTab !== 'admin' ? hashTab : 'overview';
+  });
   const activeTabHistoryRef = useRef<NavKey | null>(null);
   const isPoppingHistoryRef = useRef(false);
   const guestViewRef = useRef<'HOME' | 'LOGIN' | 'SIGNUP' | 'DOWNLOAD'>(guestView);
