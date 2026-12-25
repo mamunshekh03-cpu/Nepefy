@@ -11,21 +11,22 @@ import React from 'react';
 
 export const MColors = {
   background: '#000000',
-  surface: '#0a0a0a',
-  surfaceCard: '#0d0d0d',
-  surfaceElevated: '#171717',
-  surfaceHighest: '#262626',
-  surfaceInput: '#080808',
-  primary: '#f0b90b',
-  primaryBright: '#ffd87f',
-  secondary: '#3fe397',
-  errorBright: '#ff3b3b',
-  textPrimary: '#f8fafc',
-  textOnSurface: '#e2e2ea',
-  textSecondary: '#94a3b8',
-  textMuted: '#64748b',
-  border: '#1f1f1f',
-  borderSubtle: '#111111',
+  surface: '#050505',
+  surfaceCard: '#0a0a0a',
+  surfaceElevated: '#121212',
+  surfaceHighest: '#1c1c1c',
+  surfaceInput: '#050505',
+  primary: '#ca8a04',
+  primaryBright: '#eab308',
+  secondary: '#15803d',
+  errorBright: '#dc2626',
+  darkBlue: '#1e3a8a',
+  textPrimary: '#ffffff',
+  textOnSurface: '#ffffff',
+  textSecondary: '#cbd5e1',
+  textMuted: '#94a3b8',
+  border: '#1a1a1a',
+  borderSubtle: '#121212',
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -54,18 +55,19 @@ export const MButton: React.FC<{
   label: string;
   onPress?: () => void;
   icon?: React.ReactNode;
-  variant?: 'gold' | 'green' | 'red' | 'ghost';
+  variant?: 'gold' | 'green' | 'red' | 'blue' | 'ghost';
   disabled?: boolean;
   className?: string;
   type?: 'button' | 'submit';
 }> = ({ label, onPress, icon, variant = 'gold', disabled, className = '', type = 'button' }) => {
   const bg = {
-    gold: 'bg-[#f0b90b]',
-    green: 'bg-[#3fe397]',
-    red: 'bg-[#ff3b3b]',
-    ghost: 'bg-[#171717]',
+    gold: 'bg-[#ca8a04]',
+    green: 'bg-[#15803d]',
+    red: 'bg-[#dc2626]',
+    blue: 'bg-[#1e3a8a]',
+    ghost: 'bg-[#1e3a8a]',
   }[variant];
-  const text = variant === 'ghost' || variant === 'red' ? 'text-[#f8fafc]' : 'text-[#000000]';
+  const text = variant === 'gold' ? 'text-[#000000]' : 'text-[#ffffff]';
   return (
     <button
       type={type}
