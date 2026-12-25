@@ -58,7 +58,6 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
   const [depositBonusEnabled, setDepositBonusEnabled] = useState(s.depositBonusEnabled !== false);
   const [depositBonusPct, setDepositBonusPct] = useState(String(s.depositBonusPct ?? 5));
   const [depositBonusMinUsd, setDepositBonusMinUsd] = useState(String(s.depositBonusMinUsd ?? 10));
-  const [depositBonusMaxUsd, setDepositBonusMaxUsd] = useState(String(s.depositBonusMaxUsd ?? 0));
   const [directWithdrawEnabled, setDirectWithdrawEnabled] = useState(Boolean(s.directWithdrawEnabled));
   const [maintenanceMode, setMaintenanceMode] = useState(Boolean(s.maintenanceMode));
   const [maintenanceMessage, setMaintenanceMessage] = useState(s.maintenanceMessage);
@@ -102,7 +101,6 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
     setDepositBonusEnabled(initialSettings.depositBonusEnabled !== false);
     setDepositBonusPct(String(initialSettings.depositBonusPct ?? 5));
     setDepositBonusMinUsd(String(initialSettings.depositBonusMinUsd ?? 10));
-    setDepositBonusMaxUsd(String(initialSettings.depositBonusMaxUsd ?? 0));
     setDirectWithdrawEnabled(Boolean(initialSettings.directWithdrawEnabled));
     setMaintenanceMode(Boolean(initialSettings.maintenanceMode));
     setMaintenanceMessage(initialSettings.maintenanceMessage);
@@ -136,7 +134,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
             depositBonusEnabled,
             depositBonusPct: Number(depositBonusPct),
             depositBonusMinUsd: Number(depositBonusMinUsd),
-            depositBonusMaxUsd: Number(depositBonusMaxUsd),
+            depositBonusMaxUsd: 0,
             directWithdrawEnabled,
             maintenanceMode,
             maintenanceMessage: maintenanceMessage.trim(),
@@ -269,7 +267,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
             </span>
           </div>
           <div className="p-3.5 space-y-2.5 flex-1">
-            <label className="flex items-center justify-between gap-3 rounded-md border border-[#262626] bg-[#0d0d0d] px-3 py-2 cursor-pointer">
+            <div className="flex items-center justify-between gap-3 rounded-md border border-[#262626] bg-[#0d0d0d] px-3 py-2">
               <div className="min-w-0">
                 <div className="text-[11px] font-semibold text-[#E2E2EA]">Allow Direct USDT Withdrawal</div>
                 <div className="text-[10px] text-[#9B8F79]">
@@ -278,13 +276,27 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                     : 'Disabled — users are routed to P2P Escrow to cash out.'}
                 </div>
               </div>
-              <input
-                type="checkbox"
-                checked={directWithdrawEnabled}
-                onChange={(e) => setDirectWithdrawEnabled(e.target.checked)}
-                className="accent-[#3FE397] w-4 h-4 shrink-0"
-              />
-            </label>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={directWithdrawEnabled}
+                aria-label="Allow Direct USDT Withdrawal"
+                onClick={() => setDirectWithdrawEnabled((v) => !v)}
+                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
+                  directWithdrawEnabled
+                    ? 'border-[#3FE397]/60 bg-[#3FE397]/25'
+                    : 'border-[#3f3f46] bg-[#171717]'
+                }`}
+              >
+                <span
+                  className={`inline-block h-3.5 w-3.5 rounded-full transition-transform ${
+                    directWithdrawEnabled
+                      ? 'translate-x-[18px] bg-[#3FE397]'
+                      : 'translate-x-[2px] bg-[#71717a]'
+                  }`}
+                />
+              </button>
+            </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
@@ -363,19 +375,33 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
               <h3 className="text-xs font-semibold text-[#E2E2EA]">Deposit Bonus Engine</h3>
               <p className="text-[10px] text-[#9B8F79]">Auto-credited to Bonus Wallet on approved deposit</p>
             </div>
-            <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#E2E2EA] cursor-pointer shrink-0">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold shrink-0">
               <span className={depositBonusEnabled ? 'text-[#3FE397]' : 'text-[#9B8F79]'}>
                 {depositBonusEnabled ? 'ON' : 'OFF'}
               </span>
-              <input
-                type="checkbox"
-                checked={depositBonusEnabled}
-                onChange={(e) => setDepositBonusEnabled(e.target.checked)}
-                className="accent-[#F0B90B] w-3.5 h-3.5"
-              />
-            </label>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={depositBonusEnabled}
+                aria-label="Toggle Deposit Bonus Engine"
+                onClick={() => setDepositBonusEnabled((v) => !v)}
+                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
+                  depositBonusEnabled
+                    ? 'border-[#F0B90B]/60 bg-[#F0B90B]/25'
+                    : 'border-[#3f3f46] bg-[#171717]'
+                }`}
+              >
+                <span
+                  className={`inline-block h-3.5 w-3.5 rounded-full transition-transform ${
+                    depositBonusEnabled
+                      ? 'translate-x-[18px] bg-[#F0B90B]'
+                      : 'translate-x-[2px] bg-[#71717a]'
+                  }`}
+                />
+              </button>
+            </div>
           </div>
-          <div className="p-3.5 grid grid-cols-3 gap-2.5 flex-1 items-end">
+          <div className="p-3.5 grid grid-cols-2 gap-2.5 flex-1 items-end">
             <div>
               <label className="block text-[11px] font-medium text-[#D3C5AC] mb-1">Bonus Rate (%)</label>
               <input
@@ -396,17 +422,6 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 min="0"
                 value={depositBonusMinUsd}
                 onChange={(e) => setDepositBonusMinUsd(e.target.value)}
-                className="w-full h-8 px-2.5 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-md focus:outline-none focus:border-[#F0B90B]"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-medium text-[#D3C5AC] mb-1">Max Bonus (0=∞)</label>
-              <input
-                type="number"
-                step="1"
-                min="0"
-                value={depositBonusMaxUsd}
-                onChange={(e) => setDepositBonusMaxUsd(e.target.value)}
                 className="w-full h-8 px-2.5 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] border border-[#262626] rounded-md focus:outline-none focus:border-[#F0B90B]"
               />
             </div>
@@ -481,7 +496,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
               <h3 className="text-xs font-semibold text-[#E2E2EA]">Maintenance Mode</h3>
               <p className="text-[10px] text-[#9B8F79]">Pauses non-admin financial writes &amp; trading</p>
             </div>
-            <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer shrink-0">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold shrink-0">
               {maintenanceMode ? (
                 <AlertTriangle className="w-3.5 h-3.5 text-[#F0B90B]" />
               ) : (
@@ -490,13 +505,27 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
               <span className={maintenanceMode ? 'text-[#F0B90B]' : 'text-[#3FE397]'}>
                 {maintenanceMode ? 'ON' : 'Live'}
               </span>
-              <input
-                type="checkbox"
-                checked={maintenanceMode}
-                onChange={(e) => setMaintenanceMode(e.target.checked)}
-                className="accent-[#F0B90B] w-3.5 h-3.5 ml-0.5"
-              />
-            </label>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={maintenanceMode}
+                aria-label="Toggle Maintenance Mode"
+                onClick={() => setMaintenanceMode((v) => !v)}
+                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
+                  maintenanceMode
+                    ? 'border-[#F0B90B]/60 bg-[#F0B90B]/25'
+                    : 'border-[#3FE397]/50 bg-[#3FE397]/15'
+                }`}
+              >
+                <span
+                  className={`inline-block h-3.5 w-3.5 rounded-full transition-transform ${
+                    maintenanceMode
+                      ? 'translate-x-[18px] bg-[#F0B90B]'
+                      : 'translate-x-[2px] bg-[#3FE397]'
+                  }`}
+                />
+              </button>
+            </div>
           </div>
           <div className="p-3.5">
             <label className="block text-[11px] font-medium text-[#D3C5AC] mb-1">
