@@ -7382,121 +7382,145 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
   // ---------------------------------------------------------------------------
 
   app.get('/api/admin/overview', requireAdmin, ah(async (_req, res) => {
-    await syncStakingDailyProfits();
-    const users = await db
-      .prepare('SELECT id, uid, email, full_name, role, status, kyc_status, main_balance, claimable_balance, locked_balance, profit_balance, referral_code, referred_by, first_deposit_rewarded, created_at FROM users ORDER BY created_at DESC')
-      .all();
+    try {
+      await syncStakingDailyProfits();
+    } catch (err) {
+      console.error('[admin/overview] syncStakingDailyProfits failed:', err);
+    }
 
-    const deposits = await db
-      .prepare(`
-        SELECT d.*, u.full_name as user_name, u.email as user_email
-        FROM deposit_requests d
-        JOIN users u ON d.user_id = u.id
-        ORDER BY CASE WHEN d.status = 'PENDING' THEN 0 ELSE 1 END, d.created_at DESC
-      `)
-      .all();
-
-    const withdrawals = await db
-      .prepare(`
-        SELECT w.*, u.full_name as user_name, u.email as user_email
-        FROM withdraw_requests w
-        JOIN users u ON w.user_id = u.id
-        ORDER BY CASE WHEN w.status = 'PENDING' THEN 0 ELSE 1 END, w.created_at DESC
-      `)
-      .all();
-
-    const p2pOffersRaw = (await db
-      .prepare(`
-        SELECT o.*,
-          u.full_name as creator_name,
-          u.email as creator_email,
-          u.kyc_status as creator_kyc_status,
-          u.last_seen_at as creator_last_seen_at,
-          u.main_balance as creator_main_balance,
-          (
-            SELECT COUNT(*) FROM p2p_orders po
-            WHERE po.buyer_id = o.creator_id OR po.seller_id = o.creator_id
-          ) as creator_orders_count,
-          (
-            SELECT COUNT(*) FROM p2p_orders po
-            WHERE (po.buyer_id = o.creator_id OR po.seller_id = o.creator_id)
-              AND po.status IN ('COMPLETED', 'RESOLVED_BUYER', 'RESOLVED_SELLER')
-          ) as creator_completed_count,
-          (
-            SELECT COUNT(*) FROM p2p_orders po
-            WHERE (po.buyer_id = o.creator_id OR po.seller_id = o.creator_id)
-              AND po.status = 'DISPUTED'
-          ) as creator_disputed_count
-        FROM p2p_offers o
-        JOIN users u ON o.creator_id = u.id
-        ORDER BY CASE WHEN o.status = 'ACTIVE' THEN 0 ELSE 1 END, o.created_at DESC
-      `)
-      .all()) as any[];
+    const [
+      users,
+      deposits,
+      withdrawals,
+      p2pOffersRaw,
+      p2pOrders,
+      trades,
+    ] = await Promise.all([
+      db
+        .prepare('SELECT id, uid, email, full_name, role, status, kyc_status, main_balance, claimable_balance, locked_balance, profit_balance, referral_code, referred_by, first_deposit_rewarded, created_at FROM users ORDER BY created_at DESC')
+        .all(),
+      db
+        .prepare(`
+          SELECT d.*, u.full_name as user_name, u.email as user_email
+          FROM deposit_requests d
+          JOIN users u ON d.user_id = u.id
+          ORDER BY CASE WHEN d.status = 'PENDING' THEN 0 ELSE 1 END, d.created_at DESC
+        `)
+        .all(),
+      db
+        .prepare(`
+          SELECT w.*, u.full_name as user_name, u.email as user_email
+          FROM withdraw_requests w
+          JOIN users u ON w.user_id = u.id
+          ORDER BY CASE WHEN w.status = 'PENDING' THEN 0 ELSE 1 END, w.created_at DESC
+        `)
+        .all(),
+      db
+        .prepare(`
+          SELECT o.*,
+            u.full_name as creator_name,
+            u.email as creator_email,
+            u.kyc_status as creator_kyc_status,
+            u.last_seen_at as creator_last_seen_at,
+            u.main_balance as creator_main_balance,
+            (
+              SELECT COUNT(*) FROM p2p_orders po
+              WHERE po.buyer_id = o.creator_id OR po.seller_id = o.creator_id
+            ) as creator_orders_count,
+            (
+              SELECT COUNT(*) FROM p2p_orders po
+              WHERE (po.buyer_id = o.creator_id OR po.seller_id = o.creator_id)
+                AND po.status IN ('COMPLETED', 'RESOLVED_BUYER', 'RESOLVED_SELLER')
+            ) as creator_completed_count,
+            (
+              SELECT COUNT(*) FROM p2p_orders po
+              WHERE (po.buyer_id = o.creator_id OR po.seller_id = o.creator_id)
+                AND po.status = 'DISPUTED'
+            ) as creator_disputed_count
+          FROM p2p_offers o
+          JOIN users u ON o.creator_id = u.id
+          ORDER BY CASE WHEN o.status = 'ACTIVE' THEN 0 ELSE 1 END, o.created_at DESC
+        `)
+        .all() as Promise<any[]>,
+      db
+        .prepare(`
+          SELECT ord.*, b.full_name as buyer_name, b.email as buyer_email, s.full_name as seller_name, s.email as seller_email
+          FROM p2p_orders ord
+          JOIN users b ON ord.buyer_id = b.id
+          JOIN users s ON ord.seller_id = s.id
+          ORDER BY CASE WHEN ord.status = 'DISPUTED' THEN 0 ELSE 1 END, ord.created_at DESC
+        `)
+        .all(),
+      db
+        .prepare(`
+          SELECT t.*, u.full_name as user_name, u.email as user_email
+          FROM spot_trades t
+          JOIN users u ON t.user_id = u.id
+          ORDER BY CASE WHEN t.status = 'OPEN' THEN 0 ELSE 1 END, t.created_at DESC
+          LIMIT 250
+        `)
+        .all(),
+    ]);
     const p2pOffers = p2pOffersRaw.map((o) => ({
       ...o,
       creator_online: isUserOnline(o.creator_id, o.creator_last_seen_at),
     }));
 
-    const p2pOrders = await db
-      .prepare(`
-        SELECT ord.*, b.full_name as buyer_name, b.email as buyer_email, s.full_name as seller_name, s.email as seller_email
-        FROM p2p_orders ord
-        JOIN users b ON ord.buyer_id = b.id
-        JOIN users s ON ord.seller_id = s.id
-        ORDER BY CASE WHEN ord.status = 'DISPUTED' THEN 0 ELSE 1 END, ord.created_at DESC
-      `)
-      .all();
-
-    const trades = await db
-      .prepare(`
-        SELECT t.*, u.full_name as user_name, u.email as user_email
-        FROM spot_trades t
-        JOIN users u ON t.user_id = u.id
-        ORDER BY CASE WHEN t.status = 'OPEN' THEN 0 ELSE 1 END, t.created_at DESC
-        LIMIT 250
-      `)
-      .all();
-
-    const spotHoldings = await db
-      .prepare(`
-        SELECT h.*, u.full_name as user_name, u.email as user_email
-        FROM user_coin_holdings h
-        JOIN users u ON h.user_id = u.id
-        WHERE h.quantity > 0
-        ORDER BY h.quantity DESC
-      `)
-      .all();
-
-    const staking = await db
-      .prepare(`
-        SELECT s.*, u.full_name as user_name, u.email as user_email
-        FROM staking_positions s
-        JOIN users u ON s.user_id = u.id
-        ORDER BY s.created_at DESC
-      `)
-      .all();
-
-    const presaleRounds = await db.prepare('SELECT * FROM presale_rounds ORDER BY created_at DESC').all();
-    const presaleTickets = await db
-      .prepare(`
-        SELECT t.*, r.token_symbol, r.tokens_per_lot, r.projected_win_payout, u.full_name as user_name, u.email as user_email
-        FROM presale_tickets t
-        JOIN presale_rounds r ON t.round_id = r.id
-        JOIN users u ON t.user_id = u.id
-        ORDER BY CASE WHEN t.result = 'PENDING' THEN 0 ELSE 1 END, t.created_at DESC
-      `)
-      .all();
-
-    const rawLuckyDraws = (await db
-      .prepare(`
-        SELECT d.*,
-          COALESCE((SELECT SUM(t.ticket_count) FROM jackpot_tickets t WHERE t.draw_id = d.id), 0) as tickets_sold,
-          COALESCE((SELECT SUM(t.cost_usd) FROM jackpot_tickets t WHERE t.draw_id = d.id), 0) as ticket_revenue_usd,
-          COALESCE((SELECT COUNT(DISTINCT t.user_id) FROM jackpot_tickets t WHERE t.draw_id = d.id), 0) as unique_participants
-        FROM lucky_draws d
-        ORDER BY d.created_at DESC
-      `)
-      .all()) as any[];
+    const [
+      spotHoldings,
+      staking,
+      presaleRounds,
+      presaleTickets,
+      rawLuckyDraws,
+      rawJackpotTickets,
+    ] = await Promise.all([
+      db
+        .prepare(`
+          SELECT h.*, u.full_name as user_name, u.email as user_email
+          FROM user_coin_holdings h
+          JOIN users u ON h.user_id = u.id
+          WHERE h.quantity > 0
+          ORDER BY h.quantity DESC
+        `)
+        .all(),
+      db
+        .prepare(`
+          SELECT s.*, u.full_name as user_name, u.email as user_email
+          FROM staking_positions s
+          JOIN users u ON s.user_id = u.id
+          ORDER BY s.created_at DESC
+        `)
+        .all(),
+      db.prepare('SELECT * FROM presale_rounds ORDER BY created_at DESC').all(),
+      db
+        .prepare(`
+          SELECT t.*, r.token_symbol, r.tokens_per_lot, r.projected_win_payout, u.full_name as user_name, u.email as user_email
+          FROM presale_tickets t
+          JOIN presale_rounds r ON t.round_id = r.id
+          JOIN users u ON t.user_id = u.id
+          ORDER BY CASE WHEN t.result = 'PENDING' THEN 0 ELSE 1 END, t.created_at DESC
+        `)
+        .all(),
+      db
+        .prepare(`
+          SELECT d.*,
+            COALESCE((SELECT SUM(t.ticket_count) FROM jackpot_tickets t WHERE t.draw_id = d.id), 0) as tickets_sold,
+            COALESCE((SELECT SUM(t.cost_usd) FROM jackpot_tickets t WHERE t.draw_id = d.id), 0) as ticket_revenue_usd,
+            COALESCE((SELECT COUNT(DISTINCT t.user_id) FROM jackpot_tickets t WHERE t.draw_id = d.id), 0) as unique_participants
+          FROM lucky_draws d
+          ORDER BY d.created_at DESC
+        `)
+        .all() as Promise<any[]>,
+      db
+        .prepare(`
+          SELECT t.*, d.quarter_label, u.full_name as user_name, u.email as user_email
+          FROM jackpot_tickets t
+          JOIN lucky_draws d ON t.draw_id = d.id
+          JOIN users u ON t.user_id = u.id
+          ORDER BY CASE WHEN t.status = 'ACTIVE' THEN 0 ELSE 1 END, t.created_at DESC
+        `)
+        .all() as Promise<any[]>,
+    ]);
 
     const luckyDraws = rawLuckyDraws.map((d) => ({
       ...d,
@@ -7514,214 +7538,247 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
           : null),
     }));
 
-    const rawJackpotTickets = (await db
-      .prepare(`
-        SELECT t.*, d.quarter_label, u.full_name as user_name, u.email as user_email
-        FROM jackpot_tickets t
-        JOIN lucky_draws d ON t.draw_id = d.id
-        JOIN users u ON t.user_id = u.id
-        ORDER BY CASE WHEN t.status = 'ACTIVE' THEN 0 ELSE 1 END, t.created_at DESC
-      `)
-      .all()) as any[];
-
     const jackpotTickets = rawJackpotTickets.map((t) => ({
       ...t,
       ticket_numbers: parseTicketNumbers(t.ticket_numbers),
     }));
 
-    const referrals = await db
-      .prepare(`
-        SELECT r.*,
-               ref.full_name as referrer_name,
-               ref.email as referrer_email,
-               u.full_name as referred_name,
-               u.email as referred_email
-        FROM referrals r
-        JOIN users ref ON r.referrer_id = ref.id
-        JOIN users u ON r.referred_user_id = u.id
-        ORDER BY CASE WHEN r.status = 'PENDING_DEPOSIT' THEN 0 ELSE 1 END, r.created_at DESC
-      `)
-      .all();
+    const [
+      referrals,
+      transactions,
+      spotAgg,
+      presaleAgg,
+      stakingAgg,
+      exitAgg,
+    ] = await Promise.all([
+      db
+        .prepare(`
+          SELECT r.*,
+                 ref.full_name as referrer_name,
+                 ref.email as referrer_email,
+                 u.full_name as referred_name,
+                 u.email as referred_email
+          FROM referrals r
+          JOIN users ref ON r.referrer_id = ref.id
+          JOIN users u ON r.referred_user_id = u.id
+          ORDER BY CASE WHEN r.status = 'PENDING_DEPOSIT' THEN 0 ELSE 1 END, r.created_at DESC
+        `)
+        .all(),
+      db
+        .prepare(`
+          SELECT l.*, u.full_name as user_name, u.email as user_email
+          FROM wallets_ledger l
+          JOIN users u ON l.user_id = u.id
+          ORDER BY l.created_at DESC
+          LIMIT 300
+        `)
+        .all(),
+      db
+        .prepare(`
+          SELECT
+            COUNT(*) as total_orders,
+            COALESCE(SUM(CASE WHEN status != 'CANCELLED' THEN amount_usd ELSE 0 END), 0) as total_volume_usd,
+            COALESCE(SUM(CASE WHEN fee_role = 'TAKER' AND status != 'CANCELLED' THEN fee_usd ELSE 0 END), 0) as taker_fee_usd,
+            COALESCE(SUM(CASE WHEN fee_role = 'TAKER' AND status != 'CANCELLED' THEN 1 ELSE 0 END), 0) as taker_orders_count,
+            COALESCE(SUM(CASE WHEN fee_role = 'MAKER' AND status = 'SETTLED' THEN fee_usd ELSE 0 END), 0) as maker_fee_usd,
+            COALESCE(SUM(CASE WHEN fee_role = 'MAKER' AND status = 'SETTLED' THEN 1 ELSE 0 END), 0) as maker_orders_count,
+            COALESCE(SUM(CASE WHEN is_liquidated = 1 THEN amount_usd ELSE 0 END), 0) as liquidation_usd,
+            COALESCE(SUM(CASE WHEN is_liquidated = 1 THEN 1 ELSE 0 END), 0) as liquidation_count,
+            COALESCE(SUM(CASE WHEN status = 'SETTLED' AND order_mode = 'POSITION' AND is_liquidated = 0 THEN pnl_usd ELSE 0 END), 0) as settled_position_trader_pnl,
+            COALESCE(SUM(CASE WHEN status = 'SETTLED' AND order_mode = 'POSITION' AND is_liquidated = 0 THEN 1 ELSE 0 END), 0) as settled_position_count,
+            COALESCE(SUM(CASE WHEN status = 'SETTLED' AND order_mode IN ('SPOT', 'LIMIT') THEN 1 ELSE 0 END), 0) as settled_spot_count,
+            COALESCE(SUM(CASE WHEN status = 'OPEN' THEN amount_usd ELSE 0 END), 0) as open_exposure_usd,
+            COALESCE(SUM(CASE WHEN status = 'OPEN' THEN 1 ELSE 0 END), 0) as open_count
+          FROM spot_trades
+        `)
+        .get() as Promise<any>,
+      db
+        .prepare(`
+          SELECT
+            COUNT(*) as total_tickets,
+            COALESCE(SUM(lots_count), 0) as total_lots,
+            COALESCE(SUM(principal_paid), 0) as total_principal_usd,
+            COALESCE(SUM(fee_paid), 0) as network_fees_usd,
+            COALESCE(SUM(CASE WHEN result = 'PENDING' THEN principal_paid ELSE 0 END), 0) as pending_principal_usd,
+            COALESCE(SUM(CASE WHEN result = 'PENDING' THEN 1 ELSE 0 END), 0) as pending_count,
+            COALESCE(SUM(CASE WHEN result = 'WIN' THEN 1 ELSE 0 END), 0) as win_count,
+            COALESCE(SUM(CASE WHEN result = 'WIN' THEN payout_amount ELSE 0 END), 0) as win_payouts_usd,
+            COALESCE(SUM(CASE WHEN result = 'WIN' THEN payout_amount - principal_paid ELSE 0 END), 0) as win_bonus_cost_usd,
+            COALESCE(SUM(CASE WHEN result = 'LOSS' THEN 1 ELSE 0 END), 0) as loss_count,
+            COALESCE(SUM(CASE WHEN result = 'LOSS' THEN payout_amount ELSE 0 END), 0) as loss_refunds_usd
+          FROM presale_tickets
+        `)
+        .get() as Promise<any>,
+      db
+        .prepare(`
+          SELECT
+            COUNT(*) as total_positions,
+            COALESCE(SUM(CASE WHEN status = 'ACTIVE' THEN 1 ELSE 0 END), 0) as active_count,
+            COALESCE(SUM(CASE WHEN status = 'ACTIVE' THEN principal_amount ELSE 0 END), 0) as active_principal_usd,
+            COALESCE(SUM(CASE WHEN status IN ('MATURED', 'COMPLETED') THEN 1 ELSE 0 END), 0) as completed_count,
+            COALESCE(SUM(CASE WHEN status IN ('MATURED', 'COMPLETED') THEN principal_amount ELSE 0 END), 0) as completed_principal_usd,
+            COALESCE(SUM(CASE WHEN status IN ('EXIT_SETTLED', 'EMERGENCY_WITHDRAWN') THEN 1 ELSE 0 END), 0) as emergency_count,
+            COALESCE(SUM(CASE WHEN status IN ('EXIT_SETTLED', 'EMERGENCY_WITHDRAWN') THEN principal_amount ELSE 0 END), 0) as emergency_principal_usd,
+            COALESCE(SUM(CASE WHEN status IN ('EXIT_SETTLED', 'EMERGENCY_WITHDRAWN') THEN penalty_amount ELSE 0 END), 0) as emergency_penalties_usd,
+            COALESCE(SUM(CASE WHEN status = 'EXIT_REQUESTED' THEN 1 ELSE 0 END), 0) as exit_requested_count,
+            COALESCE(SUM(total_profit_paid), 0) as total_roi_paid_usd,
+            COALESCE(SUM(total_profit_withdrawn), 0) as total_profit_withdrawn_usd,
+            COALESCE(SUM(principal_amount), 0) as total_principal_usd
+          FROM staking_positions
+        `)
+        .get() as Promise<any>,
+      db
+        .prepare(`
+          SELECT
+            COUNT(*) as total_requests,
+            COALESCE(SUM(CASE WHEN status IN ('PENDING', 'APPROVED', 'SETTLED') THEN 1 ELSE 0 END), 0) as eligible_count,
+            COALESCE(SUM(CASE WHEN status = 'BLOCKED' THEN 1 ELSE 0 END), 0) as blocked_count,
+            COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0) as pending_count,
+            COALESCE(SUM(CASE WHEN status = 'SETTLED' THEN final_refund ELSE 0 END), 0) as refunds_processed_usd,
+            COALESCE(SUM(CASE WHEN status = 'SETTLED' THEN penalty_amount ELSE 0 END), 0) as penalties_usd,
+            COALESCE(SUM(CASE WHEN status = 'SETTLED' THEN total_profit_withdrawn ELSE 0 END), 0) as recovered_profit_usd
+          FROM staking_exit_requests
+        `)
+        .get() as Promise<any>,
+    ]);
 
-    const transactions = await db
-      .prepare(`
-        SELECT l.*, u.full_name as user_name, u.email as user_email
-        FROM wallets_ledger l
-        JOIN users u ON l.user_id = u.id
-        ORDER BY l.created_at DESC
-        LIMIT 300
-      `)
-      .all();
+    const [
+      monthlyStakingDrawAgg,
+      referralAgg,
+      milestoneAgg,
+      luckyDrawAgg,
+      jackpotTicketAgg,
+      depositAgg,
+    ] = await Promise.all([
+      db
+        .prepare("SELECT COALESCE(SUM(amount), 0) as draw_bonus_paid FROM wallets_ledger WHERE tx_type = 'STAKING_PAYOUT' AND description LIKE 'Monthly Staking Draw%'")
+        .get() as Promise<{ draw_bonus_paid: number }>,
+      db
+        .prepare(`
+          SELECT
+            COALESCE(SUM(CASE WHEN status = 'CREDITED_CLAIMABLE' THEN 1 ELSE 0 END), 0) as credited_count,
+            COALESCE(SUM(CASE WHEN status = 'CREDITED_CLAIMABLE' THEN bonus_amount ELSE 0 END), 0) as credited_usd,
+            COALESCE(SUM(CASE WHEN status = 'PENDING_DEPOSIT' THEN 1 ELSE 0 END), 0) as pending_count,
+            COALESCE(SUM(CASE WHEN status = 'PENDING_DEPOSIT' THEN bonus_amount ELSE 0 END), 0) as pending_usd
+          FROM referrals
+        `)
+        .get() as Promise<any>,
+      db
+        .prepare(`
+          SELECT
+            COUNT(*) as claimed_count,
+            COALESCE(SUM(bonus_amount), 0) as claimed_usd
+          FROM referral_milestone_claims
+        `)
+        .get() as Promise<any>,
+      db
+        .prepare(`
+          SELECT
+            COALESCE(SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END), 0) as completed_count,
+            COALESCE(SUM(CASE WHEN status = 'COMPLETED' THEN prize_pool ELSE 0 END), 0) as completed_prizes_usd,
+            COALESCE(SUM(CASE WHEN status = 'OPEN' THEN prize_pool ELSE 0 END), 0) as open_pool_usd
+          FROM lucky_draws
+        `)
+        .get() as Promise<any>,
+      // Jackpot ticket revenue for draws whose prizes are already booked as an
+      // expense (COMPLETED), so the retained house edge is matched against payouts.
+      db
+        .prepare(`
+          SELECT COALESCE(SUM(t.cost_usd), 0) as completed_ticket_revenue_usd
+          FROM jackpot_tickets t
+          JOIN lucky_draws d ON t.draw_id = d.id
+          WHERE d.status = 'COMPLETED'
+        `)
+        .get() as Promise<any>,
+      db
+        .prepare(`
+          SELECT
+            COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN 1 ELSE 0 END), 0) as approved_count,
+            COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN amount ELSE 0 END), 0) as approved_usd,
+            COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0) as pending_count,
+            COALESCE(SUM(CASE WHEN status = 'PENDING' THEN amount ELSE 0 END), 0) as pending_usd,
+            COALESCE(SUM(CASE WHEN status = 'REJECTED' THEN 1 ELSE 0 END), 0) as rejected_count
+          FROM deposit_requests
+        `)
+        .get() as Promise<any>,
+    ]);
 
-    const spotAgg = (await db
-      .prepare(`
-        SELECT
-          COUNT(*) as total_orders,
-          COALESCE(SUM(CASE WHEN status != 'CANCELLED' THEN amount_usd ELSE 0 END), 0) as total_volume_usd,
-          COALESCE(SUM(CASE WHEN fee_role = 'TAKER' AND status != 'CANCELLED' THEN fee_usd ELSE 0 END), 0) as taker_fee_usd,
-          COALESCE(SUM(CASE WHEN fee_role = 'TAKER' AND status != 'CANCELLED' THEN 1 ELSE 0 END), 0) as taker_orders_count,
-          COALESCE(SUM(CASE WHEN fee_role = 'MAKER' AND status = 'SETTLED' THEN fee_usd ELSE 0 END), 0) as maker_fee_usd,
-          COALESCE(SUM(CASE WHEN fee_role = 'MAKER' AND status = 'SETTLED' THEN 1 ELSE 0 END), 0) as maker_orders_count,
-          COALESCE(SUM(CASE WHEN is_liquidated = 1 THEN amount_usd ELSE 0 END), 0) as liquidation_usd,
-          COALESCE(SUM(CASE WHEN is_liquidated = 1 THEN 1 ELSE 0 END), 0) as liquidation_count,
-          COALESCE(SUM(CASE WHEN status = 'SETTLED' AND order_mode = 'POSITION' AND is_liquidated = 0 THEN pnl_usd ELSE 0 END), 0) as settled_position_trader_pnl,
-          COALESCE(SUM(CASE WHEN status = 'SETTLED' AND order_mode = 'POSITION' AND is_liquidated = 0 THEN 1 ELSE 0 END), 0) as settled_position_count,
-          COALESCE(SUM(CASE WHEN status = 'SETTLED' AND order_mode IN ('SPOT', 'LIMIT') THEN 1 ELSE 0 END), 0) as settled_spot_count,
-          COALESCE(SUM(CASE WHEN status = 'OPEN' THEN amount_usd ELSE 0 END), 0) as open_exposure_usd,
-          COALESCE(SUM(CASE WHEN status = 'OPEN' THEN 1 ELSE 0 END), 0) as open_count
-        FROM spot_trades
-      `)
-      .get()) as any;
-
-    const presaleAgg = (await db
-      .prepare(`
-        SELECT
-          COUNT(*) as total_tickets,
-          COALESCE(SUM(lots_count), 0) as total_lots,
-          COALESCE(SUM(principal_paid), 0) as total_principal_usd,
-          COALESCE(SUM(fee_paid), 0) as network_fees_usd,
-          COALESCE(SUM(CASE WHEN result = 'PENDING' THEN principal_paid ELSE 0 END), 0) as pending_principal_usd,
-          COALESCE(SUM(CASE WHEN result = 'PENDING' THEN 1 ELSE 0 END), 0) as pending_count,
-          COALESCE(SUM(CASE WHEN result = 'WIN' THEN 1 ELSE 0 END), 0) as win_count,
-          COALESCE(SUM(CASE WHEN result = 'WIN' THEN payout_amount ELSE 0 END), 0) as win_payouts_usd,
-          COALESCE(SUM(CASE WHEN result = 'WIN' THEN payout_amount - principal_paid ELSE 0 END), 0) as win_bonus_cost_usd,
-          COALESCE(SUM(CASE WHEN result = 'LOSS' THEN 1 ELSE 0 END), 0) as loss_count,
-          COALESCE(SUM(CASE WHEN result = 'LOSS' THEN payout_amount ELSE 0 END), 0) as loss_refunds_usd
-        FROM presale_tickets
-      `)
-      .get()) as any;
-
-    const stakingAgg = (await db
-      .prepare(`
-        SELECT
-          COUNT(*) as total_positions,
-          COALESCE(SUM(CASE WHEN status = 'ACTIVE' THEN 1 ELSE 0 END), 0) as active_count,
-          COALESCE(SUM(CASE WHEN status = 'ACTIVE' THEN principal_amount ELSE 0 END), 0) as active_principal_usd,
-          COALESCE(SUM(CASE WHEN status IN ('MATURED', 'COMPLETED') THEN 1 ELSE 0 END), 0) as completed_count,
-          COALESCE(SUM(CASE WHEN status IN ('MATURED', 'COMPLETED') THEN principal_amount ELSE 0 END), 0) as completed_principal_usd,
-          COALESCE(SUM(CASE WHEN status IN ('EXIT_SETTLED', 'EMERGENCY_WITHDRAWN') THEN 1 ELSE 0 END), 0) as emergency_count,
-          COALESCE(SUM(CASE WHEN status IN ('EXIT_SETTLED', 'EMERGENCY_WITHDRAWN') THEN principal_amount ELSE 0 END), 0) as emergency_principal_usd,
-          COALESCE(SUM(CASE WHEN status IN ('EXIT_SETTLED', 'EMERGENCY_WITHDRAWN') THEN penalty_amount ELSE 0 END), 0) as emergency_penalties_usd,
-          COALESCE(SUM(CASE WHEN status = 'EXIT_REQUESTED' THEN 1 ELSE 0 END), 0) as exit_requested_count,
-          COALESCE(SUM(total_profit_paid), 0) as total_roi_paid_usd,
-          COALESCE(SUM(total_profit_withdrawn), 0) as total_profit_withdrawn_usd,
-          COALESCE(SUM(principal_amount), 0) as total_principal_usd
-        FROM staking_positions
-      `)
-      .get()) as any;
-
-    const exitAgg = (await db
-      .prepare(`
-        SELECT
-          COUNT(*) as total_requests,
-          COALESCE(SUM(CASE WHEN status IN ('PENDING', 'APPROVED', 'SETTLED') THEN 1 ELSE 0 END), 0) as eligible_count,
-          COALESCE(SUM(CASE WHEN status = 'BLOCKED' THEN 1 ELSE 0 END), 0) as blocked_count,
-          COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0) as pending_count,
-          COALESCE(SUM(CASE WHEN status = 'SETTLED' THEN final_refund ELSE 0 END), 0) as refunds_processed_usd,
-          COALESCE(SUM(CASE WHEN status = 'SETTLED' THEN penalty_amount ELSE 0 END), 0) as penalties_usd,
-          COALESCE(SUM(CASE WHEN status = 'SETTLED' THEN total_profit_withdrawn ELSE 0 END), 0) as recovered_profit_usd
-        FROM staking_exit_requests
-      `)
-      .get()) as any;
-
-    const monthlyStakingDrawAgg = (await db
-      .prepare("SELECT COALESCE(SUM(amount), 0) as draw_bonus_paid FROM wallets_ledger WHERE tx_type = 'STAKING_PAYOUT' AND description LIKE 'Monthly Staking Draw%'")
-      .get()) as { draw_bonus_paid: number };
-
-    const referralAgg = (await db
-      .prepare(`
-        SELECT
-          COALESCE(SUM(CASE WHEN status = 'CREDITED_CLAIMABLE' THEN 1 ELSE 0 END), 0) as credited_count,
-          COALESCE(SUM(CASE WHEN status = 'CREDITED_CLAIMABLE' THEN bonus_amount ELSE 0 END), 0) as credited_usd,
-          COALESCE(SUM(CASE WHEN status = 'PENDING_DEPOSIT' THEN 1 ELSE 0 END), 0) as pending_count,
-          COALESCE(SUM(CASE WHEN status = 'PENDING_DEPOSIT' THEN bonus_amount ELSE 0 END), 0) as pending_usd
-        FROM referrals
-      `)
-      .get()) as any;
-
-    const milestoneAgg = (await db
-      .prepare(`
-        SELECT
-          COUNT(*) as claimed_count,
-          COALESCE(SUM(bonus_amount), 0) as claimed_usd
-        FROM referral_milestone_claims
-      `)
-      .get()) as any;
-
-    const luckyDrawAgg = (await db
-      .prepare(`
-        SELECT
-          COALESCE(SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END), 0) as completed_count,
-          COALESCE(SUM(CASE WHEN status = 'COMPLETED' THEN prize_pool ELSE 0 END), 0) as completed_prizes_usd,
-          COALESCE(SUM(CASE WHEN status = 'OPEN' THEN prize_pool ELSE 0 END), 0) as open_pool_usd
-        FROM lucky_draws
-      `)
-      .get()) as any;
-
-    // Jackpot ticket revenue for draws whose prizes are already booked as an
-    // expense (COMPLETED), so the retained house edge is matched against payouts.
-    const jackpotTicketAgg = (await db
-      .prepare(`
-        SELECT COALESCE(SUM(t.cost_usd), 0) as completed_ticket_revenue_usd
-        FROM jackpot_tickets t
-        JOIN lucky_draws d ON t.draw_id = d.id
-        WHERE d.status = 'COMPLETED'
-      `)
-      .get()) as any;
-
-    const depositAgg = (await db
-      .prepare(`
-        SELECT
-          COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN 1 ELSE 0 END), 0) as approved_count,
-          COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN amount ELSE 0 END), 0) as approved_usd,
-          COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0) as pending_count,
-          COALESCE(SUM(CASE WHEN status = 'PENDING' THEN amount ELSE 0 END), 0) as pending_usd,
-          COALESCE(SUM(CASE WHEN status = 'REJECTED' THEN 1 ELSE 0 END), 0) as rejected_count
-        FROM deposit_requests
-      `)
-      .get()) as any;
-
-    const withdrawAgg = (await db
-      .prepare(`
-        SELECT
-          COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN 1 ELSE 0 END), 0) as approved_count,
-          COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN amount ELSE 0 END), 0) as approved_usd,
-          COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN fee_usd ELSE 0 END), 0) as approved_fees_usd,
-          COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0) as pending_count,
-          COALESCE(SUM(CASE WHEN status = 'PENDING' THEN amount ELSE 0 END), 0) as pending_usd,
-          COALESCE(SUM(CASE WHEN status = 'REJECTED' THEN 1 ELSE 0 END), 0) as rejected_count
-        FROM withdraw_requests
-      `)
-      .get()) as any;
-
-    const p2pAgg = (await db
-      .prepare(`
-        SELECT
-          COALESCE(SUM(CASE WHEN status IN ('COMPLETED', 'RESOLVED_BUYER', 'RESOLVED_SELLER') THEN 1 ELSE 0 END), 0) as settled_count,
-          COALESCE(SUM(CASE WHEN status IN ('COMPLETED', 'RESOLVED_BUYER', 'RESOLVED_SELLER') THEN amount_vusd ELSE 0 END), 0) as settled_vusd,
-          COALESCE(SUM(CASE WHEN status IN ('COMPLETED', 'RESOLVED_BUYER') THEN fee_usd ELSE 0 END), 0) as p2p_fees_usd,
-          COALESCE(SUM(CASE WHEN status IN ('ESCROW_LOCKED', 'PAID') THEN 1 ELSE 0 END), 0) as escrow_count,
-          COALESCE(SUM(CASE WHEN status IN ('ESCROW_LOCKED', 'PAID') THEN amount_vusd ELSE 0 END), 0) as escrow_vusd,
-          COALESCE(SUM(CASE WHEN status = 'DISPUTED' THEN 1 ELSE 0 END), 0) as disputed_count
-        FROM p2p_orders
-      `)
-      .get()) as any;
-
-    const sendFeeAgg = (await db
-      .prepare("SELECT COALESCE(SUM(ABS(amount)), 0) as send_fees_usd FROM wallets_ledger WHERE tx_type = 'SEND_FEE'")
-      .get()) as { send_fees_usd: number };
-
-    const userLiabilities = (await db
-      .prepare(`
-        SELECT
-          COALESCE(SUM(main_balance), 0) as main_usd,
-          COALESCE(SUM(claimable_balance), 0) as claimable_usd,
-          COALESCE(SUM(locked_balance), 0) as locked_usd,
-          COALESCE(SUM(profit_balance), 0) as profit_usd
-        FROM users
-        WHERE role = 'USER'
-      `)
-      .get()) as any;
+    const [
+      withdrawAgg,
+      p2pAgg,
+      sendFeeAgg,
+      userLiabilities,
+      supportUnreadRow,
+      kycSubmissions,
+      auditLogs,
+      stakingExitRequests,
+      marketsSnapshot,
+      platformSettings,
+    ] = await Promise.all([
+      db
+        .prepare(`
+          SELECT
+            COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN 1 ELSE 0 END), 0) as approved_count,
+            COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN amount ELSE 0 END), 0) as approved_usd,
+            COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN fee_usd ELSE 0 END), 0) as approved_fees_usd,
+            COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0) as pending_count,
+            COALESCE(SUM(CASE WHEN status = 'PENDING' THEN amount ELSE 0 END), 0) as pending_usd,
+            COALESCE(SUM(CASE WHEN status = 'REJECTED' THEN 1 ELSE 0 END), 0) as rejected_count
+          FROM withdraw_requests
+        `)
+        .get() as Promise<any>,
+      db
+        .prepare(`
+          SELECT
+            COALESCE(SUM(CASE WHEN status IN ('COMPLETED', 'RESOLVED_BUYER', 'RESOLVED_SELLER') THEN 1 ELSE 0 END), 0) as settled_count,
+            COALESCE(SUM(CASE WHEN status IN ('COMPLETED', 'RESOLVED_BUYER', 'RESOLVED_SELLER') THEN amount_vusd ELSE 0 END), 0) as settled_vusd,
+            COALESCE(SUM(CASE WHEN status IN ('COMPLETED', 'RESOLVED_BUYER') THEN fee_usd ELSE 0 END), 0) as p2p_fees_usd,
+            COALESCE(SUM(CASE WHEN status IN ('ESCROW_LOCKED', 'PAID') THEN 1 ELSE 0 END), 0) as escrow_count,
+            COALESCE(SUM(CASE WHEN status IN ('ESCROW_LOCKED', 'PAID') THEN amount_vusd ELSE 0 END), 0) as escrow_vusd,
+            COALESCE(SUM(CASE WHEN status = 'DISPUTED' THEN 1 ELSE 0 END), 0) as disputed_count
+          FROM p2p_orders
+        `)
+        .get() as Promise<any>,
+      db
+        .prepare("SELECT COALESCE(SUM(ABS(amount)), 0) as send_fees_usd FROM wallets_ledger WHERE tx_type = 'SEND_FEE'")
+        .get() as Promise<{ send_fees_usd: number }>,
+      db
+        .prepare(`
+          SELECT
+            COALESCE(SUM(main_balance), 0) as main_usd,
+            COALESCE(SUM(claimable_balance), 0) as claimable_usd,
+            COALESCE(SUM(locked_balance), 0) as locked_usd,
+            COALESCE(SUM(profit_balance), 0) as profit_usd
+          FROM users
+          WHERE role = 'USER'
+        `)
+        .get() as Promise<any>,
+      db
+        .prepare('SELECT COALESCE(SUM(admin_unread), 0) as cnt FROM support_threads')
+        .get() as Promise<{ cnt?: number } | undefined>,
+      db
+        .prepare(`
+          SELECT k.*, u.full_name as user_name, u.email as user_email, u.uid as user_uid
+          FROM kyc_submissions k
+          JOIN users u ON k.user_id = u.id
+          ORDER BY CASE WHEN k.status = 'PENDING' THEN 0 ELSE 1 END, k.created_at DESC
+        `)
+        .all(),
+      db
+        .prepare('SELECT * FROM admin_audit_logs ORDER BY created_at DESC LIMIT 200')
+        .all(),
+      db
+        .prepare(`
+          SELECT r.*, u.full_name as user_name, u.email as user_email
+          FROM staking_exit_requests r
+          JOIN users u ON r.user_id = u.id
+          ORDER BY CASE WHEN r.status = 'PENDING' THEN 0 ELSE 1 END, r.requested_at DESC
+          LIMIT 300
+        `)
+        .all(),
+      getMarketSnapshot(),
+      getPlatformSettings(),
+    ]);
 
     const spotTakerFeeUsd = Number(spotAgg.taker_fee_usd || 0);
     const spotMakerFeeUsd = Number(spotAgg.maker_fee_usd || 0);
@@ -7887,40 +7944,13 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       },
     };
 
-    const supportUnreadRow = (await db
-      .prepare('SELECT COALESCE(SUM(admin_unread), 0) as cnt FROM support_threads')
-      .get()) as { cnt?: number } | undefined;
-
-    const kycSubmissions = await db
-      .prepare(`
-        SELECT k.*, u.full_name as user_name, u.email as user_email, u.uid as user_uid
-        FROM kyc_submissions k
-        JOIN users u ON k.user_id = u.id
-        ORDER BY CASE WHEN k.status = 'PENDING' THEN 0 ELSE 1 END, k.created_at DESC
-      `)
-      .all();
-
-    const auditLogs = await db
-      .prepare('SELECT * FROM admin_audit_logs ORDER BY created_at DESC LIMIT 200')
-      .all();
-
-    const stakingExitRequests = await db
-      .prepare(`
-        SELECT r.*, u.full_name as user_name, u.email as user_email
-        FROM staking_exit_requests r
-        JOIN users u ON r.user_id = u.id
-        ORDER BY CASE WHEN r.status = 'PENDING' THEN 0 ELSE 1 END, r.requested_at DESC
-        LIMIT 300
-      `)
-      .all();
-
     res.json({
       users,
       deposits,
       withdrawals,
       p2pOffers,
       p2pOrders,
-      markets: await getMarketSnapshot(),
+      markets: marketsSnapshot,
       trades,
       spotHoldings,
       staking,
@@ -7933,7 +7963,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
       transactions,
       kycSubmissions,
       auditLogs,
-      platformSettings: await getPlatformSettings(),
+      platformSettings,
       projectSummary,
       supportUnreadCount: Number(supportUnreadRow?.cnt || 0),
     });

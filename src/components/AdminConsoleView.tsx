@@ -79,6 +79,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   const [data, setData] = useState<AdminOverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [previewImg, setPreviewImg] = useState<string | null>(null);
   const [chatTargetUserId, setChatTargetUserId] = useState<string | null>(null);
@@ -168,11 +169,15 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   const [txTypeFilter, setTxTypeFilter] = useState('ALL');
 
   const loadOverview = async (silent = false) => {
-    if (!silent) setRefreshing(true);
+    if (!silent) {
+      setRefreshing(true);
+      setLoadError(null);
+    }
     try {
       const res = await apiFetch<AdminOverviewData>('/api/admin/overview');
       setData(res);
-      if (res.users && res.users.length > 0) {
+      setLoadError(null);
+      if (Array.isArray(res.users) && res.users.length > 0) {
         const nonAdminUsers = res.users.filter((u) => u.role !== 'ADMIN');
         const pool = nonAdminUsers.length > 0 ? nonAdminUsers : res.users;
         setSendFromId((prev) => (prev && res.users.some((u) => u.id === prev) ? prev : pool[0]?.id || ''));
@@ -181,7 +186,9 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
       if (typeof res.supportUnreadCount === 'number') {
         setLiveSupportUnread(res.supportUnreadCount);
       }
-      const openDraw = res.luckyDraws.find((d) => d.status === 'OPEN');
+      const openDraw = Array.isArray(res.luckyDraws)
+        ? res.luckyDraws.find((d) => d.status === 'OPEN')
+        : undefined;
       if (openDraw) {
         setPoolInput(String(openDraw.prize_pool));
         setQuarterInput(openDraw.quarter_label);
@@ -195,6 +202,12 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
           }
         }
       }
+    } catch (err: any) {
+      const msg = err?.message || 'Failed to load Admin Console data. Please try again.';
+      setLoadError(msg);
+      if (silent) {
+        setNotice({ type: 'err', text: msg });
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -202,7 +215,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   };
 
   useEffect(() => {
-    loadOverview().catch(() => {});
+    void loadOverview();
   }, []);
 
   const runAction = async (fn: () => Promise<string>) => {
@@ -679,6 +692,29 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
         <div className="h-9 w-72 bg-[#171717] rounded-lg animate-pulse" />
         <div className="h-28 border border-[#262626] rounded-xl bg-[#0a0a0a] animate-pulse" />
         <div className="h-80 border border-[#262626] rounded-xl bg-[#0a0a0a] animate-pulse" />
+      </div>
+    );
+  }
+
+  if (!data && loadError) {
+    return (
+      <div className="rounded-xl border border-[#ef4444]/30 bg-[#0d111a] p-6 max-w-lg mx-auto mt-8 text-center space-y-4">
+        <div className="space-y-1.5">
+          <h2 className="text-base font-bold text-[#f8fafc]">Unable to Load Admin Console</h2>
+          <p className="text-xs text-[#94a3b8] break-words">{loadError}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setLoading(true);
+            void loadOverview();
+          }}
+          disabled={refreshing}
+          className="inline-flex items-center justify-center gap-2 min-h-[40px] px-5 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-xs font-bold transition-colors"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+          <span>{refreshing ? 'Retrying...' : 'Retry'}</span>
+        </button>
       </div>
     );
   }
