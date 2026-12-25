@@ -2664,17 +2664,17 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         </div>
       )}
 
-      {/* Two-column compact payout terminal — equal width & height */}
+      {/* Two-column payout terminal — equal width & height, full container fill */}
       <div
         id="desktop-funding-terminal"
-        className={view === 'WALLET' ? 'hidden' : 'hidden lg:grid lg:grid-cols-2 gap-3.5 items-stretch max-w-[1180px] mx-auto'}
+        className={view === 'WALLET' ? 'hidden' : 'hidden lg:grid lg:grid-cols-2 gap-5 items-stretch w-full'}
       >
         {/* Left column: Deposit / Withdraw / Send box */}
-        <section className="h-full flex flex-col border border-[#1e293b] rounded-lg bg-[#0d111a] overflow-hidden">
-          <div className="flex items-center justify-between px-3.5 py-2.5 min-h-[52px] border-b border-[#1e293b] bg-[#0a0f18] gap-2 shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0">
+        <section className="h-full flex flex-col border border-[#1e293b] rounded-xl bg-[#0d111a] overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3.5 min-h-[60px] border-b border-[#1e293b] bg-[#0a0f18] gap-3 shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
               <span
-                className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 border ${
+                className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
                   activeTab === 'DEPOSIT'
                     ? 'bg-[#3FE397]/15 border-[#3FE397]/40 text-[#3FE397]'
                     : activeTab === 'WITHDRAW'
@@ -2691,14 +2691,14 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 )}
               </span>
               <div className="min-w-0">
-                <div className="text-sm font-bold text-[#f8fafc] leading-tight truncate">
+                <div className="text-base font-bold text-[#f8fafc] leading-tight truncate">
                   {activeTab === 'DEPOSIT'
                     ? 'Deposit USDT'
                     : activeTab === 'WITHDRAW'
                       ? 'Withdraw USDT'
                       : 'Send USDT'}
                 </div>
-                <div className="text-[10px] text-[#94a3b8] leading-tight truncate">
+                <div className="text-xs text-[#94a3b8] leading-tight truncate mt-0.5">
                   {activeTab === 'DEPOSIT'
                     ? 'Zero platform fee · Fast credit'
                     : activeTab === 'WITHDRAW'
@@ -2709,7 +2709,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             </div>
 
             <div
-              className="inline-flex items-center gap-0.5 p-0.5 bg-[#000000] border border-[#1e293b] rounded-md shrink-0"
+              className="inline-flex items-center gap-1 p-1 bg-[#000000] border border-[#1e293b] rounded-lg shrink-0"
               role="tablist"
               aria-label="Funding Operation"
             >
@@ -2718,14 +2718,14 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 role="tab"
                 aria-selected={activeTab === 'DEPOSIT'}
                 onClick={() => switchMode('DEPOSIT')}
-                className={`px-2.5 py-1 text-[11px] font-semibold rounded transition-colors flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   activeTab === 'DEPOSIT'
                     ? 'bg-[#111827] text-[#f8fafc] border border-[#1e293b]'
                     : 'text-[#94a3b8] hover:text-[#f8fafc] border border-transparent'
                 }`}
               >
                 <ArrowDownLeft
-                  className={`w-3 h-3 ${
+                  className={`w-3.5 h-3.5 ${
                     activeTab === 'DEPOSIT' ? 'text-[#3FE397]' : 'text-[#94a3b8]'
                   }`}
                 />
@@ -2737,14 +2737,14 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 role="tab"
                 aria-selected={activeTab === 'WITHDRAW'}
                 onClick={() => switchMode('WITHDRAW')}
-                className={`px-2.5 py-1 text-[11px] font-semibold rounded transition-colors flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   activeTab === 'WITHDRAW'
                     ? 'bg-[#111827] text-[#f8fafc] border border-[#1e293b]'
                     : 'text-[#94a3b8] hover:text-[#f8fafc] border border-transparent'
                 }`}
               >
                 <ArrowUpRight
-                  className={`w-3 h-3 ${
+                  className={`w-3.5 h-3.5 ${
                     activeTab === 'WITHDRAW' ? 'text-[#ef4444]' : 'text-[#94a3b8]'
                   }`}
                 />
@@ -2756,14 +2756,14 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 role="tab"
                 aria-selected={activeTab === 'SEND'}
                 onClick={() => switchMode('SEND')}
-                className={`px-2.5 py-1 text-[11px] font-semibold rounded transition-colors flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   activeTab === 'SEND'
                     ? 'bg-[#111827] text-[#f8fafc] border border-[#1e293b]'
                     : 'text-[#94a3b8] hover:text-[#f8fafc] border border-transparent'
                 }`}
               >
                 <Send
-                  className={`w-3 h-3 ${
+                  className={`w-3.5 h-3.5 ${
                     activeTab === 'SEND' ? 'text-[#F0B90B]' : 'text-[#94a3b8]'
                   }`}
                 />
@@ -2774,19 +2774,19 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
           {activeTab === 'DEPOSIT' ? (
             <form onSubmit={submitDeposit} className="flex-1 flex flex-col justify-between">
-              <div className="p-3.5 space-y-2.5">
+              <div className="p-5 space-y-4">
                 {/* 1. Transfer Channel — compact horizontal cards */}
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f8fafc]">
-                      <span className="w-4 h-4 rounded-full bg-[#F0B90B] text-[#000000] text-[10px] font-bold flex items-center justify-center shrink-0">
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#f8fafc]">
+                      <span className="w-5 h-5 rounded-full bg-[#F0B90B] text-[#000000] text-[11px] font-bold flex items-center justify-center shrink-0">
                         1
                       </span>
                       Transfer Channel
                     </span>
-                    <span className="text-[10px] text-[#3FE397] font-medium">Recommended: Binance Pay</span>
+                    <span className="text-xs text-[#3FE397] font-medium">Recommended: Binance Pay</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-3">
                     {(['Binance', 'Bybit'] as const).map((gw) => {
                       const active = depGateway === gw;
                       return (
@@ -2797,24 +2797,24 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             setDepGateway(gw);
                             setCopiedOfficeId(false);
                           }}
-                          className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[#0a0f18] transition-colors text-left ${
+                          className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg bg-[#0a0f18] transition-colors text-left ${
                             active
                               ? 'border border-[#F0B90B] bg-[#F0B90B]/[0.06]'
                               : 'border border-[#1e293b] hover:border-[#F0B90B]/50'
                           }`}
                         >
-                          <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             <GatewayLogo gateway={gw} size="sm" showText={false} />
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-[#f8fafc] leading-tight truncate">
+                              <div className="text-sm font-semibold text-[#f8fafc] leading-tight truncate">
                                 {gw === 'Binance' ? 'Binance Pay' : 'Bybit Internal'}
                               </div>
-                              <div className="text-[10px] text-[#94a3b8] leading-tight truncate">
+                              <div className="text-xs text-[#94a3b8] leading-tight truncate mt-0.5">
                                 {gw === 'Binance' ? 'Instant UID credit' : 'Internal UID'}
                               </div>
                             </div>
                           </div>
-                          <span className="px-1.5 py-0.5 rounded bg-[#3FE397]/15 text-[#3FE397] text-[10px] font-medium shrink-0">
+                          <span className="px-2 py-0.5 rounded bg-[#3FE397]/15 text-[#3FE397] text-[11px] font-semibold shrink-0">
                             0 Fee
                           </span>
                         </button>
@@ -2824,15 +2824,15 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 </div>
 
                 {/* 2. Official Admin UID — compact single bar */}
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f8fafc]">
-                      <span className="w-4 h-4 rounded-full bg-[#1e293b] text-[#F0B90B] text-[10px] font-bold flex items-center justify-center shrink-0">
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#f8fafc]">
+                      <span className="w-5 h-5 rounded-full bg-[#1e293b] text-[#F0B90B] text-[11px] font-bold flex items-center justify-center shrink-0">
                         2
                       </span>
                       {activeDepInfo.officeLabel}
                     </span>
-                    <span className="inline-flex items-center gap-2 text-[10px] text-[#94a3b8]">
+                    <span className="inline-flex items-center gap-2 text-xs text-[#94a3b8]">
                       <span>Nepefy Vault</span>
                       <span className="inline-flex items-center gap-1 text-[#3FE397]">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#3FE397]" />
@@ -2840,28 +2840,28 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       </span>
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2.5 bg-[#0a0f18] border border-[#1e293b] rounded-lg px-3 py-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="font-mono-tabular text-sm font-bold text-[#f8fafc] tracking-wide truncate">
+                  <div className="flex items-center justify-between gap-3 bg-[#0a0f18] border border-[#1e293b] rounded-lg px-4 py-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="font-mono-tabular text-base font-bold text-[#f8fafc] tracking-wide truncate">
                         {activeDepInfo.officeId}
                       </span>
-                      <span className="hidden xl:inline-block text-[10px] text-[#64748b] truncate">
+                      <span className="hidden xl:inline-block text-xs text-[#64748b] truncate">
                         · {activeDepInfo.eta}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleCopyOfficeId(activeDepInfo.officeId)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-[11px] font-bold transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
                     >
                       {copiedOfficeId ? (
                         <>
-                          <Check className="w-3 h-3" />
+                          <Check className="w-3.5 h-3.5" />
                           <span>Copied</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3 h-3" />
+                          <Copy className="w-3.5 h-3.5" />
                           <span>Copy ID</span>
                         </>
                       )}
@@ -2870,21 +2870,21 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 </div>
 
                 {/* 3. Amount & Proof — elevated prominently */}
-                <div className="pt-2.5 border-t border-[#1e293b]/80 space-y-2">
+                <div className="pt-3.5 border-t border-[#1e293b]/80 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f8fafc]">
-                      <span className="w-4 h-4 rounded-full bg-[#1e293b] text-[#F0B90B] text-[10px] font-bold flex items-center justify-center shrink-0">
+                    <label className="inline-flex items-center gap-2 text-sm font-semibold text-[#f8fafc]">
+                      <span className="w-5 h-5 rounded-full bg-[#1e293b] text-[#F0B90B] text-[11px] font-bold flex items-center justify-center shrink-0">
                         3
                       </span>
                       Amount &amp; Proof
                     </label>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       {DEPOSIT_PRESETS.map((preset) => (
                         <button
                           key={preset}
                           type="button"
                           onClick={() => setDepAmount(String(preset))}
-                          className={`px-2 py-0.5 text-[11px] font-mono-tabular font-semibold rounded border transition-colors ${
+                          className={`px-2.5 py-1 text-xs font-mono-tabular font-semibold rounded-md border transition-colors ${
                             Number(depAmount) === preset
                               ? 'border-[#F0B90B] bg-[#F0B90B] text-[#000000]'
                               : 'border-[#1e293b] bg-[#111827] text-[#cbd5e1] hover:text-[#f8fafc]'
@@ -2905,26 +2905,26 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       required
                       value={depAmount}
                       onChange={(e) => setDepAmount(e.target.value)}
-                      className="w-full h-10 pl-3.5 pr-20 text-base font-bold font-mono-tabular text-[#f8fafc] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                      className="w-full h-12 pl-4 pr-24 text-lg font-bold font-mono-tabular text-[#f8fafc] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                     />
-                    <span className="absolute right-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#94a3b8] pointer-events-none">
+                    <span className="absolute right-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#94a3b8] pointer-events-none">
                       <CryptoIcon symbol="USDT" size="sm" />
                       USDT
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#94a3b8] font-mono-tabular">
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#94a3b8] font-mono-tabular">
                     <span>Min: ${formatUsd(minDepositUsd)} USDT</span>
                     <span>Max: ${formatUsd(maxDepositUsd)} USDT</span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
-                    <div className="space-y-1">
-                      <label className="block text-[10px] font-medium text-[#94a3b8]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-medium text-[#94a3b8]">
                         {activeDepInfo.trxLabel}
                       </label>
                       <div className="relative flex items-center">
-                        <span className="material-symbols-outlined text-[15px] text-[#94a3b8] absolute left-2.5 pointer-events-none">
+                        <span className="material-symbols-outlined text-[16px] text-[#94a3b8] absolute left-3 pointer-events-none">
                           tag
                         </span>
                         <input
@@ -2933,25 +2933,25 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           value={depTrxId}
                           onChange={(e) => setDepTrxId(e.target.value)}
                           placeholder={activeDepInfo.trxPlaceholder}
-                          className="w-full h-9 pl-8 pr-2.5 text-xs font-mono-tabular text-[#f8fafc] placeholder:text-[#64748b] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                          className="w-full h-11 pl-9 pr-3 text-sm font-mono-tabular text-[#f8fafc] placeholder:text-[#64748b] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                         />
                       </div>
                     </div>
 
-                    <div className="space-y-1">
-                      <label className="block text-[10px] font-medium text-[#94a3b8]">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-medium text-[#94a3b8]">
                         Receipt Proof (PNG / JPG)
                       </label>
                       <label
-                        className={`h-9 px-2.5 flex items-center justify-between border border-dashed rounded-lg cursor-pointer transition-colors ${
+                        className={`h-11 px-3 flex items-center justify-between border border-dashed rounded-lg cursor-pointer transition-colors ${
                           depScreenshot
                             ? 'border-[#3FE397]/60 bg-[#3FE397]/[0.06]'
                             : 'border-[#4A4D55] bg-[#111827] hover:border-[#F0B90B]'
                         }`}
                       >
-                        <span className="inline-flex items-center gap-1.5 text-xs text-[#cbd5e1] truncate">
+                        <span className="inline-flex items-center gap-2 text-sm text-[#cbd5e1] truncate">
                           <span
-                            className={`material-symbols-outlined text-[15px] ${
+                            className={`material-symbols-outlined text-[16px] ${
                               depScreenshot ? 'text-[#3FE397]' : 'text-[#F0B90B]'
                             }`}
                           >
@@ -2961,7 +2961,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             {depScreenshot ? 'Proof Attached' : 'Upload Screenshot'}
                           </span>
                         </span>
-                        <span className="text-[10px] text-[#64748b] shrink-0 ml-1.5">Max 2MB</span>
+                        <span className="text-[11px] text-[#64748b] shrink-0 ml-2">Max 2MB</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -2974,17 +2974,17 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 </div>
 
                 {depScreenshot && (
-                  <div className="flex items-center justify-between gap-2 border border-[#1e293b] rounded-lg px-2.5 py-1.5 bg-[#111827]">
-                    <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center justify-between gap-2 border border-[#1e293b] rounded-lg px-3 py-2 bg-[#111827]">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <img
                         src={depScreenshot}
                         alt="Uploaded deposit receipt"
-                        className="h-7 w-10 object-cover rounded border border-[#1e293b] bg-[#000000] shrink-0"
+                        className="h-8 w-12 object-cover rounded border border-[#1e293b] bg-[#000000] shrink-0"
                       />
                       <button
                         type="button"
                         onClick={() => setPreviewImage(depScreenshot)}
-                        className="text-[11px] font-medium text-[#F0B90B] hover:underline truncate"
+                        className="text-xs font-medium text-[#F0B90B] hover:underline truncate"
                       >
                         Preview Receipt
                       </button>
@@ -2992,7 +2992,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setDepScreenshot('')}
-                      className="text-[11px] font-medium text-[#94a3b8] hover:text-[#ef4444]"
+                      className="text-xs font-medium text-[#94a3b8] hover:text-[#ef4444]"
                     >
                       Remove
                     </button>
@@ -3001,11 +3001,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </div>
 
               {/* Action Footer */}
-              <div className="px-3.5 py-3 bg-[#0a0f18] border-t border-[#1e293b] space-y-2">
+              <div className="px-5 py-4 bg-[#0a0f18] border-t border-[#1e293b] space-y-2.5">
                 <button
                   type="submit"
                   disabled={depBusy}
-                  className="w-full h-10 inline-flex items-center justify-center gap-2 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-sm font-bold rounded-lg transition-colors"
+                  className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-[15px] font-bold rounded-lg transition-colors"
                 >
                   <span>
                     {depBusy
@@ -3014,17 +3014,17 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </span>
                   {!depBusy && <ArrowUpRight className="w-4 h-4" />}
                 </button>
-                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px] text-[#94a3b8]">
-                  <span className="inline-flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3 text-[#3FE397]" />
+                <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-[#94a3b8]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#3FE397]" />
                     {user.two_fa_enabled ? 'Authenticator 2FA' : 'Account Password'}
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[13px] text-[#F0B90B]">lock</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[14px] text-[#F0B90B]">lock</span>
                     Escrow Custody
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-[#3FE397]" />
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#3FE397]" />
                     24/7 Verification
                   </span>
                 </div>
@@ -3032,19 +3032,19 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             </form>
           ) : activeTab === 'WITHDRAW' ? (
             true ? (
-              <div className="p-6 space-y-4">
-                <div className="rounded-xl border border-[#F0B90B]/30 bg-[#F0B90B]/10 p-4 space-y-2">
-                  <h3 className="text-sm font-bold text-[#F0B90B]">
+              <div className="p-6 space-y-5">
+                <div className="rounded-xl border border-[#F0B90B]/30 bg-[#F0B90B]/10 p-5 space-y-2.5">
+                  <h3 className="text-base font-bold text-[#F0B90B]">
                     Direct USDT Withdrawals Are Disabled
                   </h3>
-                  <p className="text-xs text-[#cbd5e1] leading-relaxed">
+                  <p className="text-sm text-[#cbd5e1] leading-relaxed">
                     All external fiat settlements on Nepefy are processed securely through the P2P Marketplace with escrow protection. Sell your USDT directly to verified buyers via bKash, Nagad, Rocket, or Bank Transfer.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onNavigateTab?.('p2p')}
-                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#F0B90B] text-[#000000] text-sm font-bold hover:bg-[#FFD87F] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-[#F0B90B] text-[#000000] text-sm font-bold hover:bg-[#FFD87F] transition-colors cursor-pointer"
                 >
                   <span>Go to P2P Trading</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -3186,10 +3186,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
           ) : (
             <form onSubmit={submitSend} autoComplete="off" className="flex-1 flex flex-col divide-y divide-[#1e293b]">
               {/* 1. Recipient */}
-              <div className="p-3.5 space-y-2">
+              <div className="p-5 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#f8fafc]">1. Recipient Email or ID</span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-[#3FE397]">
+                  <span className="text-sm font-semibold text-[#f8fafc]">1. Recipient Email or ID</span>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-[#3FE397]">
                     {matchedRecipient ? (
                       <>
                         <CheckCircle2 className="h-3.5 w-3.5" />
@@ -3218,16 +3218,16 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     onFocus={() => setRecipientFocused(true)}
                     onBlur={() => setRecipientFocused(false)}
                     placeholder="Enter recipient email or User ID"
-                    className={`w-full h-9 pl-3 text-xs font-mono-tabular text-[#f8fafc] placeholder:text-[#64748b] bg-[#111827] border rounded-lg focus:outline-none transition-colors [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden ${
+                    className={`w-full h-11 pl-3.5 text-sm font-mono-tabular text-[#f8fafc] placeholder:text-[#64748b] bg-[#111827] border rounded-lg focus:outline-none transition-colors [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden ${
                       matchedRecipient
-                        ? 'pr-9 border-[#3FE397] focus:border-[#3FE397]'
-                        : 'pr-3 border-[#1e293b] focus:border-[#F0B90B]'
+                        ? 'pr-10 border-[#3FE397] focus:border-[#3FE397]'
+                        : 'pr-3.5 border-[#1e293b] focus:border-[#F0B90B]'
                     }`}
                   />
                   {matchedRecipient && (
                     <CheckCircle2
                       aria-label="Recipient verified"
-                      className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#3FE397]"
+                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#3FE397]"
                     />
                   )}
                   {showRecipientSuggestions && (
@@ -3246,24 +3246,24 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             e.preventDefault();
                             selectRecipientSuggestion(suggestion);
                           }}
-                          className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-[#111827]"
+                          className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-[#111827]"
                         >
                           <span
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
                             style={{ backgroundColor: RECENT_AVATAR_COLORS[index % RECENT_AVATAR_COLORS.length] }}
                           >
                             {recentRecipientInitials(suggestion.full_name || suggestion.email)}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-xs leading-[16px] font-semibold text-[#f8fafc]">
+                            <span className="block truncate text-sm leading-tight font-semibold text-[#f8fafc]">
                               {suggestion.full_name || suggestion.email}
                             </span>
-                            <span className="block truncate text-[11px] leading-[14px] text-[#94a3b8]">
+                            <span className="block truncate text-xs leading-tight text-[#94a3b8] mt-0.5">
                               {suggestion.email}
                             </span>
                           </span>
                           {suggestion.uid && (
-                            <span className="shrink-0 font-mono-tabular text-[10px] tabular-nums text-[#94a3b8]">
+                            <span className="shrink-0 font-mono-tabular text-xs tabular-nums text-[#94a3b8]">
                               UID {suggestion.uid}
                             </span>
                           )}
@@ -3273,8 +3273,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   )}
                 </div>
                 {matchedRecipient && (
-                  <div className="flex items-center gap-2 rounded-lg border border-[#3FE397]/30 bg-[#3FE397]/10 px-2.5 py-1.5 text-[11px]">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#3FE397]" />
+                  <div className="flex items-center gap-2 rounded-lg border border-[#3FE397]/30 bg-[#3FE397]/10 px-3 py-2 text-xs">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#3FE397]" />
                     <div className="min-w-0 flex-1">
                       <span className="font-semibold text-[#f8fafc]">
                         {matchedRecipient.full_name || matchedRecipient.email}
@@ -3290,18 +3290,18 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </div>
 
               {/* 2. Amount */}
-              <div className="p-3.5 space-y-2">
+              <div className="p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[#f8fafc]">
+                  <label className="text-sm font-semibold text-[#f8fafc]">
                     2. Send Amount
                   </label>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     {SEND_PRESETS.map((preset) => (
                       <button
                         key={preset}
                         type="button"
                         onClick={() => setSendAmount(String(preset))}
-                        className={`px-2 py-0.5 text-[11px] font-mono-tabular font-semibold rounded border transition-colors ${
+                        className={`px-2.5 py-1 text-xs font-mono-tabular font-semibold rounded-md border transition-colors ${
                           Number(sendAmount) === preset
                             ? 'border-[#F0B90B] bg-[#F0B90B]/15 text-[#F0B90B]'
                             : 'border-[#1e293b] bg-[#111827] text-[#cbd5e1] hover:text-[#f8fafc]'
@@ -3313,7 +3313,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setSendAmount(String(maxSendable))}
-                      className="px-2 py-0.5 text-[11px] font-semibold text-[#F0B90B] bg-[#F0B90B]/12 hover:bg-[#F0B90B]/20 rounded transition-colors"
+                      className="px-2.5 py-1 text-xs font-semibold text-[#F0B90B] bg-[#F0B90B]/12 hover:bg-[#F0B90B]/20 rounded-md transition-colors"
                     >
                       Max
                     </button>
@@ -3321,7 +3321,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 </div>
 
                 <div className="relative flex items-center">
-                  <span className="absolute left-3 text-sm font-bold font-mono-tabular text-[#94a3b8] pointer-events-none">
+                  <span className="absolute left-3.5 text-base font-bold font-mono-tabular text-[#94a3b8] pointer-events-none">
                     $
                   </span>
                   <input
@@ -3331,14 +3331,14 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     required
                     value={sendAmount}
                     onChange={(e) => setSendAmount(e.target.value)}
-                    className="w-full h-10 pl-7 pr-14 text-base font-bold font-mono-tabular text-[#f8fafc] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                    className="w-full h-12 pl-8 pr-16 text-lg font-bold font-mono-tabular text-[#f8fafc] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                   />
-                  <span className="absolute right-3 text-[11px] font-semibold text-[#94a3b8] pointer-events-none">
+                  <span className="absolute right-3.5 text-xs font-semibold text-[#94a3b8] pointer-events-none">
                     USDT
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#94a3b8]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#94a3b8]">
                   <span className="font-mono-tabular">Flat fee: ${formatUsd(sendFeeUsd)} USDT</span>
                   {displayCurrency !== 'USD' && parsedSendAmount > 0 && (
                     <span className="font-mono-tabular text-[#F0B90B] font-semibold">
@@ -3350,8 +3350,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </div>
 
               {/* 3. Note */}
-              <div className="p-3.5 space-y-1.5">
-                <label className="block text-xs font-semibold text-[#f8fafc]">
+              <div className="p-5 space-y-2">
+                <label className="block text-sm font-semibold text-[#f8fafc]">
                   3. Reference Note (Optional)
                 </label>
                 <input
@@ -3359,24 +3359,24 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   value={sendNote}
                   onChange={(e) => setSendNote(e.target.value)}
                   placeholder="Invoice or desk settlement"
-                  className="w-full h-9 px-3 text-xs text-[#f8fafc] placeholder:text-[#64748b] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                  className="w-full h-11 px-3.5 text-sm text-[#f8fafc] placeholder:text-[#64748b] bg-[#111827] border border-[#1e293b] rounded-lg focus:outline-none focus:border-[#F0B90B]"
                 />
               </div>
 
               {/* Action Footer */}
-              <div className="mt-auto px-3.5 py-3 bg-[#0a0f18] space-y-2">
+              <div className="mt-auto px-5 py-4 bg-[#0a0f18] space-y-2.5">
                 <button
                   type="submit"
                   disabled={sendBusy}
-                  className="w-full h-10 inline-flex items-center justify-center gap-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-75 disabled:cursor-wait text-[#000000] text-sm font-bold rounded-lg transition-colors"
+                  className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-75 disabled:cursor-wait text-[#000000] text-[15px] font-bold rounded-lg transition-colors"
                 >
                   {sendBusy && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>
                     {sendBusy ? 'Sending USDT...' : `Send $${formatUsd(recipientReceivesAmount)} USDT`}
                   </span>
                 </button>
-                <div className="flex items-center justify-center gap-1.5 text-[10px] text-[#94a3b8]">
-                  <ShieldCheck className="w-3 h-3 text-[#3FE397]" />
+                <div className="flex items-center justify-center gap-1.5 text-xs text-[#94a3b8]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#3FE397]" />
                   <span>
                     Authorized via{' '}
                     {user.two_fa_enabled ? 'Authenticator 2FA' : 'Account Password'}
@@ -3388,11 +3388,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         </section>
 
         {/* Right column: Equal-size Settlement Summary + Queue box */}
-        <aside className="h-full flex flex-col border border-[#1e293b] rounded-lg bg-[#0d111a] overflow-hidden">
-          <div className="flex items-center justify-between px-3.5 py-2.5 min-h-[52px] border-b border-[#1e293b] bg-[#0a0f18] gap-2 shrink-0">
+        <aside className="h-full flex flex-col border border-[#1e293b] rounded-xl bg-[#0d111a] overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3.5 min-h-[60px] border-b border-[#1e293b] bg-[#0a0f18] gap-3 shrink-0">
             <div className="min-w-0">
-              <h2 className="text-sm font-bold text-[#f8fafc] leading-tight">Settlement Summary</h2>
-              <div className="text-[10px] text-[#94a3b8] leading-tight truncate">
+              <h2 className="text-base font-bold text-[#f8fafc] leading-tight">Settlement Summary</h2>
+              <div className="text-xs text-[#94a3b8] leading-tight truncate mt-0.5">
                 {activeTab === 'DEPOSIT'
                   ? `${depGateway} Rail · Zero platform fee`
                   : activeTab === 'WITHDRAW'
@@ -3400,31 +3400,31 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   : `Internal Instant Transfer · $${formatUsd(sendFeeUsd)} fee`}
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1e293b] bg-[#111827] px-2.5 py-1 text-[10px] font-semibold text-[#cbd5e1] shrink-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1e293b] bg-[#111827] px-3 py-1 text-xs font-semibold text-[#cbd5e1] shrink-0">
               <CryptoIcon symbol="USDT" size="sm" />
               <span>USDT</span>
             </span>
           </div>
 
-          <div className="p-4 space-y-3 shrink-0">
+          <div className="p-5 space-y-4 shrink-0">
             {activeTab === 'DEPOSIT' ? (
               <>
                 {/* Clean Net Credit Header */}
-                <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#1e293b]">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#1e293b]">
                   <div>
-                    <div className="text-xs font-medium text-[#94a3b8]">Net Credit to Main Balance</div>
+                    <div className="text-sm font-medium text-[#94a3b8]">Net Credit to Main Balance</div>
                     {displayCurrency !== 'USD' && parsedDepAmount > 0 && (
-                      <div className="text-[11px] text-[#94a3b8] font-mono-tabular mt-0.5">
+                      <div className="text-xs text-[#94a3b8] font-mono-tabular mt-1">
                         ≈ {formatFiatAmount(parsedDepAmount * fiatRatePerUsdt, displayCurrency)}
                       </div>
                     )}
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-bold font-mono-tabular text-[#3FE397] leading-tight">
+                    <div className="text-2xl font-bold font-mono-tabular text-[#3FE397] leading-tight">
                       +${formatUsd(parsedDepAmount)} USDT
                     </div>
                     {depositBonusEligible && (
-                      <div className="text-[11px] font-semibold font-mono-tabular text-[#F0B90B]">
+                      <div className="text-xs font-semibold font-mono-tabular text-[#F0B90B] mt-0.5">
                         +${formatUsd(estimatedDepositBonus)} Bonus ({depositBonusPct}%)
                       </div>
                     )}
@@ -3432,7 +3432,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 </div>
 
                 {/* Clean Single-Column Key-Value List */}
-                <div className="space-y-2 text-xs">
+                <div className="space-y-2.5 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-[#94a3b8]">Deposit Amount</span>
                     <span className="font-mono-tabular font-medium text-[#f8fafc]">
@@ -3473,9 +3473,9 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 </div>
 
                 {/* Minimal Inline Readiness Strip */}
-                <div className="pt-2.5 border-t border-[#1e293b]/70 flex items-center justify-between gap-2 text-[11px]">
+                <div className="pt-3 border-t border-[#1e293b]/70 flex items-center justify-between gap-2 text-xs">
                   <span className="text-[#94a3b8]">Proof Status</span>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3.5">
                     {[
                       { label: 'Amount', ok: depAmountValid },
                       { label: 'TrxID', ok: depTrxValid },
@@ -3483,12 +3483,12 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     ].map((step) => (
                       <span
                         key={step.label}
-                        className={`inline-flex items-center gap-1 font-medium ${
+                        className={`inline-flex items-center gap-1.5 font-medium ${
                           step.ok ? 'text-[#3FE397]' : 'text-[#64748b]'
                         }`}
                       >
                         {step.ok ? (
-                          <Check className="w-3 h-3" />
+                          <Check className="w-3.5 h-3.5" />
                         ) : (
                           <span className="w-1.5 h-1.5 rounded-full bg-[#475569]" />
                         )}
@@ -3500,21 +3500,21 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </>
             ) : activeTab === 'WITHDRAW' ? (
               <>
-                <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#1e293b]">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#1e293b]">
                   <div>
-                    <div className="text-xs font-medium text-[#94a3b8]">Total Deducted</div>
+                    <div className="text-sm font-medium text-[#94a3b8]">Total Deducted</div>
                     {displayCurrency !== 'USD' && totalWithdrawDebit > 0 && (
-                      <div className="text-[11px] text-[#94a3b8] font-mono-tabular mt-0.5">
+                      <div className="text-xs text-[#94a3b8] font-mono-tabular mt-1">
                         ≈ {formatFiatAmount(totalWithdrawDebit * fiatRatePerUsdt, displayCurrency)}
                       </div>
                     )}
                   </div>
-                  <span className="text-lg font-bold font-mono-tabular text-[#ef4444]">
+                  <span className="text-2xl font-bold font-mono-tabular text-[#ef4444]">
                     -${formatUsd(totalWithdrawDebit)} USDT
                   </span>
                 </div>
 
-                <div className="space-y-2 text-xs">
+                <div className="space-y-2.5 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-[#94a3b8]">Net Payout Sent</span>
                     <span className="font-mono-tabular font-medium text-[#f8fafc]">
@@ -3547,21 +3547,21 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </>
             ) : (
               <>
-                <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#1e293b]">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#1e293b]">
                   <div>
-                    <div className="text-xs font-medium text-[#94a3b8]">Total Deducted</div>
+                    <div className="text-sm font-medium text-[#94a3b8]">Total Deducted</div>
                     {displayCurrency !== 'USD' && totalSendDebit > 0 && (
-                      <div className="text-[11px] text-[#94a3b8] font-mono-tabular mt-0.5">
+                      <div className="text-xs text-[#94a3b8] font-mono-tabular mt-1">
                         ≈ {formatFiatAmount(totalSendDebit * fiatRatePerUsdt, displayCurrency)}
                       </div>
                     )}
                   </div>
-                  <span className="text-lg font-bold font-mono-tabular text-[#ef4444]">
+                  <span className="text-2xl font-bold font-mono-tabular text-[#ef4444]">
                     -${formatUsd(totalSendDebit)} USDT
                   </span>
                 </div>
 
-                <div className="space-y-2 text-xs">
+                <div className="space-y-2.5 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-[#94a3b8]">Recipient Receives</span>
                     <span className="font-mono-tabular font-semibold text-[#3FE397]">
@@ -3598,7 +3598,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
           </div>
 
           {/* Slim Single-Line Account Funding Totals */}
-          <div className="px-4 py-2 border-t border-[#1e293b] bg-[#0a0f18]/40 flex items-center justify-between gap-3 text-[11px] shrink-0">
+          <div className="px-5 py-2.5 border-t border-[#1e293b] bg-[#0a0f18]/40 flex items-center justify-between gap-3 text-xs shrink-0">
             <span className="text-[#94a3b8]">
               Pending:{' '}
               <strong className="font-mono-tabular text-[#F0B90B]">
@@ -3621,18 +3621,18 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
           {/* Unified Deposit & Withdrawal Queue fills remaining equal height */}
           <div className="flex-1 flex flex-col min-h-0 border-t border-[#1e293b]">
-            <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[#1e293b] bg-[#0a0f18]/70 shrink-0">
-              <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#cbd5e1]">
+            <div className="flex items-center justify-between gap-2 px-5 py-2.5 border-b border-[#1e293b] bg-[#0a0f18]/70 shrink-0">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#cbd5e1]">
                 Deposit &amp; Withdrawal Queue
               </h2>
-              <span className="text-[11px] text-[#F0B90B] font-mono-tabular">
+              <span className="text-xs text-[#F0B90B] font-mono-tabular">
                 {unifiedQueue.length} request{unifiedQueue.length === 1 ? '' : 's'}
               </span>
             </div>
 
-            <div className="divide-y divide-[#1e293b] flex-1 min-h-[110px] max-h-[240px] overflow-y-auto">
+            <div className="divide-y divide-[#1e293b] flex-1 min-h-[140px] max-h-[280px] overflow-y-auto">
               {unifiedQueue.length === 0 ? (
-                <div className="py-7 px-4 text-center text-xs text-[#94a3b8]">
+                <div className="h-full flex items-center justify-center py-10 px-5 text-center text-sm text-[#94a3b8]">
                   No deposit or withdrawal requests submitted yet.
                 </div>
               ) : (
@@ -3662,28 +3662,28 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   return (
                     <div
                       key={`d-q-${item.id}`}
-                      className="px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#0a0f18]/70 transition-colors"
+                      className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#0a0f18]/70 transition-colors"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#f8fafc] truncate">
+                        <div className="text-sm font-semibold text-[#f8fafc] truncate">
                           {isDeposit ? 'Deposit' : 'Withdraw'} • {item.gateway}
                         </div>
-                        <div className="text-[10px] text-[#94a3b8] font-mono-tabular truncate mt-0.5">
+                        <div className="text-xs text-[#94a3b8] font-mono-tabular truncate mt-0.5">
                           Ref #{item.ref} • {formatDateTime(item.created_at)}
                         </div>
                         {isDeposit && item.screenshot_data && (
                           <button
                             type="button"
                             onClick={() => setPreviewImage(item.screenshot_data!)}
-                            className="inline-flex items-center gap-1 text-[10px] text-[#F0B90B] hover:underline mt-0.5"
+                            className="inline-flex items-center gap-1 text-xs text-[#F0B90B] hover:underline mt-1"
                           >
-                            <Eye className="w-3 h-3" />
+                            <Eye className="w-3.5 h-3.5" />
                             <span>Proof attached</span>
                           </button>
                         )}
                       </div>
                       <div className="text-right font-mono-tabular shrink-0">
-                        <div className={`text-xs font-bold ${amtColor}`}>
+                        <div className={`text-sm font-bold ${amtColor}`}>
                           {isDeposit
                             ? item.status === 'REJECTED'
                               ? `$${formatUsd(item.amount)}`
@@ -3691,7 +3691,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             : `-$${formatUsd(item.amount)}`}
                         </div>
                         <span
-                          className={`inline-block mt-0.5 px-1.5 py-0.5 rounded bg-[#111827] border border-[#1e293b] text-[9px] font-semibold tracking-wide ${statusColor}`}
+                          className={`inline-block mt-1 px-2 py-0.5 rounded bg-[#111827] border border-[#1e293b] text-[10px] font-semibold tracking-wide ${statusColor}`}
                         >
                           {statusLabel}
                         </span>
@@ -3702,7 +3702,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               )}
             </div>
 
-            <div className="px-3.5 py-2 border-t border-[#1e293b] bg-[#0a0f18] flex items-center justify-between gap-2 text-[11px] text-[#94a3b8] shrink-0">
+            <div className="px-5 py-3 border-t border-[#1e293b] bg-[#0a0f18] flex items-center justify-between gap-2 text-xs text-[#94a3b8] shrink-0">
               <span>
                 Avg. Settlement Time:{' '}
                 {avgSettlementMins === null ? '—' : `${avgSettlementMins} min`}
