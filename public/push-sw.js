@@ -25,9 +25,7 @@ self.addEventListener('push', (event) => {
     badge: '/pwa-192x192.png',
     tag: payload && payload.notificationId ? 'nepefy-' + payload.notificationId : 'nepefy',
     renotify: true,
-    // P2P rule: only the seller's new-order popup is allowed to ring. Accept,
-    // payment sent, release, chat and every other P2P event stay silent.
-    silent: Boolean(isP2P && !isNewP2POrder),
+    silent: false,
     data: {
       linkTab: linkTab || null,
       notificationId: (payload && payload.notificationId) || null,

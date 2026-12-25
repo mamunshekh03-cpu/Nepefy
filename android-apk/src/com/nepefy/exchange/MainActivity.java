@@ -666,6 +666,14 @@ public class MainActivity extends Activity {
             pendingNotificationLink = null;
             return link == null ? "" : link;
         }
+
+        /** Post an instant high-priority Android notification from the live WebSocket. */
+        @JavascriptInterface
+        public void showNotification(final String id, final String title, final String message, final String linkTab) {
+            if (!canPostNotifications()) return;
+            runOnUiThread(() -> NotificationService.postNativeNotification(
+                    MainActivity.this, id, title, message, linkTab));
+        }
     }
 
     // ---------------- Web bundle auto-update ----------------

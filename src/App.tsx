@@ -872,15 +872,9 @@ export default function App() {
                 ? incoming.link_tab.slice(4)
                 : null;
             const popupAlreadySounded = wasP2pPopupRecent(linkedOrderId);
-            const isP2PNotification =
-              incoming.category === 'P2P' ||
-              (typeof incoming.link_tab === 'string' && incoming.link_tab.startsWith('p2p:'));
-            if (popupAlreadySounded || isP2PNotification) {
-              // P2P rule: the ONLY sound is the seller's new-order popup (handled
-              // at the P2P_ORDER_CREATED frame). Every other P2P notification is
-              // silent - no OS alert, no fallback tone, no banner - even when the
-              // user clicks a button (payment sent / accept / release etc.). The
-              // notification still lands in the bell list and refreshes balances.
+            if (popupAlreadySounded) {
+              // Avoid double-ringing when the real-time P2P popup already sounded
+              // for this exact order event.
               knownNotificationIdsRef.current?.add(incoming.id);
               if (['FUNDING', 'STAKING', 'REWARDS', 'TRADING', 'KYC', 'P2P'].includes(incoming.category)) {
                 refreshProfile().catch(() => {});
@@ -1341,22 +1335,15 @@ export default function App() {
         const newest = fresh[0];
         if (newest) {
           const newestTone = notificationTone(newest.category, newest.title);
-          const newestIsP2P =
-            newest.category === 'P2P' ||
-            (typeof newest.link_tab === 'string' && newest.link_tab.startsWith('p2p:'));
-          // P2P notifications never make a sound (the only P2P sound is the
-          // seller's real-time new-order popup). Other categories still alert.
-          if (!newestIsP2P) {
-            void notifyIncomingNotification(newest).then((shown) => {
-              if (!shown) playNotificationSound(newestTone);
-            });
-            setNotifAlert({
-              id: newest.id,
-              title: newest.title,
-              message: newest.message,
-              linkTab: newest.link_tab || null,
-            });
-          }
+          void notifyIncomingNotification(newest).then((shown) => {
+            if (!shown) playNotificationSound(newestTone);
+          });
+          setNotifAlert({
+            id: newest.id,
+            title: newest.title,
+            message: newest.message,
+            linkTab: newest.link_tab || null,
+          });
           // Balance-affecting notifications missed while backgrounded (e.g. a
           // P2P release credit) must also refresh the wallet profile, exactly
           // like the live WebSocket path does.

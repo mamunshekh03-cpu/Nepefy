@@ -61,7 +61,7 @@ public class NotificationService extends Service {
     private static final String CHANNEL_SILENT = "nepefy_silent";
     private static final String CHANNEL_SERVICE = "nepefy_service";
     private static final int SERVICE_NOTIFICATION_ID = 990001;
-    private static final long POLL_INTERVAL_MS = 20000L;
+    private static final long POLL_INTERVAL_MS = 5000L;
     private static final int MAX_SEEN = 200;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -171,10 +171,11 @@ public class NotificationService extends Service {
             prefs.edit().putBoolean(KEY_BASELINE_DONE, true).apply();
         } else {
             for (JSONObject row : fresh) {
-                // The open app shows the popup and plays the sound in the same
-                // instant; a native notification now would ring again later.
+                // While the app is in foreground, the JS bridge posts instant
+                // notifications via NepefyAndroid.showNotification; skip here
+                // only when that notification ID was already shown natively.
                 if (appInForeground) continue;
-                showAlert(row, isSilentP2PAlert(row));
+                showAlert(row, false);
             }
         }
 
@@ -292,15 +293,78 @@ public class NotificationService extends Service {
                 .build();
     }
 
+    static void postNativeNotification(Context context, String id, String title, String message, String linkTab) {
+        if (context == null) return;
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        Set<String> seen = new HashSet<>(prefs.getStringSet(KEY_SEEN_IDS, new HashSet<String>()));
+        if (id != null && !id.isEmpty()) {
+            if (seen.contains(id)) return;
+            seen.add(id);
+            if (seen.size() > MAX_SEEN) {
+                seen = new HashSet<>();
+                seen.add(id);
+            }
+            prefs.edit().putStringSet(KEY_SEEN_IDS, seen).apply();
+        }
+        String safeTitle = (title == null || title.trim().isEmpty()) ? "Nepefy Exchange" : title.trim();
+        String safeMessage = message == null ? "" : message;
+        String safeLink = linkTab == null ? "" : linkTab.trim();
+
+        Intent intent = new Intent(context, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (id != null && !id.isEmpty()) intent.putExtra("notification_id", id);
+        if (!safeLink.isEmpty()) intent.putExtra("link_tab", safeLink);
+
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+        int requestCode = (id == null || id.isEmpty())
+                ? (int) (System.currentTimeMillis() & 0x7fffffff)
+                : (id.hashCode() & 0x7fffffff);
+        PendingIntent pending = PendingIntent.getActivity(context, requestCode, intent, flags);
+
+        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) return;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel alerts = new NotificationChannel(
+                    CHANNEL_ALERTS, "Trade & P2P alerts", NotificationManager.IMPORTANCE_HIGH);
+            alerts.setDescription("Send, receive, P2P, subscription and account alerts");
+            alerts.enableVibration(true);
+            manager.createNotificationChannel(alerts);
+
+            Notification notification = new Notification.Builder(context, CHANNEL_ALERTS)
+                    .setContentTitle(safeTitle)
+                    .setContentText(safeMessage)
+                    .setStyle(new Notification.BigTextStyle().bigText(safeMessage))
+                    .setSmallIcon(R.drawable.ic_stat_nepefy)
+                    .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher))
+                    .setColor(0xFFF0B90B)
+                    .setAutoCancel(true)
+                    .setContentIntent(pending)
+                    .build();
+            manager.notify(requestCode, notification);
+        } else {
+            Notification notification = new Notification.Builder(context)
+                    .setContentTitle(safeTitle)
+                    .setContentText(safeMessage)
+                    .setStyle(new Notification.BigTextStyle().bigText(safeMessage))
+                    .setSmallIcon(R.drawable.ic_stat_nepefy)
+                    .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher))
+                    .setColor(0xFFF0B90B)
+                    .setAutoCancel(true)
+                    .setDefaults(Notification.DEFAULT_ALL)
+                    .setContentIntent(pending)
+                    .build();
+            manager.notify(requestCode, notification);
+        }
+    }
+
     /**
-     * The seller's new-order popup is the only P2P alert allowed to ring.
-     * All other P2P notifications are delivered silently to the shade.
+     * All trade, send, receive, P2P, and subscription alerts ring on Android
+     * just like on desktop.
      */
     private static boolean isSilentP2PAlert(JSONObject row) {
-        String linkTab = row.optString("link_tab", "");
-        String title = row.optString("title", "");
-        boolean isP2P = linkTab.startsWith("p2p:") || title.toLowerCase().contains("p2p");
-        return isP2P && !title.startsWith("New P2P Escrow Order");
+        return false;
     }
 
     private static String normalize(String raw) {

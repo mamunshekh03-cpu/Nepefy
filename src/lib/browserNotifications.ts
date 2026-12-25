@@ -33,10 +33,33 @@ export async function requestBrowserNotificationPermission(): Promise<BrowserNot
  * sound (the notification is not silent). Resolves true when posted.
  */
 export async function showBrowserNotification(notification: UserNotification): Promise<boolean> {
-  if (typeof window === 'undefined' || !isBrowserNotificationSupported()) return false;
-  if (Notification.permission !== 'granted') return false;
+  if (typeof window === 'undefined') return false;
 
   const title = notification.title?.trim() || 'Nepefy Exchange';
+  // Inside the Android APK shell, delegate directly to the native notification
+  // bridge so heads-up alerts + sound fire at the exact same instant as desktop.
+  try {
+    const bridge = (window as unknown as {
+      NepefyAndroid?: {
+        showNotification?: (id: string, title: string, message: string, linkTab: string) => void;
+      };
+    }).NepefyAndroid;
+    if (bridge?.showNotification) {
+      bridge.showNotification(
+        notification.id || String(Date.now()),
+        title,
+        notification.message || '',
+        notification.link_tab || ''
+      );
+      return true;
+    }
+  } catch {
+    // Fall through to browser Notification API.
+  }
+
+  if (!isBrowserNotificationSupported()) return false;
+  if (Notification.permission !== 'granted') return false;
+
   const options: NotificationOptions = {
     body: notification.message,
     icon: '/pwa-192x192.png',
@@ -83,6 +106,13 @@ export async function notifyIncomingNotification(
   if (typeof document === 'undefined') return false;
   const force = options?.force !== false;
   if (!force && document.visibilityState !== 'hidden') return false;
+  const hasNativeBridge =
+    typeof window !== 'undefined' &&
+    Boolean(
+      (window as unknown as { NepefyAndroid?: { showNotification?: unknown } }).NepefyAndroid
+        ?.showNotification
+    );
+  if (!hasNativeBridge && !isBrowserNotificationSupported()) return false;
   return showBrowserNotification(notification);
 }
 
