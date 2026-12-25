@@ -3354,14 +3354,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#94a3b8]">
-                  <span className="font-mono-tabular">Flat fee: ${formatUsd(sendFeeUsd)} USDT</span>
-                  {displayCurrency !== 'USD' && parsedSendAmount > 0 && (
-                    <span className="font-mono-tabular text-[#F0B90B] font-semibold">
-                      ≈ {formatFiatAmount(parsedSendAmount * fiatRatePerUsdt, displayCurrency)}
-                    </span>
-                  )}
-                  <span className="font-mono-tabular">Max: ${formatUsd(maxSendable)}</span>
+                <div className="flex items-center justify-between gap-2 text-xs text-[#94a3b8]">
+                  <span>Available Balance</span>
+                  <span className="font-mono-tabular font-semibold text-[#f8fafc]">
+                    ${formatUsd(user.main_balance)} USDT
+                  </span>
                 </div>
               </div>
 
