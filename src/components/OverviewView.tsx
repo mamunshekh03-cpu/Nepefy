@@ -13,7 +13,6 @@ import {
   EyeOff,
   Gift,
   Layers,
-  Search,
   ShieldAlert,
   ShieldCheck,
   TrendingDown,
@@ -733,9 +732,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               )}
             </div>
             <div className="min-w-0">
-              <div className="truncate text-[17px] leading-[22px] font-bold text-[#f5f7f6]">
-                Welcome, {(user.full_name || 'Trader').split(/\s+/)[0]}!
-              </div>
               <div className="truncate text-[11px] leading-[15px] text-[#9ca6a0]">
                 Here&apos;s your dashboard overview.
               </div>
@@ -752,16 +748,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </span>
           </button>
         </div>
-
-        {/* Search Bar */}
-        <button
-          type="button"
-          onClick={() => onNavigate('market')}
-          className="flex h-11 w-full items-center gap-2.5 rounded-xl border border-[#252927] bg-[#1a1c1b] px-3.5 text-left text-[13px] text-[#9ca6a0] transition-colors active:bg-[#1d211f]"
-        >
-          <span className="material-symbols-outlined text-[18px] leading-none text-[#18c964]">search</span>
-          <span className="truncate">Search markets, coins, services...</span>
-        </button>
 
         {/* Hero Portfolio & Allocation Card */}
         <section className="rounded-2xl border border-[#252927] bg-[#1a1c1b] p-4">
