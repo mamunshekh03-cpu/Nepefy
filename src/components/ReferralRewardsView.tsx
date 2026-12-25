@@ -252,7 +252,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
               <button
                 type="button"
                 onClick={copyCode}
-                className="px-3 py-1.5 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-lg transition-colors inline-flex items-center gap-1.5 shrink-0"
+                className="min-h-[44px] px-3.5 py-2.5 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-lg transition-colors inline-flex items-center gap-1.5 shrink-0"
               >
                 {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedCode ? 'Copied' : 'Copy'}</span>
@@ -270,7 +270,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
               <button
                 type="button"
                 onClick={copyLink}
-                className="px-3 py-1.5 text-xs font-medium bg-[#0d0d0d] hover:bg-[#262626] text-[#E2E2EA] border border-[#262626] rounded-lg transition-colors inline-flex items-center gap-1.5 shrink-0"
+                className="min-h-[44px] px-3.5 py-2.5 text-xs font-medium bg-[#0d0d0d] hover:bg-[#262626] text-[#E2E2EA] border border-[#262626] rounded-lg transition-colors inline-flex items-center gap-1.5 shrink-0"
               >
                 {copiedLink ? <Check className="w-3.5 h-3.5 text-[#3FE397]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedLink ? 'Copied' : 'Copy Link'}</span>
@@ -544,7 +544,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                 key={key}
                 type="button"
                 onClick={() => setInviteFilter(key)}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`inline-flex min-h-[44px] items-center px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   inviteFilter === key ? 'bg-[#F0B90B] text-[#000000] font-bold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                 }`}
               >

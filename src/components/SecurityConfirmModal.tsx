@@ -102,7 +102,7 @@ export const SecurityConfirmModal: React.FC<SecurityConfirmModalProps> = ({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded-md"
+            className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] rounded-md"
             aria-label="Close security verification"
           >
             <X className="w-4 h-4" />

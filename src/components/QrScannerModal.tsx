@@ -193,7 +193,7 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#171717] text-[#9B8F79] hover:text-[#E2E2EA] flex items-center justify-center shrink-0"
+            className="w-11 h-11 rounded-full bg-[#171717] text-[#9B8F79] hover:text-[#E2E2EA] flex items-center justify-center shrink-0"
             aria-label="Close QR scanner"
           >
             <X className="w-4 h-4" />

@@ -1342,7 +1342,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
                           }
                         }}
-                        className="absolute right-2 px-3 py-1.5 rounded-lg bg-[#0d111a] text-primary hover:bg-primary hover:text-on-primary text-[12px] leading-[16px] transition-all font-semibold"
+                        className="absolute right-1 inline-flex min-h-[44px] items-center px-3.5 py-2 rounded-lg bg-[#0d111a] text-primary hover:bg-primary hover:text-on-primary text-[12px] leading-[16px] transition-all font-semibold"
                       >
                         Paste
                       </button>
@@ -1407,7 +1407,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setMobileWalletTab('HOME')}
-                    className="py-2 text-on-surface-variant hover:text-primary text-[12px] leading-[16px] font-medium transition-all"
+                    className="inline-flex min-h-[44px] items-center px-2 py-2 text-on-surface-variant hover:text-primary text-[12px] leading-[16px] font-medium transition-all"
                   >
                     View Deposit History
                   </button>
@@ -1490,7 +1490,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
                           }
                         }}
-                        className="absolute right-2 px-3 py-1.5 rounded-lg bg-[#0d111a] text-primary hover:bg-primary hover:text-on-primary text-[12px] leading-[16px] transition-all font-semibold"
+                        className="absolute right-1 inline-flex min-h-[44px] items-center px-3.5 py-2 rounded-lg bg-[#0d111a] text-primary hover:bg-primary hover:text-on-primary text-[12px] leading-[16px] transition-all font-semibold"
                       >
                         Paste
                       </button>
@@ -1593,7 +1593,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
                           }
                         }}
-                        className="absolute right-2 px-3 py-1.5 rounded-lg bg-[#0d111a] text-primary hover:bg-primary hover:text-on-primary text-[12px] leading-[16px] transition-all font-semibold"
+                        className="absolute right-1 inline-flex min-h-[44px] items-center px-3.5 py-2 rounded-lg bg-[#0d111a] text-primary hover:bg-primary hover:text-on-primary text-[12px] leading-[16px] transition-all font-semibold"
                       >
                         Paste
                       </button>
@@ -1706,7 +1706,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         openMobileHistory();
                       }, 100);
                     }}
-                    className="py-2 text-on-surface-variant hover:text-primary text-[12px] leading-[16px] font-medium transition-all"
+                    className="inline-flex min-h-[44px] items-center px-2 py-2 text-on-surface-variant hover:text-primary text-[12px] leading-[16px] font-medium transition-all"
                   >
                     View Withdraw History
                   </button>
@@ -3489,7 +3489,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 type="button"
                 aria-label="Close modal"
                 onClick={() => setSubmittedDepositReceipt(null)}
-                className="w-8 h-8 rounded-full bg-[#0d111a] flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+                className="w-11 h-11 rounded-full bg-[#0d111a] flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
@@ -3738,7 +3738,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 type="button"
                 aria-label="Close modal"
                 onClick={() => setSubmittedWithdrawReceipt(null)}
-                className="w-8 h-8 rounded-full bg-[#0d111a] flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+                className="w-11 h-11 rounded-full bg-[#0d111a] flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
@@ -3981,7 +3981,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 type="button"
                 aria-label="Close"
                 onClick={() => setSubmittedSendReceipt(null)}
-                className="w-9 h-9 rounded-full bg-black border border-[#1e293b] flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-[#0d111a] transition-all duration-150 active:scale-95"
+                className="w-11 h-11 rounded-full bg-black border border-[#1e293b] flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-[#0d111a] transition-all duration-150 active:scale-95"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>

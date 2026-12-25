@@ -2018,7 +2018,7 @@ export default function App() {
               setQrConnectOpen(true);
             }}
             aria-label="QR Device Connect"
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[#F0B90B] hover:bg-[#171717] transition-colors shrink-0"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#F0B90B] hover:bg-[#171717] transition-colors shrink-0"
           >
             <QrCode className="w-5 h-5" />
           </button>
@@ -2037,7 +2037,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMobileProfileMenuOpen((v) => !v)}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full"
               aria-label="Open profile menu"
               aria-haspopup="menu"
               aria-expanded={mobileProfileMenuOpen}
@@ -2082,7 +2082,7 @@ export default function App() {
                       setActiveTab('profile');
                       setMobileProfileMenuOpen(false);
                     }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#E2E2EA] hover:bg-[#171717] rounded-lg transition-colors"
+                    className="w-full min-h-[44px] flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#E2E2EA] hover:bg-[#171717] rounded-lg transition-colors"
                   >
                     <UserIcon className="w-4 h-4 shrink-0" />
                     <span>My Profile</span>
@@ -2091,7 +2091,7 @@ export default function App() {
                     type="button"
                     role="menuitem"
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-[#ff3b3b] hover:bg-[#ff3b3b]/10 rounded-lg transition-colors"
+                    className="w-full min-h-[44px] flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-[#ff3b3b] hover:bg-[#ff3b3b]/10 rounded-lg transition-colors"
                   >
                     <LogOut className="w-4 h-4 shrink-0" />
                     <span>Logout</span>

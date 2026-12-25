@@ -42,7 +42,7 @@ export const LegalDocsModal: React.FC<LegalDocsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-[#9B8F79] hover:text-[#E2E2EA] rounded-lg hover:bg-[#171717] transition-colors"
+            className="-mr-1.5 inline-flex h-11 w-11 shrink-0 items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] rounded-lg hover:bg-[#171717] transition-colors"
             aria-label="Close legal center"
           >
             <X className="w-4 h-4" />

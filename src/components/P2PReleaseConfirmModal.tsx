@@ -112,7 +112,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
             disabled={busy}
             onClick={onClose}
             aria-label="Close"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#9B8F79] hover:bg-[#171717] hover:text-[#E2E2EA] active:scale-95 transition-all"
+            className="-mr-1.5 w-11 h-11 rounded-lg flex items-center justify-center text-[#9B8F79] hover:bg-[#171717] hover:text-[#E2E2EA] active:scale-95 transition-all"
           >
             <X className="w-4.5 h-4.5" />
           </button>
@@ -306,7 +306,8 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
             <button
               type="button"
               onClick={() => setPreview(null)}
-              className="absolute top-2 right-2 z-10 p-1.5 bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg"
+              aria-label="Close receipt preview"
+              className="absolute top-2 right-2 z-10 inline-flex h-11 w-11 items-center justify-center bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg"
             >
               <X className="w-4 h-4" />
             </button>

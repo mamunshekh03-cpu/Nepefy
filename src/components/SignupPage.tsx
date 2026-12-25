@@ -357,7 +357,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#9B8F79] hover:text-[#E2E2EA] cursor-pointer"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -414,7 +414,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                         setError(null);
                         setStep(1);
                       }}
-                      className="inline-flex items-center gap-1 text-[#9B8F79] hover:text-[#E2E2EA] font-medium cursor-pointer"
+                      className="-my-2 inline-flex min-h-[44px] items-center gap-1 text-[#9B8F79] hover:text-[#E2E2EA] font-medium cursor-pointer"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
                       <span>Edit details</span>
@@ -424,7 +424,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                       type="button"
                       disabled={sendingOtp || (!otpBlocked && otpCooldown > 0)}
                       onClick={handleResendOtp}
-                      className="inline-flex items-center gap-1 text-[#F0B90B] hover:text-[#FFD87F] disabled:text-[#9B8F79] font-semibold cursor-pointer disabled:cursor-not-allowed"
+                      className="-my-2 inline-flex min-h-[44px] items-center gap-1 text-[#F0B90B] hover:text-[#FFD87F] disabled:text-[#9B8F79] font-semibold cursor-pointer disabled:cursor-not-allowed"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${sendingOtp ? 'animate-spin' : ''}`} />
                       <span>
@@ -461,7 +461,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
               <button
                 type="button"
                 onClick={onGoLogin}
-                className="font-semibold text-[#F0B90B] hover:underline cursor-pointer"
+                className="inline-flex min-h-[44px] items-center px-1 align-middle font-semibold text-[#F0B90B] hover:underline cursor-pointer"
               >
                 Sign in
               </button>
@@ -475,7 +475,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 setLegalTab('TERMS');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline cursor-pointer"
+              className="inline-flex min-h-[44px] items-center px-1 hover:text-[#F0B90B] hover:underline cursor-pointer"
             >
               Terms
             </button>
@@ -485,7 +485,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 setLegalTab('PRIVACY');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline cursor-pointer"
+              className="inline-flex min-h-[44px] items-center px-1 hover:text-[#F0B90B] hover:underline cursor-pointer"
             >
               Privacy
             </button>
@@ -495,7 +495,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 setLegalTab('RISK');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline cursor-pointer"
+              className="inline-flex min-h-[44px] items-center px-1 hover:text-[#F0B90B] hover:underline cursor-pointer"
             >
               Risk Disclosure
             </button>
@@ -505,7 +505,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({
                 setLegalTab('AML');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline cursor-pointer"
+              className="inline-flex min-h-[44px] items-center px-1 hover:text-[#F0B90B] hover:underline cursor-pointer"
             >
               AML &amp; KYC
             </button>

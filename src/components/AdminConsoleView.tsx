@@ -697,7 +697,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
             type="button"
             onClick={() => loadOverview()}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#D3C5AC] bg-[#0a0a0a] border border-[#262626] hover:bg-[#171717] hover:text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-xs font-medium text-[#D3C5AC] bg-[#0a0a0a] border border-[#262626] hover:bg-[#171717] hover:text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh Ledger</span>
@@ -705,7 +705,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
           <button
             type="button"
             onClick={() => setTab('SEND')}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-bold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-xs font-bold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <span>Send Funds</span>
             <ArrowRight className="w-3.5 h-3.5" />

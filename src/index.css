@@ -682,6 +682,8 @@ div.black-theme-card {
 }
 
 .feature-dot {
+  display: inline-block;
+  flex-shrink: 0;
   width: 5px;
   height: 5px;
   border-radius: 9999px;
@@ -974,4 +976,23 @@ div.black-theme-card {
 /* Safe-area helper for notched devices / home indicator (used by fixed docks). */
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Persistent slim scrollbar as a scroll cue on horizontally scrollable tables. */
+.overview-table-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(6, 182, 212, 0.45) rgba(30, 41, 59, 0.4);
+}
+
+.overview-table-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.overview-table-scroll::-webkit-scrollbar-track {
+  background: rgba(30, 41, 59, 0.4);
+}
+
+.overview-table-scroll::-webkit-scrollbar-thumb {
+  background: rgba(6, 182, 212, 0.45);
+  border-radius: 9999px;
 }

@@ -547,7 +547,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
               <button
                 type="button"
                 onClick={() => setAdminView('TICKETS')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                className={`inline-flex min-h-[44px] items-center px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                   adminView === 'TICKETS'
                     ? 'bg-[#262626] text-[#F0B90B]'
                     : 'text-[#9B8F79] hover:text-[#E2E2EA]'
@@ -558,7 +558,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
               <button
                 type="button"
                 onClick={() => setAdminView('INQUIRIES')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                className={`inline-flex min-h-[44px] items-center px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                   adminView === 'INQUIRIES'
                     ? 'bg-[#262626] text-[#F0B90B]'
                     : 'text-[#9B8F79] hover:text-[#E2E2EA]'
@@ -573,7 +573,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
             type="button"
             onClick={() => (isAdminMode && adminView === 'INQUIRIES' ? fetchInquiries() : fetchThreads())}
             disabled={refreshing || loadingInquiries}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#E2E2EA] bg-[#171717] border border-[#262626] hover:bg-[#262626] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
+            className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E2E2EA] bg-[#171717] border border-[#262626] hover:bg-[#262626] hover:border-[#4A4D55] rounded-lg transition-colors whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing || loadingInquiries ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -588,7 +588,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                 }
                 setShowNewModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{isAdminMode ? 'Message a User' : 'New Support Chat'}</span>
@@ -627,7 +627,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                     key={tabKey}
                     type="button"
                     onClick={() => setInquiryFilter(tabKey)}
-                    className={`flex-1 py-1 text-xs font-medium rounded-md transition-colors ${
+                    className={`flex min-h-[44px] flex-1 items-center justify-center py-1 text-xs font-medium rounded-md transition-colors ${
                       inquiryFilter === tabKey
                         ? 'bg-[#262626] text-[#F0B90B] font-semibold'
                         : 'text-[#9B8F79] hover:text-[#E2E2EA]'
@@ -849,7 +849,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                   key={tabKey}
                   type="button"
                   onClick={() => setStatusFilter(tabKey)}
-                  className={`flex-1 py-1 text-xs font-medium rounded-md transition-colors ${
+                  className={`flex min-h-[44px] flex-1 items-center justify-center py-1 text-xs font-medium rounded-md transition-colors ${
                     statusFilter === tabKey
                       ? 'bg-[#262626] text-[#F0B90B] font-semibold'
                       : 'text-[#9B8F79] hover:text-[#E2E2EA]'

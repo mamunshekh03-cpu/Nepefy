@@ -201,7 +201,7 @@ export const MSectionHeader: React.FC<{
       {subtitle ? <div className="mt-0.5 text-xs text-[#94a3b8]">{subtitle}</div> : null}
     </div>
     {actionLabel && onActionPress ? (
-      <button type="button" onClick={onActionPress} className="inline-flex flex-row items-center gap-1 text-[13px] font-semibold text-[#f0b90b]">
+      <button type="button" onClick={onActionPress} className="inline-flex min-h-[44px] shrink-0 flex-row items-center gap-1 px-1 text-[13px] font-semibold text-[#f0b90b]">
         <span>{actionLabel}</span>
         <span aria-hidden="true">&rarr;</span>
       </button>
@@ -241,7 +241,7 @@ export const MAppHeader: React.FC<{
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#111111] bg-[#0d0d0d] text-[#f8fafc] active:opacity-72"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#111111] bg-[#0d0d0d] text-[#f8fafc] active:opacity-72"
         >
           &larr;
         </button>

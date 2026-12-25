@@ -709,7 +709,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         type="button"
                         onClick={() => setShowAdminPassword((v) => !v)}
                         aria-label={showAdminPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#9B8F79] hover:text-[#E2E2EA] cursor-pointer"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] cursor-pointer"
                       >
                         {showAdminPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -779,7 +779,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                           setInfoNotice(null);
                           setMode('FORGOT');
                         }}
-                        className="text-xs font-medium text-[#F0B90B] hover:underline cursor-pointer"
+                        className="-my-3 inline-flex min-h-[44px] items-center px-1 text-xs font-medium text-[#F0B90B] hover:underline cursor-pointer"
                       >
                         Forgot password?
                       </button>
@@ -809,7 +809,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#9B8F79] hover:text-[#E2E2EA] cursor-pointer"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -875,7 +875,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                             type="button"
                             onClick={() => setShowNewPassword((v) => !v)}
                             aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#9B8F79] hover:text-[#E2E2EA] cursor-pointer"
+                            className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] cursor-pointer"
                           >
                             {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -938,7 +938,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setError(null);
                     setInfoNotice(null);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F0B90B] hover:underline cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-medium text-[#F0B90B] hover:underline cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Sign In</span>
@@ -950,7 +950,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="button"
                   onClick={onGoSignup}
-                  className="font-semibold text-[#F0B90B] hover:underline cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center px-1 align-middle font-semibold text-[#F0B90B] hover:underline cursor-pointer"
                 >
                   Create account
                 </button>
@@ -965,7 +965,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 setLegalTab('TERMS');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline cursor-pointer"
+              className="inline-flex min-h-[44px] items-center px-1 hover:text-[#F0B90B] hover:underline cursor-pointer"
             >
               Terms
             </button>
@@ -975,7 +975,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 setLegalTab('PRIVACY');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline cursor-pointer"
+              className="inline-flex min-h-[44px] items-center px-1 hover:text-[#F0B90B] hover:underline cursor-pointer"
             >
               Privacy
             </button>
@@ -985,7 +985,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 setLegalTab('RISK');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline cursor-pointer"
+              className="inline-flex min-h-[44px] items-center px-1 hover:text-[#F0B90B] hover:underline cursor-pointer"
             >
               Risk Disclosure
             </button>
@@ -995,7 +995,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 setLegalTab('AML');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline cursor-pointer"
+              className="inline-flex min-h-[44px] items-center px-1 hover:text-[#F0B90B] hover:underline cursor-pointer"
             >
               AML &amp; KYC
             </button>

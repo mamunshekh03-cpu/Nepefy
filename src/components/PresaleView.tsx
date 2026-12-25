@@ -1172,7 +1172,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               role="tab"
               aria-selected={mobileTab === t.key}
               onClick={() => setMobileTab(t.key)}
-              className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-1 py-2 text-[9px] font-bold transition min-[380px]:text-[10px] ${
+              className={`flex min-h-[44px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-1 py-2 text-[9px] font-bold transition min-[380px]:text-[10px] ${
                 mobileTab === t.key
                   ? 'bg-[#F0B90B] text-[#1a1200] shadow-[0_0_16px_rgba(240,185,11,0.2)]'
                   : 'text-[#D3C5AC] hover:text-[#E2E2EA]'
@@ -1223,7 +1223,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                       key={pill.key}
                       type="button"
                       onClick={() => setMobileFilter(pill.key)}
-                      className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
+                      className={`inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
                         active
                           ? 'bg-[#F0B90B] font-bold text-[#1a1200]'
                           : 'border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:border-[#F0B90B]/30'
@@ -1678,9 +1678,9 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                   if (!mobileSubmitting) setMobileApplyRound(null);
                 }}
                 aria-label="Close"
-                className="h-8 w-8 shrink-0 text-[#9B8F79] transition hover:text-[#E2E2EA]"
+                className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center text-[#9B8F79] transition hover:text-[#E2E2EA]"
               >
-                <X className="mx-auto h-4 w-4" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 

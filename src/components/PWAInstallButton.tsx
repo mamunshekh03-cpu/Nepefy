@@ -49,7 +49,7 @@ export const PWAInstallButton: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
-                  className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
+                  className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] rounded"
                   aria-label="Close instructions"
                 >
                   <X className="w-4 h-4" />

@@ -1171,7 +1171,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <span className="text-lg font-bold text-[#F0B90B]">{getInitials(user.full_name)}</span>
                   )}
                 </div>
-                <span className="absolute inset-0 rounded-xl bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span className="absolute inset-0 rounded-xl bg-black/55 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <Camera className="w-4 h-4 text-white" />
                 </span>
                 <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#171717] border border-[#262626] shadow-xs flex items-center justify-center text-[#F0B90B] group-hover:bg-[#262626] transition-colors">

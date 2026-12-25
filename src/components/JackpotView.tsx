@@ -337,7 +337,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
               onClick={() => loadAll(true)}
               disabled={refreshing}
               aria-label="Refresh jackpot data"
-              className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-95 transition-transform disabled:opacity-50"
+              className="-my-1.5 -mr-1 w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-95 transition-transform disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             </button>
@@ -375,7 +375,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             <button
               type="button"
               onClick={() => loadAll(true)}
-              className="shrink-0 rounded-md border border-[#ff3b3b]/40 bg-[#171717] px-3 py-1 font-semibold"
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-md border border-[#ff3b3b]/40 bg-[#171717] px-4 py-2 font-semibold"
             >
               Retry
             </button>
@@ -495,7 +495,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
               <button
                 type="button"
                 onClick={() => setShowMobTickets((v) => !v)}
-                className="bg-surface-high px-3 py-2 rounded-lg text-[12px] leading-[16px] text-primary font-semibold shadow-sm active:scale-95 transition-transform shrink-0"
+                className="inline-flex min-h-[44px] shrink-0 items-center bg-surface-high px-3 py-2 rounded-lg text-[12px] leading-[16px] text-primary font-semibold shadow-sm active:scale-95 transition-transform"
               >
                 {showMobTickets ? 'Hide' : 'View All'}
               </button>
@@ -623,7 +623,8 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                 <button
                   type="button"
                   onClick={() => handleStepQuantity(-1)}
-                  className="w-8 h-8 rounded bg-surface-high flex items-center justify-center text-on-surface active:scale-90 transition-transform"
+                  aria-label="Decrease ticket quantity"
+                  className="w-11 h-11 rounded bg-surface-high flex items-center justify-center text-on-surface active:scale-90 transition-transform"
                 >
                   <span className="material-symbols-outlined text-[18px]">remove</span>
                 </button>
@@ -633,12 +634,13 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                   max="100"
                   value={ticketCount}
                   onChange={(e) => setTicketCount(e.target.value)}
-                  className="w-14 text-center text-[16px] leading-[22px] font-bold bg-transparent text-primary focus:outline-none font-mono-tabular"
+                  className="h-11 w-14 text-center text-[16px] leading-[22px] font-bold bg-transparent text-primary focus:outline-none font-mono-tabular"
                 />
                 <button
                   type="button"
                   onClick={() => handleStepQuantity(1)}
-                  className="w-8 h-8 rounded bg-surface-high flex items-center justify-center text-on-surface active:scale-90 transition-transform"
+                  aria-label="Increase ticket quantity"
+                  className="w-11 h-11 rounded bg-surface-high flex items-center justify-center text-on-surface active:scale-90 transition-transform"
                 >
                   <span className="material-symbols-outlined text-[18px]">add</span>
                 </button>
@@ -908,7 +910,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                 type="button"
                 aria-label="Go back"
                 onClick={() => setPurchaseReceipt(null)}
-                className="w-10 h-10 -ml-2 flex items-center justify-center rounded-lg text-on-surface hover:text-primary transition-colors"
+                className="w-11 h-11 -ml-2 flex items-center justify-center rounded-lg text-on-surface hover:text-primary transition-colors"
               >
                 <span className="material-symbols-outlined text-[24px]">arrow_back</span>
               </button>
@@ -920,7 +922,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
               type="button"
               aria-label="Close receipt"
               onClick={() => setPurchaseReceipt(null)}
-              className="w-10 h-10 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface transition-colors"
+              className="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface transition-colors"
             >
               <span className="material-symbols-outlined text-[22px]">close</span>
             </button>
@@ -986,7 +988,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                     onClick={() =>
                       handleCopyText('receipt-all', purchaseReceipt.ticketNumbers.map((n) => `#${n}`).join(', '))
                     }
-                    className="flex items-center gap-1 text-[11px] text-primary hover:text-primary-fixed-dim transition-colors py-1 px-2 rounded-lg bg-primary/10 active:scale-95"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-[11px] text-primary hover:text-primary-fixed-dim transition-colors py-2 px-3 rounded-lg bg-primary/10 active:scale-95"
                   >
                     <span className="material-symbols-outlined text-[14px]">
                       {copiedKey === 'receipt-all' ? 'check' : 'content_copy'}

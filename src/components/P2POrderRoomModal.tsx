@@ -827,7 +827,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     type="button"
                     onClick={() => setShowChatView(false)}
                     aria-label="Back"
-                    className="lg:hidden w-8 h-8 -ml-1 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                    className="lg:hidden w-11 h-11 -ml-1.5 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                   >
                     <ArrowLeft className="w-5 h-5" />
                   </button>
@@ -1094,7 +1094,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   type="button"
                   onClick={() => setShowDisputeView(false)}
                   aria-label="Back to order"
-                  className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="w-11 h-11 -ml-1.5 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -1106,7 +1106,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     onContactSupport?.();
                   }}
                   aria-label="Help"
-                  className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <Info className="w-5 h-5" />
                 </button>
@@ -1291,7 +1291,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   type="button"
                   onClick={handleCancelledDismiss}
                   aria-label="Close"
-                  className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="w-11 h-11 -ml-1.5 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -1300,7 +1300,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   type="button"
                   onClick={handleContactSupport}
                   aria-label="Contact support"
-                  className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <Info className="w-5 h-5" />
                 </button>
@@ -1434,7 +1434,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   type="button"
                   onClick={handleCompletedDismiss}
                   aria-label="Close"
-                  className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="w-11 h-11 -ml-1.5 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -1443,7 +1443,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   type="button"
                   onClick={handleCompletedDismiss}
                   aria-label="Close"
-                  className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1622,7 +1622,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     requestAnimationFrame(() => scrollToPayment());
                   }}
                   aria-label="Proceed to order room"
-                  className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="w-11 h-11 -ml-1.5 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -1631,7 +1631,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   type="button"
                   onClick={() => setShowCreatedView(false)}
                   aria-label="Order details"
-                  className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <Info className="w-5 h-5" />
                 </button>
@@ -1814,7 +1814,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   type="button"
                   onClick={() => setShowPayView(false)}
                   aria-label="Back to order room"
-                  className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="w-11 h-11 -ml-1.5 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -1826,7 +1826,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     onContactSupport?.();
                   }}
                   aria-label="Help"
-                  className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <Info className="w-5 h-5" />
                 </button>
@@ -1926,7 +1926,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                               setPayReceiptName('');
                             }}
                             aria-label="Remove receipt"
-                            className="p-1.5 text-[#9B8F79] hover:text-[#ff3b3b] shrink-0 transition-colors"
+                            className="inline-flex h-11 w-11 items-center justify-center text-[#9B8F79] hover:text-[#ff3b3b] shrink-0 transition-colors"
                           >
                             <X className="w-4 h-4" />
                           </button>
@@ -2000,7 +2000,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   type="button"
                   onClick={() => setShowReleasingView(false)}
                   aria-label="Back to order room"
-                  className="w-9 h-9 -ml-1 flex items-center justify-center rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="w-11 h-11 -ml-1.5 flex items-center justify-center rounded-lg text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -2011,7 +2011,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   type="button"
                   onClick={openChatFromScreen}
                   aria-label="Open seller chat"
-                  className="relative w-9 h-9 -mr-1 flex items-center justify-center rounded-lg text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                  className="relative w-11 h-11 -mr-1.5 flex items-center justify-center rounded-lg text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
                 >
                   <MessageSquare className="w-5 h-5" />
                   <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#F0B90B]" />
@@ -2182,7 +2182,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Back"
-              className="w-9 h-9 -ml-1 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+              className="w-11 h-11 -ml-1.5 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -2217,7 +2217,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close order room"
-                className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
+                className="w-11 h-11 shrink-0 flex items-center justify-center rounded-full text-[#D3C5AC] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-95 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2656,7 +2656,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                               type="button"
                               onClick={() => copyToClipboard(row.key, row.value)}
                               aria-label={`Copy ${row.label}`}
-                              className="p-1.5 -mr-1.5 shrink-0 text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#262626] rounded-lg transition-colors"
+                              className="-mr-1.5 inline-flex h-11 w-11 shrink-0 items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#262626] rounded-lg transition-colors"
                             >
                               {copiedKey === row.key ? (
                                 <Check className="w-3.5 h-3.5 text-[#3FE397]" />
@@ -3016,7 +3016,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               type="button"
               onClick={() => setPreviewImg(null)}
               aria-label="Close full screen receipt"
-              className="p-2 -mr-1 rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] hover:bg-[#262626] transition-colors"
+              className="inline-flex h-11 w-11 -mr-1 items-center justify-center rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] hover:bg-[#262626] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -3054,7 +3054,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               type="button"
               aria-label="Close"
               onClick={() => setShowBuyerAcceptedModal(false)}
-              className="absolute top-3 right-3 p-1.5 rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#262626] transition-colors"
+              className="absolute top-1.5 right-1.5 inline-flex h-11 w-11 items-center justify-center rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#262626] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>

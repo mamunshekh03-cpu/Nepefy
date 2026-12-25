@@ -390,7 +390,7 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
         role="checkbox"
         aria-checked={checked}
         onClick={() => toggleItem(item.value)}
-        className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
+        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
       >
         {renderCheckbox(checked)}
         <span
@@ -431,12 +431,22 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
       </button>
 
       {open && (
-        <div
-          role="dialog"
-          aria-label="Payment methods"
-          className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3 shadow-2xl`}
-        >
-          <div className="flex h-11 items-center gap-2.5 rounded-xl border border-[#262626] bg-[#171717] px-3">
+        <>
+          <button
+            type="button"
+            aria-label="Close payment methods"
+            tabIndex={-1}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-[90] cursor-default bg-black/50 lg:hidden"
+          />
+          <div
+            role="dialog"
+            aria-label="Payment methods"
+            className={`fixed left-3 right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[95] flex max-h-[65dvh] w-auto flex-col overflow-hidden rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3 shadow-2xl lg:absolute lg:bottom-auto lg:top-full lg:z-50 lg:mt-2 lg:max-h-none lg:w-[min(20rem,calc(100vw-2rem))] ${
+              align === 'right' ? 'lg:right-0' : 'lg:left-0'
+            }`}
+          >
+          <div className="flex h-11 shrink-0 items-center gap-2.5 rounded-xl border border-[#262626] bg-[#171717] px-3">
             <Search className="h-4 w-4 shrink-0 text-on-surface-variant" />
             <input
               ref={searchInputRef}
@@ -445,28 +455,28 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search"
               aria-label="Search payment methods"
-              className="min-w-0 flex-1 bg-transparent text-[14px] leading-[20px] text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none"
+              className="min-h-[36px] min-w-0 flex-1 bg-transparent text-base leading-[20px] text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none lg:min-h-0 lg:text-[14px]"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="shrink-0 text-on-surface-variant transition-colors hover:text-on-surface"
+                className="-mr-2 inline-flex h-10 w-10 shrink-0 items-center justify-center text-on-surface-variant transition-colors hover:text-on-surface"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </div>
 
-          <div className="max-h-[340px] overflow-y-auto pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#262626] [&::-webkit-scrollbar-track]:bg-transparent">
+          <div className="min-h-0 flex-1 overflow-y-auto pr-1 lg:max-h-[340px] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#262626] [&::-webkit-scrollbar-track]:bg-transparent">
             {showAllRow && (
               <button
                 type="button"
                 role="checkbox"
                 aria-checked={value.length === 0}
                 onClick={() => onChange([])}
-                className="mt-2 flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
+                className="mt-2 flex min-h-[44px] w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
               >
                 {renderCheckbox(value.length === 0)}
                 <span className="text-[15px] font-semibold leading-[20px] text-on-surface">All payment methods</span>
@@ -502,7 +512,8 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
               </>
             )}
           </div>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );
@@ -704,14 +715,14 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search"
               aria-label="Search currencies"
-              className="min-w-0 flex-1 bg-transparent text-[14px] leading-[20px] text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none"
+              className="min-h-[36px] min-w-0 flex-1 bg-transparent text-base leading-[20px] text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none lg:min-h-0 lg:text-[14px]"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="shrink-0 text-on-surface-variant transition-colors hover:text-on-surface"
+                className="-mr-2 inline-flex h-10 w-10 shrink-0 items-center justify-center text-on-surface-variant transition-colors hover:text-on-surface"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -737,7 +748,7 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
                       onChange(item.code);
                       setOpen(false);
                     }}
-                    className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
+                    className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
                   >
                     <CurrencyIcon code={item.code} size="md" />
                     <span className="min-w-0 flex-1 truncate">
@@ -1629,7 +1640,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               <button
                 type="button"
                 onClick={() => setTradeIntent('BUY')}
-                className={`h-8 rounded-full px-5 text-[13px] leading-[18px] font-semibold transition-all active:scale-[0.98] ${
+                className={`h-11 rounded-full px-5 text-[13px] leading-[18px] font-semibold transition-all active:scale-[0.98] ${
                   tradeIntent === 'BUY'
                     ? 'bg-[#00C77E] text-white shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
@@ -1640,7 +1651,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               <button
                 type="button"
                 onClick={() => setTradeIntent('SELL')}
-                className={`h-8 rounded-full px-5 text-[13px] leading-[18px] font-semibold transition-all active:scale-[0.98] ${
+                className={`h-11 rounded-full px-5 text-[13px] leading-[18px] font-semibold transition-all active:scale-[0.98] ${
                   tradeIntent === 'SELL'
                     ? 'bg-[#FF3B3B] text-white shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
@@ -1655,7 +1666,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 type="button"
                 onClick={() => setActiveSection('USER_CENTER')}
                 aria-label="P2P wallet and my ads"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-transform active:scale-95 hover:text-on-surface"
+                className="-my-1 flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant transition-transform active:scale-95 hover:text-on-surface"
               >
                 <span className="material-symbols-outlined text-[22px] leading-none">account_balance_wallet</span>
               </button>
@@ -1663,7 +1674,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 type="button"
                 onClick={() => setActiveSection('ORDERS')}
                 aria-label={`Order History${activeOrdersCount ? `, ${activeOrdersCount} active` : ''}`}
-                className="relative flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-transform active:scale-95 hover:text-on-surface"
+                className="-my-1 relative flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant transition-transform active:scale-95 hover:text-on-surface"
               >
                 <span className="material-symbols-outlined text-[22px] leading-none">receipt_long</span>
                 {activeOrdersCount > 0 && (
@@ -1676,7 +1687,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   onClick={() => setMobileMoreMenuOpen((open) => !open)}
                   aria-label="More P2P actions"
                   aria-expanded={mobileMoreMenuOpen}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-transform active:scale-95 hover:text-on-surface"
+                  className="-my-1 flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant transition-transform active:scale-95 hover:text-on-surface"
                 >
                   <span className="material-symbols-outlined text-[22px] leading-none">more_horiz</span>
                 </button>
@@ -3196,7 +3207,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                       key={tab.key}
                       type="button"
                       onClick={() => setOrderStatusFilter(tab.key)}
-                      className={`relative py-3 text-xs font-semibold transition-colors ${
+                      className={`relative inline-flex min-h-[44px] items-center justify-center py-3 text-xs font-semibold transition-colors ${
                         active ? 'text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
                       }`}
                     >

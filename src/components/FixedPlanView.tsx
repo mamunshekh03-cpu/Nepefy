@@ -813,7 +813,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 type="button"
                 onClick={handleMobileRefresh}
                 aria-label="Refresh Fixed Plan"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition active:scale-95"
+                className="-my-1.5 flex h-11 w-11 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition active:scale-95"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               </button>
@@ -840,7 +840,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 role="tab"
                 aria-selected={mobileTab === t.key}
                 onClick={() => setMobileTab(t.key)}
-                className={`whitespace-nowrap rounded-full px-1 py-2 text-[10px] font-bold transition min-[360px]:text-[11px] ${
+                className={`inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full px-1 py-2 text-[10px] font-bold transition min-[360px]:text-[11px] ${
                   mobileTab === t.key
                     ? `${GOLD_BTN} text-[#000000] shadow-[0_0_16px_rgba(240,185,11,0.2)]`
                     : 'text-[#D3C5AC] hover:text-[#E2E2EA]'
@@ -1174,7 +1174,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                     key={key}
                     type="button"
                     onClick={() => setStatusFilter(key)}
-                    className={`rounded-lg px-2 py-2 text-center text-[10.5px] transition ${
+                    className={`inline-flex min-h-[44px] items-center justify-center rounded-lg px-2 py-2 text-center text-[10.5px] transition ${
                       statusFilter === key
                         ? 'bg-[#F0B90B] font-bold text-[#000000]'
                         : 'border border-[#262626] bg-[#171717] font-semibold text-[#D3C5AC] hover:text-[#E2E2EA]'
@@ -1942,7 +1942,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 aria-label="Close"
                 disabled={busy}
                 onClick={() => setInvestModalOpen(false)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition hover:text-[#E2E2EA] disabled:opacity-50"
+                className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition hover:text-[#E2E2EA] disabled:opacity-50"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -2076,7 +2076,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   setEmergencyTarget(null);
                   setExitPreview(null);
                 }}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition hover:text-[#E2E2EA] disabled:opacity-50"
+                className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition hover:text-[#E2E2EA] disabled:opacity-50"
               >
                 <X className="h-4 w-4" />
               </button>

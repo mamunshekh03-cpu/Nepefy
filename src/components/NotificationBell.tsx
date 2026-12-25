@@ -290,7 +290,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             type="button"
             aria-label="Close notifications"
             onClick={() => setOpen(false)}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#9B8F79] transition-colors hover:bg-[#262626] hover:text-[#E2E2EA]"
+            className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#9B8F79] transition-colors hover:bg-[#262626] hover:text-[#E2E2EA]"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>

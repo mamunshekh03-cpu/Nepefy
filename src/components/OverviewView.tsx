@@ -727,7 +727,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 type="button"
                 onClick={() => setHideBalance((v) => !v)}
                 aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                className="flex items-center justify-center text-slate-400 transition-colors active:scale-95 hover:text-slate-50"
+                className="-my-2 -ml-2 inline-flex h-11 w-11 items-center justify-center text-slate-400 transition-colors active:scale-95 hover:text-slate-50"
               >
                 <span className="material-symbols-outlined text-[16px] leading-none">
                   {hideBalance ? 'visibility_off' : 'visibility'}
@@ -867,7 +867,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('staking')}
-              className="flex shrink-0 items-center gap-0.5 text-[12px] leading-[16px] font-medium text-[#06b6d4] transition-opacity active:opacity-70"
+              className="-my-3 flex min-h-[44px] shrink-0 items-center gap-0.5 px-1 text-[12px] leading-[16px] font-medium text-[#06b6d4] transition-opacity active:opacity-70"
             >
               View
               <span className="material-symbols-outlined text-[16px] leading-none">chevron_right</span>
@@ -968,7 +968,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {/* Controls sit below the slides, so the artwork can never be clipped
                 by the dots or the counter on narrow phones. */}
             <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-2">
-              <div className="flex items-center gap-1.5">
+              <div className="-my-1 flex items-center gap-0.5">
                 {FEATURE_BANNERS.map((banner, idx) => (
                   <button
                     key={`dot-${banner.tab}`}
@@ -976,8 +976,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     onClick={() => setFeatureBannerIdx(idx)}
                     aria-label={`Show ${banner.title} banner`}
                     aria-current={idx === featureBannerIdx}
-                    className={`feature-dot ${idx === featureBannerIdx ? 'feature-dot-active' : ''}`}
-                  />
+                    className="inline-flex h-11 min-w-[22px] items-center justify-center"
+                  >
+                    <span className={`feature-dot ${idx === featureBannerIdx ? 'feature-dot-active' : ''}`} />
+                  </button>
                 ))}
               </div>
               <span className="text-[10px] font-medium tabular-nums text-slate-400/80">
@@ -1005,7 +1007,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     key={tab.key}
                     type="button"
                     onClick={() => setMobileMarketTab(tab.key)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] leading-[14px] font-medium transition-colors active:scale-95 ${
+                    className={`inline-flex min-h-[44px] items-center justify-center rounded-full px-2.5 text-[11px] leading-[14px] font-medium transition-colors active:scale-95 ${
                       active
                         ? 'border border-[#155e75] bg-[#09242e] text-[#06b6d4]'
                         : 'bg-obsidian-card text-slate-400 hover:text-slate-50'
@@ -1071,7 +1073,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <button
               type="button"
               onClick={() => setShowAllMobileMarkets((v) => !v)}
-              className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-slate-800 bg-obsidian-card py-2 text-[12px] leading-[16px] font-medium text-slate-400 transition-colors active:scale-95 hover:text-slate-50"
+              className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1 rounded-lg border border-slate-800 bg-obsidian-card py-2 text-[12px] leading-[16px] font-medium text-slate-400 transition-colors active:scale-95 hover:text-slate-50"
             >
               {showAllMobileMarkets ? 'Show Less' : 'View All Markets'}
               <span
@@ -1656,7 +1658,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
 
             {overviewTab === 'MARKETS' && (
-              <div className="flex-1 overflow-x-auto">
+              <div className="overview-table-scroll flex-1 overflow-x-auto">
                 <table className="w-full border-collapse text-left">
                   <thead>
                     <tr className="border-b border-[#1e293b] bg-[#07090e] text-[11px] leading-[14px] font-medium text-slate-400">
@@ -1721,7 +1723,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             )}
 
             {overviewTab === 'HOLDINGS' && (
-              <div className="flex-1 overflow-x-auto">
+              <div className="overview-table-scroll flex-1 overflow-x-auto">
                 {holdings.length === 0 ? (
                   <div className="flex flex-col items-center justify-center gap-3 px-6 py-10 text-center">
                     <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#1e293b] bg-[#111827] text-[#F0B90B]">
