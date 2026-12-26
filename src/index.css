@@ -21,63 +21,72 @@
    arbitrary-value usage and the desktop layout are unaffected.
 --------------------------------------------------------------------------- */
 @theme {
-  /* Surfaces - the Obsidian app shell (deep navy-black with slate cards). */
-  --color-surface: #07090e;
-  --color-surface-dim: #07090e;
-  --color-surface-lowest: #07090e;
-  --color-surface-low: #0a0f18;
-  --color-surface-container: #0d111a;
-  --color-surface-container-low: #0a0f18;
-  --color-surface-container-high: #111827;
-  --color-surface-high: #111827;
-  --color-surface-highest: #1e293b;
-  --color-surface-variant: #1e293b;
+  /* Surfaces - Obsidian Exchange dark palette. */
+  --color-surface: #252732;
+  --color-surface-dim: #181920;
+  --color-surface-lowest: #181920;
+  --color-surface-low: #2d303d;
+  --color-surface-container: #2d303d;
+  --color-surface-container-low: #2d303d;
+  --color-surface-container-high: #363947;
+  --color-surface-high: #363947;
+  --color-surface-highest: #4a4d57;
+  --color-surface-variant: #2d303d;
 
   /* Text & outline */
-  --color-on-surface: #f8fafc;
-  --color-on-surface-variant: #94a3b8;
-  --color-outline: #64748b;
-  --color-outline-variant: #1e293b;
+  --color-on-surface: #f4f5f7;
+  --color-on-surface-variant: #a1a5b4;
+  --color-outline: #363947;
+  --color-outline-variant: #252732;
 
-  /* Primary - Obsidian gold */
-  --color-primary: #f0b90b;
-  --color-on-primary: #000000;
-  --color-primary-container: #f0b90b;
-  --color-on-primary-container: #000000;
+  /* Primary - Obsidian gold (#ffb732) with dark on-primary text. */
+  --color-primary: #ffb732;
+  --color-on-primary: #181920;
+  --color-primary-hover: #e59e1b;
+  --color-primary-container: #ffb732;
+  --color-on-primary-container: #181920;
   /* Fixed primary tones used by yellow CTA buttons (dark text on yellow). */
-  --color-primary-fixed: #ffd87f;
-  --color-primary-fixed-dim: #d9a400;
-  --color-on-primary-fixed: #241a00;
-  --color-surface-bright: #2e2e2e;
+  --color-primary-fixed: #ffb732;
+  --color-primary-fixed-dim: #e59e1b;
+  --color-on-primary-fixed: #181920;
 
-  /* Secondary — Stitch green */
+  /* Secondary - Stitch green */
   --color-secondary: #3fe397;
-  --color-on-secondary: #003920;
-  --color-secondary-container: #00c77e;
-  --color-on-secondary-container: #00391f;
+  --color-on-secondary: #181920;
+  --color-secondary-container: #3fe397;
+  --color-on-secondary-container: #181920;
 
   /* Tertiary - loss / danger accent */
-  --color-tertiary: #ef4444;
-  --color-on-tertiary: #2b0000;
-  --color-tertiary-container: #7a1414;
-  --color-on-tertiary-container: #ffd6d6;
+  --color-tertiary: #ff6b6b;
+  --color-on-tertiary: #181920;
+  --color-tertiary-container: #ff6b6b;
+  --color-on-tertiary-container: #181920;
 
   /* Error - solid red */
-  --color-error: #ef4444;
-  --color-on-error: #1a0000;
-  --color-error-container: #7a0f0f;
-  --color-on-error-container: #ffd9d9;
+  --color-error: #ff6b6b;
+  --color-on-error: #181920;
+  --color-error-container: #ff6b6b;
+  --color-on-error-container: #181920;
 
-  /* Typography — standard platform UI font stack (Roboto on Android, SF on iOS, Segoe UI on Windows) */
-  --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans Bengali', 'Noto Sans', sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans Bengali', 'Noto Sans', sans-serif;
+  /* Additional Obsidian Exchange tokens. */
+  --color-accent: #ffb732;
+  --color-neutral: #181920;
+  --color-background: #181920;
+  --color-text-primary: #f4f5f7;
+  --color-text-secondary: #a1a5b4;
+  --color-text-muted: #6e7280;
+  --color-border: #363947;
+  --color-border-subtle: #252732;
+  --color-obsidian: #181920;
+  --color-obsidian-card: #252732;
+  --color-cyan-deep: #e59e1b;
+  --color-cyan-bright: #ffb732;
+  --color-cyan-surface: #2b2823;
+  --color-cyan-border: #6e5628;
 
-  /* Obsidian palette used across the app shell, dashboards and cards. */
-  --color-obsidian: #07090e;
-  --color-obsidian-card: #0d111a;
-  --color-cyan-bright: #06b6d4;
-  --color-cyan-surface: #09242e;
-  --color-cyan-border: #155e75;
+  /* Typography - Plus Jakarta Sans for display, Inter for body. */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans Bengali', 'Noto Sans', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans Bengali', 'Noto Sans', sans-serif;
 }
 
 /* P2P Trading page: blend every box border into the black theme instead of the
@@ -89,7 +98,7 @@
 
 @layer base {
   html {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans Bengali', 'Noto Sans', sans-serif;
+    font-family: var(--font-body);
     font-size: 16px;
     line-height: 1.5;
     color-scheme: dark;
@@ -108,8 +117,8 @@
   body {
     font-family: inherit;
     font-size: 0.875rem;
-    background-color: #000000;
-    color: #E2E2EA;
+    background-color: #181920;
+    color: #f4f5f7;
     overscroll-behavior: none;
     overscroll-behavior-y: none;
     overflow-x: clip;
@@ -697,29 +706,30 @@ div.black-theme-card {
 }
 
 /* ===========================================================================
-   Mobile-only AMOLED refinement (APK/brand Obsidian Gold theme)
-   - Deep obsidian-black surfaces matching the APK brand palette.
-   - Gold (#F0B90B) accent with neutral slate borders and typography.
+/* ===========================================================================
+   Mobile-only design refinement (Obsidian Exchange spec)
+   - Background #181920 with layered surface cards (#252732, #2d303d, #363947).
+   - Gold (#ffb732) accent with neutral slate borders and typography.
    - Semantic red keeps its meaning; on-accent icons stay dark ink.
    =========================================================================== */
 @media (max-width: 1023px) {
   html,
   body,
   #root {
-    background-color: #07090e !important;
-    color: #f8fafc;
+    background-color: #181920 !important;
+    color: #f4f5f7;
   }
 
-  /* Obsidian canvas & layered card surface system (brand palette) */
+  /* Obsidian canvas & layered card surface system (Exchange palette) */
   [class~="bg-black"],
   [class~="bg-[#000000]"],
-  [class~="bg-[#07090e]"],
+  [class~="bg-[#181920]"],
   [class~="bg-obsidian"],
   [class~="bg-surface"],
   [class~="bg-surface-lowest"],
   [class~="bg-surface-dim"],
   [class*="bg-surface-lowest/"] {
-    background-color: #07090e !important;
+    background-color: #181920 !important;
   }
 
   [class~="bg-[#080808]"],
@@ -727,71 +737,54 @@ div.black-theme-card {
   [class~="bg-[#0f0f0f]"],
   [class~="bg-[#050505]"],
   [class~="bg-surface-low"],
-  [class*="bg-[#0a0a0a]/"],
-  [class*="bg-surface-low/"],
+  [class*="bg-[#0a0a0a]/"],  [class*="bg-surface-low/"],
   [class*="bg-surface-container-low/"] {
-    background-color: #0a0f18 !important;
-  }
-
-  [class~="bg-[#0d0d0d]"],
-  [class~="bg-[#0d111a]"],
-  [class~="bg-[#111111]"],
-  [class~="bg-[#141414]"],
-  [class~="bg-obsidian-card"],
-  [class~="bg-surface-container"],
-  [class~="bg-surface-container-low"],
-  [class*="bg-[#0d0d0d]/"],
-  [class*="bg-obsidian-card/"],
-  [class*="bg-surface-container/"] {
-    background-color: #0d111a !important;
+    background-color: #2d303d !important;
   }
 
   [class~="bg-[#171717]"],
-  [class~="bg-[#111827]"],
+  [class~="bg-[#363947]"],
   [class~="bg-[#1c1c20]"],
   [class~="bg-[#1f1f1f]"],
   [class~="bg-[#121212]"],
   [class~="bg-surface-high"],
   [class~="bg-surface-container-high"],
-  [class*="bg-[#171717]/"],
-  [class*="bg-[#262626]/"],
-  [class*="bg-surface-container-high/"],
-  [class*="bg-surface-high/"] {
-    background-color: #111827 !important;
+  [class*="bg-[#171717]/"],  [class*="bg-[#262626]/"],  [class*="bg-surface-container-high/"],  [class*="bg-surface-high/"] {
+    background-color: #363947 !important;
   }
 
   /* Soft slate hairline borders across mobile cards and inputs */
-  [class~="border-[#1e293b]"],
+  [class~="border-[#363947]"],
   [class~="border-[#262626]"],
   [class~="border-[#1f1f1f]"],
   [class~="border-[#1a1a1a]"],
   [class~="border-[#111111]"],
   [class~="border-slate-800"],
   [class*="border-cyan-border"] {
-    border-color: #1e293b !important;
+    border-color: #363947 !important;
   }
 
   /* Active tab / selected pill uses subtle gold tint */
-  [class~="bg-[#171717]"][class~="text-[#F0B90B]"],
-  [class~="bg-[#262626]"][class~="text-[#F0B90B]"],
-  [class~="bg-[#0d0d0d]"][class~="text-[#F0B90B]"],
-  [class~="bg-[#0a0a0a]"][class~="text-[#F0B90B]"] {
-    background-color: rgba(240, 185, 11, 0.1) !important;
-    color: #F0B90B !important;
+  [class~="bg-[#171717]"][class~="text-[#ffb732]"],
+  [class~="bg-[#262626]"][class~="text-[#ffb732]"],
+  [class~="bg-[#181920]"][class~="text-[#ffb732]"],
+  [class~="bg-[#0a0a0a]"][class~="text-[#ffb732]"] {
+    background-color: rgba(255, 183, 50, 0.1) !important;
+    color: #ffb732 !important;
   }
 
   /* Primary solid CTAs -> Gold with dark ink */
   button:is(
-    [class~="bg-[#F0B90B]"],
-    [class~="bg-[#f0b90b]"],
+    [class~="bg-[#ffb732]"],
+    [class~="bg-[#ffb732]"],
     [class~="bg-[#F5C242]"],
     [class~="bg-[#ca8a04]"],
     [class~="bg-primary"],
     [class~="bg-primary-container"]
   ),
   a:is(
-    [class~="bg-[#F0B90B]"],
-    [class~="bg-[#f0b90b]"],
+    [class~="bg-[#ffb732]"],
+    [class~="bg-[#ffb732]"],
     [class~="bg-[#F5C242]"],
     [class~="bg-[#ca8a04]"],
     [class~="bg-primary"],
@@ -829,7 +822,7 @@ div.black-theme-card {
 
   /* Danger / Loss buttons -> Coral Red */
   button:is(
-    [class~="bg-[#ef4444]"],
+    [class~="bg-[#ff6b6b]"],
     [class~="bg-[#dc2626]"],
     [class~="bg-[#ff3b3b]"],
     [class~="bg-[#ff4d4d]"],
@@ -837,45 +830,45 @@ div.black-theme-card {
     [class~="bg-tertiary"]
   ),
   a:is(
-    [class~="bg-[#ef4444]"],
+    [class~="bg-[#ff6b6b]"],
     [class~="bg-[#dc2626]"],
     [class~="bg-[#ff3b3b]"],
     [class~="bg-[#ff4d4d]"],
     [class~="bg-error"],
     [class~="bg-tertiary"]
   ) {
-    background-color: #f35151 !important;
+    background-color: #ff6b6b !important;
     color: #ffffff !important;
   }
 
   /* Crisp slate & white typography */
   [class~="text-on-surface"],
-  [class~="text-[#E2E2EA]"],
+  [class~="text-[#f4f5f7]"],
   [class~="text-[#f8fafc]"],
   [class~="text-slate-50"] {
-    color: #f8fafc !important;
+    color: #f4f5f7 !important;
   }
   [class~="text-slate-400"],
   [class~="text-[#94a3b8]"],
-  [class~="text-[#9B8F79]"] {
-    color: #94a3b8 !important;
+  [class~="text-[#a1a5b4]"] {
+    color: #a1a5b8 !important;
   }
 
   /* Map legacy gold/cyan text accents to Gold on mobile */
   [class~="text-[#06b6d4]"],
   [class~="text-cyan-bright"],
-  [class~="text-[#F0B90B]"],
-  [class~="text-[#f0b90b]"],
+  [class~="text-[#ffb732]"],
+  [class~="text-[#ffb732]"],
   [class~="text-[#ca8a04]"],
   [class~="text-[#3FE397]"],
   [class~="text-[#3fe397]"],
   [class~="text-secondary"] {
-    color: #F0B90B !important;
+    color: #ffb732 !important;
   }
 
   /* Icons default to crisp off-white */
   :where(svg.lucide, .material-symbols-outlined) {
-    color: #cbd5e1;
+    color: #f4f5f7;
   }
 
   /* Gold accent icons */
@@ -885,8 +878,8 @@ div.black-theme-card {
       [class*="text-[#22c55e]" i],
       [class*="text-[#06b6d4]" i],
       [class*="text-[#18c964]" i],
-      [class*="text-[#F0B90B]" i],
-      [class*="text-[#f0b90b]" i],
+      [class*="text-[#ffb732]" i],
+      [class*="text-[#ffb732]"],
       [class*="text-[#ca8a04]" i]
     ),
   :where(
@@ -895,12 +888,12 @@ div.black-theme-card {
       [class*="text-[#22c55e]" i],
       [class*="text-[#06b6d4]" i],
       [class*="text-[#18c964]" i],
-      [class*="text-[#F0B90B]" i],
-      [class*="text-[#f0b90b]" i],
+      [class*="text-[#ffb732]"],
+      [class*="text-[#ffb732]"],
       [class*="text-[#ca8a04]" i]
     )
     :where(svg.lucide, .material-symbols-outlined) {
-    color: #F0B90B !important;
+    color: #ffb732 !important;
   }
 
   /* Semantic coral red icons */
@@ -911,19 +904,19 @@ div.black-theme-card {
       [class*="text-error" i]
     ),
   :where(
-      [class*="text-[#ff3b3b]" i],
-      [class*="text-[#ef4444]" i],
-      [class*="text-[#f35151]" i],
-      [class*="text-error" i]
+      [class*="text-[#ff3b3b]"],
+      [class*="text-[#ef4444]"],
+      [class*="text-[#f35151]"],
+      [class*="text-error"]
     )
     :where(svg.lucide, .material-symbols-outlined) {
-    color: #f35151;
+    color: #ff6b6b;
   }
 
   /* Icons & text on solid Gold buttons stay dark ink */
   :where(
-      [class~="bg-[#F0B90B]"],
-      [class~="bg-[#f0b90b]"],
+      [class~="bg-[#ffb732]"],
+      [class~="bg-[#ffb732]"],
       [class~="bg-[#ca8a04]"],
       [class~="bg-[#F5C242]"],
       [class~="bg-primary"],
@@ -935,6 +928,78 @@ div.black-theme-card {
 }
 
 /* Overview dashboard: the AMOLED refinement above paints every mobile icon
+   near-white. Restore only the intentional accents of the Obsidian palette,
+   scoped to the dashboard so no other screen changes. */
+@media (max-width: 1023px) {
+  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-cyan-bright"],
+      [class*="text-[#06b6d4]"]
+    ),
+  .obsidian-dashboard :where([class*="text-cyan-bright"], [class*="text-[#06b6d4]"])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #06b6d4;
+  }
+
+  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#ffb732]"],
+      [class*="text-[#ffb732]"]
+    ),
+  .obsidian-dashboard :where([class*="text-[#ffb732]"], [class*="text-[#ffb732]"])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #ffb732;
+  }
+
+  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#10b981]"],
+      [class*="text-[#3FE397]"]
+    ),
+  .obsidian-dashboard :where([class*="text-[#10b981]"], [class*="text-[#3FE397]"])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #10b981;
+  }
+
+  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
+      [class*="text-[#ff6b6b]"],
+      [class*="text-[#ff3b3b]"]
+    ),
+  .obsidian-dashboard :where([class*="text-[#ff6b6b]"], [class*="text-[#ff3b3b]"])
+    :where(svg.lucide, .material-symbols-outlined) {
+    color: #ff6b6b;
+  }
+}
+
+/* Public landing hero: a subtle Obsidian depth wash behind the headline. */
+.obsidian-landing-hero {
+  background-image:
+    radial-gradient(58% 72% at 88% 0%, rgba(6, 182, 212, 0.12), transparent 62%),
+    radial-gradient(42% 58% at 0% 100%, rgba(240, 185, 11, 0.06), transparent 60%);
+}
+
+/* Overview home: Obsidian Gold feature slider banner. */
+.obsidian-dashboard .feature-banner-slide {
+  background-color: #2d303d;
+  background-image:
+    radial-gradient(circle at 88% 18%, rgba(255, 183, 50, 0.18), transparent 48%),
+    linear-gradient(125deg, #141414 0%, #2d303d 55%, #181920 100%);
+}
+
+.obsidian-dashboard .feature-banner-icon {
+  background: rgba(255, 183, 50, 0.14);
+  border-color: rgba(255, 183, 50, 0.35);
+}
+
+.obsidian-dashboard .feature-banner-slide .feature-banner-icon .material-symbols-outlined {
+  color: #ffb732 !important;
+}
+
+.obsidian-dashboard .feature-banner-slide .feature-banner-watermark {
+  color: rgba(255, 183, 50, 0.08);
+}
+
+.obsidian-dashboard .feature-dot-active {
+  background: #ffb732;
+}
+
    near-white. Restore only the intentional accents of the Obsidian palette,
    scoped to the dashboard so no other screen changes. */
 @media (max-width: 1023px) {
