@@ -37,6 +37,8 @@ import type {
   UserProfile,
 } from '../types';
 import { CryptoIcon } from './CryptoIcon';
+import featureDeskImg from '../assets/images/crypto_global_desk_hero_1795978558377.jpg';
+import featureMobileImg from '../assets/images/crypto_mobile_app_mockup_1795978557531.jpg';
 
 interface OverviewViewProps {
   user: UserProfile;
@@ -202,6 +204,8 @@ const FEATURE_BANNERS: Array<{
   title: string;
   subtitle: string;
   icon: string;
+  image: string;
+  imagePosition?: string;
 }> = [
   {
     tab: 'spot',
@@ -209,6 +213,8 @@ const FEATURE_BANNERS: Array<{
     title: 'Trade live markets',
     subtitle: 'Buy & sell 30 top coins with live charts and deep liquidity.',
     icon: 'candlestick_chart',
+    image: featureDeskImg,
+    imagePosition: '58% 56%',
   },
   {
     tab: 'staking',
@@ -216,6 +222,8 @@ const FEATURE_BANNERS: Array<{
     title: 'Grow with fixed returns',
     subtitle: 'Stake USDT in fixed plans and earn steady daily profit.',
     icon: 'savings',
+    image: featureMobileImg,
+    imagePosition: '48% 46%',
   },
   {
     tab: 'presale',
@@ -223,6 +231,8 @@ const FEATURE_BANNERS: Array<{
     title: 'Join live IPO shares',
     subtitle: 'Get early access to promising token offerings.',
     icon: 'rocket_launch',
+    image: featureDeskImg,
+    imagePosition: '68% 48%',
   },
   {
     tab: 'p2p',
@@ -230,6 +240,8 @@ const FEATURE_BANNERS: Array<{
     title: 'P2P USDT trading',
     subtitle: 'Fast, secure transfers with flexible payment options.',
     icon: 'swap_horiz',
+    image: featureMobileImg,
+    imagePosition: '55% 52%',
   },
   {
     tab: 'rewards',
@@ -237,6 +249,8 @@ const FEATURE_BANNERS: Array<{
     title: 'Try your luck daily',
     subtitle: 'Buy tickets for a chance to win the live jackpot pool.',
     icon: 'confirmation_number',
+    image: featureDeskImg,
+    imagePosition: '46% 60%',
   },
   {
     tab: 'referrals',
@@ -244,6 +258,8 @@ const FEATURE_BANNERS: Array<{
     title: 'Earn with your network',
     subtitle: 'Invite friends and earn rewards on every join.',
     icon: 'group_add',
+    image: featureMobileImg,
+    imagePosition: '42% 42%',
   },
   {
     tab: 'market',
@@ -251,6 +267,8 @@ const FEATURE_BANNERS: Array<{
     title: 'Track every market',
     subtitle: 'Explore live prices, gainers, losers and market trends.',
     icon: 'grid_view',
+    image: featureDeskImg,
+    imagePosition: '62% 50%',
   },
   {
     tab: 'funding',
@@ -258,6 +276,8 @@ const FEATURE_BANNERS: Array<{
     title: 'Deposit, send & withdraw',
     subtitle: 'Manage deposits, withdrawals and transfers in one place.',
     icon: 'account_balance_wallet',
+    image: featureMobileImg,
+    imagePosition: '50% 50%',
   },
   {
     tab: 'history',
@@ -265,6 +285,8 @@ const FEATURE_BANNERS: Array<{
     title: 'See every transaction',
     subtitle: 'Track deposits, trades, staking, payouts and more.',
     icon: 'receipt_long',
+    image: featureMobileImg,
+    imagePosition: '58% 58%',
   },
   {
     tab: 'support',
@@ -272,6 +294,8 @@ const FEATURE_BANNERS: Array<{
     title: 'We are here to help',
     subtitle: 'Chat with our support team whenever you need assistance.',
     icon: 'support_agent',
+    image: featureDeskImg,
+    imagePosition: '52% 62%',
   },
 ];
 
@@ -966,14 +990,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   className="relative flex w-full min-w-full max-w-full shrink-0 basis-full items-center justify-between gap-3 overflow-hidden px-4 py-3.5 text-left"
                 >
                   <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#ffb732]/15 via-transparent to-transparent" />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-4 right-1 select-none text-[#ffb732]/10"
-                  >
-                    <span className="material-symbols-outlined text-[86px] leading-none">
-                      {banner.icon}
-                    </span>
-                  </span>
                   <span className="relative z-10 flex min-w-0 flex-1 flex-col">
                     <span className="inline-flex max-w-full items-center gap-1.5 text-[10px] font-bold uppercase leading-[12px] tracking-[0.14em] text-[#ffb732]">
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffb732]" />
@@ -992,9 +1008,23 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       </span>
                     </span>
                   </span>
-                  <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#2d303d] text-[#ffb732] min-[380px]:h-14 min-[380px]:w-14">
-                    <span className="material-symbols-outlined text-[24px] leading-none min-[380px]:text-[28px]">
-                      {banner.icon}
+                  <span className="relative z-10 block h-[88px] w-[104px] shrink-0 overflow-hidden rounded-xl border border-[#ffb732]/20 bg-[#1e2029] shadow-[0_6px_18px_rgba(0,0,0,0.32)] min-[380px]:w-[116px]">
+                    <img
+                      src={banner.image}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full scale-105 object-cover"
+                      style={{ objectPosition: banner.imagePosition || 'center' }}
+                    />
+                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#181920]/80 via-[#181920]/10 to-[#ffb732]/15" />
+                    <span className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/5" />
+                    <span className="absolute bottom-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-lg border border-[#ffb732]/25 bg-[#181920]/85 text-[#ffb732] backdrop-blur-sm">
+                      <span className="material-symbols-outlined text-[16px] leading-none">
+                        {banner.icon}
+                      </span>
                     </span>
                   </span>
                 </button>
@@ -1129,10 +1159,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           {formatCompactVolume(m.turnover_24h)}
                         </span>
                         <span
-                          className={`min-w-[54px] rounded-md px-1.5 py-0.5 text-center text-[11px] font-semibold leading-[14px] font-mono-tabular ${
-                            isUp
-                              ? 'bg-[#123326] text-[#22c55e]'
-                              : 'bg-[#3b1c20] text-[#ff6b6b]'
+                          className={`min-w-[54px] text-right text-[11px] font-semibold leading-[14px] font-mono-tabular ${
+                            isUp ? 'text-[#22c55e]' : 'text-[#ff6b6b]'
                           }`}
                         >
                           {isUp ? '+' : ''}
