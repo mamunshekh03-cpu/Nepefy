@@ -29,6 +29,7 @@ import type {
   CoinHolding,
   LedgerEntry,
   MarketPair,
+  MarketTickPoint,
   PresaleTicket,
   SpotTrade,
   StakingDailyLog,
@@ -109,6 +110,91 @@ const MOBILE_HOME_MARKET_TABS = [
   { key: 'GAINERS', label: 'Gainers' },
   { key: 'VOL', label: '24h Vol' },
 ] as const;
+
+const SPARK_WIDTH = 56;
+const SPARK_HEIGHT = 22;
+
+function buildSparkline(
+  history: MarketTickPoint[] | undefined,
+  currentPrice: number,
+  change24hPct: number
+): { line: string; area: string; lastX: number; lastY: number } | null {
+  const prices: number[] = [];
+  if (Array.isArray(history)) {
+    for (const point of history) {
+      const price = Number(point?.price);
+      if (Number.isFinite(price) && price > 0) prices.push(price);
+    }
+  }
+  const recent = prices.slice(-30);
+  if (recent.length < 2) {
+    const current = Number(currentPrice);
+    if (!Number.isFinite(current) || current <= 0) return null;
+    const pct = Number.isFinite(change24hPct) ? change24hPct : 0;
+    const open = current / (1 + pct / 100);
+    recent.length = 0;
+    recent.push(Number.isFinite(open) && open > 0 ? open : current, current);
+  }
+  const min = Math.min(...recent);
+  const max = Math.max(...recent);
+  const span = max - min || Math.max(max * 0.001, 1e-12);
+  const padY = 2.5;
+  const innerH = SPARK_HEIGHT - padY * 2;
+  const stepX = SPARK_WIDTH / (recent.length - 1);
+  const points = recent.map((price, idx) => ({
+    x: idx * stepX,
+    y: padY + ((max - price) / span) * innerH,
+  }));
+  const line = points
+    .map((point, idx) => `${idx === 0 ? 'M' : 'L'}${point.x.toFixed(2)},${point.y.toFixed(2)}`)
+    .join(' ');
+  const last = points[points.length - 1];
+  return {
+    line,
+    area: `${line} L${SPARK_WIDTH},${SPARK_HEIGHT} L0,${SPARK_HEIGHT} Z`,
+    lastX: last.x,
+    lastY: last.y,
+  };
+}
+
+function MiniSparkline({
+  history,
+  currentPrice,
+  change24hPct,
+  isUp,
+}: {
+  history?: MarketTickPoint[];
+  currentPrice: number;
+  change24hPct: number;
+  isUp: boolean;
+}) {
+  const chart = buildSparkline(history, currentPrice, change24hPct);
+  if (!chart) {
+    return <span className="inline-block h-[22px] w-[56px] shrink-0" aria-hidden="true" />;
+  }
+  const stroke = isUp ? '#22c55e' : '#ff6b6b';
+  return (
+    <svg
+      viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`}
+      width={SPARK_WIDTH}
+      height={SPARK_HEIGHT}
+      className="block shrink-0 overflow-visible"
+      role="img"
+      aria-label={isUp ? 'Price trending up' : 'Price trending down'}
+    >
+      <path d={chart.area} fill={stroke} fillOpacity="0.14" />
+      <path
+        d={chart.line}
+        fill="none"
+        stroke={stroke}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx={chart.lastX} cy={chart.lastY} r="1.9" fill={stroke} />
+    </svg>
+  );
+}
 
 const FEATURE_BANNERS: Array<{
   tab: string;
@@ -776,11 +862,20 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <span className="text-[12px] font-medium leading-[16px] text-[#a1a5b4]">USDT</span>
           </div>
 
-          {!hideBalance && countryShortCode !== 'USD' && (
-            <div className="-mt-1.5 mb-2 text-[11px] leading-[15px] text-[#a1a5b4] font-mono-tabular">
-              ≈ {formatFiatAmount(totalEquityLocal, countryShortCode)} {countryShortCode}
-            </div>
-          )}
+          <div className="-mt-1.5 mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-[15px] text-[#a1a5b4] font-mono-tabular">
+            {!hideBalance && countryShortCode !== 'USD' && (
+              <>
+                <span>≈ {formatFiatAmount(totalEquityLocal, countryShortCode)} {countryShortCode}</span>
+                {btcEquivalent > 0 && <span className="text-[#a1a5b4]/50">•</span>}
+              </>
+            )}
+            {btcEquivalent > 0 && (
+              <span className="inline-flex items-center gap-1 font-semibold text-[#ffb732]">
+                {countryShortCode === 'USD' ? '≈ ' : ''}
+                {hideBalance ? '•••• BTC' : `${btcEquivalent.toFixed(6)} BTC`}
+              </span>
+            )}
+          </div>
 
           <div className="flex items-center justify-between gap-2 pt-1">
             <div className="flex min-w-0 items-center gap-1">
@@ -995,42 +1090,54 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     onClick={() => onNavigate('spot', m.symbol)}
                     className="flex w-full items-center justify-between gap-2 rounded-xl bg-[#252732] p-3 text-left transition-colors hover:bg-[#2d303d] active:bg-[#2d303d]"
                   >
-                    <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <CryptoIcon
                         symbol={m.base_asset}
                         className="h-9 w-9 shrink-0 rounded-full bg-[#2d303d]"
                       />
-                      <div className="flex min-w-0 flex-col">
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <div className="flex items-baseline gap-1">
                           <span className="text-[16px] font-bold leading-[22px] text-[#f4f5f7]">
                             {m.base_asset}
                           </span>
                           <span className="text-[12px] leading-[16px] text-[#a1a5b4]">/ USDT</span>
                         </div>
-                        <span className="truncate text-[12px] leading-[16px] text-[#a1a5b4]">
-                          {m.name || m.symbol}
-                        </span>
+                        <div className="flex min-w-0 items-center justify-between gap-2">
+                          <span className="truncate text-[12px] leading-[16px] text-[#a1a5b4]">
+                            {m.name || m.symbol}
+                          </span>
+                          <MiniSparkline
+                            history={m.history}
+                            currentPrice={m.current_price}
+                            change24hPct={m.change_24h_pct}
+                            isUp={isUp}
+                          />
+                        </div>
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
-                      <div className="flex flex-col items-end">
-                        <span className="text-[16px] font-semibold leading-[22px] tracking-tight text-[#f4f5f7] font-mono-tabular">
-                          ${formatUsd(m.current_price, pDec)}
-                        </span>
-                        <span className="text-[12px] leading-[16px] text-[#a1a5b4]">
-                          {formatCompactVolume(m.turnover_24h)}
-                        </span>
-                      </div>
-                      <div
-                        className={`min-w-[70px] rounded-lg px-2 py-1.5 text-center text-[11px] font-semibold leading-[14px] font-mono-tabular ${
-                          isUp
-                            ? 'bg-[#332a1a]/80 text-[#ffb732]'
-                            : 'bg-[#3b1c20] text-[#ff6b6b]'
+                    <div className="flex shrink-0 flex-col items-end gap-0.5">
+                      <span
+                        className={`text-[16px] font-semibold leading-[22px] tracking-tight font-mono-tabular ${
+                          isUp ? 'text-[#22c55e]' : 'text-[#ff6b6b]'
                         }`}
                       >
-                        {isUp ? '+' : ''}
-                        {m.change_24h_pct.toFixed(2)}%
+                        ${formatUsd(m.current_price, pDec)}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] leading-[16px] text-[#a1a5b4]">
+                          {formatCompactVolume(m.turnover_24h)}
+                        </span>
+                        <span
+                          className={`min-w-[54px] rounded-md px-1.5 py-0.5 text-center text-[11px] font-semibold leading-[14px] font-mono-tabular ${
+                            isUp
+                              ? 'bg-[#123326] text-[#22c55e]'
+                              : 'bg-[#3b1c20] text-[#ff6b6b]'
+                          }`}
+                        >
+                          {isUp ? '+' : ''}
+                          {m.change_24h_pct.toFixed(2)}%
+                        </span>
                       </div>
                     </div>
                   </button>
