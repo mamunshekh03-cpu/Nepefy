@@ -1095,10 +1095,20 @@ div.black-theme-card {
     color: #f4f5f7;
   }
 
+  .mobile-home-header {
+    padding-left: max(1mm, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(1mm, env(safe-area-inset-right, 0px)) !important;
+  }
+
   .mobile-home-shell main {
-    padding-left: 0.75rem !important;
-    padding-right: 0.75rem !important;
+    padding-left: max(1mm, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(1mm, env(safe-area-inset-right, 0px)) !important;
     padding-top: 0.5rem !important;
+  }
+
+  .mobile-home-shell .mobile-home-bottom-nav {
+    padding-left: max(1mm, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(1mm, env(safe-area-inset-right, 0px)) !important;
   }
 
   .mobile-home-amber .material-symbols-outlined,

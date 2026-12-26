@@ -2071,7 +2071,7 @@ export default function App() {
       <header
         className={
           isMobileHomeTab
-            ? 'mobile-home-header lg:hidden sticky top-0 z-30 flex h-[calc(3.25rem+env(safe-area-inset-top))] items-center justify-between gap-2 bg-[#181920]/90 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl shadow-[0_1px_6px_rgba(0,0,0,0.18)]'
+            ? 'mobile-home-header lg:hidden sticky top-0 z-30 flex h-[calc(2.75rem+env(safe-area-inset-top))] items-center justify-between gap-2 bg-[#181920]/90 px-[1mm] pt-[env(safe-area-inset-top)] backdrop-blur-xl shadow-[0_1px_6px_rgba(0,0,0,0.18)]'
             : 'lg:hidden sticky top-0 z-30 h-[calc(4rem+env(safe-area-inset-top))] border-b border-cyan-border/30 bg-obsidian-card/95 backdrop-blur-sm px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]'
         }
       >
