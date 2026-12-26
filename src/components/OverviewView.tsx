@@ -533,10 +533,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const livePnl = unrealizedPnl;
   const livePnlPct = livePnlCostBasis > 0 ? (livePnl / livePnlCostBasis) * 100 : 0;
 
-  // "Today's Profit" / "24h PnL" must be the account's change over the last 24h,
-  // not the whole unrealized gain since purchase. Open holdings, escrowed limit
-  // sells and leveraged positions are therefore marked with each market's 24h
-  // price change; realized trades and staking accruals already happened today.
+  // Open leveraged positions are marked with each market's 24h price change
+  // for the "Active Investments" card (live leveraged positions only). The
+  // account-wide "Today's PnL" above instead uses actual mark-to-market PnL.
   const positionsChange24h = openPositions.reduce((acc, t) => {
     if (t.admin_override === 'FORCE_WIN') return acc + Number((t.amount_usd * 0.35).toFixed(2));
     if (t.admin_override === 'FORCE_LOSS') return acc + Number((-t.amount_usd * 0.45).toFixed(2));
@@ -846,7 +845,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
             <div
               className={`flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 ${
-                todayPnl >= 0 ? 'bg-[#332a1a]/80 text-[#ffb732]' : 'bg-[#3b1c20] text-[#ff6b6b]'
+                todayPnl >= 0 ? 'bg-[#332a1a]/80 text-[#22c55e]' : 'bg-[#3b1c20] text-[#ff6b6b]'
               }`}
             >
               <span className="material-symbols-outlined text-[14px] leading-none">
@@ -887,7 +886,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <span className="text-[12px] leading-[16px] text-[#a1a5b4]">Today&apos;s PnL:</span>
               <span
                 className={`truncate text-[12px] font-semibold leading-[16px] font-mono-tabular ${
-                  todayPnl >= 0 ? 'text-[#ffb732]' : 'text-[#ff6b6b]'
+                  todayPnl >= 0 ? 'text-[#22c55e]' : 'text-[#ff6b6b]'
                 }`}
               >
                 {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
