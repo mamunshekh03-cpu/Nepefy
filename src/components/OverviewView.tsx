@@ -537,38 +537,17 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   // not the whole unrealized gain since purchase. Open holdings, escrowed limit
   // sells and leveraged positions are therefore marked with each market's 24h
   // price change; realized trades and staking accruals already happened today.
-  const ratio24h = (pct?: number): number => {
-    const r = Number(pct || 0) / 100;
-    return Number.isFinite(r) && r > -1 ? r : 0;
-  };
-  const valueChange24h = (value: number, pct?: number): number => {
-    const r = ratio24h(pct);
-    return Number((value * (r / (1 + r))).toFixed(2));
-  };
-
-  const holdingsChange24h = holdings.reduce((acc, h) => {
-    const livePrice = priceByAsset.get(h.asset) ?? h.avg_entry_price;
-    return acc + valueChange24h(h.quantity * livePrice, marketByAsset.get(h.asset)?.change_24h_pct);
-  }, 0);
-
-  const escrowedLimitSellChange24h = escrowedLimitSellOrders.reduce((acc, t) => {
-    const livePrice = priceBySymbol.get(t.symbol) ?? t.entry_price;
-    return acc + valueChange24h(Number(t.quantity || 0) * livePrice, marketBySymbol.get(t.symbol)?.change_24h_pct);
-  }, 0);
-
   const positionsChange24h = openPositions.reduce((acc, t) => {
     if (t.admin_override === 'FORCE_WIN') return acc + Number((t.amount_usd * 0.35).toFixed(2));
     if (t.admin_override === 'FORCE_LOSS') return acc + Number((-t.amount_usd * 0.45).toFixed(2));
-    const r = ratio24h(marketBySymbol.get(t.symbol)?.change_24h_pct);
+    const r = marketBySymbol.get(t.symbol)?.change_24h_pct || 0;
     const directional = t.side === 'LONG' ? r : -r;
     return acc + Number(Math.max(-t.amount_usd, t.amount_usd * directional * 5).toFixed(2));
   }, 0);
 
   const rawTodayPnl = Number(
     (
-      holdingsChange24h +
-      escrowedLimitSellChange24h +
-      positionsChange24h +
+      unrealizedPnl +       // actual mark-to-market PnL (includes red losses from open positions/holdings/limit sells)
       cleanRealizedTodayPnl +
       stakingProfitToday
     ).toFixed(2)
