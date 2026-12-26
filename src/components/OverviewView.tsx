@@ -852,7 +852,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <span className="material-symbols-outlined text-[14px] leading-none">
                 {todayPnl >= 0 ? 'arrow_drop_up' : 'arrow_drop_down'}
               </span>
-              <span className="text-[11px] font-semibold leading-[14px] font-mono-tabular">
+              <span className="text-[11px] font-semibold leading-[14px] font-mono-tabular ${
+                todayPnlPct >= 0 ? 'text-[#22c55e]' : 'text-[#ff6b6b]'
+              }">
                 {hideBalance ? '••' : `${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%`}
               </span>
             </div>
