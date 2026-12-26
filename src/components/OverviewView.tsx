@@ -110,6 +110,85 @@ const MOBILE_HOME_MARKET_TABS = [
   { key: 'VOL', label: '24h Vol' },
 ] as const;
 
+const FEATURE_BANNERS: Array<{
+  tab: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  icon: string;
+}> = [
+  {
+    tab: 'spot',
+    eyebrow: 'SPOT TRADING',
+    title: 'Trade live markets',
+    subtitle: 'Buy & sell 30 top coins with live charts and deep liquidity.',
+    icon: 'candlestick_chart',
+  },
+  {
+    tab: 'staking',
+    eyebrow: 'FIXED PLANS',
+    title: 'Grow with fixed returns',
+    subtitle: 'Stake USDT in fixed plans and earn steady daily profit.',
+    icon: 'savings',
+  },
+  {
+    tab: 'presale',
+    eyebrow: 'TOKEN LAUNCH',
+    title: 'Join live IPO shares',
+    subtitle: 'Get early access to promising token offerings.',
+    icon: 'rocket_launch',
+  },
+  {
+    tab: 'p2p',
+    eyebrow: 'P2P TRADING',
+    title: 'P2P USDT trading',
+    subtitle: 'Fast, secure transfers with flexible payment options.',
+    icon: 'swap_horiz',
+  },
+  {
+    tab: 'rewards',
+    eyebrow: 'LUCKY JACKPOT',
+    title: 'Try your luck daily',
+    subtitle: 'Buy tickets for a chance to win the live jackpot pool.',
+    icon: 'confirmation_number',
+  },
+  {
+    tab: 'referrals',
+    eyebrow: 'REFERRALS',
+    title: 'Earn with your network',
+    subtitle: 'Invite friends and earn rewards on every join.',
+    icon: 'group_add',
+  },
+  {
+    tab: 'market',
+    eyebrow: 'MARKETS',
+    title: 'Track every market',
+    subtitle: 'Explore live prices, gainers, losers and market trends.',
+    icon: 'grid_view',
+  },
+  {
+    tab: 'funding',
+    eyebrow: 'WALLET',
+    title: 'Deposit, send & withdraw',
+    subtitle: 'Manage deposits, withdrawals and transfers in one place.',
+    icon: 'account_balance_wallet',
+  },
+  {
+    tab: 'history',
+    eyebrow: 'HISTORY',
+    title: 'See every transaction',
+    subtitle: 'Track deposits, trades, staking, payouts and more.',
+    icon: 'receipt_long',
+  },
+  {
+    tab: 'support',
+    eyebrow: '24/7 SUPPORT',
+    title: 'We are here to help',
+    subtitle: 'Chat with our support team whenever you need assistance.',
+    icon: 'support_agent',
+  },
+];
+
 export const OverviewView: React.FC<OverviewViewProps> = ({
   user,
   holdings,
@@ -131,6 +210,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const [hideBalance, setHideBalance] = useState(false);
   const [usdtBdtRate, setUsdtBdtRate] = useState<number>(() => getCurrencyMeta('BDT').referenceRatePerUsdt);
   const [mobileMarketTab, setMobileMarketTab] = useState<'HOT' | 'GAINERS' | 'VOL'>('HOT');
+  const [showAllMobileMarkets, setShowAllMobileMarkets] = useState(false);
+  const [featureBannerIdx, setFeatureBannerIdx] = useState(0);
+  const featureBannerTouchX = useRef<number | null>(null);
   const [overviewTab, setOverviewTab] = useState<'MARKETS' | 'HOLDINGS' | 'STAKING'>('MARKETS');
   const [copiedRef, setCopiedRef] = useState(false);
   const [utcNowMs, setUtcNowMs] = useState(() => Date.now());
@@ -201,6 +283,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   useEffect(() => {
     const t = window.setInterval(() => setUtcNowMs(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  // Auto-advance the mobile feature slider banner.
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      setFeatureBannerIdx((i) => (i + 1) % FEATURE_BANNERS.length);
+    }, 4500);
     return () => window.clearInterval(t);
   }, []);
 
@@ -392,18 +482,27 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   const openPositionEquity = openPositionCollateral + openPositionsPnl;
   const totalOpenExposure = portfolioValue + escrowedLimitSellValue + openPositionEquity;
+  const bonusBalance = Number(user.bonus_balance || 0);
   const cashAndClaimable = user.main_balance + user.claimable_balance + Number(user.profit_balance || 0);
-  const totalEquity =
-    cashAndClaimable +
-    user.locked_balance +
-    activeStakedPrincipal +
-    presalePrincipal +
-    portfolioValue +
-    escrowedLimitSellValue +
-    openPositionEquity;
-  const baseEquity = totalEquity - todayPnl;
-  const bdtEquivalent = totalEquity * usdtBdtRate;
-  const todayPnlPct = baseEquity > 0 ? (todayPnl / baseEquity) * 100 : 0;
+  const totalEquity = Number(
+    (
+      cashAndClaimable +
+      bonusBalance +
+      user.locked_balance +
+      activeStakedPrincipal +
+      presalePrincipal +
+      portfolioValue +
+      escrowedLimitSellValue +
+      openPositionEquity
+    ).toFixed(2)
+  );
+  const baseEquity = Number((totalEquity - todayPnl).toFixed(2));
+  const fiatRatePerUsdt =
+    countryShortCode === 'BDT' ? usdtBdtRate : getCurrencyMeta(countryShortCode).referenceRatePerUsdt;
+  const totalEquityLocal = Number((totalEquity * fiatRatePerUsdt).toFixed(2));
+  const todayPnlPctBase = baseEquity > 0 ? baseEquity : totalEquity;
+  const todayPnlPct =
+    todayPnlPctBase > 0 && Number.isFinite(todayPnl) ? Number(((todayPnl / todayPnlPctBase) * 100).toFixed(2)) : 0;
 
   const formatSignedUsd = (val: number) =>
     val >= 0 ? `+$${formatUsd(val)}` : `-$${formatUsd(Math.abs(val))}`;
@@ -560,26 +659,31 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         amount: stakingTotal,
         barClass: 'bg-[#f8fafc]',
       },
-      { key: 'other', label: 'Escrow & Claimable', amount: Math.max(0, user.locked_balance + user.claimable_balance + presalePrincipal + openPositionEquity), barClass: 'bg-[#10b981]' },
+      { key: 'other', label: 'Escrow & Claimable', amount: Math.max(0, user.locked_balance + bonusBalance + user.claimable_balance + presalePrincipal + openPositionEquity), barClass: 'bg-[#10b981]' },
     ];
     const sum = items.reduce((s, it) => s + it.amount, 0);
     return items.map((it) => ({
       ...it,
       pct: sum > 0 ? (it.amount / sum) * 100 : 0,
     }));
-  }, [user.main_balance, user.profit_balance, user.locked_balance, user.claimable_balance, activeStakedPrincipal, presalePrincipal, portfolioValue, escrowedLimitSellValue, openPositionEquity]);
+  }, [user.main_balance, user.profit_balance, user.locked_balance, user.claimable_balance, bonusBalance, activeStakedPrincipal, presalePrincipal, portfolioValue, escrowedLimitSellValue, openPositionEquity]);
 
   const desktopWatchMarkets = useMemo(() => markets.slice(0, 10), [markets]);
 
-  const mobileMarkets = useMemo(() => {
+  const mobileMarketList = useMemo(() => {
     const list = [...markets];
     if (mobileMarketTab === 'GAINERS') {
       list.sort((a, b) => b.change_24h_pct - a.change_24h_pct);
     } else if (mobileMarketTab === 'VOL') {
       list.sort((a, b) => Number(b.turnover_24h || 0) - Number(a.turnover_24h || 0));
     }
-    return list.slice(0, 4);
+    return list;
   }, [markets, mobileMarketTab]);
+
+  const mobileMarkets = useMemo(
+    () => (showAllMobileMarkets ? mobileMarketList : mobileMarketList.slice(0, 10)),
+    [mobileMarketList, showAllMobileMarkets]
+  );
 
   const maskBalance = (text: string) => (hideBalance ? '••••••' : text);
   const spotValue = portfolioValue + escrowedLimitSellValue;
@@ -631,9 +735,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   return (
     <>
       {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
-      <div className="mobile-home-amber lg:hidden flex flex-col w-full gap-4">
+      <div className="mobile-home-amber lg:hidden flex flex-col w-full gap-3">
         {/* Portfolio Balance Card */}
-        <section className="relative overflow-hidden rounded-xl bg-[#252732] p-4 shadow-sm">
+        <section className="relative overflow-hidden rounded-xl bg-[#252732] p-3.5 shadow-sm">
           <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#ffb732]/5 blur-2xl" />
           <div className="mb-1 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1">
@@ -674,15 +778,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           {!hideBalance && countryShortCode !== 'USD' && (
             <div className="-mt-1.5 mb-2 text-[11px] leading-[15px] text-[#a1a5b4] font-mono-tabular">
-              ≈{' '}
-              {formatFiatAmount(
-                totalEquity *
-                  (countryShortCode === 'BDT'
-                    ? usdtBdtRate
-                    : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
-                countryShortCode
-              )}{' '}
-              {countryShortCode}
+              ≈ {formatFiatAmount(totalEquityLocal, countryShortCode)} {countryShortCode}
             </div>
           )}
 
@@ -711,7 +807,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </section>
 
         {/* Quick Actions Grid (8 Services) */}
-        <div className="grid grid-cols-4 gap-x-1 gap-y-3 px-1">
+        <div className="grid grid-cols-4 gap-x-1 gap-y-2.5 px-0">
           {MOBILE_HOME_ACTIONS.map((action) => (
             <button
               key={action.label}
@@ -738,41 +834,106 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           ))}
         </div>
 
-        {/* Campaign / Feature Banner */}
-        <button
-          type="button"
-          onClick={() => onNavigate('rewards')}
-          className="relative flex w-full items-center justify-between gap-2 overflow-hidden rounded-xl bg-[#252732] p-3 text-left shadow-sm transition-transform active:scale-[0.99]"
+        {/* Feature Slider Banner (all project features) */}
+        <section
+          aria-label="Nepefy feature highlights"
+          className="relative overflow-hidden rounded-xl bg-[#252732] shadow-sm"
         >
-          <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#ffb732]/15 via-transparent to-transparent" />
-          <span className="relative z-10 flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#2d303d] text-[#ffb732]">
-              <span className="material-symbols-outlined text-[24px] leading-none">
-                workspace_premium
-              </span>
+          <div
+            className="relative overflow-hidden"
+            onTouchStart={(e) => {
+              featureBannerTouchX.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const startX = featureBannerTouchX.current;
+              featureBannerTouchX.current = null;
+              if (startX === null) return;
+              const endX = e.changedTouches[0]?.clientX ?? startX;
+              const dx = endX - startX;
+              if (Math.abs(dx) < 40) return;
+              setFeatureBannerIdx((i) =>
+                dx < 0
+                  ? (i + 1) % FEATURE_BANNERS.length
+                  : (i - 1 + FEATURE_BANNERS.length) % FEATURE_BANNERS.length
+              );
+            }}
+          >
+            <div
+              className="flex transition-transform duration-500 ease-out"
+              style={{ transform: `translateX(-${featureBannerIdx * 100}%)` }}
+            >
+              {FEATURE_BANNERS.map((banner) => (
+                <button
+                  key={banner.tab}
+                  type="button"
+                  onClick={() => onNavigate(banner.tab)}
+                  aria-label={`Open ${banner.title}`}
+                  className="relative flex w-full min-w-full max-w-full shrink-0 basis-full items-center justify-between gap-3 overflow-hidden px-4 py-3.5 text-left"
+                >
+                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#ffb732]/15 via-transparent to-transparent" />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-4 right-1 select-none text-[#ffb732]/10"
+                  >
+                    <span className="material-symbols-outlined text-[86px] leading-none">
+                      {banner.icon}
+                    </span>
+                  </span>
+                  <span className="relative z-10 flex min-w-0 flex-1 flex-col">
+                    <span className="inline-flex max-w-full items-center gap-1.5 text-[10px] font-bold uppercase leading-[12px] tracking-[0.14em] text-[#ffb732]">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffb732]" />
+                      <span className="truncate">{banner.eyebrow}</span>
+                    </span>
+                    <span className="mt-1 line-clamp-2 text-[16px] font-bold leading-[21px] text-[#f4f5f7]">
+                      {banner.title}
+                    </span>
+                    <span className="mt-0.5 line-clamp-2 text-[12px] leading-[16px] text-[#a1a5b4]">
+                      {banner.subtitle}
+                    </span>
+                    <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold leading-[14px] text-[#ffb732]">
+                      Explore
+                      <span className="material-symbols-outlined text-[14px] leading-none">
+                        arrow_forward
+                      </span>
+                    </span>
+                  </span>
+                  <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#2d303d] text-[#ffb732] min-[380px]:h-14 min-[380px]:w-14">
+                    <span className="material-symbols-outlined text-[24px] leading-none min-[380px]:text-[28px]">
+                      {banner.icon}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between border-t border-white/5 px-4 py-1.5">
+            <div className="-my-1 flex items-center gap-0.5">
+              {FEATURE_BANNERS.map((banner, idx) => (
+                <button
+                  key={`banner-dot-${banner.tab}`}
+                  type="button"
+                  onClick={() => setFeatureBannerIdx(idx)}
+                  aria-label={`Show ${banner.title} banner`}
+                  aria-current={idx === featureBannerIdx}
+                  className="inline-flex h-8 min-w-[18px] items-center justify-center"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all ${
+                      idx === featureBannerIdx ? 'w-4 bg-[#ffb732]' : 'w-1.5 bg-[#a1a5b4]/40'
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+            <span className="shrink-0 text-[10px] font-medium leading-[12px] text-[#a1a5b4] font-mono-tabular">
+              {featureBannerIdx + 1}/{FEATURE_BANNERS.length}
             </span>
-            <span className="flex min-w-0 flex-col">
-              <span className="flex items-center gap-1.5">
-                <span className="truncate text-[16px] font-bold leading-[22px] text-[#f4f5f7]">
-                  Lucky Jackpot Draw
-                </span>
-                <span className="shrink-0 rounded bg-[#ffb732]/20 px-1.5 py-0.5 text-[10px] font-bold uppercase leading-[12px] tracking-wider text-[#ffb732]">
-                  Live
-                </span>
-              </span>
-              <span className="truncate text-[12px] leading-[16px] text-[#a1a5b4]">
-                Win rewards up to{' '}
-                {formatUsd(liveJackpotPool && liveJackpotPool > 0 ? liveJackpotPool : 50000, 0)} USDT
-              </span>
-            </span>
-          </span>
-          <span className="relative z-10 shrink-0 rounded-full bg-[#ffb732] px-3.5 py-1.5 text-[11px] font-semibold leading-[14px] text-[#181920] shadow-sm">
-            Join
-          </span>
-        </button>
+          </div>
+        </section>
 
         {/* Market Watchlist */}
-        <div className="flex flex-col gap-1.5 pt-1">
+        <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-0.5 rounded-lg bg-[#252732] p-0.5">
               {MOBILE_HOME_MARKET_TABS.map((tab) => {
@@ -795,12 +956,27 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('market')}
-              className="flex shrink-0 items-center gap-0.5 text-[#a1a5b4] transition-colors hover:text-[#ffb732] active:opacity-75"
+              onClick={() => setShowAllMobileMarkets((v) => !v)}
+              className="flex shrink-0 items-center gap-0.5 rounded-lg bg-[#252732] px-2 py-1 text-[#a1a5b4] transition-colors hover:text-[#ffb732] active:opacity-75"
             >
-              <span className="text-[11px] font-medium leading-[14px]">View All</span>
-              <span className="material-symbols-outlined text-[14px] leading-none">arrow_forward</span>
+              <span className="text-[11px] font-medium leading-[14px]">
+                {showAllMobileMarkets ? 'Show Less' : 'View All'}
+              </span>
+              <span
+                className={`material-symbols-outlined text-[15px] leading-none transition-transform ${
+                  showAllMobileMarkets ? 'rotate-180' : ''
+                }`}
+              >
+                expand_more
+              </span>
             </button>
+          </div>
+
+          <div className="flex items-center justify-between px-0.5 text-[10px] leading-[13px] text-[#a1a5b4]">
+            <span>Top coins</span>
+            <span className="font-mono-tabular">
+              {mobileMarkets.length}/{mobileMarketList.length}
+            </span>
           </div>
 
           <div className="flex flex-col gap-1">
@@ -862,6 +1038,25 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               })
             )}
           </div>
+
+          {mobileMarketList.length > 10 && (
+            <button
+              type="button"
+              onClick={() => setShowAllMobileMarkets((v) => !v)}
+              className="flex w-full items-center justify-center gap-1 rounded-xl border border-[#ffb732]/25 bg-[#252732] py-2.5 text-[12px] font-semibold leading-[16px] text-[#ffb732] transition-transform active:scale-[0.99]"
+            >
+              {showAllMobileMarkets
+                ? 'Show Less'
+                : `View All ${mobileMarketList.length} Coins`}
+              <span
+                className={`material-symbols-outlined text-[16px] leading-none transition-transform ${
+                  showAllMobileMarkets ? 'rotate-180' : ''
+                }`}
+              >
+                expand_more
+              </span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -971,15 +1166,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <>
                     <span aria-hidden="true">•</span>
                     <span className="font-semibold text-slate-50">
-                      ≈{' '}
-                      {formatFiatAmount(
-                        totalEquity *
-                          (countryShortCode === 'BDT'
-                            ? usdtBdtRate
-                            : getCurrencyMeta(countryShortCode).referenceRatePerUsdt),
-                        countryShortCode
-                      )}{' '}
-                      {countryShortCode}
+                      ≈ {formatFiatAmount(totalEquityLocal, countryShortCode)} {countryShortCode}
                     </span>
                   </>
                 )}

@@ -4817,9 +4817,29 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
     res.json({ symbol, ...data });
   }));
 
+  const combinedTrades = async (userId: string) => {
+    const since48h = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+    const [openTrades, recentTrades, recentSettled] = await Promise.all([
+      db.prepare("SELECT * FROM spot_trades WHERE user_id = ? AND status = 'OPEN' ORDER BY created_at DESC").all(userId),
+      db.prepare("SELECT * FROM spot_trades WHERE user_id = ? AND status <> 'OPEN' ORDER BY created_at DESC LIMIT 50").all(userId),
+      db
+        .prepare(
+          "SELECT * FROM spot_trades WHERE user_id = ? AND status = 'SETTLED' AND COALESCE(settled_at, created_at) >= ? ORDER BY created_at DESC"
+        )
+        .all(userId, since48h),
+    ]);
+    const byId = new Map<string, any>();
+    for (const row of [...(openTrades as any[]), ...(recentSettled as any[]), ...(recentTrades as any[])]) {
+      if (row && row.id && !byId.has(row.id)) byId.set(row.id, row);
+    }
+    return Array.from(byId.values()).sort(
+      (a, b) => Date.parse(b.created_at || '') - Date.parse(a.created_at || '')
+    );
+  };
+
   async function getUserSpotSnapshot(userId: string) {
     const [trades, holdings, userBalances] = await Promise.all([
-      db.prepare('SELECT * FROM spot_trades WHERE user_id = ? ORDER BY created_at DESC LIMIT 50').all(userId),
+      combinedTrades(userId),
       db.prepare('SELECT * FROM user_coin_holdings WHERE user_id = ? AND quantity > 0').all(userId),
       db.prepare('SELECT main_balance, locked_balance FROM users WHERE id = ?').get(userId) as Promise<
         { main_balance: number; locked_balance: number } | undefined
@@ -4962,7 +4982,7 @@ export async function createNepefyServer(opts: NepefyServerOptions = {}) {
     const userId = req.auth!.userId;
     await processOpenLimitOrders().catch(() => {});
     const [trades, holdings] = await Promise.all([
-      db.prepare('SELECT * FROM spot_trades WHERE user_id = ? ORDER BY created_at DESC LIMIT 50').all(userId),
+      combinedTrades(userId),
       db.prepare('SELECT * FROM user_coin_holdings WHERE user_id = ? AND quantity > 0').all(userId),
     ]);
     res.json({ trades, holdings });

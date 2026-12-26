@@ -450,6 +450,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const displayCurrency = getCountryShortCode(user.country) || 'USD';
   const displayMeta = getCurrencyMeta(displayCurrency);
   const fiatRatePerUsdt = displayCurrency === 'BDT' ? usdtBdtRate : displayMeta.referenceRatePerUsdt;
+  const mainBalanceLocal = Number((user.main_balance * fiatRatePerUsdt).toFixed(2));
   const livePriceByAsset = useMemo(
     () => new Map(markets.map((market) => [market.base_asset, market.current_price])),
     [markets],
@@ -963,13 +964,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       </span>
                       <span className="text-[16px] leading-[22px] font-semibold text-on-surface-variant">USDT</span>
                     </div>
-                    <p className="text-[14px] leading-[20px] text-on-surface-variant tabular-nums font-mono-tabular">
-                      {hideBalance
-                        ? '••••••••'
-                        : displayCurrency === 'USD'
-                          ? ''
-                          : ''}
-                    </p>
+                    {!hideBalance && displayCurrency !== 'USD' && (
+                      <p className="text-[14px] leading-[20px] text-on-surface-variant tabular-nums font-mono-tabular">
+                        ≈ {formatFiatAmount(mainBalanceLocal, displayCurrency)} {displayCurrency}
+                      </p>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-4 gap-y-3 gap-x-1 px-1 pt-4">
@@ -1089,6 +1088,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 };
 
                 const profitBalance = Number(user.profit_balance || 0);
+                const bonusBalance = Number(user.bonus_balance || 0);
                 const bucket = (
                   key: string,
                   title: string,
@@ -1126,6 +1126,15 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   bucket('stake', 'Fixed Plan', activeStakePrincipal),
                   bucket('ipo', 'Token Launch', presalePrincipal),
                   bucket('profit', 'Profit', profitBalance),
+                  ...(bonusBalance > 0
+                    ? [bucket('bonus', 'Bonus Balance', bonusBalance)]
+                    : []),
+                  ...(escrowedLimitSellValue > 0
+                    ? [bucket('open-orders', 'Open Limit Orders', escrowedLimitSellValue)]
+                    : []),
+                  ...(openPositionEquity > 0
+                    ? [bucket('open-positions', 'Open Positions', openPositionEquity)]
+                    : []),
                   ...(user.locked_balance > 0
                     ? [bucket('locked', 'Locked Funds', user.locked_balance)]
                     : []),
@@ -2170,16 +2179,31 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
       {/* DESKTOP WALLET PAGE (>= 1024px) */}
       {(() => {
-        const totalWalletEquity =
-          user.main_balance +
-          spotTradingBalance +
-          presalePrincipal +
-          activeStakePrincipal +
-          Number(user.profit_balance || 0) +
-          user.locked_balance +
-          user.claimable_balance;
-        const fundingVal = user.main_balance + user.locked_balance + user.claimable_balance;
-        const earnVal = activeStakePrincipal + Number(user.profit_balance || 0);
+        const totalWalletEquity = Number(
+          (
+            user.main_balance +
+            spotTradingBalance +
+            presalePrincipal +
+            activeStakePrincipal +
+            Number(user.profit_balance || 0) +
+            Number(user.bonus_balance || 0) +
+            user.locked_balance +
+            user.claimable_balance
+          ).toFixed(2)
+        );
+        const fundingVal = Number(
+          (
+            user.main_balance +
+            Number(user.bonus_balance || 0) +
+            user.locked_balance +
+            user.claimable_balance
+          ).toFixed(2)
+        );
+        const earnVal = Number((activeStakePrincipal + Number(user.profit_balance || 0)).toFixed(2));
+        const openOrdersAndPositionsVal = Number(
+          (escrowedLimitSellValue + openPositionEquity).toFixed(2)
+        );
+        const totalEquityLocal = Number((totalWalletEquity * fiatRatePerUsdt).toFixed(2));
         const safeTotal = totalWalletEquity > 0 ? totalWalletEquity : 1;
         const pctFunding = (fundingVal / safeTotal) * 100;
         const pctSpot = (spotTradingBalance / safeTotal) * 100;
@@ -2231,6 +2255,22 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               category: 'SPOT' as const,
             };
           }),
+          ...(openOrdersAndPositionsVal > 0
+            ? [
+                {
+                  key: 'desk-open-orders',
+                  symbol: 'USDT',
+                  name: 'Open Orders & Positions',
+                  network: 'Limit Escrow & Leveraged Margin',
+                  total: formatUsd(openOrdersAndPositionsVal),
+                  available: '0.00',
+                  locked: formatUsd(openOrdersAndPositionsVal),
+                  usdValue: openOrdersAndPositionsVal,
+                  changePct: null,
+                  category: 'SPOT' as const,
+                },
+              ]
+            : []),
           ...(earnVal + presalePrincipal > 0
             ? [
                 {
@@ -2344,13 +2384,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       </span>
                       <span className="text-xs font-semibold text-[#94a3b8]">USDT</span>
                     </div>
-                    <div className="text-xs text-[#94a3b8] font-mono-tabular">
-                      {hideBalance
-                        ? '••••••••'
-                        : displayCurrency === 'USD'
-                          ? ''
-                          : ''}
-                    </div>
+                    {!hideBalance && displayCurrency !== 'USD' && (
+                      <div className="text-xs text-[#94a3b8] font-mono-tabular">
+                        ≈ {formatFiatAmount(mainBalanceLocal, displayCurrency)} {displayCurrency}
+                      </div>
+                    )}
                     {Number(user.bonus_balance || 0) > 0 && (
                       <div className="pt-1">
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#F0B90B] font-mono-tabular">
@@ -2396,6 +2434,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <div className="text-sm font-semibold text-[#f8fafc] mt-0.5">
                       {hideBalance ? '••••••' : `$${formatUsd(totalWalletEquity)}`}
                     </div>
+                    {!hideBalance && displayCurrency !== 'USD' && (
+                      <div className="text-[10px] leading-[13px] text-[#64748b] mt-0.5 truncate font-mono-tabular">
+                        ≈ {formatFiatAmount(totalEquityLocal, displayCurrency)} {displayCurrency}
+                      </div>
+                    )}
                   </div>
                   <div>
                     <div className="text-[11px] text-[#94a3b8]">Locked / Escrow</div>
@@ -3140,7 +3183,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   <span className="font-mono-tabular">Min: ${formatUsd(minWithdrawUsd)} USDT</span>
                   {displayCurrency !== 'USD' && parsedWdrAmount > 0 && (
                     <span className="font-mono-tabular text-[#F0B90B] font-semibold">
-                      ≈ {formatFiatAmount(parsedWdrAmount * fiatRatePerUsdt, displayCurrency)}
+                      ≈ {formatFiatAmount(parsedWdrAmount * fiatRatePerUsdt, displayCurrency)} {displayCurrency}
                     </span>
                   )}
                   <span className="font-mono-tabular">Max: ${formatUsd(maxWithdrawable)}</span>
@@ -3509,7 +3552,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <div className="text-sm font-medium text-[#94a3b8]">Total Deducted</div>
                     {displayCurrency !== 'USD' && totalWithdrawDebit > 0 && (
                       <div className="text-xs text-[#94a3b8] font-mono-tabular mt-1">
-                        ≈ {formatFiatAmount(totalWithdrawDebit * fiatRatePerUsdt, displayCurrency)}
+                        ≈ {formatFiatAmount(totalWithdrawDebit * fiatRatePerUsdt, displayCurrency)} {displayCurrency}
                       </div>
                     )}
                   </div>

@@ -1096,13 +1096,15 @@ div.black-theme-card {
   }
 
   .mobile-home-shell main {
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+    padding-top: 0.5rem !important;
   }
 
   .mobile-home-amber .material-symbols-outlined,
   .mobile-home-amber svg.lucide,
   .mobile-home-header .material-symbols-outlined,
+  .mobile-home-header svg.lucide,
   .mobile-profile-menu svg.lucide,
   .mobile-home-bottom-nav svg.lucide {
     color: inherit !important;
