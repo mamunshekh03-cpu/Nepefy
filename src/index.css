@@ -21,68 +21,68 @@
    arbitrary-value usage and the desktop layout are unaffected.
 --------------------------------------------------------------------------- */
 @theme {
-  /* Surfaces - Obsidian Exchange dark palette. */
-  --color-surface: #252732;
-  --color-surface-dim: #181920;
-  --color-surface-lowest: #181920;
-  --color-surface-low: #2d303d;
-  --color-surface-container: #2d303d;
-  --color-surface-container-low: #2d303d;
-  --color-surface-container-high: #363947;
-  --color-surface-high: #363947;
-  --color-surface-highest: #4a4d57;
-  --color-surface-variant: #2d303d;
+  /* Surfaces - Obsidian Exchange charcoal palette with #0D0D0D main background. */
+  --color-surface: #0D0D0D;
+  --color-surface-dim: #1A1A1A;
+  --color-surface-lowest: #1A1A1A;
+  --color-surface-low: #252525;
+  --color-surface-container: #2D2D2D;
+  --color-surface-container-low: #252525;
+  --color-surface-container-high: #353535;
+  --color-surface-high: #353535;
+  --color-surface-highest: #424242;
+  --color-surface-variant: #2D2D2D;
 
   /* Text & outline */
-  --color-on-surface: #f4f5f7;
-  --color-on-surface-variant: #a1a5b4;
-  --color-outline: #363947;
-  --color-outline-variant: #252732;
+  --color-on-surface: #F4F5F7;
+  --color-on-surface-variant: #A1A5B4;
+  --color-outline: #3D3D3D;
+  --color-outline-variant: #252525;
 
   /* Primary - Obsidian gold (#ffb732) with dark on-primary text. */
   --color-primary: #ffb732;
   --color-on-primary: #181920;
-  --color-primary-hover: #e59e1b;
+  --color-primary-hover: #E59E1B;
   --color-primary-container: #ffb732;
   --color-on-primary-container: #181920;
   /* Fixed primary tones used by yellow CTA buttons (dark text on yellow). */
   --color-primary-fixed: #ffb732;
-  --color-primary-fixed-dim: #e59e1b;
+  --color-primary-fixed-dim: #E59E1B;
   --color-on-primary-fixed: #181920;
 
   /* Secondary - Stitch green */
-  --color-secondary: #3fe397;
+  --color-secondary: #3FE397;
   --color-on-secondary: #181920;
-  --color-secondary-container: #3fe397;
+  --color-secondary-container: #3FE397;
   --color-on-secondary-container: #181920;
 
   /* Tertiary - loss / danger accent */
-  --color-tertiary: #ff6b6b;
+  --color-tertiary: #FF6B6B;
   --color-on-tertiary: #181920;
-  --color-tertiary-container: #ff6b6b;
+  --color-tertiary-container: #FF6B6B;
   --color-on-tertiary-container: #181920;
 
   /* Error - solid red */
-  --color-error: #ff6b6b;
+  --color-error: #FF6B6B;
   --color-on-error: #181920;
-  --color-error-container: #ff6b6b;
+  --color-error-container: #FF6B6B;
   --color-on-error-container: #181920;
 
   /* Additional Obsidian Exchange tokens. */
   --color-accent: #ffb732;
   --color-neutral: #181920;
-  --color-background: #181920;
-  --color-text-primary: #f4f5f7;
-  --color-text-secondary: #a1a5b4;
-  --color-text-muted: #6e7280;
-  --color-border: #363947;
-  --color-border-subtle: #252732;
-  --color-obsidian: #181920;
-  --color-obsidian-card: #252732;
-  --color-cyan-deep: #e59e1b;
+  --color-background: #0D0D0D;
+  --color-text-primary: #F4F5F7;
+  --color-text-secondary: #A1A5B4;
+  --color-text-muted: #6E7280;
+  --color-border: #3D3D3D;
+  --color-border-subtle: #252525;
+  --color-obsidian: #0D0D0D;
+  --color-obsidian-card: #1A1A1A;
+  --color-cyan-deep: #E59E1B;
   --color-cyan-bright: #ffb732;
-  --color-cyan-surface: #2b2823;
-  --color-cyan-border: #6e5628;
+  --color-cyan-surface: #24221F;
+  --color-cyan-border: #5A4F3A;
 
   /* Typography - Plus Jakarta Sans for display, Inter for body. */
   --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans Bengali', 'Noto Sans', sans-serif;
@@ -716,20 +716,20 @@ div.black-theme-card {
   html,
   body,
   #root {
-    background-color: #181920 !important;
+    background-color: #0D0D0D !important;
     color: #f4f5f7;
   }
 
-  /* Obsidian canvas & layered card surface system (Exchange palette) */
+  /* Obsidian canvas & layered card surface system (charcoal #0D0D0D theme) */
   [class~="bg-black"],
   [class~="bg-[#000000]"],
-  [class~="bg-[#181920]"],
+  [class~="bg-[#0D0D0D]"],
   [class~="bg-obsidian"],
   [class~="bg-surface"],
   [class~="bg-surface-lowest"],
   [class~="bg-surface-dim"],
   [class*="bg-surface-lowest/"] {
-    background-color: #181920 !important;
+    background-color: #0D0D0D !important;
   }
 
   [class~="bg-[#080808]"],
@@ -739,7 +739,7 @@ div.black-theme-card {
   [class~="bg-surface-low"],
   [class*="bg-[#0a0a0a]/"],  [class*="bg-surface-low/"],
   [class*="bg-surface-container-low/"] {
-    background-color: #2d303d !important;
+    background-color: #1A1A1A !important;
   }
 
   [class~="bg-[#171717]"],
@@ -750,7 +750,7 @@ div.black-theme-card {
   [class~="bg-surface-high"],
   [class~="bg-surface-container-high"],
   [class*="bg-[#171717]/"],  [class*="bg-[#262626]/"],  [class*="bg-surface-container-high/"],  [class*="bg-surface-high/"] {
-    background-color: #363947 !important;
+    background-color: #252525 !important;
   }
 
   /* Soft slate hairline borders across mobile cards and inputs */
