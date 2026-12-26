@@ -35,6 +35,7 @@ import {
   History,
   PanelLeftClose,
   PanelLeftOpen,
+  PiggyBank,
 } from 'lucide-react';
 import { apiFetch, formatUsd, getPriceDecimals, getStoredToken, setStoredToken, syncAndroidBackgroundAlerts } from './lib/api';
 import { getInstalledAppVersion, isInstalledAndroidApp } from './lib/appVersion';
@@ -1570,6 +1571,7 @@ export default function App() {
   }
 
   const isAdmin = user.role === 'ADMIN';
+  const isMobileHomeTab = !isAdmin && activeTab === 'overview';
 
   const userInitials =
     user.full_name
@@ -1808,7 +1810,11 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#000000] text-[#E2E2EA] flex flex-col">
+    <div
+      className={`min-h-dvh bg-[#000000] text-[#E2E2EA] flex flex-col ${
+        isMobileHomeTab ? 'mobile-home-shell' : ''
+      }`}
+    >
       {/* Mobile Sidebar Drawer (< 1024px) */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
@@ -2062,31 +2068,41 @@ export default function App() {
       <GlobalErrorPopup />
 
       {/* Mobile Compact Header (< 1024px) */}
-      <header className="lg:hidden sticky top-0 z-30 h-[calc(4rem+env(safe-area-inset-top))] border-b border-cyan-border/30 bg-obsidian-card/95 backdrop-blur-sm px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            onClick={() => setMobileNavOpen(true)}
-            className="min-w-[44px] min-h-[44px] -ml-3 flex items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] rounded-lg shrink-0"
-            aria-label="Open navigation"
-          >
-            <span className="flex flex-col items-center gap-[2px]" aria-hidden="true">
-              <span className="h-[4px] w-[4px] rounded-full bg-current" />
-              <span className="h-[4px] w-[4px] rounded-full bg-current" />
-              <span className="h-[4px] w-[4px] rounded-full bg-current" />
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab(isAdmin ? 'admin' : 'overview')}
-            className="flex items-center gap-2 shrink-0 min-h-[44px]"
-          >
-            <NepefyLogo size="sm" />
-          </button>
-        </div>
+      <header
+        className={
+          isMobileHomeTab
+            ? 'mobile-home-header lg:hidden sticky top-0 z-30 flex h-[calc(4rem+env(safe-area-inset-top))] items-center justify-between gap-3 bg-[#181920]/85 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]'
+            : 'lg:hidden sticky top-0 z-30 h-[calc(4rem+env(safe-area-inset-top))] border-b border-cyan-border/30 bg-obsidian-card/95 backdrop-blur-sm px-3.5 sm:px-4 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]'
+        }
+      >
+        {isMobileHomeTab ? (
+          <span className="text-[18px] font-semibold leading-[24px] text-[#f4f5f7]">Home</span>
+        ) : (
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              onClick={() => setMobileNavOpen(true)}
+              className="min-w-[44px] min-h-[44px] -ml-3 flex items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA] rounded-lg shrink-0"
+              aria-label="Open navigation"
+            >
+              <span className="flex flex-col items-center gap-[2px]" aria-hidden="true">
+                <span className="h-[4px] w-[4px] rounded-full bg-current" />
+                <span className="h-[4px] w-[4px] rounded-full bg-current" />
+                <span className="h-[4px] w-[4px] rounded-full bg-current" />
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab(isAdmin ? 'admin' : 'overview')}
+              className="flex items-center gap-2 shrink-0 min-h-[44px]"
+            >
+              <NepefyLogo size="sm" />
+            </button>
+          </div>
+        )}
 
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <PWAInstallButton />
-          {!isAdmin && (
+          {!isMobileHomeTab && <PWAInstallButton />}
+          {!isMobileHomeTab && !isAdmin && (
             <button
               type="button"
               onClick={() => setActiveTab('history')}
@@ -2101,17 +2117,19 @@ export default function App() {
               <History className="w-5 h-5" />
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              setQrPairParams(null);
-              setQrConnectOpen(true);
-            }}
-            aria-label="QR Device Connect"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#F0B90B] hover:bg-[#171717] transition-colors shrink-0"
-          >
-            <QrCode className="w-5 h-5" />
-          </button>
+          {!isMobileHomeTab && (
+            <button
+              type="button"
+              onClick={() => {
+                setQrPairParams(null);
+                setQrConnectOpen(true);
+              }}
+              aria-label="QR Device Connect"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#F0B90B] hover:bg-[#171717] transition-colors shrink-0"
+            >
+              <QrCode className="w-5 h-5" />
+            </button>
+          )}
 
           <NotificationBell
             notifications={notifications}
@@ -2133,14 +2151,24 @@ export default function App() {
               aria-expanded={mobileProfileMenuOpen}
             >
               <span className="relative shrink-0">
-                <span className="w-8 h-8 rounded-full border border-[#262626] bg-[#171717] overflow-hidden flex items-center justify-center">
-                  {user.avatar_url ? (
-                    <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
-                  )}
-                </span>
-                {user.kyc_status === 'VERIFIED' && (
+                {isMobileHomeTab ? (
+                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#ffb732] text-[#181920]">
+                    {user.avatar_url ? (
+                      <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="material-symbols-outlined text-[18px] leading-none">person</span>
+                    )}
+                  </span>
+                ) : (
+                  <span className="w-8 h-8 rounded-full border border-[#262626] bg-[#171717] overflow-hidden flex items-center justify-center">
+                    {user.avatar_url ? (
+                      <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
+                    )}
+                  </span>
+                )}
+                {!isMobileHomeTab && user.kyc_status === 'VERIFIED' && (
                   <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#0d0d0d]">
                     <VerifiedBadge size={13} />
                   </span>
@@ -2158,11 +2186,11 @@ export default function App() {
                 />
                 <div
                   role="menu"
-                  className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-[#262626] bg-[#0d0d0d] p-1.5 shadow-2xl"
+                  className="mobile-profile-menu absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-white/10 bg-[#1e2029] p-1.5 shadow-2xl"
                 >
-                  <div className="mb-1 border-b border-[#262626] px-2.5 py-2">
-                    <div className="truncate text-xs font-semibold text-[#E2E2EA]">{user.full_name}</div>
-                    <div className="truncate text-[10px] text-[#9B8F79]">{user.email}</div>
+                  <div className="mb-1 border-b border-white/10 px-2.5 py-2">
+                    <div className="truncate text-xs font-semibold text-[#f4f5f7]">{user.full_name}</div>
+                    <div className="truncate text-[10px] text-[#a1a5b4]">{user.email}</div>
                   </div>
                   <button
                     type="button"
@@ -2172,7 +2200,7 @@ export default function App() {
                       setActiveTab('profile');
                       setMobileProfileMenuOpen(false);
                     }}
-                    className="w-full min-h-[44px] flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#E2E2EA] hover:bg-[#171717] rounded-lg transition-colors"
+                    className="w-full min-h-[44px] flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-[#f4f5f7] hover:bg-[#2d303d] rounded-lg transition-colors"
                   >
                     <UserIcon className="w-4 h-4 shrink-0" />
                     <span>My Profile</span>
@@ -2180,8 +2208,37 @@ export default function App() {
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={handleLogout}
-                    className="w-full min-h-[44px] flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-[#ff3b3b] hover:bg-[#ff3b3b]/10 rounded-lg transition-colors"
+                    onClick={() => {
+                      setQrPairParams(null);
+                      setQrConnectOpen(true);
+                      setMobileProfileMenuOpen(false);
+                    }}
+                    className="w-full min-h-[44px] flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-[#f4f5f7] hover:bg-[#2d303d] rounded-lg transition-colors"
+                  >
+                    <QrCode className="w-4 h-4 shrink-0" />
+                    <span>QR Device Connect</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMobileProfileMenuOpen(false);
+                      setMobileNavOpen(true);
+                    }}
+                    className="w-full min-h-[44px] flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-[#f4f5f7] hover:bg-[#2d303d] rounded-lg transition-colors"
+                  >
+                    <Menu className="w-4 h-4 shrink-0" />
+                    <span>All Services</span>
+                  </button>
+                  <div className="my-1 h-px bg-white/10" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMobileProfileMenuOpen(false);
+                      handleLogout();
+                    }}
+                    className="w-full min-h-[44px] flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-semibold text-[#ff6b6b] hover:bg-[#ff6b6b]/10 rounded-lg transition-colors"
                   >
                     <LogOut className="w-4 h-4 shrink-0" />
                     <span>Logout</span>
@@ -2687,18 +2744,17 @@ export default function App() {
       {!isAdmin && (
         <nav
           aria-label="Mobile bottom navigation"
-          className={`${
+          className={`mobile-home-bottom-nav ${
             activeTab === 'p2p'
               ? 'hidden'
-              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-obsidian-card/95 backdrop-blur-sm border-t border-[#262626] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]'
+              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-[#1e2029]/95 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)] grid grid-cols-4 items-center px-2 pb-[env(safe-area-inset-bottom)]'
           }`}
         >
           {(
             [
               { key: 'overview', label: 'Home', icon: Home },
-              { key: 'presale', label: 'IPO', icon: Sparkles },
               { key: 'spot', label: 'Trade', icon: CandlestickChart },
-              { key: 'staking', label: 'Plan', icon: Layers },
+              { key: 'staking', label: 'Earn', icon: PiggyBank },
               { key: 'funding', label: 'Wallet', icon: WalletIcon },
             ] as const
           ).map((item) => {
@@ -2712,19 +2768,17 @@ export default function App() {
                   if (item.key === 'spot') setOpenPairSheetNonce(0);
                   setActiveTab(item.key);
                 }}
-                className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
-                  isActive ? 'text-[#18c964] font-semibold' : 'text-[#7c8680] hover:text-[#f5f7f6]'
+                className={`min-h-[44px] flex flex-col items-center justify-center gap-1 transition-colors relative ${
+                  isActive
+                    ? 'text-[#ffb732] font-semibold'
+                    : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
                 }`}
               >
-                {isActive && (
-                  <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#18c964]" aria-hidden="true" />
-                )}
-                <Icon className={`w-5 h-5 ${isActive ? 'text-[#18c964]' : 'text-[#7c8680]'}`} />
+                <Icon className="w-5 h-5" />
                 <span className="text-[11px] whitespace-nowrap tracking-tight leading-none">{item.label}</span>
               </button>
             );
           })}
-
         </nav>
       )}
 

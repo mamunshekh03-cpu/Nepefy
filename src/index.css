@@ -1079,3 +1079,32 @@ div.black-theme-card {
   background: rgba(6, 182, 212, 0.45);
   border-radius: 9999px;
 }
+
+/* Mobile Home (Amber & Slate dashboard) — scoped theme so other screens keep
+   their existing palette. Explicitly lets icons inherit the text color set on
+   their parent wrappers, instead of the mobile-wide white icon override above. */
+@media (max-width: 1023px) {
+  html:has(.mobile-home-shell),
+  body:has(.mobile-home-shell),
+  #root:has(.mobile-home-shell) {
+    background-color: #181920 !important;
+  }
+
+  .mobile-home-shell {
+    background-color: #181920 !important;
+    color: #f4f5f7;
+  }
+
+  .mobile-home-shell main {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .mobile-home-amber .material-symbols-outlined,
+  .mobile-home-amber svg.lucide,
+  .mobile-home-header .material-symbols-outlined,
+  .mobile-profile-menu svg.lucide,
+  .mobile-home-bottom-nav svg.lucide {
+    color: inherit !important;
+  }
+}
