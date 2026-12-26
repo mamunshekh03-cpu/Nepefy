@@ -162,7 +162,7 @@ export const ApkLandingPage: React.FC<ApkLandingPageProps> = ({
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
-              <div key={f.title} className="rounded-2xl border border-white/[0.07] bg-[#0d0d0d] p-4">
+              <div key={f.title} className="rounded-2xl border border-white/[0.07] bg-[#111111] p-4">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F0B90B]/10 text-[#F0B90B]">
                   <f.icon className="h-4 w-4" />
                 </span>
@@ -175,7 +175,7 @@ export const ApkLandingPage: React.FC<ApkLandingPageProps> = ({
 
         {/* Install steps */}
         <section className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-white/[0.07] bg-[#0d0d0d] p-5">
+          <div className="rounded-2xl border border-white/[0.07] bg-[#111111] p-5">
             <h2 className="text-sm font-bold text-white">How to install</h2>
             <ol className="mt-3 space-y-2.5">
               {INSTALL_STEPS.map((step, i) => (
@@ -188,7 +188,7 @@ export const ApkLandingPage: React.FC<ApkLandingPageProps> = ({
               ))}
             </ol>
           </div>
-          <div className="rounded-2xl border border-white/[0.07] bg-[#0d0d0d] p-5">
+          <div className="rounded-2xl border border-white/[0.07] bg-[#111111] p-5">
             <h2 className="text-sm font-bold text-white">Why it is safe</h2>
             <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#9B8F79]">
               {[

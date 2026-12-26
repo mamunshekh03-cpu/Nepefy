@@ -698,7 +698,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
 
   if (!data && loadError) {
     return (
-      <div className="rounded-xl border border-[#ef4444]/30 bg-[#0d111a] p-6 max-w-lg mx-auto mt-8 text-center space-y-4">
+      <div className="rounded-xl border border-[#ef4444]/30 bg-[#111111] p-6 max-w-lg mx-auto mt-8 text-center space-y-4">
         <div className="space-y-1.5">
           <h2 className="text-base font-bold text-[#f8fafc]">Unable to Load Admin Console</h2>
           <p className="text-xs text-[#94a3b8] break-words">{loadError}</p>
