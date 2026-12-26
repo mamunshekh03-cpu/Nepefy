@@ -697,22 +697,20 @@ div.black-theme-card {
 }
 
 /* ===========================================================================
-   Mobile-only AMOLED refinement
-   - Slightly lifted charcoal surfaces (less harsh than pure #000) while the
-     page base stays deep black.
-   - Monochrome near-white line icons on every mobile screen, like an AMOLED
-     system theme, while semantic green/red/blue and on-accent dark icons
-     keep their colors.
+   Mobile-only AMOLED refinement (APK/brand Obsidian Gold theme)
+   - Deep obsidian-black surfaces matching the APK brand palette.
+   - Gold (#F0B90B) accent with neutral slate borders and typography.
+   - Semantic red keeps its meaning; on-accent icons stay dark ink.
    =========================================================================== */
 @media (max-width: 1023px) {
   html,
   body,
   #root {
-    background-color: #0e100f !important;
-    color: #f5f7f6;
+    background-color: #07090e !important;
+    color: #f8fafc;
   }
 
-  /* Matte Charcoal canvas & layered card surface system */
+  /* Obsidian canvas & layered card surface system (brand palette) */
   [class~="bg-black"],
   [class~="bg-[#000000]"],
   [class~="bg-[#07090e]"],
@@ -721,7 +719,7 @@ div.black-theme-card {
   [class~="bg-surface-lowest"],
   [class~="bg-surface-dim"],
   [class*="bg-surface-lowest/"] {
-    background-color: #0e100f !important;
+    background-color: #07090e !important;
   }
 
   [class~="bg-[#080808]"],
@@ -732,7 +730,7 @@ div.black-theme-card {
   [class*="bg-[#0a0a0a]/"],
   [class*="bg-surface-low/"],
   [class*="bg-surface-container-low/"] {
-    background-color: #131614 !important;
+    background-color: #0a0f18 !important;
   }
 
   [class~="bg-[#0d0d0d]"],
@@ -745,7 +743,7 @@ div.black-theme-card {
   [class*="bg-[#0d0d0d]/"],
   [class*="bg-obsidian-card/"],
   [class*="bg-surface-container/"] {
-    background-color: #171a18 !important;
+    background-color: #0d111a !important;
   }
 
   [class~="bg-[#171717]"],
@@ -759,10 +757,10 @@ div.black-theme-card {
   [class*="bg-[#262626]/"],
   [class*="bg-surface-container-high/"],
   [class*="bg-surface-high/"] {
-    background-color: #1d211f !important;
+    background-color: #111827 !important;
   }
 
-  /* Soft charcoal hairline borders across mobile cards and inputs */
+  /* Soft slate hairline borders across mobile cards and inputs */
   [class~="border-[#1e293b]"],
   [class~="border-[#262626]"],
   [class~="border-[#1f1f1f]"],
@@ -770,7 +768,7 @@ div.black-theme-card {
   [class~="border-[#111111]"],
   [class~="border-slate-800"],
   [class*="border-cyan-border"] {
-    border-color: #252927 !important;
+    border-color: #1e293b !important;
   }
 
   /* Active tab / selected pill uses subtle gold tint */
@@ -850,17 +848,17 @@ div.black-theme-card {
     color: #ffffff !important;
   }
 
-  /* Crisp Charcoal & White typography */
+  /* Crisp slate & white typography */
   [class~="text-on-surface"],
   [class~="text-[#E2E2EA]"],
   [class~="text-[#f8fafc]"],
   [class~="text-slate-50"] {
-    color: #f5f7f6 !important;
+    color: #f8fafc !important;
   }
   [class~="text-slate-400"],
   [class~="text-[#94a3b8]"],
   [class~="text-[#9B8F79]"] {
-    color: #9ca6a0 !important;
+    color: #94a3b8 !important;
   }
 
   /* Map legacy gold/cyan text accents to Gold on mobile */
@@ -877,7 +875,7 @@ div.black-theme-card {
 
   /* Icons default to crisp off-white */
   :where(svg.lucide, .material-symbols-outlined) {
-    color: #d7deda;
+    color: #cbd5e1;
   }
 
   /* Gold accent icons */
@@ -984,29 +982,29 @@ div.black-theme-card {
     radial-gradient(42% 58% at 0% 100%, rgba(240, 185, 11, 0.06), transparent 60%);
 }
 
-/* Overview home: Matte Charcoal + Emerald Green feature slider banner. */
+/* Overview home: Obsidian Gold feature slider banner. */
 .obsidian-dashboard .feature-banner-slide {
-  background-color: #171a18;
+  background-color: #0d111a;
   background-image:
-    radial-gradient(circle at 88% 18%, rgba(24, 201, 100, 0.2), transparent 48%),
-    linear-gradient(125deg, #0d2618 0%, #171a18 55%, #0e100f 100%);
+    radial-gradient(circle at 88% 18%, rgba(240, 185, 11, 0.18), transparent 48%),
+    linear-gradient(125deg, #1a1405 0%, #0d111a 55%, #07090e 100%);
 }
 
 .obsidian-dashboard .feature-banner-icon {
-  background: rgba(24, 201, 100, 0.16);
-  border-color: rgba(24, 201, 100, 0.4);
+  background: rgba(240, 185, 11, 0.14);
+  border-color: rgba(240, 185, 11, 0.35);
 }
 
 .obsidian-dashboard .feature-banner-slide .feature-banner-icon .material-symbols-outlined {
-  color: #18c964 !important;
+  color: #F0B90B !important;
 }
 
 .obsidian-dashboard .feature-banner-slide .feature-banner-watermark {
-  color: rgba(24, 201, 100, 0.08);
+  color: rgba(240, 185, 11, 0.08);
 }
 
 .obsidian-dashboard .feature-dot-active {
-  background: #18c964;
+  background: #F0B90B;
 }
 
 

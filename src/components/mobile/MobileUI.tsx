@@ -10,22 +10,22 @@ import React from 'react';
  */
 
 export const MColors = {
-  background: '#0e100f',
-  surface: '#131614',
-  surfaceCard: '#171a18',
-  surfaceElevated: '#1d211f',
-  surfaceHighest: '#252927',
-  surfaceInput: '#171a18',
-  primary: '#18c964',
-  primaryBright: '#34d87c',
-  secondary: '#18c964',
+  background: '#07090e',
+  surface: '#0a0f18',
+  surfaceCard: '#0d111a',
+  surfaceElevated: '#111827',
+  surfaceHighest: '#1e293b',
+  surfaceInput: '#0d111a',
+  primary: '#f0b90b',
+  primaryBright: '#ffd87f',
+  secondary: '#3fe397',
   errorBright: '#f35151',
-  textPrimary: '#f5f7f6',
-  textOnSurface: '#f5f7f6',
-  textSecondary: '#9ca6a0',
-  textMuted: '#6e7772',
-  border: '#252927',
-  borderSubtle: '#1f2421',
+  textPrimary: '#f8fafc',
+  textOnSurface: '#f8fafc',
+  textSecondary: '#94a3b8',
+  textMuted: '#64748b',
+  border: '#1e293b',
+  borderSubtle: '#162033',
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -37,7 +37,7 @@ export const MCard: React.FC<{
   className?: string;
 }> = ({ children, highlighted, className = '' }) => (
   <div
-    className={`rounded-lg border border-[#1f1f1f] bg-[#0d0d0d] p-3.5 ${
+    className={`rounded-lg border border-[#1e293b] bg-[#0d111a] p-3.5 ${
       highlighted
         ? 'border-l-2 border-l-[#f0b90b] bg-[#000000]'
         : ''
@@ -58,15 +58,15 @@ export const MButton: React.FC<{
   disabled?: boolean;
   className?: string;
   type?: 'button' | 'submit';
-}> = ({ label, onPress, icon, variant = 'green', disabled, className = '', type = 'button' }) => {
+}> = ({ label, onPress, icon, variant = 'gold', disabled, className = '', type = 'button' }) => {
   const bg = {
-    gold: 'bg-[#18c964]',
-    green: 'bg-[#18c964]',
+    gold: 'bg-[#F0B90B]',
+    green: 'bg-[#3FE397]',
     red: 'bg-[#f35151]',
-    blue: 'bg-[#1d211f] border border-[#252927]',
-    ghost: 'bg-[#1d211f] border border-[#252927]',
+    blue: 'bg-[#111827] border border-[#1e293b]',
+    ghost: 'bg-[#111827] border border-[#1e293b]',
   }[variant];
-  const text = variant === 'ghost' || variant === 'blue' || variant === 'red' ? 'text-[#f5f7f6]' : 'text-[#051c0e]';
+  const text = variant === 'ghost' || variant === 'blue' || variant === 'red' ? 'text-[#f8fafc]' : 'text-[#06090E]';
   return (
     <button
       type={type}
@@ -89,7 +89,7 @@ export const MSegmentedTabs: React.FC<{
   onSelect: (key: string) => void;
   className?: string;
 }> = ({ options, selectedKey, onSelect, className = '' }) => (
-  <div className={`flex flex-row rounded-xl border border-[#111111] bg-[#0a0a0a] p-1 ${className}`}>
+  <div className={`flex flex-row rounded-xl border border-[#1e293b] bg-[#0a0f18] p-1 ${className}`}>
     {options.map((opt) => {
       const active = opt.key === selectedKey;
       return (
@@ -98,7 +98,7 @@ export const MSegmentedTabs: React.FC<{
           type="button"
           onClick={() => onSelect(opt.key)}
           className={`inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg py-2.5 text-[13px] font-semibold transition-colors ${
-            active ? 'bg-[#171717] text-[#ffd87f]' : 'text-[#94a3b8]'
+            active ? 'bg-[#111827] text-[#ffd87f]' : 'text-[#94a3b8]'
           }`}
         >
           {opt.label}
@@ -235,14 +235,14 @@ export const MAppHeader: React.FC<{
   onBack?: () => void;
   rightActions?: React.ReactNode;
 }> = ({ title, subtitle, onBack, rightActions }) => (
-  <div className="sticky top-0 z-20 flex flex-row items-center justify-between border-b border-[#111111] bg-[#000000] px-4 py-3">
+  <div className="sticky top-0 z-20 flex flex-row items-center justify-between border-b border-[#1e293b] bg-[#000000] px-4 py-3">
     <div className="flex min-w-0 flex-1 flex-row items-center gap-2.5">
       {onBack ? (
         <button
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#111111] bg-[#0d0d0d] text-[#f8fafc] active:opacity-72"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#1e293b] bg-[#0d111a] text-[#f8fafc] active:opacity-72"
         >
           &larr;
         </button>
