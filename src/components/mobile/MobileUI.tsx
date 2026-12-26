@@ -10,22 +10,22 @@ import React from 'react';
  */
 
 export const MColors = {
-  background: '#07090e',
-  surface: '#0a0f18',
-  surfaceCard: '#0d111a',
-  surfaceElevated: '#111827',
-  surfaceHighest: '#1e293b',
-  surfaceInput: '#0d111a',
-  primary: '#f0b90b',
-  primaryBright: '#ffd87f',
+  background: '#000000',
+  surface: '#111111',
+  surfaceCard: '#111111',
+  surfaceElevated: '#1a1a1a',
+  surfaceHighest: '#2a2a2a',
+  surfaceInput: '#111111',
+  primary: '#ffb732',
+  primaryBright: '#ffd070',
   secondary: '#3fe397',
   errorBright: '#f35151',
   textPrimary: '#f8fafc',
   textOnSurface: '#f8fafc',
   textSecondary: '#94a3b8',
   textMuted: '#64748b',
-  border: '#1e293b',
-  borderSubtle: '#162033',
+  border: '#2a2a2a',
+  borderSubtle: '#1f1f1f',
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -37,9 +37,9 @@ export const MCard: React.FC<{
   className?: string;
 }> = ({ children, highlighted, className = '' }) => (
   <div
-    className={`rounded-lg border border-[#1e293b] bg-[#0d111a] p-3.5 ${
+    className={`rounded-lg border border-[#2a2a2a] bg-[#111111] p-3.5 ${
       highlighted
-        ? 'border-l-2 border-l-[#f0b90b] bg-[#000000]'
+        ? 'border-l-2 border-l-[#ffb732] bg-[#000000]'
         : ''
     } ${className}`}
   >
@@ -60,13 +60,13 @@ export const MButton: React.FC<{
   type?: 'button' | 'submit';
 }> = ({ label, onPress, icon, variant = 'gold', disabled, className = '', type = 'button' }) => {
   const bg = {
-    gold: 'bg-[#F0B90B]',
+    gold: 'bg-[#ffb732]',
     green: 'bg-[#3FE397]',
     red: 'bg-[#f35151]',
-    blue: 'bg-[#111827] border border-[#1e293b]',
-    ghost: 'bg-[#111827] border border-[#1e293b]',
+    blue: 'bg-[#1a1a1a] border border-[#2a2a2a]',
+    ghost: 'bg-[#1a1a1a] border border-[#2a2a2a]',
   }[variant];
-  const text = variant === 'ghost' || variant === 'blue' || variant === 'red' ? 'text-[#f8fafc]' : 'text-[#06090E]';
+  const text = variant === 'ghost' || variant === 'blue' || variant === 'red' ? 'text-[#f8fafc]' : 'text-[#181920]';
   return (
     <button
       type={type}
@@ -89,7 +89,7 @@ export const MSegmentedTabs: React.FC<{
   onSelect: (key: string) => void;
   className?: string;
 }> = ({ options, selectedKey, onSelect, className = '' }) => (
-  <div className={`flex flex-row rounded-xl border border-[#1e293b] bg-[#0a0f18] p-1 ${className}`}>
+  <div className={`flex flex-row rounded-xl border border-[#2a2a2a] bg-[#111111] p-1 ${className}`}>
     {options.map((opt) => {
       const active = opt.key === selectedKey;
       return (
@@ -98,7 +98,7 @@ export const MSegmentedTabs: React.FC<{
           type="button"
           onClick={() => onSelect(opt.key)}
           className={`inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg py-2.5 text-[13px] font-semibold transition-colors ${
-            active ? 'bg-[#111827] text-[#ffd87f]' : 'text-[#94a3b8]'
+            active ? 'bg-[#1a1a1a] text-[#ffd070]' : 'text-[#94a3b8]'
           }`}
         >
           {opt.label}
@@ -117,7 +117,7 @@ export const MStatusPill: React.FC<{
   icon?: React.ReactNode;
 }> = ({ label, tone = 'green', icon }) => {
   const map = {
-    gold: 'bg-[#f0b90b]/15 text-[#ffd87f]',
+    gold: 'bg-[#ffb732]/15 text-[#ffd070]',
     green: 'bg-[#3fe397]/15 text-[#3fe397]',
     red: 'bg-[#ff3b3b]/15 text-[#ff3b3b]',
     neutral: 'bg-[#171717] text-[#94a3b8]',
@@ -202,7 +202,7 @@ export const MSectionHeader: React.FC<{
       {subtitle ? <div className="mt-0.5 text-xs text-[#94a3b8]">{subtitle}</div> : null}
     </div>
     {actionLabel && onActionPress ? (
-      <button type="button" onClick={onActionPress} className="inline-flex min-h-[44px] shrink-0 flex-row items-center gap-1 px-1 text-[13px] font-semibold text-[#f0b90b]">
+      <button type="button" onClick={onActionPress} className="inline-flex min-h-[44px] shrink-0 flex-row items-center gap-1 px-1 text-[13px] font-semibold text-[#ffb732]">
         <span>{actionLabel}</span>
         <span aria-hidden="true">&rarr;</span>
       </button>
@@ -235,14 +235,14 @@ export const MAppHeader: React.FC<{
   onBack?: () => void;
   rightActions?: React.ReactNode;
 }> = ({ title, subtitle, onBack, rightActions }) => (
-  <div className="sticky top-0 z-20 flex flex-row items-center justify-between border-b border-[#1e293b] bg-[#000000] px-4 py-3">
+  <div className="sticky top-0 z-20 flex flex-row items-center justify-between border-b border-[#2a2a2a] bg-[#000000] px-4 py-3">
     <div className="flex min-w-0 flex-1 flex-row items-center gap-2.5">
       {onBack ? (
         <button
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#1e293b] bg-[#0d111a] text-[#f8fafc] active:opacity-72"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#2a2a2a] bg-[#111111] text-[#f8fafc] active:opacity-72"
         >
           &larr;
         </button>

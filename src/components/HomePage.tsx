@@ -893,7 +893,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onChange={(e) => setConvertSymbol(e.target.value)}
                     aria-label="Select cryptocurrency for quote"
                     disabled={markets.length === 0}
-                    className="bg-[#0d0d0d] border-0 rounded-md px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="bg-[#111111] border-0 rounded-md px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {markets.length === 0 && <option value="">No live pairs</option>}
                     {markets.map((m) => (

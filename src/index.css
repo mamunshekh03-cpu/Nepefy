@@ -21,7 +21,7 @@
    arbitrary-value usage and the desktop layout are unaffected.
 --------------------------------------------------------------------------- */
 @theme {
-  /* Surfaces - Obsidian Exchange charcoal palette with #0D0D0D main background. */
+  /* Surfaces - Pure black theme. */
   --color-surface: #000000;
   --color-surface-dim: #111111;
   --color-surface-lowest: #111111;
@@ -77,7 +77,7 @@
   --color-text-muted: #6E7280;
   --color-border: #3D3D3D;
   --color-border-subtle: #252525;
-  --color-obsidian: #0D0D0D;
+  --color-obsidian: #000000;
   --color-obsidian-card: #1A1A1A;
   --color-cyan-deep: #E59E1B;
   --color-cyan-bright: #ffb732;
@@ -117,7 +117,7 @@
   body {
     font-family: inherit;
     font-size: 0.875rem;
-    background-color: #181920;
+    background-color: #000000;
     color: #f4f5f7;
     overscroll-behavior: none;
     overscroll-behavior-y: none;
@@ -129,7 +129,7 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #07090e;
+    background: #000000;
   }
   ::-webkit-scrollbar-thumb {
     background: #155e75;
@@ -707,8 +707,8 @@ div.black-theme-card {
 
 /* ===========================================================================
 /* ===========================================================================
-   Mobile-only design refinement (Obsidian Exchange spec)
-   - Background #181920 with layered surface cards (#252732, #2d303d, #363947).
+   Mobile-only design refinement (Pure Black theme)
+   - Background #000000 with layered surface cards (#111111, #1a1a1a).
    - Gold (#ffb732) accent with neutral slate borders and typography.
    - Semantic red keeps its meaning; on-accent icons stay dark ink.
    =========================================================================== */
@@ -716,11 +716,11 @@ div.black-theme-card {
   html,
   body,
   #root {
-    background-color: #0D0D0D !important;
+    background-color: #000000 !important;
     color: #f4f5f7;
   }
 
-  /* Obsidian canvas & layered card surface system (charcoal #0D0D0D theme) */
+  /* Pure black canvas & layered card surface system */
   [class~="bg-black"],
   [class~="bg-[#000000]"],
   [class~="bg-[#0D0D0D]"],
@@ -729,7 +729,7 @@ div.black-theme-card {
   [class~="bg-surface-lowest"],
   [class~="bg-surface-dim"],
   [class*="bg-surface-lowest/"] {
-    background-color: #0D0D0D !important;
+    background-color: #000000 !important;
   }
 
   [class~="bg-[#080808]"],
@@ -739,7 +739,7 @@ div.black-theme-card {
   [class~="bg-surface-low"],
   [class*="bg-[#0a0a0a]/"],  [class*="bg-surface-low/"],
   [class*="bg-surface-container-low/"] {
-    background-color: #1A1A1A !important;
+    background-color: #111111 !important;
   }
 
   [class~="bg-[#171717]"],
@@ -750,7 +750,7 @@ div.black-theme-card {
   [class~="bg-surface-high"],
   [class~="bg-surface-container-high"],
   [class*="bg-[#171717]/"],  [class*="bg-[#262626]/"],  [class*="bg-surface-container-high/"],  [class*="bg-surface-high/"] {
-    background-color: #252525 !important;
+    background-color: #1a1a1a !important;
   }
 
   /* Soft slate hairline borders across mobile cards and inputs */
