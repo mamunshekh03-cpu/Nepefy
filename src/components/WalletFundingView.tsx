@@ -102,6 +102,52 @@ const GATEWAY_INFO: Record<
   },
 };
 
+// Design spec for the mobile Deposit USDT sub-flow (Stitch export).
+const DEPOSIT_METHOD_CFG: Record<
+  'Binance' | 'Bybit' | 'On-Chain',
+  {
+    processTitle: string;
+    stepLabels: string[];
+    idLabel: string;
+    companyName: string;
+    hint: string;
+    orderIdLabel: string;
+    orderIdHint: string;
+    orderIdPlaceholder: string;
+  }
+> = {
+  Binance: {
+    processTitle: 'User Binance → Admin Binance',
+    stepLabels: ['Copy Admin ID', 'Send via Binance', 'Submit Order ID'],
+    idLabel: 'Admin Binance Pay ID',
+    companyName: 'Obsidian Finance Ltd',
+    hint: 'Open your Binance App → Pay → Send, paste Admin Pay ID above, send USDT, then enter your Order ID below.',
+    orderIdLabel: 'Binance Order ID / TxID',
+    orderIdHint: 'From Binance Receipt',
+    orderIdPlaceholder: 'Enter Binance Pay Order ID',
+  },
+  Bybit: {
+    processTitle: 'User Bybit → Admin Bybit',
+    stepLabels: ['Copy Admin ID', 'Send via Bybit', 'Submit Order ID'],
+    idLabel: 'Admin Bybit UID',
+    companyName: 'Obsidian Finance Ltd',
+    hint: 'Open Bybit → Assets → Internal Transfer, paste Admin Bybit UID above, send USDT, then submit your TxID below.',
+    orderIdLabel: 'Bybit TxID',
+    orderIdHint: 'From Bybit',
+    orderIdPlaceholder: 'Enter Bybit Internal TxID',
+  },
+  'On-Chain': {
+    processTitle: 'External Wallet → Admin Vault',
+    stepLabels: ['Copy Admin Address', 'Send TRC20 USDT', 'Submit Order ID'],
+    idLabel: 'External Wallet → Admin Vault',
+    companyName: 'Obsidian Finance Ltd',
+    hint: 'Send USDT (TRC20) to the Admin address above, then paste your blockchain TxID hash below.',
+    orderIdLabel: 'TRC20 TxID',
+    orderIdHint: 'From external wallet',
+    orderIdPlaceholder: 'Enter TRC20 TxID Hash',
+  },
+};
+
 // Mobile-only presentation class tokens (reference Obsidian wallet styling).
 const M_INPUT_CLASS =
   'w-full h-11 px-3 text-sm font-mono-tabular text-[#f8fafc] placeholder:text-[#64748b] bg-[#080808] border border-[#1f1f1f] rounded-md focus:outline-none focus:border-[#f0b90b]';
@@ -827,6 +873,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         ? platformSettings?.binancePayId || activeDepBase.officeId
         : platformSettings?.bybitUid || activeDepBase.officeId,
   };
+  const depMethodCfg = DEPOSIT_METHOD_CFG[depChannelTab];
+  const depProcessPayId =
+    depChannelTab === 'On-Chain'
+      ? 'TX9kQ...m7Lp4W2r'
+      : activeDepInfo.officeId || '—';
   const parsedDepAmount = Math.max(0, Number(depAmount) || 0);
   const parsedWdrAmount = Math.max(0, Number(wdrAmount) || 0);
   const parsedSendAmount = Math.max(0, Number(sendAmount) || 0);
@@ -1274,10 +1325,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             )}
 
             {mobileWalletTab === 'DEPOSIT' && (
-              <form onSubmit={submitDeposit} className="flex flex-col w-full gap-4 pb-6">
+              <form onSubmit={submitDeposit} className="flex flex-col w-full gap-2.5 pb-6">
                 {/* Platform Selector Tabs */}
                 <div className="flex flex-col gap-1">
-                  <div className="grid grid-cols-3 gap-1 bg-black p-1 rounded-xl border border-[#1e293b]">
+                  <div className="grid grid-cols-3 gap-1 bg-[#1e2029] p-1 rounded-xl border border-[#2d303d]">
                     {(
                       [
                         { key: 'Binance', label: 'Binance Pay', icon: 'currency_exchange' },
@@ -1294,19 +1345,14 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             setDepChannelTab(tab.key);
                             if (tab.key === 'Binance' || tab.key === 'Bybit') {
                               setDepGateway(tab.key);
-                              setCopiedOfficeId(false);
-                              setNotice(null);
-                            } else {
-                              setNotice({
-                                type: 'ok',
-                                text: 'On-Chain direct deposits are coming soon. Use Binance Pay or Bybit UID for 0-fee deposits.',
-                              });
                             }
+                            setCopiedOfficeId(false);
+                            setNotice(null);
                           }}
                           className={`py-2.5 px-1 rounded-lg text-[12px] leading-[16px] flex items-center justify-center gap-1 transition-all ${
                             active
-                              ? 'bg-primary-container text-on-primary-container shadow-sm font-semibold'
-                              : 'text-on-surface-variant hover:text-on-surface font-medium'
+                              ? 'bg-[#ffb732] text-[#181920] shadow-sm font-semibold'
+                              : 'text-[#a1a5b4] hover:text-[#f4f5f7] font-medium'
                           }`}
                         >
                           <span className="material-symbols-outlined text-[16px]">{tab.icon}</span>
@@ -1317,47 +1363,77 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </div>
                 </div>
 
-                {/* Step 1: Send USDT */}
-                <div className="bg-black rounded-2xl p-4 flex flex-col items-center gap-3 border border-[#1e293b] shadow-lg">
-                  <h2 className="w-full text-[17px] leading-[22px] font-semibold text-on-surface">
-                    Step 1: Send USDT to the Admin UID
-                  </h2>
-                  <div className="w-full flex items-start gap-2.5 rounded-xl border border-[#1e293b] bg-[#0d111a] px-3.5 py-3">
-                    <span className="material-symbols-outlined mt-0.5 text-[18px] leading-none text-primary">info</span>
-                    <p className="text-[12px] leading-[17px] text-on-surface-variant">
-                      From your own {depGateway === 'Binance' ? 'Binance' : 'Bybit'} wallet, send USDT to the official{' '}
-                      {activeDepInfo.officeLabel} below. Then enter the amount, TxID and payment screenshot — no QR needed.
-                      Admin verifies manually and your Main Balance is credited automatically, including any deposit bonus.
-                    </p>
-                  </div>
-                  <div className="w-full flex items-center justify-between gap-3 bg-black px-4 py-3 rounded-xl border border-[#1e293b]">
-                    <span className="text-[20px] leading-[28px] text-on-surface font-bold tracking-wider font-mono-tabular truncate">
-                      {activeDepInfo.officeId || '—'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyOfficeId(activeDepInfo.officeId)}
-                      className="px-4 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary-container text-[12px] leading-[16px] font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">
-                        {copiedOfficeId ? 'check' : 'content_copy'}
+                {/* Process card: User → Admin transfer steps */}
+                <div className="bg-[#252732] rounded-xl p-3 flex flex-col gap-2.5 border border-[#2d303d] shadow-sm">
+                  {/* Title row */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#ffb732] animate-pulse"></span>
+                      <span className="text-[14px] leading-[20px] font-semibold text-[#f4f5f7]">
+                        {depMethodCfg.processTitle}
                       </span>
-                      <span>{copiedOfficeId ? 'Copied' : 'Copy ID'}</span>
-                    </button>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-[#ffb732]/15 text-[#ffb732] text-[10px] font-semibold border border-[#ffb732]/20">
+                      0% Fee
+                    </span>
                   </div>
+                  {/* 3 steps */}
+                  <div className="grid grid-cols-3 gap-1.5 bg-[#1e2029] p-2 rounded-lg border border-[#2d303d] text-center">
+                    {depMethodCfg.stepLabels.map((label, idx) => (
+                      <div key={label} className="flex flex-col items-center gap-0.5">
+                        <span className="w-5 h-5 rounded-full bg-[#2d303d] text-[#ffb732] text-[10px] font-bold flex items-center justify-center">
+                          {idx + 1}
+                        </span>
+                        <span className="text-[10px] leading-[14px] text-[#f4f5f7] font-medium">
+                          {label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  {/* Admin Account Box */}
+                  <div className="flex flex-col gap-1.5 bg-[#1e2029] p-2.5 rounded-lg border border-[#2d303d]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] leading-[14px] text-[#a1a5b4]">
+                        {depMethodCfg.idLabel}
+                      </span>
+                      <span className="text-[12px] leading-[16px] text-[#f4f5f7] font-medium">
+                        {depMethodCfg.companyName}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 bg-[#252732] px-2.5 py-1.5 rounded-lg border border-[#2d303d]">
+                      <span className="text-[15px] leading-[20px] text-[#ffb732] font-bold tracking-wide truncate">
+                        {depProcessPayId || '—'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyOfficeId(depProcessPayId)}
+                        className="px-2.5 py-1 rounded bg-[#ffb732] text-[#181920] flex items-center gap-1 text-[11px] font-semibold transition-all active:scale-95 shrink-0"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">
+                          {copiedOfficeId ? 'check' : 'content_copy'}
+                        </span>
+                        <span>{copiedOfficeId ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                  </div>
+                  {/* Hint */}
+                  <p className="text-[11px] leading-snug text-[#a1a5b4]">
+                    {depMethodCfg.hint}
+                  </p>
                 </div>
 
-                {/* Step 2: Enter Payment Details */}
-                <div className="flex flex-col gap-3 bg-black rounded-2xl p-4 border border-[#1e293b] shadow-lg">
-                  <h2 className="text-[17px] leading-[22px] font-semibold text-on-surface">
-                    Step 2: Enter Payment Details
-                  </h2>
-
-                  {/* Amount */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
-                      Amount (Min ${formatUsd(minDepositUsd)} USDT)
-                    </label>
+                {/* Compact Deposit Verification Form */}
+                <div className="bg-[#252732] rounded-xl p-3 flex flex-col gap-2.5 border border-[#2d303d] shadow-sm">
+                  {/* Deposit Amount */}
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[14px] leading-[20px] font-medium text-[#f4f5f7]">
+                        Deposit Amount
+                      </label>
+                      <span className="text-[11px] leading-[14px] text-[#a1a5b4]">
+                        Min {formatUsd(minDepositUsd)} USDT
+                      </span>
+                    </div>
                     <div className="relative flex items-center">
                       <input
                         type="number"
@@ -1368,15 +1444,14 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         value={depAmount}
                         onChange={(e) => setDepAmount(e.target.value)}
                         placeholder="0.00"
-                        className="w-full h-14 bg-black text-on-surface placeholder:text-on-surface-variant/40 rounded-xl px-3 pr-16 text-[20px] font-bold border border-[#1e293b] focus:outline-none focus:border-primary-container transition-all font-mono-tabular"
+                        className="w-full h-10 bg-[#1e2029] text-[#f4f5f7] placeholder:text-[#64748b] rounded-lg px-3 pr-14 text-[14px] font-semibold border border-[#2d303d] focus:outline-none focus:border-[#ffb732] transition-all"
                       />
-                      <span className="absolute right-4 text-[14px] leading-[20px] text-on-surface-variant font-semibold">
+                      <span className="absolute right-3 text-[11px] leading-[14px] text-[#a1a5b4] font-semibold">
                         USDT
                       </span>
                     </div>
-
                     {/* Quick Select Chips */}
-                    <div className="grid grid-cols-4 gap-2 pt-1">
+                    <div className="grid grid-cols-4 gap-1.5">
                       {[50, 100, 500, 1000].map((preset) => {
                         const isActive = Number(depAmount) === preset;
                         return (
@@ -1384,10 +1459,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             key={preset}
                             type="button"
                             onClick={() => setDepAmount(String(preset))}
-                            className={`py-2.5 rounded-xl text-[14px] leading-[20px] font-semibold transition-all active:scale-95 ${
+                            className={`py-1.5 rounded-lg text-[12px] leading-[16px] font-medium transition-all ${
                               isActive
-                                ? 'bg-primary-container text-on-primary-container'
-                                : 'bg-[#0d111a] text-on-surface hover:bg-primary-container hover:text-on-primary-container'
+                                ? 'bg-[#ffb732] text-[#181920]'
+                                : 'bg-[#1e2029] text-[#a1a5b4] hover:text-[#f4f5f7]'
                             }`}
                           >
                             {'$' + preset}
@@ -1397,19 +1472,24 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Order ID */}
-                  <div className="flex flex-col gap-1 pt-1">
-                    <label className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
-                      Order ID / TxID
-                    </label>
+                  {/* Order ID / TxID */}
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[14px] leading-[20px] font-medium text-[#f4f5f7]">
+                        {depMethodCfg.orderIdLabel}
+                      </label>
+                      <span className="text-[11px] leading-[14px] text-[#a1a5b4]">
+                        {depMethodCfg.orderIdHint}
+                      </span>
+                    </div>
                     <div className="relative flex items-center">
                       <input
                         type="text"
                         required
                         value={depTrxId}
                         onChange={(e) => setDepTrxId(e.target.value)}
-                        placeholder="Enter Order ID or TxID"
-                        className="w-full h-12 bg-black text-on-surface placeholder:text-on-surface-variant/40 rounded-xl px-3 pr-20 text-[14px] font-mono border border-[#1e293b] focus:outline-none focus:border-primary-container transition-all"
+                        placeholder={depMethodCfg.orderIdPlaceholder}
+                        className="w-full h-10 bg-[#1e2029] text-[#f4f5f7] placeholder:text-[#64748b] rounded-lg px-3 pr-16 text-[12px] font-mono border border-[#2d303d] focus:outline-none focus:border-[#ffb732] transition-all"
                       />
                       <button
                         type="button"
@@ -1421,29 +1501,46 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             setNotice({ type: 'err', text: 'Clipboard access unavailable. Please paste manually.' });
                           }
                         }}
-                        className="absolute right-1 inline-flex min-h-[44px] items-center px-3.5 py-2 rounded-lg bg-[#0d111a] text-primary hover:bg-primary hover:text-on-primary text-[12px] leading-[16px] transition-all font-semibold"
+                        className="absolute right-1.5 px-2 py-1 rounded bg-[#2d303d] text-[#ffb732] hover:bg-[#ffb732] hover:text-[#181920] text-[11px] font-semibold transition-all"
                       >
                         Paste
                       </button>
                     </div>
                   </div>
-                </div>
 
-                {/* Step 3: Upload Screenshot */}
-                <div className="flex flex-col gap-3 bg-black rounded-2xl p-4 border border-[#1e293b] shadow-lg">
-                  <h2 className="text-[17px] leading-[22px] font-semibold text-on-surface">
-                    Step 3: Upload Screenshot
-                  </h2>
-                  <label className="border-2 border-dashed border-[#1e293b] hover:border-primary/60 bg-black/70 rounded-2xl py-8 px-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-all hover:bg-black group">
-                    <div className="w-14 h-14 rounded-full bg-[#0d111a] group-hover:bg-primary-container/20 flex items-center justify-center text-primary transition-all">
-                      <span className="material-symbols-outlined text-[32px]">cloud_upload</span>
+                  {/* Upload Payment Screenshot row */}
+                  <div
+                    className="border border-dashed border-[#4b4f5e] hover:border-[#ffb732]/60 bg-[#1e2029]/70 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-all hover:bg-[#1e2029] group"
+                    onClick={() => {
+                      const input = document.getElementById('dep-file-input') as HTMLInputElement | null;
+                      input?.click();
+                    }}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-lg bg-[#2d303d] group-hover:bg-[#ffb732]/20 flex items-center justify-center text-[#ffb732] shrink-0">
+                        <span className="material-symbols-outlined text-[20px]">cloud_upload</span>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[14px] leading-[20px] font-medium text-[#f4f5f7] truncate">
+                          Upload Payment Screenshot
+                        </div>
+                        <div className="text-[11px] leading-[14px] text-[#a1a5b4] truncate">
+                          JPG, PNG (Max 5MB) • Pay ID visible
+                        </div>
+                      </div>
                     </div>
-                    <span className="text-[14px] leading-[20px] text-on-surface font-medium">
-                      {depScreenshot ? 'Screenshot attached · Tap to replace' : 'Tap here to upload payment screenshot'}
+                    <span className="px-2 py-0.5 rounded-full bg-[#332a1a] text-[#ffb732] text-[10px] font-semibold shrink-0">
+                      Upload
                     </span>
-                    <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
-                  </label>
-
+                  </div>
+                  {/* Hidden file input for the upload row */}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                    id="dep-file-input"
+                  />
                   {depScreenshot && (
                     <div className="flex items-center justify-between gap-2 rounded-xl border border-[#1e293b] bg-black px-3 py-2">
                       <div className="flex min-w-0 items-center gap-2.5">
@@ -1471,25 +1568,34 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   )}
                 </div>
 
-                {/* Simple Footer & Submit */}
-                <div className="flex flex-col items-center gap-2 pt-1">
-                  <p className="text-[12px] leading-[16px] text-on-surface-variant text-center">
-                    Your balance will be added in 5–15 minutes.
-                  </p>
+                {/* Submit Action CTA */}
+                <div className="flex flex-col gap-1.5 pt-0.5">
                   <button
                     type="submit"
                     disabled={depBusy}
-                    className="w-full py-3.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary-container text-[16px] leading-[22px] font-bold flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 disabled:opacity-50"
+                    className="w-full h-11 rounded-full bg-[#ffb732] hover:bg-[#ffd070] text-[#181920] font-label-lg text-label-lg font-bold flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95 disabled:opacity-50"
                   >
-                    <span>{depBusy ? <LoadingBars /> : 'Submit Deposit'}</span>
+                    <span className="material-symbols-outlined text-[18px]">send</span>
+                    <span>{depBusy ? <LoadingBars /> : 'Submit Deposit for Verification'}</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setMobileWalletTab('HOME')}
-                    className="inline-flex min-h-[44px] items-center px-2 py-2 text-on-surface-variant hover:text-primary text-[12px] leading-[16px] font-medium transition-all"
-                  >
-                    View Deposit History
-                  </button>
+                  <div className="flex items-center justify-between px-1 text-label-sm text-on-surface-variant">
+                    <span>
+                      Verified within <strong className="text-[#f4f5f7]">5–15 mins</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileWalletTab('HOME');
+                        setTimeout(() => {
+                          openMobileHistory();
+                        }, 100);
+                      }}
+                      className="text-[#ffb732] hover:underline font-medium flex items-center gap-1"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">receipt_long</span>
+                      <span>Deposit History</span>
+                    </button>
+                  </div>
                 </div>
               </form>
             )}
@@ -1498,7 +1604,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               <form onSubmit={submitWithdraw} className="flex flex-col w-full gap-4 pb-6">
                 {/* Platform Selector Tabs */}
                 <div className="flex flex-col gap-1">
-                  <div className="grid grid-cols-3 gap-1 bg-black p-1 rounded-xl border border-[#1e293b]">
+                  <div className="grid grid-cols-3 gap-1 bg-[#1e2029] p-1 rounded-xl border border-[#2d303d]">
                     {(
                       [
                         { key: 'Binance', label: 'Binance Pay', icon: 'currency_exchange' },
@@ -1525,8 +1631,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           }}
                           className={`py-2.5 px-1 rounded-lg text-[12px] leading-[16px] flex items-center justify-center gap-1 transition-all ${
                             active
-                              ? 'bg-primary-container text-on-primary-container shadow-sm font-semibold'
-                              : 'text-on-surface-variant hover:text-on-surface font-medium'
+                              ? 'bg-[#ffb732] text-[#181920] shadow-sm font-semibold'
+                              : 'text-[#a1a5b4] hover:text-[#f4f5f7] font-medium'
                           }`}
                         >
                           <span className="material-symbols-outlined text-[16px]">{tab.icon}</span>
