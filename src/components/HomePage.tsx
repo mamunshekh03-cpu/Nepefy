@@ -366,7 +366,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   ];
 
   return (
-    <div id="top" className="min-h-dvh bg-[#181920] text-[#f4f5f7] flex flex-col relative overflow-x-hidden">
+    <div id="top" className="min-h-dvh bg-[#000000] text-[#f4f5f7] flex flex-col relative overflow-x-hidden">
       {/* Live Market Ticker Strip */}
       <div className="w-full border-b border-white/[0.07] bg-[#090D14]/95 backdrop-blur-md">
         <div className="mx-auto flex h-10 max-w-[1380px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
