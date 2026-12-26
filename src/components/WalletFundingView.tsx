@@ -978,7 +978,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
           <div className="space-y-6 pb-4">
             {notice && notice.type === 'ok' && (
               <div
-                className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
+                className={`flex items-center justify-between gap-5 rounded-xl border px-4 py-3 text-xs ${
                   notice.type === 'ok'
                     ? 'border-[#3fe397]/30 bg-[#3fe397]/12 text-[#3fe397]'
                     : 'border-[#ef4444]/30 bg-[#ef4444]/12 text-[#ef4444]'
@@ -1307,7 +1307,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
             {notice && notice.type === 'ok' && (
               <div
-                className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
+                className={`flex items-center justify-between gap-5 rounded-xl border px-4 py-3 text-xs ${
                   notice.type === 'ok'
                     ? 'border-[#3fe397]/30 bg-[#3fe397]/12 text-[#3fe397]'
                     : 'border-[#ef4444]/30 bg-[#ef4444]/12 text-[#ef4444]'
@@ -1325,7 +1325,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             )}
 
             {mobileWalletTab === 'DEPOSIT' && (
-              <form onSubmit={submitDeposit} className="flex flex-col w-full gap-2.5 pb-6">
+              <form onSubmit={submitDeposit} className="flex flex-col w-full gap-4 pb-8">
                 {/* Platform Selector Tabs */}
                 <div className="flex flex-col gap-1">
                   <div className="grid grid-cols-3 gap-1 bg-[#1e2029] p-1 rounded-xl border border-[#2d303d]">
@@ -1349,7 +1349,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             setCopiedOfficeId(false);
                             setNotice(null);
                           }}
-                          className={`py-2.5 px-1 rounded-lg text-[12px] leading-[16px] flex items-center justify-center gap-1 transition-all ${
+                          className={`py-4 px-2 rounded-lg text-[14px] leading-[20px] flex items-center justify-center gap-2 transition-all ${
                             active
                               ? 'bg-[#ffb732] text-[#181920] shadow-sm font-semibold'
                               : 'text-[#a1a5b4] hover:text-[#f4f5f7] font-medium'
@@ -1510,7 +1510,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
                   {/* Upload Payment Screenshot row */}
                   <div
-                    className="border border-dashed border-[#4b4f5e] hover:border-[#ffb732]/60 bg-[#1e2029]/70 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-all hover:bg-[#1e2029] group"
+                    className="border border-dashed border-[#4b4f5e] hover:border-[#ffb732]/60 bg-[#1e2029]/70 rounded-xl px-3 py-2.5 flex items-center justify-between gap-3 cursor-pointer transition-all hover:bg-[#1e2029] group"
                     onClick={() => {
                       const input = document.getElementById('dep-file-input') as HTMLInputElement | null;
                       input?.click();
@@ -1629,7 +1629,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                               });
                             }
                           }}
-                          className={`py-2.5 px-1 rounded-lg text-[12px] leading-[16px] flex items-center justify-center gap-1 transition-all ${
+                          className={`py-4 px-2 rounded-lg text-[14px] leading-[20px] flex items-center justify-center gap-2 transition-all ${
                             active
                               ? 'bg-[#ffb732] text-[#181920] shadow-sm font-semibold'
                               : 'text-[#a1a5b4] hover:text-[#f4f5f7] font-medium'
