@@ -206,34 +206,34 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
   return (
     <section className="space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-[#E2E2EA]">{title}</h2>
+        <h2 className="text-base font-semibold text-[#f4f5f7]">{title}</h2>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-72">
-            <Search className="w-3.5 h-3.5 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#a1a5b4] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search Trx, Ref ID or Status..."
-              className="w-full h-9 pl-9 pr-3 text-xs border border-[#262626] rounded-lg bg-[#171717] text-[#E2E2EA] placeholder:text-[#9B8F79] focus:outline-none focus:border-[#F0B90B]"
+              className="w-full h-9 pl-9 pr-3 text-xs border border-[#16181f] rounded-lg bg-[#030304] text-[#f4f5f7] placeholder:text-[#a1a5b4] focus:outline-none focus:border-[#ffb732]"
             />
           </div>
           <button
             type="button"
             disabled={filteredLedger.length === 0}
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium border border-[#262626] bg-[#171717] hover:bg-[#262626] disabled:opacity-50 text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium border border-[#16181f] bg-[#030304] hover:bg-[#030304] disabled:opacity-50 text-[#f4f5f7] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
-            <Download className="w-3.5 h-3.5 text-[#9B8F79]" />
+            <Download className="w-3.5 h-3.5 text-[#a1a5b4]" />
             <span>Export CSV</span>
           </button>
         </div>
       </div>
 
       {/* Mobile Native Activity Feed (< md) */}
-      <div className="md:hidden border border-[#262626] rounded-2xl bg-[#0a0a0a] divide-y divide-[#262626] overflow-hidden">
+      <div className="md:hidden border border-[#16181f] rounded-2xl bg-[#000000] divide-y divide-[#030304] overflow-hidden">
         {filteredLedger.length === 0 ? (
-          <div className="py-8 px-4 text-center text-xs text-[#9B8F79]">
+          <div className="py-8 px-4 text-center text-xs text-[#a1a5b4]">
             No transaction records match the search query.
           </div>
         ) : (
@@ -246,10 +246,10 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
             const amountColor = isNegativeState
               ? 'text-[#ff3b3b]'
               : item.amount > 0
-              ? 'text-[#3FE397]'
+              ? 'text-[#10b981]'
               : item.amount < 0
               ? 'text-[#ff3b3b]'
-              : 'text-[#D3C5AC]';
+              : 'text-[#f4f5f7]';
             const formattedAmount =
               item.amount > 0
                 ? isNegativeState
@@ -275,31 +275,31 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
                       isNegativeState
                         ? 'bg-[#ff3b3b]/12 text-[#ff3b3b]'
                         : isPending
-                        ? 'bg-[#F0B90B]/12 text-[#F0B90B]'
+                        ? 'bg-[#ffb732]/12 text-[#ffb732]'
                         : isInflow
-                        ? 'bg-[#3FE397]/12 text-[#3FE397]'
+                        ? 'bg-[#10b981]/12 text-[#10b981]'
                         : item.amount < 0
                         ? 'bg-[#ff3b3b]/12 text-[#ff3b3b]'
-                        : 'bg-[#171717] text-[#D3C5AC]'
+                        : 'bg-[#030304] text-[#f4f5f7]'
                     }`}
                   >
                     {isInflow ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
                   </span>
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[#E2E2EA] truncate">
+                    <div className="text-xs font-semibold text-[#f4f5f7] truncate">
                       {formatEventLabel(item.tx_type)}
                     </div>
-                    <div className="text-xs text-[#9B8F79] truncate mt-0.5">
+                    <div className="text-xs text-[#a1a5b4] truncate mt-0.5">
                       {formatSimpleDescription(item)}
                     </div>
-                    <div className="text-xs font-mono-tabular text-[#9B8F79] mt-0.5">
+                    <div className="text-xs font-mono-tabular text-[#a1a5b4] mt-0.5">
                       {formatDateTime(item.created_at)} ·{' '}
                       <span
                         className={
                           status === 'SUCCESS'
-                            ? 'text-[#3FE397] font-medium'
+                            ? 'text-[#10b981] font-medium'
                             : isPending
-                            ? 'text-[#F0B90B] font-medium'
+                            ? 'text-[#ffb732] font-medium'
                             : 'text-[#ff3b3b] font-medium'
                         }
                       >
@@ -312,9 +312,9 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
                 <div className="text-right font-mono-tabular shrink-0">
                   <div className={`text-xs font-bold ${amountColor}`}>{formattedAmount}</div>
                   {feeInfo ? (
-                    <div className="text-xs text-[#9B8F79] mt-0.5">Fee ${formatUsd(feeInfo.feeUsd)}</div>
+                    <div className="text-xs text-[#a1a5b4] mt-0.5">Fee ${formatUsd(feeInfo.feeUsd)}</div>
                   ) : item.balance_after !== null && item.balance_after !== undefined ? (
-                    <div className="text-xs text-[#9B8F79] mt-0.5">Bal ${formatUsd(item.balance_after)}</div>
+                    <div className="text-xs text-[#a1a5b4] mt-0.5">Bal ${formatUsd(item.balance_after)}</div>
                   ) : null}
                 </div>
               </div>
@@ -324,10 +324,10 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
       </div>
 
       {/* Desktop Full Table (>= md) */}
-      <div className="hidden md:block border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-x-auto">
+      <div className="hidden md:block border border-[#16181f] rounded-xl bg-[#000000] overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
+            <tr className="border-b border-[#16181f] text-xs font-medium text-[#a1a5b4] bg-[#030304]">
               <th className="py-3 px-4">Timestamp</th>
               <th className="py-3 px-4">Wallet</th>
               <th className="py-3 px-4">Event</th>
@@ -338,10 +338,10 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
               <th className="py-3 px-4 text-right">Balance After</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#262626] text-xs">
+          <tbody className="divide-y divide-[#030304] text-xs">
             {filteredLedger.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-8 px-4 text-center text-[#9B8F79]">
+                <td colSpan={8} className="py-8 px-4 text-center text-[#a1a5b4]">
                   No transaction records match the search query.
                 </td>
               </tr>
@@ -354,9 +354,9 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
 
                 const statusColor =
                   status === 'SUCCESS'
-                    ? 'text-[#3FE397]'
+                    ? 'text-[#10b981]'
                     : isPending
-                    ? 'text-[#F0B90B]'
+                    ? 'text-[#ffb732]'
                     : 'text-[#ff3b3b]';
 
                 const statusLabel =
@@ -371,18 +371,18 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
                 const amountColor = isNegativeState
                   ? 'text-[#ff3b3b]'
                   : item.amount > 0
-                  ? 'text-[#3FE397]'
+                  ? 'text-[#10b981]'
                   : item.amount < 0
                   ? 'text-[#ff3b3b]'
-                  : 'text-[#D3C5AC]';
+                  : 'text-[#f4f5f7]';
 
                 const eventColor = isNegativeState
                   ? 'text-[#ff3b3b]'
                   : item.amount > 0
-                  ? 'text-[#3FE397]'
+                  ? 'text-[#10b981]'
                   : item.amount < 0
                   ? 'text-[#ff3b3b]'
-                  : 'text-[#E2E2EA]';
+                  : 'text-[#f4f5f7]';
 
                 const formattedAmount =
                   item.amount > 0
@@ -394,40 +394,40 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
                     : `$${formatUsd(0)}`;
 
                 return (
-                  <tr key={item.id} className="hover:bg-[#171717]/60 transition-colors">
-                    <td className="py-3 px-4 font-mono-tabular text-[#9B8F79] whitespace-nowrap">
+                  <tr key={item.id} className="hover:bg-[#030304]/60 transition-colors">
+                    <td className="py-3 px-4 font-mono-tabular text-[#a1a5b4] whitespace-nowrap">
                       {formatDateTime(item.created_at)}
                     </td>
-                    <td className="py-3 px-4 text-[#D3C5AC] font-medium whitespace-nowrap">
+                    <td className="py-3 px-4 text-[#f4f5f7] font-medium whitespace-nowrap">
                       {item.wallet_type === 'MAIN' ? 'Main Balance' : 'Claimable'}
                     </td>
                     <td className={`py-3 px-4 font-medium whitespace-nowrap ${eventColor}`}>
                       {formatEventLabel(item.tx_type)}
                     </td>
-                    <td className="py-3 px-4 text-[#E2E2EA]">{formatSimpleDescription(item)}</td>
+                    <td className="py-3 px-4 text-[#f4f5f7]">{formatSimpleDescription(item)}</td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       <span className={`font-semibold ${statusColor}`}>{statusLabel}</span>
                     </td>
                     <td className="py-3 px-4 text-right font-mono-tabular whitespace-nowrap">
                       {feeInfo ? (
                         <div className="inline-flex flex-col items-end leading-tight">
-                          <span className="text-[#E2E2EA] font-medium">${formatUsd(feeInfo.feeUsd)}</span>
+                          <span className="text-[#f4f5f7] font-medium">${formatUsd(feeInfo.feeUsd)}</span>
                           {feeInfo.feeRole && (
-                            <span className="text-xs text-[#9B8F79]">
+                            <span className="text-xs text-[#a1a5b4]">
                               {feeInfo.feeRole === 'MAKER' ? 'Maker' : 'Taker'}
                             </span>
                           )}
                         </div>
                       ) : (
-                        <span className="text-[#9B8F79]">—</span>
+                        <span className="text-[#a1a5b4]">—</span>
                       )}
                     </td>
                     <td className={`py-3 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${amountColor}`}>
                       {formattedAmount}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA] whitespace-nowrap">
+                    <td className="py-3 px-4 text-right font-mono-tabular text-[#f4f5f7] whitespace-nowrap">
                       {item.balance_after === null || item.balance_after === undefined ? (
-                        <span className="text-[#9B8F79]">—</span>
+                        <span className="text-[#a1a5b4]">—</span>
                       ) : (
                         `$${formatUsd(item.balance_after)}`
                       )}
@@ -442,23 +442,23 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
 
       {hasMore && (
         <div className="flex items-center justify-between gap-3 pt-1">
-          <span className="text-xs font-mono-tabular text-[#9B8F79]">
+          <span className="text-xs font-mono-tabular text-[#a1a5b4]">
             Showing {visibleLedger.length} of {filteredLedger.length} transactions
           </span>
           <button
             type="button"
             onClick={() => setShowAll((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-semibold border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-semibold border border-[#16181f] bg-[#030304] hover:bg-[#030304] text-[#f4f5f7] rounded-lg transition-colors whitespace-nowrap"
           >
             {showAll ? (
               <>
                 <span>Show Less</span>
-                <ChevronUp className="w-3.5 h-3.5 text-[#F0B90B]" />
+                <ChevronUp className="w-3.5 h-3.5 text-[#ffb732]" />
               </>
             ) : (
               <>
                 <span>Show More ({filteredLedger.length - 15})</span>
-                <ChevronDown className="w-3.5 h-3.5 text-[#F0B90B]" />
+                <ChevronDown className="w-3.5 h-3.5 text-[#ffb732]" />
               </>
             )}
           </button>

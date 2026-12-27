@@ -82,34 +82,34 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
       <div
         key={offer.id}
         className={`rounded-xl border p-3.5 space-y-2.5 ${
-          isBest ? 'border-[#F0B90B]/50 bg-[#F0B90B]/[0.06]' : 'border-[#262626] bg-[#111111]'
+          isBest ? 'border-[#ffb732]/50 bg-[#ffb732]/[0.06]' : 'border-[#16181f] bg-[#030304]'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-sm font-semibold text-[#E2E2EA] truncate">{offer.creator_name}</span>
+            <span className="text-sm font-semibold text-[#f4f5f7] truncate">{offer.creator_name}</span>
             {Boolean(offer.is_verified_merchant) && (
-              <BadgeCheck className="w-4 h-4 text-[#F0B90B] shrink-0" aria-label="Verified Merchant" />
+              <BadgeCheck className="w-4 h-4 text-[#ffb732] shrink-0" aria-label="Verified Merchant" />
             )}
             {isBest && (
-              <span className="px-1.5 py-0.5 rounded bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-bold uppercase">
+              <span className="px-1.5 py-0.5 rounded bg-[#ffb732]/15 text-[#ffb732] text-[10px] font-bold uppercase">
                 Best Match
               </span>
             )}
           </div>
-          <span className="text-xs font-mono-tabular text-[#3FE397] font-semibold">
+          <span className="text-xs font-mono-tabular text-[#10b981] font-semibold">
             {offer.fiat_currency} {Number(offer.rate_usd || 0).toFixed(2)}/USDT
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#9B8F79]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#a1a5b4]">
           <span>{offer.payment_method}</span>
           <span className="font-mono-tabular">
-            Est. Total: <strong className="text-[#E2E2EA]">{offer.fiat_currency} {estTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+            Est. Total: <strong className="text-[#f4f5f7]">{offer.fiat_currency} {estTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-2 text-[11px] text-[#9B8F79]">
+        <div className="flex items-center justify-between gap-2 text-[11px] text-[#a1a5b4]">
           <span>
             Completed: {Number(offer.completed_orders || 0)} · Limit ${formatUsd(offer.min_limit)}–${formatUsd(offer.max_limit ?? offer.available_amount)}
           </span>
@@ -119,7 +119,7 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
               onSelectMatchedOffer(offer, num);
               onClose();
             }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#ffb732] hover:bg-[#ffb732] text-[#000000] text-xs font-bold cursor-pointer"
           >
             <span>Proceed</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -135,31 +135,31 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg max-h-[calc(100dvh-1.5rem)] rounded-2xl border border-[#262626] bg-[#0d0d0d] text-[#E2E2EA] shadow-2xl overflow-y-auto my-auto"
+        className="w-full max-w-lg max-h-[calc(100dvh-1.5rem)] rounded-2xl border border-[#16181f] bg-[#000000] text-[#f4f5f7] shadow-2xl overflow-y-auto my-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#262626]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#16181f]">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#F0B90B]/15 flex items-center justify-center">
-              <Zap className="w-4 h-4 text-[#F0B90B]" />
+            <div className="w-8 h-8 rounded-lg bg-[#ffb732]/15 flex items-center justify-center">
+              <Zap className="w-4 h-4 text-[#ffb732]" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[#E2E2EA]">P2P Express Match</h3>
-              <p className="text-[11px] text-[#9B8F79]">Find the best active offer instantly with escrow protection</p>
+              <h3 className="text-sm font-bold text-[#f4f5f7]">P2P Express Match</h3>
+              <p className="text-[11px] text-[#a1a5b4]">Find the best active offer instantly with escrow protection</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close P2P Express"
-            className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center rounded-lg text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleMatch} className="p-5 space-y-4">
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#171717] border border-[#262626]">
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#030304] border border-[#16181f]">
             {(['BUY', 'SELL'] as const).map((s) => (
               <button
                 key={s}
@@ -173,9 +173,9 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
                 className={`h-9 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   side === s
                     ? s === 'BUY'
-                      ? 'bg-[#00C77E] text-white'
-                      : 'bg-[#ef4444] text-white'
-                    : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                      ? 'bg-[#10b981] text-white'
+                      : 'bg-[#ff6b6b] text-white'
+                    : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
                 }`}
               >
                 {s === 'BUY' ? 'Buy USDT' : 'Sell USDT'}
@@ -185,22 +185,22 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="space-y-1 sm:col-span-1">
-              <span className="text-[11px] text-[#9B8F79]">Amount (USDT)</span>
+              <span className="text-[11px] text-[#a1a5b4]">Amount (USDT)</span>
               <input
                 type="number"
                 step="any"
                 min="1"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg bg-[#171717] border border-[#262626] text-xs font-mono-tabular text-[#E2E2EA] focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-3 rounded-lg bg-[#030304] border border-[#16181f] text-xs font-mono-tabular text-[#f4f5f7] focus:outline-none focus:border-[#ffb732]"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-[11px] text-[#9B8F79]">Fiat Currency</span>
+              <span className="text-[11px] text-[#a1a5b4]">Fiat Currency</span>
               <select
                 value={fiatCurrency}
                 onChange={(e) => setFiatCurrency(e.target.value)}
-                className="w-full h-10 px-2.5 rounded-lg bg-[#171717] border border-[#262626] text-xs text-[#E2E2EA] focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-2.5 rounded-lg bg-[#030304] border border-[#16181f] text-xs text-[#f4f5f7] focus:outline-none focus:border-[#ffb732]"
               >
                 {EXPRESS_FIATS.map((c) => (
                   <option key={c} value={c}>
@@ -210,11 +210,11 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-[11px] text-[#9B8F79]">Payment Method</span>
+              <span className="text-[11px] text-[#a1a5b4]">Payment Method</span>
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="w-full h-10 px-2.5 rounded-lg bg-[#171717] border border-[#262626] text-xs text-[#E2E2EA] focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-10 px-2.5 rounded-lg bg-[#030304] border border-[#16181f] text-xs text-[#f4f5f7] focus:outline-none focus:border-[#ffb732]"
               >
                 <option value="">Any method</option>
                 {EXPRESS_METHODS.filter(Boolean).map((m) => (
@@ -227,7 +227,7 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
           </div>
 
           {error && (
-            <div className="rounded-lg border border-[#ef4444]/30 bg-[#ef4444]/10 px-3 py-2 text-xs text-[#ef4444]">
+            <div className="rounded-lg border border-[#ff6b6b]/30 bg-[#ff6b6b]/10 px-3 py-2 text-xs text-[#ff6b6b]">
               {error}
             </div>
           )}
@@ -235,27 +235,27 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-10 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="w-full h-10 rounded-lg bg-[#ffb732] hover:bg-[#ffb732] text-[#000000] text-xs font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             <Search className="w-4 h-4" />
             <span>{loading ? 'Finding best offer...' : `Find Best ${side} Offer`}</span>
           </button>
 
           {searched && (
-            <div className="space-y-2.5 pt-2 border-t border-[#262626] max-h-64 overflow-y-auto">
+            <div className="space-y-2.5 pt-2 border-t border-[#16181f] max-h-64 overflow-y-auto">
               {matched ? (
                 <>
                   {renderOfferCard(matched, true)}
                   {alternatives.map((alt) => renderOfferCard(alt, false))}
                 </>
               ) : (
-                <div className="py-4 text-center text-xs text-[#9B8F79]">
+                <div className="py-4 text-center text-xs text-[#a1a5b4]">
                   No active offers matched {amount} USDT in {fiatCurrency}. Try another amount or payment method.
                 </div>
               )}
               {notice && (
-                <div className="flex items-start gap-2 rounded-lg bg-[#111827] border border-[#1e293b] px-3 py-2 text-[11px] text-[#94a3b8]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#3FE397] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2 rounded-lg bg-[#0a0b0e] border border-[#16181f] px-3 py-2 text-[11px] text-[#a1a5b4]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#10b981] shrink-0 mt-0.5" />
                   <span>{notice}</span>
                 </div>
               )}

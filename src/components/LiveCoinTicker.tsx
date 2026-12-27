@@ -70,7 +70,7 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
 
   if (!hasMarkets) {
     return (
-      <div className="h-9 flex-1 min-w-0 flex items-center text-xs text-[#9B8F79]">
+      <div className="h-9 flex-1 min-w-0 flex items-center text-xs text-[#a1a5b4]">
         Connecting live market feed...
       </div>
     );
@@ -91,23 +91,23 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
             className={
               large
                 ? 'inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-md transition-colors whitespace-nowrap shrink-0 hover:bg-white/[0.05]'
-                : 'inline-flex items-center gap-2 px-3.5 py-1.5 text-xs hover:bg-[#171717] rounded-md transition-colors whitespace-nowrap shrink-0'
+                : 'inline-flex items-center gap-2 px-3.5 py-1.5 text-xs hover:bg-[#030304] rounded-md transition-colors whitespace-nowrap shrink-0'
             }
           >
             <CryptoIcon symbol={pair.base_asset} size={large ? 'sm' : 'xs'} />
-            <span className={`font-semibold ${isSelected ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'}`}>{pair.base_asset}</span>
-            <span className="font-mono-tabular font-medium text-[#D3C5AC]">
+            <span className={`font-semibold ${isSelected ? 'text-[#ffb732]' : 'text-[#f4f5f7]'}`}>{pair.base_asset}</span>
+            <span className="font-mono-tabular font-medium text-[#f4f5f7]">
               ${formatTickerPrice(pair.current_price)}
             </span>
             <span
               className={`font-mono-tabular font-semibold ${
-                up ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                up ? 'text-[#10b981]' : 'text-[#ff3b3b]'
               }`}
             >
               {up ? '+' : ''}
               {Number(pair.change_24h_pct || 0).toFixed(2)}%
             </span>
-            <span className="ml-1.5 text-[#262626] select-none" aria-hidden="true">
+            <span className="ml-1.5 text-[#030304] select-none" aria-hidden="true">
               |
             </span>
           </button>

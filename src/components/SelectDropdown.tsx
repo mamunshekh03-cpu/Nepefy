@@ -107,7 +107,7 @@ export function SelectDropdown<T extends string | number>({
           <span className="truncate">{selected?.label ?? String(value)}</span>
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-[#9B8F79] shrink-0 transition-transform ${open ? 'rotate-180 text-[#F0B90B]' : ''}`}
+          className={`w-3.5 h-3.5 text-[#a1a5b4] shrink-0 transition-transform ${open ? 'rotate-180 text-[#ffb732]' : ''}`}
         />
       </button>
 
@@ -122,28 +122,28 @@ export function SelectDropdown<T extends string | number>({
             className="fixed inset-0 z-[90] cursor-default bg-black/50 lg:hidden"
           />
           <div
-            className={`fixed left-3 right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[95] flex max-h-[60dvh] w-auto flex-col overflow-hidden rounded-2xl border border-[#262626] bg-[#0a0a0a] shadow-2xl lg:absolute lg:bottom-auto lg:top-full lg:z-50 lg:mt-1.5 lg:max-h-[min(60dvh,22rem)] lg:rounded-lg ${
+            className={`fixed left-3 right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[95] flex max-h-[60dvh] w-auto flex-col overflow-hidden rounded-2xl border border-[#16181f] bg-[#000000] shadow-2xl lg:absolute lg:bottom-auto lg:top-full lg:z-50 lg:mt-1.5 lg:max-h-[min(60dvh,22rem)] lg:rounded-lg ${
               align === 'right' ? 'lg:right-0 lg:left-auto' : 'lg:left-0 lg:right-auto'
             } ${
               wideMenu ? 'lg:w-max lg:max-w-[min(22rem,calc(100vw_-_1rem))]' : 'lg:w-full'
             }`}
           >
             {searchable && (
-              <div className="p-2 border-b border-[#262626] flex items-center gap-2 bg-[#171717] shrink-0">
-                <Search className="w-3.5 h-3.5 text-[#9B8F79] shrink-0" />
+              <div className="p-2 border-b border-[#16181f] flex items-center gap-2 bg-[#030304] shrink-0">
+                <Search className="w-3.5 h-3.5 text-[#a1a5b4] shrink-0" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={searchPlaceholder}
-                  className="min-h-[36px] w-full min-w-0 flex-1 text-base lg:min-h-0 lg:text-xs bg-transparent text-[#E2E2EA] placeholder:text-[#9B8F79] focus:outline-none"
+                  className="min-h-[36px] w-full min-w-0 flex-1 text-base lg:min-h-0 lg:text-xs bg-transparent text-[#f4f5f7] placeholder:text-[#a1a5b4] focus:outline-none"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery('')}
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA]"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center text-[#a1a5b4] hover:text-[#f4f5f7]"
                     aria-label="Clear search"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -154,7 +154,7 @@ export function SelectDropdown<T extends string | number>({
 
             <div className={`min-h-0 flex-1 overflow-y-auto py-1 ${menuClassName}`}>
               {filteredOptions.length === 0 ? (
-                <div className="px-3 py-4 text-center text-xs text-[#9B8F79]">No matches found.</div>
+                <div className="px-3 py-4 text-center text-xs text-[#a1a5b4]">No matches found.</div>
               ) : (
                 filteredOptions.map((opt) => {
                   const active = opt.value === value;
@@ -166,15 +166,15 @@ export function SelectDropdown<T extends string | number>({
                         onChange(opt.value);
                         setOpen(false);
                       }}
-                      className={`w-full min-h-[44px] px-3 py-2.5 text-left text-[15px] flex items-center justify-between gap-2 hover:bg-[#171717] transition-colors whitespace-nowrap lg:min-h-0 lg:py-2 lg:text-xs ${
-                        active ? 'bg-[#F0B90B]/12 text-[#F0B90B] font-semibold' : 'text-[#E2E2EA]'
+                      className={`w-full min-h-[44px] px-3 py-2.5 text-left text-[15px] flex items-center justify-between gap-2 hover:bg-[#030304] transition-colors whitespace-nowrap lg:min-h-0 lg:py-2 lg:text-xs ${
+                        active ? 'bg-[#ffb732]/12 text-[#ffb732] font-semibold' : 'text-[#f4f5f7]'
                       }`}
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         {opt.icon}
                         <span className="truncate">{opt.label}</span>
                       </span>
-                      {active && <Check className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />}
+                      {active && <Check className="w-3.5 h-3.5 text-[#ffb732] shrink-0" />}
                     </button>
                   );
                 })

@@ -166,7 +166,7 @@ function VerifiedBadge({ size = 14 }: { size?: number }) {
       role="img"
       aria-label="Verified profile"
       title="Verified profile"
-      className="material-symbols-outlined shrink-0 text-[#F0B90B]"
+      className="material-symbols-outlined shrink-0 text-[#ffb732]"
       style={{ fontVariationSettings: "'FILL' 1", fontSize: size, lineHeight: 1 }}
     >
       verified
@@ -1544,7 +1544,7 @@ export default function App() {
         fallback={
           <div className="min-h-dvh bg-[#000000] flex flex-col items-center justify-center gap-3.5 px-6">
             <NepefyMark size={44} loading />
-            <span className="text-xs font-medium text-[#9B8F79]">
+            <span className="text-xs font-medium text-[#a1a5b4]">
               {effectiveGuestView === 'SIGNUP' ? 'Loading sign up...' : 'Loading sign in...'}
             </span>
           </div>
@@ -1602,8 +1602,8 @@ export default function App() {
                   }}
                   className={`relative w-11 h-11 mx-auto flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
-                      : 'text-[#9B8F79] hover:bg-[#171717] hover:text-[#E2E2EA]'
+                      ? 'bg-[#ffb732]/15 text-[#ffb732]'
+                      : 'text-[#a1a5b4] hover:bg-[#030304] hover:text-[#f4f5f7]'
                   }`}
                 >
                   <Icon className="w-[19px] h-[19px] shrink-0" />
@@ -1628,7 +1628,7 @@ export default function App() {
             }, 0);
 
             return (
-              <div key={group.category} className="rounded-xl border border-[#262626]/70 bg-[#0a0a0a]/60 overflow-hidden">
+              <div key={group.category} className="rounded-xl border border-[#16181f]/70 bg-[#000000]/60 overflow-hidden">
                 <button
                   type="button"
                   onClick={() =>
@@ -1639,26 +1639,26 @@ export default function App() {
                   }
                   aria-expanded={isOpen}
                   className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                    hasActiveChild ? 'text-[#E2E2EA] bg-[#171717]/80' : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717]/50'
+                    hasActiveChild ? 'text-[#f4f5f7] bg-[#030304]/80' : 'text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304]/50'
                   }`}
                 >
                   <span className="truncate">{group.category}</span>
                   <span className="flex items-center gap-1.5 shrink-0">
                     {!isOpen && groupBadgeTotal > 0 && (
-                      <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#000000] rounded leading-none">
+                      <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#ffb732] text-[#000000] rounded leading-none">
                         {groupBadgeTotal}
                       </span>
                     )}
                     {isOpen ? (
-                      <ChevronDown className="w-3.5 h-3.5 text-[#9B8F79]" />
+                      <ChevronDown className="w-3.5 h-3.5 text-[#a1a5b4]" />
                     ) : (
-                      <ChevronRight className="w-3.5 h-3.5 text-[#9B8F79]" />
+                      <ChevronRight className="w-3.5 h-3.5 text-[#a1a5b4]" />
                     )}
                   </span>
                 </button>
 
                 {isOpen && (
-                  <div className="p-1.5 space-y-0.5 border-t border-[#262626]/60 bg-[#0d0d0d]/60">
+                  <div className="p-1.5 space-y-0.5 border-t border-[#16181f]/60 bg-[#000000]/60">
                     {group.items.map((item) => {
                       const Icon = item.icon;
                       const isActive = activeTab === 'admin' && adminTab === item.id;
@@ -1683,20 +1683,20 @@ export default function App() {
                           }}
                           className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 text-xs rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                             isActive
-                              ? 'bg-[#171717] text-[#F0B90B] font-semibold border border-[#262626]'
-                              : 'text-[#9B8F79] hover:bg-[#171717]/70 hover:text-[#E2E2EA] font-medium border border-transparent'
+                              ? 'bg-[#030304] text-[#ffb732] font-semibold border border-[#16181f]'
+                              : 'text-[#a1a5b4] hover:bg-[#030304]/70 hover:text-[#f4f5f7] font-medium border border-transparent'
                           }`}
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
-                            <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
+                            <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#ffb732]' : 'text-[#a1a5b4]'}`} />
                             <span className="truncate">{item.label}</span>
                           </span>
                           {badgeCount !== undefined && badgeCount > 0 && (
                             <span
                               className={
                                 isUrgent
-                                  ? 'px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#000000] rounded-md shrink-0'
-                                  : 'px-1.5 py-0.5 text-xs font-semibold font-mono-tabular bg-[#171717] text-[#D3C5AC] rounded-md shrink-0'
+                                  ? 'px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#ffb732] text-[#000000] rounded-md shrink-0'
+                                  : 'px-1.5 py-0.5 text-xs font-semibold font-mono-tabular bg-[#030304] text-[#f4f5f7] rounded-md shrink-0'
                               }
                             >
                               {badgeCount}
@@ -1725,7 +1725,7 @@ export default function App() {
               </span>
             </button>
           )}
-          <div className="pt-2 text-center text-[10px] font-medium text-[#9B8F79] font-mono-tabular">
+          <div className="pt-2 text-center text-[10px] font-medium text-[#a1a5b4] font-mono-tabular">
             Nepefy {isInstalledAndroidApp() ? `App v${getInstalledAppVersion() || ''}`.trim() : 'Web'}
           </div>
         </nav>
@@ -1750,13 +1750,13 @@ export default function App() {
                 }}
                 className={`relative w-11 h-11 mx-auto flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#F0B90B]/15 text-[#F0B90B]'
-                    : 'text-[#9B8F79] hover:bg-[#171717] hover:text-[#E2E2EA]'
+                    ? 'bg-[#ffb732]/15 text-[#ffb732]'
+                    : 'text-[#a1a5b4] hover:bg-[#030304] hover:text-[#f4f5f7]'
                 }`}
               >
-                <Icon className={`w-[19px] h-[19px] shrink-0 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
+                <Icon className={`w-[19px] h-[19px] shrink-0 ${isActive ? 'text-[#ffb732]' : 'text-[#a1a5b4]'}`} />
                 {item.key === 'support' && supportUnreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#F0B90B]" />
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#ffb732]" />
                 )}
               </button>
             );
@@ -1771,16 +1771,16 @@ export default function App() {
               }}
               className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm rounded-lg transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#171717] text-[#F0B90B] font-semibold'
-                  : 'text-[#9B8F79] hover:bg-[#171717]/70 hover:text-[#E2E2EA] font-medium'
+                  ? 'bg-[#030304] text-[#ffb732] font-semibold'
+                  : 'text-[#a1a5b4] hover:bg-[#030304]/70 hover:text-[#f4f5f7] font-medium'
               }`}
             >
               <span className="flex items-center gap-3 min-w-0">
-                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#ffb732]' : 'text-[#a1a5b4]'}`} />
                 <span className="truncate">{item.label}</span>
               </span>
               {item.key === 'support' && supportUnreadCount > 0 && (
-                <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#F0B90B] text-[#000000] rounded-md shrink-0">
+                <span className="px-1.5 py-0.5 text-xs font-bold font-mono-tabular bg-[#ffb732] text-[#000000] rounded-md shrink-0">
                   {supportUnreadCount}
                 </span>
               )}
@@ -1802,7 +1802,7 @@ export default function App() {
             </span>
           </button>
         )}
-        <div className="pt-3 text-center text-[10px] font-medium text-[#9B8F79] font-mono-tabular">
+        <div className="pt-3 text-center text-[10px] font-medium text-[#a1a5b4] font-mono-tabular">
           Nepefy {isInstalledAndroidApp() ? `App v${getInstalledAppVersion() || ''}`.trim() : 'Web'}
         </div>
       </nav>
@@ -1825,7 +1825,7 @@ export default function App() {
                 <div className="flex items-center gap-2">
                   <NepefyLogo size="sm" />
                   {isAdmin && (
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#F0B90B]">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#ffb732]">
                       Admin
                     </span>
                   )}
@@ -1834,7 +1834,7 @@ export default function App() {
                   type="button"
                   aria-label="Close navigation"
                   onClick={() => setMobileNavOpen(false)}
-                  className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center text-[#9B8F79] hover:text-[#E2E2EA]"
+                  className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center text-[#a1a5b4] hover:text-[#f4f5f7]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1863,7 +1863,7 @@ export default function App() {
             >
               <NepefyLogo size="sm" />
               {isAdmin && (
-                <span className="px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-[#F0B90B]/15 text-[#F0B90B] border border-[#F0B90B]/30 rounded">
+                <span className="px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-[#ffb732]/15 text-[#ffb732] border border-[#ffb732]/30 rounded">
                   Admin Console
                 </span>
               )}
@@ -1880,9 +1880,9 @@ export default function App() {
               }}
               title="Scan QR to connect Mobile or Desktop"
               aria-label="QR Device Connect"
-              className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA] transition-colors shrink-0 cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[#16181f] bg-[#030304] hover:bg-[#030304] text-[#f4f5f7] transition-colors shrink-0 cursor-pointer"
             >
-              <QrCode className="w-4 h-4 text-[#F0B90B]" />
+              <QrCode className="w-4 h-4 text-[#ffb732]" />
             </button>
 
             <NotificationBell
@@ -1902,13 +1902,13 @@ export default function App() {
               title="Support"
               className={`relative h-10 w-10 rounded-full transition-colors flex items-center justify-center cursor-pointer ${
                 activeTab === 'support'
-                  ? 'text-[#F0B90B] bg-[#171717]'
-                  : 'text-[#9B8F79] hover:text-[#F0B90B] hover:bg-[#171717]'
+                  ? 'text-[#ffb732] bg-[#030304]'
+                  : 'text-[#a1a5b4] hover:text-[#ffb732] hover:bg-[#030304]'
               }`}
             >
               <Headphones className="w-5 h-5" />
               {supportUnreadCount > 0 && (
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[#0d0d0d] bg-[#F0B90B]" />
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[#000000] bg-[#ffb732]" />
               )}
             </button>
 
@@ -1921,18 +1921,18 @@ export default function App() {
                 aria-haspopup="menu"
                 aria-label="Open account menu"
                 title="Account menu"
-                className="h-10 w-10 rounded-full hover:bg-[#171717] transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                className="h-10 w-10 rounded-full hover:bg-[#030304] transition-colors flex items-center justify-center gap-1 cursor-pointer"
               >
                 <span className="relative shrink-0">
-                  <span className="w-8 h-8 rounded-full bg-[#171717] overflow-hidden flex items-center justify-center">
+                  <span className="w-8 h-8 rounded-full bg-[#030304] overflow-hidden flex items-center justify-center">
                     {user.avatar_url ? (
                       <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                     ) : (
-                      <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
+                      <span className="text-xs font-bold text-[#f4f5f7]">{userInitials}</span>
                     )}
                   </span>
                   {user.kyc_status === 'VERIFIED' && (
-                    <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#0d0d0d]">
+                    <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#000000]">
                       <VerifiedBadge size={13} />
                     </span>
                   )}
@@ -1949,23 +1949,23 @@ export default function App() {
                   />
                   <div
                     role="menu"
-                    className="absolute top-full right-0 mt-2 w-64 bg-[#0a0a0a] border border-[#262626] rounded-xl shadow-2xl overflow-hidden z-50"
+                    className="absolute top-full right-0 mt-2 w-64 bg-[#000000] border border-[#16181f] rounded-xl shadow-2xl overflow-hidden z-50"
                   >
-                  <div className="p-3.5 border-b border-[#262626] bg-[#0d0d0d]">
+                  <div className="p-3.5 border-b border-[#16181f] bg-[#000000]">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-lg border border-[#262626] bg-[#171717] overflow-hidden shrink-0 flex items-center justify-center">
+                      <div className="w-9 h-9 rounded-lg border border-[#16181f] bg-[#030304] overflow-hidden shrink-0 flex items-center justify-center">
                         {user.avatar_url ? (
                           <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                         ) : (
-                          <span className="text-xs font-bold text-[#E2E2EA]">{userInitials}</span>
+                          <span className="text-xs font-bold text-[#f4f5f7]">{userInitials}</span>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1 text-xs font-semibold text-[#E2E2EA]">
+                        <div className="flex items-center gap-1 text-xs font-semibold text-[#f4f5f7]">
                           <span className="truncate">{user.full_name}</span>
                           {user.kyc_status === 'VERIFIED' && <VerifiedBadge size={14} />}
                         </div>
-                        <div className="text-xs font-mono-tabular text-[#9B8F79] truncate">
+                        <div className="text-xs font-mono-tabular text-[#a1a5b4] truncate">
                           UID: {user.uid || user.id}
                         </div>
                       </div>
@@ -1973,7 +1973,7 @@ export default function App() {
                   </div>
 
                   <div className="p-1.5 space-y-0.5">
-                    <div className="px-2.5 pt-1 pb-1 text-xs font-semibold uppercase tracking-wider text-[#9B8F79]">
+                    <div className="px-2.5 pt-1 pb-1 text-xs font-semibold uppercase tracking-wider text-[#a1a5b4]">
                       Profile &amp; Security
                     </div>
                     {(
@@ -1999,13 +1999,13 @@ export default function App() {
                           }}
                           className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                             isActive
-                              ? 'bg-[#171717] text-[#F0B90B] font-semibold'
-                              : 'text-[#E2E2EA] hover:bg-[#171717] hover:text-white'
+                              ? 'bg-[#030304] text-[#ffb732] font-semibold'
+                              : 'text-[#f4f5f7] hover:bg-[#030304] hover:text-white'
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
                             <ItemIcon
-                              className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`}
+                              className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#ffb732]' : 'text-[#a1a5b4]'}`}
                             />
                             <span className="truncate">{item.label}</span>
                           </span>
@@ -2013,8 +2013,8 @@ export default function App() {
                             <span
                               className={`text-xs font-semibold px-1.5 py-0.5 rounded shrink-0 ${
                                 user.two_fa_enabled
-                                  ? 'bg-[#3FE397]/15 text-[#3FE397]'
-                                  : 'bg-[#171717] text-[#9B8F79]'
+                                  ? 'bg-[#10b981]/15 text-[#10b981]'
+                                  : 'bg-[#030304] text-[#a1a5b4]'
                               }`}
                             >
                               {user.two_fa_enabled ? 'ON' : 'OFF'}
@@ -2025,7 +2025,7 @@ export default function App() {
                     })}
                   </div>
 
-                  <div className="p-1.5 border-t border-[#262626]">
+                  <div className="p-1.5 border-t border-[#16181f]">
                     <button
                       type="button"
                       role="menuitem"
@@ -2035,7 +2035,7 @@ export default function App() {
                       <LogOut className="w-4 h-4 shrink-0" />
                       <span>Logout</span>
                     </button>
-                    <div className="pt-1 text-center text-[10px] font-medium text-[#9B8F79] font-mono-tabular">
+                    <div className="pt-1 text-center text-[10px] font-medium text-[#a1a5b4] font-mono-tabular">
                       Nepefy {isInstalledAndroidApp() ? `App v${getInstalledAppVersion() || ''}`.trim() : 'Web'}
                     </div>
                   </div>
@@ -2158,7 +2158,7 @@ export default function App() {
               aria-expanded={mobileProfileMenuOpen}
             >
               <span className="relative shrink-0">
-                <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#ffb732] text-[#181920]">
+                <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#ffb732] text-[#030304]">
                   {user.avatar_url ? (
                     <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                   ) : (
@@ -2197,7 +2197,7 @@ export default function App() {
                       setActiveTab('profile');
                       setMobileProfileMenuOpen(false);
                     }}
-                    className="w-full min-h-[44px] flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-[#f4f5f7] hover:bg-[#2d303d] rounded-lg transition-colors"
+                    className="w-full min-h-[44px] flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-[#f4f5f7] hover:bg-[#030304] rounded-lg transition-colors"
                   >
                     <UserIcon className="w-4 h-4 shrink-0" />
                     <span>My Profile</span>
@@ -2210,7 +2210,7 @@ export default function App() {
                       setQrConnectOpen(true);
                       setMobileProfileMenuOpen(false);
                     }}
-                    className="w-full min-h-[44px] flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-[#f4f5f7] hover:bg-[#2d303d] rounded-lg transition-colors"
+                    className="w-full min-h-[44px] flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-[#f4f5f7] hover:bg-[#030304] rounded-lg transition-colors"
                   >
                     <QrCode className="w-4 h-4 shrink-0" />
                     <span>QR Device Connect</span>
@@ -2222,7 +2222,7 @@ export default function App() {
                       setMobileProfileMenuOpen(false);
                       setMobileNavOpen(true);
                     }}
-                    className="w-full min-h-[44px] flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-[#f4f5f7] hover:bg-[#2d303d] rounded-lg transition-colors"
+                    className="w-full min-h-[44px] flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-[#f4f5f7] hover:bg-[#030304] rounded-lg transition-colors"
                   >
                     <Menu className="w-4 h-4 shrink-0" />
                     <span>All Services</span>
@@ -2250,11 +2250,11 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {publicSettings?.maintenanceMode && user.role !== 'ADMIN' && (
-          <div className="border-b border-[#F0B90B]/30 bg-[#F0B90B]/10 px-6 lg:px-8 py-2.5 flex items-center gap-2.5 text-xs text-[#F0B90B]">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-[#F0B90B]" />
+          <div className="border-b border-[#ffb732]/30 bg-[#ffb732]/10 px-6 lg:px-8 py-2.5 flex items-center gap-2.5 text-xs text-[#ffb732]">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-[#ffb732]" />
             <div>
               <span className="font-semibold">Scheduled Maintenance Mode: </span>
-              <span className="text-[#E2E2EA]">{publicSettings.maintenanceMessage}</span>
+              <span className="text-[#f4f5f7]">{publicSettings.maintenanceMessage}</span>
             </div>
           </div>
         )}
@@ -2341,17 +2341,17 @@ export default function App() {
           <div
             className={`border-b px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs ${
               p2pAlert.urgent
-                ? 'bg-[#3FE397]/10 border-[#3FE397]/30 text-[#E2E2EA]'
-                : 'bg-[#F0B90B]/10 border-[#F0B90B]/30 text-[#E2E2EA]'
+                ? 'bg-[#10b981]/10 border-[#10b981]/30 text-[#f4f5f7]'
+                : 'bg-[#ffb732]/10 border-[#ffb732]/30 text-[#f4f5f7]'
             }`}
           >
             <div className="flex items-start gap-2.5 min-w-0">
               <BellRing
-                className={`w-4 h-4 shrink-0 mt-0.5 ${p2pAlert.urgent ? 'text-[#3FE397]' : 'text-[#F0B90B]'}`}
+                className={`w-4 h-4 shrink-0 mt-0.5 ${p2pAlert.urgent ? 'text-[#10b981]' : 'text-[#ffb732]'}`}
               />
               <div className="min-w-0">
                 <span className="font-semibold">{p2pAlert.title}: </span>
-                <span className="text-[#D3C5AC]">{p2pAlert.detail}</span>
+                <span className="text-[#f4f5f7]">{p2pAlert.detail}</span>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -2369,8 +2369,8 @@ export default function App() {
                 }}
                 className={`px-3 py-1.5 font-semibold rounded-lg whitespace-nowrap ${
                   p2pAlert.urgent
-                    ? 'bg-[#00C77E] hover:bg-[#00A96B] text-white'
-                    : 'bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000]'
+                    ? 'bg-[#10b981] hover:bg-[#10b981] text-white'
+                    : 'bg-[#ffb732] hover:bg-[#ffb732] text-[#000000]'
                 }`}
               >
                 {p2pAlert.ctaLabel}
@@ -2378,7 +2378,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setP2pAlert(null)}
-                className="min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 inline-flex items-center justify-center p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
+                className="min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 inline-flex items-center justify-center p-1 text-[#a1a5b4] hover:text-[#f4f5f7] rounded"
                 aria-label="Dismiss notification"
               >
                 <X className="w-4 h-4" />
@@ -2388,12 +2388,12 @@ export default function App() {
         )}
 
         {supportAlert && (
-          <div className="border-b px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#0a0a0a] border-[#F0B90B]/30 text-[#E2E2EA]">
+          <div className="border-b px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#000000] border-[#ffb732]/30 text-[#f4f5f7]">
             <div className="flex items-start gap-2.5 min-w-0">
-              <Headphones className="w-4 h-4 shrink-0 mt-0.5 text-[#F0B90B]" />
+              <Headphones className="w-4 h-4 shrink-0 mt-0.5 text-[#ffb732]" />
               <div className="min-w-0">
                 <span className="font-semibold">{supportAlert.title}: </span>
-                <span className="text-[#D3C5AC]">{supportAlert.detail}</span>
+                <span className="text-[#f4f5f7]">{supportAlert.detail}</span>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -2408,14 +2408,14 @@ export default function App() {
                   }
                   setSupportAlert(null);
                 }}
-                className="px-3 py-1.5 font-semibold rounded-lg text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] whitespace-nowrap"
+                className="px-3 py-1.5 font-semibold rounded-lg text-[#000000] bg-[#ffb732] hover:bg-[#ffb732] whitespace-nowrap"
               >
                 Open Support Chat
               </button>
               <button
                 type="button"
                 onClick={() => setSupportAlert(null)}
-                className="min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 inline-flex items-center justify-center p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
+                className="min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 inline-flex items-center justify-center p-1 text-[#a1a5b4] hover:text-[#f4f5f7] rounded"
                 aria-label="Dismiss support notification"
               >
                 <X className="w-4 h-4" />
@@ -2425,16 +2425,16 @@ export default function App() {
         )}
 
         {notifAlert && (
-          <div className="border-b px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#0a0a0a] border-[#F0B90B]/30 text-[#E2E2EA]">
+          <div className="border-b px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#000000] border-[#ffb732]/30 text-[#f4f5f7]">
             <div className="flex items-start gap-2.5 min-w-0">
               <img src="/icon.svg" alt="" aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 rounded-[4px]" />
               <div className="min-w-0">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#F0B90B]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#ffb732]">
                   Nepefy Exchange
                 </div>
                 <div className="mt-0.5">
                   <span className="font-semibold">{notifAlert.title}: </span>
-                  <span className="text-[#D3C5AC]">{notifAlert.message}</span>
+                  <span className="text-[#f4f5f7]">{notifAlert.message}</span>
                 </div>
               </div>
             </div>
@@ -2447,7 +2447,7 @@ export default function App() {
                     navigateFromLinkTab(notifAlert.linkTab as string);
                     setNotifAlert(null);
                   }}
-                  className="px-3 py-1.5 font-semibold rounded-lg text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] whitespace-nowrap"
+                  className="px-3 py-1.5 font-semibold rounded-lg text-[#000000] bg-[#ffb732] hover:bg-[#ffb732] whitespace-nowrap"
                 >
                   View
                 </button>
@@ -2455,7 +2455,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setNotifAlert(null)}
-                className="min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 inline-flex items-center justify-center p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded"
+                className="min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 inline-flex items-center justify-center p-1 text-[#a1a5b4] hover:text-[#f4f5f7] rounded"
                 aria-label="Dismiss notification"
               >
                 <X className="w-4 h-4" />
@@ -2466,12 +2466,12 @@ export default function App() {
 
         <div className="flex-1 flex min-w-0">
           <aside
-            className={`hidden lg:flex lg:flex-col shrink-0 border-r border-[#262626] bg-[#0d0d0d] transition-[width] duration-200 ${
+            className={`hidden lg:flex lg:flex-col shrink-0 border-r border-[#16181f] bg-[#000000] transition-[width] duration-200 ${
               desktopSidebarHidden ? 'w-16' : 'w-60'
             }`}
           >
             <div className="sticky top-[89px] max-h-[calc(100vh-89px)] flex flex-col flex-1 overflow-hidden">
-              <div className={`${desktopSidebarHidden ? 'px-2 pt-3 pb-2' : 'px-4 pt-3 pb-2'} border-b border-[#262626] shrink-0`}>
+              <div className={`${desktopSidebarHidden ? 'px-2 pt-3 pb-2' : 'px-4 pt-3 pb-2'} border-b border-[#16181f] shrink-0`}>
                 <button
                   type="button"
                   onClick={toggleDesktopSidebar}
@@ -2479,8 +2479,8 @@ export default function App() {
                   aria-label={desktopSidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
                   className={
                     desktopSidebarHidden
-                      ? 'w-11 h-9 mx-auto flex items-center justify-center rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] transition-colors cursor-pointer'
-                      : 'w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] transition-colors cursor-pointer whitespace-nowrap'
+                      ? 'w-11 h-9 mx-auto flex items-center justify-center rounded-lg text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304] transition-colors cursor-pointer'
+                      : 'w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304] transition-colors cursor-pointer whitespace-nowrap'
                   }
                 >
                   {desktopSidebarHidden ? (
@@ -2510,7 +2510,7 @@ export default function App() {
             >
           <Suspense
             fallback={
-              <div className="py-20 flex flex-col items-center justify-center gap-3 text-xs font-medium text-[#9B8F79]">
+              <div className="py-20 flex flex-col items-center justify-center gap-3 text-xs font-medium text-[#a1a5b4]">
                 <NepefyMark size={40} loading />
                 <span>Loading module...</span>
               </div>
@@ -2686,7 +2686,7 @@ export default function App() {
           </Suspense>
         </main>
 
-        <footer className="hidden lg:flex border-t border-[#262626] px-6 lg:px-10 py-4 bg-[#0d0d0d] flex-wrap items-center justify-between gap-3 text-xs text-[#9B8F79]">
+        <footer className="hidden lg:flex border-t border-[#16181f] px-6 lg:px-10 py-4 bg-[#000000] flex-wrap items-center justify-between gap-3 text-xs text-[#a1a5b4]">
           <div className="inline-flex items-center gap-2.5">
             <NepefyMark size={24} />
             <span>Nepefy Exchange</span>
@@ -2698,7 +2698,7 @@ export default function App() {
                 setLegalTab('TERMS');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline"
+              className="hover:text-[#ffb732] hover:underline"
             >
               Terms of Service
             </button>
@@ -2708,7 +2708,7 @@ export default function App() {
                 setLegalTab('PRIVACY');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline"
+              className="hover:text-[#ffb732] hover:underline"
             >
               Privacy Policy
             </button>
@@ -2718,7 +2718,7 @@ export default function App() {
                 setLegalTab('RISK');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline"
+              className="hover:text-[#ffb732] hover:underline"
             >
               Risk Disclosure
             </button>
@@ -2728,7 +2728,7 @@ export default function App() {
                 setLegalTab('AML');
                 setLegalOpen(true);
               }}
-              className="hover:text-[#F0B90B] hover:underline"
+              className="hover:text-[#ffb732] hover:underline"
             >
               AML &amp; KYC Policy
             </button>
@@ -2817,7 +2817,7 @@ export default function App() {
                 <div className="relative">
                   <Icon className={`w-5 h-5 ${isActive ? 'text-[#ffb732]' : 'text-[#a1a5b4]'}`} />
                   {badgeCount !== undefined && badgeCount > 0 && (
-                    <span className="absolute -top-1 -right-2 px-1 min-w-[14px] h-3.5 rounded-full bg-[#F0B90B] text-[#000000] text-[10px] font-bold font-mono-tabular flex items-center justify-center leading-none">
+                    <span className="absolute -top-1 -right-2 px-1 min-w-[14px] h-3.5 rounded-full bg-[#ffb732] text-[#000000] text-[10px] font-bold font-mono-tabular flex items-center justify-center leading-none">
                       {badgeCount}
                     </span>
                   )}
@@ -2832,8 +2832,8 @@ export default function App() {
             onClick={() => setMobileNavOpen(true)}
             className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
               mobileNavOpen || !['DASHBOARD', 'USERS', 'DEPOSITS', 'WITHDRAWALS'].includes(adminTab)
-                ? 'text-[#F0B90B] font-semibold'
-                : 'text-[#848E9C] hover:text-[#EAECEF]'
+                ? 'text-[#ffb732] font-semibold'
+                : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
             }`}
           >
             {!['DASHBOARD', 'USERS', 'DEPOSITS', 'WITHDRAWALS'].includes(adminTab) && (

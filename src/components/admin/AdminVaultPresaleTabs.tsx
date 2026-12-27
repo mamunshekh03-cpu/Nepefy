@@ -50,15 +50,15 @@ function stakingStatusLabel(status: StakingPosition['status']): string {
 function exitStatusTone(status: StakingExitRequest['status']): string {
   switch (status) {
     case 'PENDING':
-      return 'text-[#F0B90B] border-[#F0B90B]/40 bg-[#F0B90B]/10';
+      return 'text-[#ffb732] border-[#ffb732]/40 bg-[#ffb732]/10';
     case 'SETTLED':
     case 'APPROVED':
-      return 'text-[#3FE397] border-[#3FE397]/40 bg-[#3FE397]/10';
+      return 'text-[#10b981] border-[#10b981]/40 bg-[#10b981]/10';
     case 'BLOCKED':
     case 'REJECTED':
       return 'text-[#FF6B6B] border-[#FF6B6B]/40 bg-[#FF6B6B]/10';
     default:
-      return 'text-[#9B8F79] border-[#262626] bg-[#171717]';
+      return 'text-[#a1a5b4] border-[#16181f] bg-[#030304]';
   }
 }
 
@@ -92,19 +92,19 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Hairline 3-Column Vault Operations Strip */}
-      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#262626]">
+      <div className="border border-[#16181f] rounded-xl bg-[#000000] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#030304]">
         <div className="p-5 flex flex-col justify-between space-y-3">
           <div>
-            <div className="text-xs font-medium text-[#9B8F79]">Vault Custody TVL</div>
-            <div className="mt-1 text-2xl font-bold font-mono-tabular text-[#E2E2EA]">
+            <div className="text-xs font-medium text-[#a1a5b4]">Vault Custody TVL</div>
+            <div className="mt-1 text-2xl font-bold font-mono-tabular text-[#f4f5f7]">
               ${formatUsd(metrics.totalStakedPrincipal)}
             </div>
-            <p className="mt-1 text-xs text-[#9B8F79] font-mono-tabular">
+            <p className="mt-1 text-xs text-[#a1a5b4] font-mono-tabular">
               {metrics.activeStakingCount} active · {metrics.maturedStakingCount || 0} matured · $
               {formatUsd(metrics.totalStakingProfitPaid)} profit paid
             </p>
           </div>
-          <div className="text-xs text-[#9B8F79] pt-2 border-t border-[#262626] font-mono-tabular">
+          <div className="text-xs text-[#a1a5b4] pt-2 border-t border-[#16181f] font-mono-tabular">
             Plans: 6M (18%) · 12M (20%) · 24M (22%) · 36M (25%)
           </div>
         </div>
@@ -112,17 +112,17 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
         <div className="p-5 flex flex-col justify-between space-y-3">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#3FE397]">Daily Profit Engine</span>
-              <span className="px-2 py-0.5 text-xs font-semibold bg-[#3FE397]/12 text-[#3FE397] border border-[#3FE397]/30 rounded">
+              <span className="text-xs font-medium text-[#10b981]">Daily Profit Engine</span>
+              <span className="px-2 py-0.5 text-xs font-semibold bg-[#10b981]/12 text-[#10b981] border border-[#10b981]/30 rounded">
                 Automated
               </span>
             </div>
-            <h3 className="mt-1 text-sm font-semibold text-[#E2E2EA]">Monthly Profit Credit Engine</h3>
-            <p className="mt-1 text-xs text-[#9B8F79]">
+            <h3 className="mt-1 text-sm font-semibold text-[#f4f5f7]">Monthly Profit Credit Engine</h3>
+            <p className="mt-1 text-xs text-[#a1a5b4]">
               Automatically credits one month of APR profit to the user&apos;s Profit Wallet on every monthly anniversary. Each credit is ledger-keyed, so it can never be paid twice.
             </p>
           </div>
-          <div className="pt-2 border-t border-[#262626] text-xs font-mono-tabular text-[#9B8F79]">
+          <div className="pt-2 border-t border-[#16181f] text-xs font-mono-tabular text-[#a1a5b4]">
             Runs automatically every 60s · ${formatUsd(metrics.totalProfitWithdrawn || 0)} withdrawn by users
           </div>
         </div>
@@ -130,56 +130,56 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
         <div className="p-5 flex flex-col justify-between space-y-3">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#F0B90B]">Emergency Exit Control</span>
-              <span className="px-2 py-0.5 text-xs font-semibold bg-[#F0B90B]/12 text-[#F0B90B] border border-[#F0B90B]/30 rounded">
+              <span className="text-xs font-medium text-[#ffb732]">Emergency Exit Control</span>
+              <span className="px-2 py-0.5 text-xs font-semibold bg-[#ffb732]/12 text-[#ffb732] border border-[#ffb732]/30 rounded">
                 {metrics.pendingExitRequests || 0} pending
               </span>
             </div>
-            <h3 className="mt-1 text-sm font-semibold text-[#E2E2EA]">Lock-in &amp; 5% Penalty</h3>
-            <p className="mt-1 text-xs text-[#9B8F79]">
+            <h3 className="mt-1 text-sm font-semibold text-[#f4f5f7]">Lock-in &amp; 5% Penalty</h3>
+            <p className="mt-1 text-xs text-[#a1a5b4]">
               Exits unlock only after the plan lock-in. Settlement: principal − 5% penalty − withdrawn profit. Negative balances are blocked; zero refunds settle automatically.
             </p>
           </div>
-          <div className="pt-2 border-t border-[#262626] text-xs font-mono-tabular text-[#9B8F79]">
+          <div className="pt-2 border-t border-[#16181f] text-xs font-mono-tabular text-[#a1a5b4]">
             {metrics.blockedExitRequests || 0} blocked · ${formatUsd(metrics.earlyExitPenalties || 0)} penalties · ${formatUsd(metrics.settledExitRefunds || 0)} refunded
           </div>
         </div>
       </div>
 
       {/* Emergency Exit Requests */}
-      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
+      <div className="border border-[#16181f] rounded-xl bg-[#000000] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#16181f] bg-[#000000] flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#E2E2EA]">Emergency Exit Requests</h2>
-            <p className="text-xs text-[#9B8F79] mt-0.5">
+            <h2 className="text-sm font-semibold text-[#f4f5f7]">Emergency Exit Requests</h2>
+            <p className="text-xs text-[#a1a5b4] mt-0.5">
               {pendingExits.length} pending · {blockedExits.length} blocked · server-validated 5% penalty settlement
             </p>
           </div>
-          <span className="text-xs font-mono-tabular text-[#9B8F79]">
+          <span className="text-xs font-mono-tabular text-[#a1a5b4]">
             ${formatUsd(metrics.recoveredProfit || 0)} profit recovered
           </span>
         </div>
         {exitRequests.length === 0 ? (
-          <div className="py-8 px-4 text-center text-[#9B8F79] text-xs">No Emergency Exit requests yet.</div>
+          <div className="py-8 px-4 text-center text-[#a1a5b4] text-xs">No Emergency Exit requests yet.</div>
         ) : (
-          <div className="divide-y divide-[#262626]">
+          <div className="divide-y divide-[#030304]">
             {exitRequests.slice(0, 40).map((r) => (
               <div key={r.id} className="p-4 space-y-2.5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono-tabular text-xs text-[#E2E2EA]">{r.id}</span>
+                      <span className="font-mono-tabular text-xs text-[#f4f5f7]">{r.id}</span>
                       <span className={`px-2 py-0.5 text-[10px] font-semibold border rounded ${exitStatusTone(r.status)}`}>
                         {r.status}
                       </span>
-                      <span className="px-2 py-0.5 text-[10px] font-semibold border rounded border-[#262626] text-[#9B8F79]">
+                      <span className="px-2 py-0.5 text-[10px] font-semibold border rounded border-[#16181f] text-[#a1a5b4]">
                         {r.eligibility}
                       </span>
                     </div>
-                    <div className="text-xs text-[#E2E2EA] mt-1">
-                      {r.user_name || r.user_id} · <span className="text-[#9B8F79] font-mono-tabular">{r.user_email}</span>
+                    <div className="text-xs text-[#f4f5f7] mt-1">
+                      {r.user_name || r.user_id} · <span className="text-[#a1a5b4] font-mono-tabular">{r.user_email}</span>
                     </div>
-                    <div className="text-[11px] text-[#9B8F79] font-mono-tabular">
+                    <div className="text-[11px] text-[#a1a5b4] font-mono-tabular">
                       Position {r.position_id} · {r.package_code} · {formatDateTime(r.requested_at)}
                     </div>
                   </div>
@@ -189,7 +189,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                         <button
                           type="button"
                           onClick={() => approveExit(r.id)}
-                          className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#3FE397] text-black hover:bg-[#34c984] transition-colors"
+                          className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#10b981] text-black hover:bg-[#34c984] transition-colors"
                         >
                           Approve
                         </button>
@@ -202,41 +202,41 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                         </button>
                       </>
                     ) : (
-                      <span className="text-xs font-mono-tabular text-[#9B8F79]">
+                      <span className="text-xs font-mono-tabular text-[#a1a5b4]">
                         {r.reviewed_at ? formatDateTime(r.reviewed_at) : '—'}
                       </span>
                     )}
                   </div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
-                  <div className="rounded-md border border-[#262626] px-2 py-1.5">
-                    <div className="text-[#9B8F79]">Principal</div>
-                    <div className="font-mono-tabular text-[#E2E2EA]">${formatUsd(r.principal)}</div>
+                  <div className="rounded-md border border-[#16181f] px-2 py-1.5">
+                    <div className="text-[#a1a5b4]">Principal</div>
+                    <div className="font-mono-tabular text-[#f4f5f7]">${formatUsd(r.principal)}</div>
                   </div>
-                  <div className="rounded-md border border-[#262626] px-2 py-1.5">
-                    <div className="text-[#9B8F79]">5% Penalty</div>
+                  <div className="rounded-md border border-[#16181f] px-2 py-1.5">
+                    <div className="text-[#a1a5b4]">5% Penalty</div>
                     <div className="font-mono-tabular text-[#FFB020]">−${formatUsd(r.penalty_amount)}</div>
                   </div>
-                  <div className="rounded-md border border-[#262626] px-2 py-1.5">
-                    <div className="text-[#9B8F79]">After Penalty</div>
-                    <div className="font-mono-tabular text-[#E2E2EA]">${formatUsd(r.balance_after_penalty)}</div>
+                  <div className="rounded-md border border-[#16181f] px-2 py-1.5">
+                    <div className="text-[#a1a5b4]">After Penalty</div>
+                    <div className="font-mono-tabular text-[#f4f5f7]">${formatUsd(r.balance_after_penalty)}</div>
                   </div>
-                  <div className="rounded-md border border-[#262626] px-2 py-1.5">
-                    <div className="text-[#9B8F79]">Profit Recovered</div>
+                  <div className="rounded-md border border-[#16181f] px-2 py-1.5">
+                    <div className="text-[#a1a5b4]">Profit Recovered</div>
                     <div className="font-mono-tabular text-[#FF6B6B]">−${formatUsd(r.total_profit_withdrawn)}</div>
                   </div>
-                  <div className="rounded-md border border-[#262626] px-2 py-1.5">
-                    <div className="text-[#9B8F79]">Final Refund</div>
+                  <div className="rounded-md border border-[#16181f] px-2 py-1.5">
+                    <div className="text-[#a1a5b4]">Final Refund</div>
                     <div
                       className={`font-mono-tabular font-semibold ${
-                        r.final_refund < 0 ? 'text-[#FF6B6B]' : r.final_refund === 0 ? 'text-[#9B8F79]' : 'text-[#3FE397]'
+                        r.final_refund < 0 ? 'text-[#FF6B6B]' : r.final_refund === 0 ? 'text-[#a1a5b4]' : 'text-[#10b981]'
                       }`}
                     >
                       ${formatUsd(r.final_refund)}
                     </div>
                   </div>
                 </div>
-                {r.reason ? <div className="text-[11px] text-[#9B8F79] leading-relaxed">{r.reason}</div> : null}
+                {r.reason ? <div className="text-[11px] text-[#a1a5b4] leading-relaxed">{r.reason}</div> : null}
               </div>
             ))}
           </div>
@@ -244,17 +244,17 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
       </div>
 
       {/* Unified Staking Positions Table Card */}
-      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">Fixed Plan Vault Positions</h2>
-          <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
+      <div className="border border-[#16181f] rounded-xl bg-[#000000] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#16181f] bg-[#000000] flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-[#f4f5f7]">Fixed Plan Vault Positions</h2>
+          <div className="flex items-center gap-1 p-1 bg-[#030304] rounded-lg">
             {STAKING_FILTERS.map(({ key, label }) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setStakingFilter(key)}
                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  stakingFilter === key ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  stakingFilter === key ? 'bg-[#030304] text-[#ffb732] font-semibold' : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
                 }`}
               >
                 {label}
@@ -264,33 +264,33 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
         </div>
 
         {/* Mobile: Staking position cards (< md) */}
-        <div className="md:hidden divide-y divide-[#262626]">
+        <div className="md:hidden divide-y divide-[#030304]">
           {filteredStaking.length === 0 ? (
-            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No stake positions match this filter.</div>
+            <div className="py-10 px-4 text-center text-[#a1a5b4] text-xs">No stake positions match this filter.</div>
           ) : (
             filteredStaking.map((s) => (
               <div key={s.id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-mono-tabular font-medium text-[#E2E2EA] truncate">{s.id}</div>
-                    <div className="font-medium text-[#E2E2EA] truncate">{s.user_name}</div>
-                    <div className="text-xs text-[#9B8F79] font-mono-tabular truncate">{s.user_email}</div>
+                    <div className="font-mono-tabular font-medium text-[#f4f5f7] truncate">{s.id}</div>
+                    <div className="font-medium text-[#f4f5f7] truncate">{s.user_name}</div>
+                    <div className="text-xs text-[#a1a5b4] font-mono-tabular truncate">{s.user_email}</div>
                   </div>
                   <span className="shrink-0 text-xs font-semibold text-right">
                     {s.status === 'EMERGENCY_WITHDRAWN' || s.status === 'EXIT_SETTLED' ? (
-                      <span className="text-[#F0B90B] font-mono-tabular">
+                      <span className="text-[#ffb732] font-mono-tabular">
                         {stakingStatusLabel(s.status)} (-${formatUsd(s.exit_penalty_amount || s.penalty_amount || 0)})
                       </span>
                     ) : (
                       <span
                         className={
                           s.status === 'ACTIVE'
-                            ? 'text-[#F0B90B]'
+                            ? 'text-[#ffb732]'
                             : s.status === 'EXIT_REQUESTED'
                               ? 'text-[#FFB020]'
                               : s.status === 'MATURED' || s.status === 'COMPLETED'
-                                ? 'text-[#3FE397]'
-                                : 'text-[#9B8F79]'
+                                ? 'text-[#10b981]'
+                                : 'text-[#a1a5b4]'
                         }
                       >
                         {stakingStatusLabel(s.status)}
@@ -299,48 +299,48 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[#9B8F79]">Plan · APR</span>
-                  <span className="font-semibold text-[#E2E2EA] font-mono-tabular">
+                  <span className="text-[#a1a5b4]">Plan · APR</span>
+                  <span className="font-semibold text-[#f4f5f7] font-mono-tabular">
                     {s.package_code} · {s.annual_roi_pct}% APR
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#9B8F79]">Principal</span>
-                    <span className="font-mono-tabular font-semibold text-[#E2E2EA]">${formatUsd(s.principal_amount)}</span>
+                    <span className="text-[#a1a5b4]">Principal</span>
+                    <span className="font-mono-tabular font-semibold text-[#f4f5f7]">${formatUsd(s.principal_amount)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#9B8F79]">Months Paid</span>
-                    <span className="font-mono-tabular text-[#D3C5AC]">
+                    <span className="text-[#a1a5b4]">Months Paid</span>
+                    <span className="font-mono-tabular text-[#f4f5f7]">
                       {s.months_paid ?? Math.min(s.duration_months, (s.quarters_paid || 0) * 3)} / {s.duration_months}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#9B8F79]">Profit Balance</span>
+                    <span className="text-[#a1a5b4]">Profit Balance</span>
                     <span className="font-mono-tabular font-medium">
                       {s.status === 'ACTIVE' ? (
-                        <span className="text-[#F0B90B]">${formatUsd(s.accrued_profit || 0)}</span>
+                        <span className="text-[#ffb732]">${formatUsd(s.accrued_profit || 0)}</span>
                       ) : (
-                        <span className="text-[#9B8F79]">$0.00</span>
+                        <span className="text-[#a1a5b4]">$0.00</span>
                       )}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#9B8F79]">Profit Paid</span>
-                    <span className="font-mono-tabular font-semibold text-[#3FE397]">+${formatUsd(s.total_profit_paid)}</span>
+                    <span className="text-[#a1a5b4]">Profit Paid</span>
+                    <span className="font-mono-tabular font-semibold text-[#10b981]">+${formatUsd(s.total_profit_paid)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#9B8F79]">Withdrawn</span>
-                    <span className="font-mono-tabular text-[#D3C5AC]">${formatUsd(s.total_profit_withdrawn || 0)}</span>
+                    <span className="text-[#a1a5b4]">Withdrawn</span>
+                    <span className="font-mono-tabular text-[#f4f5f7]">${formatUsd(s.total_profit_withdrawn || 0)}</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[#9B8F79]">Subscribed</span>
-                  <span className="font-mono-tabular text-[#9B8F79] text-right">{formatDateTime(s.created_at)}</span>
+                  <span className="text-[#a1a5b4]">Subscribed</span>
+                  <span className="font-mono-tabular text-[#a1a5b4] text-right">{formatDateTime(s.created_at)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[#9B8F79]">Next Payout</span>
-                  <span className="font-mono-tabular text-[#9B8F79] text-right">
+                  <span className="text-[#a1a5b4]">Next Payout</span>
+                  <span className="font-mono-tabular text-[#a1a5b4] text-right">
                     {s.status === 'ACTIVE' ? formatDateTime(s.next_payout_at) : '—'}
                   </span>
                 </div>
@@ -352,7 +352,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
         <div className="overview-table-scroll hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
+              <tr className="border-b border-[#16181f] text-xs font-medium text-[#a1a5b4] bg-[#030304]">
                 <th className="py-3 px-4">Position ID</th>
                 <th className="py-3 px-4">User</th>
                 <th className="py-3 px-4">Plan · APR</th>
@@ -365,68 +365,68 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                 <th className="py-3 px-4">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#262626] text-xs">
+            <tbody className="divide-y divide-[#030304] text-xs">
               {filteredStaking.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-10 px-4 text-center text-[#9B8F79]">
+                  <td colSpan={10} className="py-10 px-4 text-center text-[#a1a5b4]">
                     No stake positions match this filter.
                   </td>
                 </tr>
               ) : (
                 filteredStaking.map((s) => (
-                  <tr key={s.id} className="hover:bg-[#262626]/60">
-                    <td className="py-3 px-4 font-mono-tabular font-medium text-[#E2E2EA]">{s.id}</td>
+                  <tr key={s.id} className="hover:bg-[#030304]/60">
+                    <td className="py-3 px-4 font-mono-tabular font-medium text-[#f4f5f7]">{s.id}</td>
                     <td className="py-3 px-4">
-                      <div className="font-medium text-[#E2E2EA]">{s.user_name}</div>
-                      <div className="text-[#9B8F79] font-mono-tabular">{s.user_email}</div>
+                      <div className="font-medium text-[#f4f5f7]">{s.user_name}</div>
+                      <div className="text-[#a1a5b4] font-mono-tabular">{s.user_email}</div>
                     </td>
-                    <td className="py-3 px-4 font-semibold text-[#E2E2EA] font-mono-tabular">
+                    <td className="py-3 px-4 font-semibold text-[#f4f5f7] font-mono-tabular">
                       {s.package_code} · {s.annual_roi_pct}% APR
                     </td>
-                    <td className="py-3 px-4 font-mono-tabular text-[#9B8F79] whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono-tabular text-[#a1a5b4] whitespace-nowrap">
                       {formatDateTime(s.created_at)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#E2E2EA]">
+                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#f4f5f7]">
                       ${formatUsd(s.principal_amount)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">
+                    <td className="py-3 px-4 text-right font-mono-tabular text-[#f4f5f7]">
                       {s.months_paid ?? Math.min(s.duration_months, (s.quarters_paid || 0) * 3)} / {s.duration_months}
                     </td>
                     <td className="py-3 px-4 text-right font-mono-tabular font-medium">
                       {s.status === 'ACTIVE' ? (
-                        <span className="text-[#F0B90B]">${formatUsd(s.accrued_profit || 0)}</span>
+                        <span className="text-[#ffb732]">${formatUsd(s.accrued_profit || 0)}</span>
                       ) : (
-                        <span className="text-[#9B8F79]">$0.00</span>
+                        <span className="text-[#a1a5b4]">$0.00</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#3FE397]">
+                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#10b981]">
                       +${formatUsd(s.total_profit_paid)}
-                      <div className="text-[10px] font-normal text-[#9B8F79]">
+                      <div className="text-[10px] font-normal text-[#a1a5b4]">
                         ${formatUsd(s.total_profit_withdrawn || 0)} withdrawn
                       </div>
                     </td>
-                    <td className="py-3 px-4 font-mono-tabular text-[#9B8F79] whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono-tabular text-[#a1a5b4] whitespace-nowrap">
                       {s.status === 'ACTIVE' ? (
                         formatDateTime(s.next_payout_at)
                       ) : (
-                        <span className="text-[#9B8F79]">—</span>
+                        <span className="text-[#a1a5b4]">—</span>
                       )}
                     </td>
                     <td className="py-3 px-4 font-medium">
                       {s.status === 'EMERGENCY_WITHDRAWN' || s.status === 'EXIT_SETTLED' ? (
-                        <span className="text-[#F0B90B] font-semibold font-mono-tabular">
+                        <span className="text-[#ffb732] font-semibold font-mono-tabular">
                           {stakingStatusLabel(s.status)} (-${formatUsd(s.exit_penalty_amount || s.penalty_amount || 0)})
                         </span>
                       ) : (
                         <span
                           className={
                             s.status === 'ACTIVE'
-                              ? 'text-[#F0B90B]'
+                              ? 'text-[#ffb732]'
                               : s.status === 'EXIT_REQUESTED'
                                 ? 'text-[#FFB020]'
                                 : s.status === 'MATURED' || s.status === 'COMPLETED'
-                                  ? 'text-[#3FE397]'
-                                  : 'text-[#9B8F79]'
+                                  ? 'text-[#10b981]'
+                                  : 'text-[#a1a5b4]'
                           }
                         >
                           {stakingStatusLabel(s.status)}
@@ -501,8 +501,8 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
   const [editLogo, setEditLogo] = useState('');
 
   const inputCls =
-    'w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] text-[#E2E2EA] placeholder-[#9B8F79] border border-[#262626] rounded-lg focus:outline-none focus:border-[#F0B90B]';
-  const labelCls = 'block text-xs font-medium text-[#D3C5AC] mb-1';
+    'w-full h-9 px-3 text-xs font-mono-tabular bg-[#030304] text-[#f4f5f7] placeholder-[#a1a5b4] border border-[#16181f] rounded-lg focus:outline-none focus:border-[#ffb732]';
+  const labelCls = 'block text-xs font-medium text-[#f4f5f7] mb-1';
   const intFmt = (n: number) => Math.max(0, Math.floor(Number(n) || 0)).toLocaleString('en-US');
   const sharesOf = (r: PresaleRound) =>
     Math.max(0, Number(r.total_lots || 0)) * Math.max(1, Number(r.tokens_per_lot || r.lot_size || 1));
@@ -630,11 +630,11 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             return `Published new Token Launch round (${createdSym}).`;
           });
         }}
-        className="border border-[#262626] rounded-xl bg-[#0a0a0a] p-5 space-y-4"
+        className="border border-[#16181f] rounded-xl bg-[#000000] p-5 space-y-4"
       >
-        <div className="pb-3 border-b border-[#262626]">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">Launch New Token Launch Round</h2>
-          <p className="text-xs text-[#9B8F79] mt-0.5">
+        <div className="pb-3 border-b border-[#16181f]">
+          <h2 className="text-sm font-semibold text-[#f4f5f7]">Launch New Token Launch Round</h2>
+          <p className="text-xs text-[#a1a5b4] mt-0.5">
             Configure per-share price, shares per lot and total allocation ({formatUsd(data.platformSettings?.presaleNetworkFeeUsd ?? 0.5)} USD fixed
             network fee per ticket).
           </p>
@@ -691,7 +691,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
           </div>
           <div>
             <label className={labelCls}>Per Lot (USDT)</label>
-            <div className="flex h-9 items-center rounded-lg border border-[#262626] bg-[#111111] px-3 text-xs font-mono-tabular font-semibold text-[#F0B90B]">
+            <div className="flex h-9 items-center rounded-lg border border-[#16181f] bg-[#030304] px-3 text-xs font-mono-tabular font-semibold text-[#ffb732]">
               ${formatUsd(launchPerLot)}
             </div>
           </div>
@@ -730,15 +730,15 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
           </div>
           <div>
             <label className={labelCls}>Share Logo</label>
-            <div className="flex h-9 items-center gap-2 rounded-lg border border-dashed border-[#4A4D55] bg-[#111111] px-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#262626] bg-[#171717]">
+            <div className="flex h-9 items-center gap-2 rounded-lg border border-dashed border-[#0a0b0e] bg-[#030304] px-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#16181f] bg-[#030304]">
                 {launchLogo ? (
                   <img src={launchLogo} alt="Share logo preview" className="h-full w-full object-cover" />
                 ) : (
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-[#9B8F79]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-[#a1a5b4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
                 )}
               </span>
-              <label className="flex h-6 cursor-pointer items-center rounded-md border border-[#262626] bg-[#171717] px-2 text-[10px] font-medium text-[#D3C5AC] hover:bg-[#262626]">
+              <label className="flex h-6 cursor-pointer items-center rounded-md border border-[#16181f] bg-[#030304] px-2 text-[10px] font-medium text-[#f4f5f7] hover:bg-[#030304]">
                 Attach
                 <input
                   type="file"
@@ -760,12 +760,12 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#262626] pt-3">
-          <p className="text-xs text-[#9B8F79] font-mono-tabular">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#16181f] pt-3">
+          <p className="text-xs text-[#a1a5b4] font-mono-tabular">
             {launchSharesPerLot > 0 && launchTotalShares > 0 ? (
               <>
                 Per Lot: {intFmt(launchSharesPerLot)} share × ${formatUsd(launchPerShare)} ={' '}
-                <span className="font-semibold text-[#F0B90B]">${formatUsd(launchPerLot)} USDT</span> · Total:{' '}
+                <span className="font-semibold text-[#ffb732]">${formatUsd(launchPerLot)} USDT</span> · Total:{' '}
                 {intFmt(launchTotalLots)} lots ({intFmt(launchTotalShares)} shares)
               </>
             ) : (
@@ -774,7 +774,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
           </p>
           <button
             type="submit"
-            className="h-9 px-5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg whitespace-nowrap"
+            className="h-9 px-5 bg-[#ffb732] hover:bg-[#ffb732] text-[#000000] text-xs font-bold rounded-lg whitespace-nowrap"
           >
             Publish Token Launch
           </button>
@@ -783,16 +783,16 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
 
       {/* Edit Token Launch Round */}
       {editRound && (
-        <div className="border border-[#F0B90B]/40 rounded-xl bg-[#0a0a0a] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#262626]">
+        <div className="border border-[#ffb732]/40 rounded-xl bg-[#000000] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#16181f]">
             <div>
-              <h2 className="text-sm font-semibold text-[#E2E2EA]">Edit Token Launch Round · {editRound.token_symbol}</h2>
-              <p className="text-xs text-[#9B8F79] mt-0.5">{editRound.token_name} · sold {editRound.sold_lots} lots (config changes apply to new subscriptions)</p>
+              <h2 className="text-sm font-semibold text-[#f4f5f7]">Edit Token Launch Round · {editRound.token_symbol}</h2>
+              <p className="text-xs text-[#a1a5b4] mt-0.5">{editRound.token_name} · sold {editRound.sold_lots} lots (config changes apply to new subscriptions)</p>
             </div>
             <button
               type="button"
               onClick={() => setEditRound(null)}
-              className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg text-xs font-medium"
+              className="px-3 py-1.5 border border-[#16181f] bg-[#030304] hover:bg-[#030304] text-[#f4f5f7] rounded-lg text-xs font-medium"
             >
               Cancel
             </button>
@@ -809,7 +809,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             </div>
             <div>
               <label className={labelCls}>Per Lot (USDT)</label>
-              <div className="flex h-9 items-center rounded-lg border border-[#262626] bg-[#111111] px-3 text-xs font-mono-tabular font-semibold text-[#F0B90B]">
+              <div className="flex h-9 items-center rounded-lg border border-[#16181f] bg-[#030304] px-3 text-xs font-mono-tabular font-semibold text-[#ffb732]">
                 ${formatUsd(editPerLot)}
               </div>
             </div>
@@ -823,7 +823,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             <div>
               <label className={labelCls}>Total Shares Allocated</label>
               <input type="number" min="1" value={editTotalShares} onChange={(e) => setEditTotalShares(e.target.value)} className={inputCls} />
-              <p className="mt-1 text-[10px] text-[#9B8F79] font-mono-tabular">= {intFmt(editTotalLots)} lots</p>
+              <p className="mt-1 text-[10px] text-[#a1a5b4] font-mono-tabular">= {intFmt(editTotalLots)} lots</p>
             </div>
             <div>
               <label className={labelCls}>Open Market Date</label>
@@ -845,15 +845,15 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             </div>
             <div>
               <label className={labelCls}>Share Logo</label>
-              <div className="flex h-9 items-center gap-2 rounded-lg border border-dashed border-[#4A4D55] bg-[#111111] px-2">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#262626] bg-[#171717]">
+              <div className="flex h-9 items-center gap-2 rounded-lg border border-dashed border-[#0a0b0e] bg-[#030304] px-2">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#16181f] bg-[#030304]">
                   {editLogo ? (
                     <img src={editLogo} alt="Share logo preview" className="h-full w-full object-cover" />
                   ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-[#9B8F79]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-[#a1a5b4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
                   )}
                 </span>
-                <label className="flex h-6 cursor-pointer items-center rounded-md border border-[#262626] bg-[#171717] px-2 text-[10px] font-medium text-[#D3C5AC] hover:bg-[#262626]">
+                <label className="flex h-6 cursor-pointer items-center rounded-md border border-[#16181f] bg-[#030304] px-2 text-[10px] font-medium text-[#f4f5f7] hover:bg-[#030304]">
                   Attach
                   <input
                     type="file"
@@ -875,11 +875,11 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-[#262626] pt-3">
+          <div className="flex justify-end gap-2 border-t border-[#16181f] pt-3">
             <button
               type="button"
               onClick={() => setEditRound(null)}
-              className="h-9 px-4 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg text-xs font-medium"
+              className="h-9 px-4 border border-[#16181f] bg-[#030304] hover:bg-[#030304] text-[#f4f5f7] rounded-lg text-xs font-medium"
             >
               Cancel
             </button>
@@ -887,7 +887,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
               type="button"
               onClick={saveEdit}
               disabled={savingEdit}
-              className="h-9 px-5 inline-flex items-center justify-center gap-1.5 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-75 disabled:cursor-wait text-[#000000] text-xs font-bold rounded-lg"
+              className="h-9 px-5 inline-flex items-center justify-center gap-1.5 bg-[#ffb732] hover:bg-[#ffb732] disabled:opacity-75 disabled:cursor-wait text-[#000000] text-xs font-bold rounded-lg"
             >
               {savingEdit && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{savingEdit ? 'Saving...' : 'Save Changes'}</span>
@@ -900,21 +900,21 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
       {viewRound && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="ipo-view-title">
           <button type="button" aria-label="Close" onClick={() => setViewRound(null)} className="absolute inset-0 bg-black/70" />
-          <div className="relative w-full max-w-lg rounded-xl border border-[#262626] bg-[#0d0d0d] shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#262626] px-5 py-4">
+          <div className="relative w-full max-w-lg rounded-xl border border-[#16181f] bg-[#000000] shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[#16181f] px-5 py-4">
               <div className="flex min-w-0 items-center gap-3">
                 {viewRound.logo_url && (
                   <img
                     src={viewRound.logo_url}
                     alt={`${viewRound.token_symbol} logo`}
-                    className="h-9 w-9 shrink-0 rounded-full border border-[#262626] object-cover"
+                    className="h-9 w-9 shrink-0 rounded-full border border-[#16181f] object-cover"
                   />
                 )}
                 <div className="min-w-0">
-                  <h3 id="ipo-view-title" className="text-sm font-semibold text-[#E2E2EA]">
+                  <h3 id="ipo-view-title" className="text-sm font-semibold text-[#f4f5f7]">
                     {viewRound.token_name} ({viewRound.token_symbol})
                   </h3>
-                  <p className="text-xs text-[#9B8F79] mt-0.5">
+                  <p className="text-xs text-[#a1a5b4] mt-0.5">
                     {viewRound.status} · Sold {viewRound.sold_lots} / {viewRound.total_lots} lots
                   </p>
                 </div>
@@ -923,7 +923,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 type="button"
                 onClick={() => setViewRound(null)}
                 aria-label="Close details"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#D3C5AC] hover:bg-[#262626]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#16181f] bg-[#030304] text-[#f4f5f7] hover:bg-[#030304]"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
               </button>
@@ -941,24 +941,24 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 { label: 'Min Lots', value: String(viewRound.min_lots ?? 1) },
                 { label: 'Max Lots', value: String(viewRound.max_lots ?? '-') },
               ].map((row) => (
-                <div key={row.label} className="rounded-lg border border-[#262626] bg-[#111111] px-3 py-2">
-                  <div className="text-[10px] text-[#9B8F79]">{row.label}</div>
-                  <div className="truncate text-xs font-semibold text-[#E2E2EA] font-mono-tabular">{row.value}</div>
+                <div key={row.label} className="rounded-lg border border-[#16181f] bg-[#030304] px-3 py-2">
+                  <div className="text-[10px] text-[#a1a5b4]">{row.label}</div>
+                  <div className="truncate text-xs font-semibold text-[#f4f5f7] font-mono-tabular">{row.value}</div>
                 </div>
               ))}
             </div>
-            <div className="flex justify-end gap-2 border-t border-[#262626] px-5 py-3">
+            <div className="flex justify-end gap-2 border-t border-[#16181f] px-5 py-3">
               <button
                 type="button"
                 onClick={() => setViewRound(null)}
-                className="h-9 px-4 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg text-xs font-medium"
+                className="h-9 px-4 border border-[#16181f] bg-[#030304] hover:bg-[#030304] text-[#f4f5f7] rounded-lg text-xs font-medium"
               >
                 Close
               </button>
               <button
                 type="button"
                 onClick={() => openEdit(viewRound)}
-                className="h-9 px-5 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg"
+                className="h-9 px-5 bg-[#ffb732] hover:bg-[#ffb732] text-[#000000] text-xs font-bold rounded-lg"
               >
                 Edit
               </button>
@@ -968,47 +968,47 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
       )}
 
       {/* Active & Historical Presale Rounds */}
-      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d]">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">Active &amp; Historical Token Launch Rounds</h2>
+      <div className="border border-[#16181f] rounded-xl bg-[#000000] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#16181f] bg-[#000000]">
+          <h2 className="text-sm font-semibold text-[#f4f5f7]">Active &amp; Historical Token Launch Rounds</h2>
         </div>
         {/* Mobile: Presale round cards (< md) */}
-        <div className="md:hidden divide-y divide-[#262626]">
+        <div className="md:hidden divide-y divide-[#030304]">
           {data.presaleRounds.map((r) => (
             <div key={r.id} className="p-4 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-semibold text-[#E2E2EA] truncate">{r.token_symbol}</div>
-                  <div className="text-xs text-[#9B8F79] truncate">{r.token_name}</div>
+                  <div className="font-semibold text-[#f4f5f7] truncate">{r.token_symbol}</div>
+                  <div className="text-xs text-[#a1a5b4] truncate">{r.token_name}</div>
                 </div>
-                <span className={`shrink-0 text-xs font-semibold ${r.status === 'OPEN' ? 'text-[#3FE397]' : 'text-[#9B8F79]'}`}>
+                <span className={`shrink-0 text-xs font-semibold ${r.status === 'OPEN' ? 'text-[#10b981]' : 'text-[#a1a5b4]'}`}>
                   {r.status}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#9B8F79]">Per Share</span>
-                  <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(r.lot_price)}</span>
+                  <span className="text-[#a1a5b4]">Per Share</span>
+                  <span className="font-mono-tabular text-[#f4f5f7]">${formatUsd(r.lot_price)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#9B8F79]">Shares / Lot</span>
-                  <span className="font-mono-tabular text-[#D3C5AC]">{r.tokens_per_lot}</span>
+                  <span className="text-[#a1a5b4]">Shares / Lot</span>
+                  <span className="font-mono-tabular text-[#f4f5f7]">{r.tokens_per_lot}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#9B8F79]">Per Lot</span>
-                  <span className="font-mono-tabular text-[#F0B90B]">${formatUsd(perLotOf(r))}</span>
+                  <span className="text-[#a1a5b4]">Per Lot</span>
+                  <span className="font-mono-tabular text-[#ffb732]">${formatUsd(perLotOf(r))}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#9B8F79]">Win Estimate</span>
-                  <span className="font-mono-tabular text-[#3FE397] font-semibold">${formatUsd(r.projected_win_payout)}</span>
+                  <span className="text-[#a1a5b4]">Win Estimate</span>
+                  <span className="font-mono-tabular text-[#10b981] font-semibold">${formatUsd(r.projected_win_payout)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#9B8F79]">Total Shares</span>
-                  <span className="font-mono-tabular text-[#E2E2EA]">{intFmt(sharesOf(r))}</span>
+                  <span className="text-[#a1a5b4]">Total Shares</span>
+                  <span className="font-mono-tabular text-[#f4f5f7]">{intFmt(sharesOf(r))}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#9B8F79]">Sold / Total</span>
-                  <span className="font-mono-tabular text-[#E2E2EA]">
+                  <span className="text-[#a1a5b4]">Sold / Total</span>
+                  <span className="font-mono-tabular text-[#f4f5f7]">
                     {r.sold_lots} / {r.total_lots}
                   </span>
                 </div>
@@ -1017,14 +1017,14 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setViewRound(r)}
-                  className="inline-flex flex-1 items-center justify-center min-h-[44px] px-3 border border-[#262626] bg-[#171717] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
+                  className="inline-flex flex-1 items-center justify-center min-h-[44px] px-3 border border-[#16181f] bg-[#030304] text-[#f4f5f7] rounded-lg text-xs font-medium whitespace-nowrap"
                 >
                   View Details
                 </button>
                 <button
                   type="button"
                   onClick={() => openEdit(r)}
-                  className="inline-flex flex-1 items-center justify-center min-h-[44px] px-3 border border-[#F0B90B]/40 bg-[#F0B90B]/15 text-[#F0B90B] rounded-lg text-xs font-semibold whitespace-nowrap"
+                  className="inline-flex flex-1 items-center justify-center min-h-[44px] px-3 border border-[#ffb732]/40 bg-[#ffb732]/15 text-[#ffb732] rounded-lg text-xs font-semibold whitespace-nowrap"
                 >
                   Edit
                 </button>
@@ -1040,7 +1040,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                       return `Token Launch round ${r.token_symbol} set to ${next}.`;
                     })
                   }
-                  className="inline-flex flex-1 items-center justify-center min-h-[44px] px-3 border border-[#262626] bg-[#171717] text-[#D3C5AC] rounded-lg text-xs font-medium whitespace-nowrap"
+                  className="inline-flex flex-1 items-center justify-center min-h-[44px] px-3 border border-[#16181f] bg-[#030304] text-[#f4f5f7] rounded-lg text-xs font-medium whitespace-nowrap"
                 >
                   {r.status === 'OPEN' ? 'Close Round' : 'Reopen Round'}
                 </button>
@@ -1052,7 +1052,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
         <div className="overview-table-scroll hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
+              <tr className="border-b border-[#16181f] text-xs font-medium text-[#a1a5b4] bg-[#030304]">
                 <th className="py-3 px-4">Token</th>
                 <th className="py-3 px-4 text-right">Per Share</th>
                 <th className="py-3 px-4 text-right">Shares / Lot</th>
@@ -1064,39 +1064,39 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#262626] text-xs">
+            <tbody className="divide-y divide-[#030304] text-xs">
               {data.presaleRounds.map((r) => (
-                <tr key={r.id} className="hover:bg-[#262626]/60">
+                <tr key={r.id} className="hover:bg-[#030304]/60">
                   <td className="py-3 px-4">
-                    <div className="font-semibold text-[#E2E2EA]">{r.token_symbol}</div>
-                    <div className="text-[#9B8F79]">{r.token_name}</div>
+                    <div className="font-semibold text-[#f4f5f7]">{r.token_symbol}</div>
+                    <div className="text-[#a1a5b4]">{r.token_name}</div>
                   </td>
-                  <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">${formatUsd(r.lot_price)}</td>
-                  <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">{r.tokens_per_lot}</td>
-                  <td className="py-3 px-4 text-right font-mono-tabular text-[#F0B90B]">${formatUsd(perLotOf(r))}</td>
-                  <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">{intFmt(sharesOf(r))}</td>
-                  <td className="py-3 px-4 text-right font-mono-tabular text-[#3FE397] font-semibold">
+                  <td className="py-3 px-4 text-right font-mono-tabular text-[#f4f5f7]">${formatUsd(r.lot_price)}</td>
+                  <td className="py-3 px-4 text-right font-mono-tabular text-[#f4f5f7]">{r.tokens_per_lot}</td>
+                  <td className="py-3 px-4 text-right font-mono-tabular text-[#ffb732]">${formatUsd(perLotOf(r))}</td>
+                  <td className="py-3 px-4 text-right font-mono-tabular text-[#f4f5f7]">{intFmt(sharesOf(r))}</td>
+                  <td className="py-3 px-4 text-right font-mono-tabular text-[#10b981] font-semibold">
                     ${formatUsd(r.projected_win_payout)}
                   </td>
-                  <td className="py-3 px-4 text-right font-mono-tabular text-[#E2E2EA]">
+                  <td className="py-3 px-4 text-right font-mono-tabular text-[#f4f5f7]">
                     {r.sold_lots} / {r.total_lots}
                   </td>
                   <td className="py-3 px-4 font-medium">
-                    <span className={r.status === 'OPEN' ? 'text-[#3FE397]' : 'text-[#9B8F79]'}>{r.status}</span>
+                    <span className={r.status === 'OPEN' ? 'text-[#10b981]' : 'text-[#a1a5b4]'}>{r.status}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="inline-flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setViewRound(r)}
-                        className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
+                        className="px-3 py-1.5 border border-[#16181f] bg-[#030304] hover:bg-[#030304] text-[#f4f5f7] rounded-lg font-medium whitespace-nowrap"
                       >
                         View Details
                       </button>
                       <button
                         type="button"
                         onClick={() => openEdit(r)}
-                        className="px-3 py-1.5 border border-[#F0B90B]/40 bg-[#F0B90B]/15 hover:bg-[#F0B90B]/25 text-[#F0B90B] rounded-lg font-semibold whitespace-nowrap"
+                        className="px-3 py-1.5 border border-[#ffb732]/40 bg-[#ffb732]/15 hover:bg-[#ffb732]/25 text-[#ffb732] rounded-lg font-semibold whitespace-nowrap"
                       >
                         Edit
                       </button>
@@ -1112,7 +1112,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                             return `Token Launch round ${r.token_symbol} set to ${next}.`;
                           })
                         }
-                        className="px-3 py-1.5 border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] rounded-lg font-medium whitespace-nowrap"
+                        className="px-3 py-1.5 border border-[#16181f] bg-[#030304] hover:bg-[#030304] text-[#f4f5f7] rounded-lg font-medium whitespace-nowrap"
                       >
                         {r.status === 'OPEN' ? 'Close Round' : 'Reopen Round'}
                       </button>
@@ -1126,17 +1126,17 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
       </div>
 
       {/* Token Launch Draw Tickets Settlement Queue */}
-      <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#262626] bg-[#0d0d0d] flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-[#E2E2EA]">Token Launch Draw Tickets — Settle Win / Loss Results</h2>
-          <div className="flex items-center gap-1 p-1 bg-[#171717] rounded-lg">
+      <div className="border border-[#16181f] rounded-xl bg-[#000000] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#16181f] bg-[#000000] flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-[#f4f5f7]">Token Launch Draw Tickets — Settle Win / Loss Results</h2>
+          <div className="flex items-center gap-1 p-1 bg-[#030304] rounded-lg">
             {(['ALL', 'PENDING', 'WIN', 'LOSS'] as const).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setTicketFilter(st)}
                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  ticketFilter === st ? 'bg-[#262626] text-[#F0B90B] font-semibold' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                  ticketFilter === st ? 'bg-[#030304] text-[#ffb732] font-semibold' : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
                 }`}
               >
                 {st === 'ALL' ? 'All' : st}
@@ -1145,23 +1145,23 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
           </div>
         </div>
         {/* Mobile: Presale ticket cards (< md) */}
-        <div className="md:hidden divide-y divide-[#262626]">
+        <div className="md:hidden divide-y divide-[#030304]">
           {filteredPresaleTickets.length === 0 ? (
-            <div className="py-10 px-4 text-center text-[#9B8F79] text-xs">No Token Launch tickets match this filter.</div>
+            <div className="py-10 px-4 text-center text-[#a1a5b4] text-xs">No Token Launch tickets match this filter.</div>
           ) : (
             filteredPresaleTickets.map((t) => (
               <div key={t.id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-mono-tabular font-medium text-[#E2E2EA] truncate">{t.id}</div>
-                    <div className="text-xs text-[#9B8F79] truncate">
+                    <div className="font-mono-tabular font-medium text-[#f4f5f7] truncate">{t.id}</div>
+                    <div className="text-xs text-[#a1a5b4] truncate">
                       {t.user_name} ({t.user_email})
                     </div>
                   </div>
                   <span className="shrink-0 text-xs font-semibold">
                     <span
                       className={
-                        t.result === 'WIN' ? 'text-[#3FE397]' : t.result === 'LOSS' ? 'text-[#ff3b3b]' : 'text-[#F0B90B]'
+                        t.result === 'WIN' ? 'text-[#10b981]' : t.result === 'LOSS' ? 'text-[#ff3b3b]' : 'text-[#ffb732]'
                       }
                     >
                       {t.result}
@@ -1170,17 +1170,17 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#9B8F79]">Token</span>
-                    <span className="font-semibold text-[#E2E2EA]">{t.token_symbol}</span>
+                    <span className="text-[#a1a5b4]">Token</span>
+                    <span className="font-semibold text-[#f4f5f7]">{t.token_symbol}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#9B8F79]">Lots</span>
-                    <span className="font-mono-tabular text-[#D3C5AC]">{t.lots_count}</span>
+                    <span className="text-[#a1a5b4]">Lots</span>
+                    <span className="font-mono-tabular text-[#f4f5f7]">{t.lots_count}</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[#9B8F79]">Principal (excl. Fee)</span>
-                  <span className="font-mono-tabular font-semibold text-[#E2E2EA]">${formatUsd(t.principal_paid)}</span>
+                  <span className="text-[#a1a5b4]">Principal (excl. Fee)</span>
+                  <span className="font-mono-tabular font-semibold text-[#f4f5f7]">${formatUsd(t.principal_paid)}</span>
                 </div>
                 {t.result === 'PENDING' ? (
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -1195,7 +1195,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                           return `Settled ${t.id} as WIN — credited tokens + profit to ${t.user_name}'s Claimable Wallet.`;
                         })
                       }
-                      className="inline-flex items-center justify-center min-h-[44px] px-4 bg-[#00C77E] text-white rounded-lg text-xs font-medium whitespace-nowrap"
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 bg-[#10b981] text-white rounded-lg text-xs font-medium whitespace-nowrap"
                     >
                       Set WIN
                     </button>
@@ -1210,13 +1210,13 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                           return `Settled ${t.id} as LOSS — refunded $${formatUsd(t.principal_paid)} principal (excl. $${formatUsd(t.fee_paid)} fee) to Claimable Wallet.`;
                         })
                       }
-                      className="inline-flex items-center justify-center min-h-[44px] px-4 border border-[#F0B90B]/30 bg-[#F0B90B]/10 text-[#F0B90B] rounded-lg text-xs font-medium whitespace-nowrap"
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 border border-[#ffb732]/30 bg-[#ffb732]/10 text-[#ffb732] rounded-lg text-xs font-medium whitespace-nowrap"
                     >
                       Set LOSS (Refund)
                     </button>
                   </div>
                 ) : (
-                  <div className="text-xs font-mono-tabular text-[#9B8F79]">Paid ${formatUsd(t.payout_amount)}</div>
+                  <div className="text-xs font-mono-tabular text-[#a1a5b4]">Paid ${formatUsd(t.payout_amount)}</div>
                 )}
               </div>
             ))
@@ -1226,7 +1226,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
         <div className="overview-table-scroll hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
+              <tr className="border-b border-[#16181f] text-xs font-medium text-[#a1a5b4] bg-[#030304]">
                 <th className="py-3 px-4">Ticket / User</th>
                 <th className="py-3 px-4">Token</th>
                 <th className="py-3 px-4 text-right">Lots</th>
@@ -1235,35 +1235,35 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 <th className="py-3 px-4 text-right">Admin Settlement</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#262626] text-xs">
+            <tbody className="divide-y divide-[#030304] text-xs">
               {filteredPresaleTickets.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 px-4 text-center text-[#9B8F79]">
+                  <td colSpan={6} className="py-10 px-4 text-center text-[#a1a5b4]">
                     No Token Launch tickets match this filter.
                   </td>
                 </tr>
               ) : (
                 filteredPresaleTickets.map((t) => (
-                  <tr key={t.id} className="hover:bg-[#262626]/60">
+                  <tr key={t.id} className="hover:bg-[#030304]/60">
                     <td className="py-3 px-4">
-                      <div className="font-mono-tabular font-medium text-[#E2E2EA]">{t.id}</div>
-                      <div className="text-[#9B8F79]">
+                      <div className="font-mono-tabular font-medium text-[#f4f5f7]">{t.id}</div>
+                      <div className="text-[#a1a5b4]">
                         {t.user_name} ({t.user_email})
                       </div>
                     </td>
-                    <td className="py-3 px-4 font-semibold text-[#E2E2EA]">{t.token_symbol}</td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-[#D3C5AC]">{t.lots_count}</td>
-                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#E2E2EA]">
+                    <td className="py-3 px-4 font-semibold text-[#f4f5f7]">{t.token_symbol}</td>
+                    <td className="py-3 px-4 text-right font-mono-tabular text-[#f4f5f7]">{t.lots_count}</td>
+                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#f4f5f7]">
                       ${formatUsd(t.principal_paid)}
                     </td>
                     <td className="py-3 px-4 font-semibold">
                       <span
                         className={
                           t.result === 'WIN'
-                            ? 'text-[#3FE397]'
+                            ? 'text-[#10b981]'
                             : t.result === 'LOSS'
                             ? 'text-[#ff3b3b]'
-                            : 'text-[#F0B90B]'
+                            : 'text-[#ffb732]'
                         }
                       >
                         {t.result}
@@ -1283,7 +1283,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                                 return `Settled ${t.id} as WIN — credited tokens + profit to ${t.user_name}'s Claimable Wallet.`;
                               })
                             }
-                            className="px-3 py-1.5 bg-[#00C77E] hover:bg-[#00A96B] text-white rounded-lg font-medium whitespace-nowrap"
+                            className="px-3 py-1.5 bg-[#10b981] hover:bg-[#10b981] text-white rounded-lg font-medium whitespace-nowrap"
                           >
                             Set WIN
                           </button>
@@ -1298,13 +1298,13 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                                 return `Settled ${t.id} as LOSS — refunded $${formatUsd(t.principal_paid)} principal (excl. $${formatUsd(t.fee_paid)} fee) to Claimable Wallet.`;
                               })
                             }
-                            className="px-3 py-1.5 border border-[#F0B90B]/30 bg-[#F0B90B]/10 text-[#F0B90B] hover:bg-[#F0B90B]/20 rounded-lg font-medium whitespace-nowrap"
+                            className="px-3 py-1.5 border border-[#ffb732]/30 bg-[#ffb732]/10 text-[#ffb732] hover:bg-[#ffb732]/20 rounded-lg font-medium whitespace-nowrap"
                           >
                             Set LOSS (Refund)
                           </button>
                         </div>
                       ) : (
-                        <span className="font-mono-tabular text-[#9B8F79]">Paid ${formatUsd(t.payout_amount)}</span>
+                        <span className="font-mono-tabular text-[#a1a5b4]">Paid ${formatUsd(t.payout_amount)}</span>
                       )}
                     </td>
                   </tr>

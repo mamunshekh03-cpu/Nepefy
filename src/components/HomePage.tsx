@@ -431,7 +431,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/[0.05] text-[#E2E2EA] hover:bg-white/[0.09] xl:hidden"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/[0.05] text-[#f4f5f7] hover:bg-white/[0.09] xl:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -447,7 +447,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#E2E2EA] hover:bg-white/[0.05]"
+                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#f4f5f7] hover:bg-white/[0.05]"
                 >
                   {item.label}
                 </a>
@@ -460,7 +460,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   setMobileMenuOpen(false);
                   onOpenAuth('LOGIN');
                 }}
-                className="min-h-[44px] rounded-full bg-white/[0.06] px-4 py-2 text-center text-xs font-semibold text-[#E2E2EA]"
+                className="min-h-[44px] rounded-full bg-white/[0.06] px-4 py-2 text-center text-xs font-semibold text-[#f4f5f7]"
               >
                 Log in
               </button>
@@ -485,7 +485,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>
               <strong className="font-semibold">Maintenance Notice:</strong>{' '}
-              <span className="text-[#E2E2EA]">{publicSettings.maintenanceMessage}</span>
+              <span className="text-[#f4f5f7]">{publicSettings.maintenanceMessage}</span>
             </span>
           </div>
         </div>
@@ -813,7 +813,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.1]">
                   Top {TOP_MARKET_COUNT} digital assets, streaming live
                 </h2>
-                <p className="mt-2 text-sm text-[#9B8F79]">
+                <p className="mt-2 text-sm text-[#a1a5b4]">
                   WebSocket price feeds, 24-hour range telemetry, and instant execution access.
                 </p>
               </div>
@@ -834,7 +834,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors whitespace-nowrap cursor-pointer ${
                         marketFilter === tab.key
                           ? 'bg-[#F5C242] text-[#000000]'
-                          : 'text-[#9B8F79] hover:text-white'
+                          : 'text-[#a1a5b4] hover:text-white'
                       }`}
                     >
                       {tab.label}
@@ -843,14 +843,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
 
                 <div className="relative flex-1 sm:flex-initial">
-                  <Search className="w-4 h-4 text-[#9B8F79] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#a1a5b4] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search coin..."
                     aria-label="Filter cryptocurrency markets"
-                    className="h-9 w-full sm:w-48 pl-9 pr-3 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-full focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
+                    className="h-9 w-full sm:w-48 pl-9 pr-3 text-xs bg-white/[0.04] text-white placeholder-[#a1a5b4] border-0 rounded-full focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
                   />
                 </div>
               </div>
@@ -864,7 +864,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
                 <div>
                   <div className="text-sm font-semibold text-white">Spot estimator</div>
-                  <div className="text-xs text-[#9B8F79]">Live USDT quote</div>
+                  <div className="text-xs text-[#a1a5b4]">Live USDT quote</div>
                 </div>
               </div>
 
@@ -879,11 +879,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                     aria-label="USDT amount to estimate"
                     className="w-full bg-transparent text-sm font-bold font-mono-tabular text-white focus:outline-none"
                   />
-                  <span className="text-xs font-semibold text-[#9B8F79] shrink-0">USDT</span>
+                  <span className="text-xs font-semibold text-[#a1a5b4] shrink-0">USDT</span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-4 py-2.5">
-                  <span className="text-sm font-bold font-mono-tabular text-[#3FE397] truncate">
+                  <span className="text-sm font-bold font-mono-tabular text-[#10b981] truncate">
                     {estimatedBaseOutput > 0
                       ? estimatedBaseOutput.toFixed(estimatedBaseOutput >= 1 ? 4 : 6)
                       : '0.0000'}
@@ -893,7 +893,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onChange={(e) => setConvertSymbol(e.target.value)}
                     aria-label="Select cryptocurrency for quote"
                     disabled={markets.length === 0}
-                    className="bg-[#111111] border-0 rounded-md px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="bg-[#030304] border-0 rounded-md px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {markets.length === 0 && <option value="">No live pairs</option>}
                     {markets.map((m) => (
@@ -920,7 +920,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9B8F79] border-b border-white/[0.08]">
+                    <tr className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#a1a5b4] border-b border-white/[0.08]">
                       <th className="py-3.5 px-4">Asset</th>
                       <th className="py-3.5 px-4 text-right">Last Price</th>
                       <th className="py-3.5 px-4 text-right">24h Change</th>
@@ -932,7 +932,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <tbody className="divide-y divide-white/[0.06] text-sm">
                     {visibleMarkets.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-16 text-center text-sm text-[#9B8F79]">
+                        <td colSpan={6} className="py-16 text-center text-sm text-[#a1a5b4]">
                           {markets.length === 0
                             ? 'Connecting to live market stream...'
                             : `No markets match "${searchQuery}".`}
@@ -951,11 +951,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 <div>
                                   <div className="font-semibold text-white whitespace-nowrap">
                                     {pair.name}{' '}
-                                    <span className="text-xs font-normal text-[#9B8F79]">
+                                    <span className="text-xs font-normal text-[#a1a5b4]">
                                       {pair.base_asset}
                                     </span>
                                   </div>
-                                  <div className="text-xs text-[#9B8F79]">{pair.symbol}</div>
+                                  <div className="text-xs text-[#a1a5b4]">{pair.symbol}</div>
                                 </div>
                               </div>
                             </td>
@@ -965,7 +965,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
                               <span
                                 className={`inline-flex items-center justify-end gap-1 font-mono-tabular text-xs font-semibold ${
-                                  isUp ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                                  isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
                                 }`}
                               >
                                 {isUp ? (
@@ -979,18 +979,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 </span>
                               </span>
                             </td>
-                            <td className="py-3.5 px-4 text-right font-mono-tabular text-xs text-[#9B8F79] whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-right font-mono-tabular text-xs text-[#a1a5b4] whitespace-nowrap">
                               ${formatUsd(pair.high_24h || pair.current_price, dec)} / $
                               {formatUsd(pair.low_24h || pair.current_price, dec)}
                             </td>
-                            <td className="py-3.5 px-4 text-right font-mono-tabular text-xs text-[#9B8F79] whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-right font-mono-tabular text-xs text-[#a1a5b4] whitespace-nowrap">
                               {formatCompactUsd(pair.turnover_24h)}
                             </td>
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
                               <button
                                 type="button"
                                 onClick={() => onOpenAuth('LOGIN')}
-                                className="px-3.5 py-1.5 text-xs font-semibold text-[#E2E2EA] hover:text-[#000000] bg-white/[0.05] hover:bg-[#F5C242] rounded-full transition-colors cursor-pointer"
+                                className="px-3.5 py-1.5 text-xs font-semibold text-[#f4f5f7] hover:text-[#000000] bg-white/[0.05] hover:bg-[#F5C242] rounded-full transition-colors cursor-pointer"
                               >
                                 Spot Trading
                               </button>
@@ -1006,7 +1006,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {/* Mobile Stacked Market List (<md) */}
               <div className="md:hidden divide-y divide-white/[0.06]">
                 {visibleMarkets.length === 0 ? (
-                  <div className="py-14 text-center text-sm text-[#9B8F79]">
+                  <div className="py-14 text-center text-sm text-[#a1a5b4]">
                     {markets.length === 0
                       ? 'Connecting to live market stream...'
                       : `No markets match "${searchQuery}".`}
@@ -1024,7 +1024,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <div className="font-semibold text-white text-sm truncate">
                               {pair.symbol}
                             </div>
-                            <div className="text-xs text-[#9B8F79] truncate">
+                            <div className="text-xs text-[#a1a5b4] truncate">
                               {pair.name} · {formatCompactUsd(pair.turnover_24h)}
                             </div>
                           </div>
@@ -1037,7 +1037,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             </div>
                             <div
                               className={`font-mono-tabular text-xs font-semibold ${
-                                isUp ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                                isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
                               }`}
                             >
                               {isUp ? '+' : ''}
@@ -1060,7 +1060,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               {!searchQuery.trim() && filteredMarkets.length > TOP_MARKET_COUNT && (
                 <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/[0.06] mt-2">
-                  <span className="text-xs text-[#9B8F79] font-mono-tabular">
+                  <span className="text-xs text-[#a1a5b4] font-mono-tabular">
                     Showing {visibleMarkets.length} of {filteredMarkets.length} live pairs
                   </span>
                   <button
@@ -1092,7 +1092,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.08] text-balance">
                   One financial architecture for trading, P2P &amp; passive yield
                 </h2>
-                <p className="mt-3 text-sm lg:text-base text-[#9B8F79] leading-relaxed">
+                <p className="mt-3 text-sm lg:text-base text-[#a1a5b4] leading-relaxed">
                   Every module shares an auditable dual-wallet ledger separating active spot capital from Fixed Plan rewards.
                 </p>
               </div>
@@ -1121,7 +1121,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className="w-full h-full object-cover block"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#111111] to-[#000000] p-6 text-center">
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#030304] to-[#000000] p-6 text-center">
                       <Monitor className="w-12 h-12 text-[#F5C242] mb-3" />
                       <div className="text-sm font-semibold text-white">Spot &amp; Margin Execution Workstation</div>
                     </div>
@@ -1138,7 +1138,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <h3 className="text-xl sm:text-2xl font-bold text-white">
                     Institutional spot &amp; P2P execution desk
                   </h3>
-                  <p className="text-sm text-[#9B8F79] leading-relaxed max-w-xl">
+                  <p className="text-sm text-[#a1a5b4] leading-relaxed max-w-xl">
                     Multi-interval candlestick charts, real-time orderbook liquidity, TP/SL risk controls,
                     and integrated fiat escrow across {COUNTRIES.length} countries.
                   </p>
@@ -1151,7 +1151,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <h3 className="text-2xl sm:text-3xl font-bold text-white leading-snug">
                     A clean line between capital and yield
                   </h3>
-                  <p className="text-sm text-[#9B8F79] leading-relaxed">
+                  <p className="text-sm text-[#a1a5b4] leading-relaxed">
                     Main Balance holds active USDT for spot execution, P2P offers, and withdrawals.
                     Fixed Plan payouts never commingle—every payout lands in your Claimable Wallet first.
                   </p>
@@ -1159,15 +1159,15 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 <div className="mt-8 divide-y divide-white/[0.07]">
                   <div className="py-4 flex items-center justify-between gap-4">
-                    <span className="text-sm text-[#E2E2EA] font-medium">01 · Main USDT balance</span>
-                    <span className="text-xs text-[#9B8F79]">Spot, P2P &amp; payouts</span>
+                    <span className="text-sm text-[#f4f5f7] font-medium">01 · Main USDT balance</span>
+                    <span className="text-xs text-[#a1a5b4]">Spot, P2P &amp; payouts</span>
                   </div>
                   <div className="py-4 flex items-center justify-between gap-4">
-                    <span className="text-sm text-[#E2E2EA] font-medium">02 · Claimable wallet</span>
-                    <span className="text-xs text-[#3FE397]">Instant sweep</span>
+                    <span className="text-sm text-[#f4f5f7] font-medium">02 · Claimable wallet</span>
+                    <span className="text-xs text-[#10b981]">Instant sweep</span>
                   </div>
                   <div className="py-4 flex items-center justify-between gap-4">
-                    <span className="text-sm text-[#E2E2EA] font-medium">03 · Escrow &amp; withdrawal hold</span>
+                    <span className="text-sm text-[#f4f5f7] font-medium">03 · Escrow &amp; withdrawal hold</span>
                     <span className="text-xs text-[#F5C242]">Isolated protection</span>
                   </div>
                 </div>
@@ -1179,7 +1179,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="border-t border-white/[0.09] pt-6 space-y-2.5">
                 <div className="text-xs font-mono-tabular font-semibold text-[#F5C242]">01 · Spot &amp; 5x margin</div>
                 <h3 className="text-lg font-bold text-white">Sub-second execution desk</h3>
-                <p className="text-sm text-[#9B8F79] leading-relaxed">
+                <p className="text-sm text-[#a1a5b4] leading-relaxed">
                   Place limit or market orders across {markets.length > 0 ? `${markets.length}+` : 'all'} live pairs
                   with isolated 5x position sizing and automatic TP/SL protection.
                 </p>
@@ -1187,7 +1187,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="border-t border-white/[0.09] pt-6 space-y-2.5">
                 <div className="text-xs font-mono-tabular font-semibold text-[#F5C242]">02 · Token Launch &amp; jackpot</div>
                 <h3 className="text-lg font-bold text-white">Principal-safe lot offerings</h3>
-                <p className="text-sm text-[#9B8F79] leading-relaxed">
+                <p className="text-sm text-[#a1a5b4] leading-relaxed">
                   Join monthly token lots with full principal protection on unallocated draws,
                   plus transparent quarterly jackpots.
                 </p>
@@ -1195,7 +1195,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="border-t border-white/[0.09] pt-6 space-y-2.5">
                 <div className="text-xs font-mono-tabular font-semibold text-[#F5C242]">03 · P2P &amp; rewards</div>
                 <h3 className="text-lg font-bold text-white">Global escrow &amp; 15 USDT bonus</h3>
-                <p className="text-sm text-[#9B8F79] leading-relaxed">
+                <p className="text-sm text-[#a1a5b4] leading-relaxed">
                   Buy or sell USDT in {SUPPORTED_FIAT_CODES.length} fiat currencies with 15-minute dispute-backed
                   escrow and instant referral rewards.
                 </p>
@@ -1215,7 +1215,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.08]">
                   Predictable 18% – 25% APR, paid every 30 days
                 </h2>
-                <p className="text-sm lg:text-base text-[#9B8F79] leading-relaxed">
+                <p className="text-sm lg:text-base text-[#a1a5b4] leading-relaxed">
                   Lock idle USDT in fixed-term vaults backed by automated 30-day cycles. Fixed Plan credits
                   directly to your Claimable Wallet while full principal unlocks at term completion.
                 </p>
@@ -1231,13 +1231,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                         className={`p-3.5 rounded-2xl text-left transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#F5C242]/10 text-[#F5C242] ring-1 ring-[#F5C242]/60'
-                            : 'bg-white/[0.03] text-[#D3C5AC] hover:bg-white/[0.06]'
+                            : 'bg-white/[0.03] text-[#f4f5f7] hover:bg-white/[0.06]'
                         }`}
                       >
-                        <div className={`text-xs ${active ? 'text-[#F5C242]/80' : 'text-[#9B8F79]'}`}>
+                        <div className={`text-xs ${active ? 'text-[#F5C242]/80' : 'text-[#a1a5b4]'}`}>
                           {plan.label}
                         </div>
-                        <div className="text-lg font-bold font-mono-tabular text-[#3FE397] mt-0.5">
+                        <div className="text-lg font-bold font-mono-tabular text-[#10b981] mt-0.5">
                           {plan.apr}%
                         </div>
                       </button>
@@ -1249,13 +1249,13 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="lg:col-span-6 lg:pl-14 lg:border-l border-white/[0.08] space-y-5">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-white">Fixed Plan calculator</span>
-                  <span className="text-xs font-mono-tabular text-[#3FE397]">
+                  <span className="text-xs font-mono-tabular text-[#10b981]">
                     {selectedPlan.label} · {selectedPlan.apr}% APR
                   </span>
                 </div>
 
                 <div>
-                  <label htmlFor="stake-amount-input" className="block text-xs text-[#9B8F79] mb-1.5">
+                  <label htmlFor="stake-amount-input" className="block text-xs text-[#a1a5b4] mb-1.5">
                     Allocation amount (USDT)
                   </label>
                   <div className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-4 py-3 focus-within:ring-1 focus-within:ring-[#F5C242]/50">
@@ -1268,25 +1268,25 @@ export const HomePage: React.FC<HomePageProps> = ({
                       onChange={(e) => setStakeAmount(e.target.value)}
                       className="w-full bg-transparent text-2xl font-bold font-mono-tabular text-white focus:outline-none"
                     />
-                    <span className="text-xs font-semibold text-[#9B8F79] shrink-0">USDT</span>
+                    <span className="text-xs font-semibold text-[#a1a5b4] shrink-0">USDT</span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-4 rounded-xl bg-white/[0.03] p-4">
                   <div>
-                    <div className="text-xs text-[#9B8F79]">30-day payout</div>
-                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-[#3FE397] mt-0.5">
+                    <div className="text-xs text-[#a1a5b4]">30-day payout</div>
+                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-[#10b981] mt-0.5">
                       +${formatUsd(stakingPreview.monthlyPayout)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-[#9B8F79]">Total yield</div>
+                    <div className="text-xs text-[#a1a5b4]">Total yield</div>
                     <div className="text-sm sm:text-base font-bold font-mono-tabular text-white mt-0.5">
                       +${formatUsd(stakingPreview.totalYield)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-[#9B8F79]">Maturity total</div>
+                    <div className="text-xs text-[#a1a5b4]">Maturity total</div>
                     <div className="text-sm sm:text-base font-bold font-mono-tabular text-[#F5C242] mt-0.5">
                       ${formatUsd(stakingPreview.totalReturn)}
                     </div>
@@ -1318,7 +1318,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.1]">
                   Multi-layer verification around every transfer
                 </h2>
-                <p className="text-sm lg:text-base text-[#9B8F79] leading-relaxed">
+                <p className="text-sm lg:text-base text-[#a1a5b4] leading-relaxed">
                   Every withdrawal, payout channel modification, and session action is guarded by cryptographic
                   authentication and clear audit logs.
                 </p>
@@ -1363,10 +1363,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-mono-tabular font-semibold text-[#F5C242]">{item.step}</span>
-                      <Lock className="w-4 h-4 text-[#9B8F79]" />
+                      <Lock className="w-4 h-4 text-[#a1a5b4]" />
                     </div>
                     <h3 className="text-sm font-bold text-white">{item.title}</h3>
-                    <p className="text-xs text-[#9B8F79] leading-relaxed">{item.desc}</p>
+                    <p className="text-xs text-[#a1a5b4] leading-relaxed">{item.desc}</p>
                   </div>
                 ))}
               </div>
@@ -1398,20 +1398,20 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               <div className="lg:col-span-7 flex flex-col justify-between gap-6">
                 <div className="space-y-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9B8F79]">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#a1a5b4]">
                     Android APK{apkVersionLabel} <span aria-hidden="true">·</span> Installable web app
                   </div>
                   <h2 className="text-3xl sm:text-4xl font-bold text-white leading-[1.1]">
                     Trade across desktop &amp; mobile without friction
                   </h2>
-                  <p className="text-sm lg:text-base text-[#9B8F79] leading-relaxed max-w-xl">
+                  <p className="text-sm lg:text-base text-[#a1a5b4] leading-relaxed max-w-xl">
                     Manage spot orders, live P2P trade chats, Fixed Plan vaults, and support tickets from anywhere
                     with synced 2FA protection.
                   </p>
                 </div>
 
                 {installFeedback && (
-                  <div className="bg-[#3FE397]/10 text-[#3FE397] text-xs px-3.5 py-2.5 rounded-xl inline-flex items-center gap-2">
+                  <div className="bg-[#10b981]/10 text-[#10b981] text-xs px-3.5 py-2.5 rounded-xl inline-flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>{installFeedback}</span>
                   </div>
@@ -1445,7 +1445,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-white leading-[1.1]">
                     Frequently asked questions
                   </h2>
-                  <p className="mt-2 text-sm text-[#9B8F79]">
+                  <p className="mt-2 text-sm text-[#a1a5b4]">
                     Key operational details across custody, P2P escrow, fixed-APR vaults, and security.
                   </p>
                 </div>
@@ -1463,13 +1463,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                         >
                           <span className="text-sm font-semibold text-white">{item.q}</span>
                           <ChevronDown
-                            className={`w-4 h-4 text-[#9B8F79] shrink-0 transition-transform duration-200 ${
+                            className={`w-4 h-4 text-[#a1a5b4] shrink-0 transition-transform duration-200 ${
                               isOpen ? 'rotate-180 text-[#F5C242]' : ''
                             }`}
                           />
                         </button>
                         {isOpen && (
-                          <div className="pb-5 text-xs sm:text-sm text-[#9B8F79] leading-relaxed">
+                          <div className="pb-5 text-xs sm:text-sm text-[#a1a5b4] leading-relaxed">
                             {item.a}
                           </div>
                         )}
@@ -1482,26 +1482,26 @@ export const HomePage: React.FC<HomePageProps> = ({
               {/* Right 5 Cols: Inquiry Desk */}
               <div className="lg:col-span-5 lg:pl-14 lg:border-l border-white/[0.08]">
                 <div className="mb-5">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9B8F79]">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#a1a5b4]">
                     Support desk
                   </div>
                   <h2 className="mt-2 text-2xl font-bold text-white">Talk to the exchange desk</h2>
-                  <p className="mt-1.5 text-xs text-[#9B8F79] leading-relaxed">
+                  <p className="mt-1.5 text-xs text-[#a1a5b4] leading-relaxed">
                     Have questions before creating an account? Send an inquiry or sign in for live 24/7
                     ticket chat.
                   </p>
                 </div>
 
                 {contactSent ? (
-                  <div className="rounded-2xl bg-[#3FE397]/[0.08] p-6 text-center space-y-3">
-                    <CheckCircle2 className="w-7 h-7 text-[#3FE397] mx-auto" />
+                  <div className="rounded-2xl bg-[#10b981]/[0.08] p-6 text-center space-y-3">
+                    <CheckCircle2 className="w-7 h-7 text-[#10b981] mx-auto" />
                     <div className="text-sm font-semibold text-white">Inquiry received</div>
                     {contactRefId && (
-                      <div className="inline-block px-2.5 py-1 rounded-md bg-white/[0.05] text-xs font-mono-tabular text-[#E2E2EA]">
+                      <div className="inline-block px-2.5 py-1 rounded-md bg-white/[0.05] text-xs font-mono-tabular text-[#f4f5f7]">
                         Ref: {contactRefId}
                       </div>
                     )}
-                    <p className="text-xs text-[#9B8F79]">
+                    <p className="text-xs text-[#a1a5b4]">
                       Our exchange administrators have received your message. For live ticket chat, sign in anytime.
                     </p>
                     <div className="flex items-center justify-center gap-2.5 pt-1">
@@ -1512,7 +1512,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           setContactRefId(null);
                           setContactError(null);
                         }}
-                        className="px-4 py-2 text-xs font-semibold text-[#D3C5AC] hover:text-white bg-white/[0.05] rounded-full cursor-pointer"
+                        className="px-4 py-2 text-xs font-semibold text-[#f4f5f7] hover:text-white bg-white/[0.05] rounded-full cursor-pointer"
                       >
                         Send another
                       </button>
@@ -1539,7 +1539,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onChange={(e) => setContactForm((p) => ({ ...p, firstName: e.target.value }))}
                         placeholder="First Name"
                         required
-                        className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
+                        className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#a1a5b4] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
                       />
                       <input
                         type="text"
@@ -1547,7 +1547,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onChange={(e) => setContactForm((p) => ({ ...p, lastName: e.target.value }))}
                         placeholder="Last Name"
                         required
-                        className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
+                        className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#a1a5b4] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
                       />
                     </div>
                     <input
@@ -1556,7 +1556,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       onChange={(e) => setContactForm((p) => ({ ...p, email: e.target.value }))}
                       placeholder="Email Address"
                       required
-                      className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
+                      className="w-full h-10 px-3.5 text-xs bg-white/[0.04] text-white placeholder-[#a1a5b4] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60"
                     />
                     <textarea
                       rows={4}
@@ -1565,7 +1565,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       placeholder="How can our exchange desk help?"
                       required
                       minLength={5}
-                      className="w-full p-3.5 text-xs bg-white/[0.04] text-white placeholder-[#9B8F79] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60 resize-none"
+                      className="w-full p-3.5 text-xs bg-white/[0.04] text-white placeholder-[#a1a5b4] border-0 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5C242]/60 resize-none"
                     />
                     <button
                       type="submit"
@@ -1592,7 +1592,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-5 space-y-3">
             <NepefyLogo size="sm" darkMode />
-            <p className="text-xs sm:text-sm text-[#9B8F79] leading-relaxed max-w-sm">
+            <p className="text-xs sm:text-sm text-[#a1a5b4] leading-relaxed max-w-sm">
               Global digital asset exchange supporting live USDT spot markets, {SUPPORTED_FIAT_CODES.length}-currency
               P2P escrow, fixed-APR Fixed Plan vaults, and principal-safe Token Launches.
             </p>
@@ -1600,7 +1600,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <div className="md:col-span-3 space-y-3">
             <h3 className="text-sm font-semibold text-white">Exchange</h3>
-            <ul className="space-y-2 text-xs sm:text-sm text-[#9B8F79]">
+            <ul className="space-y-2 text-xs sm:text-sm text-[#a1a5b4]">
               <li>
                 <a href="#markets" className="hover:text-[#F5C242] transition-colors">
                   Live Markets
@@ -1636,7 +1636,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <div className="md:col-span-4 space-y-3">
             <h3 className="text-sm font-semibold text-white">Legal &amp; Compliance</h3>
-            <div className="flex flex-col items-start gap-2 text-xs sm:text-sm text-[#9B8F79]">
+            <div className="flex flex-col items-start gap-2 text-xs sm:text-sm text-[#a1a5b4]">
               <button
                 type="button"
                 onClick={() => openLegal('TERMS')}
@@ -1670,16 +1670,16 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         <div className="border-t border-white/[0.06]">
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#9B8F79]">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#a1a5b4]">
             <span>© {new Date().getFullYear()} Nepefy Exchange · All Rights Reserved</span>
             {apkVersion ? (
-              <span className="text-[11px] font-mono-tabular text-[#9B8F79]">
+              <span className="text-[11px] font-mono-tabular text-[#a1a5b4]">
                 Android App v{apkVersion}
               </span>
             ) : null}
             <a
               href="#top"
-              className="inline-flex items-center gap-1.5 text-[#9B8F79] hover:text-[#F5C242] transition-colors"
+              className="inline-flex items-center gap-1.5 text-[#a1a5b4] hover:text-[#F5C242] transition-colors"
             >
               <span>Back to Top</span>
               <ArrowUp className="w-3.5 h-3.5" />
@@ -1696,14 +1696,14 @@ export const HomePage: React.FC<HomePageProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-obsidian-card text-[#E2E2EA] rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl ring-1 ring-white/[0.06]"
+            className="bg-obsidian-card text-[#f4f5f7] rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl ring-1 ring-white/[0.06]"
           >
             <div className="flex items-start justify-between gap-3 border-b border-white/[0.07] pb-3.5">
               <div className="flex items-center gap-2.5">
                 <NepefyMark size={28} darkMode />
                 <div>
                   <h3 className="text-base font-bold text-white">Nepefy Mobile App</h3>
-                  <p className="text-xs text-[#9B8F79]">
+                  <p className="text-xs text-[#a1a5b4]">
                     Android APK{apkVersionLabel} &amp; Mobile Install
                   </p>
                 </div>
@@ -1712,7 +1712,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 type="button"
                 onClick={() => setDownloadModalOpen(false)}
                 aria-label="Close download modal"
-                className="p-1 text-[#9B8F79] hover:text-white rounded-md cursor-pointer"
+                className="p-1 text-[#a1a5b4] hover:text-white rounded-md cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1723,7 +1723,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="text-xs font-semibold text-white">
                   Direct Android Package Ready{apkVersionLabel}
                 </div>
-                <p className="text-xs text-[#9B8F79] leading-relaxed">
+                <p className="text-xs text-[#a1a5b4] leading-relaxed">
                   Download the signed Android APK installer directly to your phone and open it to
                   install Nepefy Exchange.
                 </p>
@@ -1741,7 +1741,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="text-xs font-semibold text-white">
                   Instant Mobile App Install (Recommended)
                 </div>
-                <p className="text-xs text-[#9B8F79] leading-relaxed">
+                <p className="text-xs text-[#a1a5b4] leading-relaxed">
                   {isIOS
                     ? 'On iPhone / iPad Safari: tap Share → "Add to Home Screen" to install Nepefy in full-screen app mode.'
                     : 'On Android Chrome: tap the browser menu (⋮) → "Install app" (or "Add to Home screen") to run Nepefy as a native full-screen mobile app with zero APK sideload warnings.'}
@@ -1774,7 +1774,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 />
                 <div className="text-xs space-y-1">
                   <div className="font-semibold text-white">Scan from Android Phone</div>
-                  <p className="text-[#9B8F79] leading-relaxed">
+                  <p className="text-[#a1a5b4] leading-relaxed">
                     Scan this QR code with your phone camera to open the Nepefy mobile download page directly.
                   </p>
                   {onOpenDownloadPage && (

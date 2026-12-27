@@ -374,7 +374,7 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
     <span
       aria-hidden="true"
       className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
-        checked ? 'border-white bg-white text-[#111319]' : 'border-[#4A4D55] bg-transparent text-transparent'
+        checked ? 'border-white bg-white text-[#030304]' : 'border-[#0a0b0e] bg-transparent text-transparent'
       }`}
     >
       <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
@@ -390,7 +390,7 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
         role="checkbox"
         aria-checked={checked}
         onClick={() => toggleItem(item.value)}
-        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
+        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#030304]"
       >
         {renderCheckbox(checked)}
         <span
@@ -426,7 +426,7 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
       >
         <span className="min-w-0 truncate">{triggerLabel}</span>
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-[#9B8F79] transition-transform ${open ? 'rotate-180 text-[#F0B90B]' : ''}`}
+          className={`h-3.5 w-3.5 shrink-0 text-[#a1a5b4] transition-transform ${open ? 'rotate-180 text-[#ffb732]' : ''}`}
         />
       </button>
 
@@ -442,11 +442,11 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
           <div
             role="dialog"
             aria-label="Payment methods"
-            className={`fixed left-3 right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[95] flex max-h-[65dvh] w-auto flex-col overflow-hidden rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3 shadow-2xl lg:absolute lg:bottom-auto lg:top-full lg:z-50 lg:mt-2 lg:max-h-none lg:w-[min(20rem,calc(100vw-2rem))] ${
+            className={`fixed left-3 right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[95] flex max-h-[65dvh] w-auto flex-col overflow-hidden rounded-2xl border border-[#16181f] bg-[#000000] p-3 shadow-2xl lg:absolute lg:bottom-auto lg:top-full lg:z-50 lg:mt-2 lg:max-h-none lg:w-[min(20rem,calc(100vw-2rem))] ${
               align === 'right' ? 'lg:right-0' : 'lg:left-0'
             }`}
           >
-          <div className="flex h-11 shrink-0 items-center gap-2.5 rounded-xl border border-[#262626] bg-[#171717] px-3">
+          <div className="flex h-11 shrink-0 items-center gap-2.5 rounded-xl border border-[#16181f] bg-[#030304] px-3">
             <Search className="h-4 w-4 shrink-0 text-on-surface-variant" />
             <input
               ref={searchInputRef}
@@ -469,21 +469,21 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
             )}
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto pr-1 lg:max-h-[340px] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#262626] [&::-webkit-scrollbar-track]:bg-transparent">
+          <div className="min-h-0 flex-1 overflow-y-auto pr-1 lg:max-h-[340px] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#030304] [&::-webkit-scrollbar-track]:bg-transparent">
             {showAllRow && (
               <button
                 type="button"
                 role="checkbox"
                 aria-checked={value.length === 0}
                 onClick={() => onChange([])}
-                className="mt-2 flex min-h-[44px] w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
+                className="mt-2 flex min-h-[44px] w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#030304]"
               >
                 {renderCheckbox(value.length === 0)}
                 <span className="text-[15px] font-semibold leading-[20px] text-on-surface">All payment methods</span>
               </button>
             )}
 
-            <div className="mx-2 my-2 border-t border-[#262626]" aria-hidden="true" />
+            <div className="mx-2 my-2 border-t border-[#16181f]" aria-hidden="true" />
 
             {filteredItems.length === 0 ? (
               <div className="px-3 py-5 text-center text-[13px] leading-[18px] text-on-surface-variant">
@@ -695,7 +695,7 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
         <CurrencyIcon code={value} size="sm" />
         <span className="truncate">{triggerLabel}</span>
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-[#9B8F79] transition-transform ${open ? 'rotate-180 text-[#F0B90B]' : ''}`}
+          className={`h-3.5 w-3.5 shrink-0 text-[#a1a5b4] transition-transform ${open ? 'rotate-180 text-[#ffb732]' : ''}`}
         />
       </button>
 
@@ -704,9 +704,9 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
           role="listbox"
           aria-label="Currencies"
           style={menuStyle}
-          className="z-50 rounded-2xl border border-[#262626] bg-[#0d0d0d] p-3 shadow-2xl"
+          className="z-50 rounded-2xl border border-[#16181f] bg-[#000000] p-3 shadow-2xl"
         >
-          <div className="flex h-11 items-center gap-2.5 rounded-xl border border-[#262626] bg-[#171717] px-3">
+          <div className="flex h-11 items-center gap-2.5 rounded-xl border border-[#16181f] bg-[#030304] px-3">
             <Search className="h-4 w-4 shrink-0 text-on-surface-variant" />
             <input
               ref={searchInputRef}
@@ -729,7 +729,7 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
             )}
           </div>
 
-          <div className="mt-2 max-h-[320px] overflow-y-auto pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#262626] [&::-webkit-scrollbar-track]:bg-transparent">
+          <div className="mt-2 max-h-[320px] overflow-y-auto pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#030304] [&::-webkit-scrollbar-track]:bg-transparent">
             {filteredItems.length === 0 ? (
               <div className="px-3 py-5 text-center text-[13px] leading-[18px] text-on-surface-variant">
                 No currencies found.
@@ -748,7 +748,7 @@ const MarketCurrencySelect: React.FC<MarketCurrencySelectProps> = ({
                       onChange(item.code);
                       setOpen(false);
                     }}
-                    className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#171717]"
+                    className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#030304]"
                   >
                     <CurrencyIcon code={item.code} size="md" />
                     <span className="min-w-0 flex-1 truncate">
@@ -1642,7 +1642,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 onClick={() => setTradeIntent('BUY')}
                 className={`h-11 rounded-full px-5 text-[13px] leading-[18px] font-semibold transition-all active:scale-[0.98] ${
                   tradeIntent === 'BUY'
-                    ? 'bg-[#00C77E] text-white shadow-sm'
+                    ? 'bg-[#10b981] text-white shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -1653,7 +1653,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 onClick={() => setTradeIntent('SELL')}
                 className={`h-11 rounded-full px-5 text-[13px] leading-[18px] font-semibold transition-all active:scale-[0.98] ${
                   tradeIntent === 'SELL'
-                    ? 'bg-[#FF3B3B] text-white shadow-sm'
+                    ? 'bg-[#ff6b6b] text-white shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -1836,16 +1836,16 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="lg:hidden flex items-center justify-between border-b border-[#262626] pb-2">
+        <div className="lg:hidden flex items-center justify-between border-b border-[#16181f] pb-2">
           <button
             type="button"
             onClick={() => setActiveSection('MARKET')}
-            className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-[#D3C5AC]"
+            className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-[#f4f5f7]"
           >
             <ArrowLeft className="h-4 w-4" />
             P2P Trading
           </button>
-          <span className="text-sm font-semibold text-[#E2E2EA]">
+          <span className="text-sm font-semibold text-[#f4f5f7]">
             {activeSection === 'ORDERS'
               ? 'Orders'
               : activeSection === 'USER_CENTER'
@@ -1869,7 +1869,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
         <div
           className={`mx-4 lg:mx-0 border text-xs px-4 py-3 rounded-lg flex items-center justify-between gap-3 ${
             notice.type === 'ok'
-              ? 'border-[#3FE397]/30 bg-[#3FE397]/12 text-[#3FE397]'
+              ? 'border-[#10b981]/30 bg-[#10b981]/12 text-[#10b981]'
               : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/12 text-[#ff3b3b]'
           }`}
         >
@@ -1884,14 +1884,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       {showPostOffer && (
         <form
           onSubmit={handleCreateOffer}
-          className="mx-4 lg:mx-0 border border-[#262626] rounded-lg bg-[#0a0a0a] p-4 sm:p-5 space-y-4"
+          className="mx-4 lg:mx-0 border border-[#16181f] rounded-lg bg-[#000000] p-4 sm:p-5 space-y-4"
         >
-          <div className="flex items-center justify-between border-b border-[#262626] pb-3">
+          <div className="flex items-center justify-between border-b border-[#16181f] pb-3">
             <div>
-              <h2 className="text-base font-semibold text-[#E2E2EA]">
+              <h2 className="text-base font-semibold text-[#f4f5f7]">
                 {editingOfferId ? 'Edit P2P Offer' : 'Post New P2P Offer'}
               </h2>
-              <p className="text-xs text-[#9B8F79]">
+              <p className="text-xs text-[#a1a5b4]">
                 {editingOfferId ? (
                   'Update your live Buy or Sell USDT advertisement · Total Available is synced automatically from your wallet balance'
                 ) : (
@@ -1902,7 +1902,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             <button
               type="button"
               onClick={cancelOfferForm}
-              className="text-xs font-medium text-[#9B8F79] hover:text-[#E2E2EA] whitespace-nowrap"
+              className="text-xs font-medium text-[#a1a5b4] hover:text-[#f4f5f7] whitespace-nowrap"
             >
               Cancel
             </button>
@@ -1910,7 +1910,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
           <div className="grid grid-cols-2 gap-x-3 gap-y-3 xl:grid-cols-3">
             <div>
-              <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Offer Side</label>
+              <label className="block text-xs font-medium text-[#f4f5f7] mb-1">Offer Side</label>
               <SelectDropdown
                 value={offerSide}
                 onChange={(val) => setOfferSide(val)}
@@ -1918,11 +1918,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   { value: 'SELL' as const, label: 'SELL USDT (Advertiser sells)' },
                   { value: 'BUY' as const, label: 'BUY USDT (Advertiser buys)' },
                 ]}
-                buttonClassName="w-full h-9 px-3 text-xs bg-[#171717] border border-[#262626] rounded-lg hover:border-[#4A4D55] text-[#E2E2EA]"
+                buttonClassName="w-full h-9 px-3 text-xs bg-[#030304] border border-[#16181f] rounded-lg hover:border-[#0a0b0e] text-[#f4f5f7]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Fiat Currency</label>
+              <label className="block text-xs font-medium text-[#f4f5f7] mb-1">Fiat Currency</label>
               <SelectDropdown
                 value={offerCurrency}
                 onChange={(val) => {
@@ -1935,12 +1935,12 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 searchPlaceholder="Search currency or country..."
                 align="right"
                 wideMenu
-                buttonClassName="w-full h-9 px-3 text-xs bg-[#171717] border border-[#262626] rounded-lg hover:border-[#4A4D55] text-[#E2E2EA]"
+                buttonClassName="w-full h-9 px-3 text-xs bg-[#030304] border border-[#16181f] rounded-lg hover:border-[#0a0b0e] text-[#f4f5f7]"
                 menuClassName="max-h-64 overflow-y-auto"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#D3C5AC] mb-1">
+              <label className="block text-xs font-medium text-[#f4f5f7] mb-1">
                 Rate ({offerCurrency} per USDT)
               </label>
               <input
@@ -1948,46 +1948,46 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 step="0.001"
                 value={offerRate}
                 onChange={(e) => setOfferRate(e.target.value)}
-                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#030304] border border-[#16181f] text-[#f4f5f7] rounded-lg focus:outline-none focus:border-[#ffb732]"
               />
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-medium text-[#D3C5AC]">Total Available (USDT)</label>
-                <span className="text-[10px] font-semibold text-[#3FE397]">Wallet Balance</span>
+                <label className="block text-xs font-medium text-[#f4f5f7]">Total Available (USDT)</label>
+                <span className="text-[10px] font-semibold text-[#10b981]">Wallet Balance</span>
               </div>
               <input
                 type="number"
                 readOnly
                 value={editingOfferId ? offerTotal : walletAvailableUsdt}
                 aria-label="Total Available (USDT) synced from wallet balance"
-                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#0f0f0f] border border-[#262626] text-[#E2E2EA] rounded-lg cursor-not-allowed opacity-90 focus:outline-none"
+                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#000000] border border-[#16181f] text-[#f4f5f7] rounded-lg cursor-not-allowed opacity-90 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Min Limit (USDT)</label>
+              <label className="block text-xs font-medium text-[#f4f5f7] mb-1">Min Limit (USDT)</label>
               <input
                 type="number"
                 min="1"
                 value={offerMin}
                 onChange={(e) => setOfferMin(e.target.value)}
-                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                className="w-full h-9 px-3 text-xs font-mono-tabular bg-[#030304] border border-[#16181f] text-[#f4f5f7] rounded-lg focus:outline-none focus:border-[#ffb732]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#D3C5AC] mb-1">Payment Window</label>
+              <label className="block text-xs font-medium text-[#f4f5f7] mb-1">Payment Window</label>
               <SelectDropdown
                 value={offerWindowMin}
                 onChange={(val) => setOfferWindowMin(val)}
                 options={WINDOW_OPTIONS}
-                buttonClassName="w-full h-9 px-3 text-xs bg-[#171717] border border-[#262626] rounded-lg hover:border-[#4A4D55] text-[#E2E2EA]"
+                buttonClassName="w-full h-9 px-3 text-xs bg-[#030304] border border-[#16181f] rounded-lg hover:border-[#0a0b0e] text-[#f4f5f7]"
               />
             </div>
 
             <div className="col-span-2 xl:col-span-1">
               <div className="flex items-center justify-between gap-2 mb-1">
-                <label className="block text-xs font-medium text-[#D3C5AC]">Payment Methods</label>
-                <span className="text-[11px] font-semibold text-[#F0B90B] whitespace-nowrap">
+                <label className="block text-xs font-medium text-[#f4f5f7]">Payment Methods</label>
+                <span className="text-[11px] font-semibold text-[#ffb732] whitespace-nowrap">
                   {offerPaymentAccounts.length} selected · add multiple
                 </span>
               </div>
@@ -1997,11 +1997,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   onClick={() => setOfferMethodsOpen((prev) => !prev)}
                   aria-expanded={offerMethodsOpen}
                   aria-haspopup="listbox"
-                  className="w-full h-9 px-3 text-xs bg-[#171717] border border-[#262626] rounded-lg hover:border-[#4A4D55] text-[#E2E2EA] flex items-center justify-between gap-2 transition-colors"
+                  className="w-full h-9 px-3 text-xs bg-[#030304] border border-[#16181f] rounded-lg hover:border-[#0a0b0e] text-[#f4f5f7] flex items-center justify-between gap-2 transition-colors"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     {offerPaymentAccounts.length === 0 ? (
-                      <span className="text-[#9B8F79]">Select payment methods</span>
+                      <span className="text-[#a1a5b4]">Select payment methods</span>
                     ) : (
                       <>
                         <span className="flex items-center gap-1 shrink-0">
@@ -2019,14 +2019,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     )}
                   </span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#9B8F79] shrink-0 transition-transform ${
-                      offerMethodsOpen ? 'rotate-180 text-[#F0B90B]' : ''
+                    className={`w-3.5 h-3.5 text-[#a1a5b4] shrink-0 transition-transform ${
+                      offerMethodsOpen ? 'rotate-180 text-[#ffb732]' : ''
                     }`}
                   />
                 </button>
 
                 {offerMethodsOpen && (
-                  <div className="absolute left-0 top-full mt-1.5 w-full bg-[#0a0a0a] border border-[#262626] rounded-lg shadow-2xl z-50 overflow-hidden">
+                  <div className="absolute left-0 top-full mt-1.5 w-full bg-[#000000] border border-[#16181f] rounded-lg shadow-2xl z-50 overflow-hidden">
                     <div className="py-1 max-h-64 overflow-y-auto" role="listbox" aria-multiselectable="true">
                       {AVAILABLE_PAYMENT_METHODS.map((method) => {
                         const selected = offerMethods.includes(method);
@@ -2038,14 +2038,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             role="option"
                             aria-selected={selected}
                             onClick={() => toggleOfferMethod(method)}
-                            className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#171717]"
+                            className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#030304]"
                           >
                             <span
                               aria-hidden="true"
                               className={`flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
                                 selected
-                                  ? 'border-[#F0B90B] bg-[#F0B90B] text-[#000000]'
-                                  : 'border-[#4A4D55] bg-transparent text-transparent'
+                                  ? 'border-[#ffb732] bg-[#ffb732] text-[#000000]'
+                                  : 'border-[#0a0b0e] bg-transparent text-transparent'
                               }`}
                             >
                               <Check className="h-3 w-3" strokeWidth={3.5} />
@@ -2057,7 +2057,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             />
                             <span
                               className={`flex-1 truncate font-medium ${
-                                selected ? 'text-[#F0B90B]' : 'text-[#E2E2EA]'
+                                selected ? 'text-[#ffb732]' : 'text-[#f4f5f7]'
                               }`}
                             >
                               {method}
@@ -2073,10 +2073,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
             <div className="col-span-2 xl:col-span-2">
               <div className="flex items-center justify-between gap-2 mb-1">
-                <label className="block text-xs font-medium text-[#D3C5AC]">Settlement Terms</label>
+                <label className="block text-xs font-medium text-[#f4f5f7]">Settlement Terms</label>
                 <span
                   className={`text-[11px] font-mono-tabular ${
-                    offerTermsWordCount >= OFFER_TERMS_MAX_WORDS ? 'text-[#F0B90B] font-semibold' : 'text-[#9B8F79]'
+                    offerTermsWordCount >= OFFER_TERMS_MAX_WORDS ? 'text-[#ffb732] font-semibold' : 'text-[#a1a5b4]'
                   }`}
                 >
                   {offerTermsWordCount} / {OFFER_TERMS_MAX_WORDS} words
@@ -2090,7 +2090,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   setOfferTerms(limitOfferTermsWords(e.target.value, OFFER_TERMS_MAX_WORDS))
                 }
                 placeholder="Write your settlement terms and conditions (up to 1000 words)..."
-                className="w-full min-h-[80px] px-3 py-2 text-xs leading-relaxed bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B] resize-none overflow-hidden"
+                className="w-full min-h-[80px] px-3 py-2 text-xs leading-relaxed bg-[#030304] border border-[#16181f] text-[#f4f5f7] placeholder-[#a1a5b4] rounded-lg focus:outline-none focus:border-[#ffb732] resize-none overflow-hidden"
               />
             </div>
 
@@ -2102,10 +2102,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   return (
                     <div
                       key={account.method}
-                      className="rounded-lg border border-[#262626] bg-[#0d0d0d] p-2.5 space-y-2"
+                      className="rounded-lg border border-[#16181f] bg-[#000000] p-2.5 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E2E2EA]">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f4f5f7]">
                           <span
                             className="w-[3px] h-3 rounded-full shrink-0"
                             style={{ backgroundColor: dotColor }}
@@ -2117,14 +2117,14 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                           type="button"
                           onClick={() => toggleOfferMethod(account.method)}
                           aria-label={`Remove ${account.method}`}
-                          className="p-1 -mr-1 text-[#9B8F79] hover:text-[#ff3b3b] rounded transition-colors"
+                          className="p-1 -mr-1 text-[#a1a5b4] hover:text-[#ff3b3b] rounded transition-colors"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
+                          <label className="block text-[11px] font-medium text-[#a1a5b4] mb-1">
                             Account Type
                           </label>
                           <SelectDropdown
@@ -2136,12 +2136,12 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               value: opt.value,
                               label: opt.label,
                             }))}
-                            buttonClassName="w-full h-8 px-2.5 text-xs bg-[#171717] border border-[#262626] rounded-lg hover:border-[#4A4D55] text-[#E2E2EA]"
+                            buttonClassName="w-full h-8 px-2.5 text-xs bg-[#030304] border border-[#16181f] rounded-lg hover:border-[#0a0b0e] text-[#f4f5f7]"
                             menuClassName="w-full"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
+                          <label className="block text-[11px] font-medium text-[#a1a5b4] mb-1">
                             {meta.numberTitle}
                           </label>
                           <input
@@ -2152,12 +2152,12 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               updateOfferPaymentAccount(account.method, { account_number: e.target.value })
                             }
                             placeholder={meta.numberPlaceholder}
-                            className="w-full h-8 px-2.5 text-xs font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                            className="w-full h-8 px-2.5 text-xs font-mono-tabular bg-[#030304] border border-[#16181f] text-[#f4f5f7] placeholder-[#a1a5b4] rounded-lg focus:outline-none focus:border-[#ffb732]"
                           />
                         </div>
                         {meta.showDetails && (
                           <div className="sm:col-span-2">
-                            <label className="block text-[11px] font-medium text-[#9B8F79] mb-1">
+                            <label className="block text-[11px] font-medium text-[#a1a5b4] mb-1">
                               {meta.detailsTitle}
                             </label>
                             <input
@@ -2168,7 +2168,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                                 updateOfferPaymentAccount(account.method, { extra_details: e.target.value })
                               }
                               placeholder={meta.detailsPlaceholder}
-                              className="w-full h-8 px-2.5 text-xs bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                              className="w-full h-8 px-2.5 text-xs bg-[#030304] border border-[#16181f] text-[#f4f5f7] placeholder-[#a1a5b4] rounded-lg focus:outline-none focus:border-[#ffb732]"
                             />
                           </div>
                         )}
@@ -2180,9 +2180,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             )}
 
             <div className="col-span-2 xl:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
-              <span className="text-xs text-[#9B8F79]">
+              <span className="text-xs text-[#a1a5b4]">
                 Selected channels:{' '}
-                <strong className="text-[#E2E2EA]">
+                <strong className="text-[#f4f5f7]">
                   {offerPaymentAccounts
                     .map((account) =>
                       account.account_number.trim()
@@ -2195,7 +2195,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               <button
                 type="submit"
                 disabled={postingOffer}
-                className="px-6 h-9 bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-xs font-bold rounded-lg transition-colors whitespace-nowrap"
+                className="px-6 h-9 bg-[#ffb732] hover:bg-[#ffb732] disabled:opacity-60 text-[#000000] text-xs font-bold rounded-lg transition-colors whitespace-nowrap"
               >
                 {postingOffer ? (
                   <LoadingBars />
@@ -2214,7 +2214,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       <div
         className={`${
           activeSection === 'MARKET' ? 'hidden' : 'flex'
-        } min-w-0 items-center justify-between gap-3 border-b border-[#262626]`}
+        } min-w-0 items-center justify-between gap-3 border-b border-[#16181f]`}
       >
         <div className="flex min-w-0 items-center gap-5 overflow-x-auto">
           <button
@@ -2222,8 +2222,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             onClick={() => setActiveSection('MARKET')}
             className={`min-h-[40px] px-1 pb-2 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
               activeSection === 'MARKET'
-                ? 'border-[#F0B90B] text-[#E2E2EA]'
-                : 'border-transparent text-[#9B8F79] hover:text-[#E2E2EA]'
+                ? 'border-[#ffb732] text-[#f4f5f7]'
+                : 'border-transparent text-[#a1a5b4] hover:text-[#f4f5f7]'
             }`}
           >
             P2P Trading
@@ -2231,7 +2231,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
         </div>
 
         {/* Right Utility Nav: P2P Help Center v · Orders · User Center · More v */}
-        <div className="flex shrink-0 flex-nowrap items-center gap-3 pb-2 text-xs font-medium text-[#D3C5AC] sm:gap-5 sm:text-sm">
+        <div className="flex shrink-0 flex-nowrap items-center gap-3 pb-2 text-xs font-medium text-[#f4f5f7] sm:gap-5 sm:text-sm">
           {/* P2P Help Center Dropdown */}
           <div className="relative" ref={helpMenuRef}>
             <button
@@ -2246,19 +2246,19 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 activeSection === 'HELP_USER_GUIDE' ||
                 activeSection === 'HELP_ESCROW_RULES' ||
                 activeSection === 'HELP_APPEALS_SUPPORT'
-                  ? 'text-[#F0B90B] font-semibold'
-                  : 'text-[#D3C5AC] hover:text-[#E2E2EA]'
+                  ? 'text-[#ffb732] font-semibold'
+                  : 'text-[#f4f5f7] hover:text-[#f4f5f7]'
               }`}
             >
-              <HelpCircle className="w-4 h-4 text-[#9B8F79] shrink-0" />
+              <HelpCircle className="w-4 h-4 text-[#a1a5b4] shrink-0" />
               <span className="hidden sm:inline">P2P Help Center</span>
               <ChevronDown
-                className={`hidden h-3.5 w-3.5 text-[#9B8F79] transition-transform sm:block ${helpMenuOpen ? 'rotate-180' : ''}`}
+                className={`hidden h-3.5 w-3.5 text-[#a1a5b4] transition-transform sm:block ${helpMenuOpen ? 'rotate-180' : ''}`}
               />
             </button>
 
             {helpMenuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-56 bg-[#171717] border border-[#262626] rounded-xl shadow-xl py-1.5 z-40">
+              <div className="absolute right-0 top-full mt-2 w-56 bg-[#030304] border border-[#16181f] rounded-xl shadow-xl py-1.5 z-40">
                 <button
                   type="button"
                   onClick={() => {
@@ -2267,13 +2267,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   }}
                   className={`w-full px-3.5 py-2 text-left text-xs flex items-center gap-2 transition-colors ${
                     activeSection === 'HELP_USER_GUIDE'
-                      ? 'bg-[#F0B90B]/12 text-[#F0B90B] font-semibold'
-                      : 'text-[#D3C5AC] hover:bg-[#262626] hover:text-[#E2E2EA]'
+                      ? 'bg-[#ffb732]/12 text-[#ffb732] font-semibold'
+                      : 'text-[#f4f5f7] hover:bg-[#030304] hover:text-[#f4f5f7]'
                   }`}
                 >
                   <BookOpen
                     className={`w-3.5 h-3.5 ${
-                      activeSection === 'HELP_USER_GUIDE' ? 'text-[#F0B90B]' : 'text-[#9B8F79]'
+                      activeSection === 'HELP_USER_GUIDE' ? 'text-[#ffb732]' : 'text-[#a1a5b4]'
                     }`}
                   />
                   <span>Beginner&apos;s P2P User Guide</span>
@@ -2286,13 +2286,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   }}
                   className={`w-full px-3.5 py-2 text-left text-xs flex items-center gap-2 transition-colors ${
                     activeSection === 'HELP_ESCROW_RULES'
-                      ? 'bg-[#F0B90B]/12 text-[#F0B90B] font-semibold'
-                      : 'text-[#D3C5AC] hover:bg-[#262626] hover:text-[#E2E2EA]'
+                      ? 'bg-[#ffb732]/12 text-[#ffb732] font-semibold'
+                      : 'text-[#f4f5f7] hover:bg-[#030304] hover:text-[#f4f5f7]'
                   }`}
                 >
                   <ShieldCheck
                     className={`w-3.5 h-3.5 ${
-                      activeSection === 'HELP_ESCROW_RULES' ? 'text-[#F0B90B]' : 'text-[#9B8F79]'
+                      activeSection === 'HELP_ESCROW_RULES' ? 'text-[#ffb732]' : 'text-[#a1a5b4]'
                     }`}
                   />
                   <span>Escrow Protection Rules</span>
@@ -2305,13 +2305,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   }}
                   className={`w-full px-3.5 py-2 text-left text-xs flex items-center gap-2 transition-colors ${
                     activeSection === 'HELP_APPEALS_SUPPORT'
-                      ? 'bg-[#F0B90B]/12 text-[#F0B90B] font-semibold'
-                      : 'text-[#D3C5AC] hover:bg-[#262626] hover:text-[#E2E2EA]'
+                      ? 'bg-[#ffb732]/12 text-[#ffb732] font-semibold'
+                      : 'text-[#f4f5f7] hover:bg-[#030304] hover:text-[#f4f5f7]'
                   }`}
                 >
                   <MessageSquare
                     className={`w-3.5 h-3.5 ${
-                      activeSection === 'HELP_APPEALS_SUPPORT' ? 'text-[#F0B90B]' : 'text-[#9B8F79]'
+                      activeSection === 'HELP_APPEALS_SUPPORT' ? 'text-[#ffb732]' : 'text-[#a1a5b4]'
                     }`}
                   />
                   <span>Order Appeals &amp; Support</span>
@@ -2326,13 +2326,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             onClick={() => setActiveSection('ORDERS')}
             aria-label="Orders"
             className={`inline-flex min-h-[40px] items-center gap-1.5 transition-colors whitespace-nowrap ${
-              activeSection === 'ORDERS' ? 'text-[#F0B90B] font-semibold' : 'text-[#D3C5AC] hover:text-[#E2E2EA]'
+              activeSection === 'ORDERS' ? 'text-[#ffb732] font-semibold' : 'text-[#f4f5f7] hover:text-[#f4f5f7]'
             }`}
           >
-            <FileText className="w-4 h-4 text-[#9B8F79] shrink-0" />
+            <FileText className="w-4 h-4 text-[#a1a5b4] shrink-0" />
             <span>Orders</span>
             {activeOrdersCount > 0 && (
-              <span className="font-mono-tabular text-xs font-semibold text-[#F0B90B]">
+              <span className="font-mono-tabular text-xs font-semibold text-[#ffb732]">
                 ({activeOrdersCount})
               </span>
             )}
@@ -2344,10 +2344,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             onClick={() => setActiveSection('USER_CENTER')}
             aria-label="User Center"
             className={`inline-flex min-h-[40px] items-center gap-1.5 transition-colors whitespace-nowrap ${
-              activeSection === 'USER_CENTER' ? 'text-[#F0B90B] font-semibold' : 'text-[#D3C5AC] hover:text-[#E2E2EA]'
+              activeSection === 'USER_CENTER' ? 'text-[#ffb732] font-semibold' : 'text-[#f4f5f7] hover:text-[#f4f5f7]'
             }`}
           >
-            <UserCheck className="w-4 h-4 text-[#9B8F79] shrink-0" />
+            <UserCheck className="w-4 h-4 text-[#a1a5b4] shrink-0" />
             <span className="hidden sm:inline">User Center</span>
           </button>
 
@@ -2361,17 +2361,17 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
               }}
               aria-label="More P2P actions"
               aria-expanded={moreMenuOpen}
-              className="inline-flex min-h-[40px] items-center gap-1.5 text-[#D3C5AC] hover:text-[#E2E2EA] transition-colors whitespace-nowrap"
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-[#f4f5f7] hover:text-[#f4f5f7] transition-colors whitespace-nowrap"
             >
-              <CircleEllipsis className="w-4 h-4 text-[#9B8F79] shrink-0" />
+              <CircleEllipsis className="w-4 h-4 text-[#a1a5b4] shrink-0" />
               <span className="hidden sm:inline">More</span>
               <ChevronDown
-                className={`hidden h-3.5 w-3.5 text-[#9B8F79] transition-transform sm:block ${moreMenuOpen ? 'rotate-180' : ''}`}
+                className={`hidden h-3.5 w-3.5 text-[#a1a5b4] transition-transform sm:block ${moreMenuOpen ? 'rotate-180' : ''}`}
               />
             </button>
 
             {moreMenuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-48 bg-[#171717] border border-[#262626] rounded-xl shadow-xl py-1.5 z-40">
+              <div className="absolute right-0 top-full mt-2 w-48 bg-[#030304] border border-[#16181f] rounded-xl shadow-xl py-1.5 z-40">
                 <button
                   type="button"
                   onClick={() => {
@@ -2381,9 +2381,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     setShowPostOffer(true);
                     setMoreMenuOpen(false);
                   }}
-                  className="w-full px-3.5 py-2 text-left text-xs text-[#D3C5AC] hover:bg-[#262626] hover:text-[#E2E2EA] flex items-center gap-2"
+                  className="w-full px-3.5 py-2 text-left text-xs text-[#f4f5f7] hover:bg-[#030304] hover:text-[#f4f5f7] flex items-center gap-2"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#F0B90B]" />
+                  <Plus className="w-3.5 h-3.5 text-[#ffb732]" />
                   <span>Post New Ad</span>
                 </button>
                 <button
@@ -2392,9 +2392,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     setActiveSection('USER_CENTER');
                     setMoreMenuOpen(false);
                   }}
-                  className="w-full px-3.5 py-2 text-left text-xs text-[#D3C5AC] hover:bg-[#262626] hover:text-[#E2E2EA] flex items-center gap-2"
+                  className="w-full px-3.5 py-2 text-left text-xs text-[#f4f5f7] hover:bg-[#030304] hover:text-[#f4f5f7] flex items-center gap-2"
                 >
-                  <UserCheck className="w-3.5 h-3.5 text-[#9B8F79]" />
+                  <UserCheck className="w-3.5 h-3.5 text-[#a1a5b4]" />
                   <span>My P2P Ads</span>
                 </button>
                 <button
@@ -2403,9 +2403,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     setActiveSection('MARKET');
                     setMoreMenuOpen(false);
                   }}
-                  className="w-full px-3.5 py-2 text-left text-xs text-[#D3C5AC] hover:bg-[#262626] hover:text-[#E2E2EA] flex items-center gap-2"
+                  className="w-full px-3.5 py-2 text-left text-xs text-[#f4f5f7] hover:bg-[#030304] hover:text-[#f4f5f7] flex items-center gap-2"
                 >
-                  <Search className="w-3.5 h-3.5 text-[#9B8F79]" />
+                  <Search className="w-3.5 h-3.5 text-[#a1a5b4]" />
                   <span>Browse Marketplace</span>
                 </button>
               </div>
@@ -2658,8 +2658,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                           <div className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-container/20 text-[11px] font-bold text-primary">
                             {initial}
                             <span
-                              className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#0d0d0d] ${
-                                offer.creator_online ? 'bg-secondary' : 'bg-[#4A4D55]'
+                              className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#000000] ${
+                                offer.creator_online ? 'bg-secondary' : 'bg-[#0a0b0e]'
                               }`}
                               aria-label={offer.creator_online ? 'Online' : 'Offline'}
                               title={offer.creator_online ? 'Online' : 'Offline'}
@@ -2875,8 +2875,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-high text-sm font-semibold text-primary">
                                 {initial}
                                 <span
-                                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0d0d0d] ${
-                                    offer.creator_online ? 'bg-secondary' : 'bg-[#4A4D55]'
+                                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#000000] ${
+                                    offer.creator_online ? 'bg-secondary' : 'bg-[#0a0b0e]'
                                   }`}
                                   aria-label={offer.creator_online ? 'Online' : 'Offline'}
                                   title={offer.creator_online ? 'Online' : 'Offline'}
@@ -3190,11 +3190,11 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       ) : activeSection === 'ORDERS' ? (
         /* MY P2P ESCROW ORDERS TAB */
         <section className="space-y-3">
-          <div className="border border-[#262626] rounded-lg bg-[#0a0a0a] overflow-hidden">
+          <div className="border border-[#16181f] rounded-lg bg-[#000000] overflow-hidden">
             {/* Mobile Escrow Order History (< 768px) */}
             <div className="lg:hidden">
               {/* Status tabs */}
-              <div className="grid grid-cols-4 border-b border-[#262626] bg-[#0a0a0a]">
+              <div className="grid grid-cols-4 border-b border-[#16181f] bg-[#000000]">
                 {([
                   { key: 'ALL', label: 'All' },
                   { key: 'PENDING', label: 'Pending' },
@@ -3208,12 +3208,12 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                       type="button"
                       onClick={() => setOrderStatusFilter(tab.key)}
                       className={`relative inline-flex min-h-[44px] items-center justify-center py-3 text-xs font-semibold transition-colors ${
-                        active ? 'text-[#F0B90B]' : 'text-[#9B8F79] hover:text-[#E2E2EA]'
+                        active ? 'text-[#ffb732]' : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
                       }`}
                     >
                       {tab.label}
                       {active && (
-                        <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-[#F0B90B]" />
+                        <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-[#ffb732]" />
                       )}
                     </button>
                   );
@@ -3224,13 +3224,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 {/* Search + buy/sell filter */}
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Search className="w-4 h-4 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-4 h-4 text-[#a1a5b4] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={orderSearchQuery}
                       onChange={(e) => setOrderSearchQuery(e.target.value)}
                       placeholder="Search Order ID or Merchant..."
-                      className="w-full h-10 pl-9 pr-3 rounded-lg bg-[#171717] border border-[#262626] text-xs text-[#E2E2EA] placeholder:text-[#9B8F79] focus:outline-none focus:border-[#F0B90B]"
+                      className="w-full h-10 pl-9 pr-3 rounded-lg bg-[#030304] border border-[#16181f] text-xs text-[#f4f5f7] placeholder:text-[#a1a5b4] focus:outline-none focus:border-[#ffb732]"
                     />
                   </div>
                   <button
@@ -3238,9 +3238,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                     onClick={() =>
                       setOrderTypeFilter((prev) => (prev === 'ALL' ? 'BUY' : prev === 'BUY' ? 'SELL' : 'ALL'))
                     }
-                    className="h-10 px-3 rounded-lg bg-[#171717] border border-[#262626] text-[#E2E2EA] inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap"
+                    className="h-10 px-3 rounded-lg bg-[#030304] border border-[#16181f] text-[#f4f5f7] inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap"
                   >
-                    <ArrowLeftRight className="w-3.5 h-3.5 text-[#F0B90B]" />
+                    <ArrowLeftRight className="w-3.5 h-3.5 text-[#ffb732]" />
                     <span>
                       {orderTypeFilter === 'ALL' ? 'Buy / Sell' : orderTypeFilter === 'BUY' ? 'Buy only' : 'Sell only'}
                     </span>
@@ -3250,8 +3250,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 {/* Order cards */}
                 {filteredOrders.length === 0 ? (
                   <div className="py-12 px-4 text-center space-y-1">
-                    <p className="text-sm font-semibold text-[#E2E2EA]">No orders found</p>
-                    <p className="text-xs text-[#9B8F79]">
+                    <p className="text-sm font-semibold text-[#f4f5f7]">No orders found</p>
+                    <p className="text-xs text-[#a1a5b4]">
                       Try adjusting your status filter or search query.
                     </p>
                   </div>
@@ -3263,31 +3263,31 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                       const cancelStatus = ord.status === 'CANCELLED' || ord.status === 'RESOLVED_SELLER';
                       const pill =
                         ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER'
-                          ? { label: 'Completed', cls: 'bg-[#3FE397]/15 text-[#3FE397]' }
+                          ? { label: 'Completed', cls: 'bg-[#10b981]/15 text-[#10b981]' }
                           : ord.status === 'PAID'
-                          ? { label: 'Releasing', cls: 'bg-[#F0B90B]/15 text-[#F0B90B]' }
+                          ? { label: 'Releasing', cls: 'bg-[#ffb732]/15 text-[#ffb732]' }
                           : ord.status === 'DISPUTED'
                           ? { label: 'Disputed', cls: 'bg-[#ff3b3b]/15 text-[#ff3b3b]' }
                           : ord.status === 'ESCROW_LOCKED'
-                          ? { label: 'Pending Payment', cls: 'bg-[#F0B90B]/15 text-[#F0B90B]' }
+                          ? { label: 'Pending Payment', cls: 'bg-[#ffb732]/15 text-[#ffb732]' }
                           : { label: 'Cancelled', cls: 'bg-[#ff3b3b]/15 text-[#ff3b3b]' };
                       return (
                         <button
                           key={`mob-ord-${ord.id}`}
                           type="button"
                           onClick={() => setActiveOrderRoom(ord)}
-                          className="w-full text-left bg-[#0d0d0d] border border-[#262626] hover:border-[#333] rounded-xl p-3.5 space-y-2.5 transition-colors"
+                          className="w-full text-left bg-[#000000] border border-[#16181f] hover:border-[#333] rounded-xl p-3.5 space-y-2.5 transition-colors"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5">
                               <span
                                 className={`text-xs font-semibold ${
-                                  amBuyer ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                                  amBuyer ? 'text-[#10b981]' : 'text-[#ff3b3b]'
                                 }`}
                               >
                                 {amBuyer ? 'Buy' : 'Sell'}
                               </span>
-                              <span className="text-sm font-semibold text-[#E2E2EA]">USDT</span>
+                              <span className="text-sm font-semibold text-[#f4f5f7]">USDT</span>
                             </div>
                             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${pill.cls}`}>
                               {pill.label}
@@ -3295,43 +3295,43 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                           </div>
 
                           <div className="flex items-baseline justify-between gap-2">
-                            <span className="text-lg font-bold text-[#E2E2EA] font-mono-tabular">
+                            <span className="text-lg font-bold text-[#f4f5f7] font-mono-tabular">
                               {formatUsd(ord.amount_vusd)} USDT
                             </span>
-                            <span className="text-sm font-semibold text-[#E2E2EA] font-mono-tabular">
+                            <span className="text-sm font-semibold text-[#f4f5f7] font-mono-tabular">
                               {formatFiatAmount(ord.fiat_total, ordCur)}{' '}
-                              <span className="text-[10px] text-[#9B8F79]">{ordCur}</span>
+                              <span className="text-[10px] text-[#a1a5b4]">{ordCur}</span>
                             </span>
                           </div>
 
-                          <div className="pt-2 border-t border-[#1f1f1f] space-y-1.5 text-xs">
+                          <div className="pt-2 border-t border-[#16181f] space-y-1.5 text-xs">
                             {!cancelStatus && (
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-[#9B8F79]">Price</span>
-                                <span className="text-[#E2E2EA] font-mono-tabular">
+                                <span className="text-[#a1a5b4]">Price</span>
+                                <span className="text-[#f4f5f7] font-mono-tabular">
                                   {formatFiatAmount(
                                     Number(ord.fiat_total) / Math.max(Number(ord.amount_vusd), 0.0001),
                                     ordCur,
                                   )}{' '}
-                                  <span className="text-[10px] text-[#9B8F79]">{ordCur}</span>
+                                  <span className="text-[10px] text-[#a1a5b4]">{ordCur}</span>
                                 </span>
                               </div>
                             )}
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[#9B8F79]">Merchant</span>
-                              <span className="inline-flex items-center gap-1 text-[#E2E2EA] font-medium min-w-0">
+                              <span className="text-[#a1a5b4]">Merchant</span>
+                              <span className="inline-flex items-center gap-1 text-[#f4f5f7] font-medium min-w-0">
                                 <span className="truncate">
                                   {amBuyer ? ord.seller_name : ord.buyer_name}
                                 </span>
-                                <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
+                                <ShieldCheck className="w-3.5 h-3.5 text-[#ffb732] shrink-0" />
                               </span>
                             </div>
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[#9B8F79]">
+                              <span className="text-[#a1a5b4]">
                                 {cancelStatus ? 'Reason' : 'Payment'}
                               </span>
                               <span
-                                className={`truncate ${cancelStatus ? 'text-[#ff3b3b]' : 'text-[#E2E2EA]'}`}
+                                className={`truncate ${cancelStatus ? 'text-[#ff3b3b]' : 'text-[#f4f5f7]'}`}
                               >
                                 {cancelStatus
                                   ? ord.admin_resolution_note || ord.dispute_reason || 'Order cancelled'
@@ -3340,9 +3340,9 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#1f1f1f]">
-                            <span className="text-[10px] text-[#9B8F79] font-mono-tabular">#{ord.id}</span>
-                            <span className="text-[10px] text-[#9B8F79]">
+                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#16181f]">
+                            <span className="text-[10px] text-[#a1a5b4] font-mono-tabular">#{ord.id}</span>
+                            <span className="text-[10px] text-[#a1a5b4]">
                               {formatDateTime(ord.created_at)}
                             </span>
                           </div>
@@ -3357,7 +3357,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             <div className="hidden lg:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#262626] text-xs font-medium text-[#9B8F79] bg-[#171717]">
+                <tr className="border-b border-[#16181f] text-xs font-medium text-[#a1a5b4] bg-[#030304]">
                   <th className="py-3 px-4">Order ID</th>
                   <th className="py-3 px-4">Role · Counterparty</th>
                   <th className="py-3 px-4">Method</th>
@@ -3366,10 +3366,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   <th className="py-3 px-4 text-right">Order Room &amp; Chat</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#262626] text-xs">
+              <tbody className="divide-y divide-[#030304] text-xs">
                 {(orders ?? []).length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 px-4 text-center text-[#9B8F79]">
+                    <td colSpan={6} className="py-10 px-4 text-center text-[#a1a5b4]">
                       No active or historical P2P escrow orders yet.
                     </td>
                   </tr>
@@ -3382,17 +3382,17 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                       <tr
                         key={ord.id}
                         onClick={() => setActiveOrderRoom(ord)}
-                        className="hover:bg-[#262626]/60 cursor-pointer transition-colors"
+                        className="hover:bg-[#030304]/60 cursor-pointer transition-colors"
                       >
-                        <td className="py-3.5 px-4 font-mono-tabular text-[#D3C5AC] whitespace-nowrap">
-                          <div className="font-semibold text-[#E2E2EA]">{ord.id}</div>
-                          <div className="text-[#9B8F79]">{formatDateTime(ord.created_at)}</div>
+                        <td className="py-3.5 px-4 font-mono-tabular text-[#f4f5f7] whitespace-nowrap">
+                          <div className="font-semibold text-[#f4f5f7]">{ord.id}</div>
+                          <div className="text-[#a1a5b4]">{formatDateTime(ord.created_at)}</div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-[#E2E2EA]">
+                          <div className="font-semibold text-[#f4f5f7]">
                             {amBuyer ? 'Buying USDT' : 'Selling USDT'}
                           </div>
-                          <div className="text-[#9B8F79]">
+                          <div className="text-[#a1a5b4]">
                             {amBuyer ? ord.seller_name : ord.buyer_name}
                           </div>
                         </td>
@@ -3400,8 +3400,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                           <GatewayLogo gateway={ord.payment_method} size="sm" />
                         </td>
                         <td className="py-3.5 px-4 text-right font-mono-tabular whitespace-nowrap">
-                          <div className="font-semibold text-[#E2E2EA]">{formatUsd(ord.amount_vusd)} USDT</div>
-                          <div className="text-[#9B8F79]">
+                          <div className="font-semibold text-[#f4f5f7]">{formatUsd(ord.amount_vusd)} USDT</div>
+                          <div className="text-[#a1a5b4]">
                             {formatFiatAmount(ord.fiat_total, ord.fiat_currency || 'USD')}{' '}
                             {String(ord.fiat_currency || 'USD').toUpperCase()}
                           </div>
@@ -3411,32 +3411,32 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             <span
                               className={
                                 ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER'
-                                  ? 'text-[#3FE397]'
+                                  ? 'text-[#10b981]'
                                   : ord.status === 'DISPUTED'
                                   ? 'text-[#ff3b3b]'
                                   : ord.status === 'CANCELLED' || ord.status === 'RESOLVED_SELLER'
-                                  ? 'text-[#9B8F79]'
-                                  : 'text-[#F0B90B]'
+                                  ? 'text-[#a1a5b4]'
+                                  : 'text-[#ffb732]'
                               }
                             >
                               {ord.status}
                             </span>
                             {needsRelease && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#3FE397]">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#10b981]">
                                 · <BellRing className="w-3 h-3" /> Release USDT
                               </span>
                             )}
                             {needsPayment && (
-                              <span className="text-xs font-medium text-[#F0B90B]">· Pay Now</span>
+                              <span className="text-xs font-medium text-[#ffb732]">· Pay Now</span>
                             )}
                           </div>
                           {ord.last_message && (
-                            <div className="text-xs text-[#9B8F79] truncate mt-0.5">
+                            <div className="text-xs text-[#a1a5b4] truncate mt-0.5">
                               {ord.last_message}
                             </div>
                           )}
                           {ord.admin_resolution_note && (
-                            <div className="text-xs text-[#D3C5AC] mt-0.5">{ord.admin_resolution_note}</div>
+                            <div className="text-xs text-[#f4f5f7] mt-0.5">{ord.admin_resolution_note}</div>
                           )}
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -3448,10 +3448,10 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             }}
                             className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                               needsRelease
-                                ? 'bg-[#00C77E] hover:bg-[#00A96B] text-white'
+                                ? 'bg-[#10b981] hover:bg-[#10b981] text-white'
                                 : needsPayment
-                                ? 'bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] font-bold'
-                                : 'border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#E2E2EA]'
+                                ? 'bg-[#ffb732] hover:bg-[#ffb732] text-[#000000] font-bold'
+                                : 'border border-[#16181f] bg-[#030304] hover:bg-[#030304] text-[#f4f5f7]'
                             }`}
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
@@ -3489,38 +3489,38 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             return (
               <>
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                  <div className="bg-[#0a0a0a] border border-[#262626] rounded-lg p-3.5">
-                    <div className="text-xs font-medium text-[#9B8F79]">30d / All P2P Orders</div>
-                    <div className="mt-1.5 text-xl font-bold font-mono-tabular text-[#E2E2EA]">
+                  <div className="bg-[#000000] border border-[#16181f] rounded-lg p-3.5">
+                    <div className="text-xs font-medium text-[#a1a5b4]">30d / All P2P Orders</div>
+                    <div className="mt-1.5 text-xl font-bold font-mono-tabular text-[#f4f5f7]">
                       {totalUserOrders}
                     </div>
                   </div>
-                  <div className="bg-[#0a0a0a] border border-[#262626] rounded-lg p-3.5">
-                    <div className="text-xs font-medium text-[#9B8F79]">Completion Rate</div>
-                    <div className="mt-1.5 text-xl font-bold font-mono-tabular text-[#3FE397]">
+                  <div className="bg-[#000000] border border-[#16181f] rounded-lg p-3.5">
+                    <div className="text-xs font-medium text-[#a1a5b4]">Completion Rate</div>
+                    <div className="mt-1.5 text-xl font-bold font-mono-tabular text-[#10b981]">
                       {userCompletionPct}%
                     </div>
                   </div>
-                  <div className="bg-[#0a0a0a] border border-[#262626] rounded-lg p-3.5">
-                    <div className="text-xs font-medium text-[#9B8F79]">My Active P2P Ads</div>
-                    <div className="mt-1.5 text-xl font-bold font-mono-tabular text-[#E2E2EA]">
+                  <div className="bg-[#000000] border border-[#16181f] rounded-lg p-3.5">
+                    <div className="text-xs font-medium text-[#a1a5b4]">My Active P2P Ads</div>
+                    <div className="mt-1.5 text-xl font-bold font-mono-tabular text-[#f4f5f7]">
                       {myOffers.length}
                     </div>
                   </div>
-                  <div className="bg-[#0a0a0a] border border-[#262626] rounded-lg p-3.5">
-                    <div className="text-xs font-medium text-[#9B8F79]">Saved Payment Methods</div>
-                    <div className="mt-1.5 text-xl font-bold font-mono-tabular text-[#E2E2EA]">
+                  <div className="bg-[#000000] border border-[#16181f] rounded-lg p-3.5">
+                    <div className="text-xs font-medium text-[#a1a5b4]">Saved Payment Methods</div>
+                    <div className="mt-1.5 text-xl font-bold font-mono-tabular text-[#f4f5f7]">
                       {savedPaymentMethods.length}
                     </div>
                   </div>
                 </div>
 
                 {/* My Active Ads */}
-                <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] overflow-hidden">
-                  <div className="px-5 py-4 border-b border-[#262626] flex items-center justify-between gap-3">
+                <div className="border border-[#16181f] rounded-xl bg-[#000000] overflow-hidden">
+                  <div className="px-5 py-4 border-b border-[#16181f] flex items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-semibold text-[#E2E2EA]">My Published P2P Ads</h3>
-                      <p className="text-xs text-[#9B8F79]">Manage your live Buy and Sell USDT advertisements</p>
+                      <h3 className="text-sm font-semibold text-[#f4f5f7]">My Published P2P Ads</h3>
+                      <p className="text-xs text-[#a1a5b4]">Manage your live Buy and Sell USDT advertisements</p>
                     </div>
                     <button
                       type="button"
@@ -3530,7 +3530,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         setShowPostOffer(true);
                         setActiveSection('MARKET');
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] rounded-lg transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold bg-[#ffb732] hover:bg-[#ffb732] text-[#000000] rounded-lg transition-colors whitespace-nowrap"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Post New Ad</span>
@@ -3538,7 +3538,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   </div>
 
                   {myOffers.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-[#9B8F79]">
+                    <div className="p-8 text-center text-xs text-[#a1a5b4]">
                       You have no active P2P advertisements. Click &ldquo;Post New Ad&rdquo; to publish one.
                     </div>
                   ) : (
@@ -3680,36 +3680,36 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 </div>
 
                 {/* Saved Payment Methods */}
-                <div className="border border-[#262626] rounded-xl bg-[#0a0a0a] p-5 space-y-3">
+                <div className="border border-[#16181f] rounded-xl bg-[#000000] p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-semibold text-[#E2E2EA]">P2P Payment Accounts</h3>
-                      <p className="text-xs text-[#9B8F79]">
+                      <h3 className="text-sm font-semibold text-[#f4f5f7]">P2P Payment Accounts</h3>
+                      <p className="text-xs text-[#a1a5b4]">
                         Receiving accounts automatically attached to your P2P sell orders
                       </p>
                     </div>
-                    <span className="text-xs font-mono-tabular text-[#F0B90B]">
+                    <span className="text-xs font-mono-tabular text-[#ffb732]">
                       {user.kyc_status === 'VERIFIED' ? 'KYC Verified Merchant' : 'Standard Account'}
                     </span>
                   </div>
 
                   {savedPaymentMethods.length === 0 ? (
-                    <div className="text-xs text-[#9B8F79] py-3">
+                    <div className="text-xs text-[#a1a5b4] py-3">
                       No saved payment methods found. Add bKash, Nagad, Rocket, uPay, or Bank Wire under Profile &amp;
                       Security → Payment Methods.
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                       {savedPaymentMethods.map((pm) => (
-                        <div key={pm.id} className="border border-[#262626] bg-[#0d0d0d] rounded-lg p-3.5 space-y-1.5">
+                        <div key={pm.id} className="border border-[#16181f] bg-[#000000] rounded-lg p-3.5 space-y-1.5">
                           <div className="flex items-center justify-between">
                             <GatewayLogo gateway={pm.method} size="sm" />
                             {pm.is_default === 1 && (
-                              <span className="text-xs font-semibold text-[#F0B90B]">Default</span>
+                              <span className="text-xs font-semibold text-[#ffb732]">Default</span>
                             )}
                           </div>
-                          <div className="text-xs font-semibold text-[#E2E2EA]">{pm.account_label}</div>
-                          <div className="text-xs font-mono-tabular text-[#9B8F79]">{pm.account_number}</div>
+                          <div className="text-xs font-semibold text-[#f4f5f7]">{pm.account_label}</div>
+                          <div className="text-xs font-mono-tabular text-[#a1a5b4]">{pm.account_number}</div>
                         </div>
                       ))}
                     </div>
@@ -3742,23 +3742,23 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0a0a0a] border border-[#262626] rounded-2xl max-w-md w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto shadow-2xl my-auto"
+            className="bg-[#000000] border border-[#16181f] rounded-2xl max-w-md w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto shadow-2xl my-auto"
           >
-            <div className="px-5 py-3.5 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between">
+            <div className="px-5 py-3.5 border-b border-[#16181f] bg-[#000000] flex items-center justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
-                <ShieldCheck className="w-5 h-5 text-[#F0B90B] shrink-0" />
+                <ShieldCheck className="w-5 h-5 text-[#ffb732] shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="text-base font-semibold text-[#E2E2EA] truncate">
+                  <h3 className="text-base font-semibold text-[#f4f5f7] truncate">
                     {selectedOffer.side === 'SELL' ? 'Buy USDT' : 'Sell USDT'}
                   </h3>
-                  <p className="text-xs text-[#9B8F79] truncate">from {selectedOffer.creator_name}</p>
+                  <p className="text-xs text-[#a1a5b4] truncate">from {selectedOffer.creator_name}</p>
                 </div>
               </div>
               <button
                 type="button"
                 disabled={placingOrder}
                 onClick={() => setSelectedOffer(null)}
-                className="p-1 text-[#9B8F79] hover:text-[#E2E2EA] rounded-md"
+                className="p-1 text-[#a1a5b4] hover:text-[#f4f5f7] rounded-md"
                 aria-label="Close order modal"
               >
                 <X className="w-4 h-4" />
@@ -3779,22 +3779,22 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 return (
                   <div className="p-5 space-y-4">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-xs text-[#9B8F79]">Price</span>
-                      <span className="text-xl font-bold font-mono-tabular text-[#E2E2EA]">
+                      <span className="text-xs text-[#a1a5b4]">Price</span>
+                      <span className="text-xl font-bold font-mono-tabular text-[#f4f5f7]">
                         {formatFiatRate(selectedOffer.rate_usd, cur)}{' '}
-                        <span className="text-xs font-medium text-[#9B8F79]">{cur}</span>
+                        <span className="text-xs font-medium text-[#a1a5b4]">{cur}</span>
                       </span>
                     </div>
 
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-medium text-[#D3C5AC]">
+                        <label className="text-xs font-medium text-[#f4f5f7]">
                           {selectedOffer.side === 'SELL' ? 'Amount to Buy (USDT)' : 'Amount to Sell (USDT)'}
                         </label>
                         <button
                           type="button"
                           onClick={() => setTradeAmount(String(allCap))}
-                          className="text-xs font-semibold text-[#F0B90B] hover:underline"
+                          className="text-xs font-semibold text-[#ffb732] hover:underline"
                         >
                           All
                         </button>
@@ -3810,13 +3810,13 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                           value={tradeAmount}
                           onChange={(e) => setTradeAmount(e.target.value)}
                           placeholder={String(effectiveMin)}
-                          className="w-full h-12 pl-3 pr-14 text-base font-mono-tabular bg-[#171717] border border-[#262626] text-[#E2E2EA] placeholder-[#9B8F79] rounded-lg focus:outline-none focus:border-[#F0B90B]"
+                          className="w-full h-12 pl-3 pr-14 text-base font-mono-tabular bg-[#030304] border border-[#16181f] text-[#f4f5f7] placeholder-[#a1a5b4] rounded-lg focus:outline-none focus:border-[#ffb732]"
                         />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#9B8F79]">
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#a1a5b4]">
                           USDT
                         </span>
                       </div>
-                      <p className="mt-1.5 text-[11px] leading-[14px] text-[#9B8F79] font-mono-tabular">
+                      <p className="mt-1.5 text-[11px] leading-[14px] text-[#a1a5b4] font-mono-tabular">
                         Limit {formatUsd(effectiveMin)} USDT · pay within{' '}
                         {Number(selectedOffer.payment_window_min || 15)} min
                       </p>
@@ -3829,7 +3829,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
 
                     {methodCount > 1 && (
                       <div>
-                        <label className="block text-xs font-medium text-[#D3C5AC] mb-1.5">Payment Method</label>
+                        <label className="block text-xs font-medium text-[#f4f5f7] mb-1.5">Payment Method</label>
                         <div className="flex flex-wrap gap-1.5">
                           {parseOfferMethods(selectedOffer.payment_method).map((m) => (
                             <button
@@ -3838,8 +3838,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               onClick={() => setSelectedTradeMethod(m)}
                               className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
                                 selectedTradeMethod === m
-                                  ? 'bg-[#F0B90B]/15 border-[#F0B90B] text-[#F0B90B] font-semibold'
-                                  : 'bg-[#171717] border-[#262626] text-[#D3C5AC] hover:bg-[#262626]'
+                                  ? 'bg-[#ffb732]/15 border-[#ffb732] text-[#ffb732] font-semibold'
+                                  : 'bg-[#030304] border-[#16181f] text-[#f4f5f7] hover:bg-[#030304]'
                               }`}
                             >
                               {m}
@@ -3849,33 +3849,33 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                       </div>
                     )}
 
-                    <div className="border border-[#262626] rounded-lg bg-[#0d0d0d] px-3.5 py-3 space-y-1.5 text-xs">
+                    <div className="border border-[#16181f] rounded-lg bg-[#000000] px-3.5 py-3 space-y-1.5 text-xs">
                       <div className="flex items-center justify-between">
-                        <span className="text-[#9B8F79]">
+                        <span className="text-[#a1a5b4]">
                           {selectedOffer.side === 'SELL' ? `You Pay (${cur})` : `You Receive (${cur})`}
                         </span>
-                        <span className="font-bold font-mono-tabular text-[#E2E2EA]">
+                        <span className="font-bold font-mono-tabular text-[#f4f5f7]">
                           {formatFiatAmount(enteredAmount * selectedOffer.rate_usd, cur)} {cur}
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[#9B8F79]">
+                        <span className="text-[#a1a5b4]">
                           {selectedOffer.side === 'SELL' ? 'You Receive' : 'Escrow Locked'}
                         </span>
-                        <span className="font-semibold font-mono-tabular text-[#E2E2EA]">
+                        <span className="font-semibold font-mono-tabular text-[#f4f5f7]">
                           {formatUsd(enteredAmount)} USDT
                         </span>
                       </div>
                       {methodCount === 1 && (
                         <div className="flex items-center justify-between">
-                          <span className="text-[#9B8F79]">Payment Method</span>
+                          <span className="text-[#a1a5b4]">Payment Method</span>
                           <GatewayLogo gateway={selectedTradeMethod} size="sm" />
                         </div>
                       )}
                       {selectedOffer.side === 'BUY' && (
                         <div className="flex items-center justify-between">
-                          <span className="text-[#9B8F79]">Escrow Fee (from you)</span>
-                          <span className="font-mono-tabular text-[#E2E2EA]">${formatUsd(p2pFeeUsd)} USDT</span>
+                          <span className="text-[#a1a5b4]">Escrow Fee (from you)</span>
+                          <span className="font-mono-tabular text-[#f4f5f7]">${formatUsd(p2pFeeUsd)} USDT</span>
                         </div>
                       )}
                     </div>
@@ -3885,7 +3885,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         type="button"
                         disabled={placingOrder}
                         onClick={() => setSelectedOffer(null)}
-                        className="px-4 py-2.5 text-xs font-medium border border-[#262626] bg-[#171717] hover:bg-[#262626] text-[#D3C5AC] hover:text-[#E2E2EA] rounded-lg whitespace-nowrap"
+                        className="px-4 py-2.5 text-xs font-medium border border-[#16181f] bg-[#030304] hover:bg-[#030304] text-[#f4f5f7] hover:text-[#f4f5f7] rounded-lg whitespace-nowrap"
                       >
                         Cancel
                       </button>
@@ -3894,8 +3894,8 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         disabled={placingOrder || !tradeAmount || Number(tradeAmount) <= 0}
                         className={`flex-1 py-2.5 text-xs font-semibold text-white rounded-lg disabled:opacity-50 transition-colors whitespace-nowrap ${
                           selectedOffer.side === 'SELL'
-                            ? 'bg-[#00C77E] hover:bg-[#00A96B]'
-                            : 'bg-[#ff3b3b] hover:bg-[#d92d2d]'
+                            ? 'bg-[#10b981] hover:bg-[#10b981]'
+                            : 'bg-[#ff3b3b] hover:bg-[#ff6b6b]'
                         }`}
                       >
                         {placingOrder ? (

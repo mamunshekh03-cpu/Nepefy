@@ -40,7 +40,7 @@ export class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="min-h-dvh bg-[#000000] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#0a0a0a] border border-[#262626] rounded-2xl p-7 text-center space-y-4">
+          <div className="max-w-md w-full bg-[#000000] border border-[#16181f] rounded-2xl p-7 text-center space-y-4">
             <div className="flex justify-center pb-1">
               <NepefyLogo size="sm" />
             </div>
@@ -48,16 +48,16 @@ export class ErrorBoundary extends React.Component<
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div className="space-y-1.5">
-              <h1 className="text-base font-bold text-[#E2E2EA]">
+              <h1 className="text-base font-bold text-[#f4f5f7]">
                 {this.state.staleChunk ? 'Update available' : 'Something went wrong'}
               </h1>
-              <p className="text-xs text-[#9B8F79] leading-relaxed">
+              <p className="text-xs text-[#a1a5b4] leading-relaxed">
                 {this.state.staleChunk
                   ? 'A newer version of Nepefy is available. Reload to load the latest build — your balances and open orders are safe.'
                   : 'The interface encountered an unexpected error. Your balances and open orders remain safely stored on the server.'}
               </p>
               {this.state.message && !this.state.staleChunk && (
-                <p className="text-xs font-mono text-[#9B8F79] pt-1 break-words">
+                <p className="text-xs font-mono text-[#a1a5b4] pt-1 break-words">
                   {this.state.message}
                 </p>
               )}
@@ -65,7 +65,7 @@ export class ErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center justify-center gap-2 px-4 h-9 bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-xs font-bold rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 h-9 bg-[#ffb732] hover:bg-[#ffb732] text-[#000000] text-xs font-bold rounded-lg transition-colors cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Reload Exchange</span>

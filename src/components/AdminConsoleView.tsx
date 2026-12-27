@@ -689,19 +689,19 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   if (loading && !data) {
     return (
       <div className="space-y-5">
-        <div className="h-9 w-72 bg-[#171717] rounded-lg animate-pulse" />
-        <div className="h-28 border border-[#262626] rounded-xl bg-[#0a0a0a] animate-pulse" />
-        <div className="h-80 border border-[#262626] rounded-xl bg-[#0a0a0a] animate-pulse" />
+        <div className="h-9 w-72 bg-[#030304] rounded-lg animate-pulse" />
+        <div className="h-28 border border-[#16181f] rounded-xl bg-[#000000] animate-pulse" />
+        <div className="h-80 border border-[#16181f] rounded-xl bg-[#000000] animate-pulse" />
       </div>
     );
   }
 
   if (!data && loadError) {
     return (
-      <div className="rounded-xl border border-[#ef4444]/30 bg-[#111111] p-6 max-w-lg mx-auto mt-8 text-center space-y-4">
+      <div className="rounded-xl border border-[#ff6b6b]/30 bg-[#030304] p-6 max-w-lg mx-auto mt-8 text-center space-y-4">
         <div className="space-y-1.5">
-          <h2 className="text-base font-bold text-[#f8fafc]">Unable to Load Admin Console</h2>
-          <p className="text-xs text-[#94a3b8] break-words">{loadError}</p>
+          <h2 className="text-base font-bold text-[#f4f5f7]">Unable to Load Admin Console</h2>
+          <p className="text-xs text-[#a1a5b4] break-words">{loadError}</p>
         </div>
         <button
           type="button"
@@ -710,7 +710,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
             void loadOverview();
           }}
           disabled={refreshing}
-          className="inline-flex items-center justify-center gap-2 min-h-[40px] px-5 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-60 text-[#000000] text-xs font-bold transition-colors"
+          className="inline-flex items-center justify-center gap-2 min-h-[40px] px-5 rounded-lg bg-[#ffb732] hover:bg-[#ffb732] disabled:opacity-60 text-[#000000] text-xs font-bold transition-colors"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
           <span>{refreshing ? 'Retrying...' : 'Retry'}</span>
@@ -722,18 +722,18 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Compact Admin Context Bar */}
-      <div className="pb-3 border-b border-[#262626] flex flex-wrap items-center justify-between gap-3">
+      <div className="pb-3 border-b border-[#16181f] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <h1 className="text-lg font-bold tracking-tight text-[#E2E2EA]">Master Admin Console</h1>
-          <span className="text-[#4A4D55]">/</span>
-          <span className="text-xs font-semibold text-[#F0B90B] truncate">{ADMIN_TAB_LABELS[tab]}</span>
+          <h1 className="text-lg font-bold tracking-tight text-[#f4f5f7]">Master Admin Console</h1>
+          <span className="text-[#0a0b0e]">/</span>
+          <span className="text-xs font-semibold text-[#ffb732] truncate">{ADMIN_TAB_LABELS[tab]}</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => loadOverview()}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-xs font-medium text-[#D3C5AC] bg-[#0a0a0a] border border-[#262626] hover:bg-[#171717] hover:text-[#E2E2EA] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-xs font-medium text-[#f4f5f7] bg-[#000000] border border-[#16181f] hover:bg-[#030304] hover:text-[#f4f5f7] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh Ledger</span>
@@ -741,7 +741,7 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
           <button
             type="button"
             onClick={() => setTab('SEND')}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-xs font-bold text-[#000000] bg-[#F0B90B] hover:bg-[#FFD87F] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-xs font-bold text-[#000000] bg-[#ffb732] hover:bg-[#ffb732] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <span>Send Funds</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -761,8 +761,8 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
                 onClick={() => setTab(tabKey)}
                 className={`inline-flex items-center min-h-[44px] px-3.5 text-xs rounded-lg border whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'bg-[#171717] text-[#F0B90B] font-semibold border-[#262626]'
-                    : 'text-[#9B8F79] font-medium border-transparent hover:text-[#E2E2EA] hover:bg-[#171717]/60'
+                    ? 'bg-[#030304] text-[#ffb732] font-semibold border-[#16181f]'
+                    : 'text-[#a1a5b4] font-medium border-transparent hover:text-[#f4f5f7] hover:bg-[#030304]/60'
                 }`}
               >
                 {ADMIN_TAB_LABELS[tabKey]}

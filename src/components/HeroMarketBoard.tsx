@@ -182,18 +182,18 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
     return (
       <div className="rounded-3xl border border-white/[0.08] bg-[#000000] p-5 space-y-3">
         <div className="flex items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#E2E2EA]">
-            <span className="w-2 h-2 rounded-full bg-[#F0B90B] animate-pulse" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#f4f5f7]">
+            <span className="w-2 h-2 rounded-full bg-[#ffb732] animate-pulse" aria-hidden="true" />
             <span>Market board</span>
           </div>
-          <span className="text-xs font-medium text-[#9B8F79]">Connecting</span>
+          <span className="text-xs font-medium text-[#a1a5b4]">Connecting</span>
         </div>
         <div className="space-y-3" aria-hidden="true">
           <div className="h-5 w-32 rounded bg-white/[0.06]" />
           <div className="h-20 rounded-xl bg-white/[0.04]" />
           <div className="h-10 rounded-xl bg-white/[0.04]" />
         </div>
-        <p className="text-xs text-[#9B8F79] leading-relaxed">
+        <p className="text-xs text-[#a1a5b4] leading-relaxed">
           Waiting for the live exchange feed. Live prices appear here the moment the market stream connects.
         </p>
       </div>
@@ -232,30 +232,30 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
     <div
       className={
         showAllCoins
-          ? '-mx-[10px] rounded-2xl bg-gradient-to-b from-[#0a0a0a] to-[#000000] px-2 py-4 space-y-3 sm:mx-0 sm:rounded-3xl sm:p-5'
+          ? '-mx-[10px] rounded-2xl bg-gradient-to-b from-[#000000] to-[#000000] px-2 py-4 space-y-3 sm:mx-0 sm:rounded-3xl sm:p-5'
           : 'rounded-3xl border border-white/[0.08] bg-[#000000] p-5 space-y-3'
       }
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
-        <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#E2E2EA]">
+        <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#f4f5f7]">
           <span
             className={`w-2 h-2 rounded-full ${
-              marketFeedLive ? 'bg-[#3FE397]' : 'bg-[#F0B90B] animate-pulse'
+              marketFeedLive ? 'bg-[#10b981]' : 'bg-[#ffb732] animate-pulse'
             }`}
             aria-hidden="true"
           />
           <span>Market board</span>
           <span
             className={`text-xs font-semibold tracking-wider ${
-              marketFeedLive ? 'text-[#3FE397]' : 'text-[#F0B90B]'
+              marketFeedLive ? 'text-[#10b981]' : 'text-[#ffb732]'
             }`}
             aria-live="polite"
           >
             {marketFeedLive ? 'LIVE' : 'SYNCING'}
           </span>
           {showAllCoins ? (
-            <span className="rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2 py-0.5 text-xs font-semibold text-[#F0B90B]">
+            <span className="rounded-full border border-[#ffb732]/30 bg-[#ffb732]/10 px-2 py-0.5 text-xs font-semibold text-[#ffb732]">
               {markets.length} coins
             </span>
           ) : null}
@@ -263,7 +263,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
         {!showAllCoins ? (
           <a
             href="#markets"
-            className="text-xs font-medium text-[#9B8F79] hover:text-white transition-colors"
+            className="text-xs font-medium text-[#a1a5b4] hover:text-white transition-colors"
           >
             All markets
           </a>
@@ -286,8 +286,8 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
                 onClick={() => onSelectSymbol(pair.symbol)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   isSelected
-                    ? 'bg-[#F0B90B]/10 text-[#F0B90B]'
-                    : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-white/[0.04]'
+                    ? 'bg-[#ffb732]/10 text-[#ffb732]'
+                    : 'text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-white/[0.04]'
                 }`}
               >
                 <CryptoIcon symbol={pair.symbol} size="xs" />
@@ -305,9 +305,9 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
           <div className="min-w-0">
             <div className={`${showAllCoins ? 'text-base sm:text-lg' : 'text-sm sm:text-base'} font-bold text-white whitespace-nowrap`}>
               {activePair.base_asset}
-              <span className="font-medium text-[#9B8F79]">/USDT</span>
+              <span className="font-medium text-[#a1a5b4]">/USDT</span>
             </div>
-            <div className={`${showAllCoins ? 'text-sm' : 'text-xs'} text-[#9B8F79] truncate`}>{activePair.name}</div>
+            <div className={`${showAllCoins ? 'text-sm' : 'text-xs'} text-[#a1a5b4] truncate`}>{activePair.name}</div>
           </div>
         </div>
 
@@ -317,7 +317,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
           </div>
           <div
             className={`inline-flex items-center justify-end gap-1 ${showAllCoins ? 'text-sm' : 'text-xs'} font-semibold font-mono-tabular mt-0.5 ${
-              isUp ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+              isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
             }`}
           >
             {isUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
@@ -437,14 +437,14 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
 
           {hoverPoint && (
             <div
-              className="pointer-events-none absolute z-20 rounded-lg border border-[#4A4D55] bg-[#0d0d0d] px-2.5 py-1.5 shadow-xl shadow-black/40 whitespace-nowrap"
+              className="pointer-events-none absolute z-20 rounded-lg border border-[#0a0b0e] bg-[#000000] px-2.5 py-1.5 shadow-xl shadow-black/40 whitespace-nowrap"
               style={{
                 left: `${tooltipLeft}%`,
                 top: `${tooltipTop}%`,
                 transform: `translate(-50%, ${tooltipBelow ? '12%' : '-112%'})`,
               }}
             >
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#9B8F79]">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#a1a5b4]">
                 {safeHoverIndex === series.length - 1 ? 'Live value' : 'Selected value'}
               </div>
               <div className="text-xs font-bold font-mono-tabular" style={{ color: pointerColor }}>
@@ -454,11 +454,11 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
           )}
         </div>
 
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-[72px] border-l border-[#262626] bg-[#000000]/35">
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[72px] border-l border-[#16181f] bg-[#000000]/35">
           {chartGeometry.gridRows.map((row, index) => (
             <span
               key={`axis-${index}`}
-              className="absolute right-1.5 -translate-y-1/2 text-xs font-mono-tabular text-[#9B8F79] whitespace-nowrap"
+              className="absolute right-1.5 -translate-y-1/2 text-xs font-mono-tabular text-[#a1a5b4] whitespace-nowrap"
               style={{ top: `${(row.y / chartGeometry.height) * 100}%` }}
             >
               ${formatUsd(row.value, dec)}
@@ -483,20 +483,20 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
       {/* 3-Cell Range Strip */}
       <div className="rounded-xl bg-white/[0.04] grid grid-cols-3 divide-x divide-white/[0.06]">
         <div className="px-3.5 py-2">
-          <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">24H HIGH</div>
-          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#E2E2EA] mt-0.5">
+          <div className="text-xs font-semibold tracking-wider text-[#a1a5b4] uppercase">24H HIGH</div>
+          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#f4f5f7] mt-0.5">
             ${formatUsd(activePair.high_24h || activePair.current_price, dec)}
           </div>
         </div>
         <div className="px-3.5 py-2">
-          <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">24H LOW</div>
-          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#E2E2EA] mt-0.5">
+          <div className="text-xs font-semibold tracking-wider text-[#a1a5b4] uppercase">24H LOW</div>
+          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#f4f5f7] mt-0.5">
             ${formatUsd(activePair.low_24h || activePair.current_price, dec)}
           </div>
         </div>
         <div className="px-3.5 py-2">
-          <div className="text-xs font-semibold tracking-wider text-[#9B8F79] uppercase">TURNOVER</div>
-          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#E2E2EA] mt-0.5">
+          <div className="text-xs font-semibold tracking-wider text-[#a1a5b4] uppercase">TURNOVER</div>
+          <div className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#f4f5f7] mt-0.5">
             {formatCompactUsd(activePair.turnover_24h)}
           </div>
         </div>
@@ -507,20 +507,20 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
         <div data-testid="market-all-coins-list" className="space-y-3 pt-1">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-base font-bold text-white">
-              All Coins <span className="font-mono-tabular text-sm font-semibold text-[#F0B90B]">({filteredAllCoins.length})</span>
+              All Coins <span className="font-mono-tabular text-sm font-semibold text-[#ffb732]">({filteredAllCoins.length})</span>
             </h3>
-            <span className="text-xs text-[#9B8F79]">Tap a coin to view its chart</span>
+            <span className="text-xs text-[#a1a5b4]">Tap a coin to view its chart</span>
           </div>
 
           <div className="relative">
-            <Search className="w-4 h-4 text-[#9B8F79] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#a1a5b4] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={marketQuery}
               onChange={(e) => setMarketQuery(e.target.value)}
               placeholder="Search coin, pair or name…"
               aria-label="Search all coins"
-              className="h-11 w-full rounded-lg border border-[#262626] bg-[#171717] pl-9 pr-3 text-sm text-[#E2E2EA] placeholder-[#9B8F79] focus:border-[#F0B90B] focus:outline-none"
+              className="h-11 w-full rounded-lg border border-[#16181f] bg-[#030304] pl-9 pr-3 text-sm text-[#f4f5f7] placeholder-[#a1a5b4] focus:border-[#ffb732] focus:outline-none"
             />
           </div>
 
@@ -534,8 +534,8 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
                 onClick={() => setMarketSort(key)}
                 className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                   marketSort === key
-                    ? 'bg-[#F0B90B]/10 text-[#F0B90B]'
-                    : 'text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-white/[0.04]'
+                    ? 'bg-[#ffb732]/10 text-[#ffb732]'
+                    : 'text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-white/[0.04]'
                 }`}
               >
                 {label}
@@ -543,7 +543,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
             ))}
           </div>
 
-          <div className="hidden sm:grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 px-3 text-xs font-semibold uppercase tracking-wider text-[#9B8F79]">
+          <div className="hidden sm:grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 px-3 text-xs font-semibold uppercase tracking-wider text-[#a1a5b4]">
             <span>Coin</span>
             <span className="text-right min-w-[110px]">Price</span>
             <span className="text-right min-w-[72px]">24h %</span>
@@ -551,7 +551,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
           </div>
 
           {filteredAllCoins.length === 0 ? (
-            <div className="py-8 text-center text-sm text-[#9B8F79]">
+            <div className="py-8 text-center text-sm text-[#a1a5b4]">
               {markets.length === 0 ? 'No markets available yet.' : `No coin matches “${marketQuery.trim()}”.`}
             </div>
           ) : (
@@ -569,36 +569,36 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
                     aria-pressed={isSelected}
                     onClick={() => onSelectSymbol(pair.symbol)}
                     className={`w-full px-3 py-3 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                      isSelected ? 'bg-[#F0B90B]/[0.08]' : 'hover:bg-white/[0.03]'
+                      isSelected ? 'bg-[#ffb732]/[0.08]' : 'hover:bg-white/[0.03]'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <CryptoIcon symbol={pair.symbol} size="md" />
                       <div className="min-w-0">
                         <div className="flex items-baseline gap-1.5 min-w-0">
-                          <span className="text-[15px] sm:text-base font-bold text-[#E2E2EA] whitespace-nowrap">{pair.base_asset}</span>
-                          <span className="text-xs text-[#9B8F79] whitespace-nowrap">/USDT</span>
+                          <span className="text-[15px] sm:text-base font-bold text-[#f4f5f7] whitespace-nowrap">{pair.base_asset}</span>
+                          <span className="text-xs text-[#a1a5b4] whitespace-nowrap">/USDT</span>
                           {isSelected ? (
-                            <span className="hidden sm:inline-flex shrink-0 rounded-full bg-[#F0B90B]/15 px-1.5 py-0.5 text-xs font-bold text-[#F0B90B]">VIEWING</span>
+                            <span className="hidden sm:inline-flex shrink-0 rounded-full bg-[#ffb732]/15 px-1.5 py-0.5 text-xs font-bold text-[#ffb732]">VIEWING</span>
                           ) : null}
                         </div>
-                        <div className="text-xs text-[#9B8F79] truncate">{pair.name}</div>
+                        <div className="text-xs text-[#a1a5b4] truncate">{pair.name}</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                      <span className="text-sm sm:text-base font-semibold font-mono-tabular text-[#E2E2EA] text-right sm:min-w-[110px]">
+                      <span className="text-sm sm:text-base font-semibold font-mono-tabular text-[#f4f5f7] text-right sm:min-w-[110px]">
                         ${formatUsd(pair.current_price, pDec)}
                       </span>
                       <span
                         className={`inline-flex items-center justify-end gap-1 text-sm font-semibold font-mono-tabular sm:min-w-[72px] text-right ${
-                          up ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                          up ? 'text-[#10b981]' : 'text-[#ff3b3b]'
                         }`}
                       >
                         {up ? <TrendingUp className="w-3.5 h-3.5 shrink-0" /> : <TrendingDown className="w-3.5 h-3.5 shrink-0" />}
                         {up ? '+' : ''}
                         {chg.toFixed(2)}%
                       </span>
-                      <span className="hidden sm:block text-sm font-mono-tabular text-[#9B8F79] text-right min-w-[84px]">
+                      <span className="hidden sm:block text-sm font-mono-tabular text-[#a1a5b4] text-right min-w-[84px]">
                         {formatCompactUsd(pair.turnover_24h)}
                       </span>
                     </div>
@@ -623,17 +623,17 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <CryptoIcon symbol={pair.symbol} size="sm" />
-                <span className="text-xs sm:text-sm font-medium text-[#E2E2EA] whitespace-nowrap">
+                <span className="text-xs sm:text-sm font-medium text-[#f4f5f7] whitespace-nowrap">
                   {pair.symbol}
                 </span>
               </div>
               <div className="flex items-center gap-4 shrink-0">
-                <span className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#E2E2EA]">
+                <span className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#f4f5f7]">
                   ${formatUsd(pair.current_price, pDec)}
                 </span>
                 <span
                   className={`text-xs font-semibold font-mono-tabular min-w-[54px] text-right ${
-                    up ? 'text-[#3FE397]' : 'text-[#ff3b3b]'
+                    up ? 'text-[#10b981]' : 'text-[#ff3b3b]'
                   }`}
                 >
                   {up ? '+' : ''}
@@ -647,7 +647,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
       )}
 
       {/* Footer Note */}
-      <div className={`pt-2 flex items-center justify-between gap-3 ${showAllCoins ? 'text-sm' : 'text-xs'} text-[#9B8F79] border-t border-white/[0.07]`}>
+      <div className={`pt-2 flex items-center justify-between gap-3 ${showAllCoins ? 'text-sm' : 'text-xs'} text-[#a1a5b4] border-t border-white/[0.07]`}>
         <span className="truncate">
           {marketFeedLive
             ? 'Live prices streamed over WebSocket · refreshed continuously'
@@ -656,7 +656,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
         <button
           type="button"
           onClick={onTradeClick}
-          className={`${showAllCoins ? 'text-sm' : 'text-xs'} font-semibold text-[#F0B90B] hover:text-[#FFD87F] whitespace-nowrap shrink-0 cursor-pointer`}
+          className={`${showAllCoins ? 'text-sm' : 'text-xs'} font-semibold text-[#ffb732] hover:text-[#ffb732] whitespace-nowrap shrink-0 cursor-pointer`}
         >
           Spot Trading →
         </button>

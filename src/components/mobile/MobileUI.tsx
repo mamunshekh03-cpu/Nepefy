@@ -66,12 +66,12 @@ export const MButton: React.FC<{
 }> = ({ label, onPress, icon, variant = 'gold', disabled, className = '', type = 'button' }) => {
   const bg = {
     gold: 'bg-[#ffb732]',
-    green: 'bg-[#3FE397]',
+    green: 'bg-[#10b981]',
     red: 'bg-[#f35151]',
     blue: 'bg-[#0d0f14] border border-[#16181f]',
     ghost: 'bg-[#0d0f14] border border-[#16181f]',
   }[variant];
-  const text = variant === 'ghost' || variant === 'blue' || variant === 'red' ? 'text-[#f4f5f7]' : 'text-[#181920]';
+  const text = variant === 'ghost' || variant === 'blue' || variant === 'red' ? 'text-[#f4f5f7]' : 'text-[#030304]';
   return (
     <button
       type={type}

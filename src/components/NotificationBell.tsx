@@ -33,23 +33,23 @@ function matchesReadFilter(isRead: number, filter: NotifFilter): boolean {
 function getCategoryMeta(category: UserNotification['category']): { icon: string; tint: string; dot: string } {
   switch (category) {
     case 'PRICE_ALERT':
-      return { icon: 'trending_up', tint: 'bg-[#3FE397]/15 text-[#3FE397]', dot: 'bg-[#3FE397]' };
+      return { icon: 'trending_up', tint: 'bg-[#10b981]/15 text-[#10b981]', dot: 'bg-[#10b981]' };
     case 'TRADING':
-      return { icon: 'task_alt', tint: 'bg-[#F0B90B]/15 text-[#F0B90B]', dot: 'bg-[#F0B90B]' };
+      return { icon: 'task_alt', tint: 'bg-[#ffb732]/15 text-[#ffb732]', dot: 'bg-[#ffb732]' };
     case 'P2P':
       return { icon: 'swap_horiz', tint: 'bg-sky-400/15 text-sky-400', dot: 'bg-sky-400' };
     case 'FUNDING':
-      return { icon: 'account_balance_wallet', tint: 'bg-[#00C77E]/20 text-[#3FE397]', dot: 'bg-[#3FE397]' };
+      return { icon: 'account_balance_wallet', tint: 'bg-[#10b981]/20 text-[#10b981]', dot: 'bg-[#10b981]' };
     case 'STAKING':
       return { icon: 'savings', tint: 'bg-sky-400/15 text-sky-400', dot: 'bg-sky-400' };
     case 'REWARDS':
-      return { icon: 'rocket_launch', tint: 'bg-[#F0B90B]/15 text-[#F0B90B]', dot: 'bg-[#F0B90B]' };
+      return { icon: 'rocket_launch', tint: 'bg-[#ffb732]/15 text-[#ffb732]', dot: 'bg-[#ffb732]' };
     case 'KYC':
-      return { icon: 'badge', tint: 'bg-[#F0B90B]/15 text-[#F0B90B]', dot: 'bg-[#F0B90B]' };
+      return { icon: 'badge', tint: 'bg-[#ffb732]/15 text-[#ffb732]', dot: 'bg-[#ffb732]' };
     case 'SECURITY':
       return { icon: 'security_update_warning', tint: 'bg-[#ff3b3b]/15 text-[#ff3b3b]', dot: 'bg-[#ff3b3b]' };
     default:
-      return { icon: 'notifications', tint: 'bg-[#262626] text-[#9B8F79]', dot: 'bg-[#9B8F79]' };
+      return { icon: 'notifications', tint: 'bg-[#030304] text-[#a1a5b4]', dot: 'bg-[#a1a5b4]' };
   }
 }
 
@@ -242,36 +242,36 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
 
   const chipClass = (active: boolean) =>
     `flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
-      active ? 'bg-[#ffd87f] text-[#3f2e00]' : 'bg-[#171717] text-[#d3c5ac] hover:bg-[#262626]'
+      active ? 'bg-[#ffd87f] text-[#3f2e00]' : 'bg-[#030304] text-[#d3c5ac] hover:bg-[#030304]'
     }`;
 
   const panel = (
     <div
       ref={panelRef}
       data-notif-panel
-      className="fixed inset-0 z-[80] overflow-y-auto bg-[#0d0d0d] text-left sm:inset-auto sm:right-3 sm:top-[68px] sm:max-h-[80vh] sm:w-[440px] sm:rounded-2xl sm:border sm:border-[#262626] sm:bg-[#0a0a0a] sm:shadow-2xl"
+      className="fixed inset-0 z-[80] overflow-y-auto bg-[#000000] text-left sm:inset-auto sm:right-3 sm:top-[68px] sm:max-h-[80vh] sm:w-[440px] sm:rounded-2xl sm:border sm:border-[#16181f] sm:bg-[#000000] sm:shadow-2xl"
     >
       {/* Mobile header */}
-      <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between border-b border-[#262626] bg-[#0d0d0d]/95 px-3 backdrop-blur-sm sm:hidden pt-[env(safe-area-inset-top)]">
+      <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between border-b border-[#16181f] bg-[#000000]/95 px-3 backdrop-blur-sm sm:hidden pt-[env(safe-area-inset-top)]">
         <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"
             aria-label="Close notifications"
             onClick={() => setOpen(false)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#e2e2ea] transition-colors hover:text-[#F0B90B]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#e2e2ea] transition-colors hover:text-[#ffb732]"
           >
             <span className="material-symbols-outlined text-[22px]">arrow_back</span>
           </button>
           <div className="min-w-0">
             <h3 className="truncate text-[16px] font-semibold text-on-surface">Notifications</h3>
-            {unreadCount > 0 && <p className="text-[11px] text-[#9B8F79]">{unreadCount} unread</p>}
+            {unreadCount > 0 && <p className="text-[11px] text-[#a1a5b4]">{unreadCount} unread</p>}
           </div>
         </div>
         <button
           type="button"
           disabled={unreadCount <= 0 || markingAll}
           onClick={handleMarkAll}
-          className="shrink-0 rounded-full px-2.5 py-1.5 text-[12px] font-medium text-[#F0B90B] transition-colors hover:bg-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
+          className="shrink-0 rounded-full px-2.5 py-1.5 text-[12px] font-medium text-[#ffb732] transition-colors hover:bg-[#030304] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {markingAll ? 'Marking...' : 'Mark all read'}
         </button>
@@ -281,8 +281,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
         {/* Desktop title row */}
         <div className="mb-3 hidden items-center justify-between gap-3 sm:flex">
           <div>
-            <h3 className="text-sm font-semibold text-[#E2E2EA]">Notification &amp; Alert Center</h3>
-            <p className="mt-0.5 text-xs font-mono-tabular text-[#9B8F79]">
+            <h3 className="text-sm font-semibold text-[#f4f5f7]">Notification &amp; Alert Center</h3>
+            <p className="mt-0.5 text-xs font-mono-tabular text-[#a1a5b4]">
               {unreadCount > 0 ? `${unreadCount} unread alert${unreadCount === 1 ? '' : 's'}` : 'All caught up'}
             </p>
           </div>
@@ -290,7 +290,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             type="button"
             aria-label="Close notifications"
             onClick={() => setOpen(false)}
-            className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#9B8F79] transition-colors hover:bg-[#262626] hover:text-[#E2E2EA]"
+            className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#a1a5b4] transition-colors hover:bg-[#030304] hover:text-[#f4f5f7]"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
@@ -299,7 +299,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
         {/* Unread ribbon (desktop) */}
         <div className="mb-3 hidden items-center justify-between px-0.5 sm:mb-4 sm:flex">
           <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#F0B90B]" />
+            <span className="h-2 w-2 rounded-full bg-[#ffb732]" />
             <span className="text-[11px] font-medium tracking-wide text-on-surface-variant">
               {unreadCount} Unread
             </span>
@@ -308,28 +308,28 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             type="button"
             disabled={unreadCount <= 0 || markingAll}
             onClick={handleMarkAll}
-            className="flex items-center gap-1.5 rounded-full bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-on-surface transition-colors hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex items-center gap-1.5 rounded-full bg-[#030304] px-2.5 py-1 text-[11px] font-medium text-on-surface transition-colors hover:bg-[#030304] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <span className="material-symbols-outlined text-[16px] text-[#F0B90B]">done_all</span>
+            <span className="material-symbols-outlined text-[16px] text-[#ffb732]">done_all</span>
             <span>{markingAll ? 'Marking...' : 'Mark all as read'}</span>
           </button>
         </div>
 
         {/* Sound + system notification controls */}
-        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[#262626] bg-[#0d0d0d] px-3 py-2.5">
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[#16181f] bg-[#000000] px-3 py-2.5">
           <button
             type="button"
             onClick={handleToggleSound}
             aria-pressed={soundEnabled}
             className="flex items-center gap-2 text-[12px] font-medium text-on-surface transition-opacity active:opacity-70"
           >
-            <span className="material-symbols-outlined text-[18px] leading-none text-[#F0B90B]">
+            <span className="material-symbols-outlined text-[18px] leading-none text-[#ffb732]">
               {soundEnabled ? 'volume_up' : 'volume_off'}
             </span>
             <span>Notification sound</span>
             <span
               aria-hidden="true"
-              className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${soundEnabled ? 'bg-[#F0B90B]' : 'bg-[#262626]'}`}
+              className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${soundEnabled ? 'bg-[#ffb732]' : 'bg-[#030304]'}`}
             >
               <span
                 className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${soundEnabled ? 'left-[18px]' : 'left-0.5'}`}
@@ -341,7 +341,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             <button
               type="button"
               onClick={handleEnableAlerts}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#F0B90B] px-3 py-1.5 text-[11px] font-semibold text-[#000000] transition-colors hover:bg-[#FFD87F]"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#ffb732] px-3 py-1.5 text-[11px] font-semibold text-[#000000] transition-colors hover:bg-[#ffb732]"
             >
               <span className="material-symbols-outlined text-[14px] leading-none">notifications_active</span>
               Enable alerts
@@ -366,7 +366,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
           style={{ scrollbarWidth: 'none' }}
         >
           <button type="button" onClick={() => setFilter('unread')} className={chipClass(filter === 'unread')}>
-            <span className="h-1.5 w-1.5 rounded-full bg-[#F0B90B]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ffb732]" />
             <span>Unread ({counts.unread})</span>
           </button>
           <button type="button" onClick={() => setFilter('read')} className={chipClass(filter === 'read')}>
@@ -377,8 +377,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
 
         {/* Notifications feed */}
         {notifications.length === 0 ? (
-          <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] px-4 py-10 text-center">
-            <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#171717]">
+          <div className="rounded-xl border border-[#16181f] bg-[#000000] px-4 py-10 text-center">
+            <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#030304]">
               <span className="material-symbols-outlined text-[28px] text-on-surface-variant">notifications_off</span>
             </div>
             <h4 className="mb-1 text-[15px] font-semibold text-on-surface">No notifications yet</h4>
@@ -387,8 +387,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             </p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-xl border border-[#262626] bg-[#0d0d0d] px-4 py-10 text-center">
-            <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#171717]">
+          <div className="rounded-xl border border-[#16181f] bg-[#000000] px-4 py-10 text-center">
+            <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#030304]">
               <span className="material-symbols-outlined text-[28px] text-on-surface-variant">notifications_off</span>
             </div>
             <h4 className="mb-1 text-[15px] font-semibold text-on-surface">
@@ -418,7 +418,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                       <article
                         key={n.id}
                         onClick={() => handleItemClick(n)}
-                        className="cursor-pointer rounded-xl border border-[#262626] bg-[#0d0d0d] p-3.5 transition-colors hover:bg-[#111111]"
+                        className="cursor-pointer rounded-xl border border-[#16181f] bg-[#000000] p-3.5 transition-colors hover:bg-[#030304]"
                       >
                         <div className="flex items-start gap-3">
                           <div
@@ -471,11 +471,11 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         aria-expanded={open}
         title="Notifications"
-        className="relative inline-flex h-11 min-h-[44px] w-11 min-w-[44px] shrink-0 items-center justify-center rounded-none border-0 bg-transparent p-0 text-[#E2E2EA] transition-colors hover:text-[#F0B90B]"
+        className="relative inline-flex h-11 min-h-[44px] w-11 min-w-[44px] shrink-0 items-center justify-center rounded-none border-0 bg-transparent p-0 text-[#f4f5f7] transition-colors hover:text-[#ffb732]"
       >
-        <Bell className={`h-5 w-5 ${unreadCount > 0 ? 'text-[#F0B90B]' : 'text-[#9B8F79]'}`} />
+        <Bell className={`h-5 w-5 ${unreadCount > 0 ? 'text-[#ffb732]' : 'text-[#a1a5b4]'}`} />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#F0B90B] px-1 text-[10px] font-bold leading-none text-[#0d0d0d] ring-2 ring-[#0d0d0d]">
+          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#ffb732] px-1 text-[10px] font-bold leading-none text-[#000000] ring-2 ring-[#000000]">
             {unreadBadge}
           </span>
         )}

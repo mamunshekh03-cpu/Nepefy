@@ -63,53 +63,53 @@ export const CountrySelect: React.FC<CountrySelectProps> = ({
         aria-expanded={open}
         className={`w-full h-10 px-3 text-sm border rounded-lg flex items-center justify-between gap-2 text-left transition-colors ${
           disabled
-            ? 'bg-[#0d0d0d] text-[#9B8F79] border-[#262626] cursor-default'
+            ? 'bg-[#000000] text-[#a1a5b4] border-[#16181f] cursor-default'
             : hasError
-            ? 'bg-[#ff3b3b]/10 text-[#E2E2EA] border-[#ff3b3b] hover:border-[#ff3b3b]'
+            ? 'bg-[#ff3b3b]/10 text-[#f4f5f7] border-[#ff3b3b] hover:border-[#ff3b3b]'
             : open
-            ? 'bg-[#171717] text-[#E2E2EA] border-[#F0B90B]'
-            : 'bg-[#171717] text-[#E2E2EA] border-[#262626] hover:border-[#4A4D55]'
+            ? 'bg-[#030304] text-[#f4f5f7] border-[#ffb732]'
+            : 'bg-[#030304] text-[#f4f5f7] border-[#16181f] hover:border-[#0a0b0e]'
         }`}
       >
         <span className="flex items-center gap-2 min-w-0">
-          <Globe className="w-3.5 h-3.5 text-[#9B8F79] shrink-0" />
+          <Globe className="w-3.5 h-3.5 text-[#a1a5b4] shrink-0" />
           {value ? (
-            <span className="truncate font-medium text-[#E2E2EA]">
+            <span className="truncate font-medium text-[#f4f5f7]">
               {value}
               {matchedMeta ? (
-                <span className="ml-1.5 text-xs font-mono-tabular text-[#9B8F79]">
+                <span className="ml-1.5 text-xs font-mono-tabular text-[#a1a5b4]">
                   ({matchedMeta.code})
                 </span>
               ) : null}
             </span>
           ) : (
-            <span className="truncate text-[#9B8F79]">{placeholder}</span>
+            <span className="truncate text-[#a1a5b4]">{placeholder}</span>
           )}
         </span>
         <ChevronDown
-          className={`w-4 h-4 text-[#9B8F79] shrink-0 transition-transform ${
-            open ? 'rotate-180 text-[#F0B90B]' : ''
+          className={`w-4 h-4 text-[#a1a5b4] shrink-0 transition-transform ${
+            open ? 'rotate-180 text-[#ffb732]' : ''
           }`}
         />
       </button>
 
       {open && !disabled && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#0a0a0a] border border-[#262626] rounded-lg shadow-2xl z-50 overflow-hidden">
-          <div className="p-2 border-b border-[#262626] flex items-center gap-2 bg-[#171717]">
-            <Search className="w-3.5 h-3.5 text-[#9B8F79] shrink-0" />
+        <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#000000] border border-[#16181f] rounded-lg shadow-2xl z-50 overflow-hidden">
+          <div className="p-2 border-b border-[#16181f] flex items-center gap-2 bg-[#030304]">
+            <Search className="w-3.5 h-3.5 text-[#a1a5b4] shrink-0" />
             <input
               ref={searchInputRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search country (e.g. Bangladesh, US, UK)..."
-              className="w-full text-xs bg-transparent text-[#E2E2EA] placeholder:text-[#9B8F79] focus:outline-none"
+              className="w-full text-xs bg-transparent text-[#f4f5f7] placeholder:text-[#a1a5b4] focus:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="text-[#9B8F79] hover:text-[#E2E2EA]"
+                className="text-[#a1a5b4] hover:text-[#f4f5f7]"
                 aria-label="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
@@ -125,14 +125,14 @@ export const CountrySelect: React.FC<CountrySelectProps> = ({
                   onChange('');
                   setOpen(false);
                 }}
-                className="w-full px-3 py-1.5 text-left text-xs text-[#9B8F79] hover:bg-[#171717] hover:text-[#E2E2EA] border-b border-[#262626]"
+                className="w-full px-3 py-1.5 text-left text-xs text-[#a1a5b4] hover:bg-[#030304] hover:text-[#f4f5f7] border-b border-[#16181f]"
               >
                 Clear selection
               </button>
             )}
 
             {filteredCountries.length === 0 ? (
-              <div className="px-3 py-4 text-center text-xs text-[#9B8F79]">
+              <div className="px-3 py-4 text-center text-xs text-[#a1a5b4]">
                 No matching countries found.
               </div>
             ) : (
@@ -146,14 +146,14 @@ export const CountrySelect: React.FC<CountrySelectProps> = ({
                       onChange(item.name);
                       setOpen(false);
                     }}
-                    className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[#171717] transition-colors ${
-                      active ? 'bg-[#F0B90B]/12 text-[#F0B90B] font-semibold' : 'text-[#E2E2EA]'
+                    className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[#030304] transition-colors ${
+                      active ? 'bg-[#ffb732]/12 text-[#ffb732] font-semibold' : 'text-[#f4f5f7]'
                     }`}
                   >
                     <span className="truncate">{item.name}</span>
                     <span className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs font-mono-tabular text-[#9B8F79]">{item.code}</span>
-                      {active && <Check className="w-3.5 h-3.5 text-[#F0B90B]" />}
+                      <span className="text-xs font-mono-tabular text-[#a1a5b4]">{item.code}</span>
+                      {active && <Check className="w-3.5 h-3.5 text-[#ffb732]" />}
                     </span>
                   </button>
                 );

@@ -111,7 +111,7 @@ export const NepefyLogo: React.FC<NepefyLogoProps> = ({
       />
 
       <div className="flex flex-col justify-center">
-        <span className={`${textSize} font-bold tracking-tight leading-none ${darkMode ? 'text-[#E2E2EA]' : 'text-slate-900'}`}>
+        <span className={`${textSize} font-bold tracking-tight leading-none ${darkMode ? 'text-[#f4f5f7]' : 'text-slate-900'}`}>
           Nepefy
         </span>
       </div>

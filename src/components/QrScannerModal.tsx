@@ -179,21 +179,21 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
-      <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto bg-[#0a0a0a] border border-[#262626] rounded-t-2xl sm:rounded-2xl shadow-2xl">
-        <div className="px-5 py-4 border-b border-[#262626] bg-[#0d0d0d] flex items-center justify-between gap-3">
+      <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto bg-[#000000] border border-[#16181f] rounded-t-2xl sm:rounded-2xl shadow-2xl">
+        <div className="px-5 py-4 border-b border-[#16181f] bg-[#000000] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#F0B90B]/15 border border-[#F0B90B]/30 text-[#F0B90B] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#ffb732]/15 border border-[#ffb732]/30 text-[#ffb732] flex items-center justify-center shrink-0">
               <ScanLine className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#E2E2EA]">{title}</h3>
-              <p className="text-xs text-[#9B8F79] truncate">{subtitle}</p>
+              <h3 className="text-sm font-bold text-[#f4f5f7]">{title}</h3>
+              <p className="text-xs text-[#a1a5b4] truncate">{subtitle}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-full bg-[#171717] text-[#9B8F79] hover:text-[#E2E2EA] flex items-center justify-center shrink-0"
+            className="w-11 h-11 rounded-full bg-[#030304] text-[#a1a5b4] hover:text-[#f4f5f7] flex items-center justify-center shrink-0"
             aria-label="Close QR scanner"
           >
             <X className="w-4 h-4" />
@@ -209,16 +209,16 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
 
           {isAndroidApp ? (
             <div className="space-y-3">
-              <div className="relative mx-auto w-full max-w-[300px] aspect-square rounded-2xl bg-black border border-[#262626] flex flex-col items-center justify-center gap-2 text-center px-6">
-                <QrCode className="w-12 h-12 text-[#F0B90B]" />
-                <p className="text-xs leading-relaxed text-[#9B8F79]">
+              <div className="relative mx-auto w-full max-w-[300px] aspect-square rounded-2xl bg-black border border-[#16181f] flex flex-col items-center justify-center gap-2 text-center px-6">
+                <QrCode className="w-12 h-12 text-[#ffb732]" />
+                <p className="text-xs leading-relaxed text-[#a1a5b4]">
                   Camera scanner খুলেছে। অন্য ইউজারের QR code ক্যামেরার সামনে ধরুন।
                 </p>
               </div>
               <button
                 type="button"
                 onClick={openNativeScanner}
-                className="w-full h-11 rounded-xl bg-[#F0B90B] hover:bg-[#FFD87F] text-[#000000] text-sm font-bold inline-flex items-center justify-center gap-2"
+                className="w-full h-11 rounded-xl bg-[#ffb732] hover:bg-[#ffb732] text-[#000000] text-sm font-bold inline-flex items-center justify-center gap-2"
               >
                 <ScanLine className="w-4 h-4" />
                 <span>Open Camera Scanner</span>
@@ -226,20 +226,20 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="relative mx-auto w-full max-w-[300px] aspect-square overflow-hidden rounded-2xl bg-black border border-[#262626]">
+              <div className="relative mx-auto w-full max-w-[300px] aspect-square overflow-hidden rounded-2xl bg-black border border-[#16181f]">
                 <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="relative w-48 h-48 rounded-2xl border-2 border-[#F0B90B]/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
-                    <span className="absolute inset-x-6 top-1/2 h-0.5 -translate-y-1/2 bg-[#F0B90B]/70 animate-pulse" />
+                  <div className="relative w-48 h-48 rounded-2xl border-2 border-[#ffb732]/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
+                    <span className="absolute inset-x-6 top-1/2 h-0.5 -translate-y-1/2 bg-[#ffb732]/70 animate-pulse" />
                   </div>
                 </div>
                 {scanError && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-                    <QrCode className="w-10 h-10 text-[#9B8F79]" />
+                    <QrCode className="w-10 h-10 text-[#a1a5b4]" />
                   </div>
                 )}
               </div>
-              <p className="text-xs text-[#9B8F79] text-center leading-relaxed">
+              <p className="text-xs text-[#a1a5b4] text-center leading-relaxed">
                 Hold the QR code inside the frame. It will be scanned automatically.
               </p>
             </div>
@@ -262,16 +262,16 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="h-11 rounded-xl border border-[#262626] bg-[#171717] text-xs font-semibold text-[#E2E2EA]"
+              className="h-11 rounded-xl border border-[#16181f] bg-[#030304] text-xs font-semibold text-[#f4f5f7]"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="h-11 rounded-xl border border-[#262626] bg-[#171717] hover:border-[#F0B90B]/50 text-xs font-semibold text-[#E2E2EA] inline-flex items-center justify-center gap-1.5"
+              className="h-11 rounded-xl border border-[#16181f] bg-[#030304] hover:border-[#ffb732]/50 text-xs font-semibold text-[#f4f5f7] inline-flex items-center justify-center gap-1.5"
             >
-              <ImagePlus className="w-4 h-4 text-[#F0B90B]" />
+              <ImagePlus className="w-4 h-4 text-[#ffb732]" />
               <span>Upload QR Image</span>
             </button>
           </div>

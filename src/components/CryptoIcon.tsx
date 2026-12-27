@@ -322,7 +322,7 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({ symbol, size = 'sm', cla
 
   return (
     <div
-      className={`${box} shrink-0 rounded-full bg-[#171717] border border-[#262626] flex items-center justify-center text-xs font-bold text-[#F0B90B]`}
+      className={`${box} shrink-0 rounded-full bg-[#030304] border border-[#16181f] flex items-center justify-center text-xs font-bold text-[#ffb732]`}
       aria-label={sym}
     >
       {sym.slice(0, 3)}
@@ -352,7 +352,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
     return (
       <span className={`inline-flex items-center ${gapClass} whitespace-nowrap`}>
         <span
-          className={`${bybitBox} shrink-0 rounded-md bg-[#15182A] border border-[#262626] inline-flex items-center justify-center px-1`}
+          className={`${bybitBox} shrink-0 rounded-md bg-[#15182A] border border-[#16181f] inline-flex items-center justify-center px-1`}
           aria-label="Bybit"
         >
           <svg viewBox="0 -1 13547 4515" className="w-full h-auto" aria-hidden="true">
@@ -369,7 +369,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
             <polygon fill="#FFFFFF" points="12610,1639 12610,4514 11911,4514 11911,1639 10974,1639 10974,1033 13547,1033 13547,1639" />
           </svg>
         </span>
-        {showText && <span className="font-semibold text-[#E2E2EA]">{gateway}</span>}
+        {showText && <span className="font-semibold text-[#f4f5f7]">{gateway}</span>}
       </span>
     );
   }
@@ -378,7 +378,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
     return (
       <span className={`inline-flex items-center ${gapClass} whitespace-nowrap`}>
         <span
-          className={`${iconBox} shrink-0 rounded-md bg-white/95 border border-[#262626] inline-flex items-center justify-center p-0.5`}
+          className={`${iconBox} shrink-0 rounded-md bg-white/95 border border-[#16181f] inline-flex items-center justify-center p-0.5`}
           aria-label="Nagad"
         >
           <svg viewBox="4 0 56 51" className="w-full h-full" aria-hidden="true">
@@ -404,7 +404,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
             />
           </svg>
         </span>
-        {showText && <span className="font-semibold text-[#E2E2EA]">{gateway}</span>}
+        {showText && <span className="font-semibold text-[#f4f5f7]">{gateway}</span>}
       </span>
     );
   }
@@ -413,7 +413,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
     return (
       <span className={`inline-flex items-center ${gapClass} whitespace-nowrap`}>
         <span
-          className={`${iconBox} shrink-0 rounded-md bg-white/95 border border-[#262626] inline-flex items-center justify-center p-0.5`}
+          className={`${iconBox} shrink-0 rounded-md bg-white/95 border border-[#16181f] inline-flex items-center justify-center p-0.5`}
           aria-label="bKash"
         >
           <svg viewBox="124 -4 126 121" className="w-full h-full" aria-hidden="true">
@@ -427,7 +427,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
             <path fill="#E2136E" d="M236.5 35.67l-4.06 11.02 14.64-.24z" />
           </svg>
         </span>
-        {showText && <span className="font-semibold text-[#E2E2EA]">{gateway}</span>}
+        {showText && <span className="font-semibold text-[#f4f5f7]">{gateway}</span>}
       </span>
     );
   }
@@ -447,7 +447,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
             />
           </svg>
         </span>
-        {showText && <span className="font-semibold text-[#E2E2EA]">{gateway}</span>}
+        {showText && <span className="font-semibold text-[#f4f5f7]">{gateway}</span>}
       </span>
     );
   }
@@ -462,7 +462,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
         >
           <span className={letterSize}>u</span>
         </span>
-        {showText && <span className="font-semibold text-[#E2E2EA]">{gateway}</span>}
+        {showText && <span className="font-semibold text-[#f4f5f7]">{gateway}</span>}
       </span>
     );
   }
@@ -477,7 +477,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
             fill="#FFFFFF"
           />
         </svg>
-        {showText && <span className="font-semibold text-[#E2E2EA]">{gateway}</span>}
+        {showText && <span className="font-semibold text-[#f4f5f7]">{gateway}</span>}
       </span>
     );
   }
@@ -509,7 +509,7 @@ export const GatewayLogo: React.FC<GatewayLogoProps> = ({ gateway, size = 'sm', 
           d="M575.2 512 512 448.7l-46.7 46.8-5.4 5.3-11.1 11.1-.1.1.1.1 63.2 63.2 63.2-63.3z"
         />
       </svg>
-      {showText && <span className="font-semibold text-[#E2E2EA]">{gateway}</span>}
+      {showText && <span className="font-semibold text-[#f4f5f7]">{gateway}</span>}
     </span>
   );
 };

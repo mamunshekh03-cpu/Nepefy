@@ -102,17 +102,17 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-[#0d0d0d] border border-[#4f4633]/50 rounded-xl shadow-2xl px-4 pt-4 pb-5 flex flex-col gap-4 my-auto"
+        className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-[#000000] border border-[#4f4633]/50 rounded-xl shadow-2xl px-4 pt-4 pb-5 flex flex-col gap-4 my-auto"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-[#E2E2EA]">Confirm &amp; Release Crypto</h2>
+          <h2 className="text-base font-semibold text-[#f4f5f7]">Confirm &amp; Release Crypto</h2>
           <button
             type="button"
             disabled={busy}
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1.5 w-11 h-11 rounded-lg flex items-center justify-center text-[#9B8F79] hover:bg-[#171717] hover:text-[#E2E2EA] active:scale-95 transition-all"
+            className="-mr-1.5 w-11 h-11 rounded-lg flex items-center justify-center text-[#a1a5b4] hover:bg-[#030304] hover:text-[#f4f5f7] active:scale-95 transition-all"
           >
             <X className="w-4.5 h-4.5" />
           </button>
@@ -125,58 +125,58 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
         )}
 
         {/* Security warning */}
-        <div className="bg-[#F0B90B]/10 border border-[#F0B90B]/30 rounded-xl p-3 flex items-start gap-2.5">
-          <ShieldCheck className="w-5 h-5 text-[#F0B90B] shrink-0 mt-0.5" />
-          <p className="text-[11px] leading-relaxed text-[#E2E2EA]">
-            Log into your <span className="font-semibold text-[#F0B90B]">{order.payment_method}</span> account and
+        <div className="bg-[#ffb732]/10 border border-[#ffb732]/30 rounded-xl p-3 flex items-start gap-2.5">
+          <ShieldCheck className="w-5 h-5 text-[#ffb732] shrink-0 mt-0.5" />
+          <p className="text-[11px] leading-relaxed text-[#f4f5f7]">
+            Log into your <span className="font-semibold text-[#ffb732]">{order.payment_method}</span> account and
             verify you have received the full{' '}
-            <span className="font-semibold text-[#F0B90B] font-mono-tabular">{fiatText}</span> before releasing
+            <span className="font-semibold text-[#ffb732] font-mono-tabular">{fiatText}</span> before releasing
             crypto.{' '}
-            <span className="text-[#9B8F79]">Once released, crypto cannot be recovered.</span>
+            <span className="text-[#a1a5b4]">Once released, crypto cannot be recovered.</span>
           </p>
         </div>
 
         {/* Order summary */}
-        <div className="bg-[#0a0a0a] border border-[#4f4633]/40 rounded-xl p-3.5 space-y-2.5">
+        <div className="bg-[#000000] border border-[#4f4633]/40 rounded-xl p-3.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-[#9B8F79]">Order ID</span>
-            <span className="text-[#E2E2EA] font-mono-tabular truncate">#{order.id}</span>
+            <span className="text-[#a1a5b4]">Order ID</span>
+            <span className="text-[#f4f5f7] font-mono-tabular truncate">#{order.id}</span>
           </div>
           <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-[#9B8F79]">Buyer</span>
-            <span className="inline-flex items-center gap-1 text-[#E2E2EA] font-medium truncate">
+            <span className="text-[#a1a5b4]">Buyer</span>
+            <span className="inline-flex items-center gap-1 text-[#f4f5f7] font-medium truncate">
               {order.buyer_name}
-              <ShieldCheck className="w-3.5 h-3.5 text-[#F0B90B] shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#ffb732] shrink-0" />
             </span>
           </div>
           <div className="h-px bg-[#4f4633]/30" />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-[#9B8F79]">Fiat Received</span>
-            <span className="text-sm font-bold text-[#3FE397] font-mono-tabular">{fiatText}</span>
+            <span className="text-[11px] text-[#a1a5b4]">Fiat Received</span>
+            <span className="text-sm font-bold text-[#10b981] font-mono-tabular">{fiatText}</span>
           </div>
           <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-[#9B8F79]">Crypto to Release</span>
-            <span className="text-[#E2E2EA] font-semibold font-mono-tabular">
+            <span className="text-[#a1a5b4]">Crypto to Release</span>
+            <span className="text-[#f4f5f7] font-semibold font-mono-tabular">
               {formatUsd(order.amount_vusd)} USDT
             </span>
           </div>
           <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-[#9B8F79]">Payment Method</span>
-            <span className="inline-flex items-center gap-1.5 text-[#E2E2EA]">
-              <span className="w-1.5 h-3.5 rounded-full bg-[#F0B90B]" />
+            <span className="text-[#a1a5b4]">Payment Method</span>
+            <span className="inline-flex items-center gap-1.5 text-[#f4f5f7]">
+              <span className="w-1.5 h-3.5 rounded-full bg-[#ffb732]" />
               {order.payment_method}
             </span>
           </div>
         </div>
 
         {/* Buyer payment proof */}
-        <div className="bg-[#171717] border border-[#3FE397]/25 rounded-xl p-2.5 space-y-2">
+        <div className="bg-[#030304] border border-[#10b981]/25 rounded-xl p-2.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] text-[#9B8F79]">Buyer TrxID / Reference</span>
+            <span className="text-[10px] text-[#a1a5b4]">Buyer TrxID / Reference</span>
             <button
               type="button"
               onClick={handleCopyTrx}
-              className="inline-flex items-center gap-1.5 text-[#F0B90B] hover:text-[#FFD87F] transition-colors"
+              className="inline-flex items-center gap-1.5 text-[#ffb732] hover:text-[#ffb732] transition-colors"
             >
               <span className="text-[11px] font-bold font-mono-tabular truncate max-w-[180px]">
                 {order.payment_reference || '—'}
@@ -189,12 +189,12 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
               <img
                 src={buyerReceipt}
                 alt="Buyer payment receipt"
-                className="w-full h-24 object-cover rounded-lg border border-[#262626] bg-black"
+                className="w-full h-24 object-cover rounded-lg border border-[#16181f] bg-black"
               />
-              <span className="mt-1 block text-[10px] text-[#9B8F79]">Buyer receipt — tap to view full size</span>
+              <span className="mt-1 block text-[10px] text-[#a1a5b4]">Buyer receipt — tap to view full size</span>
             </button>
           ) : (
-            <p className="text-[10px] leading-relaxed text-[#9B8F79]">
+            <p className="text-[10px] leading-relaxed text-[#a1a5b4]">
               No receipt uploaded. Match the TrxID above in your {order.payment_method} account.
             </p>
           )}
@@ -211,13 +211,13 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
             />
             <span
               className={`w-5 h-5 rounded border-[1.5px] flex items-center justify-center transition-colors ${
-                verified ? 'bg-[#F0B90B] border-[#F0B90B]' : 'bg-transparent border-[#4f4633]'
+                verified ? 'bg-[#ffb732] border-[#ffb732]' : 'bg-transparent border-[#4f4633]'
               }`}
             >
-              {verified && <Check className="w-3.5 h-3.5 text-[#111319]" strokeWidth={3.5} />}
+              {verified && <Check className="w-3.5 h-3.5 text-[#030304]" strokeWidth={3.5} />}
             </span>
           </span>
-          <span className="text-[11px] leading-snug text-[#E2E2EA]">
+          <span className="text-[11px] leading-snug text-[#f4f5f7]">
             I have logged into my {order.payment_method} account and verified that{' '}
             <span className="font-semibold font-mono-tabular">{fiatText}</span> has been credited.
           </span>
@@ -226,10 +226,10 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
         {/* 2FA / password */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <label className="text-[11px] font-medium text-[#D3C5AC]">
+            <label className="text-[11px] font-medium text-[#f4f5f7]">
               {authenticatorEnabled ? 'Google Authenticator (2FA)' : 'Account Password'}
             </label>
-            <span className="px-2 py-0.5 rounded bg-[#F0B90B]/15 text-[#F0B90B] text-[10px] font-semibold">
+            <span className="px-2 py-0.5 rounded bg-[#ffb732]/15 text-[#ffb732] text-[10px] font-semibold">
               Required
             </span>
           </div>
@@ -242,7 +242,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="Enter 6-digit code"
-                className="w-full h-12 bg-[#171717] border border-[#4f4633]/60 rounded-lg pl-3.5 pr-16 text-sm text-[#E2E2EA] placeholder:text-[#9B8F79]/60 focus:outline-none focus:border-[#F0B90B] font-mono-tabular tracking-widest transition-colors"
+                className="w-full h-12 bg-[#030304] border border-[#4f4633]/60 rounded-lg pl-3.5 pr-16 text-sm text-[#f4f5f7] placeholder:text-[#a1a5b4]/60 focus:outline-none focus:border-[#ffb732] font-mono-tabular tracking-widest transition-colors"
               />
             ) : (
               <input
@@ -250,20 +250,20 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter account password"
-                className="w-full h-12 bg-[#171717] border border-[#4f4633]/60 rounded-lg pl-3.5 pr-16 text-sm text-[#E2E2EA] placeholder:text-[#9B8F79]/60 focus:outline-none focus:border-[#F0B90B] transition-colors"
+                className="w-full h-12 bg-[#030304] border border-[#4f4633]/60 rounded-lg pl-3.5 pr-16 text-sm text-[#f4f5f7] placeholder:text-[#a1a5b4]/60 focus:outline-none focus:border-[#ffb732] transition-colors"
               />
             )}
             {authenticatorEnabled && (
               <button
                 type="button"
                 onClick={handlePaste}
-                className="absolute right-2 px-2.5 py-1.5 rounded text-[11px] font-semibold text-[#F0B90B] hover:bg-[#F0B90B]/10 active:scale-95 transition-all"
+                className="absolute right-2 px-2.5 py-1.5 rounded text-[11px] font-semibold text-[#ffb732] hover:bg-[#ffb732]/10 active:scale-95 transition-all"
               >
                 Paste
               </button>
             )}
             {!authenticatorEnabled && (
-              <Lock className="absolute right-3.5 w-4 h-4 text-[#9B8F79]" />
+              <Lock className="absolute right-3.5 w-4 h-4 text-[#a1a5b4]" />
             )}
           </div>
         </div>
@@ -274,7 +274,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
             type="button"
             disabled={!canConfirm}
             onClick={handleConfirm}
-            className="w-full h-12 rounded-lg bg-[#F0B90B] hover:bg-[#FFD87F] disabled:opacity-50 disabled:cursor-not-allowed text-[#111319] text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+            className="w-full h-12 rounded-lg bg-[#ffb732] hover:bg-[#ffb732] disabled:opacity-50 disabled:cursor-not-allowed text-[#030304] text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
           >
             {busy ? (
               <LoadingBars />
@@ -286,7 +286,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="w-full h-10 rounded-lg text-sm font-semibold text-[#9B8F79] hover:text-[#E2E2EA] hover:bg-[#171717] active:scale-[0.98] transition-all"
+            className="w-full h-10 rounded-lg text-sm font-semibold text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304] active:scale-[0.98] transition-all"
           >
             Cancel
           </button>
@@ -307,7 +307,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
               type="button"
               onClick={() => setPreview(null)}
               aria-label="Close receipt preview"
-              className="absolute top-2 right-2 z-10 inline-flex h-11 w-11 items-center justify-center bg-[#171717] border border-[#262626] text-[#E2E2EA] rounded-lg"
+              className="absolute top-2 right-2 z-10 inline-flex h-11 w-11 items-center justify-center bg-[#030304] border border-[#16181f] text-[#f4f5f7] rounded-lg"
             >
               <X className="w-4 h-4" />
             </button>

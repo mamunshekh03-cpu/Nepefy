@@ -105,9 +105,9 @@ export const SuccessPopupModal: React.FC<SuccessPopupModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-[#3FE397]/40 bg-[#07150f] p-5 shadow-2xl">
+      <div className="w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-[#10b981]/40 bg-[#07150f] p-5 shadow-2xl">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#3FE397]/15 text-[#3FE397]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#10b981]/15 text-[#10b981]">
             <CheckCircle2 className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -118,7 +118,7 @@ export const SuccessPopupModal: React.FC<SuccessPopupModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Dismiss message"
-            className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#7ef0b9] transition-colors hover:bg-[#3FE397]/15 hover:text-[#c7ffe2]"
+            className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#7ef0b9] transition-colors hover:bg-[#10b981]/15 hover:text-[#c7ffe2]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -127,7 +127,7 @@ export const SuccessPopupModal: React.FC<SuccessPopupModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-[#3FE397] px-4 py-2 text-[13px] leading-[18px] font-bold text-[#04140d] transition-all hover:bg-[#62eba9] active:scale-95"
+            className="rounded-lg bg-[#10b981] px-4 py-2 text-[13px] leading-[18px] font-bold text-[#04140d] transition-all hover:bg-[#62eba9] active:scale-95"
           >
             OK
           </button>

@@ -38,9 +38,9 @@ const EXIT_PENALTY_RATE = 0.05;
 
 type PositionFilter = 'ALL' | 'ACTIVE' | 'COMPLETED' | 'EMERGENCY_WITHDRAWN';
 
-const GOLD_BTN = 'bg-[#F0B90B]';
-const GV_CARD = 'rounded-2xl border border-[#262626] bg-[#0d0d0d]';
-const GV_CARD_INNER = 'rounded-xl border border-[#262626] bg-[#0a0a0a]';
+const GOLD_BTN = 'bg-[#ffb732]';
+const GV_CARD = 'rounded-2xl border border-[#16181f] bg-[#000000]';
+const GV_CARD_INNER = 'rounded-xl border border-[#16181f] bg-[#000000]';
 
 const roundMoney = (value: number): number => Math.round((Number(value) || 0) * 100) / 100;
 
@@ -526,12 +526,12 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
     const accruedProfit = Number(pos.accrued_profit || 0);
     const lockedDaily = Number(pos.locked_daily_profit ?? accruedProfit);
     const canClaim = Boolean(pos.can_claim && claimableProfit > 0);
-    if (!isActive) return <span className="text-[#D3C5AC]">$0.00</span>;
+    if (!isActive) return <span className="text-[#f4f5f7]">$0.00</span>;
     if (canClaim) {
       return (
         <div>
-          <div className="font-bold text-[#3FE397]">+${formatUsd(claimableProfit)}</div>
-          <div className="text-[10px] text-[#D3C5AC]">
+          <div className="font-bold text-[#10b981]">+${formatUsd(claimableProfit)}</div>
+          <div className="text-[10px] text-[#f4f5f7]">
             Unlocked
             {lockedDaily > 0 ? ` · +$${formatUsd(lockedDaily)} locked` : ''}
           </div>
@@ -540,8 +540,8 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
     }
     return (
       <div>
-        <div className="font-bold text-[#F0B90B]">+${formatUsd(accruedProfit)}</div>
-        <div className="text-[10px] text-[#D3C5AC]">Locked until Day 30</div>
+        <div className="font-bold text-[#ffb732]">+${formatUsd(accruedProfit)}</div>
+        <div className="text-[10px] text-[#f4f5f7]">Locked until Day 30</div>
       </div>
     );
   };
@@ -561,7 +561,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
 
     if (isMatured) {
       return (
-        <div className="inline-flex items-center gap-1 font-semibold text-[#3FE397]">
+        <div className="inline-flex items-center gap-1 font-semibold text-[#10b981]">
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
           <span>
             Matured ({monthsPaid}/{pos.duration_months} mo)
@@ -571,40 +571,40 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
     }
     if (isEmergency) {
       return (
-        <div className="font-medium text-[#FF4D4D]">
+        <div className="font-medium text-[#ff6b6b]">
           Exited early ({monthsPaid}/{pos.duration_months} mo)
         </div>
       );
     }
     if (isExitPending) {
       return (
-        <div className="font-medium text-[#F0B90B]">
+        <div className="font-medium text-[#ffb732]">
           Exit requested ({monthsPaid}/{pos.duration_months} mo)
         </div>
       );
     }
     if (isExitDeclined) {
       return (
-        <div className="font-medium text-[#D3C5AC]">
+        <div className="font-medium text-[#f4f5f7]">
           Exit declined ({monthsPaid}/{pos.duration_months} mo)
         </div>
       );
     }
     return (
       <>
-        <div className="mb-1 flex justify-between gap-2 text-[10px] text-[#E2E2EA]/80">
+        <div className="mb-1 flex justify-between gap-2 text-[10px] text-[#f4f5f7]/80">
           <span>Cycle: Day {cycleDay}/30</span>
-          <span className="text-[#D3C5AC]">
+          <span className="text-[#f4f5f7]">
             {monthsPaid}/{pos.duration_months} mo
           </span>
         </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#030304]">
           <div
             className={`${GOLD_BTN} h-full rounded-full`}
             style={{ width: `${Math.max(4, cyclePct)}%` }}
           />
         </div>
-        <div className="mt-1 text-[10px] text-[#D3C5AC]">
+        <div className="mt-1 text-[10px] text-[#f4f5f7]">
           {canClaim
             ? `Unlocked (${pos.claimable_months} mo ready)`
             : daysLeft > 0
@@ -618,18 +618,18 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
   const renderPositionStatusBadge = (pos: StakingPosition) => {
     const base = 'inline-flex shrink-0 items-center justify-center rounded-full px-2.5 py-1 text-[10px] font-bold';
     if (pos.status === 'ACTIVE') {
-      return <span className={`${base} border border-[#3FE397]/25 bg-[#3FE397]/10 text-[#3FE397]`}>Active</span>;
+      return <span className={`${base} border border-[#10b981]/25 bg-[#10b981]/10 text-[#10b981]`}>Active</span>;
     }
     if (pos.status === 'COMPLETED' || pos.status === 'MATURED') {
-      return <span className={`${base} bg-[#3FE397]/10 text-[#3FE397]`}>Matured</span>;
+      return <span className={`${base} bg-[#10b981]/10 text-[#10b981]`}>Matured</span>;
     }
     if (pos.status === 'EMERGENCY_WITHDRAWN' || pos.status === 'EXIT_SETTLED') {
-      return <span className={`${base} bg-[#FF4D4D]/10 text-[#FF4D4D]`}>Exited</span>;
+      return <span className={`${base} bg-[#ff6b6b]/10 text-[#ff6b6b]`}>Exited</span>;
     }
     if (pos.status === 'EXIT_REQUESTED' || pos.status === 'EXIT_APPROVED') {
-      return <span className={`${base} bg-[#F0B90B]/10 text-[#F0B90B]`}>Exit Pending</span>;
+      return <span className={`${base} bg-[#ffb732]/10 text-[#ffb732]`}>Exit Pending</span>;
     }
-    return <span className={`${base} bg-[#171717] text-[#D3C5AC]`}>{pos.status.replace(/_/g, ' ')}</span>;
+    return <span className={`${base} bg-[#030304] text-[#f4f5f7]`}>{pos.status.replace(/_/g, ' ')}</span>;
   };
 
   const renderPositionActions = (pos: StakingPosition, stacked = false) => {
@@ -659,7 +659,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
               type="button"
               disabled={claimingId === pos.id}
               onClick={() => handleClaimMonthlyProfit(pos)}
-              className={`${btnExtra} whitespace-nowrap rounded-lg border border-[#3FE397]/40 bg-[#3FE397]/20 px-2.5 py-1.5 text-[10px] font-bold text-[#3FE397] transition hover:bg-[#3FE397]/30 disabled:opacity-50`}
+              className={`${btnExtra} whitespace-nowrap rounded-lg border border-[#10b981]/40 bg-[#10b981]/20 px-2.5 py-1.5 text-[10px] font-bold text-[#10b981] transition hover:bg-[#10b981]/30 disabled:opacity-50`}
             >
               {claimingId === pos.id
                 ? 'Withdrawing...'
@@ -667,7 +667,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
             </button>
           ) : (
             <span
-              className={`${btnExtra} whitespace-nowrap rounded-lg border border-[#262626] bg-[#171717] px-2.5 py-1.5 text-[10px] font-semibold text-[#D3C5AC]`}
+              className={`${btnExtra} whitespace-nowrap rounded-lg border border-[#16181f] bg-[#030304] px-2.5 py-1.5 text-[10px] font-semibold text-[#f4f5f7]`}
             >
               Locked ({daysLeft > 0 ? `${daysLeft}d` : '30d'})
             </span>
@@ -675,7 +675,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
           <button
             type="button"
             onClick={() => openEmergencyExit(pos)}
-            className={`${btnExtra} whitespace-nowrap rounded-lg border border-[#FF4D4D]/40 bg-[#FF4D4D]/15 px-2.5 py-1.5 text-[10px] font-bold text-[#FF4D4D] transition hover:bg-[#FF4D4D]/25`}
+            className={`${btnExtra} whitespace-nowrap rounded-lg border border-[#ff6b6b]/40 bg-[#ff6b6b]/15 px-2.5 py-1.5 text-[10px] font-bold text-[#ff6b6b] transition hover:bg-[#ff6b6b]/25`}
           >
             Emergency Payout
           </button>
@@ -695,7 +695,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
               {claimingAll ? 'Withdrawing...' : 'Unlock & Withdraw'}
             </button>
           ) : (
-            <span className={`${pill} bg-[#3FE397]/10 text-[#3FE397]`}>Withdrawn</span>
+            <span className={`${pill} bg-[#10b981]/10 text-[#10b981]`}>Withdrawn</span>
           )}
         </div>
       );
@@ -703,20 +703,20 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
     if (isEmergency) {
       return (
         <div className={wrap}>
-          <span className={`${pill} bg-[#FF4D4D]/10 text-[#FF4D4D]`}>Exited ({penaltyPctLabel} Fee)</span>
+          <span className={`${pill} bg-[#ff6b6b]/10 text-[#ff6b6b]`}>Exited ({penaltyPctLabel} Fee)</span>
         </div>
       );
     }
     if (isExitPending) {
       return (
         <div className={wrap}>
-          <span className={`${pill} bg-[#F0B90B]/10 text-[#F0B90B]`}>Exit Pending</span>
+          <span className={`${pill} bg-[#ffb732]/10 text-[#ffb732]`}>Exit Pending</span>
         </div>
       );
     }
     return (
       <div className={wrap}>
-        <span className={`${pill} bg-[#171717] text-[#D3C5AC]`}>{pos.status.replace(/_/g, ' ')}</span>
+        <span className={`${pill} bg-[#030304] text-[#f4f5f7]`}>{pos.status.replace(/_/g, ' ')}</span>
       </div>
     );
   };
@@ -732,13 +732,13 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
               <div className="flex w-full flex-1 items-end">
                 <div
                   className={`w-full rounded-t transition-all duration-500 ${
-                    d.amount > 0 ? 'bg-[#F0B90B]' : 'bg-[#262626]'
+                    d.amount > 0 ? 'bg-[#ffb732]' : 'bg-[#030304]'
                   }`}
                   style={{ height: `${heightPct}%` }}
                   title={`${d.label}: $${formatUsd(d.amount)}`}
                 />
               </div>
-              <span className="text-[8px] font-medium text-[#9B8F79]">{d.label}</span>
+              <span className="text-[8px] font-medium text-[#a1a5b4]">{d.label}</span>
             </div>
           );
         })}
@@ -796,24 +796,24 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 </svg>
               </div>
               <div className="min-w-0">
-                <div className="whitespace-nowrap font-display text-[15px] font-extrabold leading-none tracking-wide text-[#E2E2EA]">
-                  NEPEFY <span className="text-[#F0B90B]">FIXED PLAN</span>
+                <div className="whitespace-nowrap font-display text-[15px] font-extrabold leading-none tracking-wide text-[#f4f5f7]">
+                  NEPEFY <span className="text-[#ffb732]">FIXED PLAN</span>
                 </div>
-                <div className="mt-1 text-[10px] leading-none text-[#9B8F79]">
+                <div className="mt-1 text-[10px] leading-none text-[#a1a5b4]">
                   Fixed Income Vaults
                 </div>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F0B90B]/25 bg-[#F0B90B]/10 px-2.5 py-1.5 text-[10px] font-bold leading-none text-[#F0B90B]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F0B90B]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffb732]/25 bg-[#ffb732]/10 px-2.5 py-1.5 text-[10px] font-bold leading-none text-[#ffb732]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ffb732]" />
                 USD
               </span>
               <button
                 type="button"
                 onClick={handleMobileRefresh}
                 aria-label="Refresh Fixed Plan"
-                className="-my-1.5 flex h-11 w-11 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition active:scale-95"
+                className="-my-1.5 flex h-11 w-11 items-center justify-center rounded-full border border-[#16181f] bg-[#030304] text-[#f4f5f7] transition active:scale-95"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               </button>
@@ -824,7 +824,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
           <div
             role="tablist"
             aria-label="Investment plan sections"
-            className="grid grid-cols-4 gap-1 rounded-full border border-[#262626] bg-[#0a0a0a] p-1"
+            className="grid grid-cols-4 gap-1 rounded-full border border-[#16181f] bg-[#000000] p-1"
           >
             {(
               [
@@ -843,7 +843,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 className={`inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full px-1 py-2 text-[10px] font-bold transition min-[360px]:text-[11px] ${
                   mobileTab === t.key
                     ? `${GOLD_BTN} text-[#000000] shadow-[0_0_16px_rgba(240,185,11,0.2)]`
-                    : 'text-[#D3C5AC] hover:text-[#E2E2EA]'
+                    : 'text-[#f4f5f7] hover:text-[#f4f5f7]'
                 }`}
               >
                 {t.label}
@@ -855,37 +855,37 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
             <>
               <section className={`${GV_CARD} p-4`}>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-[15px] font-bold text-[#E2E2EA]">
+                  <h3 className="font-display text-[15px] font-bold text-[#f4f5f7]">
                     Investment Summary
                   </h3>
-                  <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-[#3FE397]">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#3FE397]" />
+                  <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-[#10b981]">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#10b981]" />
                     Live Sync
                   </span>
                 </div>
 
                 <div className="mt-3.5 grid grid-cols-2 gap-2.5 text-[11px]">
-                  <div className="min-w-0 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
-                    <div className="text-[9.5px] text-[#9B8F79]">Total Investment</div>
-                    <div className="mt-1 truncate font-display text-base font-bold text-[#E2E2EA]">
+                  <div className="min-w-0 rounded-xl border border-[#16181f] bg-[#000000] p-3">
+                    <div className="text-[9.5px] text-[#a1a5b4]">Total Investment</div>
+                    <div className="mt-1 truncate font-display text-base font-bold text-[#f4f5f7]">
                       ${formatUsd(portfolioMetrics.activePrincipal)}
                     </div>
                   </div>
-                  <div className="min-w-0 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
-                    <div className="text-[9.5px] text-[#9B8F79]">Total Earned Profit</div>
-                    <div className="mt-1 truncate font-display text-base font-bold text-[#3FE397]">
+                  <div className="min-w-0 rounded-xl border border-[#16181f] bg-[#000000] p-3">
+                    <div className="text-[9.5px] text-[#a1a5b4]">Total Earned Profit</div>
+                    <div className="mt-1 truncate font-display text-base font-bold text-[#10b981]">
                       +${formatUsd(totalEarnedProfit)}
                     </div>
                   </div>
-                  <div className="min-w-0 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
-                    <div className="text-[9.5px] text-[#9B8F79]">Today&apos;s Profit</div>
-                    <div className="mt-1 truncate font-display text-base font-bold text-[#3FE397]">
+                  <div className="min-w-0 rounded-xl border border-[#16181f] bg-[#000000] p-3">
+                    <div className="text-[9.5px] text-[#a1a5b4]">Today&apos;s Profit</div>
+                    <div className="mt-1 truncate font-display text-base font-bold text-[#10b981]">
                       +${formatDailyRate(todayProfit)}
                     </div>
                   </div>
-                  <div className="min-w-0 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3">
-                    <div className="text-[9.5px] text-[#9B8F79]">Total Withdrawn</div>
-                    <div className="mt-1 truncate font-display text-base font-bold text-[#E2E2EA]">
+                  <div className="min-w-0 rounded-xl border border-[#16181f] bg-[#000000] p-3">
+                    <div className="text-[9.5px] text-[#a1a5b4]">Total Withdrawn</div>
+                    <div className="mt-1 truncate font-display text-base font-bold text-[#f4f5f7]">
                       ${formatUsd(totalWithdrawnProfit)}
                     </div>
                   </div>
@@ -894,40 +894,40 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
 
               <section className={`${GV_CARD} p-4`}>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-[15px] font-bold text-[#E2E2EA]">
+                  <h3 className="font-display text-[15px] font-bold text-[#f4f5f7]">
                     Profit &amp; Earnings
                   </h3>
-                  <span className="text-[10px] font-bold text-[#3FE397]">
+                  <span className="text-[10px] font-bold text-[#10b981]">
                     +${formatUsd(profit7dTotal)}
                   </span>
                 </div>
-                <div className="mt-0.5 text-[9.5px] text-[#9B8F79]">
+                <div className="mt-0.5 text-[9.5px] text-[#a1a5b4]">
                   7-Day Yield Performance
                 </div>
                 <div className="mt-3">{renderProfitChart('h-24')}</div>
 
-                <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-[#262626] pt-3 text-[11px]">
+                <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-[#16181f] pt-3 text-[11px]">
                   <div>
-                    <div className="text-[9.5px] text-[#9B8F79]">Daily Profit</div>
-                    <div className="mt-0.5 font-bold text-[#3FE397]">
+                    <div className="text-[9.5px] text-[#a1a5b4]">Daily Profit</div>
+                    <div className="mt-0.5 font-bold text-[#10b981]">
                       +${formatDailyRate(portfolioMetrics.dailyRateTotal)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[9.5px] text-[#9B8F79]">Monthly Profit</div>
-                    <div className="mt-0.5 font-bold text-[#3FE397]">
+                    <div className="text-[9.5px] text-[#a1a5b4]">Monthly Profit</div>
+                    <div className="mt-0.5 font-bold text-[#10b981]">
                       +${formatUsd(portfolioMetrics.monthlyRateTotal)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[9.5px] text-[#9B8F79]">Total Profit</div>
-                    <div className="mt-0.5 font-bold text-[#E2E2EA]">
+                    <div className="text-[9.5px] text-[#a1a5b4]">Total Profit</div>
+                    <div className="mt-0.5 font-bold text-[#f4f5f7]">
                       ${formatUsd(portfolioMetrics.totalProfitBalance)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[9.5px] text-[#9B8F79]">Maturity Profit</div>
-                    <div className="mt-0.5 font-bold text-[#F0B90B]">
+                    <div className="text-[9.5px] text-[#a1a5b4]">Maturity Profit</div>
+                    <div className="mt-0.5 font-bold text-[#ffb732]">
                       ${formatUsd(projectedMaturityProfit)}
                     </div>
                   </div>
@@ -938,23 +938,23 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
 
           {mobileTab === 'open' && (
             <>
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4">
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#16181f] bg-[#000000] p-4">
                 <div className="min-w-0">
-                  <div className="text-[10px] text-[#9B8F79]">Available Wallet Balance</div>
-                  <div className="mt-0.5 truncate font-display text-2xl font-extrabold tracking-tight text-[#E2E2EA]">
+                  <div className="text-[10px] text-[#a1a5b4]">Available Wallet Balance</div>
+                  <div className="mt-0.5 truncate font-display text-2xl font-extrabold tracking-tight text-[#f4f5f7]">
                     ${formatUsd(Number(user.main_balance || 0))}{' '}
-                    <span className="text-[10px] font-semibold text-[#9B8F79]">USDT</span>
+                    <span className="text-[10px] font-semibold text-[#a1a5b4]">USDT</span>
                   </div>
                 </div>
-                <Wallet className="h-5 w-5 shrink-0 text-[#F0B90B]" />
+                <Wallet className="h-5 w-5 shrink-0 text-[#ffb732]" />
               </div>
 
               <section className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2 px-0.5">
-                  <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F0B90B]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#ffb732]">
                     Choose Investment Plan
                   </span>
-                  <span className="text-[9.5px] text-[#9B8F79]">Fixed APR</span>
+                  <span className="text-[9.5px] text-[#a1a5b4]">Fixed APR</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -976,14 +976,14 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                         onClick={() => setSelectedPkg(pkg.code)}
                         className={`rounded-xl border p-3 text-left transition-colors duration-200 ${
                           isSel
-                            ? 'border-[#F0B90B] bg-[#F0B90B]/[0.08]'
-                            : 'border-[#262626] bg-[#0d0d0d] active:border-[#F0B90B]/40'
+                            ? 'border-[#ffb732] bg-[#ffb732]/[0.08]'
+                            : 'border-[#16181f] bg-[#000000] active:border-[#ffb732]/40'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span
                             className={`whitespace-nowrap text-[9.5px] font-extrabold uppercase tracking-wide ${
-                              isSel ? 'text-[#F0B90B]' : 'text-[#D3C5AC]'
+                              isSel ? 'text-[#ffb732]' : 'text-[#f4f5f7]'
                             }`}
                           >
                             {isSel ? '✓ ' : ''}{pkg.months} Months
@@ -991,20 +991,20 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                           <span
                             className={`shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[7.5px] font-extrabold leading-none ${
                               isSel
-                                ? 'bg-[#F0B90B] text-[#000000]'
-                                : 'bg-[#171717] text-[#9B8F79]'
+                                ? 'bg-[#ffb732] text-[#000000]'
+                                : 'bg-[#030304] text-[#a1a5b4]'
                             }`}
                           >
                             {badge}
                           </span>
                         </div>
                         <div className="mt-2.5 flex items-baseline gap-1">
-                          <span className="font-display text-[26px] font-extrabold leading-none text-[#E2E2EA]">
+                          <span className="font-display text-[26px] font-extrabold leading-none text-[#f4f5f7]">
                             {pkg.roi}%
                           </span>
-                          <span className="text-[10px] font-bold text-[#F0B90B]">APR</span>
+                          <span className="text-[10px] font-bold text-[#ffb732]">APR</span>
                         </div>
-                        <div className="mt-2 text-[10px] text-[#9B8F79]">Min: ${pkg.minUsd}</div>
+                        <div className="mt-2 text-[10px] text-[#a1a5b4]">Min: ${pkg.minUsd}</div>
                       </button>
                     );
                   })}
@@ -1014,14 +1014,14 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
               <section className={`${GV_CARD} space-y-3.5 p-4`}>
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-display text-[15px] font-bold text-[#E2E2EA]">
+                    <h2 className="font-display text-[15px] font-bold text-[#f4f5f7]">
                       Enter Amount
                     </h2>
-                    <span className="shrink-0 text-[10px] text-[#9B8F79]">
+                    <span className="shrink-0 text-[10px] text-[#a1a5b4]">
                       Min: ${activePkg.minUsd}
                     </span>
                   </div>
-                  <p className="mt-1 text-[10px] text-[#9B8F79]">
+                  <p className="mt-1 text-[10px] text-[#a1a5b4]">
                     {activePkg.months} Months • {activePkg.roi}% APR • Min: ${activePkg.minUsd}
                   </p>
                 </div>
@@ -1034,8 +1034,8 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   className="space-y-3"
                 >
                   <div>
-                    <div className="flex items-center rounded-xl border border-[#262626] bg-[#0a0a0a] px-3.5 py-3 transition focus-within:border-[#F0B90B]">
-                      <span className="mr-1.5 font-display text-lg font-extrabold text-[#F0B90B]">
+                    <div className="flex items-center rounded-xl border border-[#16181f] bg-[#000000] px-3.5 py-3 transition focus-within:border-[#ffb732]">
+                      <span className="mr-1.5 font-display text-lg font-extrabold text-[#ffb732]">
                         $
                       </span>
                       <input
@@ -1047,18 +1047,18 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
                         placeholder="0.00"
-                        className="w-full min-w-0 bg-transparent font-display text-lg font-extrabold text-[#E2E2EA] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        className="w-full min-w-0 bg-transparent font-display text-lg font-extrabold text-[#f4f5f7] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
                       <button
                         type="button"
                         onClick={() => setAmount(String(maxStakeAmount))}
-                        className="ml-2 shrink-0 rounded-md border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2 py-1 text-[9px] font-extrabold text-[#F0B90B] transition hover:bg-[#F0B90B] hover:text-[#000000]"
+                        className="ml-2 shrink-0 rounded-md border border-[#ffb732]/30 bg-[#ffb732]/10 px-2 py-1 text-[9px] font-extrabold text-[#ffb732] transition hover:bg-[#ffb732] hover:text-[#000000]"
                       >
                         MAX
                       </button>
                     </div>
                     {amountValidation && (
-                      <p className="mt-1.5 text-[10px] font-medium text-[#FF4D4D]">
+                      <p className="mt-1.5 text-[10px] font-medium text-[#ff6b6b]">
                         {amountValidation}
                       </p>
                     )}
@@ -1079,8 +1079,8 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                           onClick={() => setAmount(String(preset.value))}
                           className={`rounded-lg border py-2 text-[10.5px] transition ${
                             isSel
-                              ? 'border-[#F0B90B] bg-[#F0B90B] font-bold text-[#000000]'
-                              : 'border-[#262626] bg-[#0a0a0a] font-semibold text-[#D3C5AC] hover:border-[#F0B90B]/40'
+                              ? 'border-[#ffb732] bg-[#ffb732] font-bold text-[#000000]'
+                              : 'border-[#16181f] bg-[#000000] font-semibold text-[#f4f5f7] hover:border-[#ffb732]/40'
                           }`}
                         >
                           {preset.label}
@@ -1089,31 +1089,31 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                     })}
                   </div>
 
-                  <div className="rounded-xl border border-[#262626] bg-[#0a0a0a] p-3.5">
+                  <div className="rounded-xl border border-[#16181f] bg-[#000000] p-3.5">
                     <div className="mb-2.5 flex items-center justify-between gap-2 text-[10px]">
-                      <span className="font-bold uppercase tracking-wide text-[#F0B90B]">
+                      <span className="font-bold uppercase tracking-wide text-[#ffb732]">
                         Return Summary
                       </span>
-                      <span className="text-[#9B8F79]">
+                      <span className="text-[#a1a5b4]">
                         {activePkg.months}M • {activePkg.roi}% APR
                       </span>
                     </div>
                     <div className="space-y-2 text-[11px]">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[#9B8F79]">Daily Profit</span>
-                        <span className="font-bold text-[#3FE397]">
+                        <span className="text-[#a1a5b4]">Daily Profit</span>
+                        <span className="font-bold text-[#10b981]">
                           +${formatUsd(dailyPayout)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[#9B8F79]">Monthly Profit</span>
-                        <span className="font-bold text-[#3FE397]">
+                        <span className="text-[#a1a5b4]">Monthly Profit</span>
+                        <span className="font-bold text-[#10b981]">
                           +${formatUsd(monthlyPayout)}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-2 border-t border-[#262626] pt-2">
-                        <span className="font-semibold text-[#E2E2EA]">Total Maturity Payout</span>
-                        <span className="font-display text-sm font-extrabold text-[#F0B90B]">
+                      <div className="flex items-center justify-between gap-2 border-t border-[#16181f] pt-2">
+                        <span className="font-semibold text-[#f4f5f7]">Total Maturity Payout</span>
+                        <span className="font-display text-sm font-extrabold text-[#ffb732]">
                           ${formatUsd(maturityTotal)}
                         </span>
                       </div>
@@ -1127,7 +1127,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   >
                     {busy ? <LoadingBars /> : 'Open Plan Now'}
                   </button>
-                  <p className="text-center text-[9.5px] leading-relaxed text-[#9B8F79]">
+                  <p className="text-center text-[9.5px] leading-relaxed text-[#a1a5b4]">
                     Profit unlocks every 30 days • Principal locked until maturity •{' '}
                     {penaltyPctLabel} early exit fee
                   </p>
@@ -1141,22 +1141,22 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
               <div className={`${GV_CARD} p-4`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-[10px] text-[#9B8F79]">Total Active Investment</div>
-                    <div className="mt-0.5 truncate font-display text-2xl font-extrabold tracking-tight text-[#E2E2EA]">
+                    <div className="text-[10px] text-[#a1a5b4]">Total Active Investment</div>
+                    <div className="mt-0.5 truncate font-display text-2xl font-extrabold tracking-tight text-[#f4f5f7]">
                       ${formatUsd(portfolioMetrics.activePrincipal)}
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2.5 py-1 text-[9px] font-extrabold leading-none text-[#F0B90B]">
+                  <span className="shrink-0 rounded-full border border-[#ffb732]/30 bg-[#ffb732]/10 px-2.5 py-1 text-[9px] font-extrabold leading-none text-[#ffb732]">
                     +{activePlans.length} Active
                   </span>
                 </div>
-                <div className="mt-2 text-[10px] text-[#9B8F79]">
+                <div className="mt-2 text-[10px] text-[#a1a5b4]">
                   Daily accrual{' '}
-                  <span className="font-bold text-[#3FE397]">
+                  <span className="font-bold text-[#10b981]">
                     +${formatDailyRate(portfolioMetrics.dailyRateTotal)}
                   </span>{' '}
                   • Monthly{' '}
-                  <span className="font-bold text-[#E2E2EA]">
+                  <span className="font-bold text-[#f4f5f7]">
                     ${formatUsd(portfolioMetrics.monthlyRateTotal)}
                   </span>
                 </div>
@@ -1176,8 +1176,8 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                     onClick={() => setStatusFilter(key)}
                     className={`inline-flex min-h-[44px] items-center justify-center rounded-lg px-2 py-2 text-center text-[10.5px] transition ${
                       statusFilter === key
-                        ? 'bg-[#F0B90B] font-bold text-[#000000]'
-                        : 'border border-[#262626] bg-[#171717] font-semibold text-[#D3C5AC] hover:text-[#E2E2EA]'
+                        ? 'bg-[#ffb732] font-bold text-[#000000]'
+                        : 'border border-[#16181f] bg-[#030304] font-semibold text-[#f4f5f7] hover:text-[#f4f5f7]'
                     }`}
                   >
                     {label}
@@ -1192,7 +1192,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   ))}
                 </div>
               ) : filteredPositions.length === 0 ? (
-                <div className={`${GV_CARD} p-6 text-center text-[11px] text-[#D3C5AC]`}>
+                <div className={`${GV_CARD} p-6 text-center text-[11px] text-[#f4f5f7]`}>
                   {positions.length === 0
                     ? 'No investment plans yet. Start a plan from Open Plan.'
                     : 'No plans found under this filter.'}
@@ -1225,10 +1225,10 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                       <article key={pos.id} className={`${GV_CARD} p-4`}>
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <h3 className="font-display text-sm font-bold text-[#E2E2EA]">
+                            <h3 className="font-display text-sm font-bold text-[#f4f5f7]">
                               {pos.duration_months}-Month Growth Vault
                             </h3>
-                            <p className="mt-0.5 truncate text-[10px] text-[#9B8F79]">
+                            <p className="mt-0.5 truncate text-[10px] text-[#a1a5b4]">
                               {pos.package_code} • {pos.id}
                             </p>
                           </div>
@@ -1237,45 +1237,45 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
 
                         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 text-[11px]">
                           <div className="min-w-0">
-                            <div className="text-[9.5px] text-[#9B8F79]">Invested</div>
-                            <div className="mt-0.5 truncate font-display font-bold text-[#E2E2EA]">
+                            <div className="text-[9.5px] text-[#a1a5b4]">Invested</div>
+                            <div className="mt-0.5 truncate font-display font-bold text-[#f4f5f7]">
                               ${formatUsd(pos.principal_amount)}
                             </div>
                           </div>
                           <div className="min-w-0">
-                            <div className="text-[9.5px] text-[#9B8F79]">Profit Earned</div>
-                            <div className="mt-0.5 truncate font-display font-bold text-[#3FE397]">
+                            <div className="text-[9.5px] text-[#a1a5b4]">Profit Earned</div>
+                            <div className="mt-0.5 truncate font-display font-bold text-[#10b981]">
                               +${formatUsd(pos.total_profit_paid)}
                             </div>
                           </div>
                           <div className="min-w-0">
-                            <div className="text-[9.5px] text-[#9B8F79]">Daily Profit</div>
-                            <div className="mt-0.5 truncate font-bold text-[#3FE397]">
+                            <div className="text-[9.5px] text-[#a1a5b4]">Daily Profit</div>
+                            <div className="mt-0.5 truncate font-bold text-[#10b981]">
                               +${formatDailyRate(dailyUnit)}
                             </div>
                           </div>
                           <div className="min-w-0">
-                            <div className="text-[9.5px] text-[#9B8F79]">Maturity</div>
-                            <div className="mt-0.5 truncate font-semibold text-[#E2E2EA]">
+                            <div className="text-[9.5px] text-[#a1a5b4]">Maturity</div>
+                            <div className="mt-0.5 truncate font-semibold text-[#f4f5f7]">
                               {maturityLabel}
                             </div>
                           </div>
                         </div>
 
                         <div className="mt-3">
-                          <div className="mb-1 flex justify-between text-[10px] text-[#D3C5AC]">
+                          <div className="mb-1 flex justify-between text-[10px] text-[#f4f5f7]">
                             <span>Progress: {pct}%</span>
                             <span>
                               {monthsPaid} / {pos.duration_months} Months
                             </span>
                           </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#030304]">
                             <div
                               className={`${GOLD_BTN} h-full rounded-full transition-all`}
                               style={{ width: `${Math.max(4, pct)}%` }}
                             />
                           </div>
-                          <div className="mt-1.5 text-[9.5px] text-[#9B8F79]">
+                          <div className="mt-1.5 text-[9.5px] text-[#a1a5b4]">
                             Monthly unit +${formatUsd(monthlyUnit)} • Next payout{' '}
                             {pos.days_until_next_payout
                               ? `${pos.days_until_next_payout}d`
@@ -1299,55 +1299,55 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
               <section className={`${GV_CARD} p-4`}>
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-display text-[15px] font-bold text-[#E2E2EA]">
+                    <h2 className="font-display text-[15px] font-bold text-[#f4f5f7]">
                       Investment Plan
                     </h2>
-                    <p className="text-[10px] text-[#9B8F79]">
+                    <p className="text-[10px] text-[#a1a5b4]">
                       {activePlans.length} Active Plan{activePlans.length === 1 ? '' : 's'}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleMobileRefresh}
-                    className="rounded-full border border-[#F0B90B]/30 bg-[#F0B90B]/10 px-2.5 py-1 text-[9.5px] font-bold text-[#F0B90B]"
+                    className="rounded-full border border-[#ffb732]/30 bg-[#ffb732]/10 px-2.5 py-1 text-[9.5px] font-bold text-[#ffb732]"
                   >
                     Sync
                   </button>
                 </div>
 
-                <div className="mt-3 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3.5">
+                <div className="mt-3 rounded-xl border border-[#16181f] bg-[#000000] p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] text-[#9B8F79]">Today&apos;s Profit</span>
-                    <span className="rounded-full border border-[#3FE397]/25 bg-[#3FE397]/10 px-2 py-0.5 text-[8.5px] font-bold text-[#3FE397]">
+                    <span className="text-[10px] text-[#a1a5b4]">Today&apos;s Profit</span>
+                    <span className="rounded-full border border-[#10b981]/25 bg-[#10b981]/10 px-2 py-0.5 text-[8.5px] font-bold text-[#10b981]">
                       + Auto-Credited
                     </span>
                   </div>
-                  <div className="mt-1.5 font-display text-[30px] font-extrabold leading-none text-[#3FE397]">
+                  <div className="mt-1.5 font-display text-[30px] font-extrabold leading-none text-[#10b981]">
                     +${formatDailyRate(todayProfit)}
                   </div>
-                  <div className="mt-1 text-[10px] text-[#9B8F79]">
+                  <div className="mt-1 text-[10px] text-[#a1a5b4]">
                     Daily accrual rate{' '}
-                    <span className="font-semibold text-[#3FE397]">
+                    <span className="font-semibold text-[#10b981]">
                       +${formatDailyRate(portfolioMetrics.dailyRateTotal)}
                     </span>
                   </div>
 
                   <div className="mt-3 grid grid-cols-3 gap-2 text-[10px]">
                     <div>
-                      <div className="text-[#9B8F79]">30d Profit</div>
-                      <div className="mt-0.5 font-bold text-[#E2E2EA]">
+                      <div className="text-[#a1a5b4]">30d Profit</div>
+                      <div className="mt-0.5 font-bold text-[#f4f5f7]">
                         +${formatUsd(portfolioMetrics.monthlyRateTotal)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#9B8F79]">Withdrawable</div>
-                      <div className="mt-0.5 font-bold text-[#F0B90B]">
+                      <div className="text-[#a1a5b4]">Withdrawable</div>
+                      <div className="mt-0.5 font-bold text-[#ffb732]">
                         +${formatUsd(portfolioMetrics.unlockedProfit)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#9B8F79]">Next Credit</div>
-                      <div className="mt-0.5 font-bold text-[#E2E2EA]">
+                      <div className="text-[#a1a5b4]">Next Credit</div>
+                      <div className="mt-0.5 font-bold text-[#f4f5f7]">
                         {portfolioMetrics.soonestUnlockDays > 0
                           ? `${portfolioMetrics.soonestUnlockDays}d`
                           : 'Ready'}
@@ -1369,24 +1369,24 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
 
               <section className={`${GV_CARD} p-4`}>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-[15px] font-bold text-[#E2E2EA]">
+                  <h3 className="font-display text-[15px] font-bold text-[#f4f5f7]">
                     7-Day Profit Trend
                   </h3>
-                  <span className="text-[9.5px] text-[#9B8F79]">Last 7 days</span>
+                  <span className="text-[9.5px] text-[#a1a5b4]">Last 7 days</span>
                 </div>
                 <div className="mt-3">{renderProfitChart('h-28')}</div>
               </section>
 
               <section className={`${GV_CARD} p-4`}>
-                <h3 className="font-display text-[15px] font-bold text-[#E2E2EA]">
+                <h3 className="font-display text-[15px] font-bold text-[#f4f5f7]">
                   Plan-wise Daily Breakdown
                 </h3>
                 {activePlans.length === 0 ? (
-                  <p className="mt-2 text-[11px] text-[#9B8F79]">
+                  <p className="mt-2 text-[11px] text-[#a1a5b4]">
                     No active plans. Open a plan to start earning daily profit.
                   </p>
                 ) : (
-                  <div className="mt-2.5 divide-y divide-[#262626]">
+                  <div className="mt-2.5 divide-y divide-[#030304]">
                     {activePlans.map((p) => {
                       const daily =
                         p.daily_profit ?? (p.principal_amount * (p.annual_roi_pct / 100)) / 360;
@@ -1396,14 +1396,14 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                           className="flex items-center justify-between gap-2 py-2.5 text-[11px]"
                         >
                           <div className="min-w-0">
-                            <div className="truncate font-semibold text-[#E2E2EA]">
+                            <div className="truncate font-semibold text-[#f4f5f7]">
                               {p.duration_months} Months Plan
                             </div>
-                            <div className="text-[9.5px] text-[#9B8F79]">
+                            <div className="text-[9.5px] text-[#a1a5b4]">
                               ${formatUsd(p.principal_amount)} invested • {p.annual_roi_pct}% APR
                             </div>
                           </div>
-                          <span className="shrink-0 font-bold text-[#3FE397]">
+                          <span className="shrink-0 font-bold text-[#10b981]">
                             +${formatDailyRate(daily)} / day
                           </span>
                         </div>
@@ -1415,38 +1415,38 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
 
               <section className={`${GV_CARD} p-4`}>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-[15px] font-bold text-[#E2E2EA]">
+                  <h3 className="font-display text-[15px] font-bold text-[#f4f5f7]">
                     Recent Daily Profits
                   </h3>
-                  <span className="text-[9.5px] text-[#9B8F79]">Auto-added daily</span>
+                  <span className="text-[9.5px] text-[#a1a5b4]">Auto-added daily</span>
                 </div>
                 {dailyLogs.length === 0 ? (
-                  <div className="px-3 py-6 text-center text-xs text-[#D3C5AC]">
+                  <div className="px-3 py-6 text-center text-xs text-[#f4f5f7]">
                     No daily profit payouts yet. Profits accrue every 24 hours.
                   </div>
                 ) : (
-                  <div className="mt-2 divide-y divide-[#262626]">
+                  <div className="mt-2 divide-y divide-[#030304]">
                     {dailyLogs.slice(0, 8).map((log) => (
                       <div
                         key={log.id}
                         className="flex items-center justify-between gap-2 py-2.5"
                       >
                         <div className="min-w-0">
-                          <div className="text-[11px] font-semibold text-[#E2E2EA]">
+                          <div className="text-[11px] font-semibold text-[#f4f5f7]">
                             {new Date(log.credited_at).toLocaleDateString('en-US', {
                               month: 'short',
                               day: 'numeric',
                             })}
                           </div>
-                          <div className="truncate text-[9.5px] text-[#9B8F79]">
+                          <div className="truncate text-[9.5px] text-[#a1a5b4]">
                             {log.package_code} Plan • Day {log.day_number} • 00:00 UTC
                           </div>
                         </div>
                         <div className="shrink-0 text-right">
-                          <div className="text-[11px] font-bold text-[#3FE397]">
+                          <div className="text-[11px] font-bold text-[#10b981]">
                             +${formatUsd(Number(log.daily_amount || 0), 3)}
                           </div>
-                          <div className="text-[8.5px] font-semibold text-[#9B8F79]">
+                          <div className="text-[8.5px] font-semibold text-[#a1a5b4]">
                             Credited
                           </div>
                         </div>
@@ -1456,8 +1456,8 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 )}
               </section>
 
-              <p className="flex items-center justify-center gap-1.5 pb-2 text-center text-[10px] text-[#9B8F79]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#3FE397]" />
+              <p className="flex items-center justify-center gap-1.5 pb-2 text-center text-[10px] text-[#a1a5b4]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#10b981]" />
                 Safe &amp; Protected • Withdraw Anytime
               </p>
             </>
@@ -1484,7 +1484,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
               type="button"
               onClick={handleMobileRefresh}
               aria-label="Refresh Fixed Plan"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-800 bg-[#111827] text-slate-300 transition hover:text-slate-50 active:scale-95"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-800 bg-[#0a0b0e] text-slate-300 transition hover:text-slate-50 active:scale-95"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -1519,7 +1519,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
             <span className="text-[12px] font-semibold uppercase tracking-wider text-slate-400">
               Weighted Average APY
             </span>
-            <div className="font-display text-[24px] font-bold leading-tight text-[#F0B90B]">
+            <div className="font-display text-[24px] font-bold leading-tight text-[#ffb732]">
               {weightedApy.toFixed(2)}%
             </div>
             <span className="text-[12px] font-medium text-cyan-bright">
@@ -1557,7 +1557,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
               </div>
               <div className="text-right tabular-nums">
                 <div className="text-[12px] text-slate-400">Available Liquidity</div>
-                <div className="font-display text-[18px] font-bold text-[#F0B90B]">
+                <div className="font-display text-[18px] font-bold text-[#ffb732]">
                   ${formatUsd(user.main_balance)}
                 </div>
               </div>
@@ -1572,7 +1572,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 </p>
               </div>
               <div className="flex flex-col gap-1.5 rounded-xl border border-slate-800 bg-obsidian p-4">
-                <span className="material-symbols-outlined text-[22px] leading-none text-[#F0B90B]">trending_up</span>
+                <span className="material-symbols-outlined text-[22px] leading-none text-[#ffb732]">trending_up</span>
                 <div className="text-[13px] font-semibold text-slate-100">Daily Accrual</div>
                 <p className="text-[12px] leading-relaxed text-slate-400">
                   Profit accrues every 24h at 00:00 UTC.
@@ -1606,7 +1606,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   id="yield-plan-select"
                   value={selectedPkg}
                   onChange={(e) => setSelectedPkg(e.target.value as PlanCode)}
-                  className="w-full rounded-lg border border-cyan-border/60 bg-obsidian px-3 py-2 text-[13px] text-slate-100 focus:border-[#F0B90B] focus:outline-none"
+                  className="w-full rounded-lg border border-cyan-border/60 bg-obsidian px-3 py-2 text-[13px] text-slate-100 focus:border-[#ffb732] focus:outline-none"
                 >
                   {PACKAGES.map((pkg) => (
                     <option key={pkg.code} value={pkg.code}>
@@ -1624,7 +1624,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   <button
                     type="button"
                     onClick={() => setAmount(String(maxStakeAmount))}
-                    className="text-[12px] font-semibold text-cyan-bright transition-colors hover:text-[#F0B90B]"
+                    className="text-[12px] font-semibold text-cyan-bright transition-colors hover:text-[#ffb732]"
                   >
                     Use Max ${formatUsd(maxStakeAmount)}
                   </button>
@@ -1636,7 +1636,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   step="any"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full rounded-lg border border-slate-800 bg-obsidian px-3 py-2 text-[13px] text-slate-100 focus:border-[#F0B90B] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-800 bg-obsidian px-3 py-2 text-[13px] text-slate-100 focus:border-[#ffb732] focus:outline-none"
                 />
               </div>
 
@@ -1647,7 +1647,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-slate-400">Estimated Term Profit</span>
-                  <span className="font-bold text-[#F0B90B]">+${formatUsd(totalYield)}</span>
+                  <span className="font-bold text-[#ffb732]">+${formatUsd(totalYield)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2 border-t border-slate-800 pt-2 text-[11px]">
                   <span className="text-slate-500">Maturity Value</span>
@@ -1658,7 +1658,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
               </div>
 
               {amountValidation && (
-                <p className="text-[11px] font-medium text-[#ef4444]">{amountValidation}</p>
+                <p className="text-[11px] font-medium text-[#ff6b6b]">{amountValidation}</p>
               )}
             </div>
 
@@ -1666,7 +1666,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
               type="button"
               onClick={openInvestModal}
               disabled={busy || principalNum <= 0 || Boolean(amountValidation)}
-              className="w-full rounded-lg bg-[#F0B90B] px-4 py-2.5 text-[13px] font-semibold text-black transition-colors hover:bg-[#FFD87F] disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-lg bg-[#ffb732] px-4 py-2.5 text-[13px] font-semibold text-black transition-colors hover:bg-[#ffb732] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Subscribe &amp; Lock Yield Plan
             </button>
@@ -1724,17 +1724,17 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                       <div className="flex items-center justify-between gap-2">
                         <span
                           className={`rounded px-2 py-0.5 text-[12px] font-semibold ${
-                            isSel ? 'bg-cyan-surface text-cyan-bright' : 'bg-[#111827] text-slate-300'
+                            isSel ? 'bg-cyan-surface text-cyan-bright' : 'bg-[#0a0b0e] text-slate-300'
                           }`}
                         >
                           {pkg.months} Months
                         </span>
-                        <span className="text-[12px] font-semibold text-[#3FE397]">{pkg.badge}</span>
+                        <span className="text-[12px] font-semibold text-[#10b981]">{pkg.badge}</span>
                       </div>
                       <h3 className="mt-1 font-display text-[14px] font-semibold text-slate-50">
                         {pkg.label}
                       </h3>
-                      <div className="font-display text-[28px] font-bold leading-none text-[#F0B90B] tabular-nums">
+                      <div className="font-display text-[28px] font-bold leading-none text-[#ffb732] tabular-nums">
                         {pkg.roi}%{' '}
                         <span className="text-[12px] font-normal text-slate-400">APY</span>
                       </div>
@@ -1747,7 +1747,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                       onClick={() => handleSelectPlan(pkg.code)}
                       className={`w-full rounded-lg px-3 py-2 text-[12px] font-semibold transition-colors ${
                         isSel
-                          ? 'bg-[#F0B90B] text-black hover:bg-[#FFD87F]'
+                          ? 'bg-[#ffb732] text-black hover:bg-[#ffb732]'
                           : 'border border-cyan-border bg-cyan-surface text-cyan-bright hover:bg-[#0891b2]/30'
                       }`}
                     >
@@ -1771,7 +1771,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 type="button"
                 onClick={handleClaimAllUnlocked}
                 disabled={claimingAll}
-                className="rounded-lg bg-[#F0B90B] px-3 py-1.5 text-[12px] font-bold text-black transition-colors hover:bg-[#FFD87F] disabled:opacity-50"
+                className="rounded-lg bg-[#ffb732] px-3 py-1.5 text-[12px] font-bold text-black transition-colors hover:bg-[#ffb732] disabled:opacity-50"
               >
                 {claimingAll ? 'Withdrawing…' : `Unlock & Withdraw (${readyToUnlockCount})`}
               </button>
@@ -1831,7 +1831,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                     </div>
                     <div>
                       <span className="text-slate-400">APY</span>
-                      <div className="font-semibold text-[#F0B90B]">+{pos.annual_roi_pct}%</div>
+                      <div className="font-semibold text-[#ffb732]">+{pos.annual_roi_pct}%</div>
                     </div>
                     <div>
                       <span className="text-slate-400">Accrued Yield</span>
@@ -1873,7 +1873,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   </tr>
                 ) : (
                   filteredPositions.map((pos) => (
-                    <tr key={pos.id} className="transition-colors hover:bg-[#111827]/60">
+                    <tr key={pos.id} className="transition-colors hover:bg-[#0a0b0e]/60">
                       <td className="max-w-[220px] py-3 pr-4">
                         <div className="truncate font-semibold text-slate-100">
                           {pos.duration_months}-Month Vault
@@ -1885,7 +1885,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                       <td className="whitespace-nowrap px-4 py-3 text-slate-100">
                         ${formatUsd(pos.principal_amount)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#F0B90B]">
+                      <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#ffb732]">
                         +{pos.annual_roi_pct}%
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">{renderPositionProfit(pos)}</td>
@@ -1918,7 +1918,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
             aria-modal="true"
             aria-labelledby="invest-modal-title"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4 shadow-[0_24px_70px_rgba(0,0,0,0.85)] sm:p-6"
+            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[#16181f] bg-[#000000] p-4 shadow-[0_24px_70px_rgba(0,0,0,0.85)] sm:p-6"
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
@@ -1929,11 +1929,11 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 </span>
                 <h3
                   id="invest-modal-title"
-                  className="mt-2 font-display text-lg font-bold text-[#E2E2EA]"
+                  className="mt-2 font-display text-lg font-bold text-[#f4f5f7]"
                 >
                   Confirm Investment Plan
                 </h3>
-                <p className="mt-0.5 text-xs text-[#D3C5AC]">
+                <p className="mt-0.5 text-xs text-[#f4f5f7]">
                   Principal is 100% protected until maturity.
                 </p>
               </div>
@@ -1942,32 +1942,32 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 aria-label="Close"
                 disabled={busy}
                 onClick={() => setInvestModalOpen(false)}
-                className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition hover:text-[#E2E2EA] disabled:opacity-50"
+                className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#16181f] bg-[#030304] text-[#f4f5f7] transition hover:text-[#f4f5f7] disabled:opacity-50"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mb-5 space-y-2 rounded-xl border border-[#F0B90B]/20 bg-[#0a0a0a] p-3.5 text-xs sm:p-4">
+            <div className="mb-5 space-y-2 rounded-xl border border-[#ffb732]/20 bg-[#000000] p-3.5 text-xs sm:p-4">
               <div className="flex justify-between gap-3">
-                <span className="text-[#D3C5AC]">Investment Principal</span>
-                <span className="shrink-0 font-bold text-[#E2E2EA]">${formatUsd(principalNum)}</span>
+                <span className="text-[#f4f5f7]">Investment Principal</span>
+                <span className="shrink-0 font-bold text-[#f4f5f7]">${formatUsd(principalNum)}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-[#D3C5AC]">Daily Profit</span>
-                <span className="shrink-0 font-semibold text-[#3FE397]">+${formatUsd(dailyPayout)}</span>
+                <span className="text-[#f4f5f7]">Daily Profit</span>
+                <span className="shrink-0 font-semibold text-[#10b981]">+${formatUsd(dailyPayout)}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-[#D3C5AC]">Monthly Profit</span>
-                <span className="shrink-0 font-semibold text-[#F0B90B]">+${formatUsd(monthlyPayout)}</span>
+                <span className="text-[#f4f5f7]">Monthly Profit</span>
+                <span className="shrink-0 font-semibold text-[#ffb732]">+${formatUsd(monthlyPayout)}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-[#D3C5AC]">Maturity Date</span>
-                <span className="shrink-0 font-semibold text-[#E2E2EA]">{activeMaturityLabel}</span>
+                <span className="text-[#f4f5f7]">Maturity Date</span>
+                <span className="shrink-0 font-semibold text-[#f4f5f7]">{activeMaturityLabel}</span>
               </div>
-              <div className="flex items-center justify-between gap-3 border-t border-[#262626] pt-2">
-                <span className="font-semibold text-[#E2E2EA]">Maturity Return</span>
-                <span className="shrink-0 font-display text-base font-extrabold text-[#F0B90B]">
+              <div className="flex items-center justify-between gap-3 border-t border-[#16181f] pt-2">
+                <span className="font-semibold text-[#f4f5f7]">Maturity Return</span>
+                <span className="shrink-0 font-display text-base font-extrabold text-[#ffb732]">
                   ${formatUsd(maturityTotal)}
                 </span>
               </div>
@@ -1978,7 +1978,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 type="button"
                 disabled={busy}
                 onClick={() => setInvestModalOpen(false)}
-                className="rounded-xl border border-[#262626] bg-[#171717] py-2.5 text-xs font-bold text-[#E2E2EA] transition hover:border-[#3a3a3a] disabled:opacity-50"
+                className="rounded-xl border border-[#16181f] bg-[#030304] py-2.5 text-xs font-bold text-[#f4f5f7] transition hover:border-[#3a3a3a] disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -2006,9 +2006,9 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
             if (e.target === e.currentTarget) setEmergencyWarningTarget(null);
           }}
         >
-          <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-sm overflow-y-auto rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4 shadow-[0_24px_70px_rgba(0,0,0,0.85)] sm:p-5">
-            <div className="flex items-start gap-2.5 rounded-xl border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 px-3.5 py-3">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF4D4D]" />
+          <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-sm overflow-y-auto rounded-2xl border border-[#16181f] bg-[#000000] p-4 shadow-[0_24px_70px_rgba(0,0,0,0.85)] sm:p-5">
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#ff6b6b]/30 bg-[#ff6b6b]/10 px-3.5 py-3">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6b6b]" />
               <p className="text-[12px] leading-relaxed text-[#FFD6D6]/90">
                 Warning: Early Exit closes this plan before maturity — a {penaltyPctLabel} penalty is deducted
                 from your principal, and profit you already withdrew is recovered from your refund.
@@ -2018,7 +2018,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
               <button
                 type="button"
                 onClick={() => setEmergencyWarningTarget(null)}
-                className="h-11 rounded-xl border border-[#262626] bg-[#171717] text-xs font-bold text-[#E2E2EA] transition hover:border-[#3a3a3a] active:scale-[0.98]"
+                className="h-11 rounded-xl border border-[#16181f] bg-[#030304] text-xs font-bold text-[#f4f5f7] transition hover:border-[#3a3a3a] active:scale-[0.98]"
               >
                 Keep Vault
               </button>
@@ -2029,7 +2029,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   setEmergencyWarningTarget(null);
                   if (pos) void openEmergencyExitConfirmed(pos);
                 }}
-                className="h-11 rounded-xl border border-[#FF4D4D]/50 bg-[#FF4D4D]/20 text-xs font-bold text-[#FF4D4D] transition hover:bg-[#FF4D4D]/30 active:scale-[0.98]"
+                className="h-11 rounded-xl border border-[#ff6b6b]/50 bg-[#ff6b6b]/20 text-xs font-bold text-[#ff6b6b] transition hover:bg-[#ff6b6b]/30 active:scale-[0.98]"
               >
                 Continue Exit
               </button>
@@ -2053,17 +2053,17 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
             aria-modal="true"
             aria-labelledby="exit-modal-title"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4 shadow-[0_24px_70px_rgba(0,0,0,0.85)] sm:p-6"
+            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[#16181f] bg-[#000000] p-4 shadow-[0_24px_70px_rgba(0,0,0,0.85)] sm:p-6"
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <span className="inline-block rounded-full border border-[#FF4D4D]/30 bg-[#FF4D4D]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#FF4D4D]">
+                <span className="inline-block rounded-full border border-[#ff6b6b]/30 bg-[#ff6b6b]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#ff6b6b]">
                   Early Exit Penalty
                 </span>
-                <h3 id="exit-modal-title" className="mt-2 font-display text-lg font-bold text-[#E2E2EA]">
+                <h3 id="exit-modal-title" className="mt-2 font-display text-lg font-bold text-[#f4f5f7]">
                   Confirm Early Exit
                 </h3>
-                <p className="mt-0.5 break-words text-xs text-[#D3C5AC]">
+                <p className="mt-0.5 break-words text-xs text-[#f4f5f7]">
                   Exiting {emergencyTarget.package_code} ({emergencyTarget.id}) early deducts a flat{' '}
                   {penaltyPctLabel} penalty.
                 </p>
@@ -2076,14 +2076,14 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   setEmergencyTarget(null);
                   setExitPreview(null);
                 }}
-                className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#171717] text-[#D3C5AC] transition hover:text-[#E2E2EA] disabled:opacity-50"
+                className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#16181f] bg-[#030304] text-[#f4f5f7] transition hover:text-[#f4f5f7] disabled:opacity-50"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {exitPreviewLoading ? (
-              <div className="py-10 text-center text-xs text-[#D3C5AC]">
+              <div className="py-10 text-center text-xs text-[#f4f5f7]">
                 Loading Early Exit preview...
               </div>
             ) : (
@@ -2091,25 +2091,25 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 <div
                   className={`mb-4 flex items-start gap-2.5 rounded-xl border p-3 text-xs ${
                     modalExitEligible
-                      ? 'border-[#3FE397]/30 bg-[#3FE397]/10 text-[#E2E2EA]'
+                      ? 'border-[#10b981]/30 bg-[#10b981]/10 text-[#f4f5f7]'
                       : modalExitZero
-                        ? 'border-[#F0B90B]/30 bg-[rgba(240,185,11,0.14)] text-[#E2E2EA]'
-                        : 'border-[#FF4D4D]/30 bg-[#FF4D4D]/10 text-[#E2E2EA]'
+                        ? 'border-[#ffb732]/30 bg-[rgba(240,185,11,0.14)] text-[#f4f5f7]'
+                        : 'border-[#ff6b6b]/30 bg-[#ff6b6b]/10 text-[#f4f5f7]'
                   }`}
                 >
                   {modalExitEligible ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#3FE397]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10b981]" />
                   ) : (
                     <AlertTriangle
                       className={`mt-0.5 h-4 w-4 shrink-0 ${
-                        modalExitZero ? 'text-[#F0B90B]' : 'text-[#FF4D4D]'
+                        modalExitZero ? 'text-[#ffb732]' : 'text-[#ff6b6b]'
                       }`}
                     />
                   )}
                   <span className="leading-relaxed">
                     {modalExitBlocked ? (
                       <>
-                        <strong className="mb-1 block text-[#FF4D4D]">
+                        <strong className="mb-1 block text-[#ff6b6b]">
                           You are not eligible at the moment.
                         </strong>
                         {modalSettlement.message.replace(/^You are not eligible at the moment\.?\s*/, '')}
@@ -2120,40 +2120,40 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                   </span>
                 </div>
 
-                <div className="mb-5 space-y-2 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3.5 text-xs sm:p-4">
+                <div className="mb-5 space-y-2 rounded-xl border border-[#16181f] bg-[#000000] p-3.5 text-xs sm:p-4">
                   <div className="flex justify-between gap-3">
-                    <span className="text-[#D3C5AC]">Principal</span>
-                    <span className="shrink-0 font-semibold text-[#E2E2EA]">
+                    <span className="text-[#f4f5f7]">Principal</span>
+                    <span className="shrink-0 font-semibold text-[#f4f5f7]">
                       ${formatUsd(modalSettlement.principal)}
                     </span>
                   </div>
-                  <div className="flex justify-between gap-3 text-[#FF4D4D]">
+                  <div className="flex justify-between gap-3 text-[#ff6b6b]">
                     <span>Early Exit Penalty ({penaltyPctLabel})</span>
                     <span className="shrink-0 font-semibold">-${formatUsd(modalSettlement.penaltyAmount)}</span>
                   </div>
                   {modalSettlement.totalProfitWithdrawn > 0 && (
-                    <div className="flex justify-between gap-3 text-[#FF4D4D]">
+                    <div className="flex justify-between gap-3 text-[#ff6b6b]">
                       <span>Withdrawn Profit Recovered</span>
                       <span className="shrink-0 font-semibold">
                         -${formatUsd(modalSettlement.totalProfitWithdrawn)}
                       </span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between gap-3 border-t border-[#262626] pt-2">
-                    <span className="font-semibold text-[#E2E2EA]">Net Payout to Wallet</span>
+                  <div className="flex items-center justify-between gap-3 border-t border-[#16181f] pt-2">
+                    <span className="font-semibold text-[#f4f5f7]">Net Payout to Wallet</span>
                     <span
                       className={`shrink-0 font-display text-base font-extrabold ${
                         modalSettlement.finalRefund < 0
-                          ? 'text-[#FF4D4D]'
+                          ? 'text-[#ff6b6b]'
                           : modalSettlement.finalRefund === 0
-                            ? 'text-[#D3C5AC]'
-                            : 'text-[#3FE397]'
+                            ? 'text-[#f4f5f7]'
+                            : 'text-[#10b981]'
                       }`}
                     >
                       ${formatUsd(modalSettlement.finalRefund)}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[#262626] pt-2 text-[10px] text-[#D3C5AC]">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[#16181f] pt-2 text-[10px] text-[#f4f5f7]">
                     <span>
                       Lock-in: {modalSettlement.lockInMonths} month
                       {modalSettlement.lockInMonths === 1 ? '' : 's'}
@@ -2167,20 +2167,20 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 </div>
 
                 {exitPreview?.pending_request ? (
-                  <div className="mb-4 rounded-xl border border-[#F0B90B]/30 bg-[rgba(240,185,11,0.14)] p-3 text-xs text-[#E2E2EA]">
+                  <div className="mb-4 rounded-xl border border-[#ffb732]/30 bg-[rgba(240,185,11,0.14)] p-3 text-xs text-[#f4f5f7]">
                     An Early Exit request ({exitPreview.pending_request.id}) is already pending admin review.
                   </div>
                 ) : modalExitBlocked ? (
-                  <div className="mb-4 rounded-xl border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-3 text-center text-xs font-semibold tracking-wide text-[#FF4D4D]">
+                  <div className="mb-4 rounded-xl border border-[#ff6b6b]/30 bg-[#ff6b6b]/10 p-3 text-center text-xs font-semibold tracking-wide text-[#ff6b6b]">
                     EXIT NOT ELIGIBLE
                   </div>
                 ) : modalExitZero ? (
-                  <div className="mb-4 rounded-xl border border-[#262626] bg-[#0a0a0a] p-3 text-xs text-[#D3C5AC]">
+                  <div className="mb-4 rounded-xl border border-[#16181f] bg-[#000000] p-3 text-xs text-[#f4f5f7]">
                     This will be recorded as a zero-refund settlement. No payment will be processed and the
                     investment will be closed.
                   </div>
                 ) : (
-                  <div className="mb-4 rounded-xl border border-[#3FE397]/30 bg-[#3FE397]/10 p-3 text-xs text-[#D3C5AC]">
+                  <div className="mb-4 rounded-xl border border-[#10b981]/30 bg-[#10b981]/10 p-3 text-xs text-[#f4f5f7]">
                     Confirming will submit an Early Exit request. The $
                     {formatUsd(modalSettlement.finalRefund)} refund is credited to your Main Balance after
                     admin approval.
@@ -2195,7 +2195,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                       setEmergencyTarget(null);
                       setExitPreview(null);
                     }}
-                    className="rounded-xl border border-[#262626] bg-[#171717] px-2 py-2.5 text-[11px] font-bold text-[#E2E2EA] transition hover:border-[#3a3a3a] disabled:opacity-50 sm:text-xs"
+                    className="rounded-xl border border-[#16181f] bg-[#030304] px-2 py-2.5 text-[11px] font-bold text-[#f4f5f7] transition hover:border-[#3a3a3a] disabled:opacity-50 sm:text-xs"
                   >
                     Keep Vault
                   </button>
@@ -2208,7 +2208,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                       Boolean(exitPreview?.pending_request)
                     }
                     onClick={handleConfirmEmergencyPayout}
-                    className="whitespace-nowrap rounded-xl border border-[#FF4D4D]/50 bg-[#FF4D4D]/20 px-2 py-2.5 text-[11px] font-bold text-[#FF4D4D] transition hover:bg-[#FF4D4D]/30 disabled:cursor-not-allowed disabled:opacity-50 sm:text-xs"
+                    className="whitespace-nowrap rounded-xl border border-[#ff6b6b]/50 bg-[#ff6b6b]/20 px-2 py-2.5 text-[11px] font-bold text-[#ff6b6b] transition hover:bg-[#ff6b6b]/30 disabled:cursor-not-allowed disabled:opacity-50 sm:text-xs"
                   >
                     {emergencyBusy ? (
                       <LoadingBars />
@@ -2240,17 +2240,17 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
             aria-modal="true"
             aria-labelledby="move-modal-title"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-sm overflow-y-auto rounded-2xl border border-[#262626] bg-[#0d0d0d] p-4 shadow-[0_24px_70px_rgba(0,0,0,0.85)] sm:p-6"
+            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-sm overflow-y-auto rounded-2xl border border-[#16181f] bg-[#000000] p-4 shadow-[0_24px_70px_rgba(0,0,0,0.85)] sm:p-6"
           >
-            <h3 id="move-modal-title" className="mb-1 font-display text-lg font-bold text-[#E2E2EA]">
+            <h3 id="move-modal-title" className="mb-1 font-display text-lg font-bold text-[#f4f5f7]">
               Move Claimable Profit
             </h3>
-            <p className="mb-4 text-xs text-[#D3C5AC]">
+            <p className="mb-4 text-xs text-[#f4f5f7]">
               Transfer your unlocked profit balance to your USDT wallet with zero fees.
             </p>
-            <div className="mb-5 flex items-center justify-between rounded-xl border border-[#F0B90B]/20 bg-[#0a0a0a] p-4">
-              <span className="text-xs text-[#D3C5AC]">Transfer Amount</span>
-              <span className="font-display text-lg font-extrabold text-[#F0B90B]">
+            <div className="mb-5 flex items-center justify-between rounded-xl border border-[#ffb732]/20 bg-[#000000] p-4">
+              <span className="text-xs text-[#f4f5f7]">Transfer Amount</span>
+              <span className="font-display text-lg font-extrabold text-[#ffb732]">
                 ${formatUsd(Number(user.claimable_balance || 0))}
               </span>
             </div>
@@ -2259,7 +2259,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 type="button"
                 disabled={movingClaimable}
                 onClick={() => setMoveModalOpen(false)}
-                className="rounded-xl border border-[#262626] bg-[#171717] py-2.5 text-xs font-bold text-[#E2E2EA] transition hover:border-[#3a3a3a] disabled:opacity-50"
+                className="rounded-xl border border-[#16181f] bg-[#030304] py-2.5 text-xs font-bold text-[#f4f5f7] transition hover:border-[#3a3a3a] disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -2284,13 +2284,13 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
         <div
           role="status"
           aria-live="polite"
-          className={`pointer-events-none fixed inset-x-3 bottom-24 z-[100] mx-auto flex max-w-[420px] items-start gap-2.5 rounded-xl border bg-[#171717] px-4 py-3 text-xs font-semibold leading-relaxed text-[#E2E2EA] shadow-[0_12px_36px_rgba(0,0,0,0.85)] transition-all sm:inset-x-auto sm:bottom-6 sm:right-6 sm:mx-0 ${
-            notice.type === 'ok' ? 'border-[#F0B90B]/40' : 'border-[#FF4D4D]/50'
+          className={`pointer-events-none fixed inset-x-3 bottom-24 z-[100] mx-auto flex max-w-[420px] items-start gap-2.5 rounded-xl border bg-[#030304] px-4 py-3 text-xs font-semibold leading-relaxed text-[#f4f5f7] shadow-[0_12px_36px_rgba(0,0,0,0.85)] transition-all sm:inset-x-auto sm:bottom-6 sm:right-6 sm:mx-0 ${
+            notice.type === 'ok' ? 'border-[#ffb732]/40' : 'border-[#ff6b6b]/50'
           }`}
         >
           <span
             className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
-              notice.type === 'ok' ? 'bg-[#F0B90B]' : 'bg-[#FF4D4D]'
+              notice.type === 'ok' ? 'bg-[#ffb732]' : 'bg-[#ff6b6b]'
             }`}
           />
           <span>{notice.text}</span>
