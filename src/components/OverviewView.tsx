@@ -822,21 +822,20 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   return (
     <>
-      {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) */}
-      <div className="mobile-home-amber lg:hidden flex flex-col w-full gap-3">
-        {/* Portfolio Balance Card */}
-        <section className="relative overflow-hidden rounded-xl bg-[#252732] p-3.5 shadow-sm">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#ffb732]/5 blur-2xl" />
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1">
-              <span className="text-[11px] font-medium uppercase leading-[14px] tracking-wider text-[#a1a5b4]">
-                Total Portfolio Value
+      {/* MOBILE RESPONSIVE CRYPTO WALLET HOME (< 1024px) — Stitch "My Assets" */}
+      <div className="mobile-home-amber lg:hidden flex flex-col w-full gap-5">
+        {/* Total Asset Value Card */}
+        <section className="rounded-xl bg-[#030304] p-5 border border-[#16181f] flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="font-label text-[12px] text-[#a1a5b4] uppercase tracking-wider">
+                Total Asset Value
               </span>
               <button
                 type="button"
                 onClick={() => setHideBalance((v) => !v)}
                 aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                className="flex items-center justify-center p-0.5 text-[#a1a5b4] transition-colors hover:text-[#ffb732] active:scale-95"
+                className="flex items-center justify-center text-[#a1a5b4] transition-colors hover:text-[#ffb732] active:scale-95"
               >
                 <span className="material-symbols-outlined text-[16px] leading-none">
                   {hideBalance ? 'visibility_off' : 'visibility'}
@@ -844,81 +843,134 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </button>
             </div>
             <div
-              className={`flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 ${
-                todayPnl >= 0 ? 'bg-[#332a1a]/80 text-[#22c55e]' : 'bg-[#3b1c20] text-[#ff6b6b]'
+              className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 border font-label text-[12px] font-semibold tabular-nums ${
+                todayPnl >= 0
+                  ? 'bg-[#10b981]/15 text-[#10b981] border-[#10b981]/25'
+                  : 'bg-[#ff6b6b]/15 text-[#ff6b6b] border-[#ff6b6b]/25'
               }`}
             >
               <span className="material-symbols-outlined text-[14px] leading-none">
-                {todayPnl >= 0 ? 'arrow_drop_up' : 'arrow_drop_down'}
+                {todayPnl >= 0 ? 'trending_up' : 'trending_down'}
               </span>
-              <span className="text-[11px] font-semibold leading-[14px] font-mono-tabular ${
-                todayPnlPct >= 0 ? 'text-[#22c55e]' : 'text-[#ff6b6b]'
-              }">
-                {hideBalance ? '••' : `${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%`}
+              <span>
+                {hideBalance ? '••' : `${formatSignedUsd(todayPnl)} (${todayPnlPct >= 0 ? '+' : ''}${todayPnlPct.toFixed(2)}%)`}
               </span>
             </div>
           </div>
 
-          <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-[32px] font-bold leading-[40px] tracking-tight text-[#f4f5f7] font-mono-tabular">
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-[32px] font-bold leading-[40px] tracking-tight text-[#f4f5f7] tabular-nums">
               {hideBalance ? '••••••••' : `$${formatUsd(totalEquity)}`}
             </span>
-            <span className="text-[12px] font-medium leading-[16px] text-[#a1a5b4]">USDT</span>
+            <span className="font-label text-[12px] text-[#a1a5b4] font-medium">USDT</span>
           </div>
 
-          <div className="-mt-1.5 mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-[15px] text-[#a1a5b4] font-mono-tabular">
-            {!hideBalance && countryShortCode !== 'USD' && (
-              <>
-                <span>≈ {formatFiatAmount(totalEquityLocal, countryShortCode)} {countryShortCode}</span>
-                {btcEquivalent > 0 && <span className="text-[#a1a5b4]/50">•</span>}
-              </>
-            )}
-            {btcEquivalent > 0 && (
-              <span className="inline-flex items-center gap-1 font-semibold text-[#ffb732]">
-                {countryShortCode === 'USD' ? '≈ ' : ''}
-                {hideBalance ? '•••• BTC' : `${btcEquivalent.toFixed(6)} BTC`}
-              </span>
-            )}
-          </div>
+          {!hideBalance && countryShortCode !== 'USD' && (
+            <div className="-mt-2 text-[12px] leading-[16px] text-[#a1a5b4] tabular-nums">
+              ≈ {formatFiatAmount(totalEquityLocal, countryShortCode)} {countryShortCode}
+            </div>
+          )}
 
-          <div className="flex items-center justify-between gap-2 pt-1">
-            <div className="flex min-w-0 items-center gap-1">
-              <span className="text-[12px] leading-[16px] text-[#a1a5b4]">Today&apos;s PnL:</span>
-              <span
-                className={`truncate text-[12px] font-semibold leading-[16px] font-mono-tabular ${
-                  todayPnl >= 0 ? 'text-[#22c55e]' : 'text-[#ff6b6b]'
-                }`}
-              >
-                {hideBalance ? '••••' : formatSignedUsd(todayPnl)}
+          {/* Available vs Locked / Staked */}
+          <div className="grid grid-cols-2 gap-3 rounded-lg bg-[#000000]/70 px-3 py-2.5 border border-[#16181f]">
+            <div className="flex flex-col gap-0.5">
+              <span className="font-label text-[12px] text-[#a1a5b4]">Available Balance</span>
+              <span className="font-body text-[14px] text-[#ffb732] font-semibold tabular-nums">
+                {hideBalance ? '••••' : `$${formatUsd(user.main_balance)}`}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('history')}
-              className="flex shrink-0 items-center gap-1 text-[#ffb732] transition-opacity active:opacity-75"
-            >
-              <span className="text-[11px] font-medium leading-[14px]">Analytics</span>
-              <span className="material-symbols-outlined text-[14px] leading-none">
-                chevron_right
+            <div className="flex flex-col gap-0.5 border-l border-[#16181f] pl-3">
+              <span className="font-label text-[12px] text-[#a1a5b4]">Locked / Staked</span>
+              <span className="font-body text-[14px] text-[#f4f5f7] font-semibold tabular-nums">
+                {hideBalance
+                  ? '••••'
+                  : `$${formatUsd(Math.max(0, totalEquity - user.main_balance))}`}
               </span>
-            </button>
+            </div>
+          </div>
+
+          {/* Allocation Segmented Bar */}
+          <div className="flex flex-col gap-2">
+            <div className="w-full h-2 rounded-full bg-[#000000] overflow-hidden flex gap-0.5">
+              {allocationItems.map((it, idx) => (
+                <div
+                  key={it.key}
+                  className={`h-full ${idx === 0 ? 'rounded-l-full' : ''} ${
+                    idx === allocationItems.length - 1 ? 'rounded-r-full' : ''
+                  } ${
+                    it.key === 'main'
+                      ? 'bg-[#ffb732]'
+                      : it.key === 'spot'
+                        ? 'bg-[#10b981]'
+                        : it.key === 'profit'
+                          ? 'bg-[#e59e1b]'
+                          : 'bg-[#a1a5b4]'
+                  }`}
+                  style={{ width: `${it.pct}%` }}
+                />
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] leading-[15px]">
+              {allocationItems.map((it) => (
+                <div key={`legend-${it.key}`} className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-[#a1a5b4] truncate">
+                    <span
+                      className={`w-2 h-2 shrink-0 rounded-full ${
+                        it.key === 'main'
+                          ? 'bg-[#ffb732]'
+                          : it.key === 'spot'
+                            ? 'bg-[#10b981]'
+                            : it.key === 'profit'
+                              ? 'bg-[#e59e1b]'
+                              : 'bg-[#a1a5b4]'
+                      }`}
+                    />
+                    <span className="truncate">{it.label}</span>
+                  </span>
+                  <span className="text-[#f4f5f7] font-medium tabular-nums shrink-0">
+                    {hideBalance ? '••' : `$${formatUsd(it.amount)}`}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Stitch Quick Actions: Deposit / Send / P2P */}
+          <div className="grid grid-cols-3 gap-2.5 pt-1">
+            {MOBILE_HOME_ACTIONS.slice(0, 3).map((action, idx) => (
+              <button
+                key={action.label}
+                type="button"
+                onClick={() => onNavigate(action.tab, action.arg)}
+                className={`flex flex-col items-center gap-1.5 py-2.5 rounded-xl font-semibold transition-transform active:scale-95 ${
+                  idx === 0
+                    ? 'bg-[#ffb732] text-[#181920]'
+                    : 'bg-[#0a0b0e] text-[#f4f5f7] border border-[#16181f]'
+                }`}
+              >
+                <span
+                  className={`material-symbols-outlined text-[20px] leading-none ${
+                    idx === 0 ? '' : 'text-[#ffb732]'
+                  }`}
+                >
+                  {action.label === 'Deposit' ? 'arrow_downward' : action.label === 'Send' ? 'send' : 'currency_exchange'}
+                </span>
+                <span className="font-label text-[12px] font-semibold">{action.label}</span>
+              </button>
+            ))}
           </div>
         </section>
 
-        {/* Quick Actions Grid (8 Services) */}
-        <div className="grid grid-cols-4 gap-x-1 gap-y-2.5 px-0">
-          {MOBILE_HOME_ACTIONS.map((action) => (
+        {/* Services Grid (remaining actions) */}
+        <div className="grid grid-cols-5 gap-x-1 gap-y-2.5 px-0">
+          {MOBILE_HOME_ACTIONS.slice(3).map((action) => (
             <button
               key={action.label}
               type="button"
               onClick={() => onNavigate(action.tab, action.arg)}
               className="group flex flex-col items-center gap-1.5 focus:outline-none"
             >
-              <span
-                className={`relative flex h-12 w-12 items-center justify-center rounded-xl bg-[#252732] shadow-sm transition-transform group-hover:scale-105 group-active:scale-95 ${
-                  action.tone === 'primary' ? 'text-[#ffb732]' : 'text-[#f4f5f7]'
-                }`}
-              >
+              <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-[#030304] border border-[#16181f] transition-transform group-hover:scale-105 group-active:scale-95 text-[#ffb732]">
                 <span className="material-symbols-outlined text-[22px] leading-none">
                   {action.icon}
                 </span>
@@ -936,7 +988,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         {/* Feature Slider Banner (all project features) */}
         <section
           aria-label="Nepefy feature highlights"
-          className="relative overflow-hidden rounded-xl bg-[#252732] shadow-sm"
+          className="relative overflow-hidden rounded-xl bg-[#030304] border border-[#16181f]"
         >
           <div
             className="relative overflow-hidden"
@@ -988,7 +1040,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       </span>
                     </span>
                   </span>
-                  <span className="relative z-10 block h-[88px] w-[104px] shrink-0 overflow-hidden rounded-xl border border-[#ffb732]/20 bg-[#1e2029] shadow-[0_6px_18px_rgba(0,0,0,0.32)] min-[380px]:w-[116px]">
+                  <span className="relative z-10 block h-[88px] w-[104px] shrink-0 overflow-hidden rounded-xl border border-[#6e5628]/60 bg-[#0d0f14] min-[380px]:w-[116px]">
                     <img
                       src={banner.image}
                       alt=""
@@ -999,9 +1051,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       className="absolute inset-0 h-full w-full scale-105 object-cover"
                       style={{ objectPosition: banner.imagePosition || 'center' }}
                     />
-                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#181920]/80 via-[#181920]/10 to-[#ffb732]/15" />
+                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#030304]/85 via-[#030304]/10 to-[#ffb732]/15" />
                     <span className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/5" />
-                    <span className="absolute bottom-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-lg border border-[#ffb732]/25 bg-[#181920]/85 text-[#ffb732] backdrop-blur-sm">
+                    <span className="absolute bottom-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-lg border border-[#6e5628] bg-[#0d0f14]/90 text-[#ffb732] backdrop-blur-sm">
                       <span className="material-symbols-outlined text-[16px] leading-none">
                         {banner.icon}
                       </span>
@@ -1040,7 +1092,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         {/* Market Watchlist */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-0.5 rounded-lg bg-[#252732] p-0.5">
+            <div className="flex items-center gap-0.5 rounded-xl bg-[#030304] border border-[#16181f] p-1">
               {MOBILE_HOME_MARKET_TABS.map((tab) => {
                 const active = mobileMarketTab === tab.key;
                 return (
@@ -1048,9 +1100,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     key={tab.key}
                     type="button"
                     onClick={() => setMobileMarketTab(tab.key)}
-                    className={`rounded-md px-3 py-1 text-[11px] font-semibold leading-[14px] transition-all active:scale-95 ${
+                    className={`rounded-lg px-3 py-1 text-[11px] font-semibold leading-[14px] transition-all active:scale-95 ${
                       active
-                        ? 'bg-[#404454] text-[#ffb732]'
+                        ? 'bg-[#0d0f14] text-[#ffb732]'
                         : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
                     }`}
                   >
@@ -1062,7 +1114,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <button
               type="button"
               onClick={() => setShowAllMobileMarkets((v) => !v)}
-              className="flex shrink-0 items-center gap-0.5 rounded-lg bg-[#252732] px-2 py-1 text-[#a1a5b4] transition-colors hover:text-[#ffb732] active:opacity-75"
+              className="flex shrink-0 items-center gap-0.5 rounded-lg bg-[#030304] border border-[#16181f] px-2 py-1 text-[#a1a5b4] transition-colors hover:text-[#ffb732] active:opacity-75"
             >
               <span className="text-[11px] font-medium leading-[14px]">
                 {showAllMobileMarkets ? 'Show Less' : 'View All'}
@@ -1086,7 +1138,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           <div className="flex flex-col gap-1">
             {mobileMarkets.length === 0 ? (
-              <div className="rounded-xl bg-[#252732] px-4 py-6 text-center text-[12px] leading-[16px] text-[#a1a5b4]">
+              <div className="rounded-xl bg-[#030304] border border-[#16181f] px-4 py-6 text-center text-[12px] leading-[16px] text-[#a1a5b4]">
                 No markets available right now.
               </div>
             ) : (
@@ -1098,12 +1150,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     key={`mob-mkt-${m.symbol}`}
                     type="button"
                     onClick={() => onNavigate('spot', m.symbol)}
-                    className="flex w-full items-center justify-between gap-2 rounded-xl bg-[#252732] p-3 text-left transition-colors hover:bg-[#2d303d] active:bg-[#2d303d]"
+                    className="flex w-full items-center justify-between gap-2 rounded-xl bg-[#030304] border border-[#16181f] p-4 text-left transition-colors hover:bg-[#0a0b0e] active:bg-[#0a0b0e]"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <CryptoIcon
                         symbol={m.base_asset}
-                        className="h-9 w-9 shrink-0 rounded-full bg-[#2d303d]"
+                        className="h-10 w-10 shrink-0 rounded-full bg-[#0d0f14]"
                       />
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <div className="flex items-baseline gap-1">
@@ -1158,7 +1210,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <button
               type="button"
               onClick={() => setShowAllMobileMarkets((v) => !v)}
-              className="flex w-full items-center justify-center gap-1 rounded-xl border border-[#ffb732]/25 bg-[#252732] py-2.5 text-[12px] font-semibold leading-[16px] text-[#ffb732] transition-transform active:scale-[0.99]"
+              className="flex w-full items-center justify-center gap-1 rounded-xl border border-[#6e5628]/60 bg-[#0d0f14] py-2.5 text-[12px] font-semibold leading-[16px] text-[#ffb732] transition-transform active:scale-[0.99]"
             >
               {showAllMobileMarkets
                 ? 'Show Less'

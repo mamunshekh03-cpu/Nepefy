@@ -200,24 +200,12 @@ html:not(.icon-font-ready) .material-symbols-outlined {
   }
 
   :root {
-    /* মোবাইলে surface-গুলোর radius কম; desktop theme অপরিবর্তিত থাকে। */
-    --radius-md: 0.3125rem;
-    --radius-lg: 0.4375rem;
-    --radius-xl: 0.5625rem;
-    --radius-2xl: 0.75rem;
-    --radius-3xl: 0.875rem;
-  }
-
-  /* মোবাইলের surface-গুলোকে হালকা accent-সহ একই flat visual language-এ আনা। */
-  :where(div, section, article, button, a, label)[class*="rounded-"]:is(
-      [class*="bg-[#0d0d0d]" i],
-      [class*="bg-[#0a0a0a]" i],
-      [class*="bg-[#171717]" i],
-      [class*="bg-[#080808]" i],
-      [class*="bg-[#111111]" i],
-      [class*="to-[#0d0d0d]" i]
-    ):not([class~="rounded-none"]):not([class~="rounded-full"]):not([class*="max-lg:rounded-none"]) {
-    border-radius: 0.375rem;
+    /* Stitch mobile radii: 8px inner tiles, 12px cards. */
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-2xl: 12px;
+    --radius-3xl: 16px;
   }
 
   .auth-form-shell {
@@ -227,76 +215,11 @@ html:not(.icon-font-ready) .material-symbols-outlined {
   }
 
   :where(button, a):focus-visible {
-    outline: 2px solid rgba(240, 185, 11, 0.56);
+    outline: 2px solid rgba(255, 183, 50, 0.56);
     outline-offset: 2px;
   }
 
-  /* Mobile typography — a slightly larger-than-standard phone scale that stays
-     compact. Keep the root at the standard 16px so rem-based layout utilities
-     (header/nav heights, spacing, modals) stay aligned; bump arbitrary px type
-     utilities directly instead. Desktop keeps the standard 16px scale. */
-
-  [class~="text-[7px]"],
-  [class~="text-[7.5px]"],
-  [class~="text-[8px]"],
-  [class~="text-[8.5px]"],
-  [class~="text-[9px]"],
-  [class~="text-[9.5px]"] {
-    font-size: 11px;
-  }
-  [class~="text-[10px]"],
-  [class~="text-[10.5px]"] {
-    font-size: 12px;
-  }
-  [class~="text-[11px]"] {
-    font-size: 12.5px;
-  }
-  [class~="text-[12px]"],
-  [class~="text-[12.5px]"] {
-    font-size: 13.5px;
-  }
-  [class~="text-[13px]"] {
-    font-size: 14px;
-  }
-  [class~="text-[14px]"] {
-    font-size: 15px;
-  }
-  [class~="text-[15px]"] {
-    font-size: 16px;
-  }
-  [class~="text-[16px]"] {
-    font-size: 17px;
-  }
-  [class~="text-[17px]"] {
-    font-size: 18px;
-  }
-  [class~="text-[18px]"] {
-    font-size: 19px;
-  }
-  [class~="text-[20px]"] {
-    font-size: 21px;
-  }
-  [class~="text-[22px]"] {
-    font-size: 23px;
-  }
-  [class~="text-[24px]"] {
-    font-size: 25px;
-  }
-  [class~="text-[26px]"] {
-    font-size: 27px;
-  }
-  [class~="text-[28px]"] {
-    font-size: 29px;
-  }
-  [class~="text-[30px]"] {
-    font-size: 31px;
-  }
-  [class~="text-[32px]"] {
-    font-size: 33px;
-  }
-  [class~="text-[36px]"] {
-    font-size: 37px;
-  }
+  /* Mobile typography follows the exact Stitch px scale — no global size bump. */
 }
 
 /* ---------------------------------------------------------------------------
@@ -640,54 +563,44 @@ html.root-no-scrollbar::-webkit-scrollbar {
   }
 }
 
-/* Mobile Home: Total Portfolio Value hero card — a restrained graphite-black
-   gradient that stays in the AMOLED theme family instead of a gold fill. */
+/* Mobile Home: Total Portfolio Value hero card — Stitch #030304 surface. */
 section.portfolio-hero-card {
-  background-color: #121216 !important;
-  background-image: linear-gradient(
-    150deg,
-    #191920 0%,
-    #121216 48%,
-    #0b0b0e 100%
-  ) !important;
-  border-color: rgba(255, 255, 255, 0.11) !important;
-  box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background-color: #030304 !important;
+  background-image: none !important;
+  border-color: #16181f !important;
+  box-shadow: none;
 }
 
-/* Mobile Home: Active Investments and Market Movers cards stay on the same
-   deep AMOLED black surface as the rest of the app instead of the lighter
-   elevated container tone. */
+/* Mobile Home: Active Investments and Market Movers cards stay on the Stitch
+   #030304 surface with #16181f hairline borders. */
 section.black-theme-card,
 div.black-theme-card {
-  background-color: #0b0b0e !important;
+  background-color: #030304 !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: #16181f !important;
 }
 
 /* Mobile Home: auto-sliding feature banner under Active Investments. */
 .feature-banner-slide {
-  background-color: #0d111a;
+  background-color: #030304;
   background-image:
-    radial-gradient(circle at 88% 18%, rgba(240, 185, 11, 0.16), transparent 42%),
-    linear-gradient(125deg, #17140a 0%, #0f0f13 48%, #0a0a0d 100%);
+    radial-gradient(circle at 88% 18%, rgba(255, 183, 50, 0.14), transparent 48%),
+    linear-gradient(125deg, #14120d 0%, #050608 55%, #030304 100%);
+  border-color: #16181f;
 }
 
 .feature-banner-icon {
-  background: linear-gradient(145deg, rgba(240, 185, 11, 0.18), rgba(240, 185, 11, 0.04));
-  border: 1px solid rgba(240, 185, 11, 0.35);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 8px 22px rgba(0, 0, 0, 0.4);
+  background: rgba(255, 183, 50, 0.14);
+  border: 1px solid #6e5628;
+  box-shadow: none;
 }
 
 .feature-banner-slide .feature-banner-icon .material-symbols-outlined {
-  color: #F0B90B;
+  color: #ffb732;
 }
 
 .feature-banner-slide .feature-banner-watermark {
-  color: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 183, 50, 0.06);
 }
 
 .feature-dot {
@@ -702,17 +615,63 @@ div.black-theme-card {
 
 .feature-dot-active {
   width: 16px;
-  background: #F0B90B;
+  background: #ffb732;
 }
 
 /* ===========================================================================
-/* ===========================================================================
-   Mobile-only design refinement (Pure Black theme)
-   - Background #000000 with layered surface cards (#111111, #1a1a1a).
-   - Gold (#ffb732) accent with neutral slate borders and typography.
-   - Semantic red keeps its meaning; on-accent icons stay dark ink.
+   Stitch mobile design system — "Obsidian Private" (exact design tokens)
+   - Canvas #000000, cards #030304, inner #050608 / #0a0b0e / #0d0f14
+   - Primary gold #ffb732 with #181920 ink, success #10b981, error #ff6b6b
+   - Plus Jakarta Sans (display/headline) + Inter (body/label)
+   - 12px cards, 8px inner tiles, #16181f hairline borders
+   Scoped to < 1024px so the desktop layout keeps its own palette.
    =========================================================================== */
 @media (max-width: 1023px) {
+  :root {
+    --color-background: #000000;
+    --color-obsidian: #000000;
+    --color-obsidian-card: #030304;
+    --color-surface: #030304;
+    --color-surface-dim: #000000;
+    --color-surface-lowest: #000000;
+    --color-surface-low: #000000;
+    --color-surface-container: #050608;
+    --color-surface-container-low: #030304;
+    --color-surface-container-high: #0a0b0e;
+    --color-surface-container-highest: #0d0f14;
+    --color-surface-high: #0a0b0e;
+    --color-surface-highest: #0d0f14;
+    --color-surface-variant: #0a0b0e;
+    --color-on-surface: #f4f5f7;
+    --color-on-surface-variant: #a1a5b4;
+    --color-outline: #16181f;
+    --color-outline-variant: #16181f;
+    --color-border: #16181f;
+    --color-border-subtle: #0c0d12;
+    --color-primary: #ffb732;
+    --color-primary-hover: #e59e1b;
+    --color-primary-container: #ffb732;
+    --color-on-primary: #181920;
+    --color-on-primary-container: #181920;
+    --color-secondary: #10b981;
+    --color-secondary-container: #10b981;
+    --color-success: #10b981;
+    --color-error: #ff6b6b;
+    --color-tertiary: #ff6b6b;
+    --color-neutral: #060709;
+    --color-text-primary: #f4f5f7;
+    --color-text-secondary: #a1a5b4;
+    --color-text-muted: #6e7280;
+    --color-cyan-surface: #14120d;
+    --color-cyan-border: #6e5628;
+    --color-cyan-deep: #e59e1b;
+    --color-cyan-bright: #ffb732;
+    --radius-sm: 2px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+  }
+
   html,
   body,
   #root {
@@ -720,63 +679,193 @@ div.black-theme-card {
     color: #f4f5f7;
   }
 
-  /* Pure black canvas & layered card surface system */
+  /* Display / headline typography follows the Stitch scale. */
+  h1,
+  h2,
+  h3,
+  .font-display,
+  .font-headline,
+  .font-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  body,
+  input,
+  select,
+  textarea,
+  button {
+    font-family: 'Inter', sans-serif;
+  }
+  .font-body,
+  .font-body-sm,
+  .font-body-md,
+  .font-label,
+  .font-label-sm,
+  .font-label-lg {
+    font-family: 'Inter', sans-serif;
+  }
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+  }
+
+  /* ---- Surfaces: pure black canvas + #030304 cards --------------------- */
   [class~="bg-black"],
   [class~="bg-[#000000]"],
+  [class~="bg-[#050505]"],
+  [class~="bg-[#080808]"],
   [class~="bg-[#0D0D0D]"],
+  [class~="bg-[#0d0d0d]"],
+  [class~="bg-[#0a0a0a]"],
+  [class~="bg-[#07090e]"],
   [class~="bg-obsidian"],
   [class~="bg-surface"],
   [class~="bg-surface-lowest"],
   [class~="bg-surface-dim"],
-  [class*="bg-surface-lowest/"] {
+  [class~="bg-surface-low"],
+  [class*="bg-surface-lowest/"],
+  [class*="bg-surface-dim/"] {
     background-color: #000000 !important;
   }
 
-  [class~="bg-[#080808]"],
-  [class~="bg-[#0a0a0a]"],
-  [class~="bg-[#0f0f0f]"],
-  [class~="bg-[#050505]"],
-  [class~="bg-surface-low"],
-  [class*="bg-[#0a0a0a]/"],  [class*="bg-surface-low/"],
-  [class*="bg-surface-container-low/"] {
-    background-color: #111111 !important;
-  }
-
+  [class~="bg-[#0d111a]"],
+  [class~="bg-[#111111]"],
+  [class~="bg-[#111319]"],
+  [class~="bg-[#131315]"],
+  [class~="bg-[#141414]"],
+  [class~="bg-[#151515]"],
   [class~="bg-[#171717]"],
-  [class~="bg-[#363947]"],
+  [class~="bg-[#1a1a1a]"],
+  [class~="bg-[#181920]"],
   [class~="bg-[#1c1c20]"],
   [class~="bg-[#1f1f1f]"],
-  [class~="bg-[#121212]"],
-  [class~="bg-surface-high"],
-  [class~="bg-surface-container-high"],
-  [class*="bg-[#171717]/"],  [class*="bg-[#262626]/"],  [class*="bg-surface-container-high/"],  [class*="bg-surface-high/"] {
-    background-color: #1a1a1a !important;
+  [class~="bg-[#252732]"],
+  [class~="bg-[#262626]"],
+  [class~="bg-[#2d303d]"],
+  [class~="bg-[#363947]"],
+  [class~="bg-[#0a0f18]"],
+  [class~="bg-[#0f0f0f]"],
+  [class~="bg-surface-container"],
+  [class~="bg-surface-container-low"],
+  [class~="bg-obsidian-card"],
+  [class*="bg-[#0d0d0d]/"],
+  [class*="bg-[#171717]/"],
+  [class*="bg-[#262626]/"] {
+    background-color: #030304 !important;
   }
 
-  /* Soft slate hairline borders across mobile cards and inputs */
-  [class~="border-[#363947]"],
+  [class~="bg-[#1e2029]"],
+  [class~="bg-[#111827]"],
+  [class~="bg-[#1e293b]"],
+  [class~="bg-[#212121]"],
+  [class~="bg-[#2e2e2e]"],
+  [class~="bg-[#404454]"],
+  [class~="bg-[#4A4D55]"],
+  [class~="bg-surface-high"],
+  [class~="bg-surface-container-high"],
+  [class*="bg-surface-container-high/"] {
+    background-color: #0a0b0e !important;
+  }
+
+  /* Inputs, chips, raised tiles use the Stitch #0d0f14 field surface. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+  select,
+  textarea,
+  [class~="bg-[#0d0f14]"],
+  [class~="bg-surface-highest"],
+  [class~="bg-surface-bright"] {
+    background-color: #0d0f14 !important;
+  }
+
+  /* ---- Borders: #16181f hairlines ------------------------------------- */
   [class~="border-[#262626]"],
   [class~="border-[#1f1f1f]"],
   [class~="border-[#1a1a1a]"],
   [class~="border-[#111111]"],
+  [class~="border-[#363947]"],
+  [class~="border-[#3d3d3d]"],
+  [class~="border-[#1e293b]"],
+  [class~="border-[#3D3D3D]"],
+  [class~="border-[#4b4f5e]"],
+  [class~="border-[#155e75]"],
   [class~="border-slate-800"],
+  [class~="border-outline"],
+  [class~="border-outline-variant"],
+  [class~="border-cyan-border"],
   [class*="border-cyan-border"] {
-    border-color: #363947 !important;
+    border-color: #16181f !important;
   }
 
-  /* Active tab / selected pill uses subtle gold tint */
-  [class~="bg-[#171717]"][class~="text-[#ffb732]"],
-  [class~="bg-[#262626]"][class~="text-[#ffb732]"],
-  [class~="bg-[#181920]"][class~="text-[#ffb732]"],
-  [class~="bg-[#0a0a0a]"][class~="text-[#ffb732]"] {
-    background-color: rgba(255, 183, 50, 0.1) !important;
+  /* ---- Typography: exact Stitch ink & accent colors ------------------- */
+  [class~="text-on-surface"],
+  [class~="text-[#f4f5f7]"],
+  [class~="text-[#f8fafc]"],
+  [class~="text-[#E2E2EA]"],
+  [class~="text-[#EAECEF]"],
+  [class~="text-[#D3C5AC]"],
+  [class~="text-[#CBD5E1]"],
+  [class~="text-slate-50"] {
+    color: #f4f5f7 !important;
+  }
+
+  [class~="text-on-surface-variant"],
+  [class~="text-[#a1a5b4]"],
+  [class~="text-[#94a3b8]"],
+  [class~="text-[#9B8F79]"],
+  [class~="text-[#848E9C]"],
+  [class~="text-[#B8AB93]"],
+  [class~="text-slate-400"],
+  [class~="text-text-secondary"] {
+    color: #a1a5b4 !important;
+  }
+
+  [class~="text-text-muted"],
+  [class~="text-[#6E7280]"],
+  [class~="text-[#64748B]"] {
+    color: #6e7280 !important;
+  }
+
+  [class~="text-primary"],
+  [class~="text-[#ffb732]"],
+  [class~="text-[#F0B90B]"],
+  [class~="text-[#f0b90b]"],
+  [class~="text-[#FCD535]"],
+  [class~="text-[#FFD87F]"],
+  [class~="text-[#D9B45B]"],
+  [class~="text-[#06b6d4]"],
+  [class~="text-[#38BDF8]"],
+  [class~="text-cyan-bright"],
+  [class~="text-cyan-deep"],
+  [class~="text-[#ca8a04]"] {
     color: #ffb732 !important;
   }
 
-  /* Primary solid CTAs -> Gold with dark ink */
+  [class~="text-secondary"],
+  [class~="text-success"],
+  [class~="text-[#10b981]"],
+  [class~="text-[#3fe397]"],
+  [class~="text-[#3FE397]"],
+  [class~="text-[#0ECB81]"],
+  [class~="text-[#00C77E]"],
+  [class~="text-[#22c55e]"],
+  [class~="text-[#00A96B]"],
+  [class~="text-[#16A34A]"] {
+    color: #10b981 !important;
+  }
+
+  [class~="text-error"],
+  [class~="text-tertiary"],
+  [class~="text-[#ff6b6b]"],
+  [class~="text-[#FF3B3B]"],
+  [class~="text-[#FF4D4D]"],
+  [class~="text-[#ef4444]"],
+  [class~="text-[#D92D2D]"] {
+    color: #ff6b6b !important;
+  }
+
+  /* ---- Solid primary CTA: #ffb732 with #181920 ink -------------------- */
   button:is(
     [class~="bg-[#ffb732]"],
-    [class~="bg-[#ffb732]"],
+    [class~="bg-[#F0B90B]"],
+    [class~="bg-[#FCD535]"],
     [class~="bg-[#F5C242]"],
     [class~="bg-[#ca8a04]"],
     [class~="bg-primary"],
@@ -784,43 +873,37 @@ div.black-theme-card {
   ),
   a:is(
     [class~="bg-[#ffb732]"],
-    [class~="bg-[#ffb732]"],
+    [class~="bg-[#F0B90B]"],
+    [class~="bg-[#FCD535]"],
     [class~="bg-[#F5C242]"],
     [class~="bg-[#ca8a04]"],
     [class~="bg-primary"],
     [class~="bg-primary-container"]
   ) {
-    background-color: #F5C242 !important;
-    border-color: #F5C242 !important;
-    color: #06090E !important;
+    background-color: #ffb732 !important;
+    border-color: #ffb732 !important;
+    color: #181920 !important;
   }
 
-  /* Secondary buttons -> Gold */
+  /* Success / neutral-green buttons keep their semantic green on Stitch. */
   button:is(
+    [class~="bg-[#10b981]"],
     [class~="bg-[#3FE397]"],
     [class~="bg-[#3fe397]"],
-    [class~="bg-[#10b981]"],
-    [class~="bg-[#15803d]"],
-    [class~="bg-[#22c55e]"],
-    [class~="bg-[#00c77e]"],
     [class~="bg-secondary"],
     [class~="bg-secondary-container"]
   ),
   a:is(
+    [class~="bg-[#10b981]"],
     [class~="bg-[#3FE397]"],
     [class~="bg-[#3fe397]"],
-    [class~="bg-[#10b981]"],
-    [class~="bg-[#15803d]"],
-    [class~="bg-[#22c55e]"],
-    [class~="bg-[#00c77e]"],
     [class~="bg-secondary"],
     [class~="bg-secondary-container"]
   ) {
-    background-color: #F5C242 !important;
-    color: #06090E !important;
+    background-color: #10b981 !important;
+    color: #181920 !important;
   }
 
-  /* Danger / Loss buttons -> Coral Red */
   button:is(
     [class~="bg-[#ff6b6b]"],
     [class~="bg-[#dc2626]"],
@@ -841,130 +924,39 @@ div.black-theme-card {
     color: #ffffff !important;
   }
 
-  /* Crisp slate & white typography */
-  [class~="text-on-surface"],
-  [class~="text-[#f4f5f7]"],
-  [class~="text-[#f8fafc]"],
-  [class~="text-slate-50"] {
-    color: #f4f5f7 !important;
-  }
-  [class~="text-slate-400"],
-  [class~="text-[#94a3b8]"],
-  [class~="text-[#a1a5b4]"] {
-    color: #a1a5b8 !important;
-  }
-
-  /* Map legacy gold/cyan text accents to Gold on mobile */
-  [class~="text-[#06b6d4]"],
-  [class~="text-cyan-bright"],
-  [class~="text-[#ffb732]"],
-  [class~="text-[#ffb732]"],
-  [class~="text-[#ca8a04]"],
-  [class~="text-[#3FE397]"],
-  [class~="text-[#3fe397]"],
-  [class~="text-secondary"] {
+  /* Active tab / selected pill uses a subtle gold tint on #030304. */
+  [class~="bg-[#171717]"][class~="text-[#ffb732]"],
+  [class~="bg-[#262626]"][class~="text-[#ffb732]"],
+  [class~="bg-[#181920]"][class~="text-[#ffb732]"],
+  [class~="bg-[#0a0a0a]"][class~="text-[#ffb732]"],
+  [class~="bg-[#252732]"][class~="text-[#ffb732]"] {
+    background-color: rgba(255, 183, 50, 0.1) !important;
     color: #ffb732 !important;
   }
 
-  /* Icons default to crisp off-white */
+  /* Icons inherit their parent's Stitch accent color. */
   :where(svg.lucide, .material-symbols-outlined) {
-    color: #f4f5f7;
+    color: inherit;
   }
-
-  /* Gold accent icons */
-  :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-[#3FE397]" i],
-      [class*="text-secondary" i],
-      [class*="text-[#22c55e]" i],
-      [class*="text-[#06b6d4]" i],
-      [class*="text-[#18c964]" i],
-      [class*="text-[#ffb732]" i],
-      [class*="text-[#ffb732]"],
-      [class*="text-[#ca8a04]" i]
-    ),
-  :where(
-      [class*="text-[#3FE397]" i],
-      [class*="text-secondary" i],
-      [class*="text-[#22c55e]" i],
-      [class*="text-[#06b6d4]" i],
-      [class*="text-[#18c964]" i],
-      [class*="text-[#ffb732]"],
-      [class*="text-[#ffb732]"],
-      [class*="text-[#ca8a04]" i]
-    )
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #ffb732 !important;
-  }
-
-  /* Semantic coral red icons */
-  :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-[#ff3b3b]" i],
-      [class*="text-[#ef4444]" i],
-      [class*="text-[#f35151]" i],
-      [class*="text-error" i]
-    ),
-  :where(
-      [class*="text-[#ff3b3b]"],
-      [class*="text-[#ef4444]"],
-      [class*="text-[#f35151]"],
-      [class*="text-error"]
-    )
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #ff6b6b;
-  }
-
-  /* Icons & text on solid Gold buttons stay dark ink */
   :where(
       [class~="bg-[#ffb732]"],
-      [class~="bg-[#ffb732]"],
-      [class~="bg-[#ca8a04]"],
+      [class~="bg-[#F0B90B]"],
+      [class~="bg-[#FCD535]"],
       [class~="bg-[#F5C242]"],
       [class~="bg-primary"],
       [class~="bg-primary-container"]
     )
     :where(svg.lucide, .material-symbols-outlined, span) {
-    color: #06090E !important;
+    color: #181920 !important;
   }
-}
-
-/* Overview dashboard: the AMOLED refinement above paints every mobile icon
-   near-white. Restore only the intentional accents of the Obsidian palette,
-   scoped to the dashboard so no other screen changes. */
-@media (max-width: 1023px) {
-  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-cyan-bright"],
-      [class*="text-[#06b6d4]"]
-    ),
-  .obsidian-dashboard :where([class*="text-cyan-bright"], [class*="text-[#06b6d4]"])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #06b6d4;
-  }
-
-  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-[#ffb732]"],
-      [class*="text-[#ffb732]"]
-    ),
-  .obsidian-dashboard :where([class*="text-[#ffb732]"], [class*="text-[#ffb732]"])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #ffb732;
-  }
-
-  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-[#10b981]"],
-      [class*="text-[#3FE397]"]
-    ),
-  .obsidian-dashboard :where([class*="text-[#10b981]"], [class*="text-[#3FE397]"])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #10b981;
-  }
-
-  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-[#ff6b6b]"],
-      [class*="text-[#ff3b3b]"]
-    ),
-  .obsidian-dashboard :where([class*="text-[#ff6b6b]"], [class*="text-[#ff3b3b]"])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #ff6b6b;
+  :where(
+      [class~="bg-[#10b981]"],
+      [class~="bg-[#3FE397]"],
+      [class~="bg-secondary"],
+      [class~="bg-secondary-container"]
+    )
+    :where(svg.lucide, .material-symbols-outlined, span) {
+    color: #181920 !important;
   }
 }
 
@@ -975,17 +967,18 @@ div.black-theme-card {
     radial-gradient(42% 58% at 0% 100%, rgba(240, 185, 11, 0.06), transparent 60%);
 }
 
-/* Overview home: Obsidian Gold feature slider banner. */
+/* Overview home: Stitch gold feature slider banner. */
 .obsidian-dashboard .feature-banner-slide {
-  background-color: #2d303d;
+  background-color: #030304;
   background-image:
-    radial-gradient(circle at 88% 18%, rgba(255, 183, 50, 0.18), transparent 48%),
-    linear-gradient(125deg, #141414 0%, #2d303d 55%, #181920 100%);
+    radial-gradient(circle at 88% 18%, rgba(255, 183, 50, 0.16), transparent 48%),
+    linear-gradient(125deg, #14120d 0%, #050608 55%, #030304 100%);
+  border-color: #16181f;
 }
 
 .obsidian-dashboard .feature-banner-icon {
   background: rgba(255, 183, 50, 0.14);
-  border-color: rgba(255, 183, 50, 0.35);
+  border-color: rgba(110, 86, 40, 0.75);
 }
 
 .obsidian-dashboard .feature-banner-slide .feature-banner-icon .material-symbols-outlined {
@@ -998,78 +991,6 @@ div.black-theme-card {
 
 .obsidian-dashboard .feature-dot-active {
   background: #ffb732;
-}
-
-   near-white. Restore only the intentional accents of the Obsidian palette,
-   scoped to the dashboard so no other screen changes. */
-@media (max-width: 1023px) {
-  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-cyan-bright"],
-      [class*="text-[#06b6d4]"]
-    ),
-  .obsidian-dashboard :where([class*="text-cyan-bright"], [class*="text-[#06b6d4]"])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #06b6d4;
-  }
-
-  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-[#F0B90B]"],
-      [class*="text-[#f0b90b]"]
-    ),
-  .obsidian-dashboard :where([class*="text-[#F0B90B]"], [class*="text-[#f0b90b]"])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #f0b90b;
-  }
-
-  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-[#10b981]"],
-      [class*="text-[#3FE397]"]
-    ),
-  .obsidian-dashboard :where([class*="text-[#10b981]"], [class*="text-[#3FE397]"])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #10b981;
-  }
-
-  .obsidian-dashboard :where(svg.lucide, .material-symbols-outlined):is(
-      [class*="text-[#ef4444]"],
-      [class*="text-[#ff3b3b]"]
-    ),
-  .obsidian-dashboard :where([class*="text-[#ef4444]"], [class*="text-[#ff3b3b]"])
-    :where(svg.lucide, .material-symbols-outlined) {
-    color: #ef4444;
-  }
-}
-
-/* Public landing hero: a subtle Obsidian depth wash behind the headline. */
-.obsidian-landing-hero {
-  background-image:
-    radial-gradient(58% 72% at 88% 0%, rgba(6, 182, 212, 0.12), transparent 62%),
-    radial-gradient(42% 58% at 0% 100%, rgba(240, 185, 11, 0.06), transparent 60%);
-}
-
-/* Overview home: Obsidian Gold feature slider banner. */
-.obsidian-dashboard .feature-banner-slide {
-  background-color: #0d111a;
-  background-image:
-    radial-gradient(circle at 88% 18%, rgba(240, 185, 11, 0.18), transparent 48%),
-    linear-gradient(125deg, #1a1405 0%, #0d111a 55%, #07090e 100%);
-}
-
-.obsidian-dashboard .feature-banner-icon {
-  background: rgba(240, 185, 11, 0.14);
-  border-color: rgba(240, 185, 11, 0.35);
-}
-
-.obsidian-dashboard .feature-banner-slide .feature-banner-icon .material-symbols-outlined {
-  color: #F0B90B !important;
-}
-
-.obsidian-dashboard .feature-banner-slide .feature-banner-watermark {
-  color: rgba(240, 185, 11, 0.08);
-}
-
-.obsidian-dashboard .feature-dot-active {
-  background: #F0B90B;
 }
 
 
@@ -1143,35 +1064,44 @@ div.black-theme-card {
   border-radius: 9999px;
 }
 
-/* Mobile Home (Amber & Slate dashboard) — scoped theme so other screens keep
-   their existing palette. Explicitly lets icons inherit the text color set on
-   their parent wrappers, instead of the mobile-wide white icon override above. */
+/* Mobile Home — Stitch Obsidian Private shell (#000000 canvas, #030304 nav). */
 @media (max-width: 1023px) {
   html:has(.mobile-home-shell),
   body:has(.mobile-home-shell),
   #root:has(.mobile-home-shell) {
-    background-color: #181920 !important;
+    background-color: #000000 !important;
   }
 
   .mobile-home-shell {
-    background-color: #181920 !important;
+    background-color: #000000 !important;
     color: #f4f5f7;
   }
 
   .mobile-home-header {
-    padding-left: max(1mm, env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(1mm, env(safe-area-inset-right, 0px)) !important;
+    background-color: rgba(0, 0, 0, 0.9) !important;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(22, 24, 31, 0.9) !important;
+    box-shadow: none !important;
+    padding-left: max(1rem, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(1rem, env(safe-area-inset-right, 0px)) !important;
   }
 
   .mobile-home-shell main {
-    padding-left: max(1mm, env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(1mm, env(safe-area-inset-right, 0px)) !important;
-    padding-top: 0.5rem !important;
+    padding-left: max(1rem, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(1rem, env(safe-area-inset-right, 0px)) !important;
+    padding-top: 0.75rem !important;
+    gap: 1.25rem !important;
   }
 
   .mobile-home-shell .mobile-home-bottom-nav {
-    padding-left: max(1mm, env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(1mm, env(safe-area-inset-right, 0px)) !important;
+    background-color: rgba(3, 3, 4, 0.95) !important;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-top: 1px solid #16181f !important;
+    box-shadow: none !important;
+    padding-left: max(0.25rem, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(0.25rem, env(safe-area-inset-right, 0px)) !important;
   }
 
   .mobile-home-amber .material-symbols-outlined,
@@ -1182,4 +1112,137 @@ div.black-theme-card {
   .mobile-home-bottom-nav svg.lucide {
     color: inherit !important;
   }
+
+  /* Stitch typography: tabular numerals on every financial figure. */
+  .mobile-home-shell .font-mono-tabular,
+  .mobile-home-shell [class*="tabular-nums"] {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+}
+
+/* Opacity-modified legacy tints mapped to Stitch tokens on mobile only. */
+@media (max-width: 1023px) {
+  [class~="bg-\[\#00C77E\]\/20"] { background-color: rgba(16, 185, 129, 0.2) !important; }
+  [class~="bg-\[\#0A0A0A\]\/60"] { background-color: rgba(10, 11, 14, 0.6) !important; }
+  [class~="bg-\[\#0D0D0D\]\/60"] { background-color: rgba(10, 11, 14, 0.6) !important; }
+  [class~="bg-\[\#0D0D0D\]\/95"] { background-color: rgba(10, 11, 14, 0.95) !important; }
+  [class~="bg-\[\#0D111A\]\/60"] { background-color: rgba(10, 11, 14, 0.6) !important; }
+  [class~="bg-\[\#0ECB81\]\/12"] { background-color: rgba(16, 185, 129, 0.12) !important; }
+  [class~="bg-\[\#0ECB81\]\/15"] { background-color: rgba(16, 185, 129, 0.15) !important; }
+  [class~="bg-\[\#0ECB81\]\/20"] { background-color: rgba(16, 185, 129, 0.2) !important; }
+  [class~="bg-\[\#0ECB81\]\/80"] { background-color: rgba(16, 185, 129, 0.8) !important; }
+  [class~="bg-\[\#10B981\]\/12"] { background-color: rgba(16, 185, 129, 0.12) !important; }
+  [class~="bg-\[\#10B981\]\/15"] { background-color: rgba(16, 185, 129, 0.15) !important; }
+  [class~="bg-\[\#111827\]\/60"] { background-color: rgba(10, 11, 14, 0.6) !important; }
+  [class~="bg-\[\#111827\]\/70"] { background-color: rgba(10, 11, 14, 0.7) !important; }
+  [class~="bg-\[\#14B8A6\]\/10"] { background-color: rgba(255, 183, 50, 0.1) !important; }
+  [class~="bg-\[\#171717\]\/50"] { background-color: rgba(10, 11, 14, 0.5) !important; }
+  [class~="bg-\[\#171717\]\/60"] { background-color: rgba(10, 11, 14, 0.6) !important; }
+  [class~="bg-\[\#171717\]\/70"] { background-color: rgba(10, 11, 14, 0.7) !important; }
+  [class~="bg-\[\#171717\]\/80"] { background-color: rgba(10, 11, 14, 0.8) !important; }
+  [class~="bg-\[\#1E2029\]\/70"] { background-color: rgba(10, 11, 14, 0.7) !important; }
+  [class~="bg-\[\#262626\]\/60"] { background-color: rgba(10, 11, 14, 0.6) !important; }
+  [class~="bg-\[\#262626\]\/70"] { background-color: rgba(10, 11, 14, 0.7) !important; }
+  [class~="bg-\[\#3FE397\]\/10"] { background-color: rgba(16, 185, 129, 0.1) !important; }
+  [class~="bg-\[\#3FE397\]\/12"] { background-color: rgba(16, 185, 129, 0.12) !important; }
+  [class~="bg-\[\#3FE397\]\/15"] { background-color: rgba(16, 185, 129, 0.15) !important; }
+  [class~="bg-\[\#3FE397\]\/20"] { background-color: rgba(16, 185, 129, 0.2) !important; }
+  [class~="bg-\[\#3FE397\]\/30"] { background-color: rgba(16, 185, 129, 0.3) !important; }
+  [class~="bg-\[\#3FE397\]\/5"] { background-color: rgba(16, 185, 129, 0.05) !important; }
+  [class~="bg-\[\#3FE397\]\/90"] { background-color: rgba(16, 185, 129, 0.9) !important; }
+  [class~="bg-\[\#A1A5B4\]\/40"] { background-color: rgba(161, 165, 180, 0.4) !important; }
+  [class~="bg-\[\#EF4444\]\/10"] { background-color: rgba(255, 107, 107, 0.1) !important; }
+  [class~="bg-\[\#EF4444\]\/12"] { background-color: rgba(255, 107, 107, 0.12) !important; }
+  [class~="bg-\[\#EF4444\]\/15"] { background-color: rgba(255, 107, 107, 0.15) !important; }
+  [class~="bg-\[\#F0B90B\]\/10"] { background-color: rgba(255, 183, 50, 0.1) !important; }
+  [class~="bg-\[\#F0B90B\]\/12"] { background-color: rgba(255, 183, 50, 0.12) !important; }
+  [class~="bg-\[\#F0B90B\]\/15"] { background-color: rgba(255, 183, 50, 0.15) !important; }
+  [class~="bg-\[\#F0B90B\]\/18"] { background-color: rgba(255, 183, 50, 0.18) !important; }
+  [class~="bg-\[\#F0B90B\]\/20"] { background-color: rgba(255, 183, 50, 0.2) !important; }
+  [class~="bg-\[\#F0B90B\]\/25"] { background-color: rgba(255, 183, 50, 0.25) !important; }
+  [class~="bg-\[\#F0B90B\]\/40"] { background-color: rgba(255, 183, 50, 0.4) !important; }
+  [class~="bg-\[\#F0B90B\]\/70"] { background-color: rgba(255, 183, 50, 0.7) !important; }
+  [class~="bg-\[\#F0B90B\]\/8"] { background-color: rgba(255, 183, 50, 0.08) !important; }
+  [class~="bg-\[\#F5C242\]\/10"] { background-color: rgba(255, 183, 50, 0.1) !important; }
+  [class~="bg-\[\#F5C242\]\/15"] { background-color: rgba(255, 183, 50, 0.15) !important; }
+  [class~="bg-\[\#FF3B3B\]\/10"] { background-color: rgba(255, 107, 107, 0.1) !important; }
+  [class~="bg-\[\#FF3B3B\]\/12"] { background-color: rgba(255, 107, 107, 0.12) !important; }
+  [class~="bg-\[\#FF3B3B\]\/15"] { background-color: rgba(255, 107, 107, 0.15) !important; }
+  [class~="bg-\[\#FF3B3B\]\/20"] { background-color: rgba(255, 107, 107, 0.2) !important; }
+  [class~="bg-\[\#FF3B3B\]\/25"] { background-color: rgba(255, 107, 107, 0.25) !important; }
+  [class~="bg-\[\#FF3B3B\]\/80"] { background-color: rgba(255, 107, 107, 0.8) !important; }
+  [class~="bg-\[\#FF4D4D\]\/10"] { background-color: rgba(255, 107, 107, 0.1) !important; }
+  [class~="bg-\[\#FF4D4D\]\/15"] { background-color: rgba(255, 107, 107, 0.15) !important; }
+  [class~="bg-\[\#FF4D4D\]\/20"] { background-color: rgba(255, 107, 107, 0.2) !important; }
+  [class~="bg-\[\#FF4D4D\]\/25"] { background-color: rgba(255, 107, 107, 0.25) !important; }
+  [class~="bg-\[\#FF4D4D\]\/30"] { background-color: rgba(255, 107, 107, 0.3) !important; }
+  [class~="bg-\[\#FF6B6B\]\/10"] { background-color: rgba(255, 107, 107, 0.1) !important; }
+  [class~="bg-\[\#FF6B6B\]\/12"] { background-color: rgba(255, 107, 107, 0.12) !important; }
+  [class~="bg-\[\#FF6B6B\]\/15"] { background-color: rgba(255, 107, 107, 0.15) !important; }
+  [class~="bg-\[\#FFB732\]\/15"] { background-color: rgba(255, 183, 50, 0.15) !important; }
+  [class~="bg-\[\#FFB732\]\/20"] { background-color: rgba(255, 183, 50, 0.2) !important; }
+  [class~="border-\[\#10B981\]\/25"] { border-color: rgba(16, 185, 129, 0.25) !important; }
+  [class~="border-\[\#10B981\]\/30"] { border-color: rgba(16, 185, 129, 0.3) !important; }
+  [class~="border-\[\#14B8A6\]\/30"] { border-color: rgba(255, 183, 50, 0.3) !important; }
+  [class~="border-\[\#14B8A6\]\/50"] { border-color: rgba(255, 183, 50, 0.5) !important; }
+  [class~="border-\[\#1E293B\]\/70"] { border-color: rgba(22, 24, 31, 0.7) !important; }
+  [class~="border-\[\#1E293B\]\/80"] { border-color: rgba(22, 24, 31, 0.8) !important; }
+  [class~="border-\[\#262626\]\/60"] { border-color: rgba(22, 24, 31, 0.6) !important; }
+  [class~="border-\[\#262626\]\/70"] { border-color: rgba(22, 24, 31, 0.7) !important; }
+  [class~="border-\[\#3FE397\]\/20"] { border-color: rgba(16, 185, 129, 0.2) !important; }
+  [class~="border-\[\#3FE397\]\/25"] { border-color: rgba(16, 185, 129, 0.25) !important; }
+  [class~="border-\[\#3FE397\]\/30"] { border-color: rgba(16, 185, 129, 0.3) !important; }
+  [class~="border-\[\#3FE397\]\/35"] { border-color: rgba(16, 185, 129, 0.35) !important; }
+  [class~="border-\[\#3FE397\]\/40"] { border-color: rgba(16, 185, 129, 0.4) !important; }
+  [class~="border-\[\#3FE397\]\/50"] { border-color: rgba(16, 185, 129, 0.5) !important; }
+  [class~="border-\[\#3FE397\]\/60"] { border-color: rgba(16, 185, 129, 0.6) !important; }
+  [class~="border-\[\#3FE397\]\/70"] { border-color: rgba(16, 185, 129, 0.7) !important; }
+  [class~="border-\[\#EF4444\]\/30"] { border-color: rgba(255, 107, 107, 0.3) !important; }
+  [class~="border-\[\#EF4444\]\/40"] { border-color: rgba(255, 107, 107, 0.4) !important; }
+  [class~="border-\[\#F0B90B\]\/20"] { border-color: rgba(255, 183, 50, 0.2) !important; }
+  [class~="border-\[\#F0B90B\]\/25"] { border-color: rgba(255, 183, 50, 0.25) !important; }
+  [class~="border-\[\#F0B90B\]\/30"] { border-color: rgba(255, 183, 50, 0.3) !important; }
+  [class~="border-\[\#F0B90B\]\/35"] { border-color: rgba(255, 183, 50, 0.35) !important; }
+  [class~="border-\[\#F0B90B\]\/40"] { border-color: rgba(255, 183, 50, 0.4) !important; }
+  [class~="border-\[\#F0B90B\]\/50"] { border-color: rgba(255, 183, 50, 0.5) !important; }
+  [class~="border-\[\#F0B90B\]\/60"] { border-color: rgba(255, 183, 50, 0.6) !important; }
+  [class~="border-\[\#F0B90B\]\/70"] { border-color: rgba(255, 183, 50, 0.7) !important; }
+  [class~="border-\[\#F0B90B\]\/80"] { border-color: rgba(255, 183, 50, 0.8) !important; }
+  [class~="border-\[\#F0B90B\]\/90"] { border-color: rgba(255, 183, 50, 0.9) !important; }
+  [class~="border-\[\#F5C242\]\/30"] { border-color: rgba(255, 183, 50, 0.3) !important; }
+  [class~="border-\[\#F5C242\]\/45"] { border-color: rgba(255, 183, 50, 0.45) !important; }
+  [class~="border-\[\#FF3B3B\]\/30"] { border-color: rgba(255, 107, 107, 0.3) !important; }
+  [class~="border-\[\#FF3B3B\]\/35"] { border-color: rgba(255, 107, 107, 0.35) !important; }
+  [class~="border-\[\#FF3B3B\]\/40"] { border-color: rgba(255, 107, 107, 0.4) !important; }
+  [class~="border-\[\#FF4D4D\]\/30"] { border-color: rgba(255, 107, 107, 0.3) !important; }
+  [class~="border-\[\#FF4D4D\]\/40"] { border-color: rgba(255, 107, 107, 0.4) !important; }
+  [class~="border-\[\#FF4D4D\]\/50"] { border-color: rgba(255, 107, 107, 0.5) !important; }
+  [class~="border-\[\#FF6B6B\]\/25"] { border-color: rgba(255, 107, 107, 0.25) !important; }
+  [class~="border-\[\#FF6B6B\]\/30"] { border-color: rgba(255, 107, 107, 0.3) !important; }
+  [class~="border-\[\#FF6B6B\]\/40"] { border-color: rgba(255, 107, 107, 0.4) !important; }
+  [class~="border-\[\#FFB732\]\/20"] { border-color: rgba(255, 183, 50, 0.2) !important; }
+  [class~="border-\[\#FFB732\]\/50"] { border-color: rgba(255, 183, 50, 0.5) !important; }
+  [class~="border-\[\#FFB732\]\/60"] { border-color: rgba(255, 183, 50, 0.6) !important; }
+  [class~="from-\[\#14B8A6\]\/15"] { --tw-gradient-from: rgba(255, 183, 50, 0.15) !important; }
+  [class~="from-\[\#FF3B3B\]\/50"] { --tw-gradient-from: rgba(255, 107, 107, 0.5) !important; }
+  [class~="from-\[\#FFB732\]\/15"] { --tw-gradient-from: rgba(255, 183, 50, 0.15) !important; }
+  [class~="text-\[\#3FE397\]\/80"] { color: rgba(16, 185, 129, 0.8) !important; }
+  [class~="text-\[\#9B8F79\]\/60"] { color: rgba(161, 165, 180, 0.6) !important; }
+  [class~="text-\[\#E2E2EA\]\/80"] { color: rgba(244, 245, 247, 0.8) !important; }
+  [class~="text-\[\#E2E2EA\]\/90"] { color: rgba(244, 245, 247, 0.9) !important; }
+  [class~="text-\[\#F0B90B\]\/80"] { color: rgba(255, 183, 50, 0.8) !important; }
+  [class~="text-\[\#F5C242\]\/80"] { color: rgba(255, 183, 50, 0.8) !important; }
+  [class~="to-\[\#3FE397\]\/50"] { --tw-gradient-to: rgba(16, 185, 129, 0.5) !important; }
+  [class~="to-\[\#F5C242\]\/10"] { --tw-gradient-to: rgba(255, 183, 50, 0.1) !important; }
+  [class~="to-\[\#FFB732\]\/15"] { --tw-gradient-to: rgba(255, 183, 50, 0.15) !important; }
+  [class~="via-\[\#F0B90B\]\/50"] { --tw-gradient-via: rgba(255, 183, 50, 0.5) !important; }
+}
+
+/* Stitch structural radii & flat elevation on mobile. */
+@media (max-width: 1023px) {
+  [class~="rounded-2xl"] { border-radius: 12px !important; }
+  [class*="shadow-[0_0_"] { box-shadow: none !important; }
+  input:is([class~="h-10"], [class~="h-11"]),
+  textarea:is([class~="h-10"], [class~="h-11"]) { font-size: 14px; }
 }

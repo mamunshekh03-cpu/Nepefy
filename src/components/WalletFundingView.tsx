@@ -334,6 +334,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [depChannelTab, setDepChannelTab] = useState<'Binance' | 'Bybit' | 'On-Chain'>('Binance');
   const [hideSmallBalances, setHideSmallBalances] = useState(false);
   const [assetSearch, setAssetSearch] = useState('');
+  const [mobileAssetTab, setMobileAssetTab] = useState<'ALL' | 'SPOT' | 'EARN' | 'IPO'>('ALL');
   const [desktopAssetTab, setDesktopAssetTab] = useState<'OVERVIEW' | 'SPOT' | 'FUNDING' | 'EARN'>('OVERVIEW');
   const [submittedDepositReceipt, setSubmittedDepositReceipt] = useState<{
     amount: number;
@@ -973,63 +974,159 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       <h1 className="sr-only">Wallet</h1>
 
       {/* ============================ MOBILE (< 1024px) ============================ */}
-      <div className="lg:hidden space-y-4 bg-black">
+      <div className="lg:hidden space-y-5 bg-black">
         {mobileWalletTab === 'HOME' ? (
-          <div className="space-y-6 pb-4">
+          <div className="space-y-5 pb-4">
             {notice && notice.type === 'ok' && (
               <div
                 className={`flex items-center justify-between gap-5 rounded-xl border px-4 py-3 text-xs ${
                   notice.type === 'ok'
-                    ? 'border-[#3fe397]/30 bg-[#3fe397]/12 text-[#3fe397]'
-                    : 'border-[#ef4444]/30 bg-[#ef4444]/12 text-[#ef4444]'
+                    ? 'border-[#10b981]/30 bg-[#10b981]/12 text-[#10b981]'
+                    : 'border-[#ff6b6b]/30 bg-[#ff6b6b]/12 text-[#ff6b6b]'
                 }`}
               >
                 <span>{notice.text}</span>
                 <button
                   type="button"
                   onClick={() => setNotice(null)}
-                  className="shrink-0 text-xs font-semibold text-[#f8fafc] active:opacity-80"
+                  className="shrink-0 text-xs font-semibold text-[#f4f5f7] active:opacity-80"
                 >
                   Dismiss
                 </button>
               </div>
             )}
 
-            {/* Available Balance Card */}
+            <div className="flex items-center justify-between gap-2">
+              <h1 className="font-display text-[20px] leading-[26px] font-bold text-[#f4f5f7]">My Assets</h1>
+              <button
+                type="button"
+                onClick={() => onNavigateTab?.('history')}
+                aria-label="Asset Analytics"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-[#a1a5b4] hover:text-[#ffb732] transition-colors"
+              >
+                <span className="material-symbols-outlined text-[20px]">pie_chart</span>
+              </button>
+            </div>
+
+            {/* Total Asset Overview Card — Stitch My Assets */}
             {(() => {
               const profitVal = Number(user.profit_balance || 0);
+              const totalAssetValue = Number(
+                (
+                  user.main_balance +
+                  spotTradingBalance +
+                  activeStakePrincipal +
+                  presalePrincipal +
+                  profitVal +
+                  Number(user.bonus_balance || 0) +
+                  user.locked_balance +
+                  user.claimable_balance
+                ).toFixed(2)
+              );
+              const lockedStaked = Math.max(0, totalAssetValue - user.main_balance);
+              const totalAssetLocal = Number((totalAssetValue * fiatRatePerUsdt).toFixed(2));
+              const allocation = [
+                { key: 'spot', label: 'Spot', amount: spotTradingBalance, color: 'bg-[#ffb732]' },
+                {
+                  key: 'earn',
+                  label: 'Yield & Fixed',
+                  amount: activeStakePrincipal + profitVal,
+                  color: 'bg-[#10b981]',
+                },
+                { key: 'ipo', label: 'IPO Shares', amount: presalePrincipal, color: 'bg-[#e59e1b]' },
+                {
+                  key: 'funding',
+                  label: 'Funding',
+                  amount: user.main_balance + Number(user.bonus_balance || 0) + user.locked_balance + user.claimable_balance,
+                  color: 'bg-[#a1a5b4]',
+                },
+              ];
+              const allocSum = allocation.reduce((s, it) => s + Math.max(0, it.amount), 0) || 1;
               return (
-                <section className="bg-black rounded-xl p-4 border border-[#1e293b]">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[12px] leading-[16px] text-on-surface-variant">Available Balance (USDT)</span>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary text-[11px] leading-[14px] font-medium tabular-nums font-mono-tabular">
-                      <span className="material-symbols-outlined text-[14px]">trending_up</span>
+                <section className="rounded-xl bg-[#030304] p-5 border border-[#16181f] flex flex-col gap-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-label text-[12px] text-[#a1a5b4] uppercase tracking-wider">
+                        Total Asset Value
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setHideBalance((v) => !v)}
+                        aria-label="Toggle balance visibility"
+                        className="flex items-center justify-center text-[#a1a5b4] hover:text-[#ffb732] transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-[16px] leading-none">
+                          {hideBalance ? 'visibility_off' : 'visibility'}
+                        </span>
+                      </button>
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/25 font-label text-[12px] font-semibold tabular-nums">
+                      <span className="material-symbols-outlined text-[14px] leading-none">trending_up</span>
                       {hideBalance ? '••••' : `+$${formatUsd(profitVal)} Profit`}
                     </span>
                   </div>
 
-                  <div className="mb-1">
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-on-surface tabular-nums font-mono-tabular">
-                        {hideBalance ? '••••••••' : `$${formatUsd(user.main_balance)}`}
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-display text-[32px] leading-[40px] font-bold tracking-tight text-[#f4f5f7] tabular-nums">
+                      {hideBalance ? '••••••••' : `$${formatUsd(totalAssetValue)}`}
+                    </span>
+                    <span className="font-label text-[12px] text-[#a1a5b4] font-medium">USDT</span>
+                  </div>
+                  {!hideBalance && displayCurrency !== 'USD' && (
+                    <p className="-mt-2 text-[12px] leading-[16px] text-[#a1a5b4] tabular-nums">
+                      ≈ {formatFiatAmount(totalAssetLocal, displayCurrency)} {displayCurrency}
+                    </p>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-3 rounded-lg bg-[#000000]/70 px-3 py-2.5 border border-[#16181f]">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-label text-[12px] text-[#a1a5b4]">Available Balance</span>
+                      <span className="font-body text-[14px] text-[#ffb732] font-semibold tabular-nums">
+                        {hideBalance ? '••••' : `$${formatUsd(user.main_balance)}`}
                       </span>
-                      <span className="text-[16px] leading-[22px] font-semibold text-on-surface-variant">USDT</span>
                     </div>
-                    {!hideBalance && displayCurrency !== 'USD' && (
-                      <p className="text-[14px] leading-[20px] text-on-surface-variant tabular-nums font-mono-tabular">
-                        ≈ {formatFiatAmount(mainBalanceLocal, displayCurrency)} {displayCurrency}
-                      </p>
-                    )}
+                    <div className="flex flex-col gap-0.5 border-l border-[#16181f] pl-3">
+                      <span className="font-label text-[12px] text-[#a1a5b4]">Locked / Staked</span>
+                      <span className="font-body text-[14px] text-[#f4f5f7] font-semibold tabular-nums">
+                        {hideBalance ? '••••' : `$${formatUsd(lockedStaked)}`}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-y-3 gap-x-1 px-1 pt-4">
+                  <div className="flex flex-col gap-2">
+                    <div className="w-full h-2 rounded-full bg-[#000000] overflow-hidden flex gap-0.5">
+                      {allocation.map((it, idx) => (
+                        <div
+                          key={it.key}
+                          className={`h-full ${it.color} ${idx === 0 ? 'rounded-l-full' : ''} ${
+                            idx === allocation.length - 1 ? 'rounded-r-full' : ''
+                          }`}
+                          style={{ width: `${(Math.max(0, it.amount) / allocSum) * 100}%` }}
+                        />
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12px] leading-[16px]">
+                      {allocation.map((it) => (
+                        <div key={`legend-${it.key}`} className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-1.5 text-[#a1a5b4] truncate">
+                            <span className={`w-2 h-2 shrink-0 rounded-full ${it.color}`} />
+                            <span className="truncate">{it.label}</span>
+                          </span>
+                          <span className="text-[#f4f5f7] font-medium tabular-nums shrink-0">
+                            {hideBalance ? '••' : `$${formatUsd(Math.max(0, it.amount))}`}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2.5 pt-1">
                     {(
                       [
                         {
                           label: 'Deposit',
-                          icon: 'download',
-                          iconClass: 'text-[#3FE397]',
-                          tileClass: 'bg-[#3FE397]/15',
+                          icon: 'arrow_downward',
+                          primary: true,
                           onClick: () => {
                             if (view === 'WALLET' && onOpenPayout) {
                               onOpenPayout('DEPOSIT');
@@ -1042,8 +1139,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         {
                           label: 'Send',
                           icon: 'send',
-                          iconClass: 'text-[#F0B90B]',
-                          tileClass: 'bg-[#F0B90B]/15',
+                          primary: false,
                           onClick: () => {
                             if (view === 'WALLET' && onOpenPayout) {
                               onOpenPayout('SEND');
@@ -1054,43 +1150,31 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           },
                         },
                         {
-                          label: 'Withdraw',
-                          icon: 'upload',
-                          iconClass: 'text-[#ef4444]',
-                          tileClass: 'bg-[#ef4444]/15',
-                          onClick: () => {
-                            if (view === 'WALLET' && onOpenPayout) {
-                              onOpenPayout('WITHDRAW');
-                              return;
-                            }
-                            switchMode('WITHDRAW');
-                            setMobileWalletTab('WITHDRAW');
-                          },
-                        },
-                        {
                           label: 'P2P',
-                          icon: 'swap_horiz',
-                          iconClass: 'text-[#38BDF8]',
-                          tileClass: 'bg-[#38BDF8]/15',
+                          icon: 'currency_exchange',
+                          primary: false,
                           onClick: () => onNavigateTab?.('p2p'),
                         },
-                      ]
+                      ] as const
                     ).map((act) => (
                       <button
                         key={act.label}
                         type="button"
-                        aria-label={act.label}
                         onClick={act.onClick}
-                        className="group flex flex-col items-center gap-2 focus:outline-none"
+                        className={`flex flex-col items-center gap-1.5 py-2.5 rounded-xl font-semibold transition-transform active:scale-95 ${
+                          act.primary
+                            ? 'bg-[#ffb732] text-[#181920]'
+                            : 'bg-[#0a0b0e] text-[#f4f5f7] border border-[#16181f] hover:bg-[#16181f]'
+                        }`}
                       >
                         <span
-                          className={`flex h-12 w-12 items-center justify-center rounded-full ${act.tileClass} transition-transform group-hover:scale-105 active:scale-95`}
+                          className={`material-symbols-outlined text-[20px] leading-none ${
+                            act.primary ? '' : 'text-[#ffb732]'
+                          }`}
                         >
-                          <span className={`material-symbols-outlined text-[24px] leading-none ${act.iconClass}`}>
-                            {act.icon}
-                          </span>
+                          {act.icon}
                         </span>
-                        <span className="text-[11px] leading-[14px] font-medium text-on-surface">{act.label}</span>
+                        <span className="font-label text-[12px] font-semibold">{act.label}</span>
                       </button>
                     ))}
                   </div>
@@ -1098,33 +1182,60 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               );
             })()}
 
-            {/* My Assets: USDT broken out by account (Available / Stake / IPO / Profit),
-                spot coin holdings labelled Spot / Open Order */}
-            <section className="space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-[18px] leading-[24px] font-semibold text-on-surface">My Assets</h3>
-                <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={hideSmallBalances}
-                    onChange={(e) => setHideSmallBalances(e.target.checked)}
-                    className="w-4 h-4 rounded border-[#1e293b] bg-[#0d111a] text-primary-container focus:ring-primary-container"
-                  />
-                  <span className="text-[12px] leading-[16px] text-on-surface-variant">Hide small balances</span>
-                </label>
+            {/* Account Category Filter Tabs & Search — Stitch My Assets */}
+            <section className="flex flex-col gap-3">
+              <div className="grid grid-cols-4 gap-1.5 bg-[#000000] p-1.5 rounded-xl border border-[#16181f]">
+                {(
+                  [
+                    { key: 'ALL', label: 'All' },
+                    { key: 'SPOT', label: 'Spot' },
+                    { key: 'EARN', label: 'Earn' },
+                    { key: 'IPO', label: 'IPO' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setMobileAssetTab(tab.key)}
+                    className={`py-2 rounded-lg font-label text-[12px] font-semibold transition-colors ${
+                      mobileAssetTab === tab.key
+                        ? 'bg-[#ffb732] text-[#181920]'
+                        : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
 
-              <div className="relative">
-                <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                  search
-                </span>
-                <input
-                  type="text"
-                  value={assetSearch}
-                  onChange={(e) => setAssetSearch(e.target.value)}
-                  placeholder="Search coin"
-                  className="w-full h-11 pl-10 pr-4 rounded-lg bg-black border border-[#1e293b] text-on-surface placeholder:text-on-surface-variant/70 text-[14px] leading-[20px] focus:outline-none focus:border-primary-container transition-colors"
-                />
+              <div className="flex items-center justify-between gap-3">
+                <div className="relative flex-1">
+                  <span className="material-symbols-outlined text-[18px] text-[#a1a5b4] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                    search
+                  </span>
+                  <input
+                    type="text"
+                    value={assetSearch}
+                    onChange={(e) => setAssetSearch(e.target.value)}
+                    placeholder="Search coin or token"
+                    className="w-full h-10 bg-[#030304] text-[#f4f5f7] placeholder:text-[#6e7280] rounded-xl pl-9 pr-3 text-[14px] leading-[20px] border border-[#16181f] focus:outline-none focus:border-[#ffb732] transition-colors"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setHideSmallBalances((v) => !v)}
+                  aria-pressed={hideSmallBalances}
+                  className={`h-10 px-3 rounded-xl bg-[#030304] border flex items-center gap-1.5 font-label text-[12px] shrink-0 transition-colors ${
+                    hideSmallBalances
+                      ? 'border-[#ffb732]/50 text-[#ffb732]'
+                      : 'border-[#16181f] text-[#a1a5b4] hover:text-[#f4f5f7]'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[16px] leading-none">
+                    {hideSmallBalances ? 'check_box' : 'check_box_outline_blank'}
+                  </span>
+                  <span>Hide &lt;$1</span>
+                </button>
               </div>
 
               {(() => {
@@ -1136,6 +1247,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   qtyText: string;
                   usdValue: number;
                   kind: 'bucket' | 'coin';
+                  category: 'SPOT' | 'EARN' | 'IPO' | 'FUNDING';
+                  badge?: { label: string; tone: 'gold' | 'green' };
                 };
 
                 const profitBalance = Number(user.profit_balance || 0);
@@ -1143,15 +1256,19 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 const bucket = (
                   key: string,
                   title: string,
-                  value: number
+                  value: number,
+                  category: AssetRow['category'] = 'FUNDING',
+                  badge?: AssetRow['badge']
                 ): AssetRow => ({
                   key,
                   iconSymbol: 'USDT',
                   title,
-                  subtitle: 'USDT',
+                  subtitle: 'Tether USD',
                   qtyText: `${formatUsd(value)} USDT`,
                   usdValue: value,
                   kind: 'bucket',
+                  category,
+                  badge,
                 });
 
                 const coinItems: AssetRow[] = holdings.map((h) => {
@@ -1161,10 +1278,11 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     key: `coin-${h.asset}`,
                     iconSymbol: h.asset,
                     title: h.asset,
-                    subtitle: mkt?.name ? `${mkt.name} · Spot / Open Order` : 'Spot / Open Order',
+                    subtitle: mkt?.name ? `${mkt.name} · Spot` : 'Spot / Open Order',
                     qtyText: `${Number(h.quantity || 0).toFixed(4)} ${h.asset}`,
                     usdValue: Number(h.quantity || 0) * Number(livePrice || 0),
                     kind: 'coin' as const,
+                    category: 'SPOT' as const,
                   };
                 });
                 coinItems.sort((a, b) => b.usdValue - a.usdValue);
@@ -1172,31 +1290,41 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 // Display order: Available, then Trade coins, then Stake / IPO /
                 // Profit. Locked & Claimable appear only while they hold funds.
                 const orderedItems: AssetRow[] = [
-                  bucket('available', 'Available Balance', user.main_balance),
+                  bucket('available', 'Available Balance', user.main_balance, 'FUNDING', {
+                    label: 'Spot + Earn',
+                    tone: 'green',
+                  }),
                   ...coinItems,
-                  bucket('stake', 'Fixed Plan', activeStakePrincipal),
-                  bucket('ipo', 'Token Launch', presalePrincipal),
-                  bucket('profit', 'Profit', profitBalance),
+                  bucket('stake', 'Fixed Plan', activeStakePrincipal, 'EARN', {
+                    label: 'Yield',
+                    tone: 'gold',
+                  }),
+                  bucket('ipo', 'Token Launch', presalePrincipal, 'IPO', {
+                    label: 'IPO Share',
+                    tone: 'gold',
+                  }),
+                  bucket('profit', 'Profit', profitBalance, 'EARN'),
                   ...(bonusBalance > 0
-                    ? [bucket('bonus', 'Bonus Balance', bonusBalance)]
+                    ? [bucket('bonus', 'Bonus Balance', bonusBalance, 'FUNDING')]
                     : []),
                   ...(escrowedLimitSellValue > 0
-                    ? [bucket('open-orders', 'Open Limit Orders', escrowedLimitSellValue)]
+                    ? [bucket('open-orders', 'Open Limit Orders', escrowedLimitSellValue, 'SPOT')]
                     : []),
                   ...(openPositionEquity > 0
-                    ? [bucket('open-positions', 'Open Positions', openPositionEquity)]
+                    ? [bucket('open-positions', 'Open Positions', openPositionEquity, 'SPOT')]
                     : []),
                   ...(user.locked_balance > 0
-                    ? [bucket('locked', 'Locked Funds', user.locked_balance)]
+                    ? [bucket('locked', 'Locked Funds', user.locked_balance, 'FUNDING')]
                     : []),
                   ...(user.claimable_balance > 0
-                    ? [bucket('claimable', 'Claimable', user.claimable_balance)]
+                    ? [bucket('claimable', 'Claimable', user.claimable_balance, 'FUNDING')]
                     : []),
                 ];
 
                 const q = assetSearch.trim().toLowerCase();
                 const visibleAssets = orderedItems.filter((item) => {
-                  if (hideSmallBalances && item.usdValue < 10) return false;
+                  if (mobileAssetTab !== 'ALL' && item.category !== mobileAssetTab) return false;
+                  if (hideSmallBalances && item.usdValue < 1) return false;
                   if (
                     q &&
                     !item.title.toLowerCase().includes(q) &&
@@ -1209,34 +1337,55 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
                 if (visibleAssets.length === 0) {
                   return (
-                    <div className="bg-black rounded-xl px-4 py-6 border border-[#1e293b] text-center text-xs text-on-surface-variant">
+                    <div className="rounded-xl bg-[#030304] border border-[#16181f] px-4 py-6 text-center text-xs text-[#a1a5b4]">
                       {assetSearch.trim()
                         ? 'No matching assets found.'
-                        : 'No assets to show — try turning off "Hide small balances".'}
+                        : 'No assets to show — try turning off "Hide <$1".'}
                     </div>
                   );
                 }
 
                 return (
-                  <div className="bg-black rounded-xl border border-[#1e293b] divide-y divide-[#1e293b] overflow-hidden">
+                  <div className="flex flex-col gap-3">
                     {visibleAssets.map((item) => (
-                      <div key={item.key} className="px-4 py-3.5 flex items-center gap-3">
-                        <CryptoIcon symbol={item.iconSymbol} className="w-9 h-9 shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <div className="text-[15px] leading-[20px] font-semibold text-on-surface truncate">
-                            {item.title}
-                          </div>
-                          <div className="text-[12px] leading-[16px] text-on-surface-variant truncate">
-                            {item.subtitle}
+                      <div
+                        key={item.key}
+                        className="rounded-xl bg-[#030304] border border-[#16181f] p-4 flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <CryptoIcon
+                            symbol={item.iconSymbol}
+                            className="w-10 h-10 shrink-0 rounded-full bg-[#0a0b0e]"
+                          />
+                          <div className="flex flex-col min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-display text-[14px] leading-[20px] font-bold text-[#f4f5f7]">
+                                {item.title}
+                              </span>
+                              {item.badge && (
+                                <span
+                                  className={`px-1.5 py-0.5 rounded font-label text-[11px] leading-[14px] ${
+                                    item.badge.tone === 'gold'
+                                      ? 'bg-[#ffb732]/15 text-[#ffb732]'
+                                      : 'bg-[#0a0b0e] text-[#a1a5b4] border border-[#16181f]'
+                                  }`}
+                                >
+                                  {item.badge.label}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[12px] leading-[16px] text-[#a1a5b4] truncate">
+                              {item.subtitle}
+                            </span>
                           </div>
                         </div>
-                        <div className="text-right shrink-0">
-                          <div className="text-[15px] leading-[20px] font-semibold text-on-surface tabular-nums font-mono-tabular">
+                        <div className="flex flex-col items-end shrink-0">
+                          <span className="font-body text-[14px] leading-[20px] font-semibold text-[#f4f5f7] tabular-nums">
                             {hideBalance ? '••••' : `$${formatUsd(item.usdValue)}`}
-                          </div>
-                          <div className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">
+                          </span>
+                          <span className="text-[12px] leading-[16px] text-[#a1a5b4] tabular-nums">
                             {hideBalance ? '••••' : item.qtyText}
-                          </div>
+                          </span>
                         </div>
                       </div>
                     ))}
