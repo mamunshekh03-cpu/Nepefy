@@ -1627,7 +1627,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         required
                         value={depAmount}
                         onChange={(e) => setDepAmount(e.target.value)}
-                        placeholder="0.00"
+                        placeholder="0.00 USDT"
                         className="w-full h-11 bg-[#171b26] text-[#f4f5f7] placeholder:text-[#8a91a4] rounded-xl px-3.5 pr-14 text-[14px] font-semibold border border-white/15 focus:outline-none focus:border-[#ffb732] transition-all"
                       />
                       <span className="absolute right-3.5 text-[11px] leading-[14px] text-[#b2b7c7] font-semibold">
@@ -2357,10 +2357,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 <div className="w-full space-y-3 rounded-xl bg-surface-container p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
-                      Withdrawal Amount
+                      Send Amount
                     </span>
                     <span className="text-[11px] leading-[14px] text-on-surface-variant">
-                      24h Limit: 500,000 USDT
+                      24h Limit: 500,000
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-surface-high px-3 py-2.5 transition-colors focus-within:border-primary/80">
@@ -2374,7 +2374,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         value={sendAmount}
                         onChange={(e) => setSendAmount(e.target.value)}
                         placeholder="0.00"
-                        className="w-full min-w-0 border-0 bg-transparent p-0 text-[32px] leading-[40px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none [appearance:textfield] placeholder:text-on-surface-variant/50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        className="w-full min-w-0 border-0 bg-transparent p-0 text-[36px] leading-[44px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none [appearance:textfield] placeholder:text-on-surface-variant/50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
@@ -2382,7 +2382,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         <span className="material-symbols-outlined text-[16px] text-secondary">
                           monetization_on
                         </span>
-                        <span className="text-[16px] leading-[22px] font-semibold">USDT</span>
+                        <span className="text-[16px] leading-[22px] font-semibold">$</span>
                       </div>
                       <button
                         type="button"
