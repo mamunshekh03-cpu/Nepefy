@@ -200,7 +200,17 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[#a1a5b4]">Profit</span>
-                        <span className="font-mono-tabular font-medium text-[#10b981]">${formatUsd(u.profit_balance || 0)}</span>
+                        <span
+                          className={`font-mono-tabular font-medium ${
+                            Number(u.profit_balance || 0) > 0
+                              ? 'text-[#10b981]'
+                              : Number(u.profit_balance || 0) < 0
+                                ? 'text-[#ff3b3b]'
+                                : 'text-[#f4f5f7]'
+                          }`}
+                        >
+                          ${formatUsd(u.profit_balance || 0)}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[#a1a5b4]">Claimable</span>
@@ -349,7 +359,15 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                         <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#f4f5f7]">
                           ${formatUsd(u.main_balance)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular font-medium text-[#10b981]">
+                        <td
+                          className={`py-3 px-4 text-right font-mono-tabular font-medium ${
+                            Number(u.profit_balance || 0) > 0
+                              ? 'text-[#10b981]'
+                              : Number(u.profit_balance || 0) < 0
+                                ? 'text-[#ff3b3b]'
+                                : 'text-[#f4f5f7]'
+                          }`}
+                        >
                           ${formatUsd(u.profit_balance || 0)}
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular text-[#ffb732]">

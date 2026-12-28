@@ -1011,6 +1011,19 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             {/* Total Asset Overview Card — Stitch My Assets */}
             {(() => {
               const profitVal = Number(user.profit_balance || 0);
+              const profitPillTone =
+                profitVal > 0
+                  ? 'bg-[#10b981]/15 text-[#10b981] border-[#10b981]/25'
+                  : profitVal < 0
+                    ? 'bg-[#ff6b6b]/15 text-[#ff6b6b] border-[#ff6b6b]/25'
+                    : 'bg-[#262d3f]/40 text-[#b2b7c7] border-[#262d3f]';
+              const profitPillIcon =
+                profitVal > 0 ? 'trending_up' : profitVal < 0 ? 'trending_down' : 'trending_flat';
+              const profitPillText = hideBalance
+                ? '••••'
+                : `${profitVal > 0 ? '+' : profitVal < 0 ? '-' : ''}$${formatUsd(Math.abs(profitVal))} ${
+                    profitVal < 0 ? 'Loss' : 'Profit'
+                  }`;
               const totalAssetValue = Number(
                 (
                   user.main_balance +
@@ -1060,9 +1073,13 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         </span>
                       </button>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/25 font-label text-[12px] font-semibold tabular-nums">
-                      <span className="material-symbols-outlined text-[14px] leading-none">trending_up</span>
-                      {hideBalance ? '••••' : `+$${formatUsd(profitVal)} Profit`}
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border font-label text-[12px] font-semibold tabular-nums ${profitPillTone}`}
+                    >
+                      <span className="material-symbols-outlined text-[14px] leading-none">
+                        {profitPillIcon}
+                      </span>
+                      {profitPillText}
                     </span>
                   </div>
 
@@ -1248,6 +1265,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   usdValue: number;
                   kind: 'bucket' | 'coin';
                   category: 'SPOT' | 'EARN' | 'IPO' | 'FUNDING';
+                  changePct?: number | null;
                   badge?: { label: string; tone: 'gold' | 'green' };
                 };
 
@@ -1283,6 +1301,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     usdValue: Number(h.quantity || 0) * Number(livePrice || 0),
                     kind: 'coin' as const,
                     category: 'SPOT' as const,
+                    changePct: mkt ? Number(mkt.change_24h_pct || 0) : null,
                   };
                 });
                 coinItems.sort((a, b) => b.usdValue - a.usdValue);
@@ -1376,11 +1395,33 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                             </div>
                             <span className="text-[12px] leading-[16px] text-[#a1a5b4] truncate">
                               {item.subtitle}
+                              {item.changePct != null && (
+                                <span
+                                  className={`ml-1.5 font-semibold ${
+                                    item.changePct > 0
+                                      ? 'text-[#10b981]'
+                                      : item.changePct < 0
+                                        ? 'text-[#ff6b6b]'
+                                        : 'text-[#a1a5b4]'
+                                  }`}
+                                >
+                                  {item.changePct > 0 ? '+' : ''}
+                                  {item.changePct.toFixed(2)}%
+                                </span>
+                              )}
                             </span>
                           </div>
                         </div>
                         <div className="flex flex-col items-end shrink-0">
-                          <span className="font-body text-[14px] leading-[20px] font-semibold text-[#f4f5f7] tabular-nums">
+                          <span
+                            className={`font-body text-[14px] leading-[20px] font-semibold tabular-nums ${
+                              item.changePct != null && item.changePct > 0
+                                ? 'text-[#10b981]'
+                                : item.changePct != null && item.changePct < 0
+                                  ? 'text-[#ff6b6b]'
+                                  : 'text-[#f4f5f7]'
+                            }`}
+                          >
                             {hideBalance ? '••••' : `$${formatUsd(item.usdValue)}`}
                           </span>
                           <span className="text-[12px] leading-[16px] text-[#a1a5b4] tabular-nums">
@@ -2903,7 +2944,15 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                           <td className="px-5 py-3.5 text-right font-mono-tabular text-[#a1a5b4]">
                             {hideBalance ? '••••' : row.locked}
                           </td>
-                          <td className="px-5 py-3.5 text-right font-mono-tabular font-semibold text-[#f4f5f7]">
+                          <td
+                            className={`px-5 py-3.5 text-right font-mono-tabular font-semibold ${
+                              row.changePct === null || row.changePct === undefined || row.changePct === 0
+                                ? 'text-[#f4f5f7]'
+                                : row.changePct > 0
+                                  ? 'text-[#10b981]'
+                                  : 'text-[#ff6b6b]'
+                            }`}
+                          >
                             {hideBalance ? '••••' : `$${formatUsd(row.usdValue)}`}
                           </td>
                           <td

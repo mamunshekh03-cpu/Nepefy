@@ -665,7 +665,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                         </div>
 
                         <div className="text-right">
-                          <div className="text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-[26px]">
+                          <div
+                            className="text-2xl font-extrabold tracking-tight tabular-nums sm:text-[26px]"
+                            style={{ color: boardTrend }}
+                          >
                             ${formatUsd(boardMarket.current_price, getPriceDecimals(boardMarket.current_price))}
                           </div>
                           <div
@@ -768,7 +771,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 </span>
                               </div>
                               <div className="flex items-center gap-5 text-sm tabular-nums">
-                                <span className="font-semibold text-white">
+                                <span
+                                  className={`font-semibold ${
+                                    up ? 'text-[#10B981]' : 'text-[#EF4444]'
+                                  }`}
+                                >
                                   ${formatUsd(pair.current_price, getPriceDecimals(pair.current_price))}
                                 </span>
                                 <span
@@ -959,7 +966,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 </div>
                               </div>
                             </td>
-                            <td className="py-3.5 px-4 text-right font-mono-tabular font-semibold text-white whitespace-nowrap">
+                            <td
+                              className={`py-3.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
+                                isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                              }`}
+                            >
                               ${formatUsd(pair.current_price, dec)}
                             </td>
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -1032,7 +1043,11 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                         <div className="flex items-center gap-3 shrink-0">
                           <div className="text-right">
-                            <div className="font-mono-tabular text-sm font-semibold text-white">
+                            <div
+                              className={`font-mono-tabular text-sm font-semibold ${
+                                isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                              }`}
+                            >
                               ${formatUsd(pair.current_price, dec)}
                             </div>
                             <div

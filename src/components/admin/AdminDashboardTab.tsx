@@ -187,7 +187,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                   <div className="text-xs text-[#a1a5b4]">Net Treasury Cashflow</div>
                   <div
                     className={`mt-1 text-xl font-bold font-mono-tabular ${
-                      data.projectSummary.settlements.netCashflowUsd >= 0 ? 'text-[#f4f5f7]' : 'text-[#ff3b3b]'
+                      data.projectSummary.settlements.netCashflowUsd >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {data.projectSummary.settlements.netCashflowUsd >= 0 ? '+' : '-'}$
@@ -697,7 +697,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                 </div>
                 <span
                   className={`shrink-0 font-mono-tabular font-semibold text-sm whitespace-nowrap ${
-                    tx.amount >= 0 ? 'text-[#10b981]' : 'text-[#f4f5f7]'
+                    tx.amount >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
                   }`}
                 >
                   {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}
@@ -738,7 +738,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                   <td className="py-2.5 px-4 text-[#f4f5f7] max-w-md truncate">{tx.description}</td>
                   <td
                     className={`py-2.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                      tx.amount >= 0 ? 'text-[#10b981]' : 'text-[#f4f5f7]'
+                      tx.amount >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}

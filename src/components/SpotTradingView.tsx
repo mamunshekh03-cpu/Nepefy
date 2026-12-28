@@ -2468,7 +2468,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                                 <span className="text-[#a1a5b4]">/USDT</span>
                               </span>
                             </span>
-                            <span className="font-mono-tabular text-[#f4f5f7]">
+                            <span
+                              className={`font-mono-tabular ${
+                                m.change_24h_pct >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                              }`}
+                            >
                               ${formatUsd(m.current_price, mDec)}
                             </span>
                             <span
@@ -3549,7 +3553,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       </div>
                       <div>
                         <div className="text-[#a1a5b4]">Live Mark Price</div>
-                        <div className="mt-1 font-mono-tabular font-semibold text-[#f4f5f7]">
+                        <div
+                          className={`mt-1 font-mono-tabular font-semibold ${
+                            pair.change_24h_pct >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                          }`}
+                        >
                           ${formatUsd(pair.current_price, priceDecimals)}
                         </div>
                       </div>
@@ -4610,6 +4618,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       const pnl = isPos ? computeLivePnl(t) : 0;
                       const pnlPct = t.amount_usd > 0 ? (pnl / t.amount_usd) * 100 : 0;
                       const currentValue = isPos ? Math.max(0, t.amount_usd + pnl) : t.amount_usd;
+                      const isFavorable =
+                        t.side === 'LONG' || t.side === 'BUY' ? liveP >= entryP : liveP <= entryP;
                       const isBusyRow = closingId === t.id;
 
                       return (
@@ -4655,7 +4665,13 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             </div>
                             <div>
                               <div className="text-[#a1a5b4] text-xs">Live</div>
-                              <div className="font-semibold text-[#f4f5f7]">${formatUsd(liveP, pDec)}</div>
+                              <div
+                                className={`font-semibold ${
+                                  isFavorable ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                                }`}
+                              >
+                                ${formatUsd(liveP, pDec)}
+                              </div>
                             </div>
                             <div className="text-right">
                               <div className="text-[#a1a5b4] text-xs">Qty</div>
@@ -6143,7 +6159,11 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     </div>
 
                     <div className="col-span-4 flex flex-col items-end text-right">
-                      <span className="text-[16px] leading-[22px] font-semibold text-on-surface tabular-nums font-mono-tabular">
+                      <span
+                        className={`text-[16px] leading-[22px] font-semibold tabular-nums font-mono-tabular ${
+                          isPos ? 'text-secondary' : 'text-tertiary'
+                        }`}
+                      >
                         {formatUsd(m.current_price, mDec)}
                       </span>
                       <span className="text-[12px] leading-[16px] text-on-surface-variant tabular-nums font-mono-tabular">

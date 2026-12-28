@@ -871,7 +871,13 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="font-mono-tabular font-bold text-[#f4f5f7]">${formatUsd(m.current_price, dec)}</div>
+                        <div
+                          className={`font-mono-tabular font-bold ${
+                            chg >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                          }`}
+                        >
+                          ${formatUsd(m.current_price, dec)}
+                        </div>
                         <div className={`font-mono-tabular text-xs font-semibold ${chg >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'}`}>
                           {chg >= 0 ? '+' : ''}
                           {chg.toFixed(2)}%
@@ -1124,7 +1130,11 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular font-bold text-[#f4f5f7]">
+                        <td
+                          className={`py-3 px-4 text-right font-mono-tabular font-bold ${
+                            chg >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                          }`}
+                        >
                           ${formatUsd(m.current_price, dec)}
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular font-semibold">

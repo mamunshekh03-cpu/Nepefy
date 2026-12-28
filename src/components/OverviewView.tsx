@@ -174,7 +174,7 @@ function MiniSparkline({
   if (!chart) {
     return <span className="inline-block h-[22px] w-[56px] shrink-0" aria-hidden="true" />;
   }
-  const stroke = isUp ? '#22c55e' : '#ff6b6b';
+  const stroke = isUp ? '#10b981' : '#ff6b6b';
   return (
     <svg
       viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`}
@@ -810,6 +810,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     return { line, area, lastY: coords[coords.length - 1].y };
   }, [chartSeries]);
 
+  const portfolioTrendColor = chartSeries.periodDelta >= 0 ? '#10b981' : '#ff6b6b';
+
   const maskBalance = (text: string) => (hideBalance ? '••••••' : text);
   const spotValue = portfolioValue + escrowedLimitSellValue;
   const shareOfEquity = (amount: number) =>
@@ -928,20 +930,20 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               >
                 <defs>
                   <linearGradient id="mobilePortfolioAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ffb732" stopOpacity="0.28" />
-                    <stop offset="100%" stopColor="#ffb732" stopOpacity="0" />
+                    <stop offset="0%" stopColor={portfolioTrendColor} stopOpacity="0.28" />
+                    <stop offset="100%" stopColor={portfolioTrendColor} stopOpacity="0" />
                   </linearGradient>
                 </defs>
                 <path d={mobilePerfSvg.area} fill="url(#mobilePortfolioAreaGrad)" />
                 <path
                   d={mobilePerfSvg.line}
                   fill="none"
-                  stroke="#ffb732"
+                  stroke={portfolioTrendColor}
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <circle cx="320" cy={mobilePerfSvg.lastY} r="3.5" fill="#ffb732" />
+                <circle cx="320" cy={mobilePerfSvg.lastY} r="3.5" fill={portfolioTrendColor} />
               </svg>
             </div>
             <div className="flex items-center justify-between gap-2">
@@ -1334,7 +1336,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     isUp={isUp}
                   />
                   <div className="flex flex-col items-end shrink-0">
-                    <span className="font-body text-[13px] text-[#f4f5f7] font-semibold tabular-nums whitespace-nowrap">
+                    <span
+                      className={`font-body text-[13px] font-semibold tabular-nums whitespace-nowrap ${
+                        isUp ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                      }`}
+                    >
                       ${formatUsd(m.current_price, pDec)}
                     </span>
                     <span className="text-[11px] text-[#b2b7c7] tabular-nums whitespace-nowrap">
@@ -1625,7 +1631,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 const yLow = Math.max(0, chartSeries.minVal - span * 0.08);
                 const yHigh = chartSeries.maxVal + span * 0.1;
                 const yMid = (yLow + yHigh) / 2;
-                const strokeColor = '#06b6d4';
+                const strokeColor = chartSeries.periodDelta >= 0 ? '#10b981' : '#ff6b6b';
 
                 const coords = pts.map((p, idx) => {
                   const x =
@@ -1732,7 +1738,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       )}
 
                       {activePt && (
-                        <circle cx={activePt.x} cy={activePt.y} r="4" fill="#F0B90B" stroke="#07090e" strokeWidth="2" />
+                        <circle cx={activePt.x} cy={activePt.y} r="4" fill={strokeColor} stroke="#07090e" strokeWidth="2" />
                       )}
 
                       {coords.map((c, idx) => (
@@ -1955,7 +1961,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               </div>
                             </div>
                           </td>
-                          <td className="whitespace-nowrap px-3 py-2.5 text-right text-[12px] leading-[16px] font-semibold text-slate-50">
+                          <td
+                            className={`whitespace-nowrap px-3 py-2.5 text-right text-[12px] leading-[16px] font-semibold ${
+                              up ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                            }`}
+                          >
                             ${formatUsd(m.current_price, pDec)}
                           </td>
                           <td
@@ -2065,7 +2075,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               {hideBalance ? '••••' : h.quantity.toFixed(getQtyDecimals(mark))}
                             </td>
                             <td className="whitespace-nowrap px-3 py-3 text-right">
-                              <div className="font-semibold text-[#f4f5f7]">
+                              <div
+                                className={`font-semibold ${
+                                  market
+                                    ? changePct >= 0
+                                      ? 'text-[#10b981]'
+                                      : 'text-[#ff6b6b]'
+                                    : 'text-[#f4f5f7]'
+                                }`}
+                              >
                                 ${formatUsd(mark, getPriceDecimals(mark))}
                               </div>
                               <div className="text-xs text-[#a1a5b4]">

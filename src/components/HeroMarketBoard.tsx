@@ -312,7 +312,11 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
         </div>
 
         <div className="text-right shrink-0">
-          <div className="text-xl sm:text-2xl font-bold font-mono-tabular text-white leading-tight tracking-tight">
+          <div
+            className={`text-xl sm:text-2xl font-bold font-mono-tabular leading-tight tracking-tight ${
+              isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+            }`}
+          >
             ${formatUsd(activePair.current_price, dec)}
           </div>
           <div
@@ -586,7 +590,11 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
                       </div>
                     </div>
                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                      <span className="text-sm sm:text-base font-semibold font-mono-tabular text-[#f4f5f7] text-right sm:min-w-[110px]">
+                      <span
+                        className={`text-sm sm:text-base font-semibold font-mono-tabular text-right sm:min-w-[110px] ${
+                          up ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                        }`}
+                      >
                         ${formatUsd(pair.current_price, pDec)}
                       </span>
                       <span
@@ -628,7 +636,11 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
                 </span>
               </div>
               <div className="flex items-center gap-4 shrink-0">
-                <span className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#f4f5f7]">
+                <span
+                  className={`text-xs sm:text-sm font-semibold font-mono-tabular ${
+                    up ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                  }`}
+                >
                   ${formatUsd(pair.current_price, pDec)}
                 </span>
                 <span

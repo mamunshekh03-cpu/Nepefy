@@ -615,7 +615,18 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-mono-tabular text-[#a1a5b4]">{formatDateTime(r.created_at)}</span>
                       <div className="text-right font-mono-tabular">
-                        <span className="font-bold text-[#f4f5f7]">${formatUsd(r.bonus_amount)} USDT · </span>
+                        <span
+                          className={`font-bold ${
+                            isCredited
+                              ? 'text-[#10b981]'
+                              : isQueued
+                                ? 'text-[#ffb732]'
+                                : 'text-[#f4f5f7]'
+                          }`}
+                        >
+                          ${formatUsd(r.bonus_amount)} USDT
+                        </span>{' '}
+                        <span className="text-[#a1a5b4]">· </span>
                         {isCredited ? (
                           <span className="text-[#10b981] font-semibold">Credited</span>
                         ) : isQueued ? (
@@ -702,7 +713,15 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                       <td className="py-3.5 px-4 font-mono-tabular text-[#a1a5b4] whitespace-nowrap">
                         {formatDateTime(r.created_at)}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono-tabular font-semibold text-[#f4f5f7] whitespace-nowrap">
+                      <td
+                        className={`py-3.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
+                          isCredited
+                            ? 'text-[#10b981]'
+                            : isQueued
+                              ? 'text-[#ffb732]'
+                              : 'text-[#f4f5f7]'
+                        }`}
+                      >
                         ${formatUsd(r.bonus_amount)} USDT
                       </td>
                       <td className="py-3.5 px-4 text-right font-medium whitespace-nowrap">

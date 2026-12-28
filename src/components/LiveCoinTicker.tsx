@@ -96,7 +96,11 @@ export const LiveCoinTicker: React.FC<LiveCoinTickerProps> = ({ markets, onSelec
           >
             <CryptoIcon symbol={pair.base_asset} size={large ? 'sm' : 'xs'} />
             <span className={`font-semibold ${isSelected ? 'text-[#ffb732]' : 'text-[#f4f5f7]'}`}>{pair.base_asset}</span>
-            <span className="font-mono-tabular font-medium text-[#f4f5f7]">
+            <span
+              className={`font-mono-tabular font-medium ${
+                up ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+              }`}
+            >
               ${formatTickerPrice(pair.current_price)}
             </span>
             <span
