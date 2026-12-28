@@ -899,23 +899,34 @@ div.black-theme-card {
     color: #1b1f2a !important;
   }
 
-  /* Success / neutral-green buttons keep their semantic green on Stitch. */
+  /* Success / neutral-green buttons keep their semantic green on Stitch;
+     only force dark ink when the button did not explicitly ask for white text. */
   button:is(
     [class~="bg-[#10b981]"],
     [class~="bg-[#3FE397]"],
     [class~="bg-[#3fe397]"],
     [class~="bg-secondary"],
     [class~="bg-secondary-container"]
-  ),
+  ):not([class~="text-white"]),
   a:is(
     [class~="bg-[#10b981]"],
     [class~="bg-[#3FE397]"],
     [class~="bg-[#3fe397]"],
     [class~="bg-secondary"],
     [class~="bg-secondary-container"]
-  ) {
+  ):not([class~="text-white"]) {
     background-color: #10b981 !important;
     color: #181920 !important;
+  }
+  button:is(
+    [class~="bg-[#10b981]"],
+    [class~="bg-[#3FE397]"],
+    [class~="bg-[#3fe397]"],
+    [class~="bg-secondary"],
+    [class~="bg-secondary-container"]
+  )[class~="text-white"] {
+    background-color: #10b981 !important;
+    color: #ffffff !important;
   }
 
   button:is(
@@ -969,7 +980,7 @@ div.black-theme-card {
       [class~="bg-[#3FE397]"],
       [class~="bg-secondary"],
       [class~="bg-secondary-container"]
-    )
+    ):not([class~="text-white"])
     :where(svg.lucide, .material-symbols-outlined, span) {
     color: #181920 !important;
   }
