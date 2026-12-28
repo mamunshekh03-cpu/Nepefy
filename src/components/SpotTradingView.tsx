@@ -2422,61 +2422,6 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   </div>
                 </button>
 
-                {pairMenuOpen && (
-                  <div className="absolute left-0 top-full mt-2 w-80 bg-[#030304] border border-[#16181f] rounded-xl shadow-2xl z-40 p-3 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-[#a1a5b4] px-0.5">
-                      <span className="font-semibold text-[#f4f5f7]">Spot Markets</span>
-                      <span className="font-mono-tabular">{filteredMarkets.length} / {markets.length} Coins</span>
-                    </div>
-                    <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-[#a1a5b4] absolute left-2.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        value={pairSearch}
-                        onChange={(e) => setPairSearch(e.target.value)}
-                        placeholder="Search top 30 coins (e.g. BTC, SOL, PEPE)..."
-                        className="w-full h-8 pl-8 pr-2 text-xs bg-[#000000] border border-[#16181f] text-[#f4f5f7] placeholder-[#a1a5b4] rounded-lg focus:outline-none focus:border-[#ffb732]"
-                      />
-                    </div>
-                    <div className="divide-y divide-[#030304] max-h-72 overflow-y-auto">
-                      {filteredMarkets.map((m) => {
-                        const mDec = getPriceDecimals(m.current_price);
-                        return (
-                          <button
-                            key={m.symbol}
-                            type="button"
-                            onClick={() => {
-                              setSelectedSymbol(m.symbol);
-                              setPairMenuOpen(false);
-                            }}
-                            className={`w-full py-2 px-2 flex items-center justify-between text-xs hover:bg-[#030304] rounded ${
-                              m.symbol === pair.symbol ? 'bg-[#ffb732]/12' : ''
-                            }`}
-                          >
-                            <span className="inline-flex items-center gap-2 min-w-0">
-                              <CryptoIcon symbol={m.base_asset} size="sm" />
-                              <span className="text-left truncate">
-                                <span className="font-semibold text-[#f4f5f7]">{m.base_asset}</span>
-                                <span className="text-[#a1a5b4]">/USDT</span>
-                              </span>
-                            </span>
-                            <span className="font-mono-tabular text-[#f4f5f7]">
-                              ${formatUsd(m.current_price, mDec)}
-                            </span>
-                            <span
-                              className={`font-mono-tabular font-medium w-14 text-right ${
-                                m.change_24h_pct >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
-                              }`}
-                            >
-                              {m.change_24h_pct >= 0 ? '+' : ''}
-                              {m.change_24h_pct.toFixed(2)}%
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
               </div>
 
               <div className="h-7 w-px bg-[#030304]" />
