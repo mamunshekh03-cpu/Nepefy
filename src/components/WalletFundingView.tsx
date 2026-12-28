@@ -378,6 +378,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [sendAmount, setSendAmount] = useState('');
   const [sendNote, setSendNote] = useState('');
   const [sendMethodTab, setSendMethodTab] = useState<'internal' | 'onchain'>('internal');
+  const [showSendAddressBook, setShowSendAddressBook] = useState(false);
   const [sendBusy, setSendBusy] = useState(false);
   const [sendQrScannerOpen, setSendQrScannerOpen] = useState(false);
   const recentRecipients = useMemo(() => {
@@ -1460,39 +1461,50 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       : 'Send USDT'}
                 </h1>
               </div>
-              <div className="flex items-center gap-1">
+              {mobileWalletTab === 'SEND' ? (
                 <button
                   type="button"
-                  aria-label="Support"
-                  onClick={() =>
-                    setNotice({
-                      type: 'ok',
-                      text:
-                        mobileWalletTab === 'DEPOSIT'
-                          ? 'Send USDT to the official ID above, then enter the Order ID / TxID and upload your screenshot.'
-                          : mobileWalletTab === 'WITHDRAW'
-                            ? 'Enter your Binance Pay ID or Bybit UID, choose your withdrawal amount, and submit for 5–15 min processing.'
-                            : 'Enter a recipient Email or User ID to transfer USDT instantly.',
-                    })
-                  }
-                  className="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-primary rounded-full transition-all"
+                  aria-label="Profile"
+                  onClick={() => onNavigateTab?.('profile')}
+                  className="flex h-11 w-11 items-center justify-center rounded-full"
                 >
-                  <span className="material-symbols-outlined text-[20px]">help_outline</span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-on-primary">
+                    <span className="material-symbols-outlined text-[18px]">person</span>
+                  </span>
                 </button>
-                <button
-                  type="button"
-                  aria-label="History"
-                  onClick={() => {
-                    setMobileWalletTab('HOME');
-                    setTimeout(() => {
-                      openMobileHistory();
-                    }, 100);
-                  }}
-                  className="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-primary rounded-full transition-all"
-                >
-                  <span className="material-symbols-outlined text-[20px]">history</span>
-                </button>
-              </div>
+              ) : (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Support"
+                    onClick={() =>
+                      setNotice({
+                        type: 'ok',
+                        text:
+                          mobileWalletTab === 'DEPOSIT'
+                            ? 'Send USDT to the official ID above, then enter the Order ID / TxID and upload your screenshot.'
+                            : 'Enter your Binance Pay ID or Bybit UID, choose your withdrawal amount, and submit for 5–15 min processing.',
+                      })
+                    }
+                    className="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-primary rounded-full transition-all"
+                  >
+                    <span className="material-symbols-outlined text-[20px]">help_outline</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="History"
+                    onClick={() => {
+                      setMobileWalletTab('HOME');
+                      setTimeout(() => {
+                        openMobileHistory();
+                      }, 100);
+                    }}
+                    className="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-primary rounded-full transition-all"
+                  >
+                    <span className="material-symbols-outlined text-[20px]">history</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {notice && notice.type === 'ok' && (
@@ -2092,19 +2104,22 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             {mobileWalletTab === 'SEND' && (
               <form onSubmit={submitSend} className="flex w-full flex-col space-y-3 pb-8 -mt-1">
                 {/* Asset & available balance card */}
-                <div className="relative flex w-full items-center justify-between overflow-hidden rounded-xl bg-black px-3.5 py-3">
-                  <div className="flex items-center gap-2.5">
-                    <CryptoIcon symbol="USDT" className="h-10 w-10" />
+                <div className="relative flex w-full items-center justify-between overflow-hidden rounded-xl bg-surface-container p-4 shadow-sm">
+                  <div className="pointer-events-none absolute -bottom-4 -right-4 h-24 w-24 rounded-full bg-primary/5 blur-xl" />
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary-container/20">
+                      <CryptoIcon symbol="USDT" className="h-7 w-7" />
+                    </div>
                     <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[15px] leading-[20px] font-semibold text-on-surface">Tether</span>
-                        <span className="rounded bg-[#030304] px-1.5 py-0.5 text-[10px] leading-[12px] font-semibold tracking-wide text-[#ffb732]">
+                      <div className="flex items-center gap-1">
+                        <span className="text-[18px] leading-[24px] font-semibold text-on-surface">Tether</span>
+                        <span className="rounded bg-surface-high px-1.5 py-0.5 text-[11px] leading-[14px] font-medium text-primary">
                           USDT
                         </span>
                       </div>
                       <p className="mt-0.5 text-[12px] leading-[16px] text-on-surface-variant">
                         Available:{' '}
-                        <span className="font-semibold tabular-nums text-on-surface">
+                        <span className="text-[12px] leading-[16px] font-semibold tabular-nums text-on-surface">
                           {formatUsd(user.main_balance)}
                         </span>{' '}
                         USDT
@@ -2120,50 +2135,75 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         openMobileHistory();
                       }, 100);
                     }}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#030304] text-on-surface-variant transition-colors hover:text-[#ffb732]"
+                    className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-high text-on-surface-variant transition-colors hover:text-primary"
                   >
                     <span className="material-symbols-outlined text-[18px]">history</span>
                   </button>
                 </div>
 
                 {/* Transfer method selector */}
-                <div className="flex w-full items-center rounded-xl bg-black p-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSendMethodTab('internal');
-                      setNotice(null);
-                    }}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12px] leading-[16px] transition-all duration-200 ${
-                      sendMethodTab === 'internal'
-                        ? 'bg-black font-semibold text-[#ffb732] shadow-sm'
-                        : 'font-medium text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[16px]">bolt</span>
-                    <span>Pay ID / Email</span>
-                  </button>
+                <div className="flex w-full items-center rounded-xl border border-white/10 bg-surface-container-low p-1">
+                  {(
+                    [
+                      { key: 'internal' as const, icon: 'bolt', label: 'Pay ID / Email' },
+                      { key: 'onchain' as const, icon: 'toll', label: 'Crypto Address' },
+                    ]
+                  ).map((tab) => {
+                    const active = sendMethodTab === tab.key;
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => {
+                          setSendMethodTab(tab.key);
+                          setNotice(null);
+                          setShowSendAddressBook(false);
+                        }}
+                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg border py-2 text-[12px] leading-[16px] transition-all duration-200 ${
+                          active
+                            ? 'border-primary/50 bg-primary/15 font-semibold text-primary shadow-sm'
+                            : 'border-transparent font-medium text-on-surface-variant hover:text-on-surface'
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-[16px]">{tab.icon}</span>
+                        <span>{tab.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {/* Recipient */}
-                <div className="w-full space-y-3 rounded-xl bg-black p-4">
+                <div className="w-full space-y-3 rounded-xl bg-surface-container p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2">
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-secondary" />
-                      <span className="text-[15px] leading-[20px] font-semibold text-on-surface">
-                        Recipient Details
-                      </span>
-                    </span>
+                    <label
+                      htmlFor="mob-send-recipient-lookup"
+                      className="block text-[12px] leading-[16px] font-medium text-on-surface-variant"
+                    >
+                      {sendMethodTab === 'internal'
+                        ? 'Send to Pay ID / Email / Phone'
+                        : 'Send to Crypto Address'}
+                    </label>
+                    {sendMethodTab === 'internal' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowSendAddressBook((v) => !v);
+                          setRecipientFocused(false);
+                        }}
+                        className="flex items-center gap-0.5 text-[11px] leading-[14px] font-medium text-primary hover:underline"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">contacts</span>
+                        <span>Address Book</span>
+                      </button>
+                    )}
                   </div>
-                  <label
-                    htmlFor="mob-send-recipient-lookup"
-                    className="block text-[12px] leading-[16px] font-medium text-on-surface-variant"
+                  <div
+                    className={`relative flex items-center gap-1 rounded-xl border bg-surface-high py-1.5 pl-3 pr-2 transition-colors ${
+                      matchedRecipient
+                        ? 'border-secondary/70'
+                        : 'border-white/15 focus-within:border-primary/80'
+                    }`}
                   >
-                    {sendMethodTab === 'internal'
-                      ? 'Send to Pay ID, UID, Email, or Phone'
-                      : 'Crypto Wallet Address'}
-                  </label>
-                  <div className={`relative flex h-14 items-center rounded-lg border px-3 transition-colors bg-[#030304] ${matchedRecipient ? 'border-[#10b981]/70' : 'border-transparent focus-within:border-[#ffb732]/70'}`}>
                     <input
                       id="mob-send-recipient-lookup"
                       name="nepefy_mob_recipient_query"
@@ -2177,37 +2217,105 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       data-1p-ignore="true"
                       data-form-type="other"
                       value={sendRecipient}
-                      onChange={(e) => handleSendRecipientChange(e.target.value)}
-                      onFocus={() => setRecipientFocused(true)}
+                      onChange={(e) => {
+                        handleSendRecipientChange(e.target.value);
+                        setShowSendAddressBook(false);
+                      }}
+                      onFocus={() => {
+                        setRecipientFocused(true);
+                        setShowSendAddressBook(false);
+                      }}
                       onBlur={() => setRecipientFocused(false)}
                       placeholder={
                         sendMethodTab === 'internal'
-                          ? 'e.g. 894120482 or alex@email.com'
-                          : 'Enter TRC20, ERC20 or BEP20 address'
+                          ? 'Enter Pay ID or email'
+                          : 'Enter crypto wallet address'
                       }
-                      className={`w-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] leading-[22px] text-on-surface outline-none placeholder:text-on-surface-variant/50 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden ${matchedRecipient ? 'pr-20' : 'pr-14'}`}
+                      className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] leading-[20px] text-on-surface outline-none placeholder:text-on-surface-variant/70 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
                     />
-                    <div className="absolute right-2 flex items-center gap-1">
-                      {matchedRecipient && (
-                        <CheckCircle2
-                          aria-label="Recipient verified"
-                          className="h-5 w-5 shrink-0 text-[#10b981]"
-                        />
-                      )}
-                      <button
-                        type="button"
-                        aria-label="Scan recipient QR"
-                        onClick={() => setSendQrScannerOpen(true)}
-                        className="flex h-10 w-10 items-center justify-center rounded-md text-on-surface-variant transition-all hover:text-[#ffb732] active:scale-95"
+                    {matchedRecipient && (
+                      <CheckCircle2
+                        aria-label="Recipient verified"
+                        className="h-4 w-4 shrink-0 text-[#10b981]"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const clip = await navigator.clipboard.readText();
+                          if (clip && clip.trim()) {
+                            handleSendRecipientChange(clip.trim());
+                            setSuggestionsDismissedFor(clip.trim().toLowerCase());
+                            setShowSendAddressBook(false);
+                            setNotice(null);
+                          }
+                        } catch {
+                          setNotice({
+                            type: 'err',
+                            text: 'Clipboard access unavailable. Please paste manually.',
+                          });
+                        }
+                      }}
+                      className="shrink-0 rounded-md border border-white/10 bg-surface-high px-2.5 py-1 text-[11px] leading-[14px] font-semibold text-primary transition-colors hover:bg-surface-container-high"
+                    >
+                      Paste
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Scan recipient QR"
+                      onClick={() => setSendQrScannerOpen(true)}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:text-primary active:scale-95"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+                    </button>
+                    {showSendAddressBook && sendMethodTab === 'internal' && (
+                      <div
+                        role="listbox"
+                        aria-label="Address book"
+                        className="absolute inset-x-0 top-[calc(100%+6px)] z-40 overflow-hidden rounded-lg border border-outline bg-[#0a0c10] shadow-2xl"
                       >
-                        <span className="material-symbols-outlined text-[22px]">qr_code_scanner</span>
-                      </button>
-                    </div>
+                        {recentRecipients.length === 0 ? (
+                          <div className="px-3 py-3 text-[11px] leading-[16px] text-on-surface-variant">
+                            No recent recipients yet.
+                          </div>
+                        ) : (
+                          recentRecipients.map((recipient) => (
+                            <button
+                              key={recipient.identifier}
+                              type="button"
+                              role="option"
+                              aria-selected={false}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setSendRecipient(recipient.identifier);
+                                setSuggestionsDismissedFor(recipient.identifier.trim().toLowerCase());
+                                setShowSendAddressBook(false);
+                                setNotice(null);
+                              }}
+                              className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-surface-high"
+                            >
+                              <span className="min-w-0">
+                                <span className="block truncate text-[13px] leading-[18px] font-semibold text-on-surface">
+                                  {recipient.name}
+                                </span>
+                                <span className="block truncate text-[11px] leading-[14px] text-on-surface-variant">
+                                  {recipient.identifier}
+                                </span>
+                              </span>
+                              <span className="material-symbols-outlined text-[16px] text-primary">
+                                north_west
+                              </span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    )}
                     {showRecipientSuggestions && (
                       <div
                         role="listbox"
                         aria-label="Matching recipients"
-                        className="absolute inset-x-0 top-[calc(100%+6px)] z-40 overflow-hidden rounded-lg border border-[#16181f] bg-black shadow-2xl"
+                        className="absolute inset-x-0 top-[calc(100%+6px)] z-40 overflow-hidden rounded-lg border border-outline bg-[#0a0c10] shadow-2xl"
                       >
                         {recipientSuggestions.map((suggestion, index) => (
                           <button
@@ -2219,7 +2327,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                               e.preventDefault();
                               selectRecipientSuggestion(suggestion);
                             }}
-                            className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-[#0a0b0e]"
+                            className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-surface-high"
                           >
                             <span
                               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
@@ -2266,7 +2374,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                               setSendRecipient(recipient.identifier);
                               setSuggestionsDismissedFor(recipient.identifier.trim().toLowerCase());
                             }}
-                            className="flex min-w-0 items-center gap-2 rounded-lg bg-[#030304] px-2.5 py-2 text-left transition-all hover:bg-[#0a0b0e] active:scale-95"
+                            className="flex min-w-0 items-center gap-2 rounded-lg bg-surface-high px-2.5 py-2 text-left transition-all hover:bg-surface-container-high active:scale-95"
                           >
                             <span
                               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
@@ -2291,59 +2399,71 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       </div>
                     </div>
                   )}
-                  <div className="flex items-start gap-2 rounded-lg bg-black/30 px-3 py-2.5">
+                  <div className="flex items-center gap-1 pt-0.5 text-[11px] leading-[14px] text-on-surface-variant">
                     <span
-                      className={`material-symbols-outlined shrink-0 text-[18px] ${
-                        sendMethodTab === 'internal' ? 'text-secondary' : 'text-[#ffb732]'
-                      }`}
+                      className="material-symbols-outlined text-[14px] text-secondary"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
                     >
-                      shield
+                      check_circle
                     </span>
-                    <p className="text-[11px] leading-[16px] text-on-surface-variant">
+                    <span>
                       {sendMethodTab === 'internal'
-                        ? 'Internal transfers credit receiver accounts in under 1 second without on-chain delay.'
-                        : 'On-chain transfers are coming soon'}
-                    </p>
+                        ? 'Instant internal transfer without network confirmation delays'
+                        : 'Supported networks: TRON (TRC20), BNB Chain, Ethereum'}
+                    </span>
                   </div>
                 </div>
 
                 {/* Amount */}
-                <div className="w-full space-y-3 rounded-xl bg-black p-4">
+                <div className="w-full space-y-3 rounded-xl bg-surface-container p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
                       Withdrawal Amount
                     </span>
-                    <span className="text-[10px] leading-[14px] tabular-nums text-on-surface-variant">
-                      Available: {formatUsd(user.main_balance)} USDT
+                    <span className="text-[11px] leading-[14px] text-on-surface-variant">
+                      24h Limit: 500,000 USDT
                     </span>
                   </div>
-                  <div className="flex items-baseline justify-between gap-2 py-1">
-                    <input
-                      type="text"
-                      min="0.01"
-                      step="0.01"
-                      required
-                      inputMode="decimal"
-                      value={sendAmount}
-                      onChange={(e) => setSendAmount(e.target.value)}
-                      placeholder="0.00"
-                      className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[32px] leading-[40px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none [appearance:textfield] placeholder:text-on-surface-variant/40 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                    />
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-surface-high px-3 py-2.5 transition-colors focus-within:border-primary/80">
+                    <div className="flex min-w-0 flex-1 items-baseline pr-2">
+                      <input
+                        type="text"
+                        min="0.01"
+                        step="0.01"
+                        required
+                        inputMode="decimal"
+                        value={sendAmount}
+                        onChange={(e) => setSendAmount(e.target.value)}
+                        placeholder="0.00"
+                        className="w-full min-w-0 border-0 bg-transparent p-0 text-[32px] leading-[40px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none [appearance:textfield] placeholder:text-on-surface-variant/50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                      />
+                    </div>
                     <div className="flex shrink-0 items-center gap-1">
+                      <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-surface-highest px-2.5 py-1.5 text-on-surface">
+                        <span className="material-symbols-outlined text-[16px] text-secondary">
+                          monetization_on
+                        </span>
+                        <span className="text-[16px] leading-[22px] font-semibold">USDT</span>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setSendAmount(String(maxSendable))}
-                        className="rounded-lg bg-[#030304] px-2.5 py-1.5 text-[12px] leading-[16px] font-bold text-[#ffb732] transition-colors hover:bg-[#0a0b0e] active:scale-95"
+                        className="rounded-lg border border-white/10 bg-surface-highest px-2.5 py-1.5 text-[12px] leading-[16px] font-bold text-primary transition-colors hover:bg-surface-high active:scale-95"
                       >
                         MAX
                       </button>
                     </div>
                   </div>
-                  <div className="-mx-4 -mb-4 flex items-center justify-between rounded-b-xl bg-black/50 p-3">
+                  <div className="-mx-4 -mb-4 flex items-center justify-between rounded-b-xl bg-surface-container-low/50 p-3">
                     <div className="flex items-center gap-1 text-[12px] leading-[16px] text-on-surface-variant">
+                      <span>≈</span>
+                      <span className="font-semibold text-on-surface">
+                        {formatFiatAmount(parsedSendAmount * fiatRatePerUsdt, displayCurrency)}
+                      </span>
+                      <span>{displayCurrency}</span>
                     </div>
                     <div
-                      className={`flex items-center gap-1 text-[10px] leading-[14px] ${
+                      className={`flex items-center gap-1 text-[11px] leading-[14px] ${
                         sendMethodTab === 'internal' ? 'text-secondary' : 'text-on-surface-variant'
                       }`}
                     >
@@ -2351,7 +2471,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       <span>
                         {sendMethodTab === 'internal'
                           ? sendFeeUsd <= 0
-                            ? 'Zero Fee'
+                            ? 'Zero Gas / Free'
                             : `Fee $${formatUsd(sendFeeUsd)}`
                           : 'Network Fee 1.00 USDT'}
                       </span>
@@ -2360,7 +2480,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 </div>
 
                 {/* Optional note */}
-                <div className="flex w-full items-center gap-2 rounded-xl bg-black px-3 py-2.5">
+                <div className="flex w-full items-center gap-2 rounded-xl bg-surface-container px-3 py-2.5">
                   <span className="material-symbols-outlined shrink-0 text-[20px] text-on-surface-variant">
                     edit_note
                   </span>
@@ -2375,7 +2495,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 </div>
 
                 {/* Transaction summary */}
-                <div className="w-full space-y-2 rounded-xl bg-black p-4">
+                <div className="w-full space-y-2 rounded-xl bg-surface-container p-4">
                   <div className="flex items-center justify-between pb-1 text-[12px] leading-[16px] font-semibold text-on-surface">
                     <span>Transaction Summary</span>
                     <span className="rounded-full bg-secondary/10 px-2 py-0.5 text-[10px] leading-[14px] font-medium text-secondary">
@@ -2397,7 +2517,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     >
                       {sendMethodTab === 'internal' ? (
                         sendFeeUsd <= 0 ? (
-                          '0.00 USDT (Free)'
+                          '0.00 USDT (0%)'
                         ) : (
                           `$${formatUsd(sendFeeUsd)} USDT`
                         )
@@ -2417,7 +2537,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       {sendMethodTab === 'internal' ? 'Instant' : 'Coming soon'}
                     </span>
                   </div>
-                  <div className="mt-2 flex items-center justify-between border-t border-[#16181f] pt-2 text-[14px] leading-[20px] font-semibold">
+                  <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2 text-[14px] leading-[20px] font-semibold">
                     <span className="text-on-surface-variant">Recipient Receives</span>
                     <div className="text-right">
                       <span className="font-bold tabular-nums text-[#ffb732]">
