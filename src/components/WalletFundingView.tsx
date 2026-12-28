@@ -995,7 +995,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 aria-label="Asset Analytics"
                 className="flex h-10 w-10 items-center justify-center rounded-full text-[#a1a5b4] hover:text-[#ffb732] transition-colors"
               >
-                <span className="material-symbols-outlined text-[20px]">pie_chart</span>
+                <span className="material-symbols-outlined text-[20px]"></span>
               </button>
             </div>
 
