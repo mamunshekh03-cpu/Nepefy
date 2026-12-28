@@ -203,7 +203,7 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   const dec = getPriceDecimals(activePair.current_price);
   const changePct = Number(activePair.change_24h_pct || 0);
   const isUp = changePct >= 0;
-  const strokeColor = isUp ? '#3FE397' : '#ff3b3b';
+  const strokeColor = isUp ? '#059669' : '#ff3b3b';
   const fillGradId = `market-board-fill-${uid}`;
   const safeHoverIndex = hoverIndex !== null && hoverIndex < series.length ? hoverIndex : null;
   const latestPoint = chartGeometry.coords[chartGeometry.coords.length - 1];
@@ -214,12 +214,12 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
   const hoverMovement =
     safeHoverIndex !== null && safeHoverIndex > 0 ? series[safeHoverIndex] - series[safeHoverIndex - 1] : 0;
   const latestPointerColor =
-    latestMovement > 0 ? '#3FE397' : latestMovement < 0 ? '#ff3b3b' : strokeColor;
+    latestMovement > 0 ? '#059669' : latestMovement < 0 ? '#ff3b3b' : strokeColor;
   const pointerColor =
     safeHoverIndex === null
       ? latestPointerColor
       : hoverMovement > 0
-      ? '#3FE397'
+      ? '#059669'
       : hoverMovement < 0
       ? '#ff3b3b'
       : strokeColor;
@@ -241,14 +241,14 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
         <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#f4f5f7]">
           <span
             className={`w-2 h-2 rounded-full ${
-              marketFeedLive ? 'bg-[#10b981]' : 'bg-[#ffb732] animate-pulse'
+              marketFeedLive ? 'bg-[#059669]' : 'bg-[#ffb732] animate-pulse'
             }`}
             aria-hidden="true"
           />
           <span>Market board</span>
           <span
             className={`text-xs font-semibold tracking-wider ${
-              marketFeedLive ? 'text-[#10b981]' : 'text-[#ffb732]'
+              marketFeedLive ? 'text-[#059669]' : 'text-[#ffb732]'
             }`}
             aria-live="polite"
           >
@@ -312,16 +312,12 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
         </div>
 
         <div className="text-right shrink-0">
-          <div
-            className={`text-xl sm:text-2xl font-bold font-mono-tabular leading-tight tracking-tight ${
-              isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
-            }`}
-          >
+          <div className="text-xl sm:text-2xl font-bold font-mono-tabular text-white leading-tight tracking-tight">
             ${formatUsd(activePair.current_price, dec)}
           </div>
           <div
             className={`inline-flex items-center justify-end gap-1 ${showAllCoins ? 'text-sm' : 'text-xs'} font-semibold font-mono-tabular mt-0.5 ${
-              isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+              isUp ? 'text-[#059669]' : 'text-[#ff3b3b]'
             }`}
           >
             {isUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
@@ -590,16 +586,12 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
                       </div>
                     </div>
                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                      <span
-                        className={`text-sm sm:text-base font-semibold font-mono-tabular text-right sm:min-w-[110px] ${
-                          up ? 'text-[#10b981]' : 'text-[#ff3b3b]'
-                        }`}
-                      >
+                      <span className="text-sm sm:text-base font-semibold font-mono-tabular text-[#f4f5f7] text-right sm:min-w-[110px]">
                         ${formatUsd(pair.current_price, pDec)}
                       </span>
                       <span
                         className={`inline-flex items-center justify-end gap-1 text-sm font-semibold font-mono-tabular sm:min-w-[72px] text-right ${
-                          up ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                          up ? 'text-[#059669]' : 'text-[#ff3b3b]'
                         }`}
                       >
                         {up ? <TrendingUp className="w-3.5 h-3.5 shrink-0" /> : <TrendingDown className="w-3.5 h-3.5 shrink-0" />}
@@ -636,16 +628,12 @@ export const HeroMarketBoard: React.FC<HeroMarketBoardProps> = ({
                 </span>
               </div>
               <div className="flex items-center gap-4 shrink-0">
-                <span
-                  className={`text-xs sm:text-sm font-semibold font-mono-tabular ${
-                    up ? 'text-[#10b981]' : 'text-[#ff3b3b]'
-                  }`}
-                >
+                <span className="text-xs sm:text-sm font-semibold font-mono-tabular text-[#f4f5f7]">
                   ${formatUsd(pair.current_price, pDec)}
                 </span>
                 <span
                   className={`text-xs font-semibold font-mono-tabular min-w-[54px] text-right ${
-                    up ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                    up ? 'text-[#059669]' : 'text-[#ff3b3b]'
                   }`}
                 >
                   {up ? '+' : ''}

@@ -196,15 +196,15 @@ export const SignupPage: React.FC<SignupPageProps> = ({
 
           <div className="space-y-3 rounded-xl border border-[#16181f] bg-[#000000] p-5 text-xs text-[#f4f5f7]">
             <div className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
               <span>Email OTP verification &amp; encrypted session security</span>
             </div>
             <div className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
               <span>Instant Claimable Yield sweep into Main Balance</span>
             </div>
             <div className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
               <span>Milestone USDT referral rewards &amp; 24/7 Support Chat</span>
             </div>
           </div>
@@ -286,13 +286,13 @@ export const SignupPage: React.FC<SignupPageProps> = ({
             )}
 
             {step === 2 && infoNotice && !otpBlocked && (
-              <div className="mb-5 border border-[#10b981]/40 bg-[#10b981]/12 text-[#10b981] text-xs px-3.5 py-2.5 rounded-lg space-y-1.5">
+              <div className="mb-5 border border-[#059669]/40 bg-[#059669]/12 text-[#059669] text-xs px-3.5 py-2.5 rounded-lg space-y-1.5">
                 <div className="flex items-start gap-2 font-medium">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#10b981] mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#059669] mt-0.5" />
                   <span>{infoNotice}</span>
                 </div>
                 {signupOtpPreview && (
-                  <div className="font-mono-tabular text-xs bg-[#000000] border border-[#10b981]/30 rounded px-2.5 py-1 inline-block text-[#f4f5f7]">
+                  <div className="font-mono-tabular text-xs bg-[#000000] border border-[#059669]/30 rounded px-2.5 py-1 inline-block text-[#f4f5f7]">
                     Verification OTP:{' '}
                     <strong className="tracking-widest text-[#ffb732]">{signupOtpPreview}</strong>
                   </div>

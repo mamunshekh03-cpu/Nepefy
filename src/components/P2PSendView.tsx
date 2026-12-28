@@ -167,8 +167,8 @@ const AVAILABLE_PAYMENT_METHODS = [
 const PAYMENT_ACCENT_COLOR: Record<string, string> = {
   bKash: '#E2136E',
   Nagad: '#F97316',
-  Rocket: '#16A34A',
-  uPay: '#22C55E',
+  Rocket: '#059669',
+  uPay: '#059669',
   'Binance Pay': '#F0B90B',
   'Bybit Pay': '#F0B90B',
   'Bank Wire': '#3B82F6',
@@ -520,7 +520,7 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
 };
 
 const CURRENCY_ICON_PALETTE = [
-  '#16A34A',
+  '#059669',
   '#F97316',
   '#E11D48',
   '#2563EB',
@@ -540,7 +540,7 @@ const CURRENCY_ICON_PALETTE = [
 
 function getCurrencyIconColor(code: string): string {
   if (code === ALL_CURRENCIES_VALUE) return '#475569';
-  if (code === 'BDT') return '#16A34A';
+  if (code === 'BDT') return '#059669';
   if (code === 'ALL') return '#DC2626';
   let hash = 0;
   for (let i = 0; i < code.length; i += 1) hash += code.charCodeAt(i) * (i + 3);
@@ -1642,7 +1642,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                 onClick={() => setTradeIntent('BUY')}
                 className={`h-11 rounded-full px-5 text-[13px] leading-[18px] font-semibold transition-all active:scale-[0.98] ${
                   tradeIntent === 'BUY'
-                    ? 'bg-[#10b981] text-white shadow-sm'
+                    ? 'bg-[#059669] text-white shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -1869,7 +1869,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
         <div
           className={`mx-4 lg:mx-0 border text-xs px-4 py-3 rounded-lg flex items-center justify-between gap-3 ${
             notice.type === 'ok'
-              ? 'border-[#10b981]/30 bg-[#10b981]/12 text-[#10b981]'
+              ? 'border-[#059669]/30 bg-[#059669]/12 text-[#059669]'
               : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/12 text-[#ff3b3b]'
           }`}
         >
@@ -1954,7 +1954,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-medium text-[#f4f5f7]">Total Available (USDT)</label>
-                <span className="text-[10px] font-semibold text-[#10b981]">Wallet Balance</span>
+                <span className="text-[10px] font-semibold text-[#059669]">Wallet Balance</span>
               </div>
               <input
                 type="number"
@@ -3263,7 +3263,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                       const cancelStatus = ord.status === 'CANCELLED' || ord.status === 'RESOLVED_SELLER';
                       const pill =
                         ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER'
-                          ? { label: 'Completed', cls: 'bg-[#10b981]/15 text-[#10b981]' }
+                          ? { label: 'Completed', cls: 'bg-[#059669]/15 text-[#059669]' }
                           : ord.status === 'PAID'
                           ? { label: 'Releasing', cls: 'bg-[#ffb732]/15 text-[#ffb732]' }
                           : ord.status === 'DISPUTED'
@@ -3282,7 +3282,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             <div className="flex items-center gap-1.5">
                               <span
                                 className={`text-xs font-semibold ${
-                                  amBuyer ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                                  amBuyer ? 'text-[#059669]' : 'text-[#ff3b3b]'
                                 }`}
                               >
                                 {amBuyer ? 'Buy' : 'Sell'}
@@ -3411,7 +3411,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             <span
                               className={
                                 ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER'
-                                  ? 'text-[#10b981]'
+                                  ? 'text-[#059669]'
                                   : ord.status === 'DISPUTED'
                                   ? 'text-[#ff3b3b]'
                                   : ord.status === 'CANCELLED' || ord.status === 'RESOLVED_SELLER'
@@ -3422,7 +3422,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                               {ord.status}
                             </span>
                             {needsRelease && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#10b981]">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#059669]">
                                 · <BellRing className="w-3 h-3" /> Release USDT
                               </span>
                             )}
@@ -3448,7 +3448,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                             }}
                             className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                               needsRelease
-                                ? 'bg-[#10b981] hover:bg-[#10b981] text-white'
+                                ? 'bg-[#059669] hover:bg-[#059669] text-white'
                                 : needsPayment
                                 ? 'bg-[#ffb732] hover:bg-[#ffb732] text-[#000000] font-bold'
                                 : 'border border-[#16181f] bg-[#030304] hover:bg-[#030304] text-[#f4f5f7]'
@@ -3497,7 +3497,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                   </div>
                   <div className="bg-[#000000] border border-[#16181f] rounded-lg p-3.5">
                     <div className="text-xs font-medium text-[#a1a5b4]">Completion Rate</div>
-                    <div className="mt-1.5 text-xl font-bold font-mono-tabular text-[#10b981]">
+                    <div className="mt-1.5 text-xl font-bold font-mono-tabular text-[#059669]">
                       {userCompletionPct}%
                     </div>
                   </div>
@@ -3894,7 +3894,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
                         disabled={placingOrder || !tradeAmount || Number(tradeAmount) <= 0}
                         className={`flex-1 py-2.5 text-xs font-semibold text-white rounded-lg disabled:opacity-50 transition-colors whitespace-nowrap ${
                           selectedOffer.side === 'SELL'
-                            ? 'bg-[#10b981] hover:bg-[#10b981]'
+                            ? 'bg-[#059669] hover:bg-[#059669]'
                             : 'bg-[#ff3b3b] hover:bg-[#ff6b6b]'
                         }`}
                       >

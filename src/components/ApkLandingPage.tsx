@@ -198,7 +198,7 @@ export const ApkLandingPage: React.FC<ApkLandingPageProps> = ({
                 'Your session stays on your device; nothing is shared with third parties.',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#10b981]" />
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#059669]" />
                   {item}
                 </li>
               ))}

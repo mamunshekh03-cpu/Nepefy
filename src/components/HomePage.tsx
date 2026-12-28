@@ -258,7 +258,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   }, [markets]);
   const boardOthers = markets.filter((m) => m.symbol !== boardMarket?.symbol).slice(0, 3);
   const boardUp = Number(boardMarket?.change_24h_pct || 0) >= 0;
-  const boardTrend = boardUp ? '#10B981' : '#EF4444';
+  const boardTrend = boardUp ? '#059669' : '#EF4444';
   const totalMarketTurnover = useMemo(
     () => markets.reduce((sum, m) => sum + Number(m.turnover_24h || 0), 0),
     [markets]
@@ -547,7 +547,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     'Escrow Protected',
                   ].map((item) => (
                     <div key={item} className="inline-flex items-center gap-1.5">
-                      <span className="font-bold text-[#10B981]">✓</span>
+                      <span className="font-bold text-[#059669]">✓</span>
                       {item}
                     </div>
                   ))}
@@ -665,15 +665,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                         </div>
 
                         <div className="text-right">
-                          <div
-                            className="text-2xl font-extrabold tracking-tight tabular-nums sm:text-[26px]"
-                            style={{ color: boardTrend }}
-                          >
+                          <div className="text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-[26px]">
                             ${formatUsd(boardMarket.current_price, getPriceDecimals(boardMarket.current_price))}
                           </div>
                           <div
                             className={`inline-flex items-center gap-1 text-xs font-bold ${
-                              boardUp ? 'text-[#10B981]' : 'text-[#EF4444]'
+                              boardUp ? 'text-[#059669]' : 'text-[#EF4444]'
                             }`}
                           >
                             <span>{boardUp ? '↗' : '↘'}</span>
@@ -771,16 +768,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 </span>
                               </div>
                               <div className="flex items-center gap-5 text-sm tabular-nums">
-                                <span
-                                  className={`font-semibold ${
-                                    up ? 'text-[#10B981]' : 'text-[#EF4444]'
-                                  }`}
-                                >
+                                <span className="font-semibold text-white">
                                   ${formatUsd(pair.current_price, getPriceDecimals(pair.current_price))}
                                 </span>
                                 <span
                                   className={`w-14 text-right font-semibold ${
-                                    up ? 'text-[#10B981]' : 'text-[#EF4444]'
+                                    up ? 'text-[#059669]' : 'text-[#EF4444]'
                                   }`}
                                 >
                                   {up ? '+' : ''}
@@ -890,7 +883,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-4 py-2.5">
-                  <span className="text-sm font-bold font-mono-tabular text-[#10b981] truncate">
+                  <span className="text-sm font-bold font-mono-tabular text-[#059669] truncate">
                     {estimatedBaseOutput > 0
                       ? estimatedBaseOutput.toFixed(estimatedBaseOutput >= 1 ? 4 : 6)
                       : '0.0000'}
@@ -966,17 +959,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 </div>
                               </div>
                             </td>
-                            <td
-                              className={`py-3.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                                isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
-                              }`}
-                            >
+                            <td className="py-3.5 px-4 text-right font-mono-tabular font-semibold text-white whitespace-nowrap">
                               ${formatUsd(pair.current_price, dec)}
                             </td>
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
                               <span
                                 className={`inline-flex items-center justify-end gap-1 font-mono-tabular text-xs font-semibold ${
-                                  isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                                  isUp ? 'text-[#059669]' : 'text-[#ff3b3b]'
                                 }`}
                               >
                                 {isUp ? (
@@ -1043,16 +1032,12 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                         <div className="flex items-center gap-3 shrink-0">
                           <div className="text-right">
-                            <div
-                              className={`font-mono-tabular text-sm font-semibold ${
-                                isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
-                              }`}
-                            >
+                            <div className="font-mono-tabular text-sm font-semibold text-white">
                               ${formatUsd(pair.current_price, dec)}
                             </div>
                             <div
                               className={`font-mono-tabular text-xs font-semibold ${
-                                isUp ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                                isUp ? 'text-[#059669]' : 'text-[#ff3b3b]'
                               }`}
                             >
                               {isUp ? '+' : ''}
@@ -1179,7 +1164,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                   <div className="py-4 flex items-center justify-between gap-4">
                     <span className="text-sm text-[#f4f5f7] font-medium">02 · Claimable wallet</span>
-                    <span className="text-xs text-[#10b981]">Instant sweep</span>
+                    <span className="text-xs text-[#059669]">Instant sweep</span>
                   </div>
                   <div className="py-4 flex items-center justify-between gap-4">
                     <span className="text-sm text-[#f4f5f7] font-medium">03 · Escrow &amp; withdrawal hold</span>
@@ -1252,7 +1237,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <div className={`text-xs ${active ? 'text-[#F5C242]/80' : 'text-[#a1a5b4]'}`}>
                           {plan.label}
                         </div>
-                        <div className="text-lg font-bold font-mono-tabular text-[#10b981] mt-0.5">
+                        <div className="text-lg font-bold font-mono-tabular text-[#059669] mt-0.5">
                           {plan.apr}%
                         </div>
                       </button>
@@ -1264,7 +1249,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="lg:col-span-6 lg:pl-14 lg:border-l border-white/[0.08] space-y-5">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-white">Fixed Plan calculator</span>
-                  <span className="text-xs font-mono-tabular text-[#10b981]">
+                  <span className="text-xs font-mono-tabular text-[#059669]">
                     {selectedPlan.label} · {selectedPlan.apr}% APR
                   </span>
                 </div>
@@ -1290,7 +1275,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="grid grid-cols-3 gap-4 rounded-xl bg-white/[0.03] p-4">
                   <div>
                     <div className="text-xs text-[#a1a5b4]">30-day payout</div>
-                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-[#10b981] mt-0.5">
+                    <div className="text-sm sm:text-base font-bold font-mono-tabular text-[#059669] mt-0.5">
                       +${formatUsd(stakingPreview.monthlyPayout)}
                     </div>
                   </div>
@@ -1426,7 +1411,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
 
                 {installFeedback && (
-                  <div className="bg-[#10b981]/10 text-[#10b981] text-xs px-3.5 py-2.5 rounded-xl inline-flex items-center gap-2">
+                  <div className="bg-[#059669]/10 text-[#059669] text-xs px-3.5 py-2.5 rounded-xl inline-flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>{installFeedback}</span>
                   </div>
@@ -1508,8 +1493,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
 
                 {contactSent ? (
-                  <div className="rounded-2xl bg-[#10b981]/[0.08] p-6 text-center space-y-3">
-                    <CheckCircle2 className="w-7 h-7 text-[#10b981] mx-auto" />
+                  <div className="rounded-2xl bg-[#059669]/[0.08] p-6 text-center space-y-3">
+                    <CheckCircle2 className="w-7 h-7 text-[#059669] mx-auto" />
                     <div className="text-sm font-semibold text-white">Inquiry received</div>
                     {contactRefId && (
                       <div className="inline-block px-2.5 py-1 rounded-md bg-white/[0.05] text-xs font-mono-tabular text-[#f4f5f7]">

@@ -62,7 +62,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
         </div>
         <div className="p-4">
           <div className="text-xs text-[#a1a5b4]">Disputed Escrow</div>
-          <div className={`mt-1 text-xl font-bold font-mono-tabular ${disputedCount > 0 ? 'text-[#ff3b3b]' : 'text-[#10b981]'}`}>
+          <div className={`mt-1 text-xl font-bold font-mono-tabular ${disputedCount > 0 ? 'text-[#ff3b3b]' : 'text-[#059669]'}`}>
             {disputedCount}
           </div>
         </div>
@@ -182,7 +182,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                         ord.status === 'DISPUTED'
                           ? 'text-[#ff3b3b]'
                           : ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER'
-                          ? 'text-[#10b981]'
+                          ? 'text-[#059669]'
                           : 'text-[#ffb732]'
                       }`}
                     >
@@ -238,7 +238,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                               return `Resolved ${ord.id} in favor of Buyer (${ord.buyer_name}). Seller account frozen.`;
                             })
                           }
-                          className="inline-flex items-center justify-center min-h-[44px] px-4 bg-[#10b981] text-white rounded-lg text-xs font-medium whitespace-nowrap"
+                          className="inline-flex items-center justify-center min-h-[44px] px-4 bg-[#059669] text-white rounded-lg text-xs font-medium whitespace-nowrap"
                         >
                           Award Buyer
                         </button>
@@ -279,7 +279,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                       <div className="text-[10px] text-[#a1a5b4]">{formatDateTime(off.created_at)}</div>
                     </div>
                     <span
-                      className={`shrink-0 text-xs font-semibold ${off.status === 'ACTIVE' ? 'text-[#10b981]' : 'text-[#a1a5b4]'}`}
+                      className={`shrink-0 text-xs font-semibold ${off.status === 'ACTIVE' ? 'text-[#059669]' : 'text-[#a1a5b4]'}`}
                     >
                       {off.status}
                     </span>
@@ -290,7 +290,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                       {(off.creator_name || 'U').charAt(0).toUpperCase()}
                       <span
                         className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#000000] ${
-                          off.creator_online ? 'bg-[#10b981]' : 'bg-[#0a0b0e]'
+                          off.creator_online ? 'bg-[#059669]' : 'bg-[#0a0b0e]'
                         }`}
                         title={off.creator_online ? 'Online' : 'Offline'}
                       />
@@ -311,7 +311,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                       <span className="text-[#a1a5b4]">Side</span>
                       <span
                         className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                          off.side === 'BUY' ? 'bg-[#10b981]/15 text-[#10b981]' : 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
+                          off.side === 'BUY' ? 'bg-[#059669]/15 text-[#059669]' : 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
                         }`}
                       >
                         {off.side}
@@ -419,7 +419,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                             ord.status === 'DISPUTED'
                               ? 'text-[#ff3b3b]'
                               : ord.status === 'COMPLETED' || ord.status === 'RESOLVED_BUYER'
-                              ? 'text-[#10b981]'
+                              ? 'text-[#059669]'
                               : 'text-[#ffb732]'
                           }`}
                         >
@@ -450,7 +450,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                                     return `Resolved ${ord.id} in favor of Buyer (${ord.buyer_name}). Seller account frozen.`;
                                   })
                                 }
-                                className="px-3 py-1.5 bg-[#10b981] hover:bg-[#10b981] text-white rounded-lg font-medium whitespace-nowrap"
+                                className="px-3 py-1.5 bg-[#059669] hover:bg-[#059669] text-white rounded-lg font-medium whitespace-nowrap"
                               >
                                 Award Buyer
                               </button>
@@ -516,7 +516,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                             {(off.creator_name || 'U').charAt(0).toUpperCase()}
                             <span
                               className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[#000000] ${
-                                off.creator_online ? 'bg-[#10b981]' : 'bg-[#0a0b0e]'
+                                off.creator_online ? 'bg-[#059669]' : 'bg-[#0a0b0e]'
                               }`}
                               title={off.creator_online ? 'Online' : 'Offline'}
                             />
@@ -535,7 +535,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                       <td className="py-3 px-4">
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                            off.side === 'BUY' ? 'bg-[#10b981]/15 text-[#10b981]' : 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
+                            off.side === 'BUY' ? 'bg-[#059669]/15 text-[#059669]' : 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
                           }`}
                         >
                           {off.side}
@@ -558,7 +558,7 @@ export const AdminP2PTab: React.FC<AdminP2PTabProps> = ({
                         {Number(off.payment_window_min || 15)} min
                       </td>
                       <td className="py-3 px-4 font-medium">
-                        <span className={off.status === 'ACTIVE' ? 'text-[#10b981]' : 'text-[#a1a5b4]'}>
+                        <span className={off.status === 'ACTIVE' ? 'text-[#059669]' : 'text-[#a1a5b4]'}>
                           {off.status}
                         </span>
                       </td>
@@ -663,7 +663,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
 
         <div className="p-4">
           <div className="text-xs text-[#a1a5b4]">Taker &amp; Maker Fee Revenue</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#10b981]">
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#059669]">
             +${formatUsd(data.projectSummary?.spot.totalFeeUsd ?? spotStats.totalFeeUsd)}
           </div>
           <div className="mt-1 text-xs text-[#a1a5b4] font-mono-tabular">
@@ -674,12 +674,12 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
 
         <div className="p-4">
           <div className="text-xs text-[#a1a5b4]">Liquidation Revenue</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#10b981]">
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#059669]">
             +${formatUsd(data.projectSummary?.spot.liquidationUsd ?? spotStats.liquidationUsd)}
           </div>
           <div className="mt-1 text-xs text-[#a1a5b4] font-mono-tabular">
             {data.projectSummary?.spot.liquidationCount ?? spotStats.liquidationCount} liquidated ·{' '}
-            <span className={spotStats.liveUnrealizedPnl >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'}>
+            <span className={spotStats.liveUnrealizedPnl >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'}>
               Open {spotStats.liveUnrealizedPnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(spotStats.liveUnrealizedPnl))}
             </span>
           </div>
@@ -689,7 +689,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
           <div className="text-xs text-[#a1a5b4]">Spot Module Platform Net P&amp;L</div>
           <div
             className={`mt-1 text-xl font-bold font-mono-tabular ${
-              (data.projectSummary?.spot.platformNetPnl ?? 0) >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+              (data.projectSummary?.spot.platformNetPnl ?? 0) >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
             }`}
           >
             {(data.projectSummary?.spot.platformNetPnl ?? 0) >= 0 ? '+' : '-'}$
@@ -871,14 +871,10 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div
-                          className={`font-mono-tabular font-bold ${
-                            chg >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
-                          }`}
-                        >
+                        <div className="font-mono-tabular font-bold text-[#f4f5f7]">
                           ${formatUsd(m.current_price, dec)}
                         </div>
-                        <div className={`font-mono-tabular text-xs font-semibold ${chg >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'}`}>
+                        <div className={`font-mono-tabular text-xs font-semibold ${chg >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'}`}>
                           {chg >= 0 ? '+' : ''}
                           {chg.toFixed(2)}%
                         </div>
@@ -950,7 +946,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                         <span className="shrink-0 text-[#a1a5b4]">Live Price</span>
                         <span
                           className={`font-mono-tabular font-semibold text-right truncate ${
-                            livePrice >= h.avg_entry_price ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                            livePrice >= h.avg_entry_price ? 'text-[#059669]' : 'text-[#ff3b3b]'
                           }`}
                         >
                           ${formatUsd(livePrice, dec)}
@@ -965,7 +961,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                     </div>
                     <div className="flex items-center justify-between gap-3 text-xs">
                       <span className="text-[#a1a5b4]">Live Unrealized P&amp;L</span>
-                      <span className={`font-mono-tabular font-semibold ${livePnl >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'}`}>
+                      <span className={`font-mono-tabular font-semibold ${livePnl >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'}`}>
                         {livePnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(livePnl))} ({pnlPct >= 0 ? '+' : ''}
                         {pnlPct.toFixed(2)}%)
                       </span>
@@ -1012,7 +1008,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                       <span className="text-[#f4f5f7]">· {t.order_mode} ·</span>
                       <span
                         className={
-                          t.side === 'LONG' || t.side === 'BUY' ? 'text-[#10b981] font-semibold' : 'text-[#ff3b3b] font-semibold'
+                          t.side === 'LONG' || t.side === 'BUY' ? 'text-[#059669] font-semibold' : 'text-[#ff3b3b] font-semibold'
                         }
                       >
                         {t.side}
@@ -1029,7 +1025,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                           ) : (
                             <div className="text-[#a1a5b4]">
                               Live ${formatUsd(livePrice, dec)}{' '}
-                              <span className={priceChangePct >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'}>
+                              <span className={priceChangePct >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'}>
                                 ({priceChangePct >= 0 ? '+' : ''}
                                 {priceChangePct.toFixed(2)}%)
                               </span>
@@ -1067,7 +1063,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                             t.order_mode === 'POSITION' ? (
                               <div>
                                 <div className="text-[#ffb732] font-semibold">OPEN POSITION</div>
-                                <div className={livePnl >= 0 ? 'text-[#10b981] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
+                                <div className={livePnl >= 0 ? 'text-[#059669] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
                                   Live {livePnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(livePnl))}
                                 </div>
                               </div>
@@ -1081,7 +1077,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                           ) : t.status === 'CANCELLED' ? (
                             <span className="text-[#a1a5b4] font-medium">CANCELLED</span>
                           ) : (
-                            <span className={t.pnl_usd >= 0 ? 'text-[#10b981] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
+                            <span className={t.pnl_usd >= 0 ? 'text-[#059669] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
                               SETTLED ({t.pnl_usd >= 0 ? '+' : '-'}${formatUsd(Math.abs(t.pnl_usd))})
                             </span>
                           )}
@@ -1130,15 +1126,11 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                             </div>
                           </div>
                         </td>
-                        <td
-                          className={`py-3 px-4 text-right font-mono-tabular font-bold ${
-                            chg >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
-                          }`}
-                        >
+                        <td className="py-3 px-4 text-right font-mono-tabular font-bold text-[#f4f5f7]">
                           ${formatUsd(m.current_price, dec)}
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular font-semibold">
-                          <span className={chg >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'}>
+                          <span className={chg >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'}>
                             {chg >= 0 ? '+' : ''}
                             {chg.toFixed(2)}%
                           </span>
@@ -1207,7 +1199,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                           ${formatUsd(h.avg_entry_price, dec)}
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular font-semibold">
-                          <span className={livePrice >= h.avg_entry_price ? 'text-[#10b981]' : 'text-[#ff3b3b]'}>
+                          <span className={livePrice >= h.avg_entry_price ? 'text-[#059669]' : 'text-[#ff3b3b]'}>
                             ${formatUsd(livePrice, dec)}
                           </span>
                         </td>
@@ -1215,7 +1207,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                           ${formatUsd(currentVal)}
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular font-semibold">
-                          <span className={livePnl >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'}>
+                          <span className={livePnl >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'}>
                             {livePnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(livePnl))} ({pnlPct >= 0 ? '+' : ''}
                             {pnlPct.toFixed(2)}%)
                           </span>
@@ -1271,7 +1263,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                         <td className="py-3 px-4">
                           <span className="font-semibold text-[#f4f5f7]">{t.symbol}</span>{' '}
                           <span className="text-[#f4f5f7]">· {t.order_mode} ·</span>{' '}
-                          <span className={t.side === 'LONG' || t.side === 'BUY' ? 'text-[#10b981] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
+                          <span className={t.side === 'LONG' || t.side === 'BUY' ? 'text-[#059669] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
                             {t.side}
                           </span>
                         </td>
@@ -1284,7 +1276,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                               ) : (
                                 <>
                                   Live ${formatUsd(livePrice, dec)}{' '}
-                                  <span className={priceChangePct >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'}>
+                                  <span className={priceChangePct >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'}>
                                     ({priceChangePct >= 0 ? '+' : ''}
                                     {priceChangePct.toFixed(2)}%)
                                   </span>
@@ -1319,7 +1311,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                             t.order_mode === 'POSITION' ? (
                               <div>
                                 <div className="text-[#ffb732] font-semibold">OPEN POSITION</div>
-                                <div className={livePnl >= 0 ? 'text-[#10b981] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
+                                <div className={livePnl >= 0 ? 'text-[#059669] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
                                   Live {livePnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(livePnl))}
                                 </div>
                               </div>
@@ -1333,7 +1325,7 @@ export const AdminSpotTab: React.FC<AdminSpotTabProps> = ({
                           ) : t.status === 'CANCELLED' ? (
                             <span className="text-[#a1a5b4] font-medium">CANCELLED</span>
                           ) : (
-                            <span className={t.pnl_usd >= 0 ? 'text-[#10b981] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
+                            <span className={t.pnl_usd >= 0 ? 'text-[#059669] font-semibold' : 'text-[#ff3b3b] font-semibold'}>
                               SETTLED ({t.pnl_usd >= 0 ? '+' : '-'}${formatUsd(Math.abs(t.pnl_usd))})
                             </span>
                           )}

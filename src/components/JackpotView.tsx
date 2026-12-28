@@ -386,7 +386,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
           <div
             className={`mt-3 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
               banner.type === 'success'
-                ? 'border-[#10b981]/30 bg-[#10b981]/10 text-[#10b981]'
+                ? 'border-[#059669]/30 bg-[#059669]/10 text-[#059669]'
                 : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
             }`}
           >
@@ -1218,13 +1218,13 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
         <div
           className={`px-4 py-3 rounded-xl border text-xs flex items-center justify-between gap-3 ${
             banner.type === 'success'
-              ? 'bg-[#10b981]/10 border-[#10b981]/30 text-[#10b981]'
+              ? 'bg-[#059669]/10 border-[#059669]/30 text-[#059669]'
               : 'bg-[#ff3b3b]/10 border-[#ff3b3b]/30 text-[#ff3b3b]'
           }`}
         >
           <span className="flex items-center gap-2 leading-relaxed">
             {banner.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
             ) : (
               <AlertCircle className="w-4 h-4 text-[#ff3b3b] shrink-0" />
             )}
@@ -1283,7 +1283,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                           cy="44"
                           r={donutRadius}
                           fill="none"
-                          stroke="#3FE397"
+                          stroke="#059669"
                           strokeWidth="9"
                           strokeDasharray={`${boostDash} ${donutCirc}`}
                           strokeDashoffset={-seedDash}
@@ -1305,7 +1305,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[#a1a5b4]">Ticket Sales Boost 80% ({boostSharePct.toFixed(1)}%)</span>
-                      <span className="font-mono-tabular font-bold text-[#10b981]">
+                      <span className="font-mono-tabular font-bold text-[#059669]">
                         +${formatUsd(ticketContributionUsd)}
                       </span>
                     </div>
@@ -1354,7 +1354,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                   </div>
                   <div className="flex items-center justify-between text-xs text-[#a1a5b4]">
                     <span>Auto Payout</span>
-                    <span className="font-semibold text-[#10b981]">Claimable Wallet</span>
+                    <span className="font-semibold text-[#059669]">Claimable Wallet</span>
                   </div>
                 </div>
               </div>
@@ -1387,7 +1387,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
               </div>
               <div className="p-4">
                 <div className="text-xs font-medium text-[#a1a5b4]">All-Time Awarded</div>
-                <div className="mt-1 text-lg font-bold font-mono-tabular text-[#10b981]">
+                <div className="mt-1 text-lg font-bold font-mono-tabular text-[#059669]">
                   ${formatUsd(jackpot?.totalPrizesWonAllTime ?? 0)}
                 </div>
                 <div className="text-xs text-[#a1a5b4] font-mono-tabular">
@@ -1502,7 +1502,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                         <button
                           type="button"
                           onClick={() => focusMintDesk(5)}
-                          className="px-4 py-2 rounded-lg bg-[#10b981] text-white text-xs font-semibold"
+                          className="px-4 py-2 rounded-lg bg-[#059669] text-white text-xs font-semibold"
                         >
                           Mint First Ticket
                         </button>
@@ -1522,7 +1522,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                             </div>
                             <div className="text-right font-mono-tabular shrink-0">
                               {t.status === 'WON' ? (
-                                <span className="text-xs font-bold text-[#10b981]">WON +${formatUsd(t.prize_won)}</span>
+                                <span className="text-xs font-bold text-[#059669]">WON +${formatUsd(t.prize_won)}</span>
                               ) : t.status === 'LOST' ? (
                                 <span className="text-xs font-semibold text-[#a1a5b4]">Closed</span>
                               ) : (
@@ -1538,7 +1538,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                               {nums.slice(0, 6).map((num) => (
                                 <span
                                   key={num}
-                                  className={t.status === 'WON' && t.winning_ticket_number === num ? 'font-bold text-[#10b981]' : 'text-[#f4f5f7]'}
+                                  className={t.status === 'WON' && t.winning_ticket_number === num ? 'font-bold text-[#059669]' : 'text-[#f4f5f7]'}
                                 >
                                   #{num}
                                 </span>
@@ -1594,7 +1594,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                               <button
                                 type="button"
                                 onClick={() => focusMintDesk(5)}
-                                className="px-3.5 py-1.5 rounded-lg bg-[#10b981] hover:bg-[#10b981] text-white text-xs font-semibold transition-colors"
+                                className="px-3.5 py-1.5 rounded-lg bg-[#059669] hover:bg-[#059669] text-white text-xs font-semibold transition-colors"
                               >
                                 Mint First Ticket
                               </button>
@@ -1624,7 +1624,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                                         key={num}
                                         className={
                                           isWinNum
-                                            ? 'font-bold text-[#10b981] underline decoration-[#3FE397] underline-offset-2'
+                                            ? 'font-bold text-[#059669] underline decoration-[#059669] underline-offset-2'
                                             : 'text-[#f4f5f7]'
                                         }
                                       >
@@ -1656,9 +1656,9 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                             <td className="py-3 px-5 text-right font-mono-tabular font-semibold whitespace-nowrap">
                               {t.status === 'WON' ? (
                                 <div>
-                                  <div className="text-[#10b981]">WON +${formatUsd(t.prize_won)}</div>
+                                  <div className="text-[#059669]">WON +${formatUsd(t.prize_won)}</div>
                                   {t.winning_ticket_number && (
-                                    <div className="text-xs font-normal text-[#10b981]">
+                                    <div className="text-xs font-normal text-[#059669]">
                                       Ticket #{t.winning_ticket_number}
                                     </div>
                                   )}
@@ -1883,7 +1883,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                             <div className="text-xs text-[#a1a5b4]">{d.title || 'Quarterly Jackpot'}</div>
                           </div>
                           <div className="text-right font-mono-tabular">
-                            <div className="text-sm font-bold text-[#10b981]">${formatUsd(d.prize_pool)}</div>
+                            <div className="text-sm font-bold text-[#059669]">${formatUsd(d.prize_pool)}</div>
                             <div className="text-xs text-[#a1a5b4]">{d.tickets_sold ?? 0} tickets</div>
                           </div>
                         </div>
@@ -1891,7 +1891,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                           <div className="min-w-0">
                             <div className="font-medium text-[#f4f5f7] truncate">{d.winner_name || 'Verified Winner'}</div>
                             {d.winning_ticket_number && (
-                              <div className="font-mono-tabular font-semibold text-[#10b981]">
+                              <div className="font-mono-tabular font-semibold text-[#059669]">
                                 Ticket #{d.winning_ticket_number}
                               </div>
                             )}
@@ -1935,14 +1935,14 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                           <td className="py-3 px-4 text-right font-mono-tabular text-[#f4f5f7]">
                             {d.tickets_sold ?? 0}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono-tabular font-bold text-[#10b981] whitespace-nowrap">
+                          <td className="py-3 px-4 text-right font-mono-tabular font-bold text-[#059669] whitespace-nowrap">
                             ${formatUsd(d.prize_pool)}
                           </td>
                           <td className="py-3 px-4">
                             <div className="font-medium text-[#f4f5f7]">{d.winner_name || 'Verified Winner'}</div>
                             <div className="font-mono-tabular text-[#a1a5b4]">{d.winner_email || '—'}</div>
                             {d.winning_ticket_number && (
-                              <div className="mt-0.5 text-xs font-mono-tabular font-semibold text-[#10b981]">
+                              <div className="mt-0.5 text-xs font-mono-tabular font-semibold text-[#059669]">
                                 Winning Ticket #{d.winning_ticket_number}
                               </div>
                             )}
@@ -1957,7 +1957,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                               >
                                 <span>{shortenHash(d.draw_hash)}</span>
                                 {copiedKey === `hash-${d.id}` ? (
-                                  <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                                  <Check className="w-3.5 h-3.5 text-[#059669]" />
                                 ) : (
                                   <Copy className="w-3.5 h-3.5 text-[#a1a5b4]" />
                                 )}
@@ -2057,7 +2057,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             {/* Sidebar Header */}
             <div className="flex items-center justify-between pb-3.5 border-b border-[#16181f]">
               <div className="flex items-center gap-2">
-                <Ticket className="w-4 h-4 text-[#10b981]" />
+                <Ticket className="w-4 h-4 text-[#059669]" />
                 <h2 className="text-sm font-bold text-[#f4f5f7]">Ticket Order Desk</h2>
               </div>
               <span className="text-xs font-mono-tabular font-semibold text-[#f4f5f7]">
@@ -2161,7 +2161,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                 <span className="text-[#a1a5b4] font-medium">Win Chance Impact</span>
                 <span className="font-mono-tabular font-bold text-[#f4f5f7]">
                   {currentOddsPct.toFixed(2)}% →{' '}
-                  <span className="text-[#10b981]">{projectedOddsPct.toFixed(2)}%</span>
+                  <span className="text-[#059669]">{projectedOddsPct.toFixed(2)}%</span>
                 </span>
               </div>
               <div className="h-2 w-full bg-[#000000] rounded-full overflow-hidden flex">
@@ -2171,14 +2171,14 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
                 />
                 {oddsDeltaPct > 0 && (
                   <div
-                    className="bg-[#10b981] h-full transition-all duration-200"
+                    className="bg-[#059669] h-full transition-all duration-200"
                     style={{ width: `${Math.min(100 - Math.min(100, currentOddsPct), oddsDeltaPct)}%` }}
                   />
                 )}
               </div>
               <div className="flex items-center justify-between text-xs text-[#a1a5b4] font-mono-tabular">
                 <span>After: {myTicketsAfter} / {totalTicketsAfter} tickets</span>
-                {oddsDeltaPct > 0 && <span className="text-[#10b981] font-semibold">+{oddsDeltaPct.toFixed(2)}%</span>}
+                {oddsDeltaPct > 0 && <span className="text-[#059669] font-semibold">+{oddsDeltaPct.toFixed(2)}%</span>}
               </div>
             </div>
 
@@ -2190,7 +2190,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
               </div>
               <div className="py-2 flex items-center justify-between">
                 <span className="text-[#a1a5b4]">Prize Pool Boost (80%)</span>
-                <span className="font-mono-tabular font-semibold text-[#10b981]">+${formatUsd(poolContribution)}</span>
+                <span className="font-mono-tabular font-semibold text-[#059669]">+${formatUsd(poolContribution)}</span>
               </div>
               <div className="py-2 flex items-center justify-between">
                 <span className="text-[#a1a5b4]">Treasury Reserve (20%)</span>
@@ -2202,7 +2202,7 @@ export const JackpotView: React.FC<JackpotViewProps> = ({ user, onRefreshUser })
             <button
               type="submit"
               disabled={!activeDraw || parsedCount < 1 || totalCost > availableMainBalance || submitting}
-              className="w-full h-11 px-4 bg-[#10b981] hover:bg-[#10b981] disabled:bg-[#030304] disabled:text-[#a1a5b4] text-white text-sm font-bold rounded-lg transition-colors whitespace-nowrap"
+              className="w-full h-11 px-4 bg-[#059669] hover:bg-[#059669] disabled:bg-[#030304] disabled:text-[#a1a5b4] text-white text-sm font-bold rounded-lg transition-colors whitespace-nowrap"
             >
               {submitting ? (
                 <LoadingBars />

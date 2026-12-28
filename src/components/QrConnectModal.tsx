@@ -375,7 +375,7 @@ export const QrConnectModal: React.FC<QrConnectModalProps> = ({
             </div>
           ) : statusMsg?.type === 'ok' ? (
             <div className="space-y-3.5 py-3 text-center">
-              <div className="mx-auto w-14 h-14 rounded-full bg-[#10b981]/15 border border-[#10b981]/30 text-[#10b981] flex items-center justify-center">
+              <div className="mx-auto w-14 h-14 rounded-full bg-[#059669]/15 border border-[#059669]/30 text-[#059669] flex items-center justify-center">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <div className="space-y-1">

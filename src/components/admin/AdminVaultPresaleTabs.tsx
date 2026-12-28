@@ -53,7 +53,7 @@ function exitStatusTone(status: StakingExitRequest['status']): string {
       return 'text-[#ffb732] border-[#ffb732]/40 bg-[#ffb732]/10';
     case 'SETTLED':
     case 'APPROVED':
-      return 'text-[#10b981] border-[#10b981]/40 bg-[#10b981]/10';
+      return 'text-[#059669] border-[#059669]/40 bg-[#059669]/10';
     case 'BLOCKED':
     case 'REJECTED':
       return 'text-[#FF6B6B] border-[#FF6B6B]/40 bg-[#FF6B6B]/10';
@@ -112,8 +112,8 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
         <div className="p-5 flex flex-col justify-between space-y-3">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#10b981]">Daily Profit Engine</span>
-              <span className="px-2 py-0.5 text-xs font-semibold bg-[#10b981]/12 text-[#10b981] border border-[#10b981]/30 rounded">
+              <span className="text-xs font-medium text-[#059669]">Daily Profit Engine</span>
+              <span className="px-2 py-0.5 text-xs font-semibold bg-[#059669]/12 text-[#059669] border border-[#059669]/30 rounded">
                 Automated
               </span>
             </div>
@@ -189,7 +189,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                         <button
                           type="button"
                           onClick={() => approveExit(r.id)}
-                          className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#10b981] text-black hover:bg-[#34c984] transition-colors"
+                          className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#059669] text-black hover:bg-[#34c984] transition-colors"
                         >
                           Approve
                         </button>
@@ -229,7 +229,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                     <div className="text-[#a1a5b4]">Final Refund</div>
                     <div
                       className={`font-mono-tabular font-semibold ${
-                        r.final_refund < 0 ? 'text-[#FF6B6B]' : r.final_refund === 0 ? 'text-[#a1a5b4]' : 'text-[#10b981]'
+                        r.final_refund < 0 ? 'text-[#FF6B6B]' : r.final_refund === 0 ? 'text-[#a1a5b4]' : 'text-[#059669]'
                       }`}
                     >
                       ${formatUsd(r.final_refund)}
@@ -289,7 +289,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                             : s.status === 'EXIT_REQUESTED'
                               ? 'text-[#FFB020]'
                               : s.status === 'MATURED' || s.status === 'COMPLETED'
-                                ? 'text-[#10b981]'
+                                ? 'text-[#059669]'
                                 : 'text-[#a1a5b4]'
                         }
                       >
@@ -327,7 +327,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#a1a5b4]">Profit Paid</span>
-                    <span className="font-mono-tabular font-semibold text-[#10b981]">+${formatUsd(s.total_profit_paid)}</span>
+                    <span className="font-mono-tabular font-semibold text-[#059669]">+${formatUsd(s.total_profit_paid)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#a1a5b4]">Withdrawn</span>
@@ -399,7 +399,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                         <span className="text-[#a1a5b4]">$0.00</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#10b981]">
+                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[#059669]">
                       +${formatUsd(s.total_profit_paid)}
                       <div className="text-[10px] font-normal text-[#a1a5b4]">
                         ${formatUsd(s.total_profit_withdrawn || 0)} withdrawn
@@ -425,7 +425,7 @@ export const AdminStakingTab: React.FC<AdminStakingTabProps> = ({
                               : s.status === 'EXIT_REQUESTED'
                                 ? 'text-[#FFB020]'
                                 : s.status === 'MATURED' || s.status === 'COMPLETED'
-                                  ? 'text-[#10b981]'
+                                  ? 'text-[#059669]'
                                   : 'text-[#a1a5b4]'
                           }
                         >
@@ -981,7 +981,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                   <div className="font-semibold text-[#f4f5f7] truncate">{r.token_symbol}</div>
                   <div className="text-xs text-[#a1a5b4] truncate">{r.token_name}</div>
                 </div>
-                <span className={`shrink-0 text-xs font-semibold ${r.status === 'OPEN' ? 'text-[#10b981]' : 'text-[#a1a5b4]'}`}>
+                <span className={`shrink-0 text-xs font-semibold ${r.status === 'OPEN' ? 'text-[#059669]' : 'text-[#a1a5b4]'}`}>
                   {r.status}
                 </span>
               </div>
@@ -1000,7 +1000,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#a1a5b4]">Win Estimate</span>
-                  <span className="font-mono-tabular text-[#10b981] font-semibold">${formatUsd(r.projected_win_payout)}</span>
+                  <span className="font-mono-tabular text-[#059669] font-semibold">${formatUsd(r.projected_win_payout)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#a1a5b4]">Total Shares</span>
@@ -1075,14 +1075,14 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                   <td className="py-3 px-4 text-right font-mono-tabular text-[#f4f5f7]">{r.tokens_per_lot}</td>
                   <td className="py-3 px-4 text-right font-mono-tabular text-[#ffb732]">${formatUsd(perLotOf(r))}</td>
                   <td className="py-3 px-4 text-right font-mono-tabular text-[#f4f5f7]">{intFmt(sharesOf(r))}</td>
-                  <td className="py-3 px-4 text-right font-mono-tabular text-[#10b981] font-semibold">
+                  <td className="py-3 px-4 text-right font-mono-tabular text-[#059669] font-semibold">
                     ${formatUsd(r.projected_win_payout)}
                   </td>
                   <td className="py-3 px-4 text-right font-mono-tabular text-[#f4f5f7]">
                     {r.sold_lots} / {r.total_lots}
                   </td>
                   <td className="py-3 px-4 font-medium">
-                    <span className={r.status === 'OPEN' ? 'text-[#10b981]' : 'text-[#a1a5b4]'}>{r.status}</span>
+                    <span className={r.status === 'OPEN' ? 'text-[#059669]' : 'text-[#a1a5b4]'}>{r.status}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="inline-flex items-center gap-2">
@@ -1161,7 +1161,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                   <span className="shrink-0 text-xs font-semibold">
                     <span
                       className={
-                        t.result === 'WIN' ? 'text-[#10b981]' : t.result === 'LOSS' ? 'text-[#ff3b3b]' : 'text-[#ffb732]'
+                        t.result === 'WIN' ? 'text-[#059669]' : t.result === 'LOSS' ? 'text-[#ff3b3b]' : 'text-[#ffb732]'
                       }
                     >
                       {t.result}
@@ -1195,7 +1195,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                           return `Settled ${t.id} as WIN — credited tokens + profit to ${t.user_name}'s Claimable Wallet.`;
                         })
                       }
-                      className="inline-flex items-center justify-center min-h-[44px] px-4 bg-[#10b981] text-white rounded-lg text-xs font-medium whitespace-nowrap"
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 bg-[#059669] text-white rounded-lg text-xs font-medium whitespace-nowrap"
                     >
                       Set WIN
                     </button>
@@ -1260,7 +1260,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                       <span
                         className={
                           t.result === 'WIN'
-                            ? 'text-[#10b981]'
+                            ? 'text-[#059669]'
                             : t.result === 'LOSS'
                             ? 'text-[#ff3b3b]'
                             : 'text-[#ffb732]'
@@ -1283,7 +1283,7 @@ export const AdminPresaleTab: React.FC<AdminPresaleTabProps> = ({
                                 return `Settled ${t.id} as WIN — credited tokens + profit to ${t.user_name}'s Claimable Wallet.`;
                               })
                             }
-                            className="px-3 py-1.5 bg-[#10b981] hover:bg-[#10b981] text-white rounded-lg font-medium whitespace-nowrap"
+                            className="px-3 py-1.5 bg-[#059669] hover:bg-[#059669] text-white rounded-lg font-medium whitespace-nowrap"
                           >
                             Set WIN
                           </button>

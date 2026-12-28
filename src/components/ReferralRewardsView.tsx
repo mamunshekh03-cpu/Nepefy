@@ -166,7 +166,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
           <div
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border whitespace-nowrap ${
               stats.incomeActive
-                ? 'bg-[#10b981]/10 border-[#10b981]/30 text-[#10b981]'
+                ? 'bg-[#059669]/10 border-[#059669]/30 text-[#059669]'
                 : 'bg-[#ffb732]/10 border-[#ffb732]/30 text-[#ffb732]'
             }`}
           >
@@ -186,7 +186,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
         <div
           className={`border text-xs px-4 py-3 rounded-lg flex items-center justify-between gap-3 ${
             notice.type === 'ok'
-              ? 'border-[#10b981]/30 bg-[#10b981]/10 text-[#10b981]'
+              ? 'border-[#059669]/30 bg-[#059669]/10 text-[#059669]'
               : 'border-[#ff3b3b]/30 bg-[#ff3b3b]/10 text-[#ff3b3b]'
           }`}
         >
@@ -224,7 +224,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                 </p>
               </div>
               <div className="border border-[#16181f] rounded-lg bg-[#030304] p-3 space-y-1">
-                <div className="text-xs font-semibold text-[#10b981]">Step 2 · Balance Reach</div>
+                <div className="text-xs font-semibold text-[#059669]">Step 2 · Balance Reach</div>
                 <div className="text-xs font-semibold text-[#f4f5f7]">$500.00 Account Balance</div>
                 <p className="text-xs text-[#a1a5b4] leading-relaxed">
                   Each friend qualifies for $15.00 USDT once their balance reaches $500.00.
@@ -272,7 +272,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                 onClick={copyLink}
                 className="min-h-[44px] px-3.5 py-2.5 text-xs font-medium bg-[#000000] hover:bg-[#030304] text-[#f4f5f7] border border-[#16181f] rounded-lg transition-colors inline-flex items-center gap-1.5 shrink-0"
               >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-[#10b981]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-[#059669]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedLink ? 'Copied' : 'Copy Link'}</span>
               </button>
             </div>
@@ -285,7 +285,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <ShieldCheck className={`w-4 h-4 ${stats.incomeActive ? 'text-[#10b981]' : 'text-[#ffb732]'}`} />
+                <ShieldCheck className={`w-4 h-4 ${stats.incomeActive ? 'text-[#059669]' : 'text-[#ffb732]'}`} />
                 <span className="text-sm font-semibold text-[#f4f5f7]">Referral Income Activation</span>
               </div>
               <span className="text-xs font-bold font-mono-tabular text-[#f4f5f7]">
@@ -296,7 +296,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
             <div className="h-2.5 w-full bg-[#030304] rounded-full overflow-hidden border border-[#16181f]">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
-                  stats.incomeActive ? 'bg-[#10b981]' : 'bg-[#ffb732]'
+                  stats.incomeActive ? 'bg-[#059669]' : 'bg-[#ffb732]'
                 }`}
                 style={{ width: `${activationPct}%` }}
               />
@@ -304,7 +304,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
 
             <p className="text-xs text-[#a1a5b4]">
               {stats.incomeActive ? (
-                <span className="text-[#10b981] font-medium">
+                <span className="text-[#059669] font-medium">
                   Referral income is active! Every referral reaching $500.00 balance credits $15.00 USDT automatically.
                 </span>
               ) : (
@@ -345,7 +345,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
             </div>
             <div className="bg-[#030304] border border-[#16181f] rounded-lg p-3">
               <div className="text-xs text-[#a1a5b4]">Total Rewards</div>
-              <div className="mt-1 text-lg font-bold font-mono-tabular text-[#10b981]">
+              <div className="mt-1 text-lg font-bold font-mono-tabular text-[#059669]">
                 ${formatUsd(totalCombinedEarned)}
               </div>
               <div className="text-xs text-[#a1a5b4] font-mono-tabular mt-0.5">
@@ -371,7 +371,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
               </p>
             </div>
             <span className="text-xs font-mono-tabular text-[#a1a5b4]">
-              <strong className="text-[#10b981] font-semibold">${formatUsd(stats.totalMilestoneEarnedUsd)}</strong>
+              <strong className="text-[#059669] font-semibold">${formatUsd(stats.totalMilestoneEarnedUsd)}</strong>
             </span>
           </div>
 
@@ -426,13 +426,13 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
               },
               TIER_100: {
                 card: 'border-emerald-500/30 bg-[#000000]',
-                title: 'text-[#10b981]',
-                dot: 'bg-[#10b981]',
-                countBadge: 'bg-[#10b981]/10 text-[#10b981] border-[#10b981]/30',
-                bar: 'bg-[#10b981]',
+                title: 'text-[#059669]',
+                dot: 'bg-[#059669]',
+                countBadge: 'bg-[#059669]/10 text-[#059669] border-[#059669]/30',
+                bar: 'bg-[#059669]',
                 track: 'bg-[#030304]',
-                gapText: 'text-[#10b981]',
-                bonusText: 'text-[#10b981]',
+                gapText: 'text-[#059669]',
+                bonusText: 'text-[#059669]',
               },
             };
 
@@ -443,7 +443,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                 key={tier.tierCode}
                 className={`border rounded-xl p-5 flex flex-col justify-between space-y-4 transition-colors ${
                   tier.claimed
-                    ? 'border-[#10b981]/30 bg-[#000000]'
+                    ? 'border-[#059669]/30 bg-[#000000]'
                     : canClaim
                     ? 'border-[#ffb732] bg-[#000000]'
                     : theme.card
@@ -451,12 +451,12 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${tier.claimed ? 'text-[#10b981]' : theme.title}`}>
-                      <span className={`w-2 h-2 rounded-full ${tier.claimed ? 'bg-[#10b981]' : theme.dot}`} />
+                    <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${tier.claimed ? 'text-[#059669]' : theme.title}`}>
+                      <span className={`w-2 h-2 rounded-full ${tier.claimed ? 'bg-[#059669]' : theme.dot}`} />
                       {tier.title}
                     </span>
                     {tier.claimed ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#10b981] bg-[#10b981]/10 border border-[#10b981]/30 px-2 py-0.5 rounded-md">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#059669] bg-[#059669]/10 border border-[#059669]/30 px-2 py-0.5 rounded-md">
                         <CheckCircle2 className="w-3 h-3" />
                         Claimed
                       </span>
@@ -473,7 +473,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                   </div>
 
                   <div className="flex items-baseline justify-between gap-2">
-                    <div className={`text-2xl font-bold font-mono-tabular ${tier.claimed ? 'text-[#10b981]' : theme.bonusText}`}>
+                    <div className={`text-2xl font-bold font-mono-tabular ${tier.claimed ? 'text-[#059669]' : theme.bonusText}`}>
                       +${formatUsd(tier.bonusUsd)}
                     </div>
                     <div className="text-xs font-medium text-[#a1a5b4]">USDT Bonus</div>
@@ -486,7 +486,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                   <div className={`h-2 w-full rounded-full overflow-hidden ${tier.claimed ? 'bg-[#030304]' : canClaim ? 'bg-[#030304]' : theme.track}`}>
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
-                        tier.claimed ? 'bg-[#10b981]' : canClaim ? 'bg-[#ffb732]' : theme.bar
+                        tier.claimed ? 'bg-[#059669]' : canClaim ? 'bg-[#ffb732]' : theme.bar
                       }`}
                       style={{ width: `${pct}%` }}
                     />
@@ -494,7 +494,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                 </div>
 
                 {tier.claimed ? (
-                  <div className="text-xs text-[#10b981] font-mono-tabular pt-1">
+                  <div className="text-xs text-[#059669] font-mono-tabular pt-1">
                     Credited {tier.claimedAt ? formatDateTime(tier.claimedAt) : ''}
                   </div>
                 ) : canClaim ? (
@@ -586,7 +586,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-md border shrink-0 ${
                           isVerified
-                            ? 'bg-[#10b981]/10 border-[#10b981]/30 text-[#10b981]'
+                            ? 'bg-[#059669]/10 border-[#059669]/30 text-[#059669]'
                             : 'bg-[#030304] border-[#16181f] text-[#a1a5b4]'
                         }`}
                       >
@@ -605,7 +605,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                       <div className="h-1.5 w-full bg-[#030304] rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
-                            bal >= 500 || isCredited ? 'bg-[#10b981]' : 'bg-[#ffb732]'
+                            bal >= 500 || isCredited ? 'bg-[#059669]' : 'bg-[#ffb732]'
                           }`}
                           style={{ width: `${isCredited ? 100 : balPct}%` }}
                         />
@@ -618,7 +618,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                         <span
                           className={`font-bold ${
                             isCredited
-                              ? 'text-[#10b981]'
+                              ? 'text-[#059669]'
                               : isQueued
                                 ? 'text-[#ffb732]'
                                 : 'text-[#f4f5f7]'
@@ -628,7 +628,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                         </span>{' '}
                         <span className="text-[#a1a5b4]">· </span>
                         {isCredited ? (
-                          <span className="text-[#10b981] font-semibold">Credited</span>
+                          <span className="text-[#059669] font-semibold">Credited</span>
                         ) : isQueued ? (
                           <span className="text-[#ffb732] font-semibold">Queued</span>
                         ) : (
@@ -686,7 +686,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-md border ${
                             isVerified
-                              ? 'bg-[#10b981]/10 border-[#10b981]/30 text-[#10b981]'
+                              ? 'bg-[#059669]/10 border-[#059669]/30 text-[#059669]'
                               : 'bg-[#030304] border-[#16181f] text-[#a1a5b4]'
                           }`}
                         >
@@ -704,7 +704,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                         <div className="h-1.5 w-full bg-[#030304] rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
-                              bal >= 500 || isCredited ? 'bg-[#10b981]' : 'bg-[#ffb732]'
+                              bal >= 500 || isCredited ? 'bg-[#059669]' : 'bg-[#ffb732]'
                             }`}
                             style={{ width: `${isCredited ? 100 : balPct}%` }}
                           />
@@ -716,7 +716,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                       <td
                         className={`py-3.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
                           isCredited
-                            ? 'text-[#10b981]'
+                            ? 'text-[#059669]'
                             : isQueued
                               ? 'text-[#ffb732]'
                               : 'text-[#f4f5f7]'
@@ -726,7 +726,7 @@ export const ReferralRewardsView: React.FC<ReferralRewardsViewProps> = ({ user, 
                       </td>
                       <td className="py-3.5 px-4 text-right font-medium whitespace-nowrap">
                         {isCredited ? (
-                          <span className="text-[#10b981] font-semibold">Credited to Claimable</span>
+                          <span className="text-[#059669] font-semibold">Credited to Claimable</span>
                         ) : isQueued ? (
                           <span className="text-[#ffb732] font-semibold">Queued · Needs 10 Verified</span>
                         ) : (

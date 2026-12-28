@@ -81,12 +81,12 @@ export const TransactionHistoryView: React.FC<TransactionHistoryViewProps> = ({
             <div className="text-[10px] sm:text-[11px] font-medium text-[#a1a5b4] uppercase tracking-wider truncate">
               Inflows
             </div>
-            <div className="text-base sm:text-xl font-bold text-[#10b981] font-mono-tabular mt-0.5 sm:mt-1 truncate">
+            <div className="text-base sm:text-xl font-bold text-[#059669] font-mono-tabular mt-0.5 sm:mt-1 truncate">
               +${formatUsd(stats.inflows)}
             </div>
           </div>
-          <div className="hidden sm:flex w-10 h-10 rounded-full bg-[#10b981]/10 items-center justify-center shrink-0">
-            <ArrowDownLeft className="w-5 h-5 text-[#10b981]" />
+          <div className="hidden sm:flex w-10 h-10 rounded-full bg-[#059669]/10 items-center justify-center shrink-0">
+            <ArrowDownLeft className="w-5 h-5 text-[#059669]" />
           </div>
         </div>
 

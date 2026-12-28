@@ -45,7 +45,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
         </div>
         <div className="p-4">
           <div className="text-xs text-[#a1a5b4]">Total Approved Deposits</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#10b981]">
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#059669]">
             ${formatUsd(metrics.approvedDepositsTotal)}
           </div>
         </div>
@@ -124,7 +124,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                   <span
                     className={`shrink-0 text-xs font-semibold ${
                       d.status === 'APPROVED'
-                        ? 'text-[#10b981]'
+                        ? 'text-[#059669]'
                         : d.status === 'REJECTED'
                         ? 'text-[#ff3b3b]'
                         : 'text-[#ffb732]'
@@ -173,7 +173,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                             return `Approved deposit ${d.id} ($${formatUsd(d.amount)}) to ${d.user_name}'s Main Balance.`;
                           })
                         }
-                        className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#10b981] text-white text-xs font-medium whitespace-nowrap"
+                        className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#059669] text-white text-xs font-medium whitespace-nowrap"
                       >
                         Approve
                       </button>
@@ -286,7 +286,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                       <span
                         className={
                           d.status === 'APPROVED'
-                            ? 'text-[#10b981]'
+                            ? 'text-[#059669]'
                             : d.status === 'REJECTED'
                             ? 'text-[#ff3b3b]'
                             : 'text-[#ffb732]'
@@ -309,7 +309,7 @@ export const AdminDepositsTab: React.FC<AdminDepositsTabProps> = ({
                                 return `Approved deposit ${d.id} ($${formatUsd(d.amount)}) to ${d.user_name}'s Main Balance.`;
                               })
                             }
-                            className="px-2.5 py-1.5 bg-[#10b981] hover:bg-[#10b981] text-white font-medium rounded-lg whitespace-nowrap"
+                            className="px-2.5 py-1.5 bg-[#059669] hover:bg-[#059669] text-white font-medium rounded-lg whitespace-nowrap"
                           >
                             Approve
                           </button>
@@ -413,7 +413,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
         </div>
         <div className="p-4">
           <div className="text-xs text-[#a1a5b4]">Approved Payout Volume</div>
-          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#10b981]">
+          <div className="mt-1 text-xl font-bold font-mono-tabular text-[#059669]">
             ${formatUsd(metrics.approvedWithdrawalsTotal)}
           </div>
         </div>
@@ -486,7 +486,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                   <span
                     className={`shrink-0 text-xs font-semibold ${
                       w.status === 'APPROVED'
-                        ? 'text-[#10b981]'
+                        ? 'text-[#059669]'
                         : w.status === 'REJECTED'
                         ? 'text-[#ff3b3b]'
                         : 'text-[#ffb732]'
@@ -604,7 +604,7 @@ export const AdminWithdrawalsTab: React.FC<AdminWithdrawalsTabProps> = ({
                       <span
                         className={
                           w.status === 'APPROVED'
-                            ? 'text-[#10b981]'
+                            ? 'text-[#059669]'
                             : w.status === 'REJECTED'
                             ? 'text-[#ff3b3b]'
                             : 'text-[#ffb732]'
@@ -871,7 +871,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
                   </div>
                   <span
                     className={`shrink-0 font-mono-tabular font-semibold text-sm ${
-                      tx.amount >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                      tx.amount >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}
@@ -925,7 +925,7 @@ export const AdminSendTab: React.FC<AdminSendTabProps> = ({
                     <td className="py-2.5 px-4 text-[#f4f5f7]">{tx.description}</td>
                     <td
                       className={`py-2.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                        tx.amount >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                        tx.amount >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
                       }`}
                     >
                       {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}

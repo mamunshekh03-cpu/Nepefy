@@ -2013,7 +2013,7 @@ export default function App() {
                             <span
                               className={`text-xs font-semibold px-1.5 py-0.5 rounded shrink-0 ${
                                 user.two_fa_enabled
-                                  ? 'bg-[#10b981]/15 text-[#10b981]'
+                                  ? 'bg-[#059669]/15 text-[#059669]'
                                   : 'bg-[#030304] text-[#a1a5b4]'
                               }`}
                             >
@@ -2341,13 +2341,13 @@ export default function App() {
           <div
             className={`border-b px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs ${
               p2pAlert.urgent
-                ? 'bg-[#10b981]/10 border-[#10b981]/30 text-[#f4f5f7]'
+                ? 'bg-[#059669]/10 border-[#059669]/30 text-[#f4f5f7]'
                 : 'bg-[#ffb732]/10 border-[#ffb732]/30 text-[#f4f5f7]'
             }`}
           >
             <div className="flex items-start gap-2.5 min-w-0">
               <BellRing
-                className={`w-4 h-4 shrink-0 mt-0.5 ${p2pAlert.urgent ? 'text-[#10b981]' : 'text-[#ffb732]'}`}
+                className={`w-4 h-4 shrink-0 mt-0.5 ${p2pAlert.urgent ? 'text-[#059669]' : 'text-[#ffb732]'}`}
               />
               <div className="min-w-0">
                 <span className="font-semibold">{p2pAlert.title}: </span>
@@ -2369,7 +2369,7 @@ export default function App() {
                 }}
                 className={`px-3 py-1.5 font-semibold rounded-lg whitespace-nowrap ${
                   p2pAlert.urgent
-                    ? 'bg-[#10b981] hover:bg-[#10b981] text-white'
+                    ? 'bg-[#059669] hover:bg-[#059669] text-white'
                     : 'bg-[#ffb732] hover:bg-[#ffb732] text-[#000000]'
                 }`}
               >

@@ -190,12 +190,12 @@ function bidStatusMeta(result: BidResult): { label: string; cls: string } {
     return { label: 'Pending', cls: 'border-[#ffb732]/25 bg-[#ffb732]/15 text-[#ffb732]' };
   }
   if (result === 'WIN') {
-    return { label: 'Allocated', cls: 'border-[#10b981]/30 bg-[#10b981]/15 text-[#10b981]' };
+    return { label: 'Allocated', cls: 'border-[#059669]/30 bg-[#059669]/15 text-[#059669]' };
   }
   if (result === 'MIXED') {
     return {
       label: 'Partial',
-      cls: 'border-[#10b981]/30 bg-[#10b981]/15 text-[#10b981]',
+      cls: 'border-[#059669]/30 bg-[#059669]/15 text-[#059669]',
     };
   }
   return { label: 'Refunded', cls: 'border-[#16181f] bg-[#030304] text-[#f4f5f7]' };
@@ -798,7 +798,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                               selected
                                 ? 'bg-[#ffb732] text-[#1a1200]'
                                 : open
-                                  ? 'bg-[#10b981]/15 text-[#10b981]'
+                                  ? 'bg-[#059669]/15 text-[#059669]'
                                   : 'bg-[#ffb732]/15 text-[#ffb732]'
                             }`}
                           >
@@ -826,7 +826,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="shrink-0 text-[10px] font-semibold text-[#10b981]">
+                    <span className="shrink-0 text-[10px] font-semibold text-[#059669]">
                       {pct}% Filled • {open ? 'Ends' : 'Opens'} {ends}
                     </span>
                   </div>
@@ -957,7 +957,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-[#a1a5b4]">Subscription Fee</span>
-              <span className="font-medium text-[#10b981]">
+              <span className="font-medium text-[#059669]">
                 ${formatUsd(selectedFee)} {selectedFee === 0 ? '(Free)' : ''}
               </span>
             </div>
@@ -996,7 +996,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             <div
               className={`flex items-start gap-2 rounded-lg border p-3 text-[11px] ${
                 feedback.ok
-                  ? 'border-[#10b981]/40 bg-[#10b981]/10 text-[#10b981]'
+                  ? 'border-[#059669]/40 bg-[#059669]/10 text-[#059669]'
                   : 'border-[#ff6b6b]/40 bg-[#ff6b6b]/10 text-[#ff6b6b]'
               }`}
             >
@@ -1013,7 +1013,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
         <div className="flex flex-col gap-3.5 rounded-xl border border-[#16181f] bg-[#000000] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-base font-bold text-[#f4f5f7]">Offering Summary</h3>
-            <span className="rounded-full bg-[#10b981]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#10b981]">
+            <span className="rounded-full bg-[#059669]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#059669]">
               {selectedRound
                 ? isOpenRound(selectedRound.status)
                   ? 'Subscription Active'
@@ -1039,7 +1039,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-[#a1a5b4]">Subscription Progress</span>
-              <span className="font-medium text-[#10b981]">
+              <span className="font-medium text-[#059669]">
                 {selectedRound ? `${(demandOf(selectedRound) * 100).toFixed(0)}% Subscribed` : '—'}
               </span>
             </div>
@@ -1053,7 +1053,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-[#a1a5b4]">Allocation Method</span>
-              <span className="font-medium text-[#10b981]">Lottery Draw</span>
+              <span className="font-medium text-[#059669]">Lottery Draw</span>
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-[#a1a5b4]">Issue Size</span>
@@ -1101,7 +1101,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                   USD
                 </span>
               </div>
-              <div className="truncate font-display text-base font-bold leading-tight text-[#10b981]">
+              <div className="truncate font-display text-base font-bold leading-tight text-[#059669]">
                 {masked(`$${formatUsd(availableBalance)}`)}
               </div>
               <div className="mt-1 text-[10px] font-medium text-[#a1a5b4]">Ready to Bid</div>
@@ -1138,12 +1138,12 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                 <span className="truncate text-[11px] font-medium text-[#f4f5f7]">
                   Total Allocated
                 </span>
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#10b981]" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#059669]" />
               </div>
               <div className="truncate font-display text-base font-bold leading-tight text-[#f4f5f7]">
                 {masked(`$${formatUsd(totalAllocated)}`)}
               </div>
-              <div className="mt-1 text-[10px] font-medium text-[#10b981]">
+              <div className="mt-1 text-[10px] font-medium text-[#059669]">
                 {winRatePct !== null
                   ? `Win Rate: ${winRatePct.toFixed(0)}%`
                   : 'No settled draws yet'}
@@ -1297,7 +1297,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                           <div className="mt-1 flex items-center gap-1.5">
                             <span
                               className={`text-[9px] font-bold uppercase ${
-                                open ? 'text-[#ffb732]' : 'text-[#10b981]'
+                                open ? 'text-[#ffb732]' : 'text-[#059669]'
                               }`}
                             >
                               {open ? 'Live' : isUpcomingRound(r.status) ? 'Upcoming' : r.status}
@@ -1553,7 +1553,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                     </div>
                     <div>
                       <div className="text-[9px] uppercase text-[#a1a5b4]">Refund</div>
-                      <div className="mt-0.5 font-bold text-[#10b981]">
+                      <div className="mt-0.5 font-bold text-[#059669]">
                         {g.hasPending && !g.hasLoss ? 'Pending' : `$${formatUsd(g.refundAmount)}`}
                       </div>
                     </div>
@@ -1572,7 +1572,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               {avgEndedReturn !== null && (
                 <span
                   className={`text-[10px] font-semibold ${
-                    avgEndedReturn >= 0 ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                    avgEndedReturn >= 0 ? 'text-[#059669]' : 'text-[#ff6b6b]'
                   }`}
                 >
                   Avg: {avgEndedReturn >= 0 ? '+' : ''}
@@ -1622,7 +1622,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                       </div>
                       <div
                         className={`font-display text-sm font-extrabold ${
-                          isPos ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                          isPos ? 'text-[#059669]' : 'text-[#ff6b6b]'
                         }`}
                       >
                         {isPos ? '+' : ''}
@@ -1768,7 +1768,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               </div>
               <div className="flex items-center justify-between gap-2 text-[#a1a5b4]">
                 <span>Available Balance</span>
-                <span className="font-semibold text-[#10b981]">${formatUsd(availableBalance)}</span>
+                <span className="font-semibold text-[#059669]">${formatUsd(availableBalance)}</span>
               </div>
               <div className="flex items-center justify-between gap-2 border-t border-[#16181f] pt-2">
                 <span className="font-semibold text-[#f4f5f7]">Total Payable</span>
@@ -1881,7 +1881,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
             <span className="text-[9.5px] text-[#a1a5b4]">Live Offerings</span>
             <div className="font-display text-lg font-bold text-[#f4f5f7]">
               {liveRounds.length}{' '}
-              <span className="text-[10px] font-semibold text-[#10b981]">Open Now</span>
+              <span className="text-[10px] font-semibold text-[#059669]">Open Now</span>
             </div>
           </div>
         </div>
@@ -2014,7 +2014,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                         onClick={() => toggleReminder(r)}
                         className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-[11px] font-bold transition ${
                           reminded
-                            ? 'border border-[#10b981]/40 text-[#10b981]'
+                            ? 'border border-[#059669]/40 text-[#059669]'
                             : 'bg-[#ffb732] text-[#1a1200] hover:bg-[#ffb732]'
                         }`}
                       >
@@ -2170,7 +2170,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                       </div>
                       <div className="flex justify-between gap-2">
                         <dt className="text-[#a1a5b4]">Refund</dt>
-                        <dd className="font-semibold text-[#10b981]">
+                        <dd className="font-semibold text-[#059669]">
                           {g.hasPending && !g.hasLoss ? 'Pending' : `$${formatUsd(g.refundAmount)}`}
                         </dd>
                       </div>
@@ -2207,7 +2207,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                         <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#ffb732]">
                           {g.hasPending && !g.hasWin ? 'Pending' : `$${formatUsd(g.allocatedAmount)}`}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#10b981]">
+                        <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#059669]">
                           {g.hasPending && !g.hasLoss ? 'Pending' : `$${formatUsd(g.refundAmount)}`}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-right text-[10px] font-bold text-[#f4f5f7]">
@@ -2235,7 +2235,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                   avgEndedReturn === null
                     ? 'text-[#f4f5f7]'
                     : avgEndedReturn >= 0
-                      ? 'text-[#10b981]'
+                      ? 'text-[#059669]'
                       : 'text-[#ff6b6b]'
                 }`}
               >
@@ -2263,7 +2263,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               <div className="mt-0.5 font-display text-2xl font-extrabold text-[#f4f5f7]">
                 {endedRounds.length}
               </div>
-              <div className="mt-0.5 text-[10px] text-[#10b981]">
+              <div className="mt-0.5 text-[10px] text-[#059669]">
                 {positiveEndedCount} positive return{positiveEndedCount === 1 ? '' : 's'}
               </div>
             </div>
@@ -2314,7 +2314,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
                         <td className="px-4 py-3 text-right">
                           <span
                             className={`font-display text-[11px] font-extrabold ${
-                              isPos ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                              isPos ? 'text-[#059669]' : 'text-[#ff6b6b]'
                             }`}
                           >
                             {isPos ? '+' : ''}
@@ -2461,12 +2461,12 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
           className={`pointer-events-none fixed inset-x-3 bottom-24 z-[120] mx-auto flex max-w-[420px] items-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold shadow-[0_12px_36px_rgba(0,0,0,0.85)] lg:bottom-6 lg:left-auto lg:right-6 lg:mx-0 ${
             notice.type === 'err'
               ? 'border-[#ff6b6b]/40 bg-[#030304] text-[#FFD6D6]'
-              : 'border-[#10b981]/35 bg-[#030304] text-[#f4f5f7]'
+              : 'border-[#059669]/35 bg-[#030304] text-[#f4f5f7]'
           }`}
         >
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${
-              notice.type === 'err' ? 'bg-[#ff6b6b]' : 'bg-[#10b981]'
+              notice.type === 'err' ? 'bg-[#ff6b6b]' : 'bg-[#059669]'
             }`}
           />
           <span className="min-w-0 flex-1">{notice.text}</span>

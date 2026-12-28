@@ -97,7 +97,7 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
               </span>
             )}
           </div>
-          <span className="text-xs font-mono-tabular text-[#10b981] font-semibold">
+          <span className="text-xs font-mono-tabular text-[#059669] font-semibold">
             {offer.fiat_currency} {Number(offer.rate_usd || 0).toFixed(2)}/USDT
           </span>
         </div>
@@ -173,7 +173,7 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
                 className={`h-9 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   side === s
                     ? s === 'BUY'
-                      ? 'bg-[#10b981] text-white'
+                      ? 'bg-[#059669] text-white'
                       : 'bg-[#ff6b6b] text-white'
                     : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
                 }`}
@@ -255,7 +255,7 @@ export const P2PExpressModal: React.FC<P2PExpressModalProps> = ({
               )}
               {notice && (
                 <div className="flex items-start gap-2 rounded-lg bg-[#0a0b0e] border border-[#16181f] px-3 py-2 text-[11px] text-[#a1a5b4]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#10b981] shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0 mt-0.5" />
                   <span>{notice}</span>
                 </div>
               )}

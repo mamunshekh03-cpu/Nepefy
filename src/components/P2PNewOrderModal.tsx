@@ -63,8 +63,8 @@ export const P2PNewOrderModal: React.FC<P2PNewOrderModalProps> = ({ order, onAcc
               <BellRing className="w-7 h-7 text-[#ffb732]" />
             </div>
             <span className="absolute top-0.5 right-0.5 flex h-3.5 w-3.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-75" />
-              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#10b981] border-2 border-[#030304]" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#059669] opacity-75" />
+              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#059669] border-2 border-[#030304]" />
             </span>
           </div>
           <h2 className="text-base font-bold text-[#f4f5f7] mb-1.5">New P2P Order Request</h2>
@@ -93,7 +93,7 @@ export const P2PNewOrderModal: React.FC<P2PNewOrderModalProps> = ({ order, onAcc
             >
               <span>#{order.id}</span>
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                <Check className="w-3.5 h-3.5 text-[#059669]" />
               ) : (
                 <Copy className="w-3.5 h-3.5 text-[#a1a5b4]" />
               )}
@@ -112,7 +112,7 @@ export const P2PNewOrderModal: React.FC<P2PNewOrderModalProps> = ({ order, onAcc
 
           <div className="flex items-center justify-between gap-2">
             <span className="text-[#a1a5b4]">Crypto Amount</span>
-            <span className="text-sm font-bold text-[#10b981] font-mono-tabular">
+            <span className="text-sm font-bold text-[#059669] font-mono-tabular">
               {formatUsd(order.amount_vusd)} USDT
             </span>
           </div>

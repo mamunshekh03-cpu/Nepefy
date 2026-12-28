@@ -33,13 +33,13 @@ function matchesReadFilter(isRead: number, filter: NotifFilter): boolean {
 function getCategoryMeta(category: UserNotification['category']): { icon: string; tint: string; dot: string } {
   switch (category) {
     case 'PRICE_ALERT':
-      return { icon: 'trending_up', tint: 'bg-[#10b981]/15 text-[#10b981]', dot: 'bg-[#10b981]' };
+      return { icon: 'trending_up', tint: 'bg-[#059669]/15 text-[#059669]', dot: 'bg-[#059669]' };
     case 'TRADING':
       return { icon: 'task_alt', tint: 'bg-[#ffb732]/15 text-[#ffb732]', dot: 'bg-[#ffb732]' };
     case 'P2P':
       return { icon: 'swap_horiz', tint: 'bg-sky-400/15 text-sky-400', dot: 'bg-sky-400' };
     case 'FUNDING':
-      return { icon: 'account_balance_wallet', tint: 'bg-[#10b981]/20 text-[#10b981]', dot: 'bg-[#10b981]' };
+      return { icon: 'account_balance_wallet', tint: 'bg-[#059669]/20 text-[#059669]', dot: 'bg-[#059669]' };
     case 'STAKING':
       return { icon: 'savings', tint: 'bg-sky-400/15 text-sky-400', dot: 'bg-sky-400' };
     case 'REWARDS':

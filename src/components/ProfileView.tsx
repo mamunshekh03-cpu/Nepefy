@@ -1069,13 +1069,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <ShieldCheck
-                className={`w-4 h-4 shrink-0 ${isProfileVerified ? 'text-[#10b981]' : 'text-[#ffb732]'}`}
+                className={`w-4 h-4 shrink-0 ${isProfileVerified ? 'text-[#059669]' : 'text-[#ffb732]'}`}
               />
               <span className="text-xs font-semibold text-[#f4f5f7] truncate">Verification</span>
             </div>
             <span
               className={`text-xs font-mono-tabular font-bold ${
-                isProfileVerified ? 'text-[#10b981]' : 'text-[#ffb732]'
+                isProfileVerified ? 'text-[#059669]' : 'text-[#ffb732]'
               }`}
             >
               {verificationPct}%
@@ -1085,7 +1085,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div
               style={{ width: `${verificationPct}%` }}
               className={`h-full rounded-full transition-all duration-300 ${
-                isProfileVerified ? 'bg-[#10b981]' : 'bg-[#ffb732]'
+                isProfileVerified ? 'bg-[#059669]' : 'bg-[#ffb732]'
               }`}
             />
           </div>
@@ -1126,7 +1126,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div
             className={`px-4 py-3 rounded-lg border text-xs flex items-center justify-between gap-3 ${
               notice.type === 'ok'
-                ? 'bg-[#10b981]/10 border-[#10b981]/30 text-[#10b981]'
+                ? 'bg-[#059669]/10 border-[#059669]/30 text-[#059669]'
                 : 'bg-[#ff3b3b]/10 border-[#ff3b3b]/30 text-[#ff3b3b]'
             }`}
           >
@@ -1188,7 +1188,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </h2>
                 <span
                   className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                    user.kyc_status === 'VERIFIED' ? 'text-[#10b981]' : 'text-[#ffb732]'
+                    user.kyc_status === 'VERIFIED' ? 'text-[#059669]' : 'text-[#ffb732]'
                   }`}
                 >
                   {user.kyc_status === 'VERIFIED' ? (
@@ -1246,8 +1246,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               >
                 {copiedKey === 'UID' ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#10b981]" />
-                    <span className="text-[#10b981]">Copied</span>
+                    <Check className="w-3.5 h-3.5 text-[#059669]" />
+                    <span className="text-[#059669]">Copied</span>
                   </>
                 ) : (
                   <>
@@ -1272,8 +1272,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               >
                 {copiedKey === 'REF' ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#10b981]" />
-                    <span className="text-[#10b981]">Copied</span>
+                    <Check className="w-3.5 h-3.5 text-[#059669]" />
+                    <span className="text-[#059669]">Copied</span>
                   </>
                 ) : (
                   <>
@@ -1287,7 +1287,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="px-5 py-3 border-b sm:border-b-0 sm:border-r border-[#16181f]">
               <div className="text-xs font-medium text-[#a1a5b4]">Account Tier &amp; Status</div>
               <div className="text-sm font-semibold font-mono-tabular text-[#f4f5f7] mt-0.5">
-                {user.role} · <span className="text-[#10b981]">{user.status || 'ACTIVE'}</span>
+                {user.role} · <span className="text-[#059669]">{user.status || 'ACTIVE'}</span>
               </div>
             </div>
 
@@ -1296,7 +1296,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <div className="text-xs font-medium text-[#a1a5b4]">2FA Authenticator</div>
                 <div
                   className={`text-sm font-semibold mt-0.5 ${
-                    user.two_fa_enabled ? 'text-[#10b981]' : 'text-[#f4f5f7]'
+                    user.two_fa_enabled ? 'text-[#059669]' : 'text-[#f4f5f7]'
                   }`}
                 >
                   {user.two_fa_enabled ? 'Enabled' : 'Disabled'}
@@ -1322,7 +1322,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <div className="flex items-start gap-2.5">
                 <ShieldCheck
                   className={`w-5 h-5 shrink-0 mt-0.5 ${
-                    isProfileVerified ? 'text-[#10b981]' : 'text-[#ffb732]'
+                    isProfileVerified ? 'text-[#059669]' : 'text-[#ffb732]'
                   }`}
                 />
                 <div>
@@ -1330,7 +1330,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <h2 className="text-base font-semibold text-[#f4f5f7]">Profile Verification</h2>
                     <span
                       className={`text-xs font-semibold ${
-                        isProfileVerified ? 'text-[#10b981]' : 'text-[#ffb732]'
+                        isProfileVerified ? 'text-[#059669]' : 'text-[#ffb732]'
                       }`}
                     >
                       {isProfileVerified ? 'Verified' : 'Unverified'}
@@ -1351,7 +1351,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </span>
                 <span
                   className={`text-sm font-bold font-mono-tabular ${
-                    isProfileVerified ? 'text-[#10b981]' : 'text-[#ffb732]'
+                    isProfileVerified ? 'text-[#059669]' : 'text-[#ffb732]'
                   }`}
                 >
                   {verificationPct}%
@@ -1382,7 +1382,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <div
                 style={{ width: `${verificationPct}%` }}
                 className={`h-full rounded-full transition-all duration-500 ${
-                  isProfileVerified ? 'bg-[#10b981]' : 'bg-[#ffb732]'
+                  isProfileVerified ? 'bg-[#059669]' : 'bg-[#ffb732]'
                 }`}
               />
             </div>
@@ -1404,12 +1404,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <div
                   key={step.key}
                   className={`px-5 py-3.5 border-[#16181f] flex items-start justify-between gap-3 ${borderClasses} ${
-                    step.completed ? 'bg-[#10b981]/5' : 'bg-[#000000]'
+                    step.completed ? 'bg-[#059669]/5' : 'bg-[#000000]'
                   }`}
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     {step.completed ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
                     ) : (
                       <span className="w-4 h-4 rounded-full border border-[#0a0b0e] bg-[#030304] text-xs font-mono-tabular font-bold text-[#f4f5f7] flex items-center justify-center shrink-0 mt-0.5">
                         {step.stepNumber}
@@ -1419,7 +1419,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <div className="text-xs font-semibold text-[#f4f5f7]">{step.title}</div>
                       <p
                         className={`text-xs mt-0.5 leading-relaxed ${
-                          step.completed ? 'text-[#10b981]' : 'text-[#a1a5b4]'
+                          step.completed ? 'text-[#059669]' : 'text-[#a1a5b4]'
                         }`}
                       >
                         {step.summary}
@@ -1428,7 +1428,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </div>
 
                   {step.completed ? (
-                    <span className="text-xs font-semibold text-[#10b981] whitespace-nowrap shrink-0 mt-0.5">
+                    <span className="text-xs font-semibold text-[#059669] whitespace-nowrap shrink-0 mt-0.5">
                       Done
                     </span>
                   ) : (
@@ -1751,7 +1751,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <span
                 className={`text-xs font-semibold ${
                   isDocApproved
-                    ? 'text-[#10b981]'
+                    ? 'text-[#059669]'
                     : hasPending
                     ? 'text-[#ffb732]'
                     : latestKyc?.status === 'REJECTED'
@@ -2005,7 +2005,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     updateAvailable
                       ? 'bg-[#ffb732]/12 text-[#ffb732] border border-[#ffb732]/35'
                       : onAndroidApp
-                      ? 'bg-[#10b981]/12 text-[#10b981] border border-[#10b981]/30'
+                      ? 'bg-[#059669]/12 text-[#059669] border border-[#059669]/30'
                       : 'bg-[#030304] text-[#a1a5b4] border border-[#16181f]'
                   }`}
                 >
@@ -2204,7 +2204,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <h2 className="text-base font-semibold text-[#f4f5f7]">Saved Payment Methods</h2>
                     <p className="text-xs text-[#a1a5b4] mt-0.5">
                       {paymentMethods.length} configured ·{' '}
-                      <span className={user.two_fa_enabled ? 'text-[#10b981] font-medium' : 'text-[#ffb732] font-medium'}>
+                      <span className={user.two_fa_enabled ? 'text-[#059669] font-medium' : 'text-[#ffb732] font-medium'}>
                         {user.two_fa_enabled ? '2FA Verified Actions Active' : 'Enable 2FA Required'}
                       </span>
                     </p>
@@ -2329,7 +2329,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <span
                         className={
                           user.strong_password_set
-                            ? 'font-semibold text-[#10b981]'
+                            ? 'font-semibold text-[#059669]'
                             : 'text-[#ffb732] font-semibold'
                         }
                       >
@@ -2373,7 +2373,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         !newPassword
                           ? 'text-[#a1a5b4]'
                           : passwordRuleCount === 5
-                          ? 'text-[#10b981]'
+                          ? 'text-[#059669]'
                           : passwordRuleCount >= 3
                           ? 'text-[#ffb732]'
                           : 'text-[#ff3b3b]'
@@ -2395,7 +2395,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         className={`h-1 rounded-full transition-colors ${
                           passwordRuleCount >= lvl
                             ? passwordRuleCount === 5
-                              ? 'bg-[#10b981]'
+                              ? 'bg-[#059669]'
                               : passwordRuleCount >= 3
                               ? 'bg-[#ffb732]'
                               : 'bg-[#ff3b3b]'
@@ -2415,11 +2415,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <div
                         key={rule.label}
                         className={`flex items-center gap-1.5 ${
-                          rule.ok ? 'text-[#10b981] font-medium' : 'text-[#a1a5b4]'
+                          rule.ok ? 'text-[#059669] font-medium' : 'text-[#a1a5b4]'
                         }`}
                       >
                         <CheckCircle2
-                          className={`w-3 h-3 shrink-0 ${rule.ok ? 'text-[#10b981]' : 'text-[#0a0b0e]'}`}
+                          className={`w-3 h-3 shrink-0 ${rule.ok ? 'text-[#059669]' : 'text-[#0a0b0e]'}`}
                         />
                         <span>{rule.label}</span>
                       </div>
@@ -2508,7 +2508,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-[#f4f5f7] truncate max-w-md">{ses.device_info}</span>
                         {ses.is_current && !ses.is_revoked && (
-                          <span className="font-semibold text-[#10b981]">· Current Session</span>
+                          <span className="font-semibold text-[#059669]">· Current Session</span>
                         )}
                         {ses.is_revoked && (
                           <span className="font-semibold text-[#a1a5b4]">· Signed Out</span>
@@ -2542,7 +2542,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="border border-[#16181f] rounded-xl bg-[#000000] p-6 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#16181f] pb-4">
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className={`w-5 h-5 ${user.two_fa_enabled ? 'text-[#10b981]' : 'text-[#ffb732]'}`} />
+              <ShieldCheck className={`w-5 h-5 ${user.two_fa_enabled ? 'text-[#059669]' : 'text-[#ffb732]'}`} />
               <div>
                 <h2 className="text-base font-semibold text-[#f4f5f7]">
                   Authenticator App Verification (2FA)
@@ -2554,7 +2554,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
             <div className="text-xs font-semibold text-[#f4f5f7]">
               Status:{' '}
-              <span className={user.two_fa_enabled ? 'text-[#10b981]' : 'text-[#ffb732]'}>
+              <span className={user.two_fa_enabled ? 'text-[#059669]' : 'text-[#ffb732]'}>
                 {user.two_fa_enabled ? 'Active & Protected' : 'Not Configured'}
               </span>
             </div>
@@ -2562,8 +2562,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
           {user.two_fa_enabled ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-6 bg-[#10b981]/10 border border-[#10b981]/30 rounded-xl p-5 space-y-2">
-                <div className="text-sm font-semibold text-[#10b981]">Authenticator Protection Active</div>
+              <div className="lg:col-span-6 bg-[#059669]/10 border border-[#059669]/30 rounded-xl p-5 space-y-2">
+                <div className="text-sm font-semibold text-[#059669]">Authenticator Protection Active</div>
                 <p className="text-xs text-[#f4f5f7]/90 leading-relaxed">
                   Your account ({user.email}) is protected with RFC 6238 TOTP Authenticator verification. Logins and sensitive actions (deposits, withdrawals, transfers, and profile changes) require a live 6-digit verification code.
                 </p>

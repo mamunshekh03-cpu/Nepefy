@@ -838,7 +838,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     </span>
                     <span
                       className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#000000] ${
-                        counterpartyPresence?.online ? 'bg-[#10b981]' : 'bg-[#0a0b0e]'
+                        counterpartyPresence?.online ? 'bg-[#059669]' : 'bg-[#0a0b0e]'
                       }`}
                     />
                   </div>
@@ -848,7 +848,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       <ShieldCheck className="w-3.5 h-3.5 text-[#ffb732] shrink-0" />
                     </div>
                     <p className="text-[11px] text-[#a1a5b4] truncate flex items-center gap-1.5">
-                      <span className={counterpartyPresence?.online ? 'text-[#10b981] font-semibold' : 'text-[#a1a5b4]'}>
+                      <span className={counterpartyPresence?.online ? 'text-[#059669] font-semibold' : 'text-[#a1a5b4]'}>
                         {counterpartyPresence === null
                           ? 'Checking…'
                           : counterpartyPresence.online
@@ -875,7 +875,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <div className="flex items-center justify-between gap-2 rounded-xl bg-[#030304] border border-[#16181f] px-2.5 py-1.5">
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-[#10b981] font-mono-tabular">
+                      <span className="text-xs font-bold text-[#059669] font-mono-tabular">
                         {amBuyer ? 'Buy' : 'Sell'} {formatUsd(order.amount_vusd)} USDT
                       </span>
                       {order.status === 'ESCROW_LOCKED' && order.expires_at && (
@@ -990,7 +990,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                           <div className="flex items-center justify-end gap-1 pt-0.5 text-[9px] leading-none text-[#a1a5b4]">
                             <span>{formatDateTime(msg.created_at)}</span>
                             <CheckCheck
-                              className={`w-3 h-3 ${msg.read_at ? 'text-[#10b981]' : 'text-[#a1a5b4]'}`}
+                              className={`w-3 h-3 ${msg.read_at ? 'text-[#059669]' : 'text-[#a1a5b4]'}`}
                             />
                           </div>
                         </div>
@@ -1246,7 +1246,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
                 {/* Escrow notice */}
                 <div className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-[#030304] border border-[#16181f]">
-                  <ShieldCheck className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
                   <p className="text-[11px] leading-relaxed text-[#a1a5b4]">
                     <span className="text-[#f4f5f7] font-medium">
                       {formatUsd(order.amount_vusd)} USDT
@@ -1345,7 +1345,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     >
                       <span>#{order.id}</span>
                       {copiedKey === 'order-id' ? (
-                        <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                        <Check className="w-3.5 h-3.5 text-[#059669]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5 text-[#a1a5b4]" />
                       )}
@@ -1455,8 +1455,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 {/* Success hero */}
                 <div className="flex flex-col items-center text-center">
                   <div className="relative mb-4">
-                    <div className="w-20 h-20 rounded-full bg-[#10b981]/10 border border-[#10b981]/40 flex items-center justify-center">
-                      <div className="w-14 h-14 rounded-full bg-[#10b981] flex items-center justify-center">
+                    <div className="w-20 h-20 rounded-full bg-[#059669]/10 border border-[#059669]/40 flex items-center justify-center">
+                      <div className="w-14 h-14 rounded-full bg-[#059669] flex items-center justify-center">
                         <Check className="w-7 h-7 text-black" strokeWidth={3} />
                       </div>
                     </div>
@@ -1464,8 +1464,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   <div className="text-3xl font-bold text-[#f4f5f7] font-mono-tabular tracking-tight">
                     {formatUsd(order.amount_vusd)} USDT
                   </div>
-                  <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10b981]/12 border border-[#10b981]/30 text-[#10b981] text-[11px] font-semibold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#10b981]" />
+                  <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#059669]/12 border border-[#059669]/30 text-[#059669] text-[11px] font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
                     <span>
                       Completed • Released to {amBuyer ? 'Main Balance' : 'Seller'}
                     </span>
@@ -1486,7 +1486,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     >
                       <span>#{order.id}</span>
                       {copiedKey === 'order-id' ? (
-                        <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                        <Check className="w-3.5 h-3.5 text-[#059669]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5 text-[#a1a5b4]" />
                       )}
@@ -1513,7 +1513,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     <span className="text-[#a1a5b4]">
                       Crypto {amBuyer ? 'Received' : 'Released'}
                     </span>
-                    <span className="text-sm font-bold text-[#10b981] font-mono-tabular">
+                    <span className="text-sm font-bold text-[#059669] font-mono-tabular">
                       {formatUsd(order.amount_vusd)} USDT
                     </span>
                   </div>
@@ -1704,7 +1704,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <div className="bg-[#030304] border border-[#16181f] rounded-xl p-4">
                   <div className="flex items-center justify-between pb-3 border-b border-[#16181f]">
                     <h4 className="text-sm font-semibold text-[#f4f5f7]">Order Summary</h4>
-                    <span className="px-2.5 py-1 rounded-full bg-[#10b981]/15 text-[#10b981] text-[10px] font-semibold">
+                    <span className="px-2.5 py-1 rounded-full bg-[#059669]/15 text-[#059669] text-[10px] font-semibold">
                       {amBuyer ? 'Buy' : 'Sell'} USDT
                     </span>
                   </div>
@@ -1719,7 +1719,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       >
                         <span>#{order.id}</span>
                         {copiedKey === 'order-id' ? (
-                          <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                          <Check className="w-3.5 h-3.5 text-[#059669]" />
                         ) : (
                           <Copy className="w-3.5 h-3.5 text-[#a1a5b4]" />
                         )}
@@ -1754,7 +1754,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[#a1a5b4]">Crypto Amount</span>
-                      <span className="text-sm font-bold text-[#10b981] font-mono-tabular">
+                      <span className="text-sm font-bold text-[#059669] font-mono-tabular">
                         {formatUsd(order.amount_vusd)} USDT
                       </span>
                     </div>
@@ -1912,7 +1912,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                             <p className="text-xs font-medium text-[#f4f5f7] truncate">
                               {payReceiptName || 'Receipt attached'}
                             </p>
-                            <p className="text-[11px] text-[#10b981]">Receipt ready to send</p>
+                            <p className="text-[11px] text-[#059669]">Receipt ready to send</p>
                           </div>
                           <button
                             type="button"
@@ -1959,7 +1959,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     <ShieldCheck className="w-4 h-4 text-[#ffb732] shrink-0 mt-0.5" />
                     <p className="text-[11px] leading-relaxed text-[#f4f5f7]">
                       Only confirm after sending exactly{' '}
-                      <span className="font-bold text-[#10b981]">
+                      <span className="font-bold text-[#059669]">
                         {formatFiatAmount(order.fiat_total, cur)} {cur}
                       </span>{' '}
                       from your own account. Never write USDT or crypto in the transfer note.
@@ -1978,7 +1978,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   <button
                     type="submit"
                     disabled={busyAction}
-                    className="w-full h-12 rounded-lg bg-[#10b981] hover:bg-[#10b981] disabled:opacity-60 text-white text-sm font-bold transition-colors inline-flex items-center justify-center gap-2"
+                    className="w-full h-12 rounded-lg bg-[#059669] hover:bg-[#059669] disabled:opacity-60 text-white text-sm font-bold transition-colors inline-flex items-center justify-center gap-2"
                   >
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>{busyAction ? 'Notifying Seller...' : 'Payment Sent'}</span>
@@ -2062,8 +2062,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <div className="bg-[#030304] border border-[#16181f] rounded-xl p-4">
                   <div className="relative flex items-start justify-between">
                     <div className="absolute top-3.5 left-[16%] right-[16%] h-[2px] bg-[#030304]" />
-                    <div className="absolute top-3.5 left-[16%] w-1/3 h-[2px] bg-[#10b981]" />
-                    <div className="absolute top-3.5 left-[50%] right-[16%] h-[2px] bg-gradient-to-r from-[#10b981] to-[#ffb732]" />
+                    <div className="absolute top-3.5 left-[16%] w-1/3 h-[2px] bg-[#059669]" />
+                    <div className="absolute top-3.5 left-[50%] right-[16%] h-[2px] bg-gradient-to-r from-[#059669] to-[#ffb732]" />
                     {[
                       { step: 1, label: 'Order Created', done: true, active: false },
                       { step: 2, label: 'Payment Completed', done: true, active: false },
@@ -2073,7 +2073,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                         <div
                           className={`w-7 h-7 rounded-full flex items-center justify-center ${
                             item.done
-                              ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981]'
+                              ? 'bg-[#059669]/20 border border-[#059669] text-[#059669]'
                               : 'bg-[#ffb732]/20 border-2 border-[#ffb732]'
                           }`}
                         >
@@ -2138,10 +2138,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="mt-3 rounded-lg bg-[#10b981]/10 border border-[#10b981]/20 px-3 py-2.5 flex items-start gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+                  <div className="mt-3 rounded-lg bg-[#059669]/10 border border-[#059669]/20 px-3 py-2.5 flex items-start gap-2.5">
+                    <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
                     <p className="text-[11px] leading-snug text-[#a1a5b4]">
-                      <span className="text-[#10b981] font-semibold">
+                      <span className="text-[#059669] font-semibold">
                         {formatUsd(order.amount_vusd)} USDT
                       </span>{' '}
                       is safely locked in P2P Escrow until released.
@@ -2152,7 +2152,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
               {/* Sticky actions */}
               <div className="shrink-0 bg-[#000000]/95 border-t border-[#16181f] px-4 pt-3 pb-4 space-y-2.5 w-full max-w-md mx-auto">
-                <div className="w-full h-11 rounded-lg bg-[#10b981] text-white text-sm font-bold flex items-center justify-center gap-2">
+                <div className="w-full h-11 rounded-lg bg-[#059669] text-white text-sm font-bold flex items-center justify-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
                   Payment Has Been Completed
                 </div>
@@ -2196,7 +2196,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 <span
                   className={`text-[11px] font-semibold px-2 py-0.5 rounded whitespace-nowrap ${
                     order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER'
-                      ? 'bg-[#10b981]/15 text-[#10b981]'
+                      ? 'bg-[#059669]/15 text-[#059669]'
                       : order.status === 'DISPUTED'
                       ? 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
                       : order.status === 'CANCELLED' || order.status === 'RESOLVED_SELLER'
@@ -2238,7 +2238,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                 </div>
               )}
               {successMsg && (
-                <div className="border border-[#10b981]/30 bg-[#10b981]/12 text-[#10b981] text-xs px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2">
+                <div className="border border-[#059669]/30 bg-[#059669]/12 text-[#059669] text-xs px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2">
                   <span>{successMsg}</span>
                   <button type="button" onClick={() => setSuccessMsg(null)} className="font-semibold hover:underline">
                     Dismiss
@@ -2286,14 +2286,14 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       <div className="flex items-center justify-between relative">
                         <div className="absolute left-6 right-6 top-3 h-[2px] bg-[#030304] z-0" />
                         <div
-                          className="absolute left-6 top-3 h-[2px] bg-[#10b981] z-0"
+                          className="absolute left-6 top-3 h-[2px] bg-[#059669] z-0"
                           style={{ width: 'calc(50% - 24px)' }}
                         />
                         <div className="relative z-10 flex flex-col items-center gap-1.5 w-1/3">
-                          <div className="w-6 h-6 rounded-full bg-[#10b981]/20 border border-[#10b981] flex items-center justify-center text-[#10b981]">
+                          <div className="w-6 h-6 rounded-full bg-[#059669]/20 border border-[#059669] flex items-center justify-center text-[#059669]">
                             <Check className="w-3.5 h-3.5" strokeWidth={3} />
                           </div>
-                          <span className="text-[10px] font-semibold text-[#10b981] text-center">
+                          <span className="text-[10px] font-semibold text-[#059669] text-center">
                             Order Accepted
                           </span>
                         </div>
@@ -2321,7 +2321,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       <span className="px-2.5 py-1 rounded-md bg-[#ff3b3b]/15 border border-[#ff3b3b]/30 text-[#ff3b3b] text-[11px] font-semibold">
                         Sell USDT
                       </span>
-                      <span className="text-sm font-bold text-[#10b981] font-mono-tabular">
+                      <span className="text-sm font-bold text-[#059669] font-mono-tabular">
                         {formatUsd(order.amount_vusd)} USDT
                       </span>
                     </div>
@@ -2335,7 +2335,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                         >
                           <span>#{order.id}</span>
                           {copiedKey === 'order-id' ? (
-                            <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                            <Check className="w-3.5 h-3.5 text-[#059669]" />
                           ) : (
                             <Copy className="w-3.5 h-3.5 text-[#a1a5b4]" />
                           )}
@@ -2416,8 +2416,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   </div>
 
                   {/* Escrow security notice */}
-                  <div className="bg-[#030304] border border-[#10b981]/20 rounded-xl p-3.5 flex items-start gap-3">
-                    <ShieldCheck className="w-5 h-5 text-[#10b981] shrink-0 mt-0.5" />
+                  <div className="bg-[#030304] border border-[#059669]/20 rounded-xl p-3.5 flex items-start gap-3">
+                    <ShieldCheck className="w-5 h-5 text-[#059669] shrink-0 mt-0.5" />
                     <div className="flex-1 space-y-2.5">
                       <p className="text-[11px] leading-relaxed text-[#f4f5f7]">
                         <span className="font-semibold text-[#f4f5f7] font-mono-tabular">
@@ -2479,9 +2479,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   </div>
                 )}
                 {order.status === 'PAID' && (
-                  <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#10b981]/12 border border-[#10b981]/35">
-                    <CheckCircle2 className="w-4 h-4 text-[#10b981]" />
-                    <span className="text-xs font-semibold text-[#10b981]">
+                  <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#059669]/12 border border-[#059669]/35">
+                    <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+                    <span className="text-xs font-semibold text-[#059669]">
                       {amBuyer ? 'Payment sent — awaiting release' : 'Payment received — verify & release'}
                     </span>
                   </div>
@@ -2551,7 +2551,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   <h4 className="text-sm font-semibold text-[#f4f5f7]">Order Summary</h4>
                   <span
                     className={`px-2.5 py-1 rounded-full text-[10px] font-semibold ${
-                      amBuyer ? 'bg-[#10b981]/15 text-[#10b981]' : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
+                      amBuyer ? 'bg-[#059669]/15 text-[#059669]' : 'bg-[#ff3b3b]/15 text-[#ff3b3b]'
                     }`}
                   >
                     {amBuyer ? 'Buy USDT' : 'Sell USDT'}
@@ -2568,7 +2568,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                     >
                       <span>#{order.id}</span>
                       {copiedKey === 'order-id' ? (
-                        <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                        <Check className="w-3.5 h-3.5 text-[#059669]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5 text-[#a1a5b4]" />
                       )}
@@ -2596,7 +2596,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#a1a5b4]">Crypto Amount</span>
-                    <span className="text-sm font-bold text-[#10b981] font-mono-tabular">
+                    <span className="text-sm font-bold text-[#059669] font-mono-tabular">
                       {formatUsd(order.amount_vusd)} USDT
                     </span>
                   </div>
@@ -2661,7 +2661,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                               className="-mr-1.5 inline-flex h-11 w-11 shrink-0 items-center justify-center text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304] rounded-lg transition-colors"
                             >
                               {copiedKey === row.key ? (
-                                <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                                <Check className="w-3.5 h-3.5 text-[#059669]" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
@@ -2694,7 +2694,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   <ShieldCheck className="w-3.5 h-3.5 text-[#ffb732] shrink-0 mt-0.5" />
                   <span className="text-[11px] leading-snug text-[#f4f5f7]">
                     Send exactly{' '}
-                    <span className="font-bold text-[#10b981]">
+                    <span className="font-bold text-[#059669]">
                       {formatFiatAmount(order.fiat_total, cur)} {cur}
                     </span>{' '}
                     from your own account. Never write USDT or crypto in the transfer note.
@@ -2704,10 +2704,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
 
               {/* Seller Accepted banner (buyer-facing, persistent until paid) */}
               {showSellerAcceptedBanner && (
-                <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl border border-[#10b981]/35 bg-[#10b981]/10">
-                  <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl border border-[#059669]/35 bg-[#059669]/10">
+                  <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
                   <span className="text-[11px] leading-snug text-[#f4f5f7]">
-                    <span className="font-bold text-[#10b981]">Order Accepted</span> — {order.seller_name} accepted
+                    <span className="font-bold text-[#059669]">Order Accepted</span> — {order.seller_name} accepted
                     your order. Send{' '}
                     <span className="font-bold text-[#f4f5f7]">
                       {formatFiatAmount(order.fiat_total, cur)} {cur}
@@ -2725,7 +2725,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       type="button"
                       disabled={busyAction}
                       onClick={() => setShowPayView(true)}
-                      className="flex-[2.2] h-11 bg-[#10b981] hover:bg-[#10b981] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors inline-flex items-center justify-center gap-1.5"
+                      className="flex-[2.2] h-11 bg-[#059669] hover:bg-[#059669] disabled:opacity-60 text-white font-semibold rounded-lg transition-colors inline-flex items-center justify-center gap-1.5"
                     >
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
                       <span>Payment Sent</span>
@@ -2776,7 +2776,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                       <span>{acceptingOrder ? 'Accepting...' : 'Accept Order'}</span>
                     </button>
                   ) : (
-                    <p className="flex items-start gap-2 text-[11px] leading-snug text-[#10b981]">
+                    <p className="flex items-start gap-2 text-[11px] leading-snug text-[#059669]">
                       <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>
                         <span className="font-semibold">Order accepted.</span> Waiting for {order.buyer_name} to send
@@ -2813,9 +2813,9 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               )}
 
               {amSeller && order.status === 'PAID' && (
-                <div className="border border-[#10b981]/30 bg-[#10b981]/10 rounded-xl p-3.5 space-y-2.5 text-xs">
+                <div className="border border-[#059669]/30 bg-[#059669]/10 rounded-xl p-3.5 space-y-2.5 text-xs">
                   <div className="flex items-start gap-2.5">
-                    <BellRing className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+                    <BellRing className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
                     <div>
                       <div className="font-semibold text-[#f4f5f7]">Payment has been completed</div>
                       <p className="text-[#f4f5f7] mt-1 leading-relaxed">
@@ -2827,7 +2827,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   </div>
 
                   {/* Buyer payment proof: TrxID + receipt (seller verification) */}
-                  <div className="rounded-lg bg-[#030304] border border-[#10b981]/30 p-2.5 space-y-2">
+                  <div className="rounded-lg bg-[#030304] border border-[#059669]/30 p-2.5 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] text-[#a1a5b4]">Buyer TrxID / Reference</span>
                       <button
@@ -2839,7 +2839,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                           {order.payment_reference || '—'}
                         </span>
                         {copiedKey === 'payment-reference' ? (
-                          <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                          <Check className="w-3.5 h-3.5 text-[#059669]" />
                         ) : (
                           <Copy className="w-3.5 h-3.5 text-[#a1a5b4]" />
                         )}
@@ -2945,10 +2945,10 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
               )}
 
               {(order.status === 'COMPLETED' || order.status === 'RESOLVED_BUYER') && (
-                <div className="border border-[#10b981]/30 bg-[#10b981]/12 rounded-xl p-3.5 flex items-start gap-2.5 text-xs">
-                  <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+                <div className="border border-[#059669]/30 bg-[#059669]/12 rounded-xl p-3.5 flex items-start gap-2.5 text-xs">
+                  <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-semibold text-[#10b981]">Order Completed</div>
+                    <div className="font-semibold text-[#059669]">Order Completed</div>
                     <p className="text-[#f4f5f7] mt-0.5">
                       {formatUsd(order.amount_vusd)} USDT was released from Escrow to {order.buyer_name}&apos;s Main Balance.
                       {order.admin_resolution_note ? ` (${order.admin_resolution_note})` : ''}
@@ -3062,8 +3062,8 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
             </button>
 
             <div className="flex flex-col items-center text-center mb-4">
-              <div className="w-14 h-14 rounded-full bg-[#10b981]/15 border border-[#10b981]/35 flex items-center justify-center mb-3.5">
-                <CheckCircle2 className="w-7 h-7 text-[#10b981]" />
+              <div className="w-14 h-14 rounded-full bg-[#059669]/15 border border-[#059669]/35 flex items-center justify-center mb-3.5">
+                <CheckCircle2 className="w-7 h-7 text-[#059669]" />
               </div>
               <h2 className="text-base font-bold text-[#f4f5f7] mb-1.5">Order Accepted</h2>
               <p className="text-xs leading-relaxed text-[#a1a5b4]">
@@ -3079,7 +3079,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
             <div className="bg-[#000000] border border-[#16181f] rounded-lg p-3.5 space-y-2.5 text-xs mb-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[#a1a5b4]">Crypto Amount</span>
-                <span className="text-sm font-bold text-[#10b981] font-mono-tabular">
+                <span className="text-sm font-bold text-[#059669] font-mono-tabular">
                   {formatUsd(order.amount_vusd)} USDT
                 </span>
               </div>
@@ -3117,7 +3117,7 @@ export const P2POrderRoomModal: React.FC<P2POrderRoomModalProps> = ({
                   setShowReleasingView(false);
                   setShowPayView(true);
                 }}
-                className="w-full h-12 rounded-lg bg-[#10b981] hover:bg-[#10b981] text-white text-sm font-bold transition-all active:scale-[0.98]"
+                className="w-full h-12 rounded-lg bg-[#059669] hover:bg-[#059669] text-white text-sm font-bold transition-all active:scale-[0.98]"
               >
                 Proceed to Pay
               </button>

@@ -152,7 +152,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
           <div className="h-px bg-[#4f4633]/30" />
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-[#a1a5b4]">Fiat Received</span>
-            <span className="text-sm font-bold text-[#10b981] font-mono-tabular">{fiatText}</span>
+            <span className="text-sm font-bold text-[#059669] font-mono-tabular">{fiatText}</span>
           </div>
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <span className="text-[#a1a5b4]">Crypto to Release</span>
@@ -170,7 +170,7 @@ export const P2PReleaseConfirmModal: React.FC<P2PReleaseConfirmModalProps> = ({
         </div>
 
         {/* Buyer payment proof */}
-        <div className="bg-[#030304] border border-[#10b981]/25 rounded-xl p-2.5 space-y-2">
+        <div className="bg-[#030304] border border-[#059669]/25 rounded-xl p-2.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] text-[#a1a5b4]">Buyer TrxID / Reference</span>
             <button

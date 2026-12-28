@@ -20,8 +20,8 @@ export const MColors = {
   primaryBright: '#e59e1b',
   primaryHover: '#e59e1b',
   onPrimary: '#14161c',
-  secondary: '#3fe397',
-  success: '#10b981',
+  secondary: '#059669',
+  success: '#059669',
   errorBright: '#ff6b6b',
   textPrimary: '#f4f5f7',
   textOnSurface: '#f4f5f7',
@@ -66,7 +66,7 @@ export const MButton: React.FC<{
 }> = ({ label, onPress, icon, variant = 'gold', disabled, className = '', type = 'button' }) => {
   const bg = {
     gold: 'bg-[#ffb732]',
-    green: 'bg-[#10b981]',
+    green: 'bg-[#059669]',
     red: 'bg-[#dc2626]',
     blue: 'bg-[#171b26] border border-[#262d3f]',
     ghost: 'bg-[#171b26] border border-[#262d3f]',
@@ -123,7 +123,7 @@ export const MStatusPill: React.FC<{
 }> = ({ label, tone = 'green', icon }) => {
   const map = {
     gold: 'bg-[#ffb732]/15 text-[#ffb732]',
-    green: 'bg-[#10b981]/15 text-[#10b981]',
+    green: 'bg-[#059669]/15 text-[#059669]',
     red: 'bg-[#ff6b6b]/15 text-[#ff6b6b]',
     neutral: 'bg-[#171b26] text-[#b2b7c7]',
   }[tone];

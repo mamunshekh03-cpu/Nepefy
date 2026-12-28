@@ -64,7 +64,7 @@ export const FireworksOverlay: React.FC<FireworksOverlayProps> = ({
     resize();
     window.addEventListener('resize', resize);
 
-    const colors = ['#F0B90B', '#FFD87F', '#3FE397', '#00C77E', '#FFFFFF', '#FF6B6B', '#7DD3FC'];
+    const colors = ['#F0B90B', '#FFD87F', '#059669', '#059669', '#FFFFFF', '#FF6B6B', '#7DD3FC'];
     const rand = (min: number, max: number) => min + Math.random() * (max - min);
     const pickColor = () => colors[Math.floor(Math.random() * colors.length)];
 

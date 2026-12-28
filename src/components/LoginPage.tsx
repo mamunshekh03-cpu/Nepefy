@@ -391,7 +391,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <div className="text-xs text-[#a1a5b4] mt-0.5">USDT Spot Pairs</div>
             </div>
             <div className="rounded-xl bg-[#000000] border border-[#16181f] p-3.5">
-              <div className="text-lg font-bold font-mono-tabular text-[#10b981]">25% APR</div>
+              <div className="text-lg font-bold font-mono-tabular text-[#059669]">25% APR</div>
               <div className="text-xs text-[#a1a5b4] mt-0.5">Fixed Plan Vaults</div>
             </div>
             <div className="rounded-xl bg-[#000000] border border-[#16181f] p-3.5">
@@ -402,11 +402,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
           <div className="rounded-xl border border-[#16181f] bg-[#000000] p-4 space-y-2.5 text-xs text-[#f4f5f7]">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#10b981] shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0" />
               <span>Isolated Main Liquidity &amp; Claimable Yield Custody</span>
             </div>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#10b981] shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0" />
               <span>15-Minute Escrow Protected Local Fiat P2P Market</span>
             </div>
           </div>
@@ -514,13 +514,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             )}
 
             {infoNotice && (
-              <div className="mb-5 border border-[#10b981]/40 bg-[#10b981]/12 text-[#10b981] text-xs px-3.5 py-2.5 rounded-lg space-y-1.5">
+              <div className="mb-5 border border-[#059669]/40 bg-[#059669]/12 text-[#059669] text-xs px-3.5 py-2.5 rounded-lg space-y-1.5">
                 <div className="flex items-start gap-2 font-medium">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#10b981] mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#059669] mt-0.5" />
                   <span>{infoNotice}</span>
                 </div>
                 {codePreview && (
-                  <div className="font-mono-tabular text-xs bg-[#000000] border border-[#10b981]/30 rounded px-2.5 py-1 inline-block text-[#f4f5f7]">
+                  <div className="font-mono-tabular text-xs bg-[#000000] border border-[#059669]/30 rounded px-2.5 py-1 inline-block text-[#f4f5f7]">
                     Recovery Code: <strong className="tracking-widest text-[#ffb732]">{codePreview}</strong>
                   </div>
                 )}
@@ -1028,7 +1028,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     Update to v{latest}
                   </button>
                 ) : onAndroidApp && latest ? (
-                  <span className="text-[#10b981]">• Up to date</span>
+                  <span className="text-[#059669]">• Up to date</span>
                 ) : null}
               </div>
             );

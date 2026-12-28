@@ -247,7 +247,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
               <div className="mt-1 text-xl font-bold font-mono-tabular text-[#f4f5f7]">
                 ${formatUsd(jackpotStats.activeTicketRevenueUsd)}
               </div>
-              <div className="mt-1 text-xs text-[#10b981] font-mono-tabular font-medium">
+              <div className="mt-1 text-xs text-[#059669] font-mono-tabular font-medium">
                 All-Time 20% Treasury Fee: +${formatUsd(jackpotStats.platformFeeUsd)}
               </div>
             </div>
@@ -275,7 +275,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                 <span className="text-[#0a0b0e]">·</span>
                 <span>
                   Ticket Pool (80%):{' '}
-                  <strong className="text-[#10b981]">+${formatUsd(jackpotStats.ticketContributionUsd)}</strong> (
+                  <strong className="text-[#059669]">+${formatUsd(jackpotStats.ticketContributionUsd)}</strong> (
                   {(100 - seedSharePct).toFixed(1)}%)
                 </span>
                 <span className="text-[#0a0b0e]">·</span>
@@ -288,7 +288,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
             <div className="h-2 w-full bg-[#030304] rounded-full overflow-hidden flex">
               <div className="bg-[#ffb732] h-full transition-all duration-300" style={{ width: `${seedSharePct}%` }} />
               <div
-                className="bg-[#10b981] h-full transition-all duration-300"
+                className="bg-[#059669] h-full transition-all duration-300"
                 style={{ width: `${Math.max(0, 100 - seedSharePct)}%` }}
               />
             </div>
@@ -470,11 +470,11 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
 
                       {normalizedWinningNumber ? (
                         matchedWinningEntry ? (
-                          <div className="bg-[#10b981]/10 border border-[#10b981]/30 rounded-lg px-3 py-2 text-xs text-[#10b981] space-y-0.5">
+                          <div className="bg-[#059669]/10 border border-[#059669]/30 rounded-lg px-3 py-2 text-xs text-[#059669] space-y-0.5">
                             <div className="font-semibold">
                               Matched Winner: #{matchedWinningEntry.ticketNumber} ({matchedWinningEntry.ticket.user_name})
                             </div>
-                            <div className="text-xs font-mono-tabular text-[#10b981]/80">
+                            <div className="text-xs font-mono-tabular text-[#059669]/80">
                               {matchedWinningEntry.ticket.user_email} · Order {matchedWinningEntry.ticket.id} · All other
                               active tickets mark LOST
                             </div>
@@ -512,7 +512,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                           {drawMethod === 'BY_NUMBER' && matchedWinningEntry ? (
                             <>
                               Ticket <span className="font-mono-tabular font-semibold text-[#f4f5f7]">#{matchedWinningEntry.ticketNumber}</span>{' '}
-                              ({matchedWinningEntry.ticket.user_name}) will be declared <strong className="text-[#10b981]">WON</strong> (+$
+                              ({matchedWinningEntry.ticket.user_name}) will be declared <strong className="text-[#059669]">WON</strong> (+$
                               <span className="font-mono-tabular font-semibold text-[#f4f5f7]">{formatUsd(openDrawPool)}</span> to
                               Claimable Wallet) and all other active tickets in{' '}
                               <span className="font-mono-tabular font-semibold text-[#f4f5f7]">
@@ -670,7 +670,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                             <div className="font-semibold text-[#f4f5f7] truncate">{d.quarter_label}</div>
                             <div className="text-xs text-[#a1a5b4] truncate">{d.title || 'Quarterly Jackpot'}</div>
                           </div>
-                          <span className={`shrink-0 text-xs font-semibold ${d.status === 'OPEN' ? 'text-[#ffb732]' : 'text-[#10b981]'}`}>
+                          <span className={`shrink-0 text-xs font-semibold ${d.status === 'OPEN' ? 'text-[#ffb732]' : 'text-[#059669]'}`}>
                             {d.status}
                           </span>
                         </div>
@@ -693,7 +693,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                           <div className="text-[#a1a5b4]">Winner</div>
                           <div className="font-mono-tabular text-[#f4f5f7] truncate">{d.winner_email || 'Awaiting 3M Draw'}</div>
                           {d.winning_ticket_number && (
-                            <div className="text-xs font-semibold text-[#10b981]">Ticket #{d.winning_ticket_number}</div>
+                            <div className="text-xs font-semibold text-[#059669]">Ticket #{d.winning_ticket_number}</div>
                           )}
                         </div>
                         <div className="flex items-center justify-between gap-3 text-xs">
@@ -709,7 +709,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                           >
                             <span>Proof {shortenHash(d.draw_hash)}</span>
                             {copiedDrawId === d.id ? (
-                              <Check className="w-3 h-3 text-[#10b981]" />
+                              <Check className="w-3 h-3 text-[#059669]" />
                             ) : (
                               <Copy className="w-3 h-3 text-[#a1a5b4]" />
                             )}
@@ -750,7 +750,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                           <td className="py-2.5 px-4 font-mono-tabular text-[#f4f5f7]">
                             <div>{d.winner_email || 'Awaiting 3M Draw'}</div>
                             {d.winning_ticket_number && (
-                              <div className="text-xs font-semibold text-[#10b981]">
+                              <div className="text-xs font-semibold text-[#059669]">
                                 Ticket #{d.winning_ticket_number}
                               </div>
                             )}
@@ -765,7 +765,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                               >
                                 <span>{shortenHash(d.draw_hash)}</span>
                                 {copiedDrawId === d.id ? (
-                                  <Check className="w-3 h-3 text-[#10b981]" />
+                                  <Check className="w-3 h-3 text-[#059669]" />
                                 ) : (
                                   <Copy className="w-3 h-3 text-[#a1a5b4]" />
                                 )}
@@ -775,7 +775,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                             )}
                           </td>
                           <td className="py-2.5 px-4 font-medium">
-                            <span className={d.status === 'OPEN' ? 'text-[#ffb732]' : 'text-[#10b981]'}>
+                            <span className={d.status === 'OPEN' ? 'text-[#ffb732]' : 'text-[#059669]'}>
                               {d.status}
                             </span>
                           </td>
@@ -945,7 +945,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                         <span
                           className={`shrink-0 text-xs font-semibold ${
                             t.status === 'WON'
-                              ? 'text-[#10b981]'
+                              ? 'text-[#059669]'
                               : t.status === 'ACTIVE'
                               ? 'text-[#ffb732]'
                               : 'text-[#a1a5b4]'
@@ -991,7 +991,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                                   key={num}
                                   className={`px-1.5 py-0.5 text-xs font-mono-tabular rounded border ${
                                     isWinNum
-                                      ? 'border-[#10b981]/40 bg-[#10b981]/10 text-[#10b981] font-semibold'
+                                      ? 'border-[#059669]/40 bg-[#059669]/10 text-[#059669] font-semibold'
                                       : 'border-[#16181f] bg-[#030304] text-[#f4f5f7]'
                                   }`}
                                 >
@@ -1016,7 +1016,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                           <span className="text-[#a1a5b4]">Prize Won</span>
                           <span className="font-mono-tabular font-semibold text-right">
                             {t.prize_won > 0 ? (
-                              <span className="text-[#10b981]">
+                              <span className="text-[#059669]">
                                 +${formatUsd(t.prize_won)}
                                 {t.winning_ticket_number ? ` (#${t.winning_ticket_number})` : ''}
                               </span>
@@ -1101,7 +1101,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                                       key={num}
                                       className={`px-1.5 py-0.5 text-xs font-mono-tabular rounded border ${
                                         isWinNum
-                                          ? 'border-[#10b981]/40 bg-[#10b981]/10 text-[#10b981] font-semibold'
+                                          ? 'border-[#059669]/40 bg-[#059669]/10 text-[#059669] font-semibold'
                                           : 'border-[#16181f] bg-[#030304] text-[#f4f5f7]'
                                       }`}
                                     >
@@ -1121,9 +1121,9 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                           <td className="py-3 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap">
                             {t.prize_won > 0 ? (
                               <div>
-                                <div className="text-[#10b981]">+${formatUsd(t.prize_won)}</div>
+                                <div className="text-[#059669]">+${formatUsd(t.prize_won)}</div>
                                 {t.winning_ticket_number && (
-                                  <div className="text-xs font-normal text-[#10b981]/80">
+                                  <div className="text-xs font-normal text-[#059669]/80">
                                     #{t.winning_ticket_number}
                                   </div>
                                 )}
@@ -1136,7 +1136,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                             <span
                               className={
                                 t.status === 'WON'
-                                  ? 'text-[#10b981]'
+                                  ? 'text-[#059669]'
                                   : t.status === 'ACTIVE'
                                   ? 'text-[#ffb732]'
                                   : 'text-[#a1a5b4]'
@@ -1200,7 +1200,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                     <div className="font-mono-tabular font-medium text-[#f4f5f7] truncate">{r.id}</div>
                     <span
                       className={`text-right text-xs font-semibold ${
-                        r.status === 'CREDITED_CLAIMABLE' ? 'text-[#10b981]' : 'text-[#ffb732]'
+                        r.status === 'CREDITED_CLAIMABLE' ? 'text-[#059669]' : 'text-[#ffb732]'
                       }`}
                     >
                       {r.status === 'CREDITED_CLAIMABLE' ? 'Credited to Claimable' : 'Pending $500 / 10 Verified'}
@@ -1282,7 +1282,7 @@ export const AdminRewardsTab: React.FC<AdminRewardsTabProps> = ({
                         ${formatUsd(r.bonus_amount)}
                       </td>
                       <td className="py-3 px-4 font-medium">
-                        <span className={r.status === 'CREDITED_CLAIMABLE' ? 'text-[#10b981]' : 'text-[#ffb732]'}>
+                        <span className={r.status === 'CREDITED_CLAIMABLE' ? 'text-[#059669]' : 'text-[#ffb732]'}>
                           {r.status === 'CREDITED_CLAIMABLE' ? 'Credited to Claimable' : 'Pending $500 / 10 Verified'}
                         </span>
                       </td>
@@ -1413,7 +1413,7 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
                 </div>
                 <span
                   className={`shrink-0 font-mono-tabular font-semibold text-sm ${
-                    tx.amount >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                    tx.amount >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
                   }`}
                 >
                   {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}
@@ -1485,7 +1485,7 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
                   <td className="py-3 px-4 text-[#f4f5f7] max-w-md">{tx.description}</td>
                   <td
                     className={`py-3 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                      tx.amount >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                      tx.amount >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}

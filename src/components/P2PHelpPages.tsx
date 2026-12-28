@@ -64,7 +64,7 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
               type="button"
               onClick={() => setGuideSide('BUY')}
               className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-                guideSide === 'BUY' ? 'bg-[#10b981] text-white' : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
+                guideSide === 'BUY' ? 'bg-[#059669] text-white' : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
               }`}
             >
               How to Buy USDT
@@ -152,27 +152,27 @@ export const P2PUserGuidePage: React.FC<HelpPageBaseProps> = ({ onBackToMarket, 
           <div className="text-xs font-semibold text-[#f4f5f7]">Reading Advertiser Metrics Before You Trade</div>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#f4f5f7]">
             <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
               <span>
                 <strong className="text-[#f4f5f7]">Orders &amp; Completion:</strong> Total completed P2P trades and the percentage of orders settled
                 without cancellation.
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
               <span>
                 <strong className="text-[#f4f5f7]">Rating (%):</strong> Positive counterparty feedback ratio across settled P2P trades.
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
               <span>
                 <strong className="text-[#f4f5f7]">Payment Window (min):</strong> Maximum time allowed for completing the fiat transfer and
                 marking the order paid.
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
               <span>
                 <strong className="text-[#f4f5f7]">In-App Order Chat:</strong> Keep all TrxIDs, payment screenshots, and messages inside Nepefy
                 Order Chat.
@@ -191,8 +191,8 @@ export const P2PEscrowRulesPage: React.FC<HelpPageBaseProps> = ({ onBackToMarket
     <section className="space-y-5">
       <div className="bg-[#000000] border border-[#16181f] rounded-xl px-6 py-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#10b981]/12 border border-[#10b981]/30 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5 text-[#10b981]" />
+          <div className="w-10 h-10 rounded-lg bg-[#059669]/12 border border-[#059669]/30 flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5 text-[#059669]" />
           </div>
           <div>
             <h2 className="text-lg font-bold text-[#f4f5f7]">Escrow Protection Rules</h2>
@@ -239,7 +239,7 @@ export const P2PEscrowRulesPage: React.FC<HelpPageBaseProps> = ({ onBackToMarket
 
         <div className="bg-[#000000] border border-[#16181f] rounded-xl p-5 space-y-2">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#f4f5f7]">
-            <FileCheck2 className="w-4 h-4 text-[#10b981]" />
+            <FileCheck2 className="w-4 h-4 text-[#059669]" />
             <span>3. Name-Match &amp; No Third-Party Transfers</span>
           </div>
           <p className="text-xs text-[#f4f5f7] leading-relaxed">
@@ -273,7 +273,7 @@ export const P2PEscrowRulesPage: React.FC<HelpPageBaseProps> = ({ onBackToMarket
           </div>
           <div className="p-5">
             <div className="text-xs text-[#a1a5b4]">Cancelled Order Fee</div>
-            <div className="mt-1 text-lg font-bold font-mono-tabular text-[#10b981]">$0.00 USDT</div>
+            <div className="mt-1 text-lg font-bold font-mono-tabular text-[#059669]">$0.00 USDT</div>
             <div className="mt-0.5 text-xs text-[#a1a5b4]">100% locked principal &amp; fee refunded</div>
           </div>
           <div className="p-5">

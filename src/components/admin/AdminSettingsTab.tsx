@@ -185,7 +185,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
               <h3 className="text-xs font-semibold text-[#f4f5f7]">Deposit Gateways &amp; Limits</h3>
               <p className="text-[10px] text-[#a1a5b4]">Official Binance Pay &amp; Bybit UID receiving channels</p>
             </div>
-            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/25 shrink-0">
+            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#059669]/10 text-[#059669] border border-[#059669]/25 shrink-0">
               Binance / Bybit
             </span>
           </div>
@@ -299,7 +299,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
               <p className="text-[10px] text-[#a1a5b4]">Auto-credited to Bonus Wallet on approved deposit</p>
             </div>
             <div className="inline-flex items-center gap-2 text-[11px] font-semibold shrink-0">
-              <span className={depositBonusEnabled ? 'text-[#10b981]' : 'text-[#a1a5b4]'}>
+              <span className={depositBonusEnabled ? 'text-[#059669]' : 'text-[#a1a5b4]'}>
                 {depositBonusEnabled ? 'ON' : 'OFF'}
               </span>
               <button
@@ -423,9 +423,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
               {maintenanceMode ? (
                 <AlertTriangle className="w-3.5 h-3.5 text-[#ffb732]" />
               ) : (
-                <ShieldCheck className="w-3.5 h-3.5 text-[#10b981]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
               )}
-              <span className={maintenanceMode ? 'text-[#ffb732]' : 'text-[#10b981]'}>
+              <span className={maintenanceMode ? 'text-[#ffb732]' : 'text-[#059669]'}>
                 {maintenanceMode ? 'ON' : 'Live'}
               </span>
               <button
@@ -437,14 +437,14 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                 className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
                   maintenanceMode
                     ? 'border-[#ffb732]/60 bg-[#ffb732]/25'
-                    : 'border-[#10b981]/50 bg-[#10b981]/15'
+                    : 'border-[#059669]/50 bg-[#059669]/15'
                 }`}
               >
                 <span
                   className={`inline-block h-3.5 w-3.5 rounded-full transition-transform ${
                     maintenanceMode
                       ? 'translate-x-[18px] bg-[#ffb732]'
-                      : 'translate-x-[2px] bg-[#10b981]'
+                      : 'translate-x-[2px] bg-[#059669]'
                   }`}
                 />
               </button>
@@ -543,7 +543,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                   <Mail className="w-3 h-3" />
                   <span>Email OTP</span>
                 </div>
-                <div className={`font-semibold flex items-center gap-1 ${health.emailConfigured ? 'text-[#10b981]' : 'text-[#ffb732]'}`}>
+                <div className={`font-semibold flex items-center gap-1 ${health.emailConfigured ? 'text-[#059669]' : 'text-[#ffb732]'}`}>
                   <CheckCircle2 className="w-3 h-3" />
                   <span>{health.emailConfigured ? 'Configured' : 'Missing'}</span>
                 </div>
@@ -554,7 +554,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({ initialSetti
                   <KeyRound className="w-3 h-3" />
                   <span>JWT &amp; Markets</span>
                 </div>
-                <div className={`font-semibold font-mono-tabular ${health.jwtConfigured ? 'text-[#10b981]' : 'text-[#ffb732]'}`}>
+                <div className={`font-semibold font-mono-tabular ${health.jwtConfigured ? 'text-[#059669]' : 'text-[#ffb732]'}`}>
                   {health.marketsCount} pairs · {health.wsClients} WS
                 </div>
               </div>

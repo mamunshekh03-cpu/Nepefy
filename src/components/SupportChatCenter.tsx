@@ -676,7 +676,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                         <span className="font-mono-tabular text-[#a1a5b4]">{inq.id}</span>
                         <span
                           className={`font-semibold ${
-                            inq.status === 'RESOLVED' ? 'text-[#10b981]' : 'text-[#ffb732]'
+                            inq.status === 'RESOLVED' ? 'text-[#059669]' : 'text-[#ffb732]'
                           }`}
                         >
                           {inq.status}
@@ -714,7 +714,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                         <span
                           className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${
                             activeInquiry.status === 'RESOLVED'
-                              ? 'bg-[#10b981]/10 border-[#10b981]/30 text-[#10b981]'
+                              ? 'bg-[#059669]/10 border-[#059669]/30 text-[#059669]'
                               : 'bg-[#ffb732]/10 border-[#ffb732]/30 text-[#ffb732]'
                           }`}
                         >
@@ -745,7 +745,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#030304] hover:bg-[#030304] border border-[#16181f] text-[#f4f5f7] rounded-lg"
                       >
                         {copiedInquiryEmail ? (
-                          <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                          <Check className="w-3.5 h-3.5 text-[#059669]" />
                         ) : (
                           <Copy className="w-3.5 h-3.5 text-[#a1a5b4]" />
                         )}
@@ -804,7 +804,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                       className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-colors ${
                         activeInquiry.status === 'RESOLVED'
                           ? 'border border-[#16181f] bg-[#030304] text-[#f4f5f7] hover:bg-[#030304]'
-                          : 'bg-[#10b981] hover:bg-[#10b981]/90 text-[#000000]'
+                          : 'bg-[#059669] hover:bg-[#059669]/90 text-[#000000]'
                       }`}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -941,7 +941,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                           </span>
                           <span
                             className={`font-semibold ${
-                              t.status === 'RESOLVED' ? 'text-[#10b981]' : 'text-[#ffb732]'
+                              t.status === 'RESOLVED' ? 'text-[#059669]' : 'text-[#ffb732]'
                             }`}
                           >
                             {t.status}
@@ -997,7 +997,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                       <span className="font-sans text-[#a1a5b4]">Ticket ID:</span>
                       <span className="font-semibold text-[#f4f5f7]">{activeThread.id}</span>
                       {copiedTicketId ? (
-                        <Check className="w-3 h-3 text-[#10b981]" />
+                        <Check className="w-3 h-3 text-[#059669]" />
                       ) : (
                         <Copy className="w-3 h-3 text-[#a1a5b4]" />
                       )}
@@ -1005,7 +1005,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                     <span
                       className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${
                         activeThread.status === 'RESOLVED'
-                          ? 'bg-[#10b981]/10 border-[#10b981]/30 text-[#10b981]'
+                          ? 'bg-[#059669]/10 border-[#059669]/30 text-[#059669]'
                           : 'bg-[#ffb732]/10 border-[#ffb732]/30 text-[#ffb732]'
                       }`}
                     >
@@ -1027,7 +1027,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                       </>
                     ) : (
                       <>
-                        <span className="inline-flex items-center gap-1 text-[#10b981] font-medium">
+                        <span className="inline-flex items-center gap-1 text-[#059669] font-medium">
                           <ShieldCheck className="w-3.5 h-3.5" /> Nepefy Official Support Desk
                         </span>
                         <span>·</span>
@@ -1044,7 +1044,7 @@ export const SupportChatCenter: React.FC<SupportChatCenterProps> = ({
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                     activeThread.status === 'RESOLVED'
                       ? 'border-[#16181f] bg-[#030304] text-[#f4f5f7] hover:bg-[#030304]'
-                      : 'border-[#10b981]/30 bg-[#10b981]/10 text-[#10b981] hover:bg-[#10b981]/20'
+                      : 'border-[#059669]/30 bg-[#059669]/10 text-[#059669] hover:bg-[#059669]/20'
                   }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />

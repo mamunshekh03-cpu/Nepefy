@@ -98,7 +98,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
               <div className="text-xs text-[#a1a5b4]">Pending Action Queues</div>
               <div
                 className={`mt-1 text-xl font-bold font-mono-tabular ${
-                  metrics.totalPendingQueue > 0 ? 'text-[#ffb732]' : 'text-[#10b981]'
+                  metrics.totalPendingQueue > 0 ? 'text-[#ffb732]' : 'text-[#059669]'
                 }`}
               >
                 {metrics.totalPendingQueue}
@@ -139,7 +139,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                 </div>
                 <div className="text-xs font-mono-tabular text-[#a1a5b4]">
                   House Floating Risk:{' '}
-                  <span className={spotStats.liveUnrealizedPnl >= 0 ? 'text-[#ff3b3b] font-semibold' : 'text-[#10b981] font-semibold'}>
+                  <span className={spotStats.liveUnrealizedPnl >= 0 ? 'text-[#ff3b3b] font-semibold' : 'text-[#059669] font-semibold'}>
                     {spotStats.liveUnrealizedPnl >= 0 ? '-' : '+'}${formatUsd(Math.abs(spotStats.liveUnrealizedPnl))}
                   </span>
                 </div>
@@ -150,7 +150,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                   <div className="text-xs text-[#a1a5b4]">Net Project Profit / Loss</div>
                   <div
                     className={`mt-1 text-xl font-bold font-mono-tabular ${
-                      data.projectSummary.totals.netProjectPnlUsd >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                      data.projectSummary.totals.netProjectPnlUsd >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {data.projectSummary.totals.netProjectPnlUsd >= 0 ? '+' : '-'}$
@@ -164,7 +164,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
 
                 <div className="p-4">
                   <div className="text-xs text-[#a1a5b4]">Spot Taker &amp; Maker Fees</div>
-                  <div className="mt-1 text-xl font-bold font-mono-tabular text-[#10b981]">
+                  <div className="mt-1 text-xl font-bold font-mono-tabular text-[#059669]">
                     +${formatUsd(data.projectSummary.spot.totalFeeUsd)}
                   </div>
                   <div className="mt-1.5 text-xs text-[#a1a5b4] font-mono-tabular">
@@ -175,7 +175,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
 
                 <div className="p-4">
                   <div className="text-xs text-[#a1a5b4]">Spot Liquidation Revenue</div>
-                  <div className="mt-1 text-xl font-bold font-mono-tabular text-[#10b981]">
+                  <div className="mt-1 text-xl font-bold font-mono-tabular text-[#059669]">
                     +${formatUsd(data.projectSummary.spot.liquidationUsd)}
                   </div>
                   <div className="mt-1.5 text-xs text-[#a1a5b4] font-mono-tabular">
@@ -187,7 +187,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                   <div className="text-xs text-[#a1a5b4]">Net Treasury Cashflow</div>
                   <div
                     className={`mt-1 text-xl font-bold font-mono-tabular ${
-                      data.projectSummary.settlements.netCashflowUsd >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                      data.projectSummary.settlements.netCashflowUsd >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {data.projectSummary.settlements.netCashflowUsd >= 0 ? '+' : '-'}$
@@ -255,7 +255,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                   label: 'Active Users',
                   desc: 'Trading & transfers enabled',
                   count: metrics.activeUsers,
-                  color: 'text-[#10b981]',
+                  color: 'text-[#059669]',
                   filter: 'ACTIVE' as UserFilter,
                 },
                 {
@@ -413,7 +413,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                             <div className="min-w-0 text-xs font-medium text-[#f4f5f7]">{row.name}</div>
                             <span
                               className={`shrink-0 font-mono-tabular font-semibold text-xs whitespace-nowrap ${
-                                row.pnl > 0 ? 'text-[#10b981]' : row.pnl < 0 ? 'text-[#ff3b3b]' : 'text-[#f4f5f7]'
+                                row.pnl > 0 ? 'text-[#059669]' : row.pnl < 0 ? 'text-[#ff3b3b]' : 'text-[#f4f5f7]'
                               }`}
                             >
                               {row.pnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(row.pnl))}
@@ -435,7 +435,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                         </div>
                         <span
                           className={`shrink-0 font-mono-tabular font-semibold text-xs whitespace-nowrap ${
-                            ps.totals.netProjectPnlUsd >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                            ps.totals.netProjectPnlUsd >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
                           }`}
                         >
                           {ps.totals.netProjectPnlUsd >= 0 ? '+' : '-'}${formatUsd(Math.abs(ps.totals.netProjectPnlUsd))}
@@ -461,7 +461,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                               <td className="py-2.5 px-4 font-mono-tabular text-[#a1a5b4]">{row.meta}</td>
                               <td
                                 className={`py-2.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                                  row.pnl > 0 ? 'text-[#10b981]' : row.pnl < 0 ? 'text-[#ff3b3b]' : 'text-[#f4f5f7]'
+                                  row.pnl > 0 ? 'text-[#059669]' : row.pnl < 0 ? 'text-[#ff3b3b]' : 'text-[#f4f5f7]'
                                 }`}
                               >
                                 {row.pnl >= 0 ? '+' : '-'}${formatUsd(Math.abs(row.pnl))}
@@ -486,7 +486,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                             </td>
                             <td
                               className={`py-3 px-4 text-right font-mono-tabular whitespace-nowrap ${
-                                ps.totals.netProjectPnlUsd >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                                ps.totals.netProjectPnlUsd >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
                               }`}
                             >
                               {ps.totals.netProjectPnlUsd >= 0 ? '+' : '-'}$
@@ -519,7 +519,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                       {formatUsd(data.projectSummary.settlements.depositsPendingUsd)})
                     </div>
                   </div>
-                  <div className="font-mono-tabular font-bold text-[#10b981] shrink-0">
+                  <div className="font-mono-tabular font-bold text-[#059669] shrink-0">
                     +${formatUsd(data.projectSummary.settlements.depositsApprovedUsd)}
                   </div>
                 </div>
@@ -697,7 +697,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                 </div>
                 <span
                   className={`shrink-0 font-mono-tabular font-semibold text-sm whitespace-nowrap ${
-                    tx.amount >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                    tx.amount >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
                   }`}
                 >
                   {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}
@@ -738,7 +738,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                   <td className="py-2.5 px-4 text-[#f4f5f7] max-w-md truncate">{tx.description}</td>
                   <td
                     className={`py-2.5 px-4 text-right font-mono-tabular font-semibold whitespace-nowrap ${
-                      tx.amount >= 0 ? 'text-[#10b981]' : 'text-[#ff3b3b]'
+                      tx.amount >= 0 ? 'text-[#059669]' : 'text-[#ff3b3b]'
                     }`}
                   >
                     {tx.amount >= 0 ? '+' : ''}${formatUsd(tx.amount)}

@@ -48,7 +48,7 @@
   --color-on-primary-fixed: #14161c;
 
   /* Secondary - Stitch green */
-  --color-secondary: #3fe397;
+  --color-secondary: #059669;
   --color-on-secondary: #181920;
   --color-secondary-container: #363022;
   --color-on-secondary-container: #ffb732;
@@ -624,7 +624,7 @@ div.black-theme-card {
 /* ===========================================================================
    Stitch mobile design system — "Obsidian Private" (Amber-Slate exact tokens)
    - Canvas #0a0c10, cards #11141c, containers #171b26, high #1e2433/#262d3f
-   - Primary gold #ffb732 with #14161c ink, success #10b981, secondary #3fe397,
+   - Primary gold #ffb732 with #14161c ink, success #059669, secondary #059669,
      error #ff6b6b
    - Plus Jakarta Sans (display/headline) + Inter (body/label)
    - 12px cards, 8px inner tiles, #262d3f / #1c2130 hairline borders
@@ -657,9 +657,9 @@ div.black-theme-card {
     --color-primary-container: #ffb732;
     --color-on-primary: #14161c;
     --color-on-primary-container: #14161c;
-    --color-secondary: #3fe397;
+    --color-secondary: #059669;
     --color-secondary-container: #363022;
-    --color-success: #10b981;
+    --color-success: #059669;
     --color-error: #ff6b6b;
     --color-tertiary: #ff6b6b;
     --color-neutral: #171b26;
@@ -854,15 +854,15 @@ div.black-theme-card {
 
   [class~="text-secondary"],
   [class~="text-success"],
-  [class~="text-[#10b981]"],
-  [class~="text-[#3fe397]"],
-  [class~="text-[#3FE397]"],
-  [class~="text-[#0ECB81]"],
-  [class~="text-[#00C77E]"],
-  [class~="text-[#22c55e]"],
-  [class~="text-[#00A96B]"],
-  [class~="text-[#16A34A]"] {
-    color: #10b981 !important;
+  [class~="text-[#059669]"],
+  [class~="text-[#059669]"],
+  [class~="text-[#059669]"],
+  [class~="text-[#059669]"],
+  [class~="text-[#059669]"],
+  [class~="text-[#059669]"],
+  [class~="text-[#059669]"],
+  [class~="text-[#059669]"] {
+    color: #059669 !important;
   }
 
   [class~="text-error"],
@@ -902,30 +902,30 @@ div.black-theme-card {
   /* Success / neutral-green buttons keep their semantic green on Stitch;
      only force dark ink when the button did not explicitly ask for white text. */
   button:is(
-    [class~="bg-[#10b981]"],
-    [class~="bg-[#3FE397]"],
-    [class~="bg-[#3fe397]"],
+    [class~="bg-[#059669]"],
+    [class~="bg-[#059669]"],
+    [class~="bg-[#059669]"],
     [class~="bg-secondary"],
     [class~="bg-secondary-container"]
   ):not([class~="text-white"]),
   a:is(
-    [class~="bg-[#10b981]"],
-    [class~="bg-[#3FE397]"],
-    [class~="bg-[#3fe397]"],
+    [class~="bg-[#059669]"],
+    [class~="bg-[#059669]"],
+    [class~="bg-[#059669]"],
     [class~="bg-secondary"],
     [class~="bg-secondary-container"]
   ):not([class~="text-white"]) {
-    background-color: #10b981 !important;
+    background-color: #059669 !important;
     color: #181920 !important;
   }
   button:is(
-    [class~="bg-[#10b981]"],
-    [class~="bg-[#3FE397]"],
-    [class~="bg-[#3fe397]"],
+    [class~="bg-[#059669]"],
+    [class~="bg-[#059669]"],
+    [class~="bg-[#059669]"],
     [class~="bg-secondary"],
     [class~="bg-secondary-container"]
   )[class~="text-white"] {
-    background-color: #10b981 !important;
+    background-color: #059669 !important;
     color: #ffffff !important;
   }
 
@@ -976,8 +976,8 @@ div.black-theme-card {
     color: #14161c !important;
   }
   :where(
-      [class~="bg-[#10b981]"],
-      [class~="bg-[#3FE397]"],
+      [class~="bg-[#059669]"],
+      [class~="bg-[#059669]"],
       [class~="bg-secondary"],
       [class~="bg-secondary-container"]
     ):not([class~="text-white"])
@@ -1168,17 +1168,17 @@ div.black-theme-card {
   [class~="border-\[\#16181f\]\/80"] { border-color: rgba(38, 45, 63, 0.8) !important; }
   [class~="from-\[\#000000\]\/80"] { --tw-gradient-from: rgba(10, 12, 16, 0.8) !important; }
   [class~="divide-\[\#16181f\]"] > :not(:first-child) { border-color: rgba(38, 45, 63, 0.6) !important; }
-  [class~="bg-\[\#00C77E\]\/20"] { background-color: rgba(16, 185, 129, 0.2) !important; }
+  [class~="bg-\[\#059669\]\/20"] { background-color: rgba(5, 150, 105, 0.2) !important; }
   [class~="bg-\[\#0A0A0A\]\/60"] { background-color: rgba(17, 20, 28, 0.6) !important; }
   [class~="bg-\[\#0D0D0D\]\/60"] { background-color: rgba(17, 20, 28, 0.6) !important; }
   [class~="bg-\[\#0D0D0D\]\/95"] { background-color: rgba(17, 20, 28, 0.95) !important; }
   [class~="bg-\[\#0D111A\]\/60"] { background-color: rgba(17, 20, 28, 0.6) !important; }
-  [class~="bg-\[\#0ECB81\]\/12"] { background-color: rgba(16, 185, 129, 0.12) !important; }
-  [class~="bg-\[\#0ECB81\]\/15"] { background-color: rgba(16, 185, 129, 0.15) !important; }
-  [class~="bg-\[\#0ECB81\]\/20"] { background-color: rgba(16, 185, 129, 0.2) !important; }
-  [class~="bg-\[\#0ECB81\]\/80"] { background-color: rgba(16, 185, 129, 0.8) !important; }
-  [class~="bg-\[\#10B981\]\/12"] { background-color: rgba(16, 185, 129, 0.12) !important; }
-  [class~="bg-\[\#10B981\]\/15"] { background-color: rgba(16, 185, 129, 0.15) !important; }
+  [class~="bg-\[\#059669\]\/12"] { background-color: rgba(5, 150, 105, 0.12) !important; }
+  [class~="bg-\[\#059669\]\/15"] { background-color: rgba(5, 150, 105, 0.15) !important; }
+  [class~="bg-\[\#059669\]\/20"] { background-color: rgba(5, 150, 105, 0.2) !important; }
+  [class~="bg-\[\#059669\]\/80"] { background-color: rgba(5, 150, 105, 0.8) !important; }
+  [class~="bg-\[\#059669\]\/12"] { background-color: rgba(5, 150, 105, 0.12) !important; }
+  [class~="bg-\[\#059669\]\/15"] { background-color: rgba(5, 150, 105, 0.15) !important; }
   [class~="bg-\[\#111827\]\/60"] { background-color: rgba(23, 27, 38, 0.6) !important; }
   [class~="bg-\[\#111827\]\/70"] { background-color: rgba(23, 27, 38, 0.7) !important; }
   [class~="bg-\[\#14B8A6\]\/10"] { background-color: rgba(255, 183, 50, 0.1) !important; }
@@ -1189,13 +1189,13 @@ div.black-theme-card {
   [class~="bg-\[\#1E2029\]\/70"] { background-color: rgba(23, 27, 38, 0.7) !important; }
   [class~="bg-\[\#262626\]\/60"] { background-color: rgba(23, 27, 38, 0.6) !important; }
   [class~="bg-\[\#262626\]\/70"] { background-color: rgba(23, 27, 38, 0.7) !important; }
-  [class~="bg-\[\#3FE397\]\/10"] { background-color: rgba(16, 185, 129, 0.1) !important; }
-  [class~="bg-\[\#3FE397\]\/12"] { background-color: rgba(16, 185, 129, 0.12) !important; }
-  [class~="bg-\[\#3FE397\]\/15"] { background-color: rgba(16, 185, 129, 0.15) !important; }
-  [class~="bg-\[\#3FE397\]\/20"] { background-color: rgba(16, 185, 129, 0.2) !important; }
-  [class~="bg-\[\#3FE397\]\/30"] { background-color: rgba(16, 185, 129, 0.3) !important; }
-  [class~="bg-\[\#3FE397\]\/5"] { background-color: rgba(16, 185, 129, 0.05) !important; }
-  [class~="bg-\[\#3FE397\]\/90"] { background-color: rgba(16, 185, 129, 0.9) !important; }
+  [class~="bg-\[\#059669\]\/10"] { background-color: rgba(5, 150, 105, 0.1) !important; }
+  [class~="bg-\[\#059669\]\/12"] { background-color: rgba(5, 150, 105, 0.12) !important; }
+  [class~="bg-\[\#059669\]\/15"] { background-color: rgba(5, 150, 105, 0.15) !important; }
+  [class~="bg-\[\#059669\]\/20"] { background-color: rgba(5, 150, 105, 0.2) !important; }
+  [class~="bg-\[\#059669\]\/30"] { background-color: rgba(5, 150, 105, 0.3) !important; }
+  [class~="bg-\[\#059669\]\/5"] { background-color: rgba(5, 150, 105, 0.05) !important; }
+  [class~="bg-\[\#059669\]\/90"] { background-color: rgba(5, 150, 105, 0.9) !important; }
   [class~="bg-\[\#A1A5B4\]\/40"] { background-color: rgba(178, 183, 199, 0.4) !important; }
   [class~="bg-\[\#EF4444\]\/10"] { background-color: rgba(255, 107, 107, 0.1) !important; }
   [class~="bg-\[\#EF4444\]\/12"] { background-color: rgba(255, 107, 107, 0.12) !important; }
@@ -1227,22 +1227,22 @@ div.black-theme-card {
   [class~="bg-\[\#FF6B6B\]\/15"] { background-color: rgba(255, 107, 107, 0.15) !important; }
   [class~="bg-\[\#FFB732\]\/15"] { background-color: rgba(255, 183, 50, 0.15) !important; }
   [class~="bg-\[\#FFB732\]\/20"] { background-color: rgba(255, 183, 50, 0.2) !important; }
-  [class~="border-\[\#10B981\]\/25"] { border-color: rgba(16, 185, 129, 0.25) !important; }
-  [class~="border-\[\#10B981\]\/30"] { border-color: rgba(16, 185, 129, 0.3) !important; }
+  [class~="border-\[\#059669\]\/25"] { border-color: rgba(5, 150, 105, 0.25) !important; }
+  [class~="border-\[\#059669\]\/30"] { border-color: rgba(5, 150, 105, 0.3) !important; }
   [class~="border-\[\#14B8A6\]\/30"] { border-color: rgba(255, 183, 50, 0.3) !important; }
   [class~="border-\[\#14B8A6\]\/50"] { border-color: rgba(255, 183, 50, 0.5) !important; }
   [class~="border-\[\#1E293B\]\/70"] { border-color: rgba(38, 45, 63, 0.7) !important; }
   [class~="border-\[\#1E293B\]\/80"] { border-color: rgba(38, 45, 63, 0.8) !important; }
   [class~="border-\[\#262626\]\/60"] { border-color: rgba(38, 45, 63, 0.6) !important; }
   [class~="border-\[\#262626\]\/70"] { border-color: rgba(38, 45, 63, 0.7) !important; }
-  [class~="border-\[\#3FE397\]\/20"] { border-color: rgba(16, 185, 129, 0.2) !important; }
-  [class~="border-\[\#3FE397\]\/25"] { border-color: rgba(16, 185, 129, 0.25) !important; }
-  [class~="border-\[\#3FE397\]\/30"] { border-color: rgba(16, 185, 129, 0.3) !important; }
-  [class~="border-\[\#3FE397\]\/35"] { border-color: rgba(16, 185, 129, 0.35) !important; }
-  [class~="border-\[\#3FE397\]\/40"] { border-color: rgba(16, 185, 129, 0.4) !important; }
-  [class~="border-\[\#3FE397\]\/50"] { border-color: rgba(16, 185, 129, 0.5) !important; }
-  [class~="border-\[\#3FE397\]\/60"] { border-color: rgba(16, 185, 129, 0.6) !important; }
-  [class~="border-\[\#3FE397\]\/70"] { border-color: rgba(16, 185, 129, 0.7) !important; }
+  [class~="border-\[\#059669\]\/20"] { border-color: rgba(5, 150, 105, 0.2) !important; }
+  [class~="border-\[\#059669\]\/25"] { border-color: rgba(5, 150, 105, 0.25) !important; }
+  [class~="border-\[\#059669\]\/30"] { border-color: rgba(5, 150, 105, 0.3) !important; }
+  [class~="border-\[\#059669\]\/35"] { border-color: rgba(5, 150, 105, 0.35) !important; }
+  [class~="border-\[\#059669\]\/40"] { border-color: rgba(5, 150, 105, 0.4) !important; }
+  [class~="border-\[\#059669\]\/50"] { border-color: rgba(5, 150, 105, 0.5) !important; }
+  [class~="border-\[\#059669\]\/60"] { border-color: rgba(5, 150, 105, 0.6) !important; }
+  [class~="border-\[\#059669\]\/70"] { border-color: rgba(5, 150, 105, 0.7) !important; }
   [class~="border-\[\#EF4444\]\/30"] { border-color: rgba(255, 107, 107, 0.3) !important; }
   [class~="border-\[\#EF4444\]\/40"] { border-color: rgba(255, 107, 107, 0.4) !important; }
   [class~="border-\[\#F0B90B\]\/20"] { border-color: rgba(255, 183, 50, 0.2) !important; }
@@ -1272,13 +1272,13 @@ div.black-theme-card {
   [class~="from-\[\#14B8A6\]\/15"] { --tw-gradient-from: rgba(255, 183, 50, 0.15) !important; }
   [class~="from-\[\#FF3B3B\]\/50"] { --tw-gradient-from: rgba(255, 107, 107, 0.5) !important; }
   [class~="from-\[\#FFB732\]\/15"] { --tw-gradient-from: rgba(255, 183, 50, 0.15) !important; }
-  [class~="text-\[\#3FE397\]\/80"] { color: rgba(16, 185, 129, 0.8) !important; }
+  [class~="text-\[\#059669\]\/80"] { color: rgba(5, 150, 105, 0.8) !important; }
   [class~="text-\[\#9B8F79\]\/60"] { color: rgba(178, 183, 199, 0.6) !important; }
   [class~="text-\[\#E2E2EA\]\/80"] { color: rgba(244, 245, 247, 0.8) !important; }
   [class~="text-\[\#E2E2EA\]\/90"] { color: rgba(244, 245, 247, 0.9) !important; }
   [class~="text-\[\#F0B90B\]\/80"] { color: rgba(255, 183, 50, 0.8) !important; }
   [class~="text-\[\#F5C242\]\/80"] { color: rgba(255, 183, 50, 0.8) !important; }
-  [class~="to-\[\#3FE397\]\/50"] { --tw-gradient-to: rgba(16, 185, 129, 0.5) !important; }
+  [class~="to-\[\#059669\]\/50"] { --tw-gradient-to: rgba(5, 150, 105, 0.5) !important; }
   [class~="to-\[\#F5C242\]\/10"] { --tw-gradient-to: rgba(255, 183, 50, 0.1) !important; }
   [class~="to-\[\#FFB732\]\/15"] { --tw-gradient-to: rgba(255, 183, 50, 0.15) !important; }
   [class~="via-\[\#F0B90B\]\/50"] { --tw-gradient-via: rgba(255, 183, 50, 0.5) !important; }

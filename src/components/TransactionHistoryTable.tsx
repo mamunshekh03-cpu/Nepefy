@@ -246,7 +246,7 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
             const amountColor = isNegativeState
               ? 'text-[#ff3b3b]'
               : item.amount > 0
-              ? 'text-[#10b981]'
+              ? 'text-[#059669]'
               : item.amount < 0
               ? 'text-[#ff3b3b]'
               : 'text-[#f4f5f7]';
@@ -277,7 +277,7 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
                         : isPending
                         ? 'bg-[#ffb732]/12 text-[#ffb732]'
                         : isInflow
-                        ? 'bg-[#10b981]/12 text-[#10b981]'
+                        ? 'bg-[#059669]/12 text-[#059669]'
                         : item.amount < 0
                         ? 'bg-[#ff3b3b]/12 text-[#ff3b3b]'
                         : 'bg-[#030304] text-[#f4f5f7]'
@@ -297,7 +297,7 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
                       <span
                         className={
                           status === 'SUCCESS'
-                            ? 'text-[#10b981] font-medium'
+                            ? 'text-[#059669] font-medium'
                             : isPending
                             ? 'text-[#ffb732] font-medium'
                             : 'text-[#ff3b3b] font-medium'
@@ -354,7 +354,7 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
 
                 const statusColor =
                   status === 'SUCCESS'
-                    ? 'text-[#10b981]'
+                    ? 'text-[#059669]'
                     : isPending
                     ? 'text-[#ffb732]'
                     : 'text-[#ff3b3b]';
@@ -371,7 +371,7 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
                 const amountColor = isNegativeState
                   ? 'text-[#ff3b3b]'
                   : item.amount > 0
-                  ? 'text-[#10b981]'
+                  ? 'text-[#059669]'
                   : item.amount < 0
                   ? 'text-[#ff3b3b]'
                   : 'text-[#f4f5f7]';
@@ -379,7 +379,7 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
                 const eventColor = isNegativeState
                   ? 'text-[#ff3b3b]'
                   : item.amount > 0
-                  ? 'text-[#10b981]'
+                  ? 'text-[#059669]'
                   : item.amount < 0
                   ? 'text-[#ff3b3b]'
                   : 'text-[#f4f5f7]';

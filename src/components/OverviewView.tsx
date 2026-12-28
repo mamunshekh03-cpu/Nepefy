@@ -174,7 +174,7 @@ function MiniSparkline({
   if (!chart) {
     return <span className="inline-block h-[22px] w-[56px] shrink-0" aria-hidden="true" />;
   }
-  const stroke = isUp ? '#10b981' : '#ff6b6b';
+  const stroke = isUp ? '#059669' : '#ff6b6b';
   return (
     <svg
       viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`}
@@ -749,7 +749,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         amount: stakingTotal,
         barClass: 'bg-[#f4f5f7]',
       },
-      { key: 'other', label: 'Escrow & Claimable', amount: Math.max(0, user.locked_balance + bonusBalance + user.claimable_balance + presalePrincipal + openPositionEquity), barClass: 'bg-[#10b981]' },
+      { key: 'other', label: 'Escrow & Claimable', amount: Math.max(0, user.locked_balance + bonusBalance + user.claimable_balance + presalePrincipal + openPositionEquity), barClass: 'bg-[#059669]' },
     ];
     const sum = items.reduce((s, it) => s + it.amount, 0);
     return items.map((it) => ({
@@ -810,7 +810,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     return { line, area, lastY: coords[coords.length - 1].y };
   }, [chartSeries]);
 
-  const portfolioTrendColor = chartSeries.periodDelta >= 0 ? '#10b981' : '#ff6b6b';
+  const portfolioTrendColor = chartSeries.periodDelta >= 0 ? '#059669' : '#ff6b6b';
 
   const maskBalance = (text: string) => (hideBalance ? '••••••' : text);
   const spotValue = portfolioValue + escrowedLimitSellValue;
@@ -884,7 +884,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div
               className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 border font-label text-[11px] font-semibold tabular-nums whitespace-nowrap ${
                 todayPnl >= 0
-                  ? 'bg-[#10b981]/15 text-[#10b981] border-[#10b981]/25'
+                  ? 'bg-[#059669]/15 text-[#059669] border-[#059669]/25'
                   : 'bg-[#ff6b6b]/15 text-[#ff6b6b] border-[#ff6b6b]/25'
               }`}
             >
@@ -952,7 +952,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 {!hideBalance && (
                   <strong
                     className={
-                      chartSeries.periodDelta >= 0 ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                      chartSeries.periodDelta >= 0 ? 'text-[#059669]' : 'text-[#ff6b6b]'
                     }
                   >
                     {chartSeries.periodDelta >= 0 ? '+' : ''}
@@ -1012,7 +1012,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     it.key === 'main'
                       ? 'bg-[#ffb732]'
                       : it.key === 'spot'
-                        ? 'bg-[#10b981]'
+                        ? 'bg-[#059669]'
                         : it.key === 'profit'
                           ? 'bg-[#e59e1b]'
                           : 'bg-[#b2b7c7]'
@@ -1030,7 +1030,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         it.key === 'main'
                           ? 'bg-[#ffb732]'
                           : it.key === 'spot'
-                            ? 'bg-[#10b981]'
+                            ? 'bg-[#059669]'
                             : it.key === 'profit'
                               ? 'bg-[#e59e1b]'
                               : 'bg-[#b2b7c7]'
@@ -1105,7 +1105,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <span
                   className={`w-8 h-8 rounded-full flex items-center justify-center ${
                     item.tone === 'green'
-                      ? 'bg-[#10b981]/15 text-[#10b981]'
+                      ? 'bg-[#059669]/15 text-[#059669]'
                       : item.tone === 'gold'
                         ? 'bg-[#ffb732]/15 text-[#ffb732]'
                         : 'bg-[#171b26] text-[#b2b7c7]'
@@ -1317,7 +1317,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         </span>
                         <span
                           className={`text-[11px] font-semibold tabular-nums whitespace-nowrap ${
-                            isUp ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                            isUp ? 'text-[#059669]' : 'text-[#ff6b6b]'
                           }`}
                         >
                           {isUp ? '+' : ''}
@@ -1336,11 +1336,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     isUp={isUp}
                   />
                   <div className="flex flex-col items-end shrink-0">
-                    <span
-                      className={`font-body text-[13px] font-semibold tabular-nums whitespace-nowrap ${
-                        isUp ? 'text-[#10b981]' : 'text-[#ff6b6b]'
-                      }`}
-                    >
+                    <span className="font-body text-[13px] text-[#f4f5f7] font-semibold tabular-nums whitespace-nowrap">
                       ${formatUsd(m.current_price, pDec)}
                     </span>
                     <span className="text-[11px] text-[#b2b7c7] tabular-nums whitespace-nowrap">
@@ -1382,7 +1378,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <h1 className="text-[24px] leading-[32px] font-bold tracking-tight text-slate-50">Portfolio Overview</h1>
               <span
                 className={`inline-flex items-center gap-1 rounded-full border border-[#16181f] bg-[#0a0b0e] px-2.5 py-0.5 text-[11px] leading-[14px] font-medium ${
-                  isVerified ? 'text-[#10b981]' : 'text-[#ffb732]'
+                  isVerified ? 'text-[#059669]' : 'text-[#ffb732]'
                 }`}
               >
                 <ShieldCheck className="h-3 w-3 shrink-0" />
@@ -1403,7 +1399,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 className="inline-flex items-center gap-1 rounded-full border border-[#16181f] bg-[#0a0b0e] px-2.5 py-0.5 text-[11px] leading-[14px] font-medium text-slate-400 transition-colors hover:text-slate-50"
               >
                 <span className="font-mono-tabular">UID {accountId}</span>
-                {copiedId ? <Check className="h-3 w-3 text-[#10b981]" /> : <Copy className="h-3 w-3" />}
+                {copiedId ? <Check className="h-3 w-3 text-[#059669]" /> : <Copy className="h-3 w-3" />}
               </button>
             </div>
             <p className="mt-0.5 text-[12px] leading-[16px] text-slate-400">
@@ -1413,7 +1409,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <div className="hidden items-center gap-2 text-[11px] leading-[14px] font-medium text-slate-400 xl:inline-flex">
-              <span className="h-2 w-2 rounded-full bg-[#10b981]" />
+              <span className="h-2 w-2 rounded-full bg-[#059669]" />
               Mainnet Operational
               <span className="text-[#0a0b0e]">•</span>
               <span className="font-mono-tabular text-slate-50">UTC {utcClock}</span>
@@ -1422,7 +1418,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </section>
 
         {claimMessage && (
-          <div className="flex items-center justify-between rounded-xl border border-[#10b981]/30 bg-[#10b981]/10 px-4 py-3 text-xs text-[#10b981]">
+          <div className="flex items-center justify-between rounded-xl border border-[#059669]/30 bg-[#059669]/10 px-4 py-3 text-xs text-[#059669]">
             <span>{claimMessage}</span>
             <button onClick={() => setClaimMessage(null)} className="font-semibold text-[#f4f5f7] hover:underline">
               Dismiss
@@ -1460,7 +1456,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <div className="text-[11px] leading-[14px] text-slate-400">Daily Profit</div>
                 <div
                   className={`mt-0.5 text-[18px] leading-[24px] font-semibold font-mono-tabular ${
-                    stakingProfitToday >= 0 ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                    stakingProfitToday >= 0 ? 'text-[#059669]' : 'text-[#ff6b6b]'
                   }`}
                 >
                   {hideBalance ? '••••' : formatSignedUsd(stakingProfitToday)}
@@ -1486,7 +1482,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
               <span
                 className={`inline-flex items-center gap-1 text-[11px] leading-[14px] font-semibold font-mono-tabular ${
-                  livePnl >= 0 ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                  livePnl >= 0 ? 'text-[#059669]' : 'text-[#ff6b6b]'
                 }`}
               >
                 {livePnl >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
@@ -1524,11 +1520,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="flex items-center justify-between gap-2 rounded-lg border border-[#16181f] bg-[#0a0b0e] px-3 py-2.5">
                 <div className="min-w-0">
                   <div className="truncate text-[11px] leading-[14px] text-slate-400">Fixed Plan &amp; Profit</div>
-                  <div className="mt-0.5 truncate text-[16px] leading-[22px] font-semibold text-[#10b981] font-mono-tabular">
+                  <div className="mt-0.5 truncate text-[16px] leading-[22px] font-semibold text-[#059669] font-mono-tabular">
                     {maskBalance(`$${formatUsd(activeStakedPrincipal + Number(user.profit_balance || 0))}`)}
                   </div>
                 </div>
-                <span className="shrink-0 text-[11px] leading-[14px] font-semibold text-[#10b981]">
+                <span className="shrink-0 text-[11px] leading-[14px] font-semibold text-[#059669]">
                   {shareOfEquity(activeStakedPrincipal + Number(user.profit_balance || 0)).toFixed(0)}%
                 </span>
               </div>
@@ -1573,7 +1569,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </span>
                 <span>
                   Referral Earned:{' '}
-                  <strong className="font-semibold text-[#10b981]">{hideBalance ? '••••' : `+$${formatUsd(referralEarned)}`}</strong>
+                  <strong className="font-semibold text-[#059669]">{hideBalance ? '••••' : `+$${formatUsd(referralEarned)}`}</strong>
                 </span>
               </div>
             </div>
@@ -1586,7 +1582,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <h2 className="text-[16px] leading-[22px] font-semibold text-slate-50">Portfolio Performance</h2>
                 <div
                   className={`mt-0.5 text-[11px] leading-[14px] font-medium font-mono-tabular ${
-                    chartSeries.periodDelta >= 0 ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                    chartSeries.periodDelta >= 0 ? 'text-[#059669]' : 'text-[#ff6b6b]'
                   }`}
                 >
                   {chartRange} Change:{' '}
@@ -1631,7 +1627,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 const yLow = Math.max(0, chartSeries.minVal - span * 0.08);
                 const yHigh = chartSeries.maxVal + span * 0.1;
                 const yMid = (yLow + yHigh) / 2;
-                const strokeColor = chartSeries.periodDelta >= 0 ? '#10b981' : '#ff6b6b';
+                const strokeColor = chartSeries.periodDelta >= 0 ? '#059669' : '#ff6b6b';
 
                 const coords = pts.map((p, idx) => {
                   const x =
@@ -1776,7 +1772,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <div className="text-[10px] leading-[14px] text-slate-400">Unrealized PnL</div>
                 <div
                   className={`mt-0.5 text-[12px] leading-[16px] font-semibold font-mono-tabular ${
-                    unrealizedPnl >= 0 ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                    unrealizedPnl >= 0 ? 'text-[#059669]' : 'text-[#ff6b6b]'
                   }`}
                 >
                   {hideBalance ? '••••' : formatSignedUsd(unrealizedPnl)}
@@ -1786,7 +1782,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <div className="text-[10px] leading-[14px] text-slate-400">Realized Today</div>
                 <div
                   className={`mt-0.5 text-[12px] leading-[16px] font-semibold font-mono-tabular ${
-                    cleanRealizedTodayPnl >= 0 ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                    cleanRealizedTodayPnl >= 0 ? 'text-[#059669]' : 'text-[#ff6b6b]'
                   }`}
                 >
                   {hideBalance ? '••••' : formatSignedUsd(cleanRealizedTodayPnl)}
@@ -1849,7 +1845,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         </span>
                         <span
                           className={`shrink-0 font-mono-tabular text-[11px] leading-[14px] font-semibold ${
-                            i === 0 ? 'text-[#10b981]' : 'text-[#ffb732]'
+                            i === 0 ? 'text-[#059669]' : 'text-[#ffb732]'
                           }`}
                         >
                           +{p.annual_roi_pct.toFixed(1)}% APY
@@ -1863,7 +1859,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       </div>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/60">
                         <div
-                          className={`h-full rounded-full ${i === 0 ? 'bg-[#10b981]' : 'bg-[#ffb732]'}`}
+                          className={`h-full rounded-full ${i === 0 ? 'bg-[#059669]' : 'bg-[#ffb732]'}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -1961,16 +1957,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               </div>
                             </div>
                           </td>
-                          <td
-                            className={`whitespace-nowrap px-3 py-2.5 text-right text-[12px] leading-[16px] font-semibold ${
-                              up ? 'text-[#10b981]' : 'text-[#ff6b6b]'
-                            }`}
-                          >
+                          <td className="whitespace-nowrap px-3 py-2.5 text-right text-[12px] leading-[16px] font-semibold text-slate-50">
                             ${formatUsd(m.current_price, pDec)}
                           </td>
                           <td
                             className={`whitespace-nowrap px-3 py-2.5 text-right text-[12px] leading-[16px] font-semibold ${
-                              up ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                              up ? 'text-[#059669]' : 'text-[#ff6b6b]'
                             }`}
                           >
                             {up ? '+' : ''}
@@ -2060,7 +2052,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                                     <span>{h.asset}</span>
                                     <span
                                       className={`text-xs font-semibold font-mono-tabular ${
-                                        changePct >= 0 ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                                        changePct >= 0 ? 'text-[#059669]' : 'text-[#ff6b6b]'
                                       }`}
                                     >
                                       {changePct >= 0 ? '+' : ''}
@@ -2075,15 +2067,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               {hideBalance ? '••••' : h.quantity.toFixed(getQtyDecimals(mark))}
                             </td>
                             <td className="whitespace-nowrap px-3 py-3 text-right">
-                              <div
-                                className={`font-semibold ${
-                                  market
-                                    ? changePct >= 0
-                                      ? 'text-[#10b981]'
-                                      : 'text-[#ff6b6b]'
-                                    : 'text-[#f4f5f7]'
-                                }`}
-                              >
+                              <div className="font-semibold text-[#f4f5f7]">
                                 ${formatUsd(mark, getPriceDecimals(mark))}
                               </div>
                               <div className="text-xs text-[#a1a5b4]">
@@ -2092,7 +2076,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             </td>
                             <td className="whitespace-nowrap px-3 py-3 text-right">
                               <div className="font-bold text-[#f4f5f7]">{maskBalance(`$${formatUsd(val)}`)}</div>
-                              <div className={`text-xs font-semibold ${pnlUsd >= 0 ? 'text-[#10b981]' : 'text-[#ff6b6b]'}`}>
+                              <div className={`text-xs font-semibold ${pnlUsd >= 0 ? 'text-[#059669]' : 'text-[#ff6b6b]'}`}>
                                 {hideBalance
                                   ? '••••'
                                   : `${formatSignedUsd(pnlUsd)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`}
@@ -2145,7 +2129,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       </div>
                       <div className="flex justify-between gap-2 text-[12px] leading-[16px] text-slate-400">
                         <span>Profit Paid</span>
-                        <span className="whitespace-nowrap font-mono-tabular text-[#10b981]">
+                        <span className="whitespace-nowrap font-mono-tabular text-[#059669]">
                           {hideBalance ? '••••' : `+$${formatUsd(p.total_profit_paid || 0)}`}
                         </span>
                       </div>
@@ -2214,14 +2198,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         <div className="shrink-0 text-right">
                           <div
                             className={`text-[13px] leading-[18px] font-semibold font-mono-tabular ${
-                              amt >= 0 ? 'text-[#10b981]' : 'text-[#ff6b6b]'
+                              amt >= 0 ? 'text-[#059669]' : 'text-[#ff6b6b]'
                             }`}
                           >
                             {hideBalance ? '••••' : `${amt >= 0 ? '+' : '-'}$${formatUsd(Math.abs(amt))}`}
                           </div>
                           <span
                             className={`text-[10px] leading-[14px] font-semibold ${
-                              pending ? 'text-[#ffb732]' : 'text-[#10b981]'
+                              pending ? 'text-[#ffb732]' : 'text-[#059669]'
                             }`}
                           >
                             {pending ? 'Pending' : 'Completed'}

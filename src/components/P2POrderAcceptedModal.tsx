@@ -61,8 +61,8 @@ export const P2POrderAcceptedModal: React.FC<P2POrderAcceptedModalProps> = ({
 
         {/* Header */}
         <div className="flex flex-col items-center text-center gap-3">
-          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-[#10b981]/15 ring-8 ring-[#10b981]/5">
-            <div className="w-11 h-11 rounded-full bg-[#10b981] flex items-center justify-center">
+          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-[#059669]/15 ring-8 ring-[#059669]/5">
+            <div className="w-11 h-11 rounded-full bg-[#059669] flex items-center justify-center">
               <Check className="w-6 h-6 text-black" strokeWidth={3} />
             </div>
           </div>
@@ -87,7 +87,7 @@ export const P2POrderAcceptedModal: React.FC<P2POrderAcceptedModalProps> = ({
             >
               <span>#{order.id}</span>
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                <Check className="w-3.5 h-3.5 text-[#059669]" />
               ) : (
                 <Copy className="w-3.5 h-3.5 text-[#a1a5b4]" />
               )}
@@ -106,7 +106,7 @@ export const P2POrderAcceptedModal: React.FC<P2POrderAcceptedModalProps> = ({
 
           <div className="flex items-center justify-between gap-2">
             <span className="text-[#a1a5b4]">Crypto in Escrow</span>
-            <span className="text-sm font-bold text-[#10b981] font-mono-tabular">
+            <span className="text-sm font-bold text-[#059669] font-mono-tabular">
               {formatUsd(order.amount_vusd)} USDT
             </span>
           </div>
@@ -134,7 +134,7 @@ export const P2POrderAcceptedModal: React.FC<P2POrderAcceptedModalProps> = ({
 
         {/* Escrow security notice */}
         <div className="flex items-start gap-2.5 bg-[#030304] border border-[#16181f] rounded-lg p-3">
-          <ShieldCheck className="w-[18px] h-[18px] text-[#10b981] shrink-0 mt-0.5" />
+          <ShieldCheck className="w-[18px] h-[18px] text-[#059669] shrink-0 mt-0.5" />
           <p className="text-[11px] leading-relaxed text-[#f4f5f7]">
             {formatUsd(order.amount_vusd)} USDT is safely locked in escrow. Do not release crypto until you
             confirm receipt of {formatFiatAmount(order.fiat_total, cur)} {cur} in your {order.payment_method}{' '}
