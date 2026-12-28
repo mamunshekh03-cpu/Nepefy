@@ -987,18 +987,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
               </div>
             )}
 
-            <div className="flex items-center justify-between gap-2">
-              <h1 className="font-display text-[20px] leading-[26px] font-bold text-[#f4f5f7]">My Assets</h1>
-              <button
-                type="button"
-                onClick={() => onNavigateTab?.('history')}
-                aria-label="Asset Analytics"
-                className="flex h-10 w-10 items-center justify-center rounded-full text-[#a1a5b4] hover:text-[#ffb732] transition-colors"
-              >
-                <span className="material-symbols-outlined text-[20px]"></span>
-              </button>
-            </div>
-
             {/* Total Asset Overview Card — Stitch My Assets */}
             {(() => {
               const profitVal = Number(user.profit_balance || 0);
@@ -1627,7 +1615,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         required
                         value={depAmount}
                         onChange={(e) => setDepAmount(e.target.value)}
-                        placeholder="0.00 USDT"
+                        placeholder="0.00"
                         className="w-full h-11 bg-[#171b26] text-[#f4f5f7] placeholder:text-[#8a91a4] rounded-xl px-3.5 pr-14 text-[14px] font-semibold border border-white/15 focus:outline-none focus:border-[#ffb732] transition-all"
                       />
                       <span className="absolute right-3.5 text-[11px] leading-[14px] text-[#b2b7c7] font-semibold">
@@ -2364,7 +2352,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-surface-high px-3 py-2.5 transition-colors focus-within:border-primary/80">
-                    <div className="flex min-w-0 flex-1 items-baseline pr-2">
+                    <div className="flex min-w-0 flex-1 items-baseline gap-1 pr-2">
+                      <span className="shrink-0 text-[36px] leading-[44px] font-bold tracking-[-0.02em] text-on-surface">
+                        $
+                      </span>
                       <input
                         type="text"
                         min="0.01"
@@ -2378,12 +2369,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       />
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                      <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-surface-highest px-2.5 py-1.5 text-on-surface">
-                        <span className="material-symbols-outlined text-[16px] text-secondary">
-                          monetization_on
-                        </span>
-                        <span className="text-[16px] leading-[22px] font-semibold">$</span>
-                      </div>
                       <button
                         type="button"
                         onClick={() => setSendAmount(String(maxSendable))}

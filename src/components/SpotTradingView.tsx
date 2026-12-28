@@ -8,17 +8,11 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Crosshair,
   Minus,
   Plus,
-  RotateCcw,
-  Ruler,
   Search,
   Share2,
   Star,
-  TrendingUp,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd, getPriceDecimals, getQtyDecimals } from '../lib/api';
 import { positionLiquidationPrice } from '../lib/positionMath';
@@ -2706,97 +2700,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   )}
                 </div>
 
-                {/* Chart Body with Left Drawing Tool Rail */}
+                {/* Chart Body */}
                 {chartViewTab === 'CHART' && (
                   <div className="flex-1 flex min-h-[395px] max-lg:min-h-0">
-                    {/* Left Drawing Toolbar */}
-                    <div className="hidden sm:flex w-10 border-r border-[#16181f] bg-[#000000] py-2.5 flex-col items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        title="Crosshair"
-                        onClick={() => {
-                          setActiveTool('CROSSHAIR');
-                          setDraftPoint(null);
-                        }}
-                        className={`p-1.5 rounded-md transition-colors ${
-                          activeTool === 'CROSSHAIR' ? 'bg-[#ffb732]/15 text-[#ffb732]' : 'text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304]'
-                        }`}
-                      >
-                        <Crosshair className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        title="Trendline (click 2 points)"
-                        onClick={() => {
-                          setActiveTool('TREND');
-                          setDraftPoint(null);
-                        }}
-                        className={`p-1.5 rounded-md transition-colors ${
-                          activeTool === 'TREND' ? 'bg-[#ffb732]/15 text-[#ffb732]' : 'text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304]'
-                        }`}
-                      >
-                        <TrendingUp className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        title="Horizontal Support / Resistance Line"
-                        onClick={() => {
-                          setActiveTool('HLINE');
-                          setDraftPoint(null);
-                        }}
-                        className={`p-1.5 rounded-md transition-colors ${
-                          activeTool === 'HLINE' ? 'bg-[#ffb732]/15 text-[#ffb732]' : 'text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304]'
-                        }`}
-                      >
-                        <Minus className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        title="Price Range Measure (click 2 points)"
-                        onClick={() => {
-                          setActiveTool('MEASURE');
-                          setDraftPoint(null);
-                        }}
-                        className={`p-1.5 rounded-md transition-colors ${
-                          activeTool === 'MEASURE' ? 'bg-[#ffb732]/15 text-[#ffb732]' : 'text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304]'
-                        }`}
-                      >
-                        <Ruler className="w-4 h-4" />
-                      </button>
-                      <div className="w-5 h-px bg-[#030304] my-1" />
-                      <button
-                        type="button"
-                        title="Zoom In"
-                        onClick={() => setZoomBars((z) => Math.max(14, z - 6))}
-                        className="p-1.5 rounded-md text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304]"
-                      >
-                        <ZoomIn className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        title="Zoom Out"
-                        onClick={() => setZoomBars((z) => Math.min(100, z + 6))}
-                        className="p-1.5 rounded-md text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304]"
-                      >
-                        <ZoomOut className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        title="Reset View & Clear Drawings"
-                        onClick={() => {
-                          setZoomBars(48);
-                          setPanOffset(0);
-                          setTrendLines([]);
-                          setHLines([]);
-                          setDraftPoint(null);
-                          setMeasureRange(null);
-                        }}
-                        className="p-1.5 rounded-md text-[#a1a5b4] hover:text-[#f4f5f7] hover:bg-[#030304]"
-                      >
-                        <RotateCcw className="w-4 h-4" />
-                      </button>
-                    </div>
-
                     {/* Interactive Candlestick + Indicator SVG Canvas */}
                     <div className="flex-1 px-2.5 pt-2 pb-2 max-lg:px-0 max-lg:pt-0 max-lg:pb-0 flex flex-col gap-1.5 relative min-w-0 bg-[#000000] max-lg:bg-transparent">
                       <div ref={chartCanvasWrapRef} className="flex-1 min-h-[270px] sm:min-h-[430px] lg:min-h-[470px] max-lg:flex-none max-lg:min-h-[220px] max-lg:h-[220px] relative">
