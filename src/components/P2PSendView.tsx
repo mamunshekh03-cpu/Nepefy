@@ -1633,7 +1633,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
       </header>
 
       {activeSection === 'MARKET' ? (
-        <div className="lg:hidden bg-surface px-4 pt-2 text-on-surface space-y-3">
+        <div className="lg:hidden bg-[#0a0c10] px-1 pt-2 text-on-surface space-y-3">
           {/* Buy/Sell pill + quick actions */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1 rounded-full border border-outline-variant/60 bg-surface-container-low p-1">
@@ -2560,7 +2560,7 @@ export const P2PSendView: React.FC<P2PSendViewProps> = ({
           </section>
 
           {/* Merchant offer cards (< 1024px) */}
-          <div className="lg:hidden flex flex-col gap-3 px-4 pb-6">
+          <div className="lg:hidden flex flex-col gap-3 px-1 pb-6">
             {loading ? (
               <div className="rounded-xl bg-surface-container p-8 text-center text-sm text-on-surface-variant">
                 Loading live P2P marketplace offers...

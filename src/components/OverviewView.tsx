@@ -862,7 +862,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* MOBILE RESPONSIVE PORTFOLIO HOME (< 1024px) — Stitch Screen 20 "Portfolio" */}
       <div className="mobile-home-amber lg:hidden flex flex-col w-full gap-3 pb-2">
         {/* Total Portfolio Overview Card */}
-        <section className="rounded-xl bg-[#303646] p-3.5 border border-[#56617c] flex flex-col gap-2.5">
+        <section className="rounded-xl bg-[#11141c] p-3.5 border border-[#262d3f] flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <span className="font-label text-[11px] text-[#b2b7c7] uppercase tracking-wider">
@@ -909,7 +909,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <span>
                   ≈ {formatFiatAmount(totalEquityLocal, countryShortCode)} {countryShortCode}
                 </span>
-                <span className="text-[#56617c]">•</span>
+                <span className="text-[#262d3f]">•</span>
                 <span className="text-[#ffb732] font-semibold">
                   {btcEquivalent.toFixed(4)} BTC
                 </span>
@@ -918,12 +918,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
 
           {/* Real Portfolio Performance Chart */}
-          <div className="flex flex-col gap-1.5">
-            <div className="relative w-full h-16 rounded-lg bg-[#262b38]/60 border border-[#56617c]/50 overflow-hidden px-1 pt-1.5">
+          <div className="flex flex-col gap-2">
+            <div className="relative w-full h-[76px] rounded-lg bg-[#0a0c10]/75 border border-[#262d3f]/70 overflow-hidden px-1 pt-1">
               <svg
                 className="w-full h-full overflow-visible"
                 viewBox="0 0 320 72"
-                preserveAspectRatio="none"
+                preserveAspectRatio="xMidYMid meet"
                 aria-label="Portfolio performance chart"
               >
                 <defs>
@@ -958,7 +958,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   </strong>
                 )}
               </span>
-              <div className="flex items-center gap-0.5 bg-[#262b38] p-0.5 rounded-lg border border-[#56617c]/60">
+              <div className="flex items-center gap-0.5 bg-[#0a0c10] p-0.5 rounded-lg border border-[#262d3f]/80">
                 {(['24H', '7D', '30D'] as EquityRange[]).map((tf) => {
                   const active = chartRange === tf;
                   return (
@@ -966,9 +966,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       key={`mob-tf-${tf}`}
                       type="button"
                       onClick={() => setChartRange(tf)}
-                      className={`px-2 py-0.5 rounded-md font-label text-[11px] transition-colors ${
+                      className={`px-2.5 py-1 rounded-md font-label text-[11px] transition-colors ${
                         active
-                          ? 'bg-[#ffb732] text-[#1b1f2a] font-semibold'
+                          ? 'bg-[#ffb732] text-[#14161c] font-semibold'
                           : 'text-[#b2b7c7] hover:text-[#f4f5f7] font-medium'
                       }`}
                     >
@@ -981,14 +981,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
 
           {/* Available vs Locked / Staked */}
-          <div className="grid grid-cols-2 gap-2.5 rounded-lg bg-[#262b38]/70 px-2.5 py-1.5 border border-[#56617c]/60">
+          <div className="grid grid-cols-2 gap-2.5 rounded-lg bg-[#0a0c10]/70 px-2.5 py-1.5 border border-[#262d3f]/60">
             <div className="flex flex-col">
               <span className="font-label text-[11px] text-[#b2b7c7]">Available Balance</span>
               <span className="font-body text-[13px] text-[#ffb732] font-semibold tabular-nums">
                 {hideBalance ? '••••' : `$${formatUsd(user.main_balance)}`}
               </span>
             </div>
-            <div className="flex flex-col border-l border-[#56617c]/60 pl-2.5">
+            <div className="flex flex-col border-l border-[#262d3f]/60 pl-2.5">
               <span className="font-label text-[11px] text-[#b2b7c7]">Locked / Staked</span>
               <span className="font-body text-[13px] text-[#f4f5f7] font-semibold tabular-nums">
                 {hideBalance
@@ -1000,7 +1000,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           {/* Allocation Segmented Bar */}
           <div className="flex flex-col gap-1.5">
-            <div className="w-full h-1.5 rounded-full bg-[#262b38] overflow-hidden flex gap-0.5">
+            <div className="w-full h-1.5 rounded-full bg-[#0a0c10] overflow-hidden flex gap-0.5">
               {allocationItems.map((it, idx) => (
                 <div
                   key={it.key}
@@ -1045,11 +1045,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
 
           {/* Quick Actions: Deposit / Send / P2P */}
-          <div className="grid grid-cols-3 gap-2 pt-0.5">
+          <div className="grid grid-cols-3 gap-2 pt-1">
             <button
               type="button"
               onClick={() => onNavigate('funding', 'DEPOSIT')}
-              className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#ffb732] text-[#1b1f2a] font-semibold transition-transform active:scale-95"
+              className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-[#ffb732] text-[#14161c] font-semibold transition-transform active:scale-95"
             >
               <span className="material-symbols-outlined text-[17px] leading-none">arrow_downward</span>
               <span className="font-label text-[12px] font-semibold">Deposit</span>
@@ -1057,7 +1057,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('funding', 'SEND')}
-              className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#394052] hover:bg-[#4b546b] text-[#f4f5f7] border border-[#56617c] transition-transform active:scale-95"
+              className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-[#171b26] hover:bg-[#1e2433] text-[#f4f5f7] border border-[#262d3f] transition-transform active:scale-95"
             >
               <span className="material-symbols-outlined text-[17px] text-[#ffb732] leading-none">send</span>
               <span className="font-label text-[12px] font-medium">Send</span>
@@ -1065,7 +1065,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('p2p')}
-              className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#394052] hover:bg-[#4b546b] text-[#f4f5f7] border border-[#56617c] transition-transform active:scale-95"
+              className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-[#171b26] hover:bg-[#1e2433] text-[#f4f5f7] border border-[#262d3f] transition-transform active:scale-95"
             >
               <span className="material-symbols-outlined text-[17px] text-[#ffb732] leading-none">currency_exchange</span>
               <span className="font-label text-[12px] font-medium">P2P</span>
@@ -1074,7 +1074,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </section>
 
         {/* Quick Access Main Features (3x2 grid — Stitch Screen 20) */}
-        <section className="rounded-xl bg-[#303646] p-3 border border-[#56617c] flex flex-col gap-2">
+        <section className="rounded-xl bg-[#11141c] p-3 border border-[#262d3f] flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-[13px] text-[#f4f5f7] font-semibold">Quick Access</h2>
             <button
@@ -1098,7 +1098,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 key={item.label}
                 type="button"
                 onClick={() => onNavigate(item.tab)}
-                className="flex flex-col items-center gap-1 py-2 px-1.5 rounded-lg bg-[#262b38]/80 hover:bg-[#394052] border border-[#56617c]/60 hover:border-[#ffb732]/40 transition-all active:scale-95"
+                className="flex flex-col items-center gap-1 py-2 px-1.5 rounded-lg bg-[#0a0c10]/80 hover:bg-[#171b26] border border-[#262d3f]/60 hover:border-[#ffb732]/40 transition-all active:scale-95"
               >
                 <span
                   className={`w-8 h-8 rounded-full flex items-center justify-center ${
@@ -1106,7 +1106,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       ? 'bg-[#10b981]/15 text-[#10b981]'
                       : item.tone === 'gold'
                         ? 'bg-[#ffb732]/15 text-[#ffb732]'
-                        : 'bg-[#394052] text-[#b2b7c7]'
+                        : 'bg-[#171b26] text-[#b2b7c7]'
                   }`}
                 >
                   <span className="material-symbols-outlined text-[18px] leading-none">
@@ -1124,7 +1124,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         {/* Feature Slider Banner */}
         <section
           aria-label="Nepefy feature highlights"
-          className="relative overflow-hidden rounded-xl bg-[#303646] border border-[#56617c]"
+          className="relative overflow-hidden rounded-xl bg-[#11141c] border border-[#262d3f]"
         >
           <div
             className="relative overflow-hidden"
@@ -1176,7 +1176,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       </span>
                     </span>
                   </span>
-                  <span className="relative z-10 block h-[82px] w-[98px] shrink-0 overflow-hidden rounded-xl border border-[#7c622e]/60 bg-[#394052] min-[380px]:w-[110px]">
+                  <span className="relative z-10 block h-[82px] w-[98px] shrink-0 overflow-hidden rounded-xl border border-[#7c622e]/60 bg-[#171b26] min-[380px]:w-[110px]">
                     <img
                       src={banner.image}
                       alt=""
@@ -1187,7 +1187,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       className="absolute inset-0 h-full w-full scale-105 object-cover"
                       style={{ objectPosition: banner.imagePosition || 'center' }}
                     />
-                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#262b38]/85 via-[#262b38]/10 to-[#ffb732]/15" />
+                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#0a0c10]/85 via-[#0a0c10]/10 to-[#ffb732]/15" />
                     <span className="absolute bottom-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-lg border border-[#7c622e] bg-[#363022]/90 text-[#ffb732] backdrop-blur-sm">
                       <span className="material-symbols-outlined text-[16px] leading-none">
                         {banner.icon}
@@ -1226,7 +1226,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
         {/* Market Filter Tabs & Search (Stitch Screen 20) */}
         <section className="flex flex-col gap-2">
-          <div className="grid grid-cols-4 gap-1 bg-[#262b38] p-1 rounded-xl border border-[#56617c]">
+          <div className="grid grid-cols-4 gap-1 bg-[#0a0c10] p-1 rounded-xl border border-[#262d3f]">
             {(
               [
                 { key: 'HOT', label: 'Hot' },
@@ -1244,9 +1244,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     setMobileMarketTab(tab.key);
                     if (tab.key === 'ALL') setShowAllMobileMarkets(true);
                   }}
-                  className={`py-1.5 rounded-lg font-label text-[11px] transition-colors whitespace-nowrap ${
+                  className={`py-2 rounded-lg font-label text-[11px] transition-colors whitespace-nowrap ${
                     active
-                      ? 'bg-[#ffb732] text-[#1b1f2a] font-semibold'
+                      ? 'bg-[#ffb732] text-[#14161c] font-semibold'
                       : 'text-[#b2b7c7] hover:text-[#f4f5f7] font-medium'
                   }`}
                 >
@@ -1266,7 +1266,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 value={mobileSearchQuery}
                 onChange={(e) => setMobileSearchQuery(e.target.value)}
                 placeholder="Search coin or token"
-                className="w-full h-9 bg-[#303646] text-[#f4f5f7] placeholder:text-[#8a91a4] rounded-lg pl-8 pr-3 text-[12px] border border-[#56617c] focus:outline-none focus:border-[#ffb732] transition-colors"
+                className="w-full h-9 bg-[#11141c] text-[#f4f5f7] placeholder:text-[#8a91a4] rounded-lg pl-8 pr-3 text-[12px] border border-[#262d3f] focus:outline-none focus:border-[#ffb732] transition-colors"
               />
             </div>
             <button
@@ -1275,7 +1275,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               className={`h-9 px-2.5 rounded-lg border flex items-center gap-1 text-[11px] shrink-0 transition-colors ${
                 mobileHideSmall
                   ? 'bg-[#363022] border-[#7c622e] text-[#ffb732]'
-                  : 'bg-[#303646] border-[#56617c] text-[#b2b7c7] hover:text-[#f4f5f7]'
+                  : 'bg-[#11141c] border-[#262d3f] text-[#b2b7c7] hover:text-[#f4f5f7]'
               }`}
             >
               <span className="material-symbols-outlined text-[15px]">
@@ -1287,7 +1287,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </section>
 
         {/* Market List (divided Stitch card) */}
-        <section className="rounded-xl bg-[#303646] border border-[#56617c] divide-y divide-[#56617c]/60 overflow-hidden">
+        <section className="rounded-xl bg-[#11141c] border border-[#262d3f] divide-y divide-[#262d3f]/60 overflow-hidden">
           {mobileMarkets.length === 0 ? (
             <div className="px-4 py-6 text-center text-[12px] leading-[16px] text-[#b2b7c7]">
               No coins match your filter.
@@ -1301,12 +1301,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   key={`mob-mkt-${m.symbol}`}
                   type="button"
                   onClick={() => onNavigate('spot', m.symbol)}
-                  className="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left transition-colors hover:bg-[#394052] active:bg-[#394052]"
+                  className="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left transition-colors hover:bg-[#171b26] active:bg-[#171b26]"
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <CryptoIcon
                       symbol={m.base_asset}
-                      className="h-8 w-8 shrink-0 rounded-full bg-[#394052]"
+                      className="h-8 w-8 shrink-0 rounded-full bg-[#171b26]"
                     />
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-center gap-1.5">

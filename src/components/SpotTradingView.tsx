@@ -1355,9 +1355,9 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
       {/* MOBILE SPOT TRADING (BINANCE STYLE, < 1024px) */}
       {pair && (
-        <div className="lg:hidden flex flex-col w-full gap-2 px-0 pb-4 bg-[#262b38] text-[#f4f5f7] overflow-x-hidden">
+        <div className="lg:hidden flex flex-col w-full gap-2 px-0 pb-4 bg-[#0a0c10] text-[#f4f5f7] overflow-x-hidden">
           {/* 1. Pair Header (pair + star, big price, 24h stats, timeframe/tools) */}
-          <section className="bg-[#303646] border border-[#56617c]/60 rounded-xl px-3 py-2 shadow-sm">
+          <section className="bg-[#11141c] border border-[#262d3f]/60 rounded-xl px-3 py-2 shadow-sm">
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
@@ -1475,8 +1475,8 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
 
           {/* 2. Compact Binance-Style Live Candlestick & MA Chart */}
           {mobileChartExpanded && (
-            <section className="bg-[#303646] border border-[#56617c]/60 rounded-xl p-2 shadow-sm flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-1 px-0.5 border-b border-[#56617c]/50 pb-1">
+            <section className="bg-[#11141c] border border-[#262d3f]/60 rounded-xl p-2 shadow-sm flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-1 px-0.5 border-b border-[#262d3f]/50 pb-1">
                 <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide text-[#a1a5b4]">Indicators</span>
                 <div className="flex min-w-0 items-center gap-1">
                   <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
@@ -2117,7 +2117,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                       type="checkbox"
                       checked={mobileHideOtherPairs}
                       onChange={(e) => setMobileHideOtherPairs(e.target.checked)}
-                      className="w-3.5 h-3.5 rounded bg-surface-container border-[#56617c] text-[#ffb732]"
+                      className="w-3.5 h-3.5 rounded bg-surface-container border-[#262d3f] text-[#ffb732]"
                     />
                     <span className="text-[11px] text-on-surface-variant">Hide Other Pairs</span>
                   </label>
@@ -2239,7 +2239,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                             </div>
 
                             {isPos && ord.admin_override === 'NONE' && (
-                              <div className="flex items-center justify-between border-t border-[#56617c]-variant/20 pt-1.5">
+                              <div className="flex items-center justify-between border-t border-[#262d3f]-variant/20 pt-1.5">
                                 <span className="text-[10px] text-[#b2b7c7]">Liq. Price</span>
                                 <span className="text-[12px] font-semibold text-on-surface tabular-nums font-mono-tabular">
                                   {formatUsd(positionLiquidationPrice(entryP, ord.side), pDec)}
@@ -2330,7 +2330,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                               </div>
                             </div>
 
-                            <div className="flex items-center justify-between border-t border-[#56617c]-variant/20 pt-1.5">
+                            <div className="flex items-center justify-between border-t border-[#262d3f]-variant/20 pt-1.5">
                               <span className="text-[10px] text-[#b2b7c7]">Spot Trading (USDT)</span>
                               <span className="text-[12px] tabular-nums font-mono-tabular">
                                 <span className="font-semibold text-on-surface">${formatUsd(costBasis)}</span>
@@ -5985,14 +5985,14 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                   value={pairSearch}
                   onChange={(e) => setPairSearch(e.target.value)}
                   placeholder="Search Coin Pairs"
-                  className="w-full h-10 pl-9 pr-4 rounded-full bg-surface-high border border-[#56617c]-variant/40 text-on-surface placeholder:text-on-surface-variant text-[14px] leading-[20px] focus:outline-none focus:border-primary-container transition-colors"
+                  className="w-full h-10 pl-9 pr-4 rounded-full bg-surface-high border border-[#262d3f]-variant/40 text-on-surface placeholder:text-on-surface-variant text-[14px] leading-[20px] focus:outline-none focus:border-primary-container transition-colors"
                 />
               </div>
               <button
                 type="button"
                 aria-label="Favorites Filter"
                 onClick={() => setMobileFavoritesOnly((prev) => !prev)}
-                className={`w-10 h-10 shrink-0 rounded-full bg-surface-high border border-[#56617c]-variant/40 flex items-center justify-center active:scale-95 transition-all ${
+                className={`w-10 h-10 shrink-0 rounded-full bg-surface-high border border-[#262d3f]-variant/40 flex items-center justify-center active:scale-95 transition-all ${
                   mobileFavoritesOnly
                     ? 'text-primary-container border-primary-container/60'
                     : 'text-on-surface-variant hover:text-primary-container'
@@ -6019,7 +6019,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
                     className={`h-7 px-3 rounded-full text-[12px] leading-[16px] font-medium whitespace-nowrap border transition-all ${
                       active
                         ? 'bg-surface-high text-primary-container border-primary-container'
-                        : 'bg-surface-low text-on-surface-variant border-[#56617c]-variant/30 hover:text-on-surface'
+                        : 'bg-surface-low text-on-surface-variant border-[#262d3f]-variant/30 hover:text-on-surface'
                     }`}
                   >
                     {pill}
@@ -6029,7 +6029,7 @@ export const SpotTradingView: React.FC<SpotTradingViewProps> = ({
             </div>
 
             {/* 3. Market List Header */}
-            <div className="px-4 py-2 grid grid-cols-12 items-center bg-surface-lowest/60 border-y border-[#56617c]-variant/20">
+            <div className="px-4 py-2 grid grid-cols-12 items-center bg-surface-lowest/60 border-y border-[#262d3f]-variant/20">
               {(
                 [
                   { key: 'vol', label: 'Name / Vol', col: 'col-span-5 justify-start text-left' },

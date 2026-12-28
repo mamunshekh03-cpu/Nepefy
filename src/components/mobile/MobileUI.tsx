@@ -10,16 +10,16 @@ import React from 'react';
  */
 
 export const MColors = {
-  background: '#262b38',
-  surface: '#303646',
-  surfaceCard: '#303646',
-  surfaceElevated: '#394052',
-  surfaceHighest: '#424a5e',
-  surfaceInput: '#394052',
+  background: '#0a0c10',
+  surface: '#11141c',
+  surfaceCard: '#11141c',
+  surfaceElevated: '#171b26',
+  surfaceHighest: '#1e2433',
+  surfaceInput: '#171b26',
   primary: '#ffb732',
   primaryBright: '#e59e1b',
   primaryHover: '#e59e1b',
-  onPrimary: '#1b1f2a',
+  onPrimary: '#14161c',
   secondary: '#3fe397',
   success: '#10b981',
   errorBright: '#ff6b6b',
@@ -27,8 +27,8 @@ export const MColors = {
   textOnSurface: '#f4f5f7',
   textSecondary: '#b2b7c7',
   textMuted: '#8a91a4',
-  border: '#56617c',
-  borderSubtle: '#464f66',
+  border: '#262d3f',
+  borderSubtle: '#1c2130',
   cyanSurface: '#363022',
   cyanBorder: '#7c622e',
 } as const;
@@ -42,9 +42,9 @@ export const MCard: React.FC<{
   className?: string;
 }> = ({ children, highlighted, className = '' }) => (
   <div
-    className={`rounded-xl border border-[#56617c] bg-[#303646] p-4 ${
+    className={`rounded-xl border border-[#262d3f] bg-[#11141c] p-4 ${
       highlighted
-        ? 'border-l-2 border-l-[#ffb732] bg-[#394052]'
+        ? 'border-l-2 border-l-[#ffb732] bg-[#171b26]'
         : ''
     } ${className}`}
   >
@@ -68,10 +68,10 @@ export const MButton: React.FC<{
     gold: 'bg-[#ffb732]',
     green: 'bg-[#10b981]',
     red: 'bg-[#dc2626]',
-    blue: 'bg-[#394052] border border-[#56617c]',
-    ghost: 'bg-[#394052] border border-[#56617c]',
+    blue: 'bg-[#171b26] border border-[#262d3f]',
+    ghost: 'bg-[#171b26] border border-[#262d3f]',
   }[variant];
-  const text = variant === 'ghost' || variant === 'blue' || variant === 'red' ? 'text-[#f4f5f7]' : 'text-[#1b1f2a]';
+  const text = variant === 'ghost' || variant === 'blue' || variant === 'red' ? 'text-[#f4f5f7]' : 'text-[#14161c]';
   return (
     <button
       type={type}
@@ -94,7 +94,7 @@ export const MSegmentedTabs: React.FC<{
   onSelect: (key: string) => void;
   className?: string;
 }> = ({ options, selectedKey, onSelect, className = '' }) => (
-  <div className={`flex flex-row rounded-xl border border-[#56617c] bg-[#262b38] p-1 ${className}`}>
+  <div className={`flex flex-row rounded-xl border border-[#262d3f] bg-[#0a0c10] p-1 ${className}`}>
     {options.map((opt) => {
       const active = opt.key === selectedKey;
       return (
@@ -103,7 +103,7 @@ export const MSegmentedTabs: React.FC<{
           type="button"
           onClick={() => onSelect(opt.key)}
           className={`inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg py-2.5 text-[13px] font-semibold transition-colors ${
-            active ? 'bg-[#ffb732] text-[#1b1f2a]' : 'text-[#b2b7c7]'
+            active ? 'bg-[#ffb732] text-[#14161c]' : 'text-[#b2b7c7]'
           }`}
         >
           {opt.label}
@@ -125,7 +125,7 @@ export const MStatusPill: React.FC<{
     gold: 'bg-[#ffb732]/15 text-[#ffb732]',
     green: 'bg-[#10b981]/15 text-[#10b981]',
     red: 'bg-[#ff6b6b]/15 text-[#ff6b6b]',
-    neutral: 'bg-[#394052] text-[#b2b7c7]',
+    neutral: 'bg-[#171b26] text-[#b2b7c7]',
   }[tone];
   return (
     <span className={`inline-flex flex-row items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold ${map}`}>
@@ -240,14 +240,14 @@ export const MAppHeader: React.FC<{
   onBack?: () => void;
   rightActions?: React.ReactNode;
 }> = ({ title, subtitle, onBack, rightActions }) => (
-  <div className="sticky top-0 z-20 flex flex-row items-center justify-between border-b border-[#56617c]/60 bg-[#262b38]/90 px-4 py-3 backdrop-blur-xl">
+  <div className="sticky top-0 z-20 flex flex-row items-center justify-between border-b border-[#262d3f]/60 bg-[#0a0c10]/90 px-4 py-3 backdrop-blur-xl">
     <div className="flex min-w-0 flex-1 flex-row items-center gap-2.5">
       {onBack ? (
         <button
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#303646] border border-[#56617c] text-[#f4f5f7] active:opacity-72"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#11141c] border border-[#262d3f] text-[#f4f5f7] active:opacity-72"
         >
           <span className="material-symbols-outlined text-[20px]">arrow_back</span>
         </button>

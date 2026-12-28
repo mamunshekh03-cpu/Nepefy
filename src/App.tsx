@@ -2067,12 +2067,12 @@ export default function App() {
 
       <GlobalErrorPopup />
 
-      {/* Mobile Compact Header (< 1024px) — Stitch Obsidian Private */}
+      {/* Mobile Compact Header (< 1024px) — Deep Obsidian */}
       <header
         className={
           isMobileHomeTab
-            ? 'mobile-home-header lg:hidden sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-2 bg-[#262b38]/90 px-3.5 pt-[env(safe-area-inset-top)] backdrop-blur-xl border-b border-[#56617c]/60'
-            : 'lg:hidden sticky top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] border-b border-[#56617c]/60 bg-[#262b38]/90 backdrop-blur-xl px-3.5 flex items-center justify-between gap-2 pt-[env(safe-area-inset-top)]'
+            ? 'mobile-home-header lg:hidden sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-2 bg-[#0a0c10]/92 px-1.5 pt-[env(safe-area-inset-top)] backdrop-blur-xl border-b border-[#262d3f]/80'
+            : 'lg:hidden sticky top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] border-b border-[#262d3f]/80 bg-[#0a0c10]/92 backdrop-blur-xl px-1.5 flex items-center justify-between gap-2 pt-[env(safe-area-inset-top)]'
         }
       >
         {isMobileHomeTab ? (
@@ -2502,10 +2502,10 @@ export default function App() {
                 !isAdmin && activeTab === 'p2p' ? 'pb-0 lg:pb-8' : 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8'
               } ${
                 !isAdmin && activeTab === 'spot'
-                  ? 'px-0 lg:px-6 pt-1 lg:py-4 max-w-[1560px]'
+                  ? 'px-1 lg:px-6 pt-1.5 lg:py-4 max-w-[1560px]'
                   : isAdmin || activeTab === 'admin'
-                  ? 'px-4 sm:px-6 lg:px-8 pt-4 lg:py-6 max-w-[1560px]'
-                  : 'px-3.5 sm:px-6 lg:px-8 pt-3.5 lg:py-6 max-w-[1520px]'
+                  ? 'px-1 sm:px-6 lg:px-8 pt-3 lg:py-6 max-w-[1560px]'
+                  : 'px-1 sm:px-6 lg:px-8 pt-2.5 lg:py-6 max-w-[1520px]'
               }`}
             >
           <Suspense
@@ -2744,7 +2744,7 @@ export default function App() {
           className={`mobile-home-bottom-nav ${
             activeTab === 'p2p'
               ? 'hidden'
-              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-[#394052]/95 backdrop-blur-xl border-t border-[#56617c] grid grid-cols-5 items-center px-1.5 pb-[env(safe-area-inset-bottom)]'
+              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-[#11141c]/95 backdrop-blur-xl border-t border-[#262d3f] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]'
           }`}
         >
           {(
