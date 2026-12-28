@@ -377,7 +377,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   const [sendRecipient, setSendRecipient] = useState('');
   const [sendAmount, setSendAmount] = useState('');
   const [sendNote, setSendNote] = useState('');
-  const [sendMethodTab, setSendMethodTab] = useState<'internal' | 'onchain'>('internal');
   const [showSendAddressBook, setShowSendAddressBook] = useState(false);
   const [sendBusy, setSendBusy] = useState(false);
   const [sendQrScannerOpen, setSendQrScannerOpen] = useState(false);
@@ -411,11 +410,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
 
   // টাইপ করার সাথে সাথে matched email/name/UID suggestion লোড (150ms debounce)।
   useEffect(() => {
-    if (sendMethodTab !== 'internal') {
-      setRecipientSuggestions([]);
-      setMatchedRecipient(null);
-      return;
-    }
     const q = sendRecipient.trim();
     if (q.length < 1) {
       setRecipientSuggestions([]);
@@ -446,7 +440,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [sendRecipient, sendMethodTab]);
+  }, [sendRecipient]);
 
   const handleSendRecipientChange = (value: string) => {
     setSendRecipient(value);
@@ -455,7 +449,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   };
 
   const showRecipientSuggestions =
-    sendMethodTab === 'internal' &&
     recipientFocused &&
     sendRecipient.trim().length >= 1 &&
     sendRecipient.trim().toLowerCase() !== suggestionsDismissedFor &&
@@ -816,7 +809,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   };
 
   const handleScannedRecipient = (raw: string) => {
-    const recipient = parseScannedRecipient(raw, sendMethodTab);
+    const recipient = parseScannedRecipient(raw, 'internal');
     setSendQrScannerOpen(false);
     if (recipient) {
       setSendRecipient(recipient);
@@ -825,10 +818,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
     } else {
       setNotice({
         type: 'err',
-        text:
-          sendMethodTab === 'onchain'
-            ? 'This QR code does not contain a crypto wallet address. Ask the recipient to show their wallet QR code and scan again.'
-            : 'This QR code does not contain a Nepefy Pay ID, email or UID. Ask the recipient to show their Nepefy QR code and scan again.',
+        text: 'This QR code does not contain a Nepefy Pay ID, email or UID. Ask the recipient to show their Nepefy QR code and scan again.',
       });
     }
   };
@@ -2133,37 +2123,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   </button>
                 </div>
 
-                {/* Transfer method selector */}
-                <div className="flex w-full items-center rounded-xl border border-white/10 bg-surface-container-low p-1">
-                  {(
-                    [
-                      { key: 'internal' as const, icon: 'bolt', label: 'Pay ID / Email' },
-                      { key: 'onchain' as const, icon: 'toll', label: 'Crypto Address' },
-                    ]
-                  ).map((tab) => {
-                    const active = sendMethodTab === tab.key;
-                    return (
-                      <button
-                        key={tab.key}
-                        type="button"
-                        onClick={() => {
-                          setSendMethodTab(tab.key);
-                          setNotice(null);
-                          setShowSendAddressBook(false);
-                        }}
-                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg border py-2 text-[12px] leading-[16px] transition-all duration-200 ${
-                          active
-                            ? 'border-primary/50 bg-primary/15 font-semibold text-primary shadow-sm'
-                            : 'border-transparent font-medium text-on-surface-variant hover:text-on-surface'
-                        }`}
-                      >
-                        <span className="material-symbols-outlined text-[16px]">{tab.icon}</span>
-                        <span>{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
                 {/* Recipient */}
                 <div className="w-full space-y-3 rounded-xl bg-surface-container p-4">
                   <div className="flex items-center justify-between gap-2">
@@ -2171,23 +2130,19 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       htmlFor="mob-send-recipient-lookup"
                       className="block text-[12px] leading-[16px] font-medium text-on-surface-variant"
                     >
-                      {sendMethodTab === 'internal'
-                        ? 'Send to Pay ID / Email / Phone'
-                        : 'Send to Crypto Address'}
+                      Send to Pay ID / Email / Phone
                     </label>
-                    {sendMethodTab === 'internal' && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowSendAddressBook((v) => !v);
-                          setRecipientFocused(false);
-                        }}
-                        className="flex items-center gap-0.5 text-[11px] leading-[14px] font-medium text-primary hover:underline"
-                      >
-                        <span className="material-symbols-outlined text-[14px]">contacts</span>
-                        <span>Address Book</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowSendAddressBook((v) => !v);
+                        setRecipientFocused(false);
+                      }}
+                      className="flex items-center gap-0.5 text-[11px] leading-[14px] font-medium text-primary hover:underline"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">contacts</span>
+                      <span>Address Book</span>
+                    </button>
                   </div>
                   <div
                     className={`relative flex items-center gap-1 rounded-xl border bg-surface-high py-1.5 pl-3 pr-2 transition-colors ${
@@ -2218,11 +2173,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         setShowSendAddressBook(false);
                       }}
                       onBlur={() => setRecipientFocused(false)}
-                      placeholder={
-                        sendMethodTab === 'internal'
-                          ? 'Enter Pay ID or email'
-                          : 'Enter crypto wallet address'
-                      }
+                      placeholder="Enter Pay ID or email"
                       className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] leading-[20px] text-on-surface outline-none placeholder:text-on-surface-variant/70 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
                     />
                     {matchedRecipient && (
@@ -2261,7 +2212,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     >
                       <span className="material-symbols-outlined text-[20px]">qr_code_scanner</span>
                     </button>
-                    {showSendAddressBook && sendMethodTab === 'internal' && (
+                    {showSendAddressBook && (
                       <div
                         role="listbox"
                         aria-label="Address book"
@@ -2348,7 +2299,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       </div>
                     )}
                   </div>
-                  {sendMethodTab === 'internal' && recentRecipients.length > 0 && (
+                  {recentRecipients.length > 0 && (
                     <div className="space-y-2 pt-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
@@ -2398,11 +2349,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     >
                       check_circle
                     </span>
-                    <span>
-                      {sendMethodTab === 'internal'
-                        ? 'Instant internal transfer without network confirmation delays'
-                        : 'Supported networks: TRON (TRC20), BNB Chain, Ethereum'}
-                    </span>
+                    <span>Instant internal transfer without network confirmation delays</span>
                   </div>
                 </div>
 
@@ -2454,18 +2401,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       </span>
                       <span>{displayCurrency}</span>
                     </div>
-                    <div
-                      className={`flex items-center gap-1 text-[11px] leading-[14px] ${
-                        sendMethodTab === 'internal' ? 'text-secondary' : 'text-on-surface-variant'
-                      }`}
-                    >
+                    <div className="flex items-center gap-1 text-[11px] leading-[14px] text-secondary">
                       <span className="material-symbols-outlined text-[14px]">savings</span>
                       <span>
-                        {sendMethodTab === 'internal'
-                          ? sendFeeUsd <= 0
-                            ? 'Zero Gas / Free'
-                            : `Fee $${formatUsd(sendFeeUsd)}`
-                          : 'Network Fee 1.00 USDT'}
+                        {sendFeeUsd <= 0 ? 'Zero Gas / Free' : `Fee $${formatUsd(sendFeeUsd)}`}
                       </span>
                     </div>
                   </div>
@@ -2497,36 +2436,20 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                   <div className="flex items-center justify-between text-[12px] leading-[16px]">
                     <span className="text-on-surface-variant">Method</span>
                     <span className="text-[12px] leading-[16px] font-medium text-on-surface">
-                      {sendMethodTab === 'internal' ? 'Instant Pay ID' : 'Blockchain Network'}
+                      Instant Pay ID
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-[12px] leading-[16px]">
                     <span className="text-on-surface-variant">Network Fee</span>
-                    <span
-                      className={`text-[12px] leading-[16px] font-semibold ${
-                        sendMethodTab === 'internal' ? 'text-secondary' : 'text-on-surface-variant'
-                      }`}
-                    >
-                      {sendMethodTab === 'internal' ? (
-                        sendFeeUsd <= 0 ? (
-                          '0.00 USDT (0%)'
-                        ) : (
-                          `$${formatUsd(sendFeeUsd)} USDT`
-                        )
-                      ) : (
-                        '—'
-                      )}
+                    <span className="text-[12px] leading-[16px] font-semibold text-secondary">
+                      {sendFeeUsd <= 0 ? '0.00 USDT (0%)' : `$${formatUsd(sendFeeUsd)} USDT`}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-[12px] leading-[16px]">
                     <span className="text-on-surface-variant">Est. Arrival Time</span>
                     <span className="flex items-center gap-1 text-[12px] leading-[16px] text-on-surface">
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          sendMethodTab === 'internal' ? 'bg-secondary' : 'bg-[#ffb732]'
-                        }`}
-                      />
-                      {sendMethodTab === 'internal' ? 'Instant' : 'Coming soon'}
+                      <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
+                      Instant
                     </span>
                   </div>
                   <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2 text-[14px] leading-[20px] font-semibold">
@@ -2538,13 +2461,24 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       <span className="text-[10px] text-[#ffb732]">USDT</span>
                     </div>
                   </div>
+                  <div className="flex items-center justify-center gap-1 border-t border-white/10 pt-2 text-on-surface-variant/80">
+                    <span
+                      className="material-symbols-outlined text-[16px] text-[#ffb732]"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
+                    >
+                      verified_user
+                    </span>
+                    <span className="text-[10px] leading-[14px]">
+                      Protected by Nepefy End-to-End Fund Shield
+                    </span>
+                  </div>
                 </div>
 
                 {/* Submit */}
                 <div className="pt-2">
                   <button
                     type="submit"
-                    disabled={sendBusy || sendMethodTab === 'onchain'}
+                    disabled={sendBusy}
                     className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#ffb732] text-[14px] leading-[20px] font-bold text-[#251a00] shadow-lg transition-transform active:scale-[0.98] disabled:opacity-50"
                   >
                     {sendBusy ? (
@@ -2557,27 +2491,10 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         send
                       </span>
                     )}
-                    <span>
-                      {sendBusy
-                        ? 'Sending USDT...'
-                        : sendMethodTab === 'onchain'
-                          ? 'Crypto Address Coming Soon'
-                          : 'Send USDT'}
-                    </span>
+                    <span>{sendBusy ? 'Sending USDT...' : 'Send USDT'}</span>
                   </button>
                 </div>
 
-                <div className="flex items-center justify-center gap-1 pt-1 text-on-surface-variant/80">
-                  <span
-                    className="material-symbols-outlined text-[16px] text-[#ffb732]"
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
-                    verified_user
-                  </span>
-                  <span className="text-[10px] leading-[14px]">
-                    Protected by Nepefy End-to-End Fund Shield
-                  </span>
-                </div>
               </form>
             )}
 
@@ -4885,11 +4802,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       <QrScannerModal
         open={sendQrScannerOpen}
         title="Scan Recipient QR"
-        subtitle={
-          sendMethodTab === 'onchain'
-            ? "Point your camera at the recipient's wallet QR code."
-            : "Point your camera at another user's Nepefy QR code."
-        }
+        subtitle="Point your camera at another user's Nepefy QR code."
         onClose={() => setSendQrScannerOpen(false)}
         onResult={handleScannedRecipient}
       />
