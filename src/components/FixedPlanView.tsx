@@ -842,7 +842,7 @@ export const FixedPlanView: React.FC<FixedPlanViewProps> = ({ user, onRefresh })
                 onClick={() => setMobileTab(t.key)}
                 className={`inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full px-1 py-2 text-[10px] font-bold transition min-[360px]:text-[11px] ${
                   mobileTab === t.key
-                    ? `${GOLD_BTN} text-[#000000] shadow-[0_0_16px_rgba(240,185,11,0.2)]`
+                    ? `${GOLD_BTN} text-[#1b1f2a]`
                     : 'text-[#f4f5f7] hover:text-[#f4f5f7]'
                 }`}
               >

@@ -1174,7 +1174,7 @@ export const PresaleView: React.FC<PresaleViewProps> = ({ user, onRefresh }) => 
               onClick={() => setMobileTab(t.key)}
               className={`flex min-h-[44px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-1 py-2 text-[9px] font-bold transition min-[380px]:text-[10px] ${
                 mobileTab === t.key
-                  ? 'bg-[#ffb732] text-[#1a1200] shadow-[0_0_16px_rgba(240,185,11,0.2)]'
+                  ? 'bg-[#ffb732] text-[#1b1f2a]'
                   : 'text-[#f4f5f7] hover:text-[#f4f5f7]'
               }`}
             >

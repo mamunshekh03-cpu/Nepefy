@@ -2067,12 +2067,12 @@ export default function App() {
 
       <GlobalErrorPopup />
 
-      {/* Mobile Compact Header (< 1024px) */}
+      {/* Mobile Compact Header (< 1024px) — Stitch Obsidian Private */}
       <header
         className={
           isMobileHomeTab
-            ? 'mobile-home-header lg:hidden sticky top-0 z-30 flex h-[calc(4rem+env(safe-area-inset-top))] items-center justify-between gap-2 bg-black/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl border-b border-[#16181f]'
-            : 'lg:hidden sticky top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] border-b border-[#16181f] bg-black/90 backdrop-blur-xl px-4 flex items-center justify-between gap-2 pt-[env(safe-area-inset-top)]'
+            ? 'mobile-home-header lg:hidden sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-2 bg-[#262b38]/90 px-3.5 pt-[env(safe-area-inset-top)] backdrop-blur-xl border-b border-[#56617c]/60'
+            : 'lg:hidden sticky top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] border-b border-[#56617c]/60 bg-[#262b38]/90 backdrop-blur-xl px-3.5 flex items-center justify-between gap-2 pt-[env(safe-area-inset-top)]'
         }
       >
         {isMobileHomeTab ? (
@@ -2158,15 +2158,15 @@ export default function App() {
               aria-expanded={mobileProfileMenuOpen}
             >
               <span className="relative shrink-0">
-                <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#ffb732] text-[#030304]">
+                <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#ffb732] text-[#1b1f2a]">
                   {user.avatar_url ? (
                     <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="material-symbols-outlined text-[18px] leading-none">person</span>
+                    <span className="material-symbols-outlined text-[17px] leading-none">person</span>
                   )}
                 </span>
                 {!isMobileHomeTab && user.kyc_status === 'VERIFIED' && (
-                  <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#030304]">
+                  <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#262b38]">
                     <VerifiedBadge size={13} />
                   </span>
                 )}
@@ -2744,12 +2744,13 @@ export default function App() {
           className={`mobile-home-bottom-nav ${
             activeTab === 'p2p'
               ? 'hidden'
-              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-[#030304]/95 backdrop-blur-xl border-t border-[#16181f] grid grid-cols-4 items-center px-4 pb-[env(safe-area-inset-bottom)]'
+              : 'lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-[#394052]/95 backdrop-blur-xl border-t border-[#56617c] grid grid-cols-5 items-center px-1.5 pb-[env(safe-area-inset-bottom)]'
           }`}
         >
           {(
             [
               { key: 'overview', label: 'Home', icon: 'home' },
+              { key: 'presale', label: 'IPO', icon: 'rocket_launch' },
               { key: 'spot', label: 'Trade', icon: 'candlestick_chart' },
               { key: 'staking', label: 'Earn', icon: 'savings' },
               { key: 'funding', label: 'Assets', icon: 'account_balance_wallet' },
@@ -2764,10 +2765,10 @@ export default function App() {
                   if (item.key === 'spot') setOpenPairSheetNonce(0);
                   setActiveTab(item.key);
                 }}
-                className={`min-h-[44px] flex flex-col items-center justify-center gap-1 px-2 transition-colors relative ${
+                className={`min-h-[44px] flex flex-col items-center justify-center gap-1 px-1 transition-colors relative ${
                   isActive
                     ? 'text-[#ffb732] font-semibold'
-                    : 'text-[#a1a5b4] hover:text-[#f4f5f7]'
+                    : 'text-[#b2b7c7] hover:text-[#f4f5f7]'
                 }`}
               >
                 <span
@@ -2786,7 +2787,7 @@ export default function App() {
       {isAdmin && (
         <nav
           aria-label="Admin mobile bottom navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-[#030304]/95 backdrop-blur-xl border-t border-[#16181f] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-[#394052]/95 backdrop-blur-xl border-t border-[#56617c] grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom)]"
         >
           {(
             [

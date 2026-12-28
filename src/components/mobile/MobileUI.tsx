@@ -10,27 +10,27 @@ import React from 'react';
  */
 
 export const MColors = {
-  background: '#000000',
-  surface: '#030304',
-  surfaceCard: '#030304',
-  surfaceElevated: '#050608',
-  surfaceHighest: '#0a0b0e',
-  surfaceInput: '#0d0f14',
+  background: '#262b38',
+  surface: '#303646',
+  surfaceCard: '#303646',
+  surfaceElevated: '#394052',
+  surfaceHighest: '#424a5e',
+  surfaceInput: '#394052',
   primary: '#ffb732',
   primaryBright: '#e59e1b',
   primaryHover: '#e59e1b',
-  onPrimary: '#181920',
-  secondary: '#10b981',
+  onPrimary: '#1b1f2a',
+  secondary: '#3fe397',
   success: '#10b981',
   errorBright: '#ff6b6b',
   textPrimary: '#f4f5f7',
   textOnSurface: '#f4f5f7',
-  textSecondary: '#a1a5b4',
-  textMuted: '#6e7280',
-  border: '#16181f',
-  borderSubtle: '#0c0d12',
-  cyanSurface: '#14120d',
-  cyanBorder: '#6e5628',
+  textSecondary: '#b2b7c7',
+  textMuted: '#8a91a4',
+  border: '#56617c',
+  borderSubtle: '#464f66',
+  cyanSurface: '#363022',
+  cyanBorder: '#7c622e',
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -42,9 +42,9 @@ export const MCard: React.FC<{
   className?: string;
 }> = ({ children, highlighted, className = '' }) => (
   <div
-    className={`rounded-xl border border-[#16181f] bg-[#030304] p-4 ${
+    className={`rounded-xl border border-[#56617c] bg-[#303646] p-4 ${
       highlighted
-        ? 'border-l-2 border-l-[#ffb732] bg-[#000000]'
+        ? 'border-l-2 border-l-[#ffb732] bg-[#394052]'
         : ''
     } ${className}`}
   >
@@ -67,17 +67,17 @@ export const MButton: React.FC<{
   const bg = {
     gold: 'bg-[#ffb732]',
     green: 'bg-[#10b981]',
-    red: 'bg-[#f35151]',
-    blue: 'bg-[#0d0f14] border border-[#16181f]',
-    ghost: 'bg-[#0d0f14] border border-[#16181f]',
+    red: 'bg-[#dc2626]',
+    blue: 'bg-[#394052] border border-[#56617c]',
+    ghost: 'bg-[#394052] border border-[#56617c]',
   }[variant];
-  const text = variant === 'ghost' || variant === 'blue' || variant === 'red' ? 'text-[#f4f5f7]' : 'text-[#030304]';
+  const text = variant === 'ghost' || variant === 'blue' || variant === 'red' ? 'text-[#f4f5f7]' : 'text-[#1b1f2a]';
   return (
     <button
       type={type}
       onClick={onPress}
       disabled={disabled}
-      className={`min-h-[44px] inline-flex flex-row items-center justify-center gap-2 rounded-xl px-[18px] py-3.5 text-[15px] font-bold transition-opacity active:opacity-85 disabled:opacity-45 ${bg} ${text} ${className}`}
+      className={`min-h-[44px] inline-flex flex-row items-center justify-center gap-2 rounded-full px-[18px] py-3.5 text-[15px] font-bold transition-opacity active:opacity-85 disabled:opacity-45 ${bg} ${text} ${className}`}
     >
       {icon}
       <span>{label}</span>
@@ -94,7 +94,7 @@ export const MSegmentedTabs: React.FC<{
   onSelect: (key: string) => void;
   className?: string;
 }> = ({ options, selectedKey, onSelect, className = '' }) => (
-  <div className={`flex flex-row rounded-xl border border-[#16181f] bg-[#030304] p-1 ${className}`}>
+  <div className={`flex flex-row rounded-xl border border-[#56617c] bg-[#262b38] p-1 ${className}`}>
     {options.map((opt) => {
       const active = opt.key === selectedKey;
       return (
@@ -103,7 +103,7 @@ export const MSegmentedTabs: React.FC<{
           type="button"
           onClick={() => onSelect(opt.key)}
           className={`inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg py-2.5 text-[13px] font-semibold transition-colors ${
-            active ? 'bg-[#0d0f14] text-[#ffb732]' : 'text-[#a1a5b4]'
+            active ? 'bg-[#ffb732] text-[#1b1f2a]' : 'text-[#b2b7c7]'
           }`}
         >
           {opt.label}
@@ -125,7 +125,7 @@ export const MStatusPill: React.FC<{
     gold: 'bg-[#ffb732]/15 text-[#ffb732]',
     green: 'bg-[#10b981]/15 text-[#10b981]',
     red: 'bg-[#ff6b6b]/15 text-[#ff6b6b]',
-    neutral: 'bg-[#0d0f14] text-[#a1a5b4]',
+    neutral: 'bg-[#394052] text-[#b2b7c7]',
   }[tone];
   return (
     <span className={`inline-flex flex-row items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold ${map}`}>
@@ -204,7 +204,7 @@ export const MSectionHeader: React.FC<{
   <div className="mb-2.5 flex flex-row items-center justify-between">
     <div>
       <div className="font-display text-[17px] font-bold text-[#f4f5f7]">{title}</div>
-      {subtitle ? <div className="mt-0.5 text-xs text-[#a1a5b4]">{subtitle}</div> : null}
+      {subtitle ? <div className="mt-0.5 text-xs text-[#b2b7c7]">{subtitle}</div> : null}
     </div>
     {actionLabel && onActionPress ? (
       <button type="button" onClick={onActionPress} className="inline-flex min-h-[44px] shrink-0 flex-row items-center gap-1 px-1 text-[13px] font-semibold text-[#ffb732]">
@@ -224,7 +224,7 @@ export const MInfoRow: React.FC<{ label: string; value: string; valueColor?: str
   valueColor,
 }) => (
   <div className="flex flex-row items-center justify-between py-1.5">
-    <span className="text-[13px] text-[#a1a5b4]">{label}</span>
+    <span className="text-[13px] text-[#b2b7c7]">{label}</span>
     <span className="text-[13px] font-semibold" style={valueColor ? { color: valueColor } : undefined}>
       {value}
     </span>
@@ -240,21 +240,21 @@ export const MAppHeader: React.FC<{
   onBack?: () => void;
   rightActions?: React.ReactNode;
 }> = ({ title, subtitle, onBack, rightActions }) => (
-  <div className="sticky top-0 z-20 flex flex-row items-center justify-between border-b border-[#16181f] bg-black/90 px-4 py-3 backdrop-blur-xl">
+  <div className="sticky top-0 z-20 flex flex-row items-center justify-between border-b border-[#56617c]/60 bg-[#262b38]/90 px-4 py-3 backdrop-blur-xl">
     <div className="flex min-w-0 flex-1 flex-row items-center gap-2.5">
       {onBack ? (
         <button
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#f4f5f7] active:opacity-72"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#303646] border border-[#56617c] text-[#f4f5f7] active:opacity-72"
         >
           <span className="material-symbols-outlined text-[20px]">arrow_back</span>
         </button>
       ) : null}
       <div className="min-w-0">
         <div className="truncate font-display text-[18px] font-semibold text-[#f4f5f7]">{title}</div>
-        {subtitle ? <div className="truncate text-xs text-[#a1a5b4]">{subtitle}</div> : null}
+        {subtitle ? <div className="truncate text-xs text-[#b2b7c7]">{subtitle}</div> : null}
       </div>
     </div>
     <div className="flex shrink-0 flex-row items-center gap-2">{rightActions}</div>

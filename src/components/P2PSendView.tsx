@@ -374,7 +374,7 @@ const PaymentMethodMultiSelect: React.FC<PaymentMethodMultiSelectProps> = ({
     <span
       aria-hidden="true"
       className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
-        checked ? 'border-white bg-white text-[#030304]' : 'border-[#0a0b0e] bg-transparent text-transparent'
+        checked ? 'border-white bg-white text-[#1b1f2a]' : 'border-[#56617c] bg-transparent text-transparent'
       }`}
     >
       <Check className="h-3.5 w-3.5" strokeWidth={3.5} />

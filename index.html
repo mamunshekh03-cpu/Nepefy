@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#262b38" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -24,23 +24,23 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
     <!-- Material Symbols @font-face lives in index.css so its 24px default can't override text-size utilities. Preload the self-hosted file so icons appear on the first paint instead of after the CSS loads. -->
     <link rel="preload" href="/fonts/material-symbols-outlined.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Paint the app shell black before any stylesheet or script resolves. -->
+    <!-- Paint the app shell with the Stitch Amber-Slate canvas before any stylesheet resolves. -->
     <style>
       html,
       body {
         margin: 0;
-        background-color: #000000;
+        background-color: #262b38;
         color: #f4f5f7;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
       }
       #root:empty {
         min-height: 100vh;
-        background-color: #000000;
+        background-color: #262b38;
       }
     </style>
   </head>
-  <body class="bg-black text-[#f4f5f7] antialiased">
+  <body class="bg-[#262b38] text-[#f4f5f7] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
