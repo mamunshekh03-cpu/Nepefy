@@ -14,6 +14,7 @@ import {
   Send,
   ShieldCheck,
   X,
+  XCircle,
 } from 'lucide-react';
 import { apiFetch, formatDateTime, formatUsd } from '../lib/api';
 import { LoadingBars } from './LoadingBars';
@@ -462,6 +463,25 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
   };
 
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  // Auto-dismiss toast notices after a few seconds unless dismissed manually.
+  useEffect(() => {
+    if (!notice) return;
+    const id = window.setTimeout(() => setNotice(null), 4000);
+    return () => window.clearTimeout(id);
+  }, [notice]);
+  // Toast popup element - shows OK or ERR notice at bottom center
+  const toastStyle = {
+    bottom: '6px',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    transition: 'opacity 0.3s ease-out',
+    zIndex: '50'
+  };
+  const toastBackground = notice?.type === 'ok'
+    ? 'bg-[#059669]/12 border-[#059669]/30 text-[#059669]'
+    : 'bg-[#ff6b6b]/12 border-[#ff6b6b]/30 text-[#ff6b6b]';
+  // Toast popup element - shows OK or ERR notice at bottom center
+  const noticeDelay = notice ? (notice._delay ?? 0) : 0;
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [copiedOfficeId, setCopiedOfficeId] = useState(false);
   const [pendingAction, setPendingAction] = useState<'DEPOSIT' | 'WITHDRAW' | 'SEND' | null>(null);
@@ -968,24 +988,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
       <div className="lg:hidden space-y-5 bg-black">
         {mobileWalletTab === 'HOME' ? (
           <div className="space-y-5 pb-4">
-            {notice && notice.type === 'ok' && (
-              <div
-                className={`flex items-center justify-between gap-5 rounded-xl border px-4 py-3 text-xs ${
-                  notice.type === 'ok'
-                    ? 'border-[#059669]/30 bg-[#059669]/12 text-[#059669]'
-                    : 'border-[#ff6b6b]/30 bg-[#ff6b6b]/12 text-[#ff6b6b]'
-                }`}
-              >
-                <span>{notice.text}</span>
-                <button
-                  type="button"
-                  onClick={() => setNotice(null)}
-                  className="shrink-0 text-xs font-semibold text-[#f4f5f7] active:opacity-80"
-                >
-                  Dismiss
-                </button>
-              </div>
-            )}
 
             {/* Total Asset Overview Card — Stitch My Assets */}
             {(() => {
