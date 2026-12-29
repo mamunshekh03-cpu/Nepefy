@@ -1601,7 +1601,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         value={depAmount}
                         onChange={(e) => setDepAmount(e.target.value)}
                         placeholder="0.00"
-                        className="w-full h-11 bg-[#171b26] text-[#f4f5f7] placeholder:text-[#8a91a4] rounded-xl px-3.5 pr-14 text-[18px] font-semibold border border-white/15 focus:outline-none focus:border-[#ffb732] transition-all"
+                        className="w-full h-11 bg-[#171b26] text-[#f4f5f7] placeholder:text-[#8a91a4] rounded-xl px-3.5 pr-14 text-[18px]! font-semibold border border-white/15 focus:outline-none focus:border-[#ffb732] transition-all"
                       />
                       <span className="absolute right-3.5 text-[11px] leading-[14px] text-[#b2b7c7] font-semibold">
                         USDT
@@ -2352,7 +2352,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         value={sendAmount}
                         onChange={(e) => setSendAmount(e.target.value)}
                         placeholder="0.00"
-                        className="w-full min-w-0 border-0 bg-transparent p-0 text-[44px] leading-[44px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none [appearance:textfield] placeholder:text-on-surface-variant/50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        className="w-full min-w-0 border-0 bg-transparent p-0 text-[44px]! leading-[44px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none [appearance:textfield] placeholder:text-on-surface-variant/50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
@@ -2450,8 +2450,13 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                 <div className="pt-2">
                   <button
                     type="submit"
-                    disabled={sendBusy}
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#ffb732] text-[14px] leading-[20px] font-bold text-[#251a00] shadow-lg transition-transform active:scale-[0.98] disabled:opacity-50"
+                    disabled={
+                      sendBusy ||
+                      !sendRecipient.trim() ||
+                      parsedSendAmount <= 0 ||
+                      parsedSendAmount <= sendFeeUsd
+                    }
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#ffb732] text-[14px] leading-[20px] font-bold text-[#251a00] shadow-lg transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {sendBusy ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -2463,7 +2468,13 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         send
                       </span>
                     )}
-                    <span>{sendBusy ? 'Sending USDT...' : 'Send USDT'}</span>
+                    <span>
+                      {sendBusy
+                        ? 'Sending USDT...'
+                        : parsedSendAmount > 0
+                          ? `Send $${formatUsd(parsedSendAmount)} USDT`
+                          : 'Send USDT'}
+                    </span>
                   </button>
                 </div>
 

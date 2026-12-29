@@ -39,6 +39,47 @@
         background-color: #0a0c10;
       }
     </style>
+    <script>
+      // After a deploy, an old index or cached shell can reference a stylesheet or
+      // entry script that is no longer present; the SPA fallback then returns HTML
+      // for /assets/*, leaving the page unstyled. Recover with one clean reload.
+      (function () {
+        try {
+          var KEY = 'nepefy:asset-reload-at';
+          function reloadOnce() {
+            var last = Number(sessionStorage.getItem(KEY) || 0);
+            if (Number.isFinite(last) && Date.now() - last < 15000) return;
+            sessionStorage.setItem(KEY, String(Date.now()));
+            window.location.reload();
+          }
+          window.addEventListener(
+            'error',
+            function (e) {
+              var t = e.target;
+              if (!t || !t.tagName || !t.src && !t.href) return;
+              var url = String(t.src || t.href || '');
+              if (url.indexOf('/assets/') === -1) return;
+              if (
+                (t.tagName === 'LINK' && String(t.rel || '').toLowerCase() === 'stylesheet') ||
+                t.tagName === 'SCRIPT'
+              ) {
+                reloadOnce();
+              }
+            },
+            true
+          );
+          window.addEventListener('load', function () {
+            var links = document.querySelectorAll('link[rel="stylesheet"][href*="/assets/"]');
+            for (var i = 0; i < links.length; i++) {
+              if (!links[i].sheet) {
+                reloadOnce();
+                return;
+              }
+            }
+          });
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-[#0a0c10] text-[#f4f5f7] antialiased">
     <div id="root"></div>
