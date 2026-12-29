@@ -791,22 +791,22 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const mobilePerfSvg = useMemo(() => {
     const pts = chartSeries.points;
     if (!pts || pts.length === 0) {
-      return { line: 'M0,48 L320,48', area: 'M0,48 L320,48 L320,72 L0,72 Z', lastY: 48 };
+      return { line: 'M0,62 L340,62', area: 'M0,62 L340,62 L340,62 L0,62 Z', lastY: 62 };
     }
     const vals = pts.map((p) => Number(p.value || 0));
     const minV = Math.min(...vals);
     const maxV = Math.max(...vals);
     const range = maxV - minV;
-    const w = 320;
+    const w = 340;
     const h = 72;
-    const padY = 8;
+    const padY = 10;
     const coords = vals.map((v, i) => {
       const x = pts.length > 1 ? (i / (pts.length - 1)) * w : w;
-      const y = range > 0 ? h - padY - ((v - minV) / range) * (h - padY * 2) : h / 2;
+      const y = range > 0 ? h - padY - ((v - minV) / range) * (h - padY * 2) : h - padY;
       return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
     });
     const line = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x},${c.y}`).join(' ');
-    const area = `${line} L${coords[coords.length - 1].x},${h} L0,${h} Z`;
+    const area = `${line} L${coords[coords.length - 1].x},${h - padY} L0,${h - padY} Z`;
     return { line, area, lastY: coords[coords.length - 1].y };
   }, [chartSeries]);
 
@@ -921,30 +921,38 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           {/* Real Portfolio Performance Chart */}
           <div className="flex flex-col gap-2">
-            <div className="relative w-full h-[76px] rounded-lg bg-[#0a0c10]/75 border border-[#262d3f]/70 overflow-hidden px-1 pt-1">
-              <svg
-                className="w-full h-full overflow-visible"
-                viewBox="0 0 320 72"
-                preserveAspectRatio="xMidYMid meet"
-                aria-label="Portfolio performance chart"
-              >
-                <defs>
-                  <linearGradient id="mobilePortfolioAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={portfolioTrendColor} stopOpacity="0.28" />
-                    <stop offset="100%" stopColor={portfolioTrendColor} stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <path d={mobilePerfSvg.area} fill="url(#mobilePortfolioAreaGrad)" />
-                <path
-                  d={mobilePerfSvg.line}
-                  fill="none"
-                  stroke={portfolioTrendColor}
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle cx="320" cy={mobilePerfSvg.lastY} r="3.5" fill={portfolioTrendColor} />
-              </svg>
+            <div className="relative w-full rounded-lg bg-[#0a0c10]/75 border border-[#262d3f]/70 overflow-hidden">
+              <div className="h-[80px] w-full overflow-hidden pt-1">
+                <svg
+                  className="w-full h-full overflow-visible block"
+                  viewBox="0 0 340 72"
+                  preserveAspectRatio="none"
+                  aria-label="Portfolio performance chart"
+                >
+                  <defs>
+                    <linearGradient id="mobilePortfolioAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={portfolioTrendColor} stopOpacity="0.32" />
+                      <stop offset="60%" stopColor={portfolioTrendColor} stopOpacity="0.08" />
+                      <stop offset="100%" stopColor={portfolioTrendColor} stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="0" x2="340" y1="62" y2="62" stroke="#1e293b" strokeWidth="1" />
+                  <path d={mobilePerfSvg.area} fill="url(#mobilePortfolioAreaGrad)" />
+                  <path
+                    d={mobilePerfSvg.line}
+                    fill="none"
+                    stroke={portfolioTrendColor}
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="340" cy={mobilePerfSvg.lastY} r="4" fill={portfolioTrendColor} stroke="#0a0c10" strokeWidth="2" />
+                </svg>
+              </div>
+              <div className="absolute inset-0 flex items-center justify-between px-2 py-0.5 pointer-events-none text-[10px] tabular-nums leading-tight">
+                <span className="text-[#b2b7c7]">{hideBalance ? '•••' : `$${formatUsd(chartSeries.minVal || 0)}`}</span>
+                <span className="text-[#b2b7c7]">{hideBalance ? '•••' : `$${formatUsd(chartSeries.maxVal || 0)}`}</span>
+              </div>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="font-label text-[11px] text-[#b2b7c7] tabular-nums">
