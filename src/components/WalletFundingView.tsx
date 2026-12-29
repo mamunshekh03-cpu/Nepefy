@@ -2341,7 +2341,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       24h Limit: 500,000
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-surface-high px-3 py-1 transition-colors focus-within:border-primary/80">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-surface-high px-3 py-2 transition-colors focus-within:border-primary/80">
                     <div className="flex min-w-0 flex-1 items-baseline pr-2">
                       <input
                         type="text"
@@ -2352,7 +2352,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         value={sendAmount}
                         onChange={(e) => setSendAmount(e.target.value)}
                         placeholder="0.00"
-                        className="h-[44px] w-full min-w-0 border-0 bg-transparent p-0 text-[44px]! leading-[44px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none [appearance:textfield] placeholder:text-on-surface-variant/50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        className="h-[34px] w-full min-w-0 border-0 bg-transparent p-0 text-[24px]! leading-[32px] font-semibold tracking-[-0.01em] tabular-nums text-on-surface outline-none [appearance:textfield] placeholder:text-on-surface-variant/50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
