@@ -1601,7 +1601,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         value={depAmount}
                         onChange={(e) => setDepAmount(e.target.value)}
                         placeholder="0.00"
-                        className="w-full h-11 bg-[#171b26] text-[#f4f5f7] placeholder:text-[#8a91a4] rounded-xl px-3.5 pr-14 text-[14px] font-semibold border border-white/15 focus:outline-none focus:border-[#ffb732] transition-all"
+                        className="w-full h-11 bg-[#171b26] text-[#f4f5f7] placeholder:text-[#8a91a4] rounded-xl px-3.5 pr-14 text-[18px] font-semibold border border-white/15 focus:outline-none focus:border-[#ffb732] transition-all"
                       />
                       <span className="absolute right-3.5 text-[11px] leading-[14px] text-[#b2b7c7] font-semibold">
                         USDT
