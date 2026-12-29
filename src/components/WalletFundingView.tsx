@@ -1409,9 +1409,9 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
           </div>
         ) : (
           /* ===================== Sub-flows: Deposit / Withdraw / Send ===================== */
-          <div className="space-y-4">
+          <div className="space-y-3">
             {mobileWalletTab !== 'SEND' && (
-              <div className="h-14 flex items-center justify-between -mt-1">
+              <div className="h-12 flex items-center justify-between -mt-1 -mb-1">
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
