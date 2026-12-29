@@ -783,6 +783,26 @@ div.black-theme-card {
     background-color: #171b26 !important;
   }
 
+  /* Keep browser autofill from painting its light/blue field background over
+     the dark input surface. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill,
+  input:autofill,
+  textarea:autofill,
+  select:autofill {
+    -webkit-box-shadow: 0 0 0 1000px #171b26 inset !important;
+    box-shadow: 0 0 0 1000px #171b26 inset !important;
+    -webkit-text-fill-color: #f4f5f7 !important;
+    caret-color: #f4f5f7;
+    background-color: transparent !important;
+    background-image: none !important;
+    transition: background-color 9999s ease-out 0s;
+  }
+
   /* ---- Borders: Stitch #262d3f / #1c2130 hairlines -------------------- */
   [class~="border-[#16181f]"],
   [class~="border-[#262626]"],
