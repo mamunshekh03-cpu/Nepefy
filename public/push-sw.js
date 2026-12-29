@@ -6,6 +6,16 @@
  * notification on the device screen even while the app/tab is closed, and
  * routes the user into the right place when the notification is tapped.
  */
+self.addEventListener('activate', (event) => {
+  // Drop the legacy chunk cache that could have stored HTML fallback responses
+  // as JavaScript during a deploy race.
+  event.waitUntil(
+    caches
+      .delete('app-chunks')
+      .catch(() => undefined)
+  );
+});
+
 self.addEventListener('push', (event) => {
   let payload = {};
   try {

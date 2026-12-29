@@ -42,28 +42,71 @@
     <script>
       // After a deploy, an old index or cached shell can reference a stylesheet or
       // entry script that is no longer present; the SPA fallback then returns HTML
-      // for /assets/*, leaving the page unstyled. Recover with one clean reload.
+      // for /assets/*, leaving the page blank or unstyled. Clear stale SW/cache
+      // state once and reload onto the fresh build.
       (function () {
         try {
           var KEY = 'nepefy:asset-reload-at';
-          function reloadOnce() {
-            var last = Number(sessionStorage.getItem(KEY) || 0);
-            if (Number.isFinite(last) && Date.now() - last < 15000) return;
-            sessionStorage.setItem(KEY, String(Date.now()));
-            window.location.reload();
+          function recover() {
+            try {
+              var last = Number(sessionStorage.getItem(KEY) || 0);
+              if (Number.isFinite(last) && Date.now() - last < 15000) return;
+              sessionStorage.setItem(KEY, String(Date.now()));
+            } catch (e) {}
+            var tasks = [];
+            try {
+              if ('serviceWorker' in navigator) {
+                tasks.push(
+                  navigator.serviceWorker
+                    .getRegistrations()
+                    .then(function (regs) {
+                      return Promise.all(
+                        regs.map(function (reg) {
+                          return reg.unregister();
+                        })
+                      );
+                    })
+                    .catch(function () {})
+                );
+              }
+            } catch (e) {}
+            try {
+              if ('caches' in window) {
+                tasks.push(
+                  caches
+                    .keys()
+                    .then(function (keys) {
+                      return Promise.all(
+                        keys.map(function (key) {
+                          return caches.delete(key);
+                        })
+                      );
+                    })
+                    .catch(function () {})
+                );
+              }
+            } catch (e) {}
+            Promise.all(tasks).then(
+              function () {
+                window.location.reload();
+              },
+              function () {
+                window.location.reload();
+              }
+            );
           }
           window.addEventListener(
             'error',
             function (e) {
               var t = e.target;
-              if (!t || !t.tagName || !t.src && !t.href) return;
+              if (!t || !t.tagName || (!t.src && !t.href)) return;
               var url = String(t.src || t.href || '');
               if (url.indexOf('/assets/') === -1) return;
               if (
                 (t.tagName === 'LINK' && String(t.rel || '').toLowerCase() === 'stylesheet') ||
                 t.tagName === 'SCRIPT'
               ) {
-                reloadOnce();
+                recover();
               }
             },
             true
@@ -72,7 +115,7 @@
             var links = document.querySelectorAll('link[rel="stylesheet"][href*="/assets/"]');
             for (var i = 0; i < links.length; i++) {
               if (!links[i].sheet) {
-                reloadOnce();
+                recover();
                 return;
               }
             }

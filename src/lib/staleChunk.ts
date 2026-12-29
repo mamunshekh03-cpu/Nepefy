@@ -32,6 +32,37 @@ export function reloadOnceForStaleChunk(): boolean {
   } catch {
     // sessionStorage blocked (private mode / WebView): reload anyway.
   }
-  window.location.reload();
+
+  // A stale service worker may have cached an HTML fallback response for a JS
+  // chunk; plain reload would keep hitting it forever. Clear SW + caches first.
+  const tasks: Promise<unknown>[] = [];
+  try {
+    if ('serviceWorker' in navigator) {
+      tasks.push(
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => Promise.all(regs.map((reg) => reg.unregister())))
+          .catch(() => undefined)
+      );
+    }
+  } catch {
+    /* ignore */
+  }
+  try {
+    if ('caches' in window) {
+      tasks.push(
+        caches
+          .keys()
+          .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+          .catch(() => undefined)
+      );
+    }
+  } catch {
+    /* ignore */
+  }
+
+  const reload = () => window.location.reload();
+  window.setTimeout(reload, 1500);
+  Promise.allSettled(tasks).then(reload, reload);
   return true;
 }

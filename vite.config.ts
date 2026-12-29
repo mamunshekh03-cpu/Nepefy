@@ -57,11 +57,14 @@ export default defineConfig(() => {
           navigateFallbackDenylist: [/^\/api\//, /^\/ws/, /^\/downloads\//],
           runtimeCaching: [
             {
-              // Route chunks are cached the first time they are actually used.
+              // Route chunks are cached after use, but always try the network
+              // first so a stale deploy race can never leave a removed chunk
+              // permanently cached as an HTML fallback response.
               urlPattern: /\/assets\/.*\.js$/i,
-              handler: 'CacheFirst',
+              handler: 'NetworkFirst',
               options: {
-                cacheName: 'app-chunks',
+                cacheName: 'app-chunks-v2',
+                networkTimeoutSeconds: 3,
                 expiration: {
                   maxEntries: 80,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
