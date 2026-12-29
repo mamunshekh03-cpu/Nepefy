@@ -1410,39 +1410,24 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
         ) : (
           /* ===================== Sub-flows: Deposit / Withdraw / Send ===================== */
           <div className="space-y-4">
-                        <div className="h-14 flex items-center justify-between -mt-1">
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  aria-label="Go back"
-                  onClick={() => {
-                    if (view === 'PAYOUT') onNavigateTab?.('funding');
-                    else setMobileWalletTab('HOME');
-                  }}
-                  className="w-10 h-10 -ml-2 flex items-center justify-center text-on-surface hover:text-primary rounded-full"
-                >
-                  <span className="material-symbols-outlined">arrow_back</span>
-                </button>
-                <h1 className="text-[18px] leading-[24px] font-semibold text-on-surface">
-                  {mobileWalletTab === 'DEPOSIT'
-                    ? 'Deposit USDT'
-                    : mobileWalletTab === 'WITHDRAW'
-                      ? 'Withdraw USDT'
-                      : 'Send USDT'}
-                </h1>
-              </div>
-              {mobileWalletTab === 'SEND' ? (
-                <button
-                  type="button"
-                  aria-label="Profile"
-                  onClick={() => onNavigateTab?.('profile')}
-                  className="flex h-11 w-11 items-center justify-center rounded-full"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-on-primary">
-                    <span className="material-symbols-outlined text-[18px]">person</span>
-                  </span>
-                </button>
-              ) : (
+            {mobileWalletTab !== 'SEND' && (
+              <div className="h-14 flex items-center justify-between -mt-1">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Go back"
+                    onClick={() => {
+                      if (view === 'PAYOUT') onNavigateTab?.('funding');
+                      else setMobileWalletTab('HOME');
+                    }}
+                    className="w-10 h-10 -ml-2 flex items-center justify-center text-on-surface hover:text-primary rounded-full"
+                  >
+                    <span className="material-symbols-outlined">arrow_back</span>
+                  </button>
+                  <h1 className="text-[18px] leading-[24px] font-semibold text-on-surface">
+                    {mobileWalletTab === 'DEPOSIT' ? 'Deposit USDT' : 'Withdraw USDT'}
+                  </h1>
+                </div>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -1474,8 +1459,8 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     <span className="material-symbols-outlined text-[20px]">history</span>
                   </button>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             {notice && notice.type === 'ok' && (
               <div
@@ -2074,9 +2059,27 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
             {mobileWalletTab === 'SEND' && (
               <form onSubmit={submitSend} className="flex w-full flex-col space-y-3 pb-8 -mt-1">
                 {/* Asset & available balance card */}
-                <div className="relative flex w-full items-center justify-between overflow-hidden rounded-xl bg-surface-container p-4 shadow-sm">
+                <div className="relative flex w-full flex-col gap-3 overflow-hidden rounded-xl bg-surface-container p-4 shadow-sm">
                   <div className="pointer-events-none absolute -bottom-4 -right-4 h-24 w-24 rounded-full bg-primary/5 blur-xl" />
-                  <div className="flex items-center gap-3">
+                  <div className="relative flex items-center justify-between gap-2">
+                    <h1 className="text-[18px] leading-[24px] font-semibold text-on-surface">
+                      Send USDT
+                    </h1>
+                    <button
+                      type="button"
+                      aria-label="Send history"
+                      onClick={() => {
+                        setMobileWalletTab('HOME');
+                        setTimeout(() => {
+                          openMobileHistory();
+                        }, 100);
+                      }}
+                      className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-high text-on-surface-variant transition-colors hover:text-primary"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">history</span>
+                    </button>
+                  </div>
+                  <div className="relative flex items-center gap-3">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary-container/20">
                       <CryptoIcon symbol="USDT" className="h-7 w-7" />
                     </div>
@@ -2096,19 +2099,6 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                       </p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    aria-label="Send history"
-                    onClick={() => {
-                      setMobileWalletTab('HOME');
-                      setTimeout(() => {
-                        openMobileHistory();
-                      }, 100);
-                    }}
-                    className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-high text-on-surface-variant transition-colors hover:text-primary"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">history</span>
-                  </button>
                 </div>
 
                 {/* Recipient */}
@@ -2352,10 +2342,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-surface-high px-3 py-2.5 transition-colors focus-within:border-primary/80">
-                    <div className="flex min-w-0 flex-1 items-baseline gap-1 pr-2">
-                      <span className="shrink-0 text-[36px] leading-[44px] font-bold tracking-[-0.02em] text-on-surface">
-                        $
-                      </span>
+                    <div className="flex min-w-0 flex-1 items-baseline pr-2">
                       <input
                         type="text"
                         min="0.01"
@@ -2365,7 +2352,7 @@ export const WalletFundingView: React.FC<WalletFundingViewProps> = ({
                         value={sendAmount}
                         onChange={(e) => setSendAmount(e.target.value)}
                         placeholder="0.00"
-                        className="w-full min-w-0 border-0 bg-transparent p-0 text-[36px] leading-[44px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none [appearance:textfield] placeholder:text-on-surface-variant/50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        className="w-full min-w-0 border-0 bg-transparent p-0 text-[40px] leading-[48px] font-bold tracking-[-0.02em] tabular-nums text-on-surface outline-none [appearance:textfield] placeholder:text-on-surface-variant/50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
